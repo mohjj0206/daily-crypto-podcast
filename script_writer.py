@@ -86,6 +86,63 @@ from scripts.youtube_metadata import (
     _generate_yt_title,
 )
 
+from scripts.production_learning import check_episode_differentiation
+
+AUDIENCE_FEEDBACK_PATH = "assets/audience_feedback.json"
+
+
+def read_audience_feedback(path=None):
+    """讀取每週觀眾數據回流檔（scripts/production_learning 產出）。
+
+    檔案不存在或格式錯誤時回傳空 dict，不讓寫稿流程因此中斷；
+    沒有 Studio/Analytics 數據時回流檔本身就是空狀態，呼叫端如實處理。
+    """
+    target = path or os.environ.get("AUDIENCE_FEEDBACK_PATH") or AUDIENCE_FEEDBACK_PATH
+    try:
+        with open(target, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _audience_feedback_prompt_line(feedback=None):
+    """把回流檔轉成總編輯 prompt 去重區的一行：低 CTR 題目／包裝自動降權。"""
+    data = feedback if isinstance(feedback, dict) else read_audience_feedback()
+    if not data:
+        return "觀眾數據回流：尚無回流檔，依今日證據開題。"
+    if data.get("status") != "ok":
+        return (
+            "觀眾數據回流：尚無 YouTube Analytics 數據"
+            f"（{data.get('reason') or '未接 Studio'}），無低 CTR 禁用題目；依今日證據開題。"
+        )
+    banned = "、".join(data.get("banned_topics_next_week") or []) or "無"
+    patterns = "、".join(data.get("downgraded_packaging_patterns") or []) or "無"
+    directions = "；".join(data.get("suggested_next_directions") or []) or "無"
+    return (
+        f"觀眾數據回流（低 CTR 自動降權）：下週禁用的題目：{banned}；"
+        f"被降權的包裝模式／標題句式：{patterns}，不得再用相同句式包裝；"
+        f"建議的下一集方向：{directions}。"
+    )
+
+
+def _attach_differentiation(result, title, slide_titles, visual_queries=None, **kwargs):
+    """差異化檢查結果寫進回傳 dict：differentiation_check 欄位，阻擋時同步
+    併入 packaging_check 的 block_reasons 與 publish_blocked。"""
+    differentiation = check_episode_differentiation(
+        title, slide_titles, visual_queries=visual_queries, **kwargs)
+    result["differentiation_check"] = differentiation
+    packaging = result.get("packaging_check")
+    if isinstance(packaging, dict):
+        packaging["differentiation"] = differentiation
+        if differentiation.get("blocked"):
+            packaging["block_reasons"] = (
+                list(packaging.get("block_reasons") or [])
+                + list(differentiation.get("reasons") or [])
+            )
+            packaging["publish_blocked"] = True
+    return differentiation
+
 from scripts.brief import (
     _ensure_slide_anchors,
     _log_length_gate,
@@ -104,6 +161,305 @@ from scripts.youtube_metadata import (
 )
 
 # ── DCA 績效指導語 ──────────────────────────────────────────
+
+# ── 每日晨報長度分檔、發布建議與包裝先行 ─────────────────────────────
+# 頻道精神（2026-12-11 更正版）：內容、數據、判斷、來源必須專業、準確、
+# 有根據；表達可以有趣生動、有冷笑話與捧哏逗哏互動，但專業度不能打折，
+# 不能為了搞笑刪掉必要的數據口徑、來源與限制，也不能用聳動標題誤導。
+# 淡日不硬湊：禁止為達最低頁數或最低字數製造重複內容。
+
+BRAND_NAME = "幣看深潛"
+DAILY_SERIES_SUBTITLE = "幣看深潛｜每日晨報"
+VIDEO_TITLE_MAX_CHARS = 50
+OPENING_30S_CHARS = 150  # 開頭 30 秒口播約 150 字（中文口播約每秒 5 字）
+SUBSTANTIVE_NEWS_MIN_CHARS = 120  # 實質新聞：正文或摘要至少 120 字
+
+# 誇大承諾用語：標題不得出現保證漲跌、必定創新高之類說法。頻道立場是
+# 「終將創新高」為長期信念表達，不是保證或時間預言。
+OVERPROMISE_PHRASES = (
+    "必定創新高", "一定創新高", "一定會創新高",
+    "保證獲利", "保證上漲", "保證下跌", "保證賺錢",
+    "一定會漲", "一定會跌", "穩賺", "必漲", "必跌",
+    "百分之百上漲", "100%上漲", "百分之百賺錢",
+)
+
+_TITLE_STOPWORDS = {
+    "今日", "今天", "最新", "市場", "焦點", "解析", "快訊", "新聞",
+    "晨報", "每日", "幣看深潛",
+}
+
+
+def count_substantive_news(entries):
+    """計算當日實質新聞篇數：正文或摘要至少 120 字的才算一篇。"""
+    count = 0
+    for item in entries or []:
+        entry = item[1] if isinstance(item, tuple) and len(item) == 2 else item
+        if not isinstance(entry, dict):
+            continue
+        text = clean_txt(entry.get("full_text") or entry.get("summary") or "")
+        if len(text) >= SUBSTANTIVE_NEWS_MIN_CHARS:
+            count += 1
+    return count
+
+
+def compute_daily_length_targets(substantive_count):
+    """依當日實質新聞篇數分三檔，決定本集字數與投影片張數。
+
+    豐盛日（>=6 篇）：5500-6500 字、10 張；一般日（3-5 篇）：3500-4500 字、
+    6-8 張；淡日（<3 篇）：2000-3000 字、4-5 張、8-12 分鐘短版。
+    """
+    try:
+        count = max(0, int(substantive_count or 0))
+    except (TypeError, ValueError):
+        count = 0
+    if count >= 6:
+        tier = "rich"
+        targets = {"min_chars": 5500, "max_chars": 6500, "min_slides": 10,
+                   "max_slides": 10, "short_version": False,
+                   "duration_label": "約 18–22 分鐘"}
+    elif count >= 3:
+        tier = "standard"
+        targets = {"min_chars": 3500, "max_chars": 4500, "min_slides": 6,
+                   "max_slides": 8, "short_version": False,
+                   "duration_label": "約 12–15 分鐘"}
+    else:
+        tier = "light"
+        targets = {"min_chars": 2000, "max_chars": 3000, "min_slides": 4,
+                   "max_slides": 5, "short_version": True,
+                   "duration_label": "8–12 分鐘短版"}
+    return {"tier": tier, "substantive_count": count, **targets}
+
+
+def daily_episode_should_publish(substantive_count):
+    """淡日閘門：實質新聞 <2 篇時只存預覽不發布；其餘依分檔製作並發布。"""
+    try:
+        count = max(0, int(substantive_count or 0))
+    except (TypeError, ValueError):
+        count = 0
+    if count < 2:
+        return {
+            "should_publish": False,
+            "publish_recommendation": "preview_only",
+            "substantive_count": count,
+            "reason": f"當日實質新聞僅 {count} 篇（少於 2 篇），只存預覽不發布",
+        }
+    return {
+        "should_publish": True,
+        "publish_recommendation": "publish",
+        "substantive_count": count,
+        "reason": f"當日實質新聞 {count} 篇，依分檔製作並發布",
+    }
+
+
+def _clean_title_for_keywords(title):
+    text = re.sub(r"^【[^】]*】\s*", "", str(title or "")).strip()
+    text = re.sub(r"\s*\([^)]*\)\s*$", "", text).strip()
+    return text
+
+
+def _extract_title_keywords(title, max_chars=30):
+    """取標題前 30 字的實詞：每段取前 6 字核心詞與英文／數字代號，最多 3 個。"""
+    text = _clean_title_for_keywords(title)[:max_chars]
+    keywords = []
+    for segment in re.split(r"[，。！？、；：\s]+", text):
+        if not segment:
+            continue
+        for token in re.findall(r"[A-Za-z]{2,}|[0-9]+%?|[\u4e00-\u9fff]+", segment):
+            if token in _TITLE_STOPWORDS:
+                continue
+            keyword = token if len(token) <= 6 else token[:6]
+            if keyword and keyword not in keywords:
+                keywords.append(keyword)
+        if len(keywords) >= 3:
+            break
+    return keywords[:3]
+
+
+def _opening_spoken_text(full_script, chars=OPENING_30S_CHARS):
+    """開頭約 30 秒的口播文字：去掉錨點、語氣標籤與角色前綴後的前 N 字。"""
+    text = str(full_script or "")
+    text = re.sub(r"\[SLIDE_\d+\]", "", text)
+    text = re.sub(r"\[[^\]]*\]", "", text)
+    text = re.sub(r"^[男女]：", "", text, flags=re.M)
+    text = re.sub(r"\s+", "", text)
+    return text[:chars]
+
+
+def check_title_overpromise(title):
+    """檢查標題是否含誇大承諾用語（保證漲跌、必定創新高等）。"""
+    text = str(title or "")
+    flagged = [phrase for phrase in OVERPROMISE_PHRASES if phrase in text]
+    return {
+        "ok": not flagged,
+        "flagged_phrases": flagged,
+        "reason": ("標題含誇大承諾用語：" + "、".join(flagged)) if flagged else "",
+    }
+
+
+def check_title_content_consistency(title, full_script):
+    """標題與內容一致性檢查：標題前 30 字的實詞是否出現在開頭 30 秒口播裡。
+
+    任一關鍵詞沒出現就阻擋發布（publish_blocked=True），由上游決定是否放行。
+    """
+    keywords = _extract_title_keywords(title)
+    opening = _opening_spoken_text(full_script)
+    missing = [keyword for keyword in keywords if keyword not in opening]
+    blocked = bool(missing)
+    return {
+        "ok": not blocked,
+        "publish_blocked": blocked,
+        "keywords": keywords,
+        "missing_keywords": missing,
+        "opening_chars_checked": len(opening),
+        "reason": (
+            f"標題關鍵詞未出現在開頭 30 秒口播：{'、'.join(missing)}"
+            if blocked else ""
+        ),
+    }
+
+
+def generate_title_candidates(editorial_brief, use_api=True):
+    """包裝先行：寫稿前先用 Gemini 產 3 個標題候選（每候選含標題、鉤子句）。
+
+    候選標題須以鉤子句開頭、50 字以內，且不得用聳動或誇大承諾誤導。
+    API 失敗或測試模式時，回退為總編輯標題組成的單一候選。
+    """
+    brief = editorial_brief if isinstance(editorial_brief, dict) else {}
+    fallback_title = str(
+        brief.get("title") or brief.get("editorial_lead") or "加密市場焦點調查"
+    ).strip()
+    fallback_hook = str(brief.get("opening_hook") or "").strip()
+    fallback = [{"title": fallback_title, "hook": fallback_hook or fallback_title[:12]}]
+    if not use_api:
+        return fallback
+    prompt = (
+        "你是【幣看深潛】的資深財經 YouTube 總編輯。請依本集主軸產出 3 個繁體中文標題候選，"
+        "每個候選含 title 與 hook（hook 是標題開頭的鉤子句，title 必須以 hook 開頭、50 字以內）。"
+        "內容必須專業、準確、有根據：標題可以生動有趣，但不能聳動誤導、不能保證漲跌、"
+        "不能寫「必定創新高」「保證獲利」這類誇大承諾，也不能為了搞笑刪掉必要的數據口徑與限制。"
+        f"本集主軸：{brief.get('editorial_lead') or ''}；"
+        f"核心矛盾：{brief.get('core_conflict') or ''}；"
+        f"原標題：{fallback_title}。"
+        "只輸出合法 JSON：{\"candidates\": [{\"title\": \"...\", \"hook\": \"...\"}]}"
+    )
+    try:
+        raw = str(
+            call_gemini(prompt, max_output_tokens=2048, timeout=120, json_mode=True)
+        ).strip()
+        cleaned = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
+        payload_start = cleaned.find("{")
+        payload_end = cleaned.rfind("}")
+        if payload_start < 0 or payload_end <= payload_start:
+            raise ValueError("標題候選沒有回傳完整 JSON 物件")
+        payload = json.loads(cleaned[payload_start:payload_end + 1])
+        parsed = []
+        for item in payload.get("candidates") or []:
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title") or "").strip()
+            hook = str(item.get("hook") or "").strip()
+            if title:
+                parsed.append({"title": title, "hook": hook})
+        if parsed:
+            return parsed[:3]
+        raise ValueError("標題候選為空")
+    except Exception as error:
+        print(f"[Packaging] 標題候選生成失敗，改用總編輯標題：{error}")
+        return fallback
+
+
+def select_packaging_title(candidates):
+    """從標題候選中自動選一組：優先鉤子在前、50 字以內、無誇大承諾者，取最短者。
+
+    選不到合格的就用最短的一個並記錄警告；回傳含警告與選用原因的 dict。
+    """
+    normalized = []
+    for item in candidates or []:
+        if not isinstance(item, dict):
+            continue
+        title = _clean_title_for_keywords(item.get("title") or "")
+        hook = str(item.get("hook") or "").strip()
+        if title:
+            normalized.append({"title": title, "hook": hook})
+    warnings = []
+    if not normalized:
+        warnings.append("沒有可用標題候選，使用預設標題。")
+        for warning in warnings:
+            print(f"[Packaging] 警告：{warning}")
+        return {
+            "title": "加密市場焦點調查", "hook": "", "candidates": [],
+            "qualified": False, "warnings": warnings,
+            "selection_reason": "fallback_default",
+        }
+
+    def _is_qualified(item):
+        overpromise = check_title_overpromise(item["title"])
+        return bool(item["hook"]) and len(item["title"]) <= VIDEO_TITLE_MAX_CHARS and overpromise["ok"]
+
+    def _hook_leading(item):
+        return bool(item["hook"]) and item["title"].startswith(item["hook"])
+
+    hook_leading = [item for item in normalized if _hook_leading(item) and _is_qualified(item)]
+    qualified = [item for item in normalized if _is_qualified(item)]
+    if hook_leading:
+        pool = hook_leading
+        reason = "hook_leading_qualified"
+    elif qualified:
+        pool = qualified
+        reason = "qualified_no_hook_lead"
+        warnings.append("沒有鉤子在前且合格的候選，改選合格候選中最短者。")
+    else:
+        pool = sorted(normalized, key=lambda item: len(item["title"]))
+        reason = "fallback_shortest"
+        warnings.append("沒有 50 字以內、無誇大承諾且含鉤子的合格候選，改用最短候選並記錄警告。")
+    chosen = min(pool, key=lambda item: len(item["title"]))
+    overpromise = check_title_overpromise(chosen["title"])
+    if not overpromise["ok"]:
+        warnings.append("選用標題含誇大承諾用語：" + "、".join(overpromise["flagged_phrases"]))
+    if len(chosen["title"]) > VIDEO_TITLE_MAX_CHARS:
+        warnings.append(f"選用標題 {len(chosen['title'])} 字，超過 50 字上限。")
+    for warning in warnings:
+        print(f"[Packaging] 警告：{warning}")
+    return {
+        "title": chosen["title"],
+        "hook": chosen["hook"],
+        "candidates": normalized,
+        "qualified": _is_qualified(chosen),
+        "warnings": warnings,
+        "selection_reason": reason,
+    }
+
+
+def build_packaging_check(title, full_script, selection=None):
+    """包裝 QA 匯總：標題長度、誇大承諾、標題與開頭口播一致性。
+
+    任一項未通過即 publish_blocked=True；是否真的阻擋發布由上游決定。
+    """
+    selection = selection if isinstance(selection, dict) else {}
+    consistency = check_title_content_consistency(title, full_script)
+    overpromise = check_title_overpromise(title)
+    title_chars = len(_clean_title_for_keywords(title))
+    block_reasons = []
+    if consistency["publish_blocked"]:
+        block_reasons.append(consistency["reason"])
+    if not overpromise["ok"]:
+        block_reasons.append(overpromise["reason"])
+    if title_chars > VIDEO_TITLE_MAX_CHARS:
+        block_reasons.append(f"標題 {title_chars} 字，超過 50 字上限")
+    return {
+        "title": title,
+        "title_chars": title_chars,
+        "brand_prefix": f"【{BRAND_NAME}】",
+        "series_subtitle": DAILY_SERIES_SUBTITLE,
+        "selected_hook": selection.get("hook", ""),
+        "selection_reason": selection.get("selection_reason", ""),
+        "warnings": list(selection.get("warnings") or []),
+        "overpromise": overpromise,
+        "consistency": consistency,
+        "publish_blocked": bool(block_reasons),
+        "block_reasons": block_reasons,
+    }
+
 
 def load_cached_script():
     if not reuse_script_enabled() or not os.path.isfile(SCRIPT_CACHE_PATH):
@@ -247,6 +603,24 @@ def generate_script(mdata, dca_data, config):
         )
         cached["content_integrity"] = cached_report
         write_integrity_report(cached_report)
+        cached_substantive = count_substantive_news(mdata.get("entries") or [])
+        cached["substantive_news_count"] = cached_substantive
+        cached["length_targets"] = compute_daily_length_targets(cached_substantive)
+        cached_decision = daily_episode_should_publish(cached_substantive)
+        cached["publish_decision"] = cached_decision
+        cached["publish_recommendation"] = cached_decision["publish_recommendation"]
+        cached["brand_name"] = BRAND_NAME
+        cached["series_subtitle"] = DAILY_SERIES_SUBTITLE
+        cached["packaging_check"] = build_packaging_check(
+            cached.get("ai_title") or "", cached_script
+        )
+        cached["audience_feedback"] = read_audience_feedback()
+        _attach_differentiation(
+            cached, cached.get("ai_title") or "",
+            [slide.get("title") or "" for slide in cached_slides if isinstance(slide, dict)],
+            visual_queries=[slide.get("visual_query") or slide.get("broll_query") or ""
+                            for slide in cached_slides if isinstance(slide, dict)],
+        )
         return cached
 
     is_test = config["is_test"]
@@ -261,6 +635,17 @@ def generate_script(mdata, dca_data, config):
     ma200w = mdata["ma200w"]
     spot_prices = mdata["spot_prices"]
     cdata = mdata["cdata"]
+
+    # 淡日閘門與浮動長度：依當日實質新聞篇數分檔，不再固定 4800 字／10 張。
+    substantive_news_count = count_substantive_news(entries)
+    length_targets = compute_daily_length_targets(substantive_news_count)
+    publish_decision = daily_episode_should_publish(substantive_news_count)
+    print(
+        f"[Daily Length] 實質新聞 {substantive_news_count} 篇｜分檔 {length_targets['tier']}｜"
+        f"{length_targets['min_chars']}–{length_targets['max_chars']} 字｜"
+        f"{length_targets['min_slides']}–{length_targets['max_slides']} 張｜"
+        f"{length_targets['duration_label']}｜發布建議：{publish_decision['publish_recommendation']}"
+    )
 
     # 組裝新聞字串（優先引用抓到的完整正文 1,200～2,500 字細節）
     news_items = []
@@ -388,7 +773,7 @@ def generate_script(mdata, dca_data, config):
 4. 依資產選擇研究方法，不堆砌指標：BTC 可在資料存在時檢查 ETF 資金流、長短期持有者、休眠供給、交易所淨流量、成本基礎、礦工經濟與衍生品槓桿；ETH 可檢查費用、銷毀、發行、質押、L2 活動與價值捕獲；SOL 可檢查真實交易需求、費用、應用收入、驗證者經濟與通膨；XRP 可區分支付／流動性用途、實際結算需求、託管供給與市場投機；ADA 可檢查開發活動、實際鏈上使用、DeFi、生態留存與質押經濟；其他資產依其協議特性選擇。以上只是研究方向，輸入沒有資料就完全不推測。
 5. 數字必須有解釋：重要數字需說明時間範圍、比較基準、單位、代表意義及限制。不要連續兩句只報數字；比喻只在能幫助理解時使用，不得每個數字都硬塞比喻。
 6. 反方審查：每個核心推論至少檢查一個合理替代解釋或可能推翻結論的證據。若沒有足夠資料支持反方，直接說明證據偏向與不確定性，不可為了平衡而捏造多空論點。
-7. 結論有條件：說明目前證據支持什麼、尚有哪些未知，以及什麼新證據會使判斷改變。不得只喊看多、看空、給沒有依據的價格目標或把情境推演寫成預言。
+7. 結論有條件：說明目前證據支持什麼、尚有哪些未知，以及什麼新證據會使判斷改變。判斷句優先用「證據顯示……」「還需要觀察……」的報導語氣；主持人是報導與整理研究新聞的角色，不是給投資建議的財經專家。不得只喊看多、看空、給沒有依據的價格目標或把情境推演寫成預言。
 8. 研究深度而非術語堆砌：依本集主題分析 Tokenomics、費用與收入、價值捕獲、鏈上活躍與留存、資金流、衍生品槓桿、流動性、治理、安全、競爭格局或宏觀環境；不相關或資料不足的維度不要硬塞。
 9. 嚴禁萬用廢話：禁止「謹慎觀望」「注意風險」「投資需謹慎」「請自行評估」「市場瞬息萬變」等空話。風險必須說清楚觸發條件、傳導路徑或可能推翻原結論的證據。
 10. 不得露出系統流程：口播禁止提及抓取失敗、API 異常、資料缺失、連線失敗等系統描述。輸入沒有的指標視為本集不採用，不猜測、不補值。
@@ -407,11 +792,14 @@ def generate_script(mdata, dca_data, config):
     target_length = (
         "測試模式約 200 字，保留全部投影片錨點，每頁至少一句有效對話"
         if is_test else
-        "全篇約 5,500 至 6,500 字，依主題重要性自由分配篇幅；不可平均分配各頁，也不可為達字數重複灌水"
+        f"全篇約 {length_targets['min_chars']:,} 至 {length_targets['max_chars']:,} 字，"
+        "依主題重要性自由分配篇幅；不可平均分配各頁，也不可為達字數重複灌水"
     )
 
     # ── 步驟 A：總編輯建立本集專屬主題地圖 ───────────────────────────
     print("[腳本步驟 A] 總編輯建立本集專屬主題地圖，依事件決定敘事順序與比重...")
+    # 觀眾數據回流：寫稿前讀檔，低 CTR 題目／包裝在總編輯去重區自動降權。
+    audience_feedback = read_audience_feedback()
     brief_prompt = f"""你是【幣看深潛】的資深加密資產研究主管兼財經 YouTube 總編輯，具備區塊鏈協議、鏈上數據、Tokenomics、衍生品市場、宏觀流動性與財經敘事經驗。
 你的第一責任不是把新聞講得刺激，而是判斷資料真正能證明什麼、不能證明什麼，再找出最值得觀眾理解的問題。請針對今日完整市場數據與焦點新聞建立本集專屬研究與編輯地圖；每集依證據重新選擇研究方法，不套用固定節目流程。
 
@@ -429,6 +817,7 @@ def generate_script(mdata, dca_data, config):
 【今日切入視角】{angle_title}，只是分析透鏡，不是必須硬套的題目；若今日新聞或數據出現更強烈、可驗證的異常，優先以真實事件決定主軸。近 7 日已用視角（今日必須避免重複）：{recent_angles}。
 【今日節目模式】{show_format.get("title")}（{show_format.get("id")}）。{show_format.get("instruction")}
 【近 7 日內容去重規則】{_learning_prompt_line()}
+【觀眾數據回流】{_audience_feedback_prompt_line(audience_feedback)}
 【可自然帶入的術語】{vocab_line}
 【雙主播口頭禪】{catchphrase_line}
 
@@ -439,7 +828,7 @@ def generate_script(mdata, dca_data, config):
 2. 列出支持核心問題的關鍵證據，優先交叉驗證不同來源；注意來源是否為原始資料、統計口徑、時間範圍及資料延遲。若只有單一來源或來源品質有限，明確降低結論強度，不可把「至少兩個來源」當成形式門檻，也不可補造證據。
 3. 對每個重要推論找出至少一個替代解釋或反證方向；特別避免把鏈上地址直接等同真實主體、把相關性說成因果、把協議使用量直接等同代幣價值。
 4. 決定敘事應從哪個問題或事件開始、如何推進、在哪裡收束；不必包含傳統開場、行情快篩、多空辯論、預測或投資心法。
-5. 從以下 {candidate_count} 個候選視覺素材中，依敘事需要挑選至少 8 張（候選不足 8 張時全數保留）並重新排序，不可為湊數選無關素材。每張回傳 source_slot 與具體 title，source_slot 不可重複，並指定 visual_type、composition、visual_query（英文具體搜尋詞，對應本頁事件／機制／數據）、visual_prompt、motion、overlay_text、emphasis_words。visual_type 僅可為 broll、photo、chart、infographic、native；嚴禁 vector、illustration、icon pack、flat vector、卡通插畫或抽象圖示。視覺素材一律優先真實事件影片／攝影照片；先搜尋影片，影片無合格素材時才搜尋真實照片並製作緩慢推鏡，不可用向量圖或插畫補位。composition 僅可為 full_bleed、split_panel、chart_support、none：真實事件影片與攝影照片預設必須使用 full_bleed，讓實景成為畫面主角；禁止把每一頁都做成「左側文字卡＋右側小影片」或「影片只當裝飾背景」。只有同時存在兩組必須並列比較的視覺證據時才使用 split_panel；原生圖表以 chart_support／none 為主。每頁採電影式視覺敘事：一個主視覺、一個清楚的編輯主標、最多 1～3 個短證據標註；避免把口播逐字稿搬上畫面、避免重複標題、避免堆疊圓角卡片。視覺要呈現事件的規模、風險、衝突或因果，不要只搜尋泛用的幣圈螢幕或交易員畫面。數據頁優先 chart 或 infographic；visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。若本頁確實需要統計圖，額外提供 chart_spec，只能選用已存在的真實資料集：btc_price（BTC 日線收盤價）、eth_price（ETH 日線收盤價）、btc_rsi（BTC RSI 時序）、major_coin_24h（六大幣種 24H 漲跌幅）、btc_eth_relative（BTC/ETH 同期價格指數化比較）、stablecoin_mcap（穩定幣總市值日序列）、btc_spot_volume（BTC 現貨成交額日序列）、onchain_transfer_volume（估算鏈上交易量日序列）、onchain_transactions（鏈上交易筆數日序列）。chart_type 依資料結構選 line、bar 或 area；不可輸出自行估算的 points、數字或新資料集。資料集與本頁論點不直接相關時，chart_spec 留空或省略。 每張分鏡還必須輸出 layout_type、highlight_keywords、visual_elements：layout_type 只能是 quote_impact（金句主視覺）、versus_split（兩側觀點比較）、news_highlight（新聞佐證與重點標記）、metric_cards（2～4 張關鍵數據卡）、process_flow（有明確先後順序的流程圖）、timeline（事件時間線）、bar_comparison（同單位數據橫向比較）、metric_spotlight（單一關鍵數字主視覺）；highlight_keywords 必須是 1～3 個確實出現在本頁標題／正文／數據中的字詞或數字；visual_elements 必須依版型提供結構化內容。process_flow 必須提供 2～4 個 steps，每個 step 含 label 與 detail；versus_split 必須提供 left_title、left_points、right_title、right_points；左側固定呈現支持／看漲論點（綠色），右側固定呈現風險／反方論點（紅色）；news_highlight 必須提供 source、headline、excerpt、takeaway；metric_cards 必須提供 cards 陣列，每張含 label、value、trend、detail；timeline 必須提供 2～4 個 events，每個含 time、title、detail；bar_comparison 必須提供 2～4 個同一單位、同一統計期間且可直接比較的 bars，每個含 label、value、unit、period、detail，value 必須是可解析數字，所有 bars 必須使用完全相同的 unit 與 period，不得混用不同口徑；metric_spotlight 必須提供 label、value，可選 unit、comparison_label、comparison_value、comparison_unit、period、context；quote_impact 可提供 quote、supporting_points、speaker_tag（主播／講者標籤）與 asset_tag（幣種／主題標籤）。不得捏造來源、數字或對照立場；資料不足時改選 quote_impact。標題必須是完整、可獨立理解的編輯主標，直接點出本頁事件、核心衝突、關鍵數字或結論至少一項；不可只取原始新聞標題或口播句子的前 6～10 個字，不可用半句、泛稱或「市場焦點」等模板。標題以 8～18 個中文字為佳，採具體主詞＋事件／轉折／影響的結構；相鄰頁標題不得重複句型。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
+5. 從以下 {candidate_count} 個候選視覺素材中，依敘事需要挑選至少 {length_targets['min_slides']} 張（候選不足 {length_targets['min_slides']} 張時全數保留）並重新排序，不可為湊數選無關素材。每張回傳 source_slot 與具體 title，source_slot 不可重複，並指定 visual_type、composition、visual_query（英文具體搜尋詞，對應本頁事件／機制／數據）、visual_prompt、motion、overlay_text、emphasis_words。visual_type 僅可為 broll、photo、chart、infographic、native；嚴禁 vector、illustration、icon pack、flat vector、卡通插畫或抽象圖示。視覺素材一律優先真實事件影片／攝影照片；先搜尋影片，影片無合格素材時才搜尋真實照片並製作緩慢推鏡，不可用向量圖或插畫補位。composition 僅可為 full_bleed、split_panel、chart_support、none：真實事件影片與攝影照片預設必須使用 full_bleed，讓實景成為畫面主角；禁止把每一頁都做成「左側文字卡＋右側小影片」或「影片只當裝飾背景」。只有同時存在兩組必須並列比較的視覺證據時才使用 split_panel；原生圖表以 chart_support／none 為主。每頁採電影式視覺敘事：一個主視覺、一個清楚的編輯主標、最多 1～3 個短證據標註；避免把口播逐字稿搬上畫面、避免重複標題、避免堆疊圓角卡片。視覺要呈現事件的規模、風險、衝突或因果，不要只搜尋泛用的幣圈螢幕或交易員畫面。數據頁優先 chart 或 infographic；visual_query 不得只寫 bitcoin、crypto、finance 等泛詞。若本頁確實需要統計圖，額外提供 chart_spec，只能選用已存在的真實資料集：btc_price（BTC 日線收盤價）、eth_price（ETH 日線收盤價）、btc_rsi（BTC RSI 時序）、major_coin_24h（六大幣種 24H 漲跌幅）、btc_eth_relative（BTC/ETH 同期價格指數化比較）、stablecoin_mcap（穩定幣總市值日序列）、btc_spot_volume（BTC 現貨成交額日序列）、onchain_transfer_volume（估算鏈上交易量日序列）、onchain_transactions（鏈上交易筆數日序列）。chart_type 依資料結構選 line、bar 或 area；不可輸出自行估算的 points、數字或新資料集。資料集與本頁論點不直接相關時，chart_spec 留空或省略。 每張分鏡還必須輸出 layout_type、highlight_keywords、visual_elements：layout_type 只能是 quote_impact（金句主視覺）、versus_split（兩側觀點比較）、news_highlight（新聞佐證與重點標記）、metric_cards（2～4 張關鍵數據卡）、process_flow（有明確先後順序的流程圖）、timeline（事件時間線）、bar_comparison（同單位數據橫向比較）、metric_spotlight（單一關鍵數字主視覺）；highlight_keywords 必須是 1～3 個確實出現在本頁標題／正文／數據中的字詞或數字；visual_elements 必須依版型提供結構化內容。process_flow 必須提供 2～4 個 steps，每個 step 含 label 與 detail；versus_split 必須提供 left_title、left_points、right_title、right_points；左側固定呈現支持／看漲論點（綠色），右側固定呈現風險／反方論點（紅色）；news_highlight 必須提供 source、headline、excerpt、takeaway；metric_cards 必須提供 cards 陣列，每張含 label、value、trend、detail；timeline 必須提供 2～4 個 events，每個含 time、title、detail；bar_comparison 必須提供 2～4 個同一單位、同一統計期間且可直接比較的 bars，每個含 label、value、unit、period、detail，value 必須是可解析數字，所有 bars 必須使用完全相同的 unit 與 period，不得混用不同口徑；metric_spotlight 必須提供 label、value，可選 unit、comparison_label、comparison_value、comparison_unit、period、context；quote_impact 可提供 quote、supporting_points、speaker_tag（主播／講者標籤）與 asset_tag（幣種／主題標籤）。不得捏造來源、數字或對照立場；資料不足時改選 quote_impact。標題必須是完整、可獨立理解的編輯主標，直接點出本頁事件、核心衝突、關鍵數字或結論至少一項；不可只取原始新聞標題或口播句子的前 6～10 個字，不可用半句、泛稱或「市場焦點」等模板。標題以 8～18 個中文字為佳，採具體主詞＋事件／轉折／影響的結構；相鄰頁標題不得重複句型。候選素材：{slide_slots}。若本集啟用 DCA，必須保留候選編號 {dca_candidate_slot} 的模擬帳本圖卡。
 6. narrative_flow 用自然語言描述本集實際敘事順序、主題間因果關係、哪些主題應深入、哪些只需帶過；不得用第一幕、第二幕、第三幕或任何固定段落數。
 7. slide_news：最多 3 筆真正適合做新聞圖卡的新聞摘要；每筆必須提供 source_news_number（對應下方新聞清單編號）及 source_title（原始新聞標題），不可自行創造來源或把不同事件合併；沒有足夠新聞就回傳較少筆，不要硬湊。
 8. slide_week：只有當今日資料足以支持未來 24 小時條件推演時才提供，最多 3 條；不適用時回傳空陣列。
@@ -469,6 +858,14 @@ def generate_script(mdata, dca_data, config):
 
     brief_raw = call_gemini(brief_prompt, max_output_tokens=8192, timeout=120, json_mode=True)
     editorial_brief = _parse_editorial_brief(brief_raw, mdata, candidate_count)
+
+    # 包裝先行：寫稿前先產 3 個標題候選再寫稿；測試模式不呼叫 Gemini，沿用總編輯標題。
+    packaging_candidates = generate_title_candidates(editorial_brief, use_api=not is_test)
+    packaging_selection = select_packaging_title(packaging_candidates)
+    print(
+        f"[Packaging] 選用標題：{packaging_selection['title']}｜"
+        f"鉤子：{packaging_selection['hook']}｜{packaging_selection['selection_reason']}"
+    )
 
     selected_plan = []
     used_slots = set()
@@ -511,7 +908,8 @@ def generate_script(mdata, dca_data, config):
     # because the editorial model returned an over-aggressive shortlist.
     # Restore omitted source candidates in their original ranking until a
     # minimum narrative breadth is reached; never fabricate new subjects.
-    minimum_daily_slides = min(candidate_count, 10)
+    # 最低張數依當日實質新聞分檔浮動（豐盛 10／一般 6／淡日 4），不硬湊。
+    minimum_daily_slides = min(candidate_count, length_targets["min_slides"])
     if len(selected_plan) < minimum_daily_slides:
         for source_slot, candidate in enumerate(visual_candidates, 1):
             if source_slot in used_slots:
@@ -565,6 +963,8 @@ def generate_script(mdata, dca_data, config):
 【尚未確認的關鍵未知】{editorial_brief.get('unknowns') or '只標示會實質影響結論的未知，不補造數據。'}
 【開場鉤子】{editorial_brief.get('opening_hook')}
 【雙主播口頭禪】{catchphrase_line}
+【雙主持人互動節奏｜HOST_PERSONA_BIBLE 第 4 節】
+對話依「比特汪提問→以太喵拆解→比特汪追問→以太喵補限制與反方→共同判斷」的節奏推進；每次互動都要推進理解，不是輪流朗讀。冷笑話只在不影響專業判斷處出現，笑點後寫「……」停頓，再由另一位主持人接一句自然反應（吐槽或接話），不要連續堆疊笑點；嚴肅風險段落不講冷笑話。判斷句用報導語氣：「證據顯示……」「還需要觀察……」，不得寫成專家給建議的口吻。不要使用 [pause] 標記，停頓只用「……」。
 【可自然帶入術語】{vocab_line}
 {mvrv_prompt}
 {dca_prompt_section}
@@ -642,17 +1042,18 @@ def generate_script(mdata, dca_data, config):
         )
 
     total_chars = _spoken_chars(full_script)
-    if not is_test and total_chars < 4800:
-        missing_chars = 4800 - total_chars
+    if not is_test and total_chars < length_targets["min_chars"]:
+        missing_chars = length_targets["min_chars"] - total_chars
+        per_slide_chars = max(120, -(-missing_chars // slide_count))
         print(
-            f"完整逐字稿目前 {total_chars} 字，低於 4,800；"
+            f"完整逐字稿目前 {total_chars} 字，低於本檔最低 {length_targets['min_chars']:,} 字；"
             "改採逐頁增補，保留已驗證的原始分鏡，不再整篇重寫。"
         )
         expansion_prompt = f"""你是《幣看深潛》的資深財經研究主筆。請對已通過錨點驗收的逐字稿做「逐頁內容增補」，不可重寫原稿。
 
 【硬性任務】
-- 原稿目前 {total_chars} 個口播字元，至少還需要 {missing_chars} 字；請額外產生 2,400～3,000 字的有效增補內容。
-- 每張投影片都必須提供一段新增雙人對話，每段約 500～700 個中文字元；內容只屬於該頁，且必須直接補足該頁原本未充分解釋的證據、技術機制、因果路徑、反方或限制。
+- 原稿目前 {total_chars} 個口播字元，至少還需要 {missing_chars} 字；請額外產生 {missing_chars}～{missing_chars + 600} 字的有效增補內容。
+- 每張投影片都必須提供一段新增雙人對話，每段約 {per_slide_chars}～{per_slide_chars + 150} 個中文字元；內容只屬於該頁，且必須直接補足該頁原本未充分解釋的證據、技術機制、因果路徑、反方或限制。
 - 只能使用下方原始研究資料與已提供稿件，不可新增未提供的數字、來源或事實；不可重複改寫既有段落、不可灌水。
 - 每段以「男：」或「女：」開頭，可適量使用 [analytical]、[serious]、[debate] 語氣標記。
 - 不要輸出 [SLIDE_n] 錨點，不要輸出完整原稿，只輸出 JSON。
@@ -684,15 +1085,15 @@ def generate_script(mdata, dca_data, config):
             expanded_chars = _spoken_chars(full_script)
             added_chars = expanded_chars - total_chars
             print(f"[逐頁口播增補] 新增 {added_chars} 字；總計 {expanded_chars} 字。")
-            if expanded_chars < 4800:
+            if expanded_chars < length_targets["min_chars"]:
                 raise ValueError(
-                    f"逐頁增補後仍只有 {expanded_chars} 字，未達 4,800 字最低門檻"
+                    f"逐頁增補後仍只有 {expanded_chars} 字，未達本檔最低 {length_targets['min_chars']:,} 字門檻"
                 )
             total_chars = expanded_chars
         except Exception as error:
             raise RuntimeError(
                 f"每日主片口播完整性驗收失敗：原稿 {total_chars} 字，"
-                f"逐頁增補未能產生至少 4,800 字的完整稿；{error}"
+                f"逐頁增補未能產生至少 {length_targets['min_chars']:,} 字的完整稿；{error}"
             ) from error
 
     full_script = silence_gap_leaks(normalize_long_term_terms(full_script))
@@ -779,10 +1180,11 @@ def generate_script(mdata, dca_data, config):
     if any(banned in editorial_lead for banned in BANNED_SLIDE_TITLES):
         editorial_lead = suggest_editorial_lead(mdata)
 
-    ai_title = silence_gap_leaks(sanitize_text(editorial_brief.get("title") or editorial_lead or "加密市場焦點調查"))
+    # 包裝先行選出的標題優先；沒有合格候選時回退總編輯標題。品牌前綴統一為【幣看深潛】。
+    ai_title = silence_gap_leaks(sanitize_text(packaging_selection.get("title") or editorial_brief.get("title") or editorial_lead or "加密市場焦點調查"))
     if not ai_title:
         ai_title = editorial_lead or "加密市場焦點調查"
-    video_title = f"【幣看趨勢】{ai_title} ({today_str})"
+    video_title = f"【{BRAND_NAME}】{ai_title} ({today_str})"
 
     slide_24h_conditions = _pad_slide_week(editorial_brief.get("slide_week"), mdata)
     cleaned_week = []
@@ -832,7 +1234,22 @@ def generate_script(mdata, dca_data, config):
 
         "opening_hook": opening_hook,
         "catchphrases": catchphrases,
+        # 品牌與分檔／包裝 QA：上游（build_and_upload.py）依此決定是否發布。
+        "brand_name": BRAND_NAME,
+        "series_subtitle": DAILY_SERIES_SUBTITLE,
+        "substantive_news_count": substantive_news_count,
+        "length_targets": length_targets,
+        "publish_decision": publish_decision,
+        "publish_recommendation": publish_decision["publish_recommendation"],
+        "packaging_title_candidates": packaging_selection.get("candidates") or [],
+        "packaging_check": build_packaging_check(ai_title, full_script, packaging_selection),
+        "audience_feedback": audience_feedback,
     }
+    _attach_differentiation(
+        result, ai_title, slide_titles,
+        visual_queries=[slide.get("visual_query") or slide.get("broll_query") or ""
+                        for slide in visual_plan],
+    )
 
     source_news_rows = []
     for index, item in enumerate(entries, 1):
@@ -890,7 +1307,9 @@ def generate_script(mdata, dca_data, config):
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
     try:
         with open("transcript.txt", "w", encoding="utf-8") as f:
-            f.write(f"【節目標題】：{video_title}\n\n")
+            f.write(f"【節目標題】：{video_title}\n")
+            f.write(f"【系列】：{DAILY_SERIES_SUBTITLE}\n")
+            f.write(f"【發布建議】：{publish_decision['publish_recommendation']}（{publish_decision['reason']}）\n\n")
             f.write(f"【總編輯核心主軸】：{editorial_lead}\n")
             f.write(f"【盤面核心矛盾】：{editorial_brief.get('core_conflict', '')}\n")
             f.write(f"【聰明錢意圖】：{editorial_brief.get('smart_money_intent', '')}\n\n")
