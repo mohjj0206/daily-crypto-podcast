@@ -1964,6 +1964,14 @@ def render_main_story(story, production_core=None):
         f"{subtitle_mux['embedded_stream_count']} 條 mov_text 軌"
     )
     final_duration = finalized["verified_duration"]
+    # 字幕混流會原地改寫 mp4（檔案大小／mtime 改變），finalize 時登記的
+    # 驗收紀錄隨即失效；必須在混流後重新 ffprobe 驗證並登記，否則後續
+    # _validate_story_video 會因「Validated output changed after acceptance」
+    # 而失敗（run 48879650043 即因此失敗）。
+    production_core.validate_output(
+        "story_main.mp4", "Mini Story Main",
+        expected_duration=final_duration, tolerance=1.25,
+    )
     return {
         "dialogue_end": dialogue_end,
         "intro_duration_seconds": round(intro_duration, 3),
@@ -2740,6 +2748,14 @@ def render_short_story(story, main_result, production_core=None):
     print(
         f"[Minimal] Shorts 字幕已混流進 mp4：{short_subtitle_mux['event_count']} 個事件，"
         f"{short_subtitle_mux['embedded_stream_count']} 條 mov_text 軌"
+    )
+    # 與主片相同：字幕混流原地改寫 mp4，finalize_short_output 登記的驗收紀錄
+    # 隨即失效；混流後重新 ffprobe 驗證並登記，否則 render_optional_output
+    # 的 validate 會因「Validated output changed after acceptance」而失敗。
+    production_core.validate_output(
+        "story_short.mp4", "Minimal Story Shorts",
+        expected_duration=short_final_duration, tolerance=1.25,
+        expected_dimensions=(int(W), int(H)),
     )
     production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
