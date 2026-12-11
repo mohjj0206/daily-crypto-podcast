@@ -13,12 +13,16 @@ import time
 from contextlib import contextmanager
 
 _DEFAULT_LIMITS = {
-    "api_requests": 24,
-    "video_scores": 220,
+    # 編輯器建議詞會讓每幕多 1-3 組 Pixabay 搜尋（主題詞優先），一集 9 幕
+    # 的搜尋次數從約 12 次上升到約 30 次；舊上限 24 會讓後段場景搜不到。
+    "api_requests": 48,
+    # 每幕最多 10 支來源、多偏移取段，CLIP 排序的篩選次數隨之上升；
+    # 單一來源多偏移不重複計分，額度只算不同候選的首次篩選。
+    "video_scores": 320,
     "image_scores": 56,
-    "downloads": 180,
+    "downloads": 240,
     "image_api_requests": 12,
-    "elapsed_seconds": 12 * 60,
+    "elapsed_seconds": 18 * 60,
 }
 _ENV_NAMES = {
     "api_requests": "BROLL_MAX_API_REQUESTS",
