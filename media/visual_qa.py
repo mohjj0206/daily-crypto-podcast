@@ -14,7 +14,7 @@ FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT * 3
 # not hard limits on how long an editorial slide may remain on screen.
 VISUAL_QA_PROFILES = {
     "short": {"sample_interval_seconds": 1.5, "max_samples": 48, "still_run_warning_seconds": 4.5},
-    "main": {"sample_interval_seconds": 3.0, "max_samples": 600, "still_run_warning_seconds": 24.0},
+    "main": {"sample_interval_seconds": 3.0, "max_samples": 600, "still_run_warning_seconds": 15.0},
 }
 
 
@@ -37,11 +37,13 @@ def _frame_luma_metrics(frame):
 def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT,
                           black_mean_threshold=None, black_std_threshold=None,
                           duplicate_difference_threshold=None, stall_ratio_threshold=None,
+                          luma_average_floor=None, luma_minimum_floor=None,
                           sample_interval_seconds=6.0):
     """Analyze concatenated RGB24 frames using validated operator-configurable thresholds."""
     if any(value is None for value in (
         black_mean_threshold, black_std_threshold,
         duplicate_difference_threshold, stall_ratio_threshold,
+        luma_average_floor, luma_minimum_floor,
     )):
         from scripts.production_rules import visual_qa_rules
         rules = visual_qa_rules()
@@ -49,6 +51,8 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         black_std_threshold = rules["black_std_threshold"] if black_std_threshold is None else black_std_threshold
         duplicate_difference_threshold = rules["duplicate_difference_threshold"] if duplicate_difference_threshold is None else duplicate_difference_threshold
         stall_ratio_threshold = rules["stall_ratio_threshold"] if stall_ratio_threshold is None else stall_ratio_threshold
+        luma_average_floor = rules["luma_average_floor"] if luma_average_floor is None else luma_average_floor
+        luma_minimum_floor = rules["luma_minimum_floor"] if luma_minimum_floor is None else luma_minimum_floor
     frame_size = int(width) * int(height) * 3
     if frame_size <= 0:
         raise ValueError("Frame dimensions must be positive.")
@@ -87,6 +91,7 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
     current_still_run = 0
     current_still_start = None
     longest_still_start = None
+    still_runs = []
     for pair_index, difference in enumerate(differences):
         if difference <= duplicate_difference_threshold:
             if current_still_start is None:
@@ -96,9 +101,21 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
                 longest_still_run = current_still_run
                 longest_still_start = current_still_start
         else:
+            if current_still_run:
+                still_runs.append((current_still_start, current_still_run))
             current_still_run = 0
             current_still_start = None
+    if current_still_run:
+        still_runs.append((current_still_start, current_still_run))
     interval = max(0.001, float(sample_interval_seconds or 6.0))
+    still_run_list = [
+        {
+            "start_seconds": round(start * interval, 3),
+            "end_seconds": round((start + run) * interval, 3),
+            "duration_seconds": round(run * interval, 3),
+        }
+        for start, run in still_runs
+    ]
     longest_still_start_seconds = (
         round(longest_still_start * interval, 3)
         if longest_still_start is not None else None
@@ -144,6 +161,34 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "ratio": round(duplicate_ratio, 4),
             "message": "整體相鄰影格相似度偏高；需搭配連續靜止時長判斷，不單獨視為停格缺陷",
         })
+    average_luma = round(sum(luma_means) / len(luma_means), 3)
+    minimum_luma = round(min(luma_means), 3)
+    if average_luma < luma_average_floor:
+        warnings.append({
+            "code": "low_average_luma",
+            "average_luma": average_luma,
+            "floor": luma_average_floor,
+            "message": "成片平均亮度低於下限，畫面偏暗；請拉高投影片背景與圖表線條亮度後重渲",
+        })
+    below_minimum = [
+        round(index * interval, 3)
+        for index, value in enumerate(luma_means) if round(value, 3) < luma_minimum_floor
+    ]
+    if len(below_minimum) >= 2:
+        warnings.append({
+            "code": "low_minimum_luma",
+            "minimum_luma": minimum_luma,
+            "floor": luma_minimum_floor,
+            "count": len(below_minimum),
+            "timestamps_seconds": below_minimum,
+            "message": "成片出現多個過暗抽樣影格；請檢查該段背景與線條對比",
+        })
+    elif len(below_minimum) == 1:
+        observations.append({
+            "code": "isolated_low_luma_frame",
+            "timestamps_seconds": below_minimum,
+            "message": "僅有一個抽樣影格亮度低於下限，視為孤立觀察項，不單獨阻擋發布",
+        })
 
     return {
         "sample_count": frame_count,
@@ -153,10 +198,11 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         "longest_still_run_samples": longest_still_run,
         "longest_still_run_start_seconds": longest_still_start_seconds,
         "longest_still_run_end_seconds": longest_still_end_seconds,
+        "still_runs": still_run_list,
         "dark_frame_timestamps_seconds": [round(index * interval, 3) for index in black_indices],
         "observations": observations,
-        "average_luma": round(sum(luma_means) / len(luma_means), 3),
-        "minimum_luma": round(min(luma_means), 3),
+        "average_luma": average_luma,
+        "minimum_luma": minimum_luma,
         "average_frame_difference": round(
             sum(differences) / len(differences), 3
         ) if differences else None,
@@ -174,6 +220,41 @@ def profile_for_output(pipeline, label):
         from scripts.production_rules import visual_qa_rules
         profile["still_run_warning_seconds"] = visual_qa_rules()["main_still_run_warning_seconds"]
     return profile
+
+
+_STILL_BREAK_KINDS = ("chart_closeup", "broll", "number_animation")
+
+
+def plan_still_breaks(slide_starts, slide_durations, *, max_still_seconds=15.0):
+    """Plan visual cuts for slides that would otherwise stay static too long.
+
+    A slide longer than ``max_still_seconds`` gets a cut at every multiple of
+    that limit, alternating chart close-up, B-roll and number animation so the
+    same device is never used twice in a row on one slide. The plan is a
+    pre-render advisory: the renderer records it in the B-roll manifest and
+    the QA report so a human can verify the cuts landed.
+    """
+    limit = max(1.0, float(max_still_seconds or 15.0))
+    plan = []
+    for index, (start, duration) in enumerate(zip(slide_starts, slide_durations)):
+        start = float(start or 0.0)
+        duration = float(duration or 0.0)
+        if duration <= limit:
+            continue
+        cut_number = 0
+        cut_at = limit
+        while cut_at < duration:
+            plan.append({
+                "slide_index": index,
+                "start_seconds": round(start, 3),
+                "cut_seconds": round(start + cut_at, 3),
+                "cut_offset_seconds": round(cut_at, 3),
+                "slide_duration_seconds": round(duration, 3),
+                "kind": _STILL_BREAK_KINDS[cut_number % len(_STILL_BREAK_KINDS)],
+            })
+            cut_number += 1
+            cut_at += limit
+    return plan
 
 
 def _still_run_warning_threshold(profile, effective_interval):
