@@ -1607,7 +1607,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
     main_url = (
         f"https://www.youtube.com/watch?v={main_video_id}"
         if youtube_uploader.is_real_video_id(main_video_id)
-        else "https://is.gd/2JOYTF"
+        else youtube_uploader.LEDGER_URL
     )
     short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description = (
