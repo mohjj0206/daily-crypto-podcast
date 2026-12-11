@@ -54,6 +54,19 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertLessEqual(bounds["bottom"], 864)
         self.assertEqual(_estimate_wrapped_lines(caption_text, 970, 36), 4)
         self.assertEqual(result["overflow_findings"], [])
+        self.assertEqual(len(caption["text"]), 75)
+
+    def test_broll_caption_audit_uses_same_truncated_copy_as_renderer(self):
+        result = build_revideo_text_layout({
+            "mediaRole": "broll", "mediaComposition": "full_bleed",
+            "body": "以華爾街投資人的視角；將比特幣放進貨幣歷史；技術運作；機構採用；期貨與 ETF；投資起步及風險管理的脈絡中；以書中觀點為入口；另行更新 2026 年量子密碼學安全議題",
+        }, 1)
+        caption = next(item for item in result["elements"] if item["role"] == "media_caption")
+        self.assertEqual(caption["text"], caption["text"][:75])
+        self.assertGreaterEqual(caption["bounds_px"]["left"], 0)
+        self.assertLessEqual(caption["bounds_px"]["right"], 1920)
+        self.assertLessEqual(caption["bounds_px"]["bottom"], 864)
+        self.assertEqual(result["overflow_findings"], [])
 
     def test_records_each_text_element_style_color_coordinates_and_contrast(self):
         scene = {
