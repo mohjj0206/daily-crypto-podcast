@@ -234,7 +234,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     Math.max(1, manualPanelSpec?.mediaWidth ?? (manualPanelWidth - (isFullBleedManual ? 0 : 40))),
     Math.max(1, manualPanelSpec?.mediaHeight ?? (manualPanelHeight - (isFullBleedManual ? 0 : 40))),
   ];
-  const manualMediaTargetOpacity = manualPanelSpec?.opacity ?? (manualLayout === 'full_overlay' ? 0.34 : 1);
+  // 全螢幕素材必須是不透明前景層；簡報文字／資訊卡留在素材後方。
+  const manualMediaTargetOpacity = isFullBleedManual ? 1 : (manualPanelSpec?.opacity ?? 1);
   const manualMediaMotion = scene.manualMediaMotion ?? 'evidence';
   // 每筆人工素材依自己的 motion 參數進場；位移量小於素材框內距，不會露出框外。
   const manualMotionOffsetX = (motion: string): number => isFullBleedManual ? 0
@@ -314,34 +315,36 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         opacity={0}
       />,
     );
-    if (scene.mediaType === 'video') {
-      // Python 已把本幕所有人工素材（含素材之間以 B-roll 補滿的空檔）合成為
-      // 一支與本幕等長的靜音影片，所以從第 0 秒開始連續播放即可。
-      yield view.add(
-        <Video
-          ref={mediaVideoRef}
-          src={scene.media}
-          decoder={'web'}
-          play={true}
-          loop={true}
-          volume={0}
-          x={manualPanelX}
-          y={manualPanelY}
-          size={manualMediaSize}
-          opacity={0}
-        />,
-      );
-    } else {
-      yield view.add(
-        <Img
-          ref={mediaImageRef}
-          src={scene.media}
-          x={manualPanelX}
-          y={manualPanelY}
-          size={manualMediaSize}
-          opacity={0}
-        />,
-      );
+    if (!isFullBleedManual) {
+      if (scene.mediaType === 'video') {
+        // Python 已把本幕所有人工素材（含素材之間以 B-roll 補滿的空檔）合成為
+        // 一支與本幕等長的靜音影片，所以從第 0 秒開始連續播放即可。
+        yield view.add(
+          <Video
+            ref={mediaVideoRef}
+            src={scene.media}
+            decoder={'web'}
+            play={true}
+            loop={true}
+            volume={0}
+            x={manualPanelX}
+            y={manualPanelY}
+            size={manualMediaSize}
+            opacity={0}
+          />,
+        );
+      } else {
+        yield view.add(
+          <Img
+            ref={mediaImageRef}
+            src={scene.media}
+            x={manualPanelX}
+            y={manualPanelY}
+            size={manualMediaSize}
+            opacity={0}
+          />,
+        );
+      }
     }
   } else if (scene.media && scene.mediaType === 'video') {
     // B-roll frame geometry is selected per scene by the visual director.
@@ -1270,6 +1273,37 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
+  // 全螢幕人工素材延後建立，確保 Revideo 的繪製順序將影片／圖片放在所有簡報底板、
+  // 文字、資訊卡與圖表之上。字幕與主持人由後續外層合成，仍會保持在素材前景。
+  if (hasManualMedia && isFullBleedManual) {
+    if (scene.mediaType === 'video') {
+      yield view.add(
+        <Video
+          ref={mediaVideoRef}
+          src={scene.media}
+          decoder={'web'}
+          play={true}
+          loop={true}
+          volume={0}
+          x={manualPanelX}
+          y={manualPanelY}
+          size={manualMediaSize}
+          opacity={0}
+        />,
+      );
+    } else {
+      yield view.add(
+        <Img
+          ref={mediaImageRef}
+          src={scene.media}
+          x={manualPanelX}
+          y={manualPanelY}
+          size={manualMediaSize}
+          opacity={0}
+        />,
+      );
+    }
+  }
   const manualMediaJob = hasManualMedia
     ? (function* () {
         const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
