@@ -377,7 +377,9 @@ def prepare() -> tuple[dict, dict]:
     editorial_policy = research.get("editorial_policy") or {}
     policy_target_minutes = int(editorial_policy.get("target_minutes") or DEFAULT_TARGET_MINUTES)
     accepted = editorial_policy.get("accepted_duration_minutes") or {}
-    min_default = int(float(accepted.get("min", 10 if policy_target_minutes == 20 else policy_target_minutes * 0.9)) * 60)
+    # 目標片長只用來引導補稿；最低驗收依每集 editorial_policy，缺省一律 10 分鐘。
+    # 不可再以目標片長的 90% 推導最低驗收線，否則 40 分鐘目標會錯誤變成 36 分鐘門檻。
+    min_default = int(float(accepted.get("min", 10)) * 60)
     min_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_MIN_DURATION_SECONDS", str(min_default)))
     target_final_seconds = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS", str(policy_target_minutes * 60)))
     max_raw = os.environ.get("BOOK_DEEP_DIVE_MAX_DURATION_SECONDS", "").strip()
@@ -403,12 +405,12 @@ def prepare() -> tuple[dict, dict]:
     package, report = _build_package(script_text, research)
     report["duration_estimate"] = duration_estimate
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", str(policy_target_minutes)))
-    if target != policy_target_minutes:
-        raise ValueError(
-            f"Workflow 選擇 {target} 分鐘，但本集研究規格設定為 {policy_target_minutes} 分鐘；"
-            "請先同步本集 editorial_policy，避免錯用片長驗收。"
-        )
+    if target <= 0:
+        raise ValueError("Workflow 選擇的目標片長必須大於 0 分鐘")
+    # Workflow 的目標選擇可覆寫編輯建議值；它不會改變最低驗收與無上限政策。
+    report["editorial_target_minutes"] = policy_target_minutes
     report["target_minutes"] = target
+    report["target_override"] = target != policy_target_minutes
     report["accepted_duration_minutes"] = [round(min_final_seconds / 60, 3), None]
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     report["manual_image_audit"] = apply_manual_image_assets(package, episode_id=report["episode_id"])
