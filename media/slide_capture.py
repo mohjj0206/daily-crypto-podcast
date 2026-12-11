@@ -237,9 +237,9 @@ def capture_slide_video(
                     /caption|label|badge|eyebrow|pill|time|scene-overlay/i.test(className) ? 'label' : 'body';
                   const fontSize = parseFloat(style.fontSize) || 0;
                   const renderedFontSize = fontSize * stageScale;
-                  const minimum = role === 'title' ? Math.max(28, innerHeight * 0.03) :
+                  const minimum = role === 'title' ? Math.max(48, innerHeight * 0.045) :
                     role === 'label' ? Math.max(16, innerHeight * 0.014) :
-                    Math.max(22, innerHeight * 0.022);
+                    Math.max(42, innerHeight * 0.039);
                   const rgba = value => {
                     const match = String(value || '').match(/rgba?\\(([^)]+)\\)/i);
                     if (!match) return null;
@@ -350,8 +350,12 @@ def capture_slide_video(
                   low_contrast_count:textElements.filter(item=>item.visible_at_capture && item.contrast_status==='low').length,
                   unknown_contrast_count:textElements.filter(item=>item.visible_at_capture && item.contrast_status==='unknown').length,
                   text_overlap_count:textOverlapPairs.length,text_overlap_pairs:textOverlapPairs,
-                  minimum_body_font_size_px:Math.max(22,innerHeight*0.022),
-                  minimum_title_font_size_px:Math.max(28,innerHeight*0.03)},
+                  minimum_body_font_size_px:Math.max(42,innerHeight*0.039),
+                  minimum_title_font_size_px:Math.max(48,innerHeight*0.045)},
+                  mobile_preview_480p:{width_px:480,
+                    small_text_count:visibleTextItems.filter(item=>item.rendered_font_size_px*(480/innerWidth)<10).length,
+                    min_effective_font_px:visibleTextItems.length?+Math.min(...visibleTextItems.map(item=>item.rendered_font_size_px*(480/innerWidth))).toFixed(1):null,
+                    note:'480p 手機預覽等效字體：1920 寬的 42px 內文在 480p 約 10.5px；低於 10px 視為手機不可讀'},
                 occupancy:{content_bounds:rect(content),text_occupied_bounds:occupiedBounds,
                   text_occupied_bbox_ratio:frameArea ? +Math.min(1,occupiedArea/frameArea).toFixed(4) : null,
                   visual_regions:visualRegions,
