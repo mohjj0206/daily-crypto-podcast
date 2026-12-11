@@ -386,8 +386,13 @@ class ProductionCore:
         motion="slow_zoom_in",
         cache_success=False,
         explicit_scenes=False,
+        source_text=None,
     ):
-        """Resolve, optionally reuse, and ffprobe-validate a scene's B-roll reel."""
+        """Resolve, optionally reuse, and ffprobe-validate a scene's B-roll reel.
+
+        source_text: 該場景的中文口播／投影片文字；有提供時評分詞彙改用
+        編輯器的 suggested_editor_keywords(source_text)。
+        """
         self.last_asset_reused = False
         if self.broll_engine is None:
             raise RuntimeError("ProductionCore requires a B-roll engine to resolve scene assets.")
@@ -415,6 +420,7 @@ class ProductionCore:
             image_types=image_types,
             motion=motion,
             explicit_scenes=explicit_scenes,
+            source_text=source_text,
         )
         if not path:
             return None
