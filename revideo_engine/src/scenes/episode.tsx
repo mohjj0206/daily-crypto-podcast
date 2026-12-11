@@ -113,30 +113,75 @@ const clean = (value: unknown, max = 180): string =>
 
 // Revideo canvas textWrap does not reliably break long CJK runs without spaces.
 // Wrap by glyph-width budget before creating Txt nodes, not after clipping.
+// 與 Python media/slide_overlay_plan.py 的 _wrap_greedy 同規則：
+// 英數字串（代號、日期、百分比，如 MVRV、evergreen、2026-12-11）視為一個
+// 不可拆的詞，不從中間斷開；行首不放收尾標點，行尾不放開頭括號；
+// 超過 maxLines 時在最後一行結尾加「…」。舊版逐字換行會把 MVRV 拆成
+// MV／RV、把 evergreen 拆成 e／vergreen、把溫度計拆成溫度／計。
+const TOKEN_RE = /[A-Za-z0-9$#@][A-Za-z0-9._\-+/%$#@&',:]*[A-Za-z0-9%]|[A-Za-z0-9]|\s+|./g;
+const NO_LINE_START = new Set('，。、；：！？）」』》〉】…—％%,.;:!?)]}·・'.split(''));
+const NO_LINE_END = new Set('「『（《〈【([{“‘'.split(''));
 const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: number, rejectOverflow = false): string => {
   const source = String(value ?? '').replace(/\r/g, '').trim();
   if (!source) return '';
+  // 水平留白：行寬預留 1.5 個字級，避免文字貼到框邊（版面幾何契約）；
+  // 行尾標點懸掛與截斷改用不含留白的硬上限，與 Python 遙測同一組定義。
   const maxWidth = Math.max(fontSize * 4, width - fontSize * 1.5);
+  const limit = Math.max(fontSize * 3, width);
+  const softLimit = maxWidth;
   // 全形標點與假名也是全形寬度；只把漢字當全形會低估行寬而溢出文字框。
   const glyphWidth = (char: string): number => /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(char)
     ? fontSize * 1.04 : /[MW@#%]/.test(char) ? fontSize * 0.9
       : /[A-Z0-9]/.test(char) ? fontSize * 0.64 : fontSize * 0.56;
+  const textWidth = (text: string): number =>
+    Array.from(text).reduce((sum, char) => sum + glyphWidth(char), 0);
   const lines: string[] = [];
   for (const paragraph of source.split(/\n+/)) {
-    let line = ''; let used = 0;
-    for (const char of Array.from(paragraph)) {
-      const next = glyphWidth(char);
-      if (line && used + next > maxWidth) { lines.push(line); line = char; used = next; }
-      else { line += char; used += next; }
+    const cleaned = paragraph.split(/\s+/).join(' ');
+    if (!cleaned) continue;
+    let line: string[] = [];
+    let used = 0;
+    for (const token of cleaned.match(TOKEN_RE) ?? []) {
+      if (/^\s+$/.test(token)) {
+        if (line.length && line[line.length - 1] !== ' ') {
+          line.push(' ');
+          used += glyphWidth(' ');
+        }
+        continue;
+      }
+      const pieces = textWidth(token) <= softLimit ? [token] : Array.from(token);
+      for (const piece of pieces) {
+        const pieceWidth = textWidth(piece);
+        if (!line.length || used + pieceWidth <= softLimit) {
+          line.push(piece);
+          used += pieceWidth;
+          continue;
+        }
+        if (NO_LINE_START.has(piece) && used + pieceWidth <= limit) {
+          line.push(piece);
+          used += pieceWidth;
+          continue;
+        }
+        const carried: string[] = [];
+        while (line.length && (line[line.length - 1] === ' ' || NO_LINE_END.has(line[line.length - 1]))) {
+          const last = line.pop()!;
+          if (last !== ' ') carried.unshift(last);
+        }
+        if (line.length) lines.push(line.join('').replace(/\s+$/, ''));
+        line = [...carried, piece];
+        used = textWidth(line.join(''));
+      }
     }
-    if (line) lines.push(line);
+    if (line.length) lines.push(line.join('').replace(/\s+$/, ''));
   }
   if (lines.length > maxLines) {
     if (rejectOverflow) {
       throw new Error('Evidence 文字超出可用行數：' + lines.length + ' 行 > ' + maxLines + ' 行');
     }
     const clipped = lines.slice(0, maxLines);
-    clipped[maxLines - 1] = clipped[maxLines - 1].replace(/[，、；：,;:]?$/, '…');
+    let last = clipped[maxLines - 1].replace(/[，、；：,;:。. ]+$/, '');
+    while (last && textWidth(last + '…') > limit) last = last.slice(0, -1);
+    clipped[maxLines - 1] = last.replace(/[，、；：,;: ]+$/, '') + '…';
     return clipped.join('\n');
   }
   return lines.join('\n');
@@ -828,8 +873,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // 內文字體下限 42px（與每日投影片規則相同）：寧可刪字、減少行數，
     // 不要把字縮到 42px 以下。字級固定 42px；放不下時減少內文行數
     //（wrapForBox 截斷），不再縮小字級。
+    // 只有標題、沒有內文的卡片（如流程步驟）：標題可用 3 行，卡高夠時可用 4 行，
+    // 否則 42px 下流程句一定被截斷；有內文時標題仍限 2 行，留空間給內文。
     const fittedFontSize = 42;
     const detailFontSize = 42;
+    const headingMaxLines = safeDetail ? 2 : (innerHeight >= 260 ? 4 : 3);
     let detailMaxLines = 2;
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
@@ -842,7 +890,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     let textGap = safeDetail ? 20 : 0;
     let totalTextHeight = 0;
     for (let attempt = 0; attempt < 10; attempt++) {
-      fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, 2);
+      fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, headingMaxLines);
       fittedDetail = safeDetail
         ? wrapForBox(safeDetail, innerWidth, detailFontSize, detailMaxLines)
         : '';
@@ -1182,7 +1230,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
-      addCard(x, 45, width, 320,
+      // 流程卡高 360：標題-only 的卡片可用 4 行 42px（內高 272 ≥ 4 行所需 262），
+      // 320 高的卡片 3 行是上限，S1「以 2026-12-11 前可查證的公開資料」會被截掉 2 字。
+      addCard(x, 45, width, 360,
         clean(item.label || item.title || item.detail || item.value || '核心步驟', 28),
         clean(hasHeading ? (item.detail || item.value || '') : '', 75),
         '#39c6b0', index);
