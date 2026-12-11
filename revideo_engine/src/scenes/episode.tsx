@@ -212,13 +212,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
-  // Full-bleed B-roll must be composited after every slide node. Detect both the
-  // explicit visual-director composition and a genuinely canvas-sized media frame.
-  const isFullBleedBroll = scene.mediaRole === 'broll' && Boolean(scene.media && scene.mediaType)
-    && (
-      (overlay.composition || scene.mediaComposition) === 'full_bleed'
-      || (!brollFrame.framed && brollFrame.width >= 1800 && brollFrame.height >= 1000)
-    );
+  // B-roll（全螢幕與否）一律在背景層加入，不再區分 full-bleed：全幅影片
+  // 與非全幅媒體同一位置，在 dimmer／scrim／標題之前，避免蓋住簡報層。
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -322,10 +317,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         opacity={0}
       />,
     );
-    if (!isFullBleedManual) {
+    if (isFullBleedManual) {
+      // 全螢幕人工素材放在背景層：與非全螢幕人工素材同一位置加入，
+      // 在 dimmer／scrim／標題／資訊卡之前，畫面與標題可以同時看見。
+      // 字幕與主持人由後續外層合成，仍會保持在素材前景。
       if (scene.mediaType === 'video') {
-        // Python 已把本幕所有人工素材（含素材之間以 B-roll 補滿的空檔）合成為
-        // 一支與本幕等長的靜音影片，所以從第 0 秒開始連續播放即可。
         yield view.add(
           <Video
             ref={mediaVideoRef}
@@ -352,9 +348,38 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           />,
         );
       }
+    } else if (scene.mediaType === 'video') {
+      // Python 已把本幕所有人工素材（含素材之間以 B-roll 補滿的空檔）合成為
+      // 一支與本幕等長的靜音影片，所以從第 0 秒開始連續播放即可。
+      yield view.add(
+        <Video
+          ref={mediaVideoRef}
+          src={scene.media}
+          decoder={'web'}
+          play={true}
+          loop={true}
+          volume={0}
+          x={manualPanelX}
+          y={manualPanelY}
+          size={manualMediaSize}
+          opacity={0}
+        />,
+      );
+    } else {
+      yield view.add(
+        <Img
+          ref={mediaImageRef}
+          src={scene.media}
+          x={manualPanelX}
+          y={manualPanelY}
+          size={manualMediaSize}
+          opacity={0}
+        />,
+      );
     }
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'video') {
-    // 非全螢幕 B-roll 維持原本裁切框與圖層位置，避免蓋住旁邊的簡報欄位。
+  } else if (scene.media && scene.mediaType === 'video') {
+    // B-roll 一律在背景層加入（全螢幕與非全螢幕同一位置），在 dimmer／
+    // scrim／標題／數據卡之前：不透明全幅影片不再蓋住標題與資訊層。
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Video
@@ -369,7 +394,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         />
       </Rect>,
     );
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'image') {
+  } else if (scene.media && scene.mediaType === 'image') {
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Img ref={mediaImageRef} src={scene.media}
@@ -800,10 +825,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const safeDetail = clean(detail, 120);
     // Fit both text blocks into one shared vertical budget. The old fixed
     // heading/detail anchors could crowd the card when either block wrapped.
-    // Keep comparison/evidence card copy readable at 1080p. Never shrink
-    // body copy into the 18-20px range to force an overlong paragraph into a card.
-    let fittedFontSize = safeHeading.length > 42 ? 26 : safeHeading.length > 28 ? 28 : 30;
-    let detailFontSize = safeDetail.length > 92 ? 26 : safeDetail.length > 58 ? 27 : 28;
+    // 內文字體下限 42px（與每日投影片規則相同）：寧可刪字、減少行數，
+    // 不要把字縮到 42px 以下。字級固定 42px；放不下時減少內文行數
+    //（wrapForBox 截斷），不再縮小字級。
+    const fittedFontSize = 42;
+    const detailFontSize = 42;
+    let detailMaxLines = 2;
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
     let fittedHeading = '';
@@ -817,7 +844,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     for (let attempt = 0; attempt < 10; attempt++) {
       fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, 2);
       fittedDetail = safeDetail
-        ? wrapForBox(safeDetail, innerWidth, detailFontSize, 4)
+        ? wrapForBox(safeDetail, innerWidth, detailFontSize, detailMaxLines)
         : '';
       headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
       detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
@@ -828,8 +855,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
       totalTextHeight = headingHeight + textGap + detailHeight;
       if (totalTextHeight <= innerHeight) break;
-      if (detailFontSize > 26) detailFontSize -= 1;
-      else if (fittedFontSize > 26) fittedFontSize -= 1;
+      if (detailMaxLines > 1) detailMaxLines -= 1;
       else break;
     }
     // Keep the complete heading/body group centered and non-intersecting.
@@ -937,7 +963,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     textTargetX.push(x);
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
-    const headingFontSize = 28;
+    const headingFontSize = 42;
     const headingHeight = headingFontSize * 1.42 + 12;
     const textGap = detail ? 16 : 0;
     const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines, true);
@@ -1068,9 +1094,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const valFont = heroVal.length > 10 ? 44 : 56;
         const valHeight = Math.round(valFont * 1.38 + 14);
         const subCopy = [labelText, detailText].filter(Boolean).join('\n');
-        const subWrapped = wrapForBox(subCopy, innerW, 27, 4);
+        // 內文字體下限 42px：卡片副標固定 42px，最多 2 行，寧可刪字不縮字。
+        const subWrapped = wrapForBox(subCopy, innerW, 42, 2);
         const subLines = subWrapped ? subWrapped.split('\n').length : 1;
-        const subHeight = Math.round(subLines * 27 * 1.44 + 14);
+        const subHeight = Math.round(subLines * 42 * 1.44 + 14);
         const groupTop = 35 - (valHeight + 22 + subHeight) / 2;
         const valY = groupTop + valHeight / 2;
         const subY = groupTop + valHeight + 22 + subHeight / 2;
@@ -1094,7 +1121,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         view.add(
           <Txt ref={subRef} x={x} y={subY + 26} width={innerW} height={subHeight}
             textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-            fontSize={27} fontWeight={700} lineHeight={'134%'} fill={'#edf2f7'} opacity={0}>
+            fontSize={42} fontWeight={700} lineHeight={'134%'} fill={'#edf2f7'} opacity={0}>
             {subWrapped}
           </Txt>,
         );
@@ -1141,8 +1168,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         // the lower 20% is reserved for subtitles and host avatars.
         <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
           textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-          fontSize={27} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
-          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 27, 5)}
+          fontSize={42} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
+          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 42, 3)}
         </Txt>,
       );
     });
@@ -1207,8 +1234,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 500, '核心證據', quoteCopy, roleAccent, 32, 8);
-    addEvidenceCard(480, 20, 620, 500, '可核對資料', supportCopy, '#39c6b0', 30, 8);
+    addEvidenceCard(-400, 20, 900, 500, '核心證據', quoteCopy, roleAccent, 42, 5);
+    addEvidenceCard(480, 20, 620, 500, '可核對資料', supportCopy, '#39c6b0', 42, 5);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
@@ -1279,68 +1306,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
-  // 全螢幕 B-roll 最後加入 scene graph，確保影片／圖片位於所有簡報遮罩、
-  // 標題、數據卡、時間軸及 slide text 前方。分割／局部 B-roll 不走此分支。
-  if (isFullBleedBroll) {
-    if (scene.mediaType === 'video') {
-      yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-          <Video
-            ref={mediaVideoRef}
-            src={scene.media}
-            decoder={'web'}
-            play={true}
-            loop={true}
-            volume={0}
-            scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
-          />
-        </Rect>,
-      );
-    } else {
-      yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-          <Img
-            ref={mediaImageRef}
-            src={scene.media}
-            scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
-          />
-        </Rect>,
-      );
-    }
-  }
-  // 全螢幕人工素材延後建立，確保 Revideo 的繪製順序將影片／圖片放在所有簡報底板、
-  // 文字、資訊卡與圖表之上。字幕與主持人由後續外層合成，仍會保持在素材前景。
-  if (hasManualMedia && isFullBleedManual) {
-    if (scene.mediaType === 'video') {
-      yield view.add(
-        <Video
-          ref={mediaVideoRef}
-          src={scene.media}
-          decoder={'web'}
-          play={true}
-          loop={true}
-          volume={0}
-          x={manualPanelX}
-          y={manualPanelY}
-          size={manualMediaSize}
-          opacity={0}
-        />,
-      );
-    } else {
-      yield view.add(
-        <Img
-          ref={mediaImageRef}
-          src={scene.media}
-          x={manualPanelX}
-          y={manualPanelY}
-          size={manualMediaSize}
-          opacity={0}
-        />,
-      );
-    }
-  }
+  // 全螢幕 B-roll 與全螢幕人工素材已在背景層加入（背景／格線之後、
+  // dimmer／scrim／標題之前），此處不再重複加入，避免不透明全幅影片
+  // 蓋住標題、數據卡與 slide text。
   const manualMediaJob = hasManualMedia
     ? (function* () {
         const target = scene.mediaType === 'video' ? mediaVideoRef() : mediaImageRef();
