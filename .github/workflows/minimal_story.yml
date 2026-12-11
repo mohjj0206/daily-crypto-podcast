@@ -75,6 +75,26 @@ jobs:
           python -m scripts.mini_story_topic_pipeline --build-draft --mark-used
           ls -l mini_story_drafts/
 
+      - name: Commit used-topic update back to the branch (schedule only)
+        # 每週排程選題後，把 mini_story_used_topics.json 的更新自動提交回分支，
+        # 避免下週重複選題。用 Actions 內建 GITHUB_TOKEN（checkout 已帶憑證），
+        # 只提交這一個檔案；沒有變動就不提交、不 push。
+        # CHATGPT.TXT、dca_portfolio.json、evergreen_progress.json、history_db
+        # 不在此提交範圍，絕不自動提交它們。
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add knowledge_base/mini_story_used_topics.json
+          if git diff --cached --quiet; then
+            echo "已用題目清單沒有變動，不提交。"
+            exit 0
+          fi
+          git commit -m "chore(mini-story): 自動更新已用題目清單 [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"
+
       - name: Restore cross-run production learning history
         id: restore_learning_history
         uses: actions/cache/restore@v4
