@@ -268,10 +268,10 @@ def build_revideo_text_layout(scene, slide_index):
         support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
         # Match episode.tsx dedicated Evidence cards and validate their actual
         # text-safe rectangles rather than estimating pixel text from OCR output.
-        inner_height, heading_height, text_gap = 352, 52, 16
+        inner_height, heading_height, text_gap = 412, 52, 16
         for role, x, card_width, text, font_size, max_lines in (
-            ("evidence_quote", -400, 900, quote_text, 32, 6),
-            ("evidence_support", 480, 620, support_text, 30, 6),
+            ("evidence_quote", -400, 900, quote_text, 32, 8),
+            ("evidence_support", 480, 620, support_text, 30, 8),
         ):
             inner_width = card_width - 112
             line_count = _estimate_wrapped_lines(text, inner_width, font_size)
