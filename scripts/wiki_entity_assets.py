@@ -172,7 +172,8 @@ _EN_BUILDING_RE = re.compile(
 
 
 def _norm_key(entity_type: str, name: str) -> str:
-    return f"{entity_type}:{re.sub(r'[^a-z0-9\u4e00-\u9fff]+', '', str(name or '').lower())}"
+    normalized_name = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "", str(name or "").lower())
+    return f"{entity_type}:{normalized_name}"
 
 
 def _contains_alias(text: str, alias: str) -> bool:
