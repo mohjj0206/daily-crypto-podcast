@@ -274,6 +274,22 @@ class BrightnessTests(unittest.TestCase):
             [item["code"] for item in result["observations"]],
         )
 
+    def test_mini_story_canvas_and_native_fallback_meet_luma_floor(self):
+        """Mini Story slide canvas + native B-roll fallback must clear the
+        same average-luma floor (40) as the daily video; MVRV measured 23.6
+        because both surfaces were near-black (#080b12 / #07101f)."""
+        from broll_engine import NATIVE_FALLBACK_BASE_COLOR
+        from media.slide_overlay_plan import CANVAS_FILL
+
+        def luma(hex_color):
+            value = hex_color.lstrip("#")
+            red, green, blue = (int(value[i:i + 2], 16) for i in (0, 2, 4))
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        self.assertGreaterEqual(luma(CANVAS_FILL), 40.0)
+        self.assertGreaterEqual(luma(NATIVE_FALLBACK_BASE_COLOR), 40.0)
+        self.assertEqual(CANVAS_FILL, NATIVE_FALLBACK_BASE_COLOR)
+
     def test_chart_lines_are_thickened(self):
         import inspect
 
