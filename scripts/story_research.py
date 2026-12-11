@@ -39,8 +39,15 @@ def _extract_source_sections(material):
         # the explicit 【書本簡介】 preface. Keep it in the same source-section
         # contract as the authored acts so the shared Mini Story renderer
         # validates the exact same chapter set as Book Deep Dive preflight.
+        # 拆集（下）以後的【上集回顧】開場亦同：回顧投影片的 source_sections
+        # 就是「上集回顧」，原稿必須顯式成章，否則渲染驗證會認定章節不存在。
+        prefixes = []
         if re.search(r"^\s*【書本簡介】\s*$", material or "", re.M):
-            return ["書本簡介"] + sections
+            prefixes.append("書本簡介")
+        if re.search(r"^\s*【上集回顧】\s*$", material or "", re.M):
+            prefixes.append("上集回顧")
+        if prefixes:
+            return prefixes + sections
         return sections
 
     fallback_subsections = []
