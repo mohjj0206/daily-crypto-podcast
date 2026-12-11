@@ -898,6 +898,18 @@ class MiniStoryConfigurationTests(unittest.TestCase):
         self.assertIn("production_core.validate_output(", helper)
         self.assertIn("expected_dimensions=", helper)
 
+    def test_mini_story_revalidates_after_subtitle_mux(self):
+        # run 48879650043：字幕混流在 finalize 之後原地改寫 mp4，舊驗收紀錄
+        # 失效；主片與 Shorts 都必須在混流後重新驗證並登記，否則後續
+        # _validate_story_video 會因「Validated output changed after acceptance」失敗。
+        import inspect
+
+        for renderer in (build_minimal_story.render_main_story, build_minimal_story.render_short_story):
+            source = inspect.getsource(renderer)
+            mux_at = source.index("embed_subtitle_track(")
+            revalidate_at = source.index("production_core.validate_output(", mux_at)
+            self.assertGreater(revalidate_at, mux_at)
+
     def test_story_pages_preserve_model_visual_metadata(self):
         story = {
             "topic_title": "量子威脅",
