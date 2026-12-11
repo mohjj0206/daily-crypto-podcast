@@ -231,7 +231,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
 
     def test_transcript_section_extractor_accepts_bracketed_chapter_headings(self):
         script = "\n".join(
-            f"【第{number}章｜章節標題 {number}】\\n主持人 A（比特汪）：本章口播內容。"
+            f"【第{number}章｜章節標題 {number}】\n主持人 A（比特汪）：本章口播內容。"
             for number in ("一", "二", "三", "四", "五", "六")
         )
         self.assertEqual(
