@@ -42,19 +42,62 @@ EXCLUDED_TERMS = list(EXCLUDED_PLATFORMS)
 # 男主播唯一名稱為「比特汪」。任何「位元汪／位元犬」等錯誤譯名一律強制修正。
 _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 
-# C 方案（2026-12-12，取代 B 方案的統一語速）：全頻道基準語速維持 1.2x，
-# 情緒的語速起伏改由逐句 SSML prosody 承擔。SSML rate 是相對於 audioConfig
+# D 方案（2026-12-12，取代 C 方案的標籤／標點情緒）：敘事角色→TTS 情緒管線。
+# C 方案的問題：整段對白共用一個 [tag] 情緒，serious／data 佔 49/60 段，
+# 多數子句落在音高接近的 serious（-3.5st）與 data（-1.0st），實測句間音高
+# 標準差只有男 1.70／女 1.54st（以對白時間軸 speaker 標籤重算，非 F0 分群
+# 假象）。D 方案改走三層：(1) 每個子句依敘事角色（提問／揭曉／反轉／笑點／
+# 結論）調整音高，讓同一段內的子句也有起伏；(2) 子句序號輪替 ±1.0st 微抖動
+# 與 ±3% 語速微抖動，避免連續子句停在同一音高；(3) 情緒表本身加寬到
+# 11.0st（serious -5.0 到 excited +6.0）。[tag] 仍是段落基準情緒；角色
+# 調整只在 serious／data／analytical 基準上作用（excited／debate 本來就高，
+# 不再疊加）。全頻道基準語速維持 1.2x，SSML rate 是相對於 audioConfig
 # 1.2x 基準的相對倍率（有效語速 = 1.2 × rate），不是絕對語速；audioConfig
-# 不再依情緒另外加乘，否則興奮句會衝到 1.4x 以上。音高拉開到 8.5 個半音，
-# 讓每句的平均音高真的聽得出段落對比（舊版多半落在 analytical／data，
-# 句間平均音高標準差只有約 2 個半音，聽起來平淡）。
+# 不再依情緒另外加乘，否則興奮句會衝到 1.4x 以上。
 _EMOTION = {
-    "excited": {"rate": "105%", "pitch": "+5.0st", "break": "90ms"},
-    "serious": {"rate": "84%", "pitch": "-3.5st", "break": "360ms"},
-    "data": {"rate": "84%", "pitch": "-1.0st", "break": "310ms"},
-    "analytical": {"rate": "98%", "pitch": "+1.5st", "break": "190ms"},
-    "debate": {"rate": "96%", "pitch": "+4.0st", "break": "100ms"},
+    "excited": {"rate": "105%", "pitch": "+6.0st", "break": "90ms"},
+    "serious": {"rate": "84%", "pitch": "-5.0st", "break": "360ms"},
+    "data": {"rate": "84%", "pitch": "-0.5st", "break": "310ms"},
+    "analytical": {"rate": "98%", "pitch": "+2.0st", "break": "190ms"},
+    "debate": {"rate": "96%", "pitch": "+5.0st", "break": "100ms"},
 }
+
+# 敘事角色→音高調整（半音）。同一子句符合多個角色時取最大者，不疊加。
+# 提問由句尾 ？／嗎／呢 另行處理（見 build_ssml_inner），不在此表。
+_ROLE_PITCH_DELTA = (
+    ("punchline", 4.0, re.compile(r"哈哈|好笑|笑死|冷笑話|開玩笑")),
+    ("reveal", 3.0, re.compile(r"其實|原來|真相|答案是|關鍵是|重點是|換句話說|白話說|說穿了")),
+    ("reversal", 2.5, re.compile(r"但是|可是|不過|然而|沒想到|結果|反過來|反過來看")),
+    ("conclusion", 1.5, re.compile(r"^所以|^總之|^總結|^記住|^最後|整理一下")),
+)
+
+# 子句序號輪替的微抖動：第一句維持基準音高／語速，第二句略高略快，
+# 第三句略低略慢，之後循環。保證連續子句不會停在同一音高。
+_CLAUSE_PITCH_JITTER_ST = (0.0, 1.0, -1.0)
+_CLAUSE_RATE_JITTER = (1.00, 1.03, 0.97)
+
+
+def _clause_role_pitch_delta(clause, emotion, multi_clause=False):
+    """敘事角色帶來的音高調整（半音）與角色名。
+
+    只調整 serious／data／analytical 這三個偏平的基準；excited／debate
+    本來就高，不再疊加。短感嘆句（≤14 字且以 ！結尾）視為笑點。
+    只有多子句段落才套用角色調整：單子句段落的音高由段落情緒標籤決定，
+    角色調整若直接抬升整段，會把段落中位數拉向中間、反而壓縮段落間的
+    音高標準差；多子句段落的角色調整製造段內對比，不動段落中位數。
+    """
+    if emotion in ("excited", "debate") or not multi_clause:
+        return 0.0, ""
+    text = str(clause or "")
+    stripped = text.strip()
+    core = re.sub(r"[。！？!?；;，、\s…]", "", stripped)
+    if len(core) <= 14 and stripped.endswith(("！", "!")):
+        return 4.0, "punchline"
+    best_delta, best_role = 0.0, ""
+    for role, delta, pattern in _ROLE_PITCH_DELTA:
+        if pattern.search(text) and delta > best_delta:
+            best_delta, best_role = delta, role
+    return best_delta, best_role
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
 
@@ -300,6 +343,7 @@ def build_ssml_inner(text, uniform_audio_rate=False):
     audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
+    clause_counter = [0]
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
@@ -331,12 +375,34 @@ def build_ssml_inner(text, uniform_audio_rate=False):
         # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
         is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
         style = _EMOTION[emotion]
-        pitch = "+2.0st" if is_question and emotion != "debate" else style["pitch"]
-        prosody = (
-            f'<prosody pitch="{pitch}">'
-            if uniform_audio_rate else
-            f'<prosody rate="{style["rate"]}" pitch="{pitch}">'
-        )
+        # 抖動序號跨段落連續累計，不在每段開頭重設，否則每段第一句都落在基準音高。
+        clause_index = clause_counter[0]
+        clause_counter[0] += 1
+        jitter_index = int(clause_index) % len(_CLAUSE_PITCH_JITTER_ST)
+        if is_question and emotion != "debate":
+            # 疑問句在段落基準音高上抬升 2.0st（不是固定 +2.0st 絕對值）：
+            # 舊版絕對值讓全片四成子句都擠在 +2.0st，段落中位數失去對比；
+            # 相對抬升讓嚴肅提問留在低音區、分析提問升到高音區，問句本身
+            # 的句尾上揚保留，段落間的音高分布也隨之拉開。
+            base_pitch = float(str(style["pitch"]).replace("st", ""))
+            pitch_value = base_pitch + 2.0 + _CLAUSE_PITCH_JITTER_ST[jitter_index]
+            pitch_value = max(-10.0, min(10.0, pitch_value))
+        else:
+            base_pitch = float(str(style["pitch"]).replace("st", ""))
+            role_delta, _role = _clause_role_pitch_delta(
+                clause, emotion, multi_clause=len(clauses) >= 2
+            )
+            pitch_value = (
+                base_pitch + role_delta + _CLAUSE_PITCH_JITTER_ST[jitter_index]
+            )
+            pitch_value = max(-10.0, min(10.0, pitch_value))
+        pitch = f"{pitch_value:+.1f}st"
+        if uniform_audio_rate:
+            prosody = f'<prosody pitch="{pitch}">'
+        else:
+            rate_value = float(str(style["rate"]).rstrip("%")) * _CLAUSE_RATE_JITTER[jitter_index]
+            rate = f"{rate_value:.1f}".rstrip("0").rstrip(".") + "%"
+            prosody = f'<prosody rate="{rate}" pitch="{pitch}">'
         spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
         spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
         # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
