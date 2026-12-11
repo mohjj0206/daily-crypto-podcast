@@ -276,7 +276,7 @@ def build_revideo_text_layout(scene, slide_index):
             detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
             text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
             size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
-            add("process_card", text, x, 45, width - 48, 280, size)
+            add("process_card", text, x, 45, width - 48, 360, size)
             if index < len(items) - 1:
                 add("process_arrow", "›", x + width / 2 + gap / 2, 45, 48, 80, 42,
                     "#e7b65c", CANVAS_FILL, "native_canvas", 900)
