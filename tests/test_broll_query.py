@@ -265,6 +265,16 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertFalse(any("server room" in query for query in queries))
         self.assertFalse(any("financial district" in query for query in queries))
 
+    def test_statistics_scene_gets_bell_curve_alternatives_not_medical_monitors(self):
+        # MVRV S6 Z-Score：「curve + monitor」會被 Pixabay 解讀成心電圖監測儀；
+        # 必須補上 bell curve／normal distribution 這種具辨識度的查詢。
+        queries = build_search_queries(
+            "statistics bell curve standard deviation chart monitor",
+            explicit_scenes=True,
+        )
+        self.assertIn("normal distribution bell curve chart", queries)
+        self.assertIn("statistics data graph", queries)
+
     def test_candidate_pool_oversamples_for_clip_rejections_and_spreads_queries(self):
         one_query = broll_engine._candidate_search_plan(1, 1)
         several_queries = broll_engine._candidate_search_plan(2, 4)
