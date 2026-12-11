@@ -25,6 +25,20 @@ def _dialogue_match_text(value: str) -> str:
     return _clean_dialogue_text(str(value or "")).strip()
 
 
+def _is_auto_curated_asset(entry: dict, asset_id: str) -> bool:
+    """判斷是否為自動策展產生的素材（錨點／素材庫參照過期時可跳過不擋片）。
+
+    新版策展器標 auto_generated / ai_auto；Mini Story 舊版策展器以
+    mini_auto_c{章}_p{段} 機械命名（章節／段落座標），從未人工指定。
+    人工編輯器指定的素材不帶這些標記，仍維持硬失敗。
+    """
+    if entry.get("auto_generated") is True:
+        return True
+    if str(entry.get("asset_origin") or "") == "ai_auto":
+        return True
+    return str(asset_id or "").startswith("mini_auto_")
+
+
 def apply_manual_image_assets(
     package: dict,
     manifest_path: Path | None = None,
@@ -74,8 +88,18 @@ def apply_manual_image_assets(
         raise ValueError("每集視覺素材必須是陣列")
     story_data = package.get("story") if isinstance(package.get("story"), dict) else package
     slides = (story_data or {}).get("slides") or []
-    seen, seen_anchors, audit = set(), set(), []
-    for entry in entries:
+    seen, seen_anchors, audit, skipped = set(), set(), [], []
+    # 自動策展重跑時段落位移會讓同一 id 出現兩次：舊筆錨點已過期、新筆
+    # 才對得上目前腳本（run 48839999332 即因此整支失敗）。自動素材以
+    # 後出現者為準，舊筆跳過不擋整支片；人工素材 id 重複仍是設定錯誤，
+    # 維持硬失敗。
+    last_auto_index = {}
+    for index, item in enumerate(entries):
+        if isinstance(item, dict):
+            item_id = str(item.get("id") or "").strip()
+            if item_id and _is_auto_curated_asset(item, item_id):
+                last_auto_index[item_id] = index
+    for entry_index, entry in enumerate(entries):
         if not isinstance(entry, dict):
             raise ValueError("視覺素材每筆設定都必須是 JSON 物件")
         asset_id = str(entry.get("id") or "").strip()
@@ -83,7 +107,17 @@ def apply_manual_image_assets(
         source_url = str(entry.get("source_url") or "").strip()
         library_asset_key = str(entry.get("library_asset_key") or "").strip().lower()
         anchor = str(entry.get("anchor_text") or "").strip()
-        if not asset_id or asset_id in seen:
+        # 自動策展產生的素材（auto_generated / ai_auto；Mini Story 舊版
+        # 策展器以 mini_auto_c{章}_p{段} 機械命名）錨點會隨腳本修改而過期；
+        # 過期時跳過並記錄，不擋整支片。人工指定的素材錨點對不上仍是硬錯誤。
+        is_auto = _is_auto_curated_asset(entry, asset_id)
+        if not asset_id:
+            raise ValueError("視覺素材 id 不可空白或重複")
+        if is_auto and last_auto_index.get(asset_id) != entry_index:
+            skipped.append({"id": asset_id, "chapter": entry.get("chapter"), "anchor_text": anchor, "reason": "duplicate_auto_id_superseded"})
+            print(f"[Manual Assets] 跳過被取代的自動素材 {asset_id}：同一 id 已由較新的策展紀錄取代")
+            continue
+        if asset_id in seen:
             raise ValueError("視覺素材 id 不可空白或重複")
         seen.add(asset_id)
         expected_prefix = f"assets/{pipeline}/{episode_id}/"
@@ -107,6 +141,14 @@ def apply_manual_image_assets(
                         library_record = candidate
                         break
             if not library_record:
+                # 素材庫是跨次快取還原的加密包（Actions cache），key 會隨快取
+                # 輪替而消失（run 48892059024：064bec37… 在 48864577133 存的
+                # 快取裡已不存在，整支製片在開頭即硬失敗）。自動策展素材跳過
+                # 並記錄，改用自動視覺；人工指定素材仍硬失敗。
+                if is_auto:
+                    skipped.append({"id": asset_id, "chapter": entry.get("chapter"), "anchor_text": anchor, "library_asset_key": library_asset_key, "reason": "library_asset_not_found"})
+                    print(f"[Manual Assets] 跳過自動素材 {asset_id}：素材庫找不到 {library_asset_key}（快取已輪替），改用自動視覺")
+                    continue
                 raise ValueError(f"素材庫找不到素材 {library_asset_key}；請重新載入素材清單")
             if not library_record.get("auto_reuse", True) or library_record.get("license_status") not in ("commercial_allowed_with_restrictions", "original"):
                 raise ValueError(f"素材 {asset_id} 的授權狀態不允許人工使用")
@@ -160,6 +202,10 @@ def apply_manual_image_assets(
         except (TypeError, ValueError):
             raise ValueError(f"素材 {asset_id} 的章節或時間設定必須是數字")
         if chapter is not None and not 0 <= chapter < len(slides):
+            if is_auto:
+                skipped.append({"id": asset_id, "chapter": chapter, "anchor_text": anchor, "reason": "chapter_out_of_range"})
+                print(f"[Manual Assets] 跳過過期自動素材 {asset_id}：chapter {chapter} 超出分鏡範圍（共 {len(slides)} 幕）")
+                continue
             raise ValueError(f"素材 {asset_id} 的 chapter 超出分鏡範圍")
         if anchor:
             anchor_key = (chapter, anchor)
@@ -204,9 +250,17 @@ def apply_manual_image_assets(
             if (match_anchor and match_anchor in joined) or (not anchor and chapter == index):
                 matches.append((index, slide, joined))
         if len(matches) != 1:
+            if is_auto:
+                skipped.append({"id": asset_id, "chapter": chapter, "anchor_text": anchor, "reason": f"anchor_matches_{len(matches)}"})
+                print(f"[Manual Assets] 跳過過期自動素材 {asset_id}：anchor_text 對應 {len(matches)} 幕（腳本修改後錨點已失效）")
+                continue
             raise ValueError(f"素材 {asset_id} 的 anchor_text 必須唯一對應一幕；目前找到 {len(matches)} 幕")
         _, slide, joined = matches[0]
         if match_anchor and joined.count(match_anchor) != 1:
+            if is_auto:
+                skipped.append({"id": asset_id, "chapter": chapter, "anchor_text": anchor, "reason": "anchor_duplicate_in_scene"})
+                print(f"[Manual Assets] 跳過過期自動素材 {asset_id}：旁白錨點在該幕出現不只一次")
+                continue
             raise ValueError(f"素材 {asset_id} 的旁白錨點必須在該幕口播中只出現一次")
         fraction = joined.find(match_anchor) / max(1, len(joined)) if match_anchor else 0.0
         content_sha256 = None
@@ -266,6 +320,7 @@ def apply_manual_image_assets(
         "manifest": str(manifest_path.relative_to(root)),
         "asset_count": len(audit),
         "assets": audit,
+        "skipped_stale_auto_assets": skipped,
     }
 
 
