@@ -91,6 +91,19 @@ def wrap_short_display_lines(text, max_units, max_lines=2):
         for offset in range(1, len(remaining)):
             acc += _char_units(remaining[offset - 1])
             if acc > max_units + 0.01:
+                # 行尾標點懸掛：下一行不能以收尾標點開頭（rank 會把該斷點判 0 分），
+                # 寧可本行多出一個全形字寬，把「，」留在行尾，也不要為了避開標點
+                # 把「溫度計」拆成「溫度／計」。只允許多出的那一個字是收尾標點。
+                if remaining[offset - 1] in "，。！？、；：）」』》〉】…" and acc <= max_units + 1.01:
+                    score = rank(cursor + offset)
+                    if score > 0:
+                        left = remaining[:offset].strip()
+                        right = remaining[offset:].strip()
+                        if _units(left) >= 1.6 and _units(right) >= 1.6:
+                            key = (score, acc, offset)
+                            if best_key is None or key > best_key:
+                                best_key = key
+                                best_index = offset
                 break
             score = rank(cursor + offset)
             if score <= 0:
