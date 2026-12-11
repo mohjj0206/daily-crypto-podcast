@@ -250,7 +250,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
 
   if (scene.mediaRole !== 'native' && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
-    view.add(<Rect x={0} y={-385} width={1720} height={150} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
+    view.add(<Rect x={0} y={-330} width={1720} height={180} radius={18} fill={'rgba(5,12,23,0.88)'} stroke={'rgba(255,255,255,0.14)'} lineWidth={1} />);
   }
   view.add(
     <Txt
