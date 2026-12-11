@@ -619,8 +619,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 400, '核心證據', quoteCopy, roleAccent, 24, 8);
-    addEvidenceCard(480, 20, 620, 400, '可核對資料', supportCopy, '#39c6b0', 22, 8);
+    addEvidenceCard(-400, 20, 900, 440, '核心證據', quoteCopy, roleAccent, 32, 6);
+    addEvidenceCard(480, 20, 620, 440, '可核對資料', supportCopy, '#39c6b0', 30, 6);
   } else {
     const quote = clean(scene.quote || body || title, 220);
     addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
