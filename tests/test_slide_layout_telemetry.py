@@ -26,6 +26,8 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["coordinates_px"]["y"], y + 540)
                 self.assertEqual(caption["coordinates_px"]["width"], width)
                 self.assertEqual(caption["coordinates_px"]["height"], height)
+                self.assertEqual(caption["background_color"], "rgba(5,12,23,0.97)")
+                self.assertEqual(caption["contrast_status"], "pass")
 
     def test_records_each_text_element_style_color_coordinates_and_contrast(self):
         scene = {
@@ -49,14 +51,16 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertIsNotNone(title["contrast_ratio"])
         self.assertTrue(all(item["background_color"] for item in result["elements"]))
 
-    def test_marks_media_backdrop_contrast_as_unknown_instead_of_guessing(self):
+    def test_media_titles_and_full_bleed_captions_use_declared_high_contrast_panels(self):
         result = build_revideo_text_layout({
             "title": "鏈上支付", "layout": "evidence", "mediaRole": "broll",
             "body": "觀察實際支付使用情況",
         }, 1)
         title = next(item for item in result["elements"] if item["role"] == "title")
-        self.assertEqual(title["contrast_status"], "unknown")
-        self.assertEqual(result["unknown_contrast_count"], 2)
+        caption = next(item for item in result["elements"] if item["role"] == "media_caption")
+        self.assertEqual(title["contrast_status"], "pass")
+        self.assertEqual(caption["contrast_status"], "pass")
+        self.assertEqual(result["unknown_contrast_count"], 0)
 
     def test_empty_comparison_side_is_a_layout_defect(self):
         result = build_revideo_text_layout({
