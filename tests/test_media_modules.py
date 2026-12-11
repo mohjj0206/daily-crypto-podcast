@@ -1029,22 +1029,22 @@ class TTSModuleTests(unittest.TestCase):
 
     def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
         ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
-        self.assertIn('rate="104%" pitch="-2.8st"', ssml)
-        self.assertIn('rate="120%" pitch="+4.0st"', ssml)
+        self.assertIn('rate="84%" pitch="-3.5st"', ssml)
+        self.assertIn('rate="105%" pitch="+5.0st"', ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
     def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
         ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
-        self.assertIn('rate="104%" pitch="-2.8st"', ssml)
-        self.assertIn('rate="120%" pitch="+4.0st"', ssml)
+        self.assertIn('rate="84%" pitch="-3.5st"', ssml)
+        self.assertIn('rate="105%" pitch="+5.0st"', ssml)
 
     def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
         ssml = build_ssml_inner(
             "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
         )
-        serious = 'rate="104%" pitch="-2.8st"'
-        excited = 'rate="120%" pitch="+4.0st"'
+        serious = 'rate="84%" pitch="-3.5st"'
+        excited = 'rate="105%" pitch="+5.0st"'
         self.assertEqual(ssml.count(serious), 1)
         self.assertEqual(ssml.count(excited), 1)
         self.assertLess(ssml.index(serious), ssml.index(excited))
@@ -1056,8 +1056,8 @@ class TTSModuleTests(unittest.TestCase):
             "[serious]第一句說明風險。第二句補充風險。"
             "[debate]第三句提出質疑？"
         )
-        self.assertEqual(ssml.count('rate="104%" pitch="-2.8st"'), 2)
-        self.assertEqual(ssml.count('rate="112%" pitch="+3.4st"'), 1)
+        self.assertEqual(ssml.count('rate="84%" pitch="-3.5st"'), 2)
+        self.assertEqual(ssml.count('rate="96%" pitch="+4.0st"'), 1)
 
     def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
         ssml = build_ssml_inner(
