@@ -212,6 +212,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
+  // Full-bleed B-roll must be composited after every slide node. Detect both the
+  // explicit visual-director composition and a genuinely canvas-sized media frame.
+  const isFullBleedBroll = scene.mediaRole === 'broll' && Boolean(scene.media && scene.mediaType)
+    && (
+      (overlay.composition || scene.mediaComposition) === 'full_bleed'
+      || (!brollFrame.framed && brollFrame.width >= 1800 && brollFrame.height >= 1000)
+    );
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -346,9 +353,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         );
       }
     }
-  } else if (scene.media && scene.mediaType === 'video') {
-    // B-roll frame geometry is selected per scene by the visual director.
-    // 媒體放在裁切容器內：鏡頭推移只在框內發生，不會漂到文字欄上。
+  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'video') {
+    // 非全螢幕 B-roll 維持原本裁切框與圖層位置，避免蓋住旁邊的簡報欄位。
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Video
@@ -363,7 +369,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         />
       </Rect>,
     );
-  } else if (scene.media && scene.mediaType === 'image') {
+  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'image') {
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Img ref={mediaImageRef} src={scene.media}
@@ -1273,6 +1279,37 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
+  // 全螢幕 B-roll 最後加入 scene graph，確保影片／圖片位於所有簡報遮罩、
+  // 標題、數據卡、時間軸及 slide text 前方。分割／局部 B-roll 不走此分支。
+  if (isFullBleedBroll) {
+    if (scene.mediaType === 'video') {
+      yield view.add(
+        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+          <Video
+            ref={mediaVideoRef}
+            src={scene.media}
+            decoder={'web'}
+            play={true}
+            loop={true}
+            volume={0}
+            scale={mediaInitialScale}
+            size={[brollFrame.width, brollFrame.height]}
+          />
+        </Rect>,
+      );
+    } else {
+      yield view.add(
+        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+          <Img
+            ref={mediaImageRef}
+            src={scene.media}
+            scale={mediaInitialScale}
+            size={[brollFrame.width, brollFrame.height]}
+          />
+        </Rect>,
+      );
+    }
+  }
   // 全螢幕人工素材延後建立，確保 Revideo 的繪製順序將影片／圖片放在所有簡報底板、
   // 文字、資訊卡與圖表之上。字幕與主持人由後續外層合成，仍會保持在素材前景。
   if (hasManualMedia && isFullBleedManual) {
