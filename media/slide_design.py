@@ -16,6 +16,71 @@ LEGACY_LAYOUTS = {
 }
 RENDER_LAYOUTS = {"quote_impact":"impact_quote","versus_split":"versus_clash","news_highlight":"news_highlight","metric_cards":"metric_cards","process_flow":"process_flow","timeline":"timeline_visual","bar_comparison":"bar_comparison","metric_spotlight":"metric_spotlight"}
 
+# 一張投影片一個主張：畫面同時出現的數字上限為 3 個，其餘數字隨旁白
+# 依序浮現，不再一次擠在同一頁。內文字體下限 42px（1920 寬），寧可刪字
+# 不要把字縮到 42px 以下。
+MAX_VISIBLE_NUMBERS_PER_SLIDE = 3
+MIN_BODY_FONT_PX = 42
+MIN_TITLE_FONT_PX = 48
+_NUMBER_PATTERN = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
+
+def count_visible_numbers(design):
+    """Count distinct numbers visible on one slide (cards, points, body text)."""
+    elements = design.get("visual_elements") if isinstance(design, dict) else {}
+    elements = elements if isinstance(elements, dict) else {}
+    texts = []
+    for key in ("quote", "headline", "excerpt", "takeaway", "body", "detail", "value"):
+        value = elements.get(key)
+        if isinstance(value, str):
+            texts.append(value)
+    for key in ("supporting_points", "left_points", "right_points"):
+        for item in elements.get(key) or []:
+            if isinstance(item, str):
+                texts.append(item)
+    for card in elements.get("cards") or []:
+        if isinstance(card, dict):
+            for field in ("label", "value", "trend", "detail"):
+                if isinstance(card.get(field), str):
+                    texts.append(card[field])
+    seen = set()
+    for text in texts:
+        for match in _NUMBER_PATTERN.findall(text):
+            seen.add(match.strip("$").replace(",", ""))
+    return len(seen)
+
+
+def audit_slide_density(design):
+    """One claim per slide: at most MAX_VISIBLE_NUMBERS_PER_SLIDE numbers on screen."""
+    number_count = count_visible_numbers(design)
+    passed = number_count <= MAX_VISIBLE_NUMBERS_PER_SLIDE
+    return {
+        "number_count": number_count,
+        "max_allowed": MAX_VISIBLE_NUMBERS_PER_SLIDE,
+        "passed": passed,
+        "claim": "一張投影片一個主張，畫面最多 3 個數字" if passed else "畫面數字超過 3 個，請拆分投影片或改由旁白依序帶出",
+        "action": None if passed else "split_slide_or_move_numbers_to_narration",
+    }
+
+
+def audit_body_font_floor(font_sizes):
+    """Body text must stay at or above MIN_BODY_FONT_PX; trim copy instead of shrinking.
+
+    ``font_sizes`` is an iterable of (role, font_size_px) pairs. Returns the
+    list of violations; an empty list means every body-sized text passes.
+    """
+    violations = []
+    for role, size in font_sizes or []:
+        if str(role or "").lower() == "title":
+            floor = MIN_TITLE_FONT_PX
+        else:
+            floor = MIN_BODY_FONT_PX
+        if size is not None and float(size) < floor:
+            violations.append({
+                "role": role, "font_size_px": size, "floor_px": floor,
+                "action": "trim_copy_do_not_shrink",
+            })
+    return violations
+
 def _text(value, limit=180):
     """Keep slide copy within its visual budget without silently cutting mid-sentence."""
     cleaned = re.sub(r"\s+", " ", str(value or "")).strip()
@@ -192,14 +257,14 @@ def normalize_slide_design(slide, index=1):
         if not raw_cards and isinstance(source.get("metrics"), list):
             raw_cards = source.get("metrics")
         cards = []
-        for item in raw_cards[:4]:
+        for item in raw_cards[:3]:
             if not isinstance(item, dict): continue
             card = {"label":_text(item.get("label"),42),"value":_text(item.get("value"),48),"trend":_text(item.get("trend"),48),"detail":_text(item.get("detail") or item.get("description"),100)}
             if card["label"] or card["value"]: cards.append(card)
         if not cards:
-            labels, values, trends = _items(raw.get("labels"),4,42), _items(raw.get("values"),4,48), _items(raw.get("trends"),4,48)
+            labels, values, trends = _items(raw.get("labels"),3,42), _items(raw.get("values"),3,48), _items(raw.get("trends"),3,48)
             cards = [{"label":label,"value":values[i] if i < len(values) else "","trend":trends[i] if i < len(trends) else "","detail":""} for i,label in enumerate(labels)]
-        elements["cards"] = cards[:4]
+        elements["cards"] = cards[:3]
     keywords = _items(source.get("highlight_keywords"),3,32) or _items(source.get("emphasis_words"),3,32) or _items(source.get("highlights"),3,32)
     if not keywords and _text(source.get("title"),32):
         keywords = [_text(source.get("title"),32)]
@@ -207,7 +272,9 @@ def normalize_slide_design(slide, index=1):
     render_layout = preserved_legacy or RENDER_LAYOUTS[requested]
     if not explicit_layout_type and not preserved_legacy and requested == "metric_cards":
         render_layout = "chart_spotlight"
-    return {"layout_type":requested,"layout":render_layout,"highlight_keywords":keywords,"visual_elements":elements,"_layout_type_explicit":explicit_layout_type}
+    design = {"layout_type":requested,"layout":render_layout,"highlight_keywords":keywords,"visual_elements":elements,"_layout_type_explicit":explicit_layout_type}
+    design["density_audit"] = audit_slide_density(design)
+    return design
 
 def _highlight(value, keywords):
     result = html.escape(_text(value))
@@ -337,7 +404,7 @@ def build_metric_cards_markup(elements, keywords):
     cards = elements.get("cards") if isinstance(elements,dict) else []
     cards = cards if isinstance(cards,list) else []
     markup = []
-    for card in cards[:4]:
+    for card in cards[:3]:
         label, trend = html.escape(_text(card.get("label"),42)), html.escape(_text(card.get("trend"),48))
         value, detail = _highlight(card.get("value"),keywords), _highlight(card.get("detail"),keywords)
         trend_html = '<span class="metric-trend">' + trend + "</span>" if trend else ""
