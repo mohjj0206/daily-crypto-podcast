@@ -25,7 +25,8 @@ def _clean(value):
         for key in ("text", "detail", "label", "title", "value"):
             if value.get(key) is not None:
                 return _clean(value.get(key))
-    return "\n".join(" ".join(line.split()) for line in str(value).splitlines()).strip()
+    return "
+".join(" ".join(line.split()) for line in str(value).splitlines()).strip()
 
 
 def _rgb(value):
@@ -75,7 +76,8 @@ def _estimate_wrapped_lines(value, width, font_size):
         return 0
     max_width = max(font_size * 4, width - font_size * 1.5)
     total = 0
-    for paragraph in text.split("\n") or [text]:
+    for paragraph in text.split("
+") or [text]:
         used = 0.0
         has_chars = False
         for char in paragraph:
@@ -183,7 +185,8 @@ def build_revideo_text_layout(scene, slide_index):
             x = -chart_width / 2 + gap * (index + 0.5)
             label = _chart_axis_label(point.get("label") or ("項目 " + str(index + 1)))
             value = _clean(point.get("display") or point.get("value"))[:24]
-            add("chart_label_value", label + "\n" + value,
+            add("chart_label_value", label + "
+" + value,
                 x, 275, gap - 12, 90, 26, "#f7f8fa", "#080b12", "native_canvas", 700)
     elif ("comparison" in layout or "versus" in layout) and "bar" not in layout:
         for role, x, heading, values, fallback in (
@@ -191,7 +194,8 @@ def build_revideo_text_layout(scene, slide_index):
             ("comparison_right", 430, scene.get("rightTitle") or "限制與風險", scene.get("right") or [], "仍需留意的限制與風險"),
         ):
             detail = "；".join(_clean(value) for value in values if _clean(value))
-            text = "\n".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
+            text = "
+".join(value for value in (_clean(heading), _clean(detail or fallback)) if value)
             add(role, text, x, 35, 712, 340, 32, WHITE, DARK_CARD, "declared_card_fill")
         add("comparison_versus", "VS", 0, 35, 120, 100, 58,
             "#f5c56b", "#080b12", "native_canvas", 900)
@@ -204,7 +208,8 @@ def build_revideo_text_layout(scene, slide_index):
         gap = span / (len(items) - 1) if len(items) > 1 else 0
         for index, item in enumerate(items):
             x = -span / 2 + index * gap if len(items) > 1 else 0
-            text = "\n".join(
+            text = "
+".join(
                 _clean(item.get(key)) for key in ("time", "date", "label", "title", "detail", "value")
                 if _clean(item.get(key))
             )
@@ -223,7 +228,8 @@ def build_revideo_text_layout(scene, slide_index):
             has_heading = bool(item.get("label") or item.get("title"))
             heading = item.get("label") or item.get("title") or item.get("detail") or item.get("value") or "核心步驟"
             detail = (item.get("detail") or item.get("value") or "") if has_heading else ""
-            text = "\n".join(value for value in (_clean(heading), _clean(detail)) if value)
+            text = "
+".join(value for value in (_clean(heading), _clean(detail)) if value)
             size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
             add("process_card", text, x, 45, width - 48, 280, size)
             if index < len(items) - 1:
@@ -241,20 +247,24 @@ def build_revideo_text_layout(scene, slide_index):
             x = -total / 2 + width / 2 + index * (width + gap)
             has_heading = bool(item.get("label") or item.get("title"))
             heading = item.get("label") or item.get("title") or item.get("value") or item.get("detail") or "關鍵數據"
-            detail = "\n".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
-            text = "\n".join(value for value in (_clean(heading), detail) if value)
+            detail = "
+".join(_clean(value) for value in (item.get("value"), item.get("detail")) if _clean(value)) if has_heading else ""
+            text = "
+".join(value for value in (_clean(heading), detail) if value)
             size = 26 if len(text) > 104 else 28 if len(text) > 82 else 30 if len(text) > 60 else 34
             add("metric_card", text, x, 35, width - 48, 290, size)
     elif "evidence" in layout or "news" in layout:
         quote = _clean(scene.get("quote") or scene.get("title"))[:170]
         source = _clean(scene.get("source"))[:72]
         supporting = scene.get("supporting") or []
-        support_detail = "\n".join(
+        support_detail = "
+".join(
             str(index + 1) + ". " + _clean(item.get("detail") or item.get("value") or item.get("label"))[:45]
             for index, item in enumerate(supporting)
             if _clean(item.get("detail") or item.get("value") or item.get("label"))
         )
-        quote_text = "\n".join(value for value in (quote, "來源：" + source if source else "") if value)
+        quote_text = "
+".join(value for value in (quote, "來源：" + source if source else "") if value)
         support_text = support_detail or _clean(scene.get("body"))[:180] or "依來源資料交叉核對"
         # Match episode.tsx dedicated Evidence cards and validate their actual
         # text-safe rectangles rather than estimating pixel text from OCR output.
@@ -275,7 +285,8 @@ def build_revideo_text_layout(scene, slide_index):
             add(role, text, x, 20, inner_width, inner_height, font_size,
                 WHITE, DARK_CARD, "declared_card_fill", 650)
     else:
-        quote_text = "\n".join(
+        quote_text = "
+".join(
             value for value in (_clean(scene.get("quote") or scene.get("body") or title), _clean(scene.get("source")))
             if value
         )
@@ -407,7 +418,8 @@ def append_layout_summary(audit_path, layout):
     output = os.path.join(os.path.dirname(path) or ".", "story_slide_layout_summary.json")
     with open(output, "w", encoding="utf-8") as handle:
         json.dump(summary, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
+        handle.write("
+")
     return summary
 
 def append_stage_layout_summary():
@@ -459,5 +471,6 @@ def append_stage_layout_summary():
     output = "slide_layout_cross_scene_summary.json"
     with open(output, "w", encoding="utf-8") as handle:
         json.dump(summary, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
+        handle.write("
+")
     return summary
