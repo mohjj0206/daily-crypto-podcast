@@ -696,27 +696,29 @@ def _probe_media_duration(media_path):
         return None
 
 
-def _concat_reencode(list_path, output_path, width, height, *, timeout=90):
+def _concat_reencode(list_path, output_path, width, height, *, timeout=90, duration=None):
     """Join mixed B-roll/photo/native clips using one normalized video profile.
 
     Stream-copy concat is fragile when photo-motion and native clips have
     different H.264 time bases or encoder metadata. Re-encode the mixed
-    timeline to a predictable 24fps/yuv420p profile instead.
+    timeline to a predictable 24fps/yuv420p profile instead. duration trims
+    the output to the scene length (used when looping media overshoots it).
     """
     video_filter = (
         f"scale={width}:{height}:force_original_aspect_ratio=increase,"
         f"crop={width}:{height},fps=24,setsar=1,format=yuv420p"
     )
-    return subprocess.run(
-        [
-            "ffmpeg", "-y", "-v", "error",
-            "-f", "concat", "-safe", "0", "-i", list_path,
-            "-vf", video_filter, "-an",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-            "-r", "24", "-pix_fmt", "yuv420p", output_path,
-        ],
-        check=True, capture_output=True, text=True, timeout=timeout,
-    )
+    command = [
+        "ffmpeg", "-y", "-v", "error",
+        "-f", "concat", "-safe", "0", "-i", list_path,
+        "-vf", video_filter, "-an",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
+        "-r", "24", "-pix_fmt", "yuv420p",
+    ]
+    if duration is not None:
+        command += ["-t", f"{float(duration):.3f}"]
+    command.append(output_path)
+    return subprocess.run(command, check=True, capture_output=True, text=True, timeout=timeout)
 
 
 def _cache_dir(cache_dir):
@@ -1600,32 +1602,24 @@ def fetch_pixabay_broll_reel(
                     print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
                     return image_reel
 
-                # 照片先補足最多 180 秒；長段剩餘部分以原生動態簡報背景補齊，避免提前黑屏。
-                remainder = max(0.0, target_duration - image_duration)
+                # 照片循環重播填滿場景（同一張照片 zoompan 慢推重播），不再用
+                # lavfi 格子補尾：格子是空畫面的主因，且 concat 逾時曾拖垮整幕。
                 width, height = _ORIENTATION_WH[orient]
                 reel_path = os.path.join(
                     cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
                 )
+                loop_seconds = image_duration
+                loop_paths = [image_reel]
+                while loop_seconds + 0.15 < target_duration and len(loop_paths) < 32:
+                    loop_paths.append(image_reel)
+                    loop_seconds += image_duration
                 try:
                     with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
-                        fallback_path = os.path.join(work, "native_motion.mp4")
                         concat_path = os.path.join(work, "concat.txt")
-                        subprocess.run(
-                            [
-                                "ffmpeg", "-y", "-f", "lavfi", "-i",
-                                f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                                "-vf",
-                                f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                                "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                                f"s={width}x{height}:fps=24,format=yuv420p",
-                                "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                                "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                            ],
-                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                        )
-                        _write_concat_list(concat_path, [image_reel, fallback_path])
+                        _write_concat_list(concat_path, loop_paths)
                         _concat_reencode(
-                            concat_path, reel_path, width, height, timeout=90,
+                            concat_path, reel_path, width, height,
+                            timeout=90, duration=target_duration,
                         )
                     final_duration = _probe_media_duration(reel_path)
                     if final_duration is not None and final_duration + 0.15 >= target_duration:
@@ -1634,7 +1628,7 @@ def fetch_pixabay_broll_reel(
                             "image_only_fallback_selected",
                             query=(queries[0] if queries else ""),
                             duration_seconds=round(image_duration, 3),
-                            native_fallback_seconds=round(remainder, 3),
+                            looped_media_seconds=round(loop_seconds - image_duration, 3),
                             query_count=len(queries),
                             path=os.path.basename(reel_path),
                         )
@@ -1656,11 +1650,11 @@ def fetch_pixabay_broll_reel(
     successful_segments = 0
     segment_manifest = []
     # 同一來源只取開頭 4-5 秒會讓一集 9 幕、每幕 80-120 秒的背景幾乎全是
-    # 原生格子：每幕最多 3-4 支片 x 5 秒只有約 15 秒實景。Pixabay 來源多半
+    # 循環重播：每幕最多 3-4 支片 x 5 秒只有約 15 秒實景。Pixabay 來源多半
     # 10-30 秒，改以多偏移取段：第一輪取開頭，第二輪起取 [n*clip_seconds,
     # (n+1)*clip_seconds) 的不同片段，同一支來源最多貢獻 4 段、整段最多
     # 24 段；同一來源的不同偏移是不同畫面，不算重複使用。額度／耗時上限
-    # 仍由 broll_budget 把關，耗盡時直接停在原生補尾。
+    # 仍由 broll_budget 把關，耗盡時直接停在循環補滿。
     max_reel_segments = 24
     max_offsets_per_source = 4
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
@@ -1823,38 +1817,50 @@ def fetch_pixabay_broll_reel(
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
                 )
-        if remainder > 0.5:
-            fallback_path = os.path.join(work, "motion_fallback.mp4")
-            try:
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y", "-f", "lavfi", "-i",
-                        f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                        "-vf",
-                        f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                        "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                        f"s={width}x{height}:fps=24,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                        "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                    ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                )
-                timeline_paths.append(fallback_path)
-            except (OSError, subprocess.SubprocessError) as error:
-                _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
-                return None
-        if len(timeline_paths) == 1:
+        # 剩餘時間以循環既有媒體填滿（影片 loop、照片 zoompan 重播），不再
+        # 用 lavfi 格子補尾：格子是空畫面的主因，且 concat 逾時曾拖垮整幕。
+        # timeline_paths 目前是 [影片串接, (照片)]；量測實際長度後依序重播
+        # 直到填滿場景，最後裁到場景長度。
+        media_seconds = [
+            _probe_media_duration(media_path) or 0.0
+            for media_path in timeline_paths
+        ]
+        base_seconds = sum(media_seconds)
+        base_paths = list(timeline_paths)
+        base_durations = list(media_seconds)
+        loop_rounds = 0
+        while (
+            sum(media_seconds) + 0.15 < target_duration
+            and loop_rounds < 64
+            and any(seconds > 0 for seconds in base_durations)
+        ):
+            for media_path, seconds in zip(base_paths, base_durations):
+                if sum(media_seconds) + 0.15 >= target_duration or loop_rounds >= 64:
+                    break
+                timeline_paths.append(media_path)
+                media_seconds.append(seconds)
+                loop_rounds += 1
+        looped_seconds = round(max(0.0, sum(media_seconds) - base_seconds), 3)
+        if loop_rounds:
+            _audit_broll(
+                "media_looped_to_fill_scene",
+                query=(queries[0] if queries else ""),
+                looped_seconds=looped_seconds,
+                loop_rounds=loop_rounds,
+                query_count=len(queries),
+            )
+        if len(timeline_paths) == 1 and not loop_rounds:
             os.replace(concat_path, reel_path)
         else:
             _write_concat_list(list_path, timeline_paths)
             try:
                 _concat_reencode(
-                    list_path, reel_path, width, height, timeout=120,
+                    list_path, reel_path, width, height,
+                    timeout=120, duration=target_duration,
                 )
             except (OSError, subprocess.SubprocessError) as error:
                 _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
+                print(f"[Pixabay B-Roll] 影片／圖片串接失敗，退回原生動態背景：{error}")
                 return None
 
     # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
