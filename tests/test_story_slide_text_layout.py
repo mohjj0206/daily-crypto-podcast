@@ -97,7 +97,13 @@ class StorySlideTextLayoutTests(unittest.TestCase):
         self.assertIn('const detailRef = detail ? createRef<Txt>() : null', source)
         self.assertIn('textWrap={false}', source)
         self.assertNotIn('const cardText =', source)
-        self.assertIn('Math.min(360, gap ? gap - 40 : 620), 27, 5', source)
+        self.assertIn('Math.min(360, gap ? gap - 40 : 620), 42, 3', source)
+        # MVRV S1：舊版逐字換行把 MVRV 拆成 MV／RV、evergreen 拆成 e／vergreen。
+        # wrapForBox 必須按詞切分（英數字串不可拆），且標題-only 卡片可用 4 行。
+        self.assertIn('const TOKEN_RE =', source)
+        self.assertIn('const NO_LINE_START =', source)
+        self.assertIn('headingMaxLines', source)
+        self.assertIn('addCard(x, 45, width, 360,', source)
 
 
 if __name__ == "__main__":
