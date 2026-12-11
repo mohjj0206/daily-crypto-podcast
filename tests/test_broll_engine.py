@@ -315,6 +315,8 @@ class BrollDurationProbeTests(unittest.TestCase):
             with patch.object(broll_engine, "_api_key", return_value="test-key"), \
                  patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
                  patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
+                 patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
                  patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
                 result = broll_engine.fetch_pixabay_broll_reel(
                     "bitcoin mining", 8, cache_dir=directory, max_clips=1
@@ -789,10 +791,10 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             "BROLL_MAX_SECONDS": "",
             "BROLL_MAX_IMAGE_API_REQUESTS": "",
         }):
-            self.assertEqual(broll_budget._limit("downloads"), 180)
-            self.assertEqual(broll_budget._limit("video_scores"), 220)
+            self.assertEqual(broll_budget._limit("downloads"), 240)
+            self.assertEqual(broll_budget._limit("video_scores"), 320)
             self.assertEqual(broll_budget._limit("image_scores"), 56)
-            self.assertEqual(broll_budget._limit("elapsed_seconds"), 720)
+            self.assertEqual(broll_budget._limit("elapsed_seconds"), 1080)
             self.assertEqual(broll_budget._limit("image_api_requests"), 12)
 
     def test_budget_limits_are_atomic_and_reset_per_episode(self):
@@ -1277,3 +1279,120 @@ class EditorKeywordSelectionTests(unittest.TestCase):
                 item.get("event") == "library_rejected"
                 for item in broll_engine.get_episode_audit()
             ))
+
+
+class EditorSuggestedKeywordTests(unittest.TestCase):
+    """suggested_editor_keywords mirrors the asset editor's table exactly."""
+
+    def test_mvrv_narration_maps_to_bitcoin_terms(self):
+        from media.broll_query import suggested_editor_keywords
+
+        terms = suggested_editor_keywords(
+            "MVRV 是溫度計，不是水晶球。市值除以實現市值，比特幣的價格"
+            "在高點時平均獲利很高，投資人要留意風險。"
+        )
+        self.assertIn("Bitcoin", terms)
+        self.assertIn("BTC", terms)
+        self.assertIn("cryptocurrency", terms)
+        self.assertIn("financial risk", terms)
+        self.assertLessEqual(len(terms), 7)
+        # 「價格」規則本身存在，但本段前 7 個詞已滿時會被截掉（與編輯器相同）。
+        self.assertIn(
+            "cryptocurrency price chart",
+            suggested_editor_keywords("比特幣的價格在高點時回落。"),
+        )
+
+    def test_no_rule_match_falls_back_to_generic_terms(self):
+        from media.broll_query import suggested_editor_keywords
+
+        terms = suggested_editor_keywords("今天天氣很好，適合出門散步。")
+        self.assertEqual(
+            terms,
+            ["cryptocurrency industry", "digital finance", "technology startup"],
+        )
+
+    def test_plural_query_word_matches_singular_tag(self):
+        from media.broll_query import score_editor_keyword_match
+
+        asset = {"title": "fund flow money", "tags": "fund flow", "creator": ""}
+        result = score_editor_keyword_match(asset, ["fund flows"])
+        self.assertEqual(result["score"], 2)
+        self.assertTrue(result["accepted"])
+
+    def test_editor_terms_accept_bitcoin_tagged_clip_for_descriptive_query(self):
+        hit = {
+            "title": "bitcoin price chart",
+            "tags": "bitcoin, cryptocurrency, price chart, market",
+            "creator": "creator",
+        }
+        decision = broll_engine._editor_keyword_decision(
+            broll_engine._candidate_fields(hit),
+            "curve standard deviation chart monitor",
+            terms=["Bitcoin", "BTC", "cryptocurrency", "cryptocurrency price chart", "market data"],
+        )
+        self.assertTrue(decision["accepted"])
+        self.assertGreaterEqual(decision["score"], 4)
+        # 評分器會把詞轉小寫比對，matched_terms 以小寫回傳。
+        self.assertIn("bitcoin", decision["keyword"]["matched_terms"])
+
+
+class MultiOffsetReelTests(unittest.TestCase):
+    """One long source yields several distinct windows instead of one 5s take."""
+
+    def _fake_ffmpeg(self, calls):
+        def fake(command, **kwargs):
+            if command[0] == "ffprobe":
+                from types import SimpleNamespace
+                return SimpleNamespace(stdout="20.0")
+            calls.append(list(command))
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+        return fake
+
+    def test_one_twenty_second_source_fills_twenty_second_scene(self):
+        import random
+        from unittest.mock import patch
+
+        calls = []
+        # A fresh Pixabay id per run: the episode history remembers used ids,
+        # so a fixed id would be skipped as a duplicate on a repeat run.
+        asset_id = random.randint(100_000_000, 999_999_999)
+
+        def fake_query(query, orientation):
+            return [{
+                "id": asset_id,
+                "tags": "bitcoin blockchain market",
+                "duration": 20,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+                "pageURL": "https://pixabay.com/videos/example/",
+                "user": "creator",
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
+                 patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine, "score_video_relevance", return_value={
+                     "available": True, "accepted": True, "score": 0.25,
+                     "reason": "visual_match", "model": "test",
+                 }), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=self._fake_ffmpeg(calls)):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin blockchain", 20,
+                    cache_dir=directory, clip_seconds=5.0, max_clips=1,
+                )
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            trims = [c for c in calls if c[0] == "ffmpeg" and "-ss" in c and "-t" in c]
+            offsets = sorted(float(c[c.index("-ss") + 1]) for c in trims)
+            self.assertEqual(offsets, [0.0, 5.0, 10.0, 15.0])
