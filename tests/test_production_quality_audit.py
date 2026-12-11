@@ -508,18 +508,18 @@ class ProductionQualityAuditTests(unittest.TestCase):
             "typography": {
                 "title_font_size": 48,
                 "text_engine": "revideo",
-                "measurement": "renderer_declared_geometry; OCR retained as diagnostic only",
-                "small_text_count": 12,
+                "measurement": "renderer_declared_geometry; OCR disabled",
+                "small_text_count": 0,
             },
             "occupancy": {
-                "measurement": "renderer_declared_geometry; OCR bbox is diagnostic only",
+                "measurement": "renderer_declared_geometry; OCR disabled",
             },
             "topic_alignment": {"status": "review_topic_relevance"},
             "overflowDetails": [],
         }]
         result = audit_production_quality(manifest, self._output(), enable_asr=False)
         readability = result["dimensions"]["visual_design_readability"]
-        self.assertEqual(readability["status"], "partial")
+        self.assertEqual(readability["status"], "passed")
         self.assertEqual(readability["contract_only_audit_count"], 1)
         self.assertEqual(readability["pixel_measured_audit_count"], 0)
         self.assertEqual(readability["small_text_element_count"], 0)
