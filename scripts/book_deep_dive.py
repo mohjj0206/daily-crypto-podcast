@@ -18,7 +18,7 @@ import sys
 import tempfile
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -172,6 +172,218 @@ def _parse_script(text: str) -> tuple[list[dict], list[dict], list[dict], list[d
         if sum(len(item["text"]) for item in act["dialogue"]) < 500:
             raise ValueError(f"{act['title']} 口播不足 500 字元，請補足內容深度")
     return opening, book_intro, closing, acts, topic
+
+
+# Book Deep Dive 目標片長：每集 15–20 分鐘；超過 20 分鐘走拆集邏輯。
+BOOK_DEEP_DIVE_TARGET_MINUTES_RANGE = (15, 20)
+BOOK_DEEP_DIVE_MAX_PART_MINUTES = 20
+BOOK_DEEP_DIVE_CHARS_PER_SECOND = 5.85
+BOOK_DEEP_DIVE_PART_SUFFIXES = ("上", "中", "下", "四", "五", "六")
+
+
+def _spoken_chars_of(entries: list[dict]) -> int:
+    return sum(len(str(item.get("text") or "")) for item in entries)
+
+
+def estimate_part_minutes(spoken_chars: int, chars_per_second: float = BOOK_DEEP_DIVE_CHARS_PER_SECOND) -> float:
+    return round(float(spoken_chars) / (float(chars_per_second) * 60), 2)
+
+
+def resolve_workflow_episode_label(label: str) -> dict:
+    """解析 Workflow 手動選擇的集數標籤，取代脆弱的 selected[2:4] 切片。
+
+    接受三種寫法：目錄 episode_id（crypto_politics）、EP 編號標籤
+    （EP02｜比特幣從頭學、EP03）或完整中文／原文書名。EP02 以後的集數
+    （含 EP03）都走同一條 catalog 解析，不再只有 EP01 能被選到。
+    """
+    from scripts.book_deep_dive_catalog import load_catalog, normalize_title
+
+    raw = str(label or "").strip()
+    if not raw:
+        raise ValueError("Book Deep Dive 集數標籤不可空白")
+    catalog = load_catalog()
+    episodes = catalog.get("episodes") or []
+    for item in episodes:
+        if str(item.get("episode_id") or "") == raw:
+            return item
+    match = re.match(r"^EP(\d{1,3})\b", raw)
+    if match:
+        number = int(match.group(1))
+        found = [item for item in episodes if int(item.get("episode_number") or 0) == number]
+        if len(found) == 1:
+            return found[0]
+        raise ValueError(f"找不到唯一的集數編號：{raw}")
+    key = normalize_title(raw)
+    found = [
+        item for item in episodes
+        if normalize_title(str(item.get("title_zh") or "")) == key
+        or (str(item.get("title_original") or "") and normalize_title(str(item.get("title_original"))) == key)
+    ]
+    if len(found) == 1:
+        return found[0]
+    known = "、".join(
+        f"EP{int(item.get('episode_number') or 0):02d}｜{item.get('title_zh')}"
+        for item in episodes
+    )
+    raise ValueError(f"找不到唯一對應的 Book Deep Dive 集數：{label!r}。目前已登錄：{known}")
+
+
+def _generated_recap_opening(topic: str, previous_act_title: str, next_act_title: str) -> list[dict]:
+    """下集開場：回顧上集停點、預告本集起點；不編造上集沒有的數字與結論。"""
+    return [
+        {"role": "男", "text": f"上一集我們講到「{previous_act_title}」，這一集從「{next_act_title}」繼續往下拆。"},
+        {"role": "女", "text": "先說清楚：上集的結論與數字都還在，沒講完的論證這一集會補上出處與限制，不會直接跳結論。"},
+    ]
+
+
+def _generated_part_closing(topic: str, last_act_title: str, next_act_title: str) -> list[dict]:
+    """上集收尾：明確停點、預告下集起點；不是全集結尾，不下全集結論。"""
+    return [
+        {"role": "男", "text": f"這一集先停在「{last_act_title}」，下一集從「{next_act_title}」開始，繼續把沒講完的論證補上。"},
+        {"role": "女", "text": "提醒：本集內容僅供教育與研究，不構成投資建議；上下集的數字與來源，正式稿都會分開標示。"},
+    ]
+
+
+def split_book_episode(
+    script_text: str,
+    research: dict | None = None,
+    *,
+    target_minutes: int = BOOK_DEEP_DIVE_MAX_PART_MINUTES,
+    chars_per_second: float = BOOK_DEEP_DIVE_CHARS_PER_SECOND,
+) -> list[dict]:
+    """依六幕結構把超長腳本拆成上下集（或更多集）。
+
+    切分只發生在幕與幕之間：每集的口播都從該集自己的【開場】開始、
+    以該集自己的【結尾】結束，下集絕不直接從上一集的中間接續。
+    第一集保留原開場與【書本簡介】；第二集以後以【上集回顧】開場，
+    並以原結尾收尾。各集標題加（上）／（下）後綴，章節各自完整。
+    總長在目標內時回傳單集，不拆。
+    """
+    opening, book_intro, closing, acts, topic = _parse_script(script_text)
+    policy = (research or {}).get("editorial_policy") or {}
+    target = int(policy.get("split_at_minutes") or policy.get("target_minutes") or target_minutes)
+    cps = float(policy.get("estimated_chars_per_second") or chars_per_second)
+    target_chars = target * 60 * cps
+    episode_id = str((research or {}).get("episode_id") or EPISODE_ID)
+    total_chars = (
+        _spoken_chars_of(opening) + _spoken_chars_of(book_intro) + _spoken_chars_of(closing)
+        + sum(_spoken_chars_of(act["dialogue"]) for act in acts)
+    )
+    if total_chars <= target_chars:
+        return [{
+            "part_number": 1,
+            "total_parts": 1,
+            "title_suffix": "",
+            "part_title": topic,
+            "episode_id": episode_id,
+            "opening": opening,
+            "book_intro": book_intro,
+            "recap": [],
+            "acts": acts,
+            "closing": closing,
+            "chapters": ["書本簡介"] + [act["title"] for act in acts],
+            "spoken_chars": total_chars,
+            "estimated_minutes": estimate_part_minutes(total_chars, cps),
+            "split_after_act": None,
+        }]
+
+    import itertools
+    import math
+
+    act_chars = [_spoken_chars_of(act["dialogue"]) for act in acts]
+    part_count = max(2, math.ceil(total_chars / target_chars))
+    part_count = min(part_count, len(acts))
+
+    def part_minutes_for(cuts: tuple[int, ...]) -> list[float]:
+        bounds = [0, *cuts, len(acts)]
+        minutes: list[float] = []
+        for part_index in range(len(bounds) - 1):
+            start, end = bounds[part_index], bounds[part_index + 1]
+            chars = sum(act_chars[start:end])
+            if part_index == 0:
+                chars += _spoken_chars_of(opening) + _spoken_chars_of(book_intro)
+            else:
+                recap = _generated_recap_opening(topic, acts[start - 1]["title"], acts[start]["title"])
+                chars += _spoken_chars_of(recap)
+            if part_index == len(bounds) - 2:
+                chars += _spoken_chars_of(closing)
+            else:
+                part_closing = _generated_part_closing(topic, acts[end - 1]["title"], acts[end]["title"])
+                chars += _spoken_chars_of(part_closing)
+            minutes.append(round(chars / (cps * 60), 2))
+        return minutes
+
+    best_cuts: tuple[int, ...] | None = None
+    best_score: tuple[float, float] | None = None
+    for cuts in itertools.combinations(range(1, len(acts)), part_count - 1):
+        minutes = part_minutes_for(cuts)
+        score = (max(minutes), max(minutes) - min(minutes))
+        if best_score is None or score < best_score:
+            best_score = score
+            best_cuts = cuts
+    assert best_cuts is not None
+    bounds = [0, *best_cuts, len(acts)]
+    parts: list[dict] = []
+    for part_index in range(len(bounds) - 1):
+        start, end = bounds[part_index], bounds[part_index + 1]
+        part_acts = acts[start:end]
+        suffix = ""
+        if part_count == 2:
+            suffix = ("上", "下")[part_index]
+        elif part_count == 3:
+            suffix = ("上", "中", "下")[part_index]
+        elif part_count > 1:
+            suffix = BOOK_DEEP_DIVE_PART_SUFFIXES[part_index]
+        if part_index == 0:
+            part_opening = opening
+            part_intro = book_intro
+            part_recap: list[dict] = []
+            chapters = ["書本簡介"] + [act["title"] for act in part_acts]
+        else:
+            part_opening = _generated_recap_opening(topic, acts[start - 1]["title"], acts[start]["title"])
+            part_intro = []
+            part_recap = part_opening
+            chapters = ["上集回顧"] + [act["title"] for act in part_acts]
+        if part_index == len(bounds) - 2:
+            part_closing = closing
+        else:
+            part_closing = _generated_part_closing(topic, acts[end - 1]["title"], acts[end]["title"])
+        spoken = (
+            _spoken_chars_of(part_opening) + _spoken_chars_of(part_intro)
+            + sum(_spoken_chars_of(act["dialogue"]) for act in part_acts)
+            + _spoken_chars_of(part_closing)
+        )
+        parts.append({
+            "part_number": part_index + 1,
+            "total_parts": part_count,
+            "title_suffix": suffix,
+            "part_title": f"{topic}（{suffix}）" if suffix else topic,
+            "episode_id": episode_id,
+            "opening": part_opening,
+            "book_intro": part_intro,
+            "recap": part_recap,
+            "acts": part_acts,
+            "closing": part_closing,
+            "chapters": chapters,
+            "spoken_chars": spoken,
+            "estimated_minutes": estimate_part_minutes(spoken, cps),
+            "split_after_act": end if part_index < len(bounds) - 2 else None,
+        })
+    return parts
+
+
+def split_episode_parts_summary(parts: list[dict]) -> list[dict]:
+    """拆集計畫的精簡摘要（寫進 precheck report，不含完整口播）。"""
+    return [{
+        "part_number": part["part_number"],
+        "total_parts": part["total_parts"],
+        "title_suffix": part["title_suffix"],
+        "part_title": part["part_title"],
+        "chapters": list(part["chapters"]),
+        "act_count": len(part["acts"]),
+        "spoken_chars": part["spoken_chars"],
+        "estimated_minutes": part["estimated_minutes"],
+    } for part in parts]
 
 
 def _validate_research(research: dict) -> dict:
@@ -403,6 +615,20 @@ def prepare() -> tuple[dict, dict]:
     if script_text != SCRIPT_PATH.read_text(encoding="utf-8-sig"):
         SCRIPT_PATH.write_text(script_text, encoding="utf-8")
     package, report = _build_package(script_text, research)
+    # 超過 20 分鐘目標的腳本走拆集邏輯：preflight 即產出上下集計畫，
+    # 每集 15–20 分鐘、各有完整開頭收尾；不拆的集數維持單集。
+    split_parts = split_book_episode(script_text, research)
+    report["split_required"] = len(split_parts) > 1
+    report["split_parts"] = split_episode_parts_summary(split_parts)
+    if len(split_parts) > 1:
+        print(
+            "[Book Deep Dive Split] 本集超過 20 分鐘目標，拆成 "
+            + "、".join(
+                f"{part['part_title']}（約 {part['estimated_minutes']} 分鐘）"
+                for part in split_parts
+            )
+            + "；各集有完整開頭收尾，下集不直接從中間開始。"
+        )
     report["duration_estimate"] = duration_estimate
     target = int(os.environ.get("BOOK_DEEP_DIVE_TARGET_MINUTES", str(policy_target_minutes)))
     if target <= 0:
@@ -552,8 +778,21 @@ def _apply_book_cover_thumbnail(report: dict) -> dict:
         return {"status": "not_configured"}
     manifest = _read_json(manifest_path)
     selected = [item for item in manifest.get("assets", []) if isinstance(item, dict) and item.get("use_as_thumbnail")]
+    auto_selected = False
     if not selected:
-        return {"status": "not_configured"}
+        # 無勾選封面時自動用書籍封面當縮圖右側：取第一張書籍封面圖片，
+        # 不要求人工先勾選；沒有任何書籍封面時才維持 not_configured。
+        candidates = [
+            item for item in manifest.get("assets", [])
+            if isinstance(item, dict)
+            and str(item.get("type") or "") == "book_cover"
+            and str(item.get("media_type") or "image") == "image"
+            and str(item.get("file") or "").strip()
+        ]
+        if not candidates:
+            return {"status": "not_configured"}
+        selected = [candidates[0]]
+        auto_selected = True
     if len(selected) != 1:
         raise ValueError("每集影片縮圖只能指定一張書籍封面")
     asset = selected[0]
@@ -638,7 +877,7 @@ def _apply_book_cover_thumbnail(report: dict) -> dict:
     canvas.alpha_composite(cover.convert("RGBA"), (cover_x, cover_y))
     ImageDraw.Draw(canvas).rounded_rectangle((cover_x - 3, cover_y - 3, cover_x + cover.width + 3, cover_y + cover.height + 3), radius=5, outline=(255, 255, 255, 230), width=3)
     canvas.convert("RGB").save(thumb_path, "JPEG", quality=94, optimize=True)
-    return {"status": "applied", "asset_id": asset.get("id"), "file": relative, "thumbnail": str(thumb_path.name), "layout": "title_left_cover_right", "dimensions": "1280x720"}
+    return {"status": "applied", "asset_id": asset.get("id"), "file": relative, "thumbnail": str(thumb_path.name), "layout": "title_left_cover_right", "dimensions": "1280x720", "auto_selected_from_book_cover": auto_selected}
 
 
 def _build_book_chapter_timestamps(slide_titles: list[str], timeline: list[dict]) -> list[dict]:
@@ -1055,6 +1294,111 @@ def render() -> dict:
     return qa
 
 
+PUBLISH_LOG_PATH = ROOT / "book_deep_dive_publish_log.json"
+PUBLISH_MIN_INTERVAL_DAYS = 7
+
+
+def load_publish_log(log_path: Path | str | None = None) -> dict:
+    """讀取 Book Deep Dive 發佈時間記錄；沒有記錄檔視為尚未發佈過。"""
+    path = Path(log_path) if log_path else PUBLISH_LOG_PATH
+    if not path.is_file():
+        return {"schema_version": 1, "min_interval_days": PUBLISH_MIN_INTERVAL_DAYS, "publishes": []}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("publishes"), list):
+        raise ValueError(f"發佈記錄格式錯誤：{path}")
+    return data
+
+
+def check_publish_interval(
+    now: datetime | None = None,
+    log_path: Path | str | None = None,
+    min_interval_days: int = PUBLISH_MIN_INTERVAL_DAYS,
+) -> dict:
+    """發佈間隔檢查：每月 1 集、隔週再發下一集。
+
+    7 天內已有 Book Deep Dive 發佈時回傳 allowed=False；呼叫端改存預覽、
+    不發佈 YouTube，並印出原因。沒有發佈記錄時直接放行。
+    """
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    log = load_publish_log(log_path)
+    interval = int(log.get("min_interval_days") or min_interval_days)
+    last_at: datetime | None = None
+    for entry in log.get("publishes") or []:
+        try:
+            published_at = datetime.fromisoformat(str(entry.get("published_at") or ""))
+        except ValueError:
+            continue
+        if published_at.tzinfo is None:
+            published_at = published_at.replace(tzinfo=timezone.utc)
+        if last_at is None or published_at > last_at:
+            last_at = published_at
+    if last_at is None:
+        return {
+            "allowed": True,
+            "reason": "尚無 Book Deep Dive 發佈記錄，本次可發佈。",
+            "last_published_at": None,
+            "days_since_last_published": None,
+            "next_allowed_at": None,
+            "min_interval_days": interval,
+        }
+    days = (current - last_at).total_seconds() / 86400
+    if days < interval:
+        from datetime import timedelta
+
+        next_allowed = last_at + timedelta(days=interval)
+        return {
+            "allowed": False,
+            "reason": (
+                f"上次 Book Deep Dive 發佈於 {last_at.isoformat()}，"
+                f"距今僅 {days:.1f} 天，未滿 {interval} 天發佈間隔；"
+                "本次只存預覽，不發佈 YouTube，隔週再發下一集。"
+            ),
+            "last_published_at": last_at.isoformat(),
+            "days_since_last_published": round(days, 2),
+            "next_allowed_at": next_allowed.isoformat(),
+            "min_interval_days": interval,
+        }
+    return {
+        "allowed": True,
+        "reason": f"上次發佈距今 {days:.1f} 天，已滿 {interval} 天發佈間隔，本次可發佈。",
+        "last_published_at": last_at.isoformat(),
+        "days_since_last_published": round(days, 2),
+        "next_allowed_at": None,
+        "min_interval_days": interval,
+    }
+
+
+def record_publish(
+    episode_id: str,
+    result: dict | None = None,
+    now: datetime | None = None,
+    log_path: Path | str | None = None,
+) -> dict:
+    """成功發佈後寫入發佈時間記錄（輕量 JSON，不寫進 history_db）。"""
+    path = Path(log_path) if log_path else PUBLISH_LOG_PATH
+    log = load_publish_log(path)
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    entry = {
+        "episode_id": str(episode_id),
+        "published_at": current.isoformat(timespec="seconds"),
+        "video_id": str((result or {}).get("video_id") or (result or {}).get("main_video_id") or ""),
+        "status": "published",
+    }
+    publishes = [item for item in log.get("publishes") or [] if isinstance(item, dict)]
+    publishes.append(entry)
+    log = {
+        "schema_version": 1,
+        "min_interval_days": int(log.get("min_interval_days") or PUBLISH_MIN_INTERVAL_DAYS),
+        "publishes": publishes,
+    }
+    path.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return entry
+
+
 def publish() -> dict:
     if os.environ.get("TEST_MODE", "true").strip().lower() == "true":
         raise RuntimeError("TEST_MODE=true 禁止 YouTube 上傳")
@@ -1071,6 +1415,25 @@ def publish() -> dict:
         raise RuntimeError("人工指定素材未通過成片時間軸驗收，禁止發布")
     if qa.get("status") != "passed" or visual.get("status") != "passed":
         raise RuntimeError("影片 QA 或 Visual Quality 2.0 未通過，禁止發布")
+    # 發佈間隔檢查：做完先存預覽 Release、隔週再發下一集，不要同一天連發。
+    # 7 天內已有 Book Deep Dive 發佈時，本次只存預覽標記、不上傳 YouTube。
+    interval = check_publish_interval()
+    if not interval["allowed"]:
+        preview_only = {
+            "status": "preview_only",
+            "episode_id": EPISODE_ID,
+            "reason": interval["reason"],
+            "last_published_at": interval["last_published_at"],
+            "next_allowed_at": interval["next_allowed_at"],
+            "min_interval_days": interval["min_interval_days"],
+        }
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUTPUT_DIR / "BOOK_DEEP_DIVE_PREVIEW_ONLY.json").write_text(
+            json.dumps(preview_only, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"[Book Deep Dive Publish] {interval['reason']}本次只存預覽，不發佈 YouTube。")
+        return preview_only
+    print(f"[Book Deep Dive Publish] {interval['reason']}")
     video = OUTPUT_DIR / "book_deep_dive_main.mp4"
     thumb = OUTPUT_DIR / "book_deep_dive_thumb.jpg"
     subtitles = OUTPUT_DIR / "book_deep_dive_subs.ass"
@@ -1116,6 +1479,7 @@ def publish() -> dict:
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    record_publish(EPISODE_ID, result if isinstance(result, dict) else {})
     return result
 
 
@@ -1125,6 +1489,8 @@ def main() -> int:
     parser.add_argument("--preflight", action="store_true", help="Estimate duration and perform at most two source-grounded script expansions")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--split-plan", action="store_true", help="只印出本集的拆集計畫（超過 20 分鐘時拆上下集），不渲染")
+    parser.add_argument("--check-publish-interval", action="store_true", help="只檢查發佈間隔（7 天內已有發佈就改存預覽）；不論結果都以 exit 0 結束")
     parser.add_argument("--episode-id", default=os.environ.get("BOOK_DEEP_DIVE_EPISODE_ID", "crypto_king"))
     parser.add_argument("--book-title", default=os.environ.get("BOOK_DEEP_DIVE_BOOK_TITLE", ""))
     args = parser.parse_args()
@@ -1132,9 +1498,22 @@ def main() -> int:
         from scripts.book_deep_dive_catalog import resolve_episode
         args.episode_id = resolve_episode(args.book_title)["episode_id"]
     configure_episode(args.episode_id)
-    if sum((args.validate_only, args.preflight, args.render, args.publish)) != 1:
-        parser.error("choose exactly one of --validate-only, --preflight, --render, --publish")
-    if args.validate_only:
+    if args.check_publish_interval:
+        print(json.dumps(check_publish_interval(), ensure_ascii=False, indent=2))
+        return 0
+    if sum((args.validate_only, args.preflight, args.render, args.publish, args.split_plan)) != 1:
+        parser.error("choose exactly one of --validate-only, --preflight, --render, --publish, --split-plan")
+    if args.split_plan:
+        script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
+        research = _read_json(RESEARCH_PATH)
+        parts = split_book_episode(script_text, research)
+        print(json.dumps({
+            "episode_id": EPISODE_ID,
+            "target_minutes": int((research.get("editorial_policy") or {}).get("target_minutes") or DEFAULT_TARGET_MINUTES),
+            "split_required": len(parts) > 1,
+            "parts": split_episode_parts_summary(parts),
+        }, ensure_ascii=False, indent=2))
+    elif args.validate_only:
         script_text = SCRIPT_PATH.read_text(encoding="utf-8-sig")
         research = _read_json(RESEARCH_PATH)
         package, report = _build_package(script_text, research)
