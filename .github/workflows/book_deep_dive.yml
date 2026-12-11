@@ -105,8 +105,8 @@ jobs:
           minimum_duration_seconds = minimum_minutes * 60
           minimum_speech_seconds = max(0, minimum_duration_seconds - branding_seconds)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"min_duration_seconds={minimum_duration_seconds:g}\\n")
-              output.write(f"min_speech_seconds={minimum_speech_seconds:g}\\n")
+              output.write(f"min_duration_seconds={minimum_duration_seconds:g}\n")
+              output.write(f"min_speech_seconds={minimum_speech_seconds:g}\n")
           print(
               f"Duration acceptance: minimum {minimum_minutes:g} minutes; "
               "no maximum unless explicitly configured."
