@@ -967,7 +967,15 @@ class ThumbnailModuleTests(unittest.TestCase):
 
     def test_mini_story_thumbnail_includes_host_avatars(self):
         import build_minimal_story
+        import media_engine
         from PIL import Image
+
+        # 縮圖要畫文字，需要系統字型；語法檢查環境沒有 Noto 字型時跳過，
+        # 正式渲染環境（production container 有 Noto CJK）仍會跑這支測試。
+        try:
+            media_engine.get_system_font_path()
+        except RuntimeError:
+            self.skipTest("沒有可用的系統字型，無法渲染縮圖文字")
 
         story = {
             "topic_title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？",
