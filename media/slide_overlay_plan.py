@@ -35,8 +35,11 @@ BODY_COLOR = "#ffffff"
 FONT_FAMILY = "Noto Sans CJK TC"
 TITLE_FONTS = (58, 52, 46, 40, 36)
 COLUMN_TITLE_FONTS = (50, 46, 42, 38, 36)
-BODY_FONTS = (36, 34, 32, 30, 28)
-BEAT_FONTS = (34, 32, 30, 28)
+# 內文字體下限 42px（1920 寬）：與 media/slide_design.py 的每日投影片規則
+# 相同——寧可刪字，不要把字縮到 42px 以下。fit 函式會在 42px 截斷過長
+# 文案，而不是縮小字級。
+BODY_FONTS = (42,)
+BEAT_FONTS = (42,)
 TITLE_LINE_HEIGHT = 1.3
 BODY_LINE_HEIGHT = 1.38
 FADE_SECONDS = 0.3
@@ -274,6 +277,44 @@ def _covered_by(text, other, threshold=0.8):
     if not other_terms:
         return False
     return len(terms & other_terms) / float(len(terms)) >= threshold
+
+
+# 一張投影片一個主張：畫面同時出現的數字上限為 3 個（與 slide_design 相同
+# 規則），其餘數字隨旁白依序浮現，不再一次擠在同一頁。
+MAX_VISIBLE_NUMBERS_PER_SLIDE = 3
+_NUMBER_PATTERN = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
+
+
+def _visible_numbers(text):
+    """Distinct numbers in one text (same pattern as slide_design)."""
+    return {
+        match.strip("$").replace(",", "")
+        for match in _NUMBER_PATTERN.findall(str(text or ""))
+    }
+
+
+def _cap_slide_numbers(title, point_rows, beats, max_numbers=3):
+    """One claim per slide: at most ``max_numbers`` distinct numbers visible.
+
+    Title numbers count first; point rows and narration beats are kept in
+    order, dropping whole rows that would push the total over the cap.
+    Dropped numbers stay in the narration audio — they are not shown on
+    screen. Returns the filtered (point_rows, beats).
+    """
+    seen = _visible_numbers(title)
+    kept_points = []
+    for row in point_rows or []:
+        numbers = _visible_numbers(row.get("text") if isinstance(row, dict) else row)
+        if len(seen | numbers) <= max_numbers:
+            seen |= numbers
+            kept_points.append(row)
+    kept_beats = []
+    for beat in beats or []:
+        numbers = _visible_numbers(beat.get("text") if isinstance(beat, dict) else beat)
+        if len(seen | numbers) <= max_numbers:
+            seen |= numbers
+            kept_beats.append(beat)
+    return kept_points, kept_beats
 
 
 def dedupe_points(points, title="", limit=MAX_POINTS):
@@ -644,6 +685,11 @@ def build_overlay_plan(
             at = max(0.8, float(beat["start"]) - 0.2)
             if at <= duration - 1.0:
                 beats.append({"text": beat["text"], "at": at, "score": beat["score"]})
+    # 一張投影片最多 3 個數字：標題先計，重點列與口播節拍依序保留，超過的
+    # 整列捨去（不從句中挖數字，避免語句殘破）；捨去的數字仍在口播音訊裡。
+    point_rows, beats = _cap_slide_numbers(
+        title, point_rows, beats, MAX_VISIBLE_NUMBERS_PER_SLIDE
+    )
     use_beats = bool(beats) and (
         overlay_mode == "beats"
         or not point_rows
