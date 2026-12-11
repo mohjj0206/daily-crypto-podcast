@@ -469,12 +469,12 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
 html, body {{ width: {main_video_width}px; height: {main_video_height}px; margin: 0; overflow: hidden; }}
 body {{
   position: relative; width: {main_video_width}px; height: {main_video_height}px;
-  color: #f8fafc; background: #090d16;
+  color: #f8fafc; background: #1a2c47;
   font-family: 'Noto Sans CJK TC', sans-serif;
 }}
 .slide-stage {{
   position: relative; width: {main_design_width}px; height: {main_design_height}px;
-  overflow: hidden; background: #090d16;
+  overflow: hidden; background: #1a2c47;
   transform: scale({main_output_scale}); transform-origin: top left;
 }}
 .slide-stage::before {{
