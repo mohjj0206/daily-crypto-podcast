@@ -225,7 +225,7 @@ class BookDeepDiveEditorTests(unittest.TestCase):
         html = EDITOR.read_text(encoding="utf-8")
         self.assertIn('const mini=$("pipeline").value==="mini_story",button=$("visualAutoCurate")', html)
         self.assertIn('if(visualAssigned(ci,pi).length)return', html)
-        self.assertIn('!used.has(item.asset_key)&&item.license_status!=="rejected"', html)
+        self.assertIn('!used.has(item.asset_key)&&licenseOk.has(item.license_status)', html)
         self.assertIn('best.score<2', html)
         self.assertIn('await saveAll()', html)
         self.assertIn('library_asset_key:key', html)
