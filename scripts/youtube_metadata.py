@@ -5,6 +5,26 @@ import re
 from presentation import format_usd, sanitize_text
 from scripts.ai_provider import call_gemini
 
+# 頻道報導定位（CHANNEL_STANCE）：主持人是「報導與整理研究新聞的角色」，
+# 不是給投資建議的財經專家。所有對外描述開頭自動帶此免責與定位。
+DESCRIPTION_DISCLAIMER = (
+    "【幣看深潛｜報導與研究整理】本內容為教育與研究整理，報導公開來源的"
+    "市場新聞與數據，不構成投資建議；數據來自公開來源，請自行查核。"
+)
+REPORTING_POSITIONING = (
+    "以太喵與比特汪以報導與整理研究新聞的角色，帶你拆解公開數據與事件，"
+    "不是財經專家給建議。"
+)
+
+
+def with_reporting_disclaimer(description):
+    """在描述開頭自動寫入免責聲明與報導定位；已寫入時不再重複。"""
+    text = str(description or "").strip()
+    if text.startswith(DESCRIPTION_DISCLAIMER):
+        return text
+    return (DESCRIPTION_DISCLAIMER + "\n\n" + text).strip() if text else DESCRIPTION_DISCLAIMER
+
+
 
 def _generate_yt_title(mdata, editorial_brief, full_script, is_test):
     """生成適合手機閱讀的 24–42 字主題型標題，不以固定行情數據湊標題。"""
@@ -26,7 +46,7 @@ def _generate_yt_title(mdata, editorial_brief, full_script, is_test):
 2. 優先使用具體事件、數據衝突或反直覺發現；只有當價格或恐慌指數是本集核心時才放入標題。
 3. 禁止用「加密貨幣晨報」「BTC、ETH」等公版格式，也禁止與本集內容無關的恐慌指數或行情數字。
 4. 不誇大、不製造假危機、不承諾漲跌，不使用稿件未支持的數字。
-5. 結尾加上「｜幣看趨勢」，總長嚴格控制在 24–42 字元。
+5. 結尾加上「｜幣看深潛」，總長嚴格控制在 24–42 字元。
 
 當日數據：
 - BTC 現價：{format_usd(cur_p)}，24H 漲跌：{btc_pct:+.2f}%
@@ -38,7 +58,7 @@ def _generate_yt_title(mdata, editorial_brief, full_script, is_test):
         try:
             title = call_gemini(prompt, max_output_tokens=200, timeout=30).strip()
             title = sanitize_text(title)
-            if 24 <= len(title) <= 42 and title.endswith("｜幣看趨勢"):
+            if 24 <= len(title) <= 42 and title.endswith("｜幣看深潛"):
                 return title
             print(f"Gemini 標題長度 {len(title)} 不在 24-42 範圍或缺少頻道尾綴，使用備援。")
         except Exception as e:
@@ -53,7 +73,7 @@ def _generate_yt_title(mdata, editorial_brief, full_script, is_test):
         or "今日加密市場的關鍵矛盾"
     )
     seed = re.sub(r"^[\s，。！？：；]+|[\s，。！？：；]+$", "", sanitize_text(str(seed)))
-    suffix = "｜幣看趨勢"
+    suffix = "｜幣看深潛"
     title = f"{seed[:42 - len(suffix)]}{suffix}"
     if len(title) < 24:
         extra = sanitize_text(str(editorial_brief.get("editorial_lead") or ""))
@@ -106,13 +126,18 @@ def _generate_yt_chapters(full_script, slide_titles, intro_duration=15.0):
     if total_chars == 0:
         return chapters
 
-    # 以 4.5 字/秒估算語速
+    # 以 4.5 字/秒估算語速。YouTube 章節第一章必須從 00:00 開始，否則整組
+    # 章節不會建立；第一章用第一張投影片的標題放在 00:00，後續章節才依
+    # 片頭長度與字數估算偏移。
     chars_per_sec = 4.5
     elapsed = intro_duration
-    for slide_num in sorted(slide_chars.keys()):
+    for index, slide_num in enumerate(sorted(slide_chars.keys())):
         duration = slide_chars[slide_num] / chars_per_sec
-        mins = int(elapsed // 60)
-        secs = int(elapsed % 60)
+        if index == 0:
+            mins, secs = 0, 0
+        else:
+            mins = int(elapsed // 60)
+            secs = int(elapsed % 60)
         title = slide_titles[slide_num - 1] if slide_num - 1 < len(slide_titles) else f"段落 {slide_num}"
         chapters.append(f"{mins:02d}:{secs:02d} {title}")
         elapsed += duration
