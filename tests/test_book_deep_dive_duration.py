@@ -64,7 +64,7 @@ class BookDeepDiveDurationTests(unittest.TestCase):
 
     def test_forty_minute_target_keeps_ten_minute_minimum_and_no_upper_limit(self):
         # 即使 40 分鐘只是目標，超過 10 分鐘就必須通過最低片長驗收。
-        long_enough_script = BASE + "\\n主持人 A：" + ("補充分析。" * 600) + "\\n"
+        long_enough_script = BASE + "\n主持人 A：" + ("補充分析。" * 600) + "\n"
         _, report = prepare_duration_script(
             long_enough_script, {},
             min_final_seconds=600,
