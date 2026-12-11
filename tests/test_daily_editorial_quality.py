@@ -119,8 +119,8 @@ class DailyEditorialQualityTests(unittest.TestCase):
     def test_daily_voice_emotions_have_distinct_pitch_and_pause_profiles(self):
         excited = presentation.build_ssml_inner("[excited]突破新高", uniform_audio_rate=True)
         serious = presentation.build_ssml_inner("[serious]風險仍然存在", uniform_audio_rate=True)
-        self.assertIn('pitch="+5.0st"', excited)
-        self.assertIn('pitch="-3.5st"', serious)
+        self.assertIn('pitch="+6.0st"', excited)
+        self.assertIn('pitch="-5.0st"', serious)
 
     def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
         from media.main_renderer import _daily_coin_context
@@ -139,13 +139,13 @@ class DailyEditorialQualityTests(unittest.TestCase):
         )
 
     def test_daily_tts_uses_ssml_clause_rate_for_emotion(self):
-        # C 方案：audioConfig 只給統一 1.2x 基準，情緒的語速起伏由逐句 SSML 承擔。
+        # D 方案：audioConfig 只給統一 1.2x 基準，情緒的語速起伏由逐句 SSML 承擔。
         from presentation import build_ssml_inner
         self.assertEqual(DAILY_TTS_PROFILE["speaking_rate"], 1.2)
         self.assertNotIn("uniform_audio_rate", DAILY_TTS_PROFILE)
         ssml = build_ssml_inner("[serious]BTC 目前下跌 3.5%")
         self.assertIn('rate="84%"', ssml)
-        self.assertIn('pitch="-3.5st"', ssml)
+        self.assertIn('pitch="-5.0st"', ssml)
 
     def test_psychology_daily_format_uses_ten_visual_scenes(self):
         slides = presentation.plan_daily_slides(
