@@ -176,6 +176,45 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             self.assertIn("book_manual_image", package["story"]["slides"][1])
             self.assertGreater(package["story"]["slides"][1]["book_manual_image"]["start_fraction"], 0)
 
+    def test_manual_anchor_matches_dialogue_after_chinese_numeral_normalization(self):
+        import tempfile
+        from scripts.book_deep_dive_assets import apply_manual_image_assets
+        spoken = "第1個主角是 BIP-360，全名 Pay-to-Merkle-Root。"
+        package = {"episode_id": "mini_demo", "story": {"slides": [
+            {"dialogue": [("男", spoken)]},
+        ]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / "assets/mini_story/mini_demo/p2mr.jpg"
+            image.parent.mkdir(parents=True)
+            image.write_bytes(b"fake-image-bytes")
+            manifest = root / "assets/mini_story/mini_demo/assets.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_demo",
+                "source_sha256": "abc123",
+                "assets": [{
+                    "id": "mini_auto_c4_p1",
+                    "file": "assets/mini_story/mini_demo/p2mr.jpg",
+                    "anchor_text": "第一個主角是 BIP-360，全名 Pay-to-Merkle-Root。",
+                    "chapter": 0,
+                    "duration_seconds": 8,
+                }],
+            }), encoding="utf-8")
+            audit = apply_manual_image_assets(
+                package,
+                manifest,
+                root,
+                episode_id="mini_demo",
+                pipeline="mini_story",
+                source_sha256="abc123",
+            )
+            manual = package["story"]["slides"][0]["manual_visual_assets"][0]
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 1)
+            self.assertEqual(manual["anchor_text"], "第一個主角是 BIP-360，全名 Pay-to-Merkle-Root。")
+            self.assertEqual(manual["start_fraction"], 0)
+
     def test_pixabay_video_url_binds_without_committing_a_video_file(self):
         import tempfile
         from scripts.book_deep_dive_assets import apply_manual_image_assets

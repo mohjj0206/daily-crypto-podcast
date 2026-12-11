@@ -14,6 +14,17 @@ ALLOWED_POSITIONS = {"left", "right", "left_wide", "right_wide", "full_backgroun
 ALLOWED_MOTIONS = {"", "timeline", "process", "comparison", "data", "evidence", "focus"}
 
 
+def _dialogue_match_text(value: str) -> str:
+    """比對旁白錨點時，套用與分鏡標準化相同的口播清理。
+
+    編輯器保存的是原稿，例如「第一個」；製片前會把中文數字轉成阿拉伯數字，
+    變成「第1個」。兩邊先清理成同一種寫法，才能對上同一句口播。
+    """
+    from scripts.story_schema import _clean_dialogue_text
+
+    return _clean_dialogue_text(str(value or "")).strip()
+
+
 def apply_manual_image_assets(
     package: dict,
     manifest_path: Path | None = None,
@@ -178,6 +189,7 @@ def apply_manual_image_assets(
         if entry.get("use_as_thumbnail") and media_type != "image":
             raise ValueError(f"影片 {asset_id} 目前不可直接用作 YouTube 縮圖，請另外上傳封面圖片")
         matches = []
+        match_anchor = _dialogue_match_text(anchor) if anchor else ""
         for index, slide in enumerate(slides):
             if chapter is not None and chapter != index:
                 continue
@@ -185,18 +197,18 @@ def apply_manual_image_assets(
             dialogue_text = []
             for line in dialogue:
                 if isinstance(line, dict):
-                    dialogue_text.append(str(line.get("text") or ""))
+                    dialogue_text.append(_dialogue_match_text(line.get("text") or ""))
                 elif isinstance(line, (list, tuple)) and len(line) >= 2:
-                    dialogue_text.append(str(line[1] or ""))
-            joined = " ".join(dialogue_text)
-            if (anchor and anchor in joined) or (not anchor and chapter == index):
+                    dialogue_text.append(_dialogue_match_text(line[1] or ""))
+            joined = " ".join(part for part in dialogue_text if part)
+            if (match_anchor and match_anchor in joined) or (not anchor and chapter == index):
                 matches.append((index, slide, joined))
         if len(matches) != 1:
             raise ValueError(f"素材 {asset_id} 的 anchor_text 必須唯一對應一幕；目前找到 {len(matches)} 幕")
         _, slide, joined = matches[0]
-        if anchor and joined.count(anchor) != 1:
+        if match_anchor and joined.count(match_anchor) != 1:
             raise ValueError(f"素材 {asset_id} 的旁白錨點必須在該幕口播中只出現一次")
-        fraction = joined.find(anchor) / max(1, len(joined)) if anchor else 0.0
+        fraction = joined.find(match_anchor) / max(1, len(joined)) if match_anchor else 0.0
         content_sha256 = None
         if media_path is not None:
             digest = hashlib.sha256()
