@@ -167,6 +167,18 @@ class MiniStoryDraftPipelineTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         build_minimal_story.build_custom_story(material, {})
 
+    def test_draft_preview_story_skips_manual_asset_binding(self):
+        import build_minimal_story
+
+        # 草稿預覽的故事要跳過人工素材綁定：人工素材是按核准稿
+        # CHATGPT.TXT 綁定的，其 anchor_text 在草稿分鏡裡找不到，
+        # 硬綁定會在 build_minimal_story.py main() 報錯中斷製片
+        #（Mini Story run 48796167670，素材 cache_1bcad347e035 找到 0 幕）。
+        self.assertTrue(build_minimal_story.is_draft_preview_story({"_draft_preview": True}))
+        self.assertFalse(build_minimal_story.is_draft_preview_story({"_draft_preview": False}))
+        self.assertFalse(build_minimal_story.is_draft_preview_story({}))
+        self.assertFalse(build_minimal_story.is_draft_preview_story(None))
+
     def test_long_form_mode_is_rejected(self):
         self.assertFalse(pipeline.LONG_FORM_ENABLED)
         topic = _topic("long-form-test", priority=1)
