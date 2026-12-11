@@ -124,7 +124,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           ? {x: 0, y: 360, width: 1244, height: 700, textX: 0, textY: 220, textWidth: 1500, textHeight: 150}
           : mediaComposition === 'inset'
             ? {x: 250, y: 70, width: 1160, height: 652, textX: -540, textY: 40, textWidth: 650, textHeight: 360}
-            : {x: 0, y: 0, width: 1920, height: 1080, textX: -600, textY: 175, textWidth: 1040, textHeight: 200};
+            : {x: 0, y: 0, width: 1920, height: 1080, textX: -300, textY: 175, textWidth: 1040, textHeight: 240};
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
