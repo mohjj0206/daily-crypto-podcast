@@ -16,7 +16,10 @@
   },
   "editorial_policy": {
     "format": "book_deep_dive",
-    "target_minutes": 40,
+    "target_minutes": 20,
+    "target_minutes_range": [15, 20],
+    "split_at_minutes": 20,
+    "split_policy": "超過 20 分鐘目標時依六幕結構拆成上下集，每集 15–20 分鐘，各有完整開頭收尾",
     "accepted_duration_minutes": {
       "min": 10,
       "max": null
