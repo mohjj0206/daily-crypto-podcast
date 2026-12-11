@@ -89,7 +89,7 @@ from scripts.story_research import (
 )
 
 from media.timeline import (NarrationTimeline, append_speaker_interval, rebase_speaker_intervals, distribute_reveal_timestamps as _distribute_reveal_impl)
-from media.audio import plan_episode_sfx_cues
+from media.audio import bgm_attribution_text, plan_episode_sfx_cues
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.short_output import finalize_short_output
@@ -2685,6 +2685,9 @@ def write_metadata(story, main_result, production_core=None):
     credits = _broll_attribution_text(production_core)
     if credits:
         lines.append(credits)
+    bgm_credit = bgm_attribution_text()
+    if bgm_credit:
+        lines.append(bgm_credit.strip())
     with open("story_metadata.txt", "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines) + "\n")
     print("[Minimal] Metadata 完成：story_metadata.txt")
