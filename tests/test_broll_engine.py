@@ -23,6 +23,12 @@ class BrollQueryFallbackTests(unittest.TestCase):
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
         patcher.start()
+        # 測試隔離：reel 先查本地庫（find_assets_many），真實庫存的
+        # "bitcoin mining facility" 會搶先命中、讓測試根本不查 Pixabay。
+        patcher = patch.object(
+            broll_engine.media_asset_library, "find_assets_many", return_value={}
+        )
+        patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
 
@@ -340,6 +346,12 @@ class BrollDurationProbeTests(unittest.TestCase):
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
         patcher.start()
+        # 測試隔離：reel 先查本地庫（find_assets_many），真實庫存的
+        # "bitcoin mining facility" 會搶先命中、讓測試根本不查 Pixabay。
+        patcher = patch.object(
+            broll_engine.media_asset_library, "find_assets_many", return_value={}
+        )
+        patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
 
@@ -588,8 +600,9 @@ class BrollLocalLibraryTests(unittest.TestCase):
                 ),
                 patch.object(broll_engine, "_api_key", return_value=""),
                 patch.object(broll_engine, "score_video_relevance", return_value={
-                    # Below the editor-rule CLIP veto floor (0.10): keyword match
-                    # alone cannot rescue a clip whose frames are unrelated.
+                    # Below the editor-rule CLIP veto floor (0.22, H3 aligned
+                    # with preflight): keyword match alone cannot rescue a
+                    # clip whose frames are unrelated.
                     "available": True, "accepted": False, "score": 0.05,
                     "frame_scores": [0.04, 0.06, 0.05],
                     "reason": "visual_similarity_below_threshold", "model": "test",
@@ -657,8 +670,9 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
              "videos": {"large": {"url": "https://example.test/third.mp4"}}},
         ]
         visual_results = [
-            # First candidate is vetoed only when CLIP falls below the 0.10
-            # unrelatedness floor; a merely mediocre 0.18 would now be kept.
+            # First candidate is vetoed when CLIP falls below the 0.22
+            # aligned floor (H3); a mediocre 0.18 is now rejected at selection
+            # instead of being rendered and rejected again by preflight.
             {"available": True, "accepted": False, "score": 0.05,
              "frame_scores": [0.04, 0.05, 0.06], "reason": "visual_similarity_below_threshold"},
             {"available": True, "accepted": True, "score": 0.28,
@@ -684,6 +698,8 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
             patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score,
             patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]),
             patch.object(broll_engine, "_record_history"),
+            # 測試隔離：reel 先查本地庫，真實庫存會搶先命中、耗掉 visual_results。
+            patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}),
             patch.object(broll_engine, "_save_short_library_clip", return_value=None),
             patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
             patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg),
@@ -748,6 +764,8 @@ class BrollImageGapFillTests(unittest.TestCase):
             with (
                 patch.object(broll_engine, "_api_key", return_value="test-key"),
                 patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]),
+                # 測試隔離：reel 先查本地庫（find_assets_many），真實庫存會搶先命中。
+                patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}),
                 patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None),
                 patch.object(broll_engine, "_query_pixabay", return_value=[hit]),
                 patch.object(broll_engine, "_download", side_effect=fake_download),
@@ -802,11 +820,14 @@ class PixabayImageMotionTests(unittest.TestCase):
                 handle.write(b"image")
             with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
                 with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
-                    def fake_ffmpeg(command, **kwargs):
-                        with open(command[-1], "wb") as handle:
-                            handle.write(b"rendered-video")
-                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
-                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+                    # 測試隔離：image reel 先查維基實體圖（真連網、時好時壞），
+                    # 本測試只驗 Pixabay 圖片動畫合成，維基路徑一律關掉。
+                    with patch("scripts.wiki_entity_assets.fetch_wiki_entity_image_for_text", return_value=None):
+                        def fake_ffmpeg(command, **kwargs):
+                            with open(command[-1], "wb") as handle:
+                                handle.write(b"rendered-video")
+                        with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                            result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
         self.assertTrue(result.endswith(".mp4"))
         command = run.call_args.args[0]
         self.assertIn("zoompan", " ".join(command))
@@ -1235,7 +1256,8 @@ class BrollContextualFallbackTests(unittest.TestCase):
                  patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_path) as image, \
                  patch.object(broll_engine, "_probe_media_duration", return_value=7.0), \
                  patch.object(broll_engine, "_write_concat_list"), \
-                 patch.object(broll_engine.subprocess, "run"):
+                 patch.object(broll_engine.subprocess, "run"), \
+                 patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}):
                 broll_engine.fetch_pixabay_broll_reel(
                     ["bitcoin mining", "bitcoin mining facility"], 32,
                     cache_dir=directory, max_clips=1,
@@ -1346,11 +1368,13 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         )
         return broll_engine._editor_keyword_decision(fields, query, visual)
 
-    def test_mediocre_clip_with_strong_keywords_is_accepted(self):
+    def test_mediocre_clip_with_strong_keywords_is_rejected(self):
+        # H3：選片否決線與預檢門檻對齊為 0.22。關鍵字再強，CLIP 0.18 的
+        # 片在選片時就否決，不再先渲染、再被預檢否決（run 48919217824 R2）。
         fields = {"title": "financial market chart", "tags": "stock market trading", "creator": ""}
         decision = self._decision(fields, "financial market chart", 0.18)
-        self.assertTrue(decision["accepted"])
-        self.assertEqual(decision["reason"], "editor_keyword_match")
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "clip_unrelated_below_floor")
         self.assertEqual(decision["score"], 7)
 
     def test_unrelated_clip_below_veto_floor_is_rejected(self):
@@ -1389,7 +1413,7 @@ class EditorKeywordDecisionTests(unittest.TestCase):
             "tags": "stock trading monitor chart",
             "creator": "",
         }
-        self.assertTrue(self._decision(trading, "curve standard deviation chart monitor", 0.18)["accepted"])
+        self.assertTrue(self._decision(trading, "curve standard deviation chart monitor", 0.28)["accepted"])
 
     def test_medical_scene_is_not_vetoed_by_the_medical_guard(self):
         fields = {"title": "electrocardiogram heart monitor hospital", "tags": "ECG cardiology", "creator": ""}
@@ -1399,7 +1423,7 @@ class EditorKeywordDecisionTests(unittest.TestCase):
 
     def test_covid_temperature_footage_is_rejected_in_a_thermometer_scene(self):
         # MVRV Shorts：COVID 量體溫影片靠 temperature／thermometer 兩詞命中
-        #（關鍵字 2 分、CLIP 0.17 通過 <0.10 否決線），畫面卻是疫情篩檢。
+        #（關鍵字 2 分、CLIP 0.17 低於 0.22 對齊否決線），畫面卻是疫情篩檢。
         # 疫情詞彙補進醫療集合後，coronavirus／covid-19／pandemic 直接否決；
         # 溫度計場景的查詢本身不含醫療詞，否決不受影響。
         covid = {
@@ -1491,7 +1515,9 @@ class EditorKeywordSelectionTests(unittest.TestCase):
             "duration_seconds": 4,
         }
 
-    def test_low_clip_score_with_keyword_match_is_selected(self):
+    def test_clip_below_aligned_floor_is_rejected_even_with_keyword_match(self):
+        # H3：CLIP 0.18 低於對齊後的 0.22 否決線，關鍵字命中也不選；
+        # 舊行為（0.10 線）會選進來、再被預檢否決。
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1515,8 +1541,8 @@ class EditorKeywordSelectionTests(unittest.TestCase):
                 result = broll_engine.fetch_pixabay_broll(
                     "financial market chart", cache_dir=directory
                 )
-            self.assertEqual(result, record["path"])
-            self.assertEqual(len(broll_engine.get_episode_manifest()), 1)
+            self.assertIsNone(result)
+            self.assertEqual(len(broll_engine.get_episode_manifest()), 0)
 
     def test_keyword_match_but_clip_below_veto_is_rejected(self):
         from unittest.mock import patch
@@ -1717,6 +1743,12 @@ class BrollSingleWordFallbackTests(unittest.TestCase):
         )
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        # 測試隔離：reel 先查本地庫（find_assets_many），真實庫存的
+        # "bitcoin mining facility" 會搶先命中、讓測試根本不查 Pixabay。
+        patcher = patch.object(
+            broll_engine.media_asset_library, "find_assets_many", return_value={}
+        )
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
         patcher.start()
