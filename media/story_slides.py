@@ -710,8 +710,18 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             "right", "left", "left_wide", "right_wide", "full_background", "full_overlay"
         }:
             composition_position = "right"
+        # P 輪：全幅釘選影片窗口結束秒數寫進 CSS 變數，.metrics／.lower
+        # 延到該時間才淡入（窗口內只留標題列，影片全幅可見）。
+        _pinned_until_style = ""
+        if composition_position == "full_background" and manual_assets:
+            try:
+                _pinned_until = float((manual_windows or [[0.0, 8.0]])[0][1])
+                _pinned_until_style = f' style="--pinned-until:{_pinned_until:.3f}s"'
+            except (TypeError, ValueError, IndexError):
+                _pinned_until_style = ""
         composition_markup = (
             '<div class="story-composition story-composition--' + composition_position
+            + '"' + _pinned_until_style
             + '"><div class="story-composition__content">'
             + content_markup + '</div>' + visual_panel_markup + '</div>'
         )
@@ -758,7 +768,12 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 .story-composition--right_wide {{ grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr); }}
 .story-composition--full_background,.story-composition--full_overlay {{ display:block; left:0;right:0;top:0;width:100%;height:100%; }}
 .story-composition--full_background > .manual-visual-stack,.story-composition--full_overlay > .manual-visual-stack {{ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important; }}
-.story-composition--full_background > .story-composition__content {{ position:absolute;z-index:2;left:5%;right:5%;top:7%;bottom:24%;padding:0;background:rgba(5,14,27,.80);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 12px 38px #0008; }}
+.story-composition--full_background > .story-composition__content {{ position:absolute;z-index:2;left:5%;right:5%;top:7%;bottom:24%;padding:0;background:transparent;border:0;box-shadow:none; }}
+/* P 輪：全幅釘選影片窗口內只留標題列——.metrics／.lower（卡片、圖表、重點）
+   延到 --pinned-until（影片窗口結束）才淡入；舊版是不透明底板從開場就
+   蓋住影片（O 輪宣稱 95 秒只看得見約 24 秒）。 */
+.story-composition--full_background .metrics,.story-composition--full_background .lower {{ opacity:0;animation:pinnedSlideBodyIn .45s linear var(--pinned-until,8s) both; }}
+@keyframes pinnedSlideBodyIn {{ from {{ opacity:0; }} to {{ opacity:1; }} }}
 .story-composition--full_background .story-composition__content > .content {{ background:transparent!important;border:0!important;box-shadow:none!important; }}
 .story-composition--full_overlay > .manual-visual-stack {{ z-index:4;opacity:.34; }}
 .story-composition--full_overlay > .story-composition__content {{ position:absolute;z-index:5;left:5%;right:5%;top:5%;bottom:24%;padding:0;background:rgba(5,14,27,.26);border:1px solid rgba(255,255,255,.12);border-radius:20px; }}

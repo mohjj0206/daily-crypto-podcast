@@ -25,8 +25,10 @@ from media.broll_query import (
     asset_has_medical_domain,
     build_search_queries,
     domain_mismatch_reason,
+    is_banned_pixabay_asset_id,
     query_has_grocery_domain,
     query_has_medical_domain,
+    sanitize_pixabay_query,
     score_editor_keyword_match,
     score_metadata_relevance,
     single_word_fallback_queries,
@@ -754,8 +756,19 @@ def _pick_video_url(hit):
 
 @_timed_broll_stage("broll_pixabay_search")
 def _query_pixabay(keyword, orientation):
-    """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
+    """Episode-scoped provider cache and cooldown prevent repeated identical network calls.
+
+    P 輪：發向 Pixabay 前的最後一道關卡——毒查詢（裸字 "price"、
+    "cryptocurrency price chart"）在這裡被清掉，清完為空就不發請求。
+    """
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
+    keyword = sanitize_pixabay_query(keyword)
+    if not keyword:
+        _LAST_QUERY_ERROR = "poison_query_sanitized_empty"
+        _LAST_QUERY_SOURCE = "blocked"
+        _audit_broll("search_skipped", provider="Pixabay", query=str(keyword),
+                     orientation=orientation, reason="poison_query_sanitized_empty")
+        return []
     normalized_query = re.sub(r"\s+", " ", str(keyword or "")).strip().lower()
     cache_key = (orientation, normalized_query)
     if cache_key in _episode_query_cache:
@@ -1539,6 +1552,13 @@ def fetch_pixabay_broll_reel(
     if fallback_words:
         known = {str(item).lower() for item in queries}
         queries = list(queries) + [word for word in fallback_words if word.lower() not in known]
+    # P 輪：毒查詢在發搜尋／查本地庫之前先清掉——裸字 "price"（加油站油槍
+    # 照 asset 175）、"cryptocurrency price chart"（GME 報價照、旅遊訂房
+    # 網站）不得出現在任何一組查詢裡；清完為空的查詢直接丟棄。
+    queries = list(dict.fromkeys(
+        cleaned for cleaned in (sanitize_pixabay_query(query) for query in queries)
+        if cleaned
+    ))
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
@@ -1724,6 +1744,14 @@ def fetch_pixabay_broll_reel(
                         _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
                                      title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="missing_asset_id")
+                        continue
+                    # P 輪：黑名單 asset id（加油站 175、旅遊網站 29840、
+                    # GME 報價照 5986888／6882754／6982336）即使被搜回來也
+                    # 直接跳過，不得進入候選。
+                    if is_banned_pixabay_asset_id(video_id):
+                        _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
+                                     asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
+                                     tags=str(hit.get("tags") or ""), reason="banned_pixabay_asset_id")
                         continue
                     if video_id in _episode_used_ids or str(video_id) in _history_used_ids or video_id in query_by_id:
                         _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,

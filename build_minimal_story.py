@@ -2014,6 +2014,7 @@ def render_main_story(story, production_core=None):
         local_materials_only,
         max_single_visual_hold,
         pinned_video_seconds,
+        visible_pinned_video_seconds,
     )
 
     _pin_result = apply_pinned_video_schedule(page_data)
@@ -2021,6 +2022,7 @@ def render_main_story(story, production_core=None):
         "[Minimal M-R4] 釘選影片："
         + json.dumps(_pin_result, ensure_ascii=False)
         + f"｜影片秒數 {pinned_video_seconds(page_data)}s"
+        + f"｜可見秒數 {visible_pinned_video_seconds(page_data)}s"
         + ("｜本地素材模式（不對外搜尋）" if local_materials_only() else "")
     )
     # N-R1：釘選後重編圖表態——釘選 beat 不顯示圖表，不該佔用態編號，
@@ -3717,6 +3719,14 @@ def render_short_story(story, main_result, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
     )
+    # P 輪：Shorts 也走本地素材模式（Mo 常駐規則）。之前只有主片迴圈檢查
+    # local_materials_only()，Shorts 兩處 Pixabay 呼叫是無條件的——O 輪
+    # 毒素材（旅遊網站、加油站）就是從這裡進 Shorts 的。本地模式下不搜
+    # 尋、不下載，缺素材直接用原生動態背景。
+    from media.pinned_video_library import local_materials_only as _short_local_materials_only
+    _short_local_only = _short_local_materials_only()
+    if _short_local_only:
+        print("[Minimal Shorts] 本地素材模式：不對外搜尋 B-roll／照片，缺素材用原生動態背景。")
     short_broll_scope = production_core.begin_broll_output("short")
     W, H = media_engine.SHORT_VIDEO_WIDTH, media_engine.SHORT_VIDEO_HEIGHT
     all_pages = main_result["pages"]
@@ -3817,19 +3827,27 @@ def render_short_story(story, main_result, production_core=None):
                         "query_origin": "authored_scene" if short_query_is_authored else "deterministic_fallback",
                         "query": short_broll_query,
                     }, ensure_ascii=False))
-                    short_broll_path = production_core.resolve_scene_asset(
-                        short_broll_query, clip_duration,
-                        orientation=broll_engine.VERTICAL,
-                        clip_seconds=4.0, max_clips=4,
-                        context=f"Minimal Shorts S{i + 1}",
-                        cache_success=True,
-                        explicit_scenes=short_query_is_authored,
-                        source_text=_page_source_text(item["page"]),
-                        # F3：直式取不到時改取主片橫式素材（同一套編輯器＋
-                        # CLIP 檢驗），Shorts 以 object-fit: cover 裁切顯示；
-                        # 備援方向的素材不寫進直式快取，見 resolve_scene_asset。
-                        fallback_orientation=broll_engine.HORIZONTAL,
-                    )
+                    if _short_local_only:
+                        # P 輪：本地素材模式不對外搜尋，直接用原生動態背景。
+                        short_broll_path = None
+                        print(
+                            f"[Minimal Shorts] 第 {i + 1} 段本地素材模式：不對外搜尋，"
+                            "改用原生動態背景。"
+                        )
+                    else:
+                        short_broll_path = production_core.resolve_scene_asset(
+                            short_broll_query, clip_duration,
+                            orientation=broll_engine.VERTICAL,
+                            clip_seconds=4.0, max_clips=4,
+                            context=f"Minimal Shorts S{i + 1}",
+                            cache_success=True,
+                            explicit_scenes=short_query_is_authored,
+                            source_text=_page_source_text(item["page"]),
+                            # F3：直式取不到時改取主片橫式素材（同一套編輯器＋
+                            # CLIP 檢驗），Shorts 以 object-fit: cover 裁切顯示；
+                            # 備援方向的素材不寫進直式快取，見 resolve_scene_asset。
+                            fallback_orientation=broll_engine.HORIZONTAL,
+                        )
                     short_broll_fallback = bool(
                         short_broll_path
                         and production_core.last_asset_fallback_orientation
@@ -3862,16 +3880,23 @@ def render_short_story(story, main_result, production_core=None):
                             f"蓋不滿 {clip_duration:.1f}s，改用照片動態推鏡，不循環短片。"
                         )
                         image_reel_path = None
-                        try:
-                            image_reel_path = production_core.broll_engine.fetch_pixabay_image_reel(
-                                short_broll_query, clip_duration,
-                                orientation=broll_engine.VERTICAL,
-                                image_types=("photo",), motion="slow_zoom_in",
-                                explicit_scenes=short_query_is_authored,
-                                source_text=_page_source_text(item["page"]),
+                        if _short_local_only:
+                            # P 輪：本地素材模式不對外搜尋照片，改用原生動態背景。
+                            print(
+                                f"[Minimal Shorts] 第 {i + 1} 段本地素材模式：不對外搜尋照片，"
+                                "改用原生動態背景。"
                             )
-                        except Exception as error:
-                            print(f"[Minimal Shorts] 第 {i + 1} 段照片動態推鏡失敗，改用原生動態背景：{error}")
+                        else:
+                            try:
+                                image_reel_path = production_core.broll_engine.fetch_pixabay_image_reel(
+                                    short_broll_query, clip_duration,
+                                    orientation=broll_engine.VERTICAL,
+                                    image_types=("photo",), motion="slow_zoom_in",
+                                    explicit_scenes=short_query_is_authored,
+                                    source_text=_page_source_text(item["page"]),
+                                )
+                            except Exception as error:
+                                print(f"[Minimal Shorts] 第 {i + 1} 段照片動態推鏡失敗，改用原生動態背景：{error}")
                         short_broll_path = (
                             image_reel_path
                             if image_reel_path and os.path.isfile(image_reel_path)
@@ -4065,7 +4090,7 @@ def render_short_story(story, main_result, production_core=None):
     # 與主片相同：字幕混流原地改寫 mp4，finalize_short_output 登記的驗收紀錄
     # 隨即失效；混流後重新 ffprobe 驗證並登記，否則 render_optional_output
     # 的 validate 會因「Validated output changed after acceptance」而失敗。
-    production_core.validate_output(
+    short_muxed_duration = production_core.validate_output(
         "story_short.mp4", "Minimal Story Shorts",
         expected_duration=short_final_duration, tolerance=1.25,
         expected_dimensions=(int(W), int(H)),
@@ -4092,7 +4117,11 @@ def render_short_story(story, main_result, production_core=None):
     )
     # J-R1：Shorts manifest 同樣過否決攔截。
     _intercept_vetoed_manifest_assets("story_short_broll_manifest.json")
-    return short_total
+    # P2-5：回傳字幕混流後 ffprobe 實測的最終成片長度，不要回傳旁白秒數。
+    # O 輪 short_title 寫「48 秒精華」，成片實際 51.64 秒——舊回傳值是
+    # 旁白秒數（48.64s），不含 3 秒品牌片尾；main() 拿它當成片長度寫標題
+    # 就對不上。回傳實測最終長度，標題再用 round() 取整。
+    return float(short_muxed_duration)
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text(production_core=None):
     """相容入口：授權標註仍由共用 ProductionCore 取得素材清單。"""
@@ -4435,7 +4464,7 @@ def main():
         thumb_path="story_thumb.jpg",
         main_title=story["yt_title"],
         main_description=story_description,
-        short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts" if short_video_path else "",
+        short_title=f"{story['yt_title']}｜{round(short_total)} 秒精華 #Shorts" if short_video_path else "",
         short_description=(
             "本節目為市場資訊分享，不構成任何投資建議。"
             + _broll_attribution_text(production_core)

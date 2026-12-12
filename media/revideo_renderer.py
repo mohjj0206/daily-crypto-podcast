@@ -288,6 +288,17 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             # 文字疊層（標題、重點、逐句口播重點）在 Python 端先排版與配時，
             # Revideo 只負責照計畫繪製，版面遙測也驗證同一份計畫。
             from media.slide_overlay_plan import build_overlay_plan
+            # P 輪：全幅釘選影片窗口內只留標題列——把第一個影片窗口的結束
+            # 秒數傳進疊層計畫，投影片底板與逐句重點延到窗口結束才出現；
+            # O 輪就是底板從開場就蓋住影片，宣稱 95 秒只看得見約 24 秒。
+            _full_bg_until = None
+            if str(manual_media.get("position") or "") == "full_background":
+                _windows = manual_media.get("windows") or []
+                if _windows:
+                    try:
+                        _full_bg_until = float((_windows[0] or {}).get("end") or 0.0) or None
+                    except (TypeError, ValueError):
+                        _full_bg_until = None
             overlay = build_overlay_plan(
                 title=scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點",
                 points=lines if isinstance(lines, (list, tuple)) else [],
@@ -300,6 +311,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
                 reveal_seconds=reveal_seconds,
                 role=direction.get("narrative_role") or scene.get("narrative_role") or "",
                 overlay_mode=scene.get("overlay_mode") or "",
+                full_background_video_until=_full_bg_until,
             )
     # J-R2：標題與 comparison 卡片的像素預算（與 episode.tsx wrapForBox
     # 同一字寬模型）。標題超過 1580px／2 行時在子句邊界截短；comparison

@@ -519,8 +519,15 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
         _centered(draw, 1150, 290, str(value), _font(220), GOLD)
         _centered(draw, 1150, 540, str(value_label), _font(44), WHITE)
     if _shows(stage, 2):
+        # P 輪：圖例三行上移 16px（610／690／770 → 594／674／754）。
+        # M-R3 的設計底 852 是寫死的常數，實測墨底是 861（30px 字以
+        # ascender 為錨，墨水會探到 y+39）；O 輪成片三幀實測圖例墨底
+        # 863、字幕帶頂 864——最後一行「獲利偏高，留意賣壓」正好被切。
+        # 新設計底 836、實測墨底約 845，成片約 848，離字幕帶頂 864
+        # 留 16px；字幕帶頂以 O 輪 k_85s／k_95s／k_770s 三幀像素量測為準，
+        # 不以小測試常數為準。
         for index, zone in enumerate(zones[:3]):
-            y = 610 + index * 80
+            y = 594 + index * 80
             color = zone_colors[index] if index < len(zone_colors) else BLUE
             draw.ellipse([700, y + 4, 744, y + 48], fill=color)
             _text(draw, (770, y), str(zone.get("label") or ""), _font(40), WHITE)
@@ -534,9 +541,10 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
 
 # M-R3：溫度計圖例區的設計邊界（左, 上, 右, 下），供設計稽核與
 # 小規模驗證量測。圖例是燒進圖表 PNG 的文字，設計稽核看不到它，
-# 必須用這個 bbox 另外量——底邊 852 必須 ≤ 安全區底 864。
-THERMOMETER_LEGEND_BBOX = (700, 610, 1190, 852)
-THERMOMETER_SAFE_BOTTOM = 850
+# 必須用這個 bbox 另外量——P 輪設計底 836（實測墨底約 845）必須 ≤
+# 安全區底 840（O 輪成片字幕帶頂 864，墨底 863 被切；見上）。
+THERMOMETER_LEGEND_BBOX = (700, 594, 1190, 836)
+THERMOMETER_SAFE_BOTTOM = 840
 
 
 def thermometer_legend_bbox():

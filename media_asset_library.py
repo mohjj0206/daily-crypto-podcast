@@ -12,7 +12,12 @@ import re
 import shutil
 import time
 from media import broll_budget
-from media.broll_query import domain_mismatch_reason, score_editor_keyword_match
+from media.broll_query import (
+    domain_mismatch_reason,
+    is_banned_pixabay_asset_id,
+    sanitize_pixabay_query,
+    score_editor_keyword_match,
+)
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -589,6 +594,14 @@ def fetch_pixabay_image(
     for word in fallback_words:
         if word.lower() not in {item.lower() for item in search_queries}:
             search_queries.append(word)
+    # P 輪：毒查詢在查本地庫／發搜尋之前先清掉——裸字 "price"（加油站
+    # 油槍照 asset 175）、"cryptocurrency price chart"（GME 報價照、旅遊
+    # 訂房網站）不得出現在任何一組查詢裡；清完為空的查詢直接丟棄。
+    # （單詞退回已不再產出 "price"，見 media/broll_query。）
+    search_queries = list(dict.fromkeys(
+        cleaned for cleaned in (sanitize_pixabay_query(query) for query in search_queries)
+        if cleaned
+    ))
 
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
@@ -694,6 +707,12 @@ def fetch_pixabay_image(
             for hit in hits:
                 candidate_source_id = f"pixabay-image:{image_type}:{hit.get('id')}"
                 if candidate_source_id in excluded_sources:
+                    continue
+                # P 輪：黑名單 asset id（加油站 175、旅遊網站 29840、
+                # GME 報價照 5986888／6882754／6982336）即使被搜回來也
+                # 直接跳過，不得進入候選。
+                if is_banned_pixabay_asset_id(hit.get("id")):
+                    print(f"[Asset Library] 跳過黑名單素材：{candidate_source_id}")
                     continue
                 hit_tags = str(hit.get("tags") or "")
                 keyword = score_editor_keyword_match(

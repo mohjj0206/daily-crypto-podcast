@@ -1799,7 +1799,11 @@ class BrollSingleWordFallbackTests(unittest.TestCase):
             ["market", "data"],
         )
         self.assertEqual(single_word_fallback_queries([]), [])
-        self.assertEqual(single_word_fallback_queries(["bitcoin price chart"]), ["bitcoin", "price"])
+        # P 輪：裸詞 price 不再是備援詞（O 輪加油站油槍照，Pixabay asset 175，
+        # tags「price display, price per gallon」）——與 J-R1 的 gauge 同等處理，
+        # 故「bitcoin price chart」的備援詞是 ["bitcoin", "chart"]，不是舊的
+        # ["bitcoin", "price"]。
+        self.assertEqual(single_word_fallback_queries(["bitcoin price chart"]), ["bitcoin", "chart"])
 
     def test_terms_for_query_scores_fallback_word_on_itself(self):
         # terms=None 交給 _editor_keyword_decision 時代表「用查詢本身計分」

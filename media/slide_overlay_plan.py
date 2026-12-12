@@ -596,12 +596,46 @@ def manual_media_size(position):
     return int(panel["mediaWidth"]), int(panel["mediaHeight"])
 
 
+def _clamp_keys_not_before(keys, earliest):
+    """Push every key time to >= ``earliest`` (P 輪全幅釘選影片用）。
+
+    keys 是 [[秒數, 不透明度], ...]；把早於 earliest 的 key 時間改為
+    earliest，並保證時間嚴格遞增（同時間只留最後一個值）。用在全幅
+    釘選影片窗口：窗口內只留標題列，投影片底板／逐句重點／卡片全部
+    延到影片播完才出現——先放約 8 秒全幅影片，再切投影片（Mo 11:29
+    「素材是主體就全幅、投影片是主體就不要放無關影片在後面」）。
+    earliest <= 0 時原樣回傳。
+    """
+    try:
+        floor = float(earliest or 0.0)
+    except (TypeError, ValueError):
+        return list(keys or [])
+    if floor <= 0:
+        return list(keys or [])
+    clamped = []
+    for at, value in (keys or []):
+        try:
+            when = max(float(at), floor)
+        except (TypeError, ValueError):
+            continue
+        if clamped and when <= clamped[-1][0]:
+            when = round(clamped[-1][0] + 0.05, 3)
+        clamped.append([round(when, 3), value])
+    return clamped
+
+
 def build_overlay_plan(
     *, title="", points=None, body="", duration=12.0, media_role="broll",
     composition="full_bleed", manual_position="right", narration_segments=None,
-    reveal_seconds=None, role="", overlay_mode="",
+    reveal_seconds=None, role="", overlay_mode="", full_background_video_until=None,
 ):
-    """產生 B-roll／人工素材場景的文字疊層計畫；其他場景回傳 None。"""
+    """產生 B-roll／人工素材場景的文字疊層計畫；其他場景回傳 None。
+
+    ``full_background_video_until``：全幅釘選影片窗口的結束秒數（P 輪）。
+    有給時，窗口內只留頂部標題列＋字幕（標題 panel 不動），投影片底板
+    （caption_panel）、逐句重點、重點卡片全部延到窗口結束才出現；不給
+    時維持舊行為（底板從開場就在——O 輪就是這樣蓋住釘選影片的）。
+    """
     media_role = str(media_role or "native")
     if media_role not in ("broll", "book_manual"):
         return None
@@ -616,6 +650,14 @@ def build_overlay_plan(
     overlay_mode = str(overlay_mode or "").strip().lower()
     rects, texts, findings = [], [], []
     manual = _manual_geometry(manual_position) if media_role == "book_manual" else None
+    # P 輪：全幅釘選影片窗口的結束秒數——只在 full_background 時有意義。
+    # 窗口內只留頂部標題列，投影片底板與逐句重點全部延到窗口結束才出現。
+    video_until = 0.0
+    if manual and str(manual.get("position") or "") == "full_background":
+        try:
+            video_until = max(0.0, float(full_background_video_until or 0.0))
+        except (TypeError, ValueError):
+            video_until = 0.0
     composition = str(composition or "full_bleed").strip().lower()
     if composition not in _BROLL_SPECS:
         composition = "full_bleed"
@@ -788,6 +830,9 @@ def build_overlay_plan(
                 top = area_top + area_pad_y
             if draw_panel:
                 panel_enter = round(max(0.3, beats[0]["at"] - 0.25), 3)
+                if video_until > 0:
+                    # P 輪：全幅影片窗口內不畫投影片底板，播完才出現。
+                    panel_enter = round(max(panel_enter, video_until), 3)
                 rects.append(_rect(
                     "caption_panel", area_left, top - area_pad_y, area_right, top + tallest + area_bottom_pad,
                     fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2,
@@ -810,6 +855,9 @@ def build_overlay_plan(
             next_start = beats[pages[page_number + 1][0]]["at"] if page_number + 1 < len(pages) else None
             for position, index in enumerate(page):
                 keys, visible_to = _beat_keys(page_beats, position, duration, next_start)
+                if video_until > 0:
+                    # P 輪：窗口內的逐句重點延到影片播完才出現（先看影片，再看投影片）。
+                    keys = _clamp_keys_not_before(keys, video_until)
                 left, top_y = placements[index]
                 block = blocks[index]
                 block_height = len(block) * font_size * BODY_LINE_HEIGHT
@@ -857,13 +905,15 @@ def build_overlay_plan(
             else:
                 top = area_top + area_pad_y
             if draw_panel and blocks:
+                # P 輪：全幅影片窗口內不畫投影片底板，播完才出現。
+                _panel_at = round(max(0.25, video_until), 3) if video_until > 0 else 0.25
                 rects.append(_rect(
                     "caption_panel", area_left, top - area_pad_y, area_right, top + total + area_bottom_pad,
-                    fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2, keys=[[0.25, 1.0]],
+                    fill=PANEL_FILL, radius=22, stroke=PANEL_STROKE, line_width=2, keys=[[_panel_at, 1.0]],
                 ))
                 rects.append(_rect(
                     "caption_top_bar", area_left + 24, top - area_pad_y, area_right - 24, top - area_pad_y + 5,
-                    fill=accent, radius=3, keys=[[0.25, 1.0]], extra={"sweep": True},
+                    fill=accent, radius=3, keys=[[_panel_at, 1.0]], extra={"sweep": True},
                 ))
             placements = []
             cursor_y = top
@@ -874,6 +924,9 @@ def build_overlay_plan(
         times, timing_source, matched = _point_times(point_rows, segments, reveal_seconds, duration)
         for index, (row, block) in enumerate(zip(point_rows, blocks)):
             keys = _point_keys(index, len(blocks), times, duration)
+            if video_until > 0:
+                # P 輪：窗口內的重點卡片延到影片播完才出現。
+                keys = _clamp_keys_not_before(keys, video_until)
             left, top_y = placements[index]
             block_height = len(block) * font_size * BODY_LINE_HEIGHT
             highlight_width = (column_width if orient == "columns" else content_width)

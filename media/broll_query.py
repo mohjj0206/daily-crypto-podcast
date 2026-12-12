@@ -130,6 +130,69 @@ def _normalize_query(value):
     return " ".join(words[:5]).strip()
 
 
+# P 輪（run 48982929067，O 輪驗收第 2／11 項）：毒查詢與毒素材黑名單。
+# O 輪毒素材的精確來源（見 verify-run-48982929067/preview/story_broll_manifest.json
+# search_audit）：
+# - 裸字查詢 "price"（單詞退回產物）抓到加油站油槍照：Pixabay asset 175
+#   （tags 含 "price display, price per gallon"），Shorts 裡持有約 26 秒。
+# - 查詢 "bitcoin price chart screen" 抓到旅遊訂房網站：Pixabay asset 29840
+#   （"travel, laptop, online booking, flight search ... price comparison"，
+#   只因 matched [computer, price, screen] 就被接受）。
+# - 查詢 "cryptocurrency price chart" 相關路徑抓到 GME 報價照：
+#   pixabay-image:photo:5986888／6882754／6982336 之一（主片 315s 全幅）。
+# "price" 在 Pixabay 標籤裡幾乎只出現在商品標價／油價牌／比價網站上，
+# 與幣價圖無關；"cryptocurrency price chart" 同理。編輯器評分詞彙
+# （EDITOR_KEYWORD_RULES 的「價格」列）保留原詞作評分參考——真正禁的
+# 是把它們當成發向 Pixabay 的搜尋查詢，以及選用這些黑名單 asset id。
+# sanitize_pixabay_query() 是發向 Pixabay 前的最後一道關卡；本地素材
+# 模式（MINI_STORY_LOCAL_MATERIALS_ONLY）下根本不發搜尋，這裡是縱深防禦。
+POISON_PIXABAY_PHRASES = ("cryptocurrency price chart",)
+POISON_PIXABAY_WORDS = ("price",)
+POISON_PIXABAY_REPLACEMENT = "financial market chart"
+
+# O 輪驗收確認的毒素材 Pixabay asset id（照片／影片共用同一 id 空間）：
+# 175 加油站油槍、29840 旅遊訂房網站、5986888／6882754／6982336 GME 報價照。
+BANNED_PIXABAY_ASSET_IDS = frozenset({"175", "29840", "5986888", "6882754", "6982336"})
+
+
+def is_banned_pixabay_asset_id(asset_id):
+    """True when a Pixabay asset id (or a 'pixabay-image:photo:<id>' /
+    'library:<key>' style source id ending in it) is on the P-round denylist."""
+    text = str(asset_id or "").strip()
+    if not text:
+        return False
+    if text in BANNED_PIXABAY_ASSET_IDS:
+        return True
+    for banned in BANNED_PIXABAY_ASSET_IDS:
+        if text.endswith(":" + banned):
+            return True
+    return False
+
+
+def sanitize_pixabay_query(query):
+    """Strip poison phrases/words from an outbound Pixabay query.
+
+    - "cryptocurrency price chart"（整段）→ "financial market chart"。
+    - 裸字 "price"（單獨一個詞時）直接丟棄；與其他詞併用時（例如
+      "bitcoin price chart screen"）刪掉 price 這個詞，保留其餘實義詞。
+    - 清完後無實義詞剩餘時回傳 ""（呼叫端不得發搜尋，改用本地／原生素材）。
+    只動查詢字串，不動編輯器評分詞彙表。
+    """
+    text = re.sub(r"\s+", " ", str(query or "")).strip().lower()
+    if not text:
+        return ""
+    for phrase in POISON_PIXABAY_PHRASES:
+        if phrase in text:
+            text = text.replace(phrase, POISON_PIXABAY_REPLACEMENT)
+    words = [word for word in text.split() if word not in POISON_PIXABAY_WORDS]
+    cleaned = " ".join(words).strip()
+    if not cleaned:
+        return ""
+    if cleaned in POISON_PIXABAY_WORDS:
+        return ""
+    return cleaned
+
+
 def single_word_fallback_queries(queries, limit=2):
     """Derive single-word Pixabay fallbacks from composite queries.
 
@@ -164,6 +227,11 @@ def single_word_fallback_queries(queries, limit=2):
             if len(word) < 4 or word in generic_words or word in seen:
                 continue
             if word == "gauge":
+                continue
+            # P 輪：裸字 "price" 是毒詞（O 輪加油站油槍照，Pixabay asset 175，
+            # tags "price display, price per gallon"）——與 J-R1 的 "gauge"
+            # 同等處理，永遠不當成單詞退回查詢。
+            if word == "price":
                 continue
             seen.add(word)
             words.append(word)

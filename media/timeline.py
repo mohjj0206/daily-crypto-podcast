@@ -397,6 +397,35 @@ def _is_finite_number(value):
     return number == number and number not in (float("inf"), float("-inf"))
 
 
+_SENTENCE_END_CHARS = "。！？!?；;"
+
+
+def _split_text_into_sentences(text):
+    """Split narration text at sentence-end punctuation (mirrors
+    scripts/narration_beats.split_sentences, without importing scripts)."""
+    text = str(text or "")
+    rows = []
+    start = 0
+    index = 0
+    length = len(text)
+    while index < length:
+        if text[index] in _SENTENCE_END_CHARS:
+            end = index + 1
+            while end < length and text[end] in "」』）)”’》〉】":
+                end += 1
+            piece = text[start:end].strip()
+            if piece:
+                rows.append(piece)
+            start = end
+            index = end
+            continue
+        index += 1
+    tail = text[start:].strip()
+    if tail:
+        rows.append(tail)
+    return rows
+
+
 def split_dialogue_into_beats(segments, max_sentences=3, max_seconds=20.0):
     """J-R4: split narration segments into beats of <= max_sentences and <= max_seconds.
 
@@ -404,10 +433,17 @@ def split_dialogue_into_beats(segments, max_sentences=3, max_seconds=20.0):
     dicts (the normalized _narration_segments form). A single sentence
     longer than max_seconds stays alone in its beat: sentences are never
     cut in the middle.
+
+    P 輪（O 輪第 14 項）：一段超過 max_seconds 的「單一 segment」以前整段
+    留在同一個 beat——Mini Story 的 segment 是一整組對話（一個主持人
+    一次發言），O 輪公式幕就這樣出現 29.376 秒單一 beat、同一張公式圖
+    靜止 24 秒以上。現在先把這種長 segment 在句末標點處拆成句子，秒數
+    按字數比例分攤（總秒數不變），再按既有規則分 beat：拆完每個 beat
+    各拿自己的圖表態／版型／鏡頭運動，長幕內部就有可見的視覺事件。
+    只有「單一句子」本身超過 max_seconds 時才無法再拆，仍獨佔一個 beat
+    （那是草稿層要拆句的問題，見 split 呼叫端的 unfixable 回報）。
     """
-    beats = []
-    current = []
-    current_dur = 0.0
+    expanded = []
     for item in segments or []:
         if isinstance(item, dict):
             text, duration = item.get("text", ""), item.get("duration", 0)
@@ -421,6 +457,27 @@ def split_dialogue_into_beats(segments, max_sentences=3, max_seconds=20.0):
             continue
         if duration <= 0 or not str(text or "").strip():
             continue
+        text = str(text)
+        if duration > float(max_seconds):
+            sentences = _split_text_into_sentences(text)
+            if len(sentences) > 1:
+                total_chars = sum(len(sentence) for sentence in sentences)
+                allotted = []
+                used = 0.0
+                for position, sentence in enumerate(sentences):
+                    if position == len(sentences) - 1:
+                        share = round(duration - used, 3)
+                    else:
+                        share = round(duration * len(sentence) / total_chars, 3) if total_chars else 0.0
+                        used += share
+                    allotted.append((sentence, max(0.0, share)))
+                expanded.extend(allotted)
+                continue
+        expanded.append((text, duration))
+    beats = []
+    current = []
+    current_dur = 0.0
+    for text, duration in expanded:
         if current and (len(current) >= max_sentences or current_dur + duration > max_seconds):
             beats.append(current)
             current, current_dur = [], 0.0

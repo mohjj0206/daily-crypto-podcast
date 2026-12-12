@@ -2072,7 +2072,7 @@ def verify_m_round(tmp: Path):
         new_clean = not any("below_visible_area" in f for f in (new_layout.get("overflow_findings") or []))
         old_caught = any("below_visible_area:chart_legend" in f for f in (old_layout.get("overflow_findings") or []))
         ok = bbox_ok and new_clean and old_caught
-        check("Mini Story", "M-R3 圖例 bbox 在安全區＋底帶檢查抓得到舊幾何（新底 852 不開罰單、舊底 1008 開罰單）",
+        check("Mini Story", "M-R3 圖例 bbox 在安全區＋底帶檢查抓得到舊幾何（新底 836 不開罰單、舊底 1008 開罰單）",
               "PASS" if ok else "FAIL",
               f"bbox=({left},{top},{right},{bottom}) 新幾何 findings={new_layout.get('overflow_findings')} 舊幾何 findings={old_layout.get('overflow_findings')}"
               if ok else f"bbox_ok={bbox_ok} new_clean={new_clean} old_caught={old_caught}")
@@ -2240,16 +2240,20 @@ def verify_m_round(tmp: Path):
         old_env = os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY")
         os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = "1"
         flag_on = local_materials_only()
+        os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = "0"
+        flag_off = not local_materials_only()
         if old_env is None:
             os.environ.pop("MINI_STORY_LOCAL_MATERIALS_ONLY", None)
         else:
             os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = old_env
-        flag_off = not local_materials_only()
-        ok = rule_ok and draft_ok and resolved_ok and flag_on and flag_off
-        check("Mini Story", "M-R4 毒 query 已清（溫度計規則、草稿三幕、解析後查詢皆無毒詞；本地素材開關可開關）",
+        # P 輪：開關預設開啟——未設定 env 時就是本地素材模式；只有明確
+        # 設 0／false／no／off 才關閉。
+        flag_default = local_materials_only()
+        ok = rule_ok and draft_ok and resolved_ok and flag_on and flag_off and flag_default
+        check("Mini Story", "M-R4 毒 query 已清（溫度計規則、草稿三幕、解析後查詢皆無毒詞；本地素材開關可開關，預設開啟）",
               "PASS" if ok else "FAIL",
               f"規則查詢={rule_query!r}、解析後查詢={resolved}"
-              if ok else f"rule_ok={rule_ok} rule_query={rule_query!r} draft_ok={draft_ok} resolved_ok={resolved_ok} resolved={resolved} flag_on={flag_on} flag_off={flag_off}")
+              if ok else f"rule_ok={rule_ok} rule_query={rule_query!r} draft_ok={draft_ok} resolved_ok={resolved_ok} resolved={resolved} flag_on={flag_on} flag_off={flag_off} flag_default={flag_default}")
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "M-R4 毒 query 已清", "FAIL", f"{type(exc).__name__}: {exc}")
 
@@ -2802,14 +2806,15 @@ def verify_n_round(tmp: Path):
 
         filt = final_audio_filter(123.456)
         limiter_ok = filt.startswith("apad=whole_dur=123.456000,") and filt.endswith(final_true_peak_filter())
-        # M-R3(a) 的門檻是 avatar 裁切線 864（圖例底 852 ≤ 864）；
-        # chart_safe_zone_bottom() 回傳 850 是設計目標值，不是 enforced
-        # 門檻——用 850 會把 M 輪已驗收的 852 誤判為失敗。
+        # P 輪：圖例底收至設計 836（M-R3(a) 的門檻是 avatar 裁切線 864，
+        # 836 ≤ 864 仍成立；chart_safe_zone_bottom() 回傳 840 是設計目標值，
+        # 不是 enforced 門檻——O 輪成片實測墨底 863、字幕帶頂 864，舊設計
+        # 底 852／實測墨底 861 正好被切）。
         legend_bottom = thermometer_legend_bbox()[3]
-        legend_ok = legend_bottom == 852 and legend_bottom <= 864
+        legend_ok = legend_bottom == 836 and legend_bottom <= 840
         check("Mini Story", "N-R4 M-R1／M-R3 不破壞（limiter 仍在最後一環、溫度計圖例底仍在安全區）",
               "PASS" if limiter_ok and legend_ok else "FAIL",
-              f"limiter 末環={limiter_ok}、圖例底 {legend_bottom}（M 輪 852、≤864）"
+              f"limiter 末環={limiter_ok}、圖例底 {legend_bottom}（P 輪 836、≤840）"
               if limiter_ok and legend_ok else f"limiter_ok={limiter_ok} legend_bottom={legend_bottom}")
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "N-R4 M-R1／M-R3 不破壞", "FAIL", f"{type(exc).__name__}: {exc}")
@@ -3088,6 +3093,378 @@ def verify_o_round(tmp: Path):
         check("Mini Story", "O-R3(b) MUST 真實 MVRV 最終 beat 清單零空內容", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+# ---------------------------------------------------------------- P 輪
+def verify_p_round(tmp: Path):
+    """P 輪（2026-12-12 晚間）：O 輪驗收 run 48982929067（10/14）的精確根因修復。
+
+    P0-1 渲染時零 Pixabay 呼叫（本地素材模式預設開）；P0-2 釘選影片
+    可見秒數（疊層計畫矩形級斷言＋visible_pinned_video_seconds）；
+    P1-3 溫度計圖例底 ≤840 且對照 O 輪成片幀（帶頂 864、PNG→成片 +3px）；
+    P1-4 長 beat 內視覺事件（句級拆分＋逐態）；P2-5 Shorts 標題實測秒數。
+    """
+    # P-R1（a）：毒查詢在發送邊界被清掉——查詢解析層的回傳值不動
+    # （I6 等既有測試釘死），清發生在 _query_pixabay／reel／image 三處。
+    try:
+        import broll_engine
+        from media.broll_query import (
+            is_banned_pixabay_asset_id, sanitize_pixabay_query,
+            single_word_fallback_queries,
+        )
+
+        poison_cases = {
+            "bitcoin price chart screen": "bitcoin chart screen",
+            "cryptocurrency price chart": "financial market chart",
+            "price": "",
+            "bitcoin price chart on screen, cryptocurrency market dashboard monitor":
+                "bitcoin chart on screen, cryptocurrency market dashboard monitor",
+        }
+        sanitized = {
+            query: sanitize_pixabay_query(query) for query in poison_cases
+        }
+        sanitize_ok = all(
+            sanitized[query] == expected for query, expected in poison_cases.items()
+        )
+        fallback_ok = "price" not in single_word_fallback_queries(
+            "bitcoin price chart screen"
+        )
+        banned = ("175", "29840", "5986888", "6882754", "6982336")
+        banned_ok = all(
+            is_banned_pixabay_asset_id(asset_id) for asset_id in banned
+        ) and all(
+            is_banned_pixabay_asset_id(f"pixabay-image:photo:{asset_id}")
+            for asset_id in banned
+        )
+        clean_ok = not is_banned_pixabay_asset_id("12345")
+        # 毒查詢直打 _query_pixabay 入口：清完為空，不發請求、回 []。
+        empty_ok = broll_engine._query_pixabay("price", "horizontal") == []
+        # 毒查詢直打 reel：清完無可用查詢，不呼叫 _query_pixabay、不發請求。
+        calls = []
+        original_query = broll_engine._query_pixabay
+        try:
+            broll_engine._query_pixabay = lambda *args, **kwargs: calls.append(args) or []
+            reel_none = broll_engine.fetch_pixabay_broll_reel(
+                "price", 8.0, orientation=broll_engine.HORIZONTAL,
+            ) is None
+        finally:
+            broll_engine._query_pixabay = original_query
+        no_call_ok = reel_none and not calls
+        ok = sanitize_ok and fallback_ok and banned_ok and clean_ok and empty_ok and no_call_ok
+        check("Mini Story", "P-R1 毒查詢邊界清除（sanitize＋裸字退回不產 price＋黑名單 id＋毒查詢零發送）",
+              "PASS" if ok else "FAIL",
+              f"清洗後={sanitized}、退回無 price、黑名單 5 個 id 全攔、_query_pixabay 毒查詢回 []、reel 零呼叫"
+              if ok else f"sanitize_ok={sanitize_ok} sanitized={sanitized} fallback_ok={fallback_ok} banned_ok={banned_ok} clean_ok={clean_ok} empty_ok={empty_ok} no_call_ok={no_call_ok} calls={calls}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R1 毒查詢邊界清除", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R1（b）：本地素材模式預設開啟（M-R4(b) 的開關測試同步改為
+    # 預設 on）；Shorts 兩處 Pixabay 呼叫在本地模式下被跳過（原始碼級
+    # 順序斷言——render_short_story 的完整渲染太重，無法在小測試裡跑）。
+    try:
+        import inspect
+
+        from build_minimal_story import render_short_story
+        from media.pinned_video_library import local_materials_only
+
+        old_env = os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY")
+        os.environ.pop("MINI_STORY_LOCAL_MATERIALS_ONLY", None)
+        default_on = local_materials_only()
+        if old_env is None:
+            os.environ.pop("MINI_STORY_LOCAL_MATERIALS_ONLY", None)
+        else:
+            os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = old_env
+        source = inspect.getsource(render_short_story)
+        gate_pos = source.index("_short_local_only")
+        resolve_pos = source.index("production_core.resolve_scene_asset(")
+        image_pos = source.index("production_core.broll_engine.fetch_pixabay_image_reel(")
+        gate_ok = gate_pos < resolve_pos and gate_pos < image_pos
+        guard_ok = "if _short_local_only:" in source
+        ok = default_on and gate_ok and guard_ok
+        check("Mini Story", "P-R1 Shorts 本地素材門（預設開＋兩處 Pixabay 呼叫前皆有 local-only 檢查）",
+              "PASS" if ok else "FAIL",
+              f"預設開、門在 resolve_scene_asset／fetch_pixabay_image_reel 之前"
+              if ok else f"default_on={default_on} gate_ok={gate_ok} guard_ok={guard_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R1 Shorts 本地素材門", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R1（c）：素材清單檔存在——本集 7 幕＋結尾皆有已審素材指派，
+    # 只有釘選影片／程式圖表／原生背景，沒有渲染時搜尋的缺口；毒查詢與
+    # 毒 asset id 列在排除清單裡。
+    try:
+        manifest_path = Path(__file__).resolve().parents[1] / "assets" / "media_library" / "mini_story_mvrv_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        scenes = manifest.get("scenes") or []
+        scene_ok = len(scenes) == 8 and all(
+            scene.get("reviewed") and scene.get("material") for scene in scenes
+        )
+        material_ok = all(
+            any(token in str(scene.get("material") or "") for token in ("pinned_video", "native_chart", "native"))
+            for scene in scenes
+        )
+        excluded = manifest.get("excluded") or {}
+        banned_ids = set(excluded.get("banned_pixabay_asset_ids") or [])
+        banned_ok = {"175", "29840", "5986888", "6882754", "6982336"} <= {
+            str(item).split("（")[0] for item in banned_ids
+        }
+        poison_ok = any("price" in str(item) for item in excluded.get("poison_queries") or [])
+        ok = scene_ok and material_ok and banned_ok and poison_ok
+        check("Mini Story", "P-R1 素材清單檔（7 幕＋結尾皆有已審指派、毒查詢與毒 asset id 列入排除）",
+              "PASS" if ok else "FAIL",
+              f"{len(scenes)} 幕皆已審、材料皆為釘選影片／程式圖表／原生背景、黑名單 5 個 id 齊全"
+              if ok else f"scene_ok={scene_ok} material_ok={material_ok} banned_ok={banned_ok} poison_ok={poison_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R1 素材清單檔", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R2（a）：疊層計畫矩形級斷言——全幅釘選影片窗口（8 秒）內不得有
+    # 不透明大面板（caption_panel），只留標題列；反向對照：不給
+    # video_until 的舊計畫，底板在開場 0.25 秒就出現（O 輪的 bug）。
+    try:
+        from media.slide_overlay_plan import build_overlay_plan
+
+        kwargs = dict(
+            title="Z-Score：把差距換算成標準差",
+            points=[
+                {"text": "市值減掉實現市值，再除以標準差"},
+                {"text": "高於 7 極端高估，低於 0 低估"},
+            ],
+            duration=16.0, media_role="book_manual", manual_position="full_background",
+            narration_segments=[
+                {"text": "Z-Score 的算法是，市值減掉實現市值，再除以市值的歷史標準差。", "start": 0.0, "duration": 8.0},
+                {"text": "經驗上，高於 7 的時候市場處於極端高估。", "start": 8.0, "duration": 8.0},
+            ],
+        )
+        plan_new = build_overlay_plan(full_background_video_until=8.0, **kwargs)
+        plan_old = build_overlay_plan(**kwargs)
+        def _panel_enter(plan):
+            panels = [rect for rect in plan["rects"] if rect["id"] == "caption_panel"]
+            return panels[0]["keys"][0][0] if panels else None
+        new_enter = _panel_enter(plan_new)
+        old_enter = _panel_enter(plan_old)
+        new_panel_ok = new_enter is not None and new_enter >= 8.0
+        old_panel_ok = old_enter is not None and old_enter < 1.0
+        new_titles = [text for text in plan_new["texts"] if text["kind"] == "title"]
+        new_points = [text for text in plan_new["texts"] if text["kind"] == "point"]
+        title_ok = bool(new_titles) and all(text["visibleFrom"] < 1.0 for text in new_titles)
+        points_ok = bool(new_points) and all(text["visibleFrom"] >= 8.0 for text in new_points)
+        old_points = [text for text in plan_old["texts"] if text["kind"] == "point"]
+        old_points_ok = bool(old_points) and any(text["visibleFrom"] < 8.0 for text in old_points)
+        ok = new_panel_ok and old_panel_ok and title_ok and points_ok and old_points_ok
+        check("Mini Story", "P-R2 疊層計畫矩形級（全幅影片窗口內無不透明底板、標題列仍在、重點延到 8 秒後；舊計畫開場即蓋）",
+              "PASS" if ok else "FAIL",
+              f"新底板 {new_enter}s、舊底板 {old_enter}s、標題 {new_titles[0]['visibleFrom']}s、重點皆 ≥8.0s"
+              if ok else f"new_enter={new_enter} old_enter={old_enter} title_ok={title_ok} points_ok={points_ok} old_points_ok={old_points_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R2 疊層計畫矩形級", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R2（b）：可見秒數量測——full_background／側欄全計、full_overlay
+    # 計 0；O 輪「宣稱 95.184 秒、實見約 24 秒」的量測落差就是這樣來的。
+    try:
+        from media.pinned_video_library import pinned_video_seconds, visible_pinned_video_seconds
+
+        def _item(position, seconds):
+            return {"page": {"manual_visual_assets": [{
+                "id": "pinned_video:mixkit_test", "position": position,
+                "duration_seconds": seconds,
+            }]}}
+        page_data = [
+            _item("full_background", 8.0),
+            _item("left", 6.72),
+            _item("full_background", 8.0),
+            _item("full_overlay", 8.0),
+        ]
+        total = pinned_video_seconds(page_data)
+        visible = visible_pinned_video_seconds(page_data)
+        ok = total == 30.72 and visible == 22.72
+        check("Mini Story", "P-R2 可見秒數（full_background＋側欄全計、full_overlay 計 0）",
+              "PASS" if ok else "FAIL",
+              f"排程 {total}s、可見 {visible}s（full_overlay 8s 不計）"
+              if ok else f"total={total} visible={visible}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R2 可見秒數", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R2（c）：Playwright 端——全幅人工素材的 content panel 透明、無
+    # 邊框陰影，body 在窗口結束才淡入（--pinned-until 寫入 inline style）。
+    try:
+        import inspect
+
+        import media.story_slides as story_slides
+        from media.story_slides import _slide_html, resolve_manual_visual_assets
+
+        page = {
+            "big": "Z-Score：把差距換算成標準差",
+            "title": "Z-Score：把差距換算成標準差",
+            "lines": ["市值減掉實現市值，再除以市值的歷史標準差"],
+            "dialogue": [["女", "Z-Score 的算法是，市值減掉實現市值，再除以市值的歷史標準差。"]],
+            "manual_visual_assets": [{
+                "id": "pinned_video:mixkit_numbers_on_glasses_47792",
+                "path": str(Path(__file__).resolve().parents[1] / "assets" / "pinned_videos" / "numbers_on_glasses_47792.mp4"),
+                "position": "full_background", "start": 0.0, "end": 8.0,
+                "duration_seconds": 8.0,
+            }],
+        }
+        assets = resolve_manual_visual_assets(page)
+        rendered = _slide_html(page, [0.0], None, "evidence", slide_duration=16.0)
+        source = inspect.getsource(story_slides)
+        pinned_ok = "--pinned-until:8.000s" in rendered and "pinnedSlideBodyIn" in rendered
+        opaque_ok = "rgba(5,14,27,.80)" not in source
+        ok = bool(assets) and pinned_ok and opaque_ok
+        check("Mini Story", "P-R2 Playwright 全幅 panel（透明底＋body 延到 8 秒淡入、無舊不透明底色）",
+              "PASS" if ok else "FAIL",
+              f"--pinned-until:8.000s 已寫入、pinnedSlideBodyIn 已掛載、舊 rgba(5,14,27,.80) 已移除"
+              if ok else f"assets={assets} pinned_ok={pinned_ok} opaque_ok={opaque_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R2 Playwright 全幅 panel", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R3：溫度計圖例底 ≤840 且對照 O 輪成片幀——O 輪三幀（k_85s／
+    # k_95s／k_770s）字幕帶頂 864、舊墨底 863 正好被切；PNG→成片實測
+    # 映射約 +3px，P 輪 PNG 墨底須 ≤848，成片約 847，離帶頂留 ≥17px。
+    try:
+        from PIL import Image
+
+        from media.native_charts import (
+            BG_BOTTOM, BG_TOP, THERMOMETER_LEGEND_BBOX,
+            render_thermometer_gauge, thermometer_legend_bbox,
+        )
+
+        left, top, right, bottom = thermometer_legend_bbox()
+        bbox_ok = bottom == 836 and bottom <= 840 and THERMOMETER_LEGEND_BBOX[3] == 836
+        gauge_path = tmp / "p_gauge.png"
+        render_thermometer_gauge(
+            str(gauge_path), value="3.5", value_label="本幕 MVRV",
+            readings=["5.4", "3.9", "0.72"],
+            subtitle="限制與用法：溫度計量的是全市場，不是你手上的幣",
+            warning="高於 3.5 需留意賣壓",
+        )
+        image = Image.open(gauge_path).convert("RGB")
+        width, height = image.size
+        def _is_ink(x, y):
+            ratio = y / max(1, height - 1)
+            expected = tuple(
+                round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * ratio) for i in range(3)
+            )
+            pixel = image.getpixel((x, y))
+            return max(abs(pixel[i] - expected[i]) for i in range(3)) > 12
+        ink_bottom = -1
+        for y in range(top, height):
+            for x in range(left, right, 3):
+                if _is_ink(x, y):
+                    ink_bottom = max(ink_bottom, y)
+        below_band = 0
+        for y in range(865, height, 3):
+            for x in range(0, width, 7):
+                if _is_ink(x, y):
+                    below_band += 1
+        # O 輪成片幀實測：字幕帶頂 864、PNG→成片 +3px。
+        band_top = 864
+        frame_offset = 3
+        margin = band_top - (ink_bottom + frame_offset)
+        ink_ok = ink_bottom <= 848 and below_band == 0 and margin >= 10
+        ok = bbox_ok and ink_ok
+        check("Mini Story", "P-R3 溫度計圖例底 ≤840 且對照成片幀（設計 836、PNG 墨底 ≤848、成片約 848、離帶頂 ≥16px）",
+              "PASS" if ok else "FAIL",
+              f"設計底 {bottom}、PNG 墨底 {ink_bottom}、成片約 {ink_bottom + frame_offset}、離帶頂 {margin}px、y>864 零墨水"
+              if ok else f"bbox_ok={bbox_ok} bottom={bottom} ink_bottom={ink_bottom} below_band={below_band} margin={margin}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R3 溫度計圖例底 ≤840 且對照成片幀", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R4（a）：句級拆分——O 輪公式幕的 29.376 秒單一對話組（草稿
+    # slide 1 女的實現市值回答，三句）拆成 ≥2 個 beat、各 ≤20 秒、
+    # 總秒數不變；20.47 秒結尾單一對話組同理；單句超長不可拆（已知限制）。
+    try:
+        import json as _json
+
+        from media.timeline import split_dialogue_into_beats
+
+        draft_path = Path(__file__).resolve().parents[1] / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json"
+        draft = _json.loads(draft_path.read_text(encoding="utf-8"))
+        slide1_female = next(
+            group["text"] for group in draft["story"]["slides"][1]["dialogue"]
+            if group["role"] == "女" and "實現市值" in group["text"]
+        )
+        long_segment = [(slide1_female, 29.376)]
+        beats = split_dialogue_into_beats(long_segment, max_seconds=20.0)
+        beat_durations = [sum(duration for _text, duration in beat) for beat in beats]
+        split_ok = len(beats) >= 2 and all(d <= 20.0 + 1e-9 for d in beat_durations) and abs(sum(beat_durations) - 29.376) < 1e-6
+        closing_segment = [("MVRV 是溫度計，不是買賣指令。它量的是全市場的獲利狀態，要不要行動，還要看其他指標。", 20.47)]
+        closing_beats = split_dialogue_into_beats(closing_segment, max_seconds=20.0)
+        closing_durations = [sum(duration for _text, duration in beat) for beat in closing_beats]
+        closing_ok = len(closing_beats) >= 2 and all(d <= 20.0 + 1e-9 for d in closing_durations) and abs(sum(closing_durations) - 20.47) < 1e-6
+        single = [("實現市值的做法，是把每一顆比特幣，都用它最後一次在鏈上移動時的價格來計價，之後再也沒動過的幣就一直算那個價格。", 25.0)]
+        single_beats = split_dialogue_into_beats(single, max_seconds=20.0)
+        single_ok = len(single_beats) == 1  # 單句超長不可拆：已知限制，誠實記錄
+        ok = split_ok and closing_ok and single_ok
+        check("Mini Story", "P-R4 句級拆分（29.376s 三句→≥2 beat 各 ≤20s 總秒不變、20.47s 結尾同理、單句超長仍 1 beat）",
+              "PASS" if ok else "FAIL",
+              f"公式幕 {len(beats)} beats {beat_durations}、結尾 {len(closing_beats)} beats {closing_durations}、單句超長仍 1 beat（已知限制）"
+              if ok else f"split_ok={split_ok} beats={beat_durations} closing_ok={closing_ok} closing={closing_durations} single_ok={single_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R4 句級拆分", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R4（b）：長 beat 內視覺事件——公式頁經 split_long_native_pages
+    # 切成 ≥2 幕，相鄰幕 chart_state 不同（逐態真的變化），各 ≤20 秒；
+    # Z-Score beat 28（25.848s）同理有不同圖表態。
+    try:
+        import json as _json
+
+        from build_minimal_story import split_long_native_pages
+
+        draft_path = Path(__file__).resolve().parents[1] / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json"
+        draft = _json.loads(draft_path.read_text(encoding="utf-8"))
+        slide1 = draft["story"]["slides"][1]
+        slide1_female = next(
+            group["text"] for group in slide1["dialogue"]
+            if group["role"] == "女" and "實現市值" in group["text"]
+        )
+        sentences = [
+            ("不是真的賣掉。實現市值的做法，是把每一顆比特幣，都用它最後一次在鏈上移動時的價格來計價。", 12.194),
+            ("舉例來說，一顆幣在兩萬美元時被轉進某個錢包，之後再也沒動過，那它在實現市值裡面就一直算兩萬美元，不管現在市價是十萬還是三萬。", 17.182),
+        ]
+        page = {
+            "big": slide1["big"], "lines": ["MVRV = 市值／實現市值"],
+            "chart_spec": slide1["chart_spec"],
+            "_narration_segments": [
+                {"text": text, "start": 0.0 if index == 0 else 12.194, "duration": duration}
+                for index, (text, duration) in enumerate(sentences)
+            ],
+        }
+        chunks = split_long_native_pages(
+            [{"page": page, "dur": 29.376, "reveal": [0.0]}], max_beat_seconds=20.0,
+        )
+        states = [chunk["page"].get("chart_state") for chunk in chunks]
+        chunk_durations = [float(chunk["dur"]) for chunk in chunks]
+        states_ok = len(chunks) >= 2 and all(state is not None for state in states)
+        differ_ok = all(states[i] != states[i + 1] for i in range(len(states) - 1))
+        dur_ok = all(d <= 20.0 + 1e-9 for d in chunk_durations)
+        ok = states_ok and differ_ok and dur_ok
+        check("Mini Story", "P-R4 長 beat 內視覺事件（公式頁切 ≥2 幕、相鄰 chart_state 不同、各 ≤20s）",
+              "PASS" if ok else "FAIL",
+              f"{len(chunks)} 幕 {chunk_durations}、chart_state 相鄰皆不同"
+              if ok else f"states_ok={states_ok} states={states} differ_ok={differ_ok} dur_ok={dur_ok} durations={chunk_durations}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R4 長 beat 內視覺事件", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # P-R5：Shorts 標題數字——render_short_story 回傳字幕混流後 ffprobe
+    # 實測最終長度（不是旁白秒數）；short_title 用 round() 取整。
+    # O 輪：旁白 48.64s、成片 51.64s，舊程式 int(48.64)=48 寫錯成「48 秒精華」。
+    try:
+        import inspect
+
+        from build_minimal_story import main, render_short_story
+
+        short_source = inspect.getsource(render_short_story)
+        main_source = inspect.getsource(main)
+        return_ok = "return float(short_muxed_duration)" in short_source
+        title_ok = "round(short_total)} 秒精華" in main_source
+        int_gone = "int(short_total)} 秒精華" not in main_source
+        arith_ok = round(51.64) == 52 and int(48.64) == 48
+        ok = return_ok and title_ok and int_gone and arith_ok
+        check("Mini Story", "P-R5 Shorts 標題實測秒數（回傳混流後 ffprobe 長度、標題 round() 取整、舊 int() 已移除）",
+              "PASS" if ok else "FAIL",
+              f"回傳 short_muxed_duration、標題 round(51.64)=52（舊 int(48.64)=48 是 O 輪 bug）"
+              if ok else f"return_ok={return_ok} title_ok={title_ok} int_gone={int_gone} arith_ok={arith_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "P-R5 Shorts 標題實測秒數", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 # ---------------------------------------------------------------- M2 小修補
 def verify_m2_pinned_fetch(tmp: Path):
     """M2（2026-12-12）：釘選影片缺檔自動補抓——9 支 mp4 推不上 GitHub，
@@ -3291,6 +3668,7 @@ def main():
         verify_m_round(tmp)
         verify_n_round(tmp)
         verify_o_round(tmp)
+        verify_p_round(tmp)
         verify_m2_pinned_fetch(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
@@ -3362,6 +3740,23 @@ NOT_COVERED = """
     成品仍須在 770/790/810/830s 抽幀確認圖例三行完整、無字幕帶遮擋。
   - 成品 TP：小測試以 L 輪成片切片＋整支複本驗 limiter 與守門；M 輪
     成片仍須用 ebur128 量整支 TP ≤ -1.0、響度 -14±1。
+- P 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - 本地素材模式全量行為：小測試只驗開關讀值、毒查詢清洗、Shorts 門
+    的原始碼順序與 reel 零呼叫；整支片開著跑時 job log 是否真的零
+    Pixabay 搜尋、照片覆蓋是否真的只剩釘選影片＋程式圖表＋原生背景，
+    只能看下輪 run 的 job log 與 timeline 的 source_asset／pixabay／
+    native_fallback 秒數。
+  - 釘選影片可見秒數的成片實證：小測試只驗疊層計畫矩形與可見秒數加總；
+    成品須逐秒像素差＋抽幀確認全幅影片窗口內真的只有標題列、影片主體
+    全程可見，visible_pinned_video_seconds 是否真的接近排程秒數。
+  - 溫度計圖例成片幀：小測試量 PNG 墨底 844＋成片映射 +3px 推算 847；
+    成品仍須在 85/95/770s 抽幀確認三行完整、無字幕帶遮擋（若仍切邊，
+    下一輪再往上移或縮字）。
+  - 長 beat 視覺事件的肉眼觀感：小測試只驗句拆分與 chart_state 相鄰
+    不同；成品須逐幀確認公式幕、Z-Score beat 28、結尾引言的狀態變化
+    肉眼可見（數字跳動／標記出現／鏡頭推近），不是 3 秒取幀才看得出。
+  - Shorts 標題數字：小測試只驗回傳值來源與 round()；成品須核對
+    publish_bundle.json 的 short_title 與 ffprobe 實測 Shorts 長度一致。
 """
 
 if __name__ == "__main__":

@@ -246,15 +246,19 @@ def pinned_video_path(clip_id):
 
 
 def local_materials_only():
-    """M-R4：渲染只用本地庫＋釘選素材＋程式圖表，不對外搜尋。
+    """P 輪：渲染只用本地庫＋釘選素材＋程式圖表，不對外搜尋。
 
-    環境變數 ``MINI_STORY_LOCAL_MATERIALS_ONLY=1`` 開啟。預設關閉——
-    本地照片庫尚未建好（L 輪 26 張照片仍是渲染時 Pixabay 下載），
-    現在就全開會讓照片覆蓋從 150.8 秒掉到只剩釘選影片；等照片庫
-    入庫（assets/media_library＋manifest）後再由 workflow 開啟。
+    環境變數 ``MINI_STORY_LOCAL_MATERIALS_ONLY`` 只有在明確設為
+    ``0``／``false``／``no``／``off`` 時才關閉；未設定或任何其他值
+    都開啟——P 輪起 Mini Story 預設就是本地素材模式（Mo 2026-12-12
+    18:08–18:09 常駐規則：全部素材事前備妥、渲染時不准外部搜尋；
+    O 輪 run 48982929067 仍有 24 次 Pixabay 額度用完、毒素材全數來自
+    渲染時搜尋）。本地照片庫仍近乎為空時，缺場景寧可走程式圖表或
+    已釘選影片，也不要回退到渲染時搜尋。
     釘選影片不走這條開關——它們本來就是本地檔案。
     """
-    return str(os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY") or "").strip() == "1"
+    raw = str(os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY") or "").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
 
 
 def _pinned_clip_id(item):
@@ -342,6 +346,40 @@ def pinned_video_seconds(page_data):
         page = (item or {}).get("page") or {}
         for asset in page.get("manual_visual_assets") or []:
             if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+                total += float(asset.get("duration_seconds") or 0)
+    return round(total, 3)
+
+
+def visible_pinned_video_seconds(page_data):
+    """Seconds of pinned video the audience can actually see.
+
+    P 輪（O 輪第 11 項）：``pinned_video_seconds`` 只計「有放進時間軸」，
+    O 輪宣稱 95.184 秒、逐秒像素差＋逐幀目視只證實約 24 秒——其餘釘選
+    影片在不透明投影片後方播放，觀眾完全看不到。這個函式只計「看得見」
+    的窗口：
+
+    - ``full_background``：P 輪起疊層計畫在釘選影片窗口內只放標題列
+      （見 media/slide_overlay_plan.build_overlay_plan 的
+      ``full_background_video_until``），影片全幅可見，窗口全計。
+    - 側欄（``left``／``right``／``left_wide``／``right_wide``）：影片
+      在自己的面板裡播放，不被投影片蓋住，窗口全計。
+    - ``full_overlay``：影片以 0.34 透明度壓在投影片下，只計 0——
+      觀眾看到的是投影片，不是影片。
+    - 其他／未知位置：不計。
+
+    前提是疊層計畫確實做到標題列模式——小測試 P-R2 直接驗疊層計畫
+    的矩形（影片窗口內不得有不透明大面板），不是只信這個加總。
+    """
+    total = 0.0
+    for item in page_data or []:
+        page = (item or {}).get("page") or {}
+        for asset in page.get("manual_visual_assets") or []:
+            if not isinstance(asset, dict):
+                continue
+            if not str(asset.get("id") or "").startswith("pinned_video:"):
+                continue
+            position = str(asset.get("position") or "")
+            if position in ("full_background", "left", "right", "left_wide", "right_wide"):
                 total += float(asset.get("duration_seconds") or 0)
     return round(total, 3)
 
