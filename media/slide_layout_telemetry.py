@@ -394,7 +394,19 @@ def build_revideo_text_layout(scene, slide_index):
         elif "metric" in layout or "chart" in layout or layout == "data" or "bar" in layout:
             items = scene.get("cards") or []
             if not items:
-                empty_required.append("metrics_requires_data_cards")
+                # K-R2：只有「真的沒有數據內容可看」才記此項。圖表圖片本身
+                # 就是數據內容（chartPath／chart points／chart 角色皆算），
+                # 公式說明頁（如 MVRV 公式圖）不應因此被判空。注意渲染端
+                # 即使無卡片也會從 body 合成一張 metric_card，所以此處
+                # 不以「有無 metric_card 元素」判斷——無圖表又無卡片的
+                # metrics 頁仍應記此項（再由渲染端降級為警告，不炸 build）。
+                has_chart_visual = (
+                    bool(scene.get("chartPath"))
+                    or bool((scene.get("chart") or {}).get("points"))
+                    or media_role == "chart"
+                )
+                if not has_chart_visual:
+                    empty_required.append("metrics_requires_data_cards")
             if roles.count("metric_card") < min(4, len(items)):
                 empty_required.append("metrics_contains_empty_card")
             for index, item in enumerate(items[:4]):

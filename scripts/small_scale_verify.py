@@ -1409,6 +1409,128 @@ def verify_j_round(tmp: Path):
         check("Mini Story", "J-R6 relevance QA 短 query 評分", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+def verify_k_round(tmp: Path):
+    """run 48941928781 渲染失敗（J-R3 回歸）之後的一次修好：K-R1–K-R4 小規模驗證。"""
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+
+    # K-R1＋K-R2：本輪同一幕（第 3 幕 metrics 公式說明頁）走完整路徑，
+    # media_role 必須回到 chart，且 telemetry 不得再記 metrics_requires_data_cards。
+    try:
+        import copy
+
+        from build_minimal_story import build_pages
+        from media.native_charts import resolve_native_chart
+        from media.revideo_renderer import (
+            _layout, _scene_payload, _select_source_media, _slide_layout_hard_failures,
+        )
+        from media.slide_layout_telemetry import build_revideo_text_layout
+        from media.story_slides import resolve_story_visual_asset
+        from scripts.visual_director import apply_visual_direction
+
+        pages = build_pages(draft["story"])
+        apply_visual_direction(pages, pipeline="mini_story")
+        formula = next(
+            page for page in pages
+            if (page.get("chart_spec") or {}).get("kind") == "mvrv_formula"
+        )
+        layout_ok = _layout(formula) == "metrics"
+        charts_dir = tmp / "k_native_charts"
+        charts_dir.mkdir(parents=True, exist_ok=True)
+        resolve_native_chart(formula, str(charts_dir))
+        # 完全照渲染迴圈的寫法：resolve_story_visual_asset 決定 _visual_asset_*。
+        visual_asset_info = resolve_story_visual_asset(formula, None)
+        formula["_visual_asset_path"] = visual_asset_info.get("path")
+        formula["_visual_asset_source"] = visual_asset_info.get("source")
+        source_media, media_role = _select_source_media(formula, None)
+        role_ok = (
+            media_role == "chart"
+            and source_media == formula.get("chart_path")
+            and str(source_media or "").endswith(".png")
+        )
+        payload = _scene_payload(formula, 60.0, None, None, media_role)
+        text_layout = build_revideo_text_layout(payload, 3)
+        telemetry_ok = "metrics_requires_data_cards" not in (text_layout.get("empty_required_content") or [])
+        # 縱深防禦：即使未來角色又翻回 native，有圖表的頁仍不得被記此項。
+        payload_native = _scene_payload(formula, 60.0, None, None, "native")
+        text_layout_native = build_revideo_text_layout(payload_native, 3)
+        defense_ok = "metrics_requires_data_cards" not in (text_layout_native.get("empty_required_content") or [])
+        ok = layout_ok and role_ok and telemetry_ok and defense_ok
+        check("Mini Story", "K-R1/K-R2 MVRV 公式頁完整路徑（版型 metrics、角色回 chart、telemetry 無 metrics_requires_data_cards、強制 native 仍豁免）",
+              "PASS" if ok else "FAIL",
+              f"layout={_layout(formula)}、role={media_role}、telemetry 空缺={text_layout.get('empty_required_content')}、強制 native 空缺={text_layout_native.get('empty_required_content')}"
+              if ok else f"layout_ok={layout_ok} role_ok={role_ok} ({media_role}, {source_media!r}) telemetry_ok={telemetry_ok} defense_ok={defense_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "K-R1/K-R2 MVRV 公式頁完整路徑", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # K-R2 降級：真正空的 metrics 頁仍記此項，但只算警告、絕不判 hard；
+    # 真正的硬失敗（重疊）仍判 hard。
+    try:
+        from media.revideo_renderer import _slide_layout_hard_failures
+        from media.slide_layout_telemetry import build_revideo_text_layout
+
+        bare = {"layout": "metrics", "title": "空數據頁", "body": "",
+                "cards": [], "chart": {"unit": "", "points": []}, "chartPath": ""}
+        bare_layout = build_revideo_text_layout(bare, 5)
+        bare_is_hard, _bare_hard, bare_down = _slide_layout_hard_failures(bare_layout)
+        overlap_layout = dict(bare_layout)
+        overlap_layout["overlap_count"] = 1
+        overlap_is_hard, _o_hard, _o_down = _slide_layout_hard_failures(overlap_layout)
+        ok = (
+            "metrics_requires_data_cards" in (bare_layout.get("empty_required_content") or [])
+            and not bare_is_hard
+            and "metrics_requires_data_cards" in bare_down
+            and overlap_is_hard
+        )
+        check("Mini Story", "K-R2 降級分流（空 metrics 頁記項但不判 hard、重疊仍判 hard）",
+              "PASS" if ok else "FAIL",
+              "空頁記項且降級、重疊判 hard"
+              if ok else f"bare_empty={bare_layout.get('empty_required_content')} bare_hard={bare_is_hard} down={bare_down} overlap_hard={overlap_is_hard}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "K-R2 降級分流", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # K-R3＋K-R4(c)：comparison／metrics／bar 各一種數據幕皆有覆蓋——
+    # 對整份 MVRV 草稿跑 preflight，必須全數通過；且關卡不是空過：
+    # 一頁左右皆空的 comparison 必須被擋下。
+    try:
+        from media.revideo_renderer import preflight_data_slide_layouts
+
+        charts_dir = tmp / "k_native_charts"
+        charts_dir.mkdir(parents=True, exist_ok=True)
+        pages = build_pages(draft["story"])
+        failures = preflight_data_slide_layouts(pages, native_charts_dir=str(charts_dir))
+        # bar 幕：≥2 點可動畫原生長條圖。
+        bar_page = {
+            "layout": "bar", "big": "長條圖測試", "title": "長條圖測試",
+            "chart": {"points": [
+                {"label": "甲", "value": 1, "display": "1"},
+                {"label": "乙", "value": 2, "display": "2"},
+            ]},
+            "lines": ["甲 1", "乙 2"], "dialogue": [],
+        }
+        bar_failures = preflight_data_slide_layouts([bar_page], native_charts_dir=str(charts_dir))
+        broken_comparison = {
+            "layout": "comparison", "big": "左右皆空的對照頁", "title": "左右皆空的對照頁",
+            "left": [], "right": [], "lines": [], "dialogue": [],
+        }
+        broken_failures = preflight_data_slide_layouts(
+            [broken_comparison], native_charts_dir=str(charts_dir)
+        )
+        broken_caught = bool(broken_failures) and any(
+            "comparison_requires_both_sides" in str(item.get("hard_failures", {}).get("empty_required_content"))
+            for item in broken_failures
+        )
+        ok = not failures and not bar_failures and broken_caught
+        check("Mini Story", "K-R3/K-R4 渲染前關卡（整份草稿 comparison＋metrics 全過、bar 幕全過、左右皆空 comparison 被擋下）",
+              "PASS" if ok else "FAIL",
+              "草稿 preflight 0 失敗、bar 0 失敗、破損對照頁正確攔截"
+              if ok else f"draft_failures={failures} bar_failures={bar_failures} broken_caught={broken_caught} broken={broken_failures}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "K-R3/K-R4 渲染前關卡", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -1474,6 +1596,7 @@ def main():
         verify_h_round(tmp)
         verify_i_round(tmp)
         verify_j_round(tmp)
+        verify_k_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]

@@ -989,6 +989,17 @@ def render_main_story(story, production_core=None):
             "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
         )
     pages = build_pages(story)
+    # K-R3：渲染前關卡（第一道）——數據幕的版面幾何在 TTS／B-roll／逐幕
+    # 渲染之前先驗一次；J-R3 類回歸（原生圖表角色翻轉）在幾秒內擋下，
+    # 而不是幾分鐘後才在第 N 幕爆炸。
+    from media.revideo_renderer import preflight_data_slide_layouts
+
+    _preflight_failures = preflight_data_slide_layouts(pages)
+    if _preflight_failures:
+        raise RuntimeError(
+            "[Minimal] 渲染前版面關卡未通過（數據幕幾何失敗，尚未產生 TTS／開始渲染）："
+            + json.dumps(_preflight_failures, ensure_ascii=False)
+        )
     checkpoint = StoryCheckpoint(story, enabled=not IS_TEST)
     checkpoint.restore()
     os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
@@ -1165,6 +1176,15 @@ def render_main_story(story, production_core=None):
     # 粒度——總時長、字幕事件、全域口播時鐘都不變；最終音訊是全域
     # concat，不是逐頁音訊，所以不需切音訊檔。
     page_data = split_long_native_pages(page_data)
+
+    # K-R3：渲染前關卡（第二道）——切分後的最終場景清單再驗一次，
+    # 用真實 TTS 秒數／reveal；仍在正式開渲之前。
+    _preflight_failures = preflight_data_slide_layouts(page_data)
+    if _preflight_failures:
+        raise RuntimeError(
+            "[Minimal] 渲染前版面關卡未通過（切分後最終場景清單有數據幕幾何失敗，尚未開始渲染）："
+            + json.dumps(_preflight_failures, ensure_ascii=False)
+        )
 
     # Resolve actual TTS durations before B-roll search; reject overlapping manual
     # visual windows early so a bad schedule never wastes the long render stage.

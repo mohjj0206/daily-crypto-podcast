@@ -341,6 +341,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
         "chart": _chart_payload(scene.get("chart")),
+        "chartPath": str(scene.get("chart_path") or ""),
         "steps": _items(steps, 3),
         "events": _items(events),
         "left": left_items,
@@ -392,8 +393,20 @@ def _select_source_media(scene_data, broll_path=None):
         if animated_native_chart:
             return None, "native"
         chart_path = scene_data.get("chart_path")
-        if chart_path and selected_source == "native" and selected_asset == chart_path:
-            return chart_path, "chart"
+        if chart_path:
+            chart = scene_data.get("chart") if isinstance(scene_data.get("chart"), dict) else {}
+            # K-R1：原生程式圖表頁一定回到 chart 角色。resolve_native_chart
+            # 只設 chart／chart_path／visual_type，從不設 _visual_asset_path，
+            # 且 resolve_story_visual_asset 對這類頁回傳 path=None——舊條件
+            # `selected_asset == chart_path` 永遠不成立，角色一定翻成
+            # native，進而觸發 metrics_requires_data_cards 炸掉整個 build
+            #（run 48941928781）。圖表圖片本身就是該幕的數據內容。
+            is_native_chart = (
+                str(chart.get("source") or "") == "native_chart"
+                or str(scene_data.get("visual_type") or "").lower() in ("native", "chart")
+            )
+            if is_native_chart and os.path.isfile(str(chart_path)):
+                return chart_path, "chart"
         return None, "native"
     chart_points = _chart_payload(scene_data.get("chart")).get("points") or []
     animated_native_chart = (
@@ -783,6 +796,132 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
     raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片：" + str(last_error))
 
 
+# K-R2：只有這類「單幕內容缺口」可降級為警告，絕不因此中止整個 build。
+_DOWNGRADED_EMPTY_CONTENT = ("metrics_requires_data_cards",)
+
+
+def _slide_layout_hard_failures(text_layout):
+    """Split telemetry failures into hard failures and downgradable warnings.
+
+    Returns (is_hard, hard_failures, downgraded). A slide whose ONLY problem
+    is metrics_requires_data_cards (a formula/chart page with no declared
+    data cards) is a warning, not a reason to kill the whole render.
+    """
+    text_layout = text_layout if isinstance(text_layout, dict) else {}
+    empty_required = list(text_layout.get("empty_required_content") or [])
+    downgraded = [item for item in empty_required if item in _DOWNGRADED_EMPTY_CONTENT]
+    other_empty = [item for item in empty_required if item not in _DOWNGRADED_EMPTY_CONTENT]
+    hard = {
+        "empty_required_content": other_empty,
+        "overlap_count": text_layout.get("overlap_count", 0),
+        "overflow_findings": text_layout.get("overflow_findings") or [],
+        "small_text_count": text_layout.get("small_text_count", 0),
+        "low_contrast_count": text_layout.get("low_contrast_count", 0),
+        "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
+    }
+    is_hard = bool(
+        other_empty
+        or hard["overlap_count"]
+        or hard["overflow_findings"]
+        or hard["small_text_count"]
+        or hard["low_contrast_count"]
+        or hard["unknown_contrast_count"]
+    )
+    return is_hard, hard, downgraded
+
+
+def preflight_data_slide_layouts(pages, *, native_charts_dir=None, default_duration=30.0):
+    """K-R3: fail-fast geometry gate for data slides, before TTS/rendering.
+
+    Simulates the exact render-time media-role decision for every data slide
+    and runs slide-layout telemetry on the resulting payload. Data slides
+    never take B-roll (``_effective_broll_path`` forces it off), so their
+    media role is deterministic before any Pixabay/TTS work — a regression
+    like J-R3 (native chart role flipping to native, run 48941928781) is
+    caught here in seconds instead of exploding at slide N minutes later.
+    Non-data slides are skipped: their media role depends on B-roll that is
+    not resolved yet, and their geometry is still guarded per-slide inside
+    ``render_revideo_slide``.
+
+    ``pages`` accepts raw page dicts or page_data items
+    (``{"page": ..., "dur": ..., "reveal": ...}``). Returns a list of
+    hard-failure dicts (empty list = pass); never raises for a slide's own
+    geometry problem, so callers can report every failing slide at once.
+    """
+    import copy
+
+    from media.slide_layout_telemetry import build_revideo_text_layout
+
+    failures = []
+    charts_dir = native_charts_dir or os.path.join(os.getcwd(), "native_charts")
+    items = []
+    for entry in (pages or []):
+        if isinstance(entry, dict) and isinstance(entry.get("page"), dict):
+            items.append((
+                entry["page"],
+                float(entry.get("dur") or default_duration),
+                entry.get("reveal"),
+            ))
+        elif isinstance(entry, dict):
+            items.append((entry, float(default_duration), None))
+    for index, (page, duration, reveal) in enumerate(items):
+        if not _is_data_slide_scene(page):
+            continue
+        scene_data = copy.deepcopy(page)
+        try:
+            if scene_data.get("chart_spec") and not scene_data.get("chart_path"):
+                from media.native_charts import resolve_native_chart
+
+                resolve_native_chart(scene_data, charts_dir)
+            # Mirror render_main_story's normalize step (layout/visual_elements).
+            from media.storyboard import normalize_scene
+
+            normalized = normalize_scene(
+                {
+                    **scene_data,
+                    "visual_query": scene_data.get("visual_query") or scene_data.get("broll_query") or "",
+                    "visual_type": scene_data.get("visual_type") or (
+                        "chart" if scene_data.get("chart") else "broll"
+                    ),
+                },
+                index + 1,
+                fallback_query=scene_data.get("visual_query") or scene_data.get("broll_query") or "",
+            )
+            scene_data.update(normalized)
+            # Mirror the render loop's asset decision with B-roll off. Manual
+            # pages are overridden to book_manual at render time.
+            if scene_data.get("manual_visual_assets"):
+                scene_data["_visual_asset_path"] = "manual_visual_timeline"
+                scene_data["_visual_asset_source"] = "book_manual"
+            else:
+                from media.story_slides import resolve_story_visual_asset
+
+                visual_asset_info = resolve_story_visual_asset(scene_data, None)
+                scene_data["_visual_asset_path"] = visual_asset_info.get("path")
+                scene_data["_visual_asset_source"] = visual_asset_info.get("source")
+            _source_media, media_role = _select_source_media(scene_data, None)
+            payload = _scene_payload(scene_data, duration, None, reveal, media_role)
+            text_layout = build_revideo_text_layout(payload, index + 1)
+        except Exception as error:  # noqa: BLE001 - preflight reports, never crashes
+            failures.append({
+                "slide": index + 1,
+                "title": str(page.get("big") or page.get("title") or ""),
+                "layout": _layout(page),
+                "error": "{}: {}".format(type(error).__name__, error),
+            })
+            continue
+        is_hard, hard_failures, _downgraded = _slide_layout_hard_failures(text_layout)
+        if is_hard:
+            failures.append({
+                "slide": index + 1,
+                "title": str(page.get("big") or page.get("title") or ""),
+                "layout": text_layout.get("layout"),
+                "media_role": media_role,
+                "hard_failures": hard_failures,
+            })
+    return failures
+
+
 def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
     """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
     started = time.monotonic()
@@ -1043,15 +1182,15 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         overflow_findings=text_layout.get("overflow_findings", []))
     from media.slide_layout_telemetry import append_stage_layout_summary
     append_stage_layout_summary()
-    geometry_failures = (
-        text_layout.get("empty_required_content")
-        or text_layout.get("overlap_count", 0)
-        or text_layout.get("overflow_findings")
-        or text_layout.get("small_text_count", 0)
-        or text_layout.get("low_contrast_count", 0)
-        or text_layout.get("unknown_contrast_count", 0)
-    )
-    if geometry_failures:
+    is_hard_failure, hard_failures, downgraded_warnings = _slide_layout_hard_failures(text_layout)
+    if downgraded_warnings and not is_hard_failure:
+        # K-R2：單幕內容缺口只記警告、繼續渲染，絕不因此中止整個 build。
+        print(
+            "[REVIDEO_LAYOUT_GEOMETRY_WARNING] slide {} 僅有可降級內容缺口 {}，"
+            "繼續渲染：".format(slide_index, downgraded_warnings)
+            + json.dumps({"layout": layout, "media_role": media_role}, ensure_ascii=False)
+        )
+    if is_hard_failure:
         failure_audit = {
             "slide": int(slide_index), "passed": False, "renderer": "revideo",
             "renderer_version": REVIDEO_RENDERER_VERSION, "layout": layout,
@@ -1067,14 +1206,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             append_layout_summary(audit_path, text_layout)
         raise RuntimeError(
             "Revideo renderer geometry validation failed for slide {}: ".format(slide_index)
-            + json.dumps({
-                "empty_required_content": text_layout.get("empty_required_content") or [],
-                "overlap_count": text_layout.get("overlap_count", 0),
-                "overflow_findings": text_layout.get("overflow_findings") or [],
-                "small_text_count": text_layout.get("small_text_count", 0),
-                "low_contrast_count": text_layout.get("low_contrast_count", 0),
-                "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
-            }, ensure_ascii=False)
+            + json.dumps(hard_failures, ensure_ascii=False)
         )
     overflow_details = [
         {"code": finding, "message": finding}
