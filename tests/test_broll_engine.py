@@ -1665,3 +1665,194 @@ class MultiOffsetReelTests(unittest.TestCase):
             trims = [c for c in calls if c[0] == "ffmpeg" and "-ss" in c and "-t" in c]
             offsets = sorted(float(c[c.index("-ss") + 1]) for c in trims)
             self.assertEqual(offsets, [0.0, 5.0, 10.0, 15.0])
+
+
+class BrollSingleWordFallbackTests(unittest.TestCase):
+    """G3：複合查詢 0 接受時退回單詞查詢（run 48917004431 的 S1）。
+
+    當時 S1 查詢 "thermometer gauge temperature measurement" 的 8 個 Pixabay
+    候選全因編輯器關鍵字分數 0-1 被拒，退回靜態金幣照，預檢再否決後走進
+    原生重製。單詞 "thermometer" 本身就是計分詞彙時，溫度計素材得 5 分通過；
+    只含 "temperature" 的冰柱素材仍是 0 分；醫療否決不受影響。
+    """
+
+    EDITOR_TERMS = [
+        "cryptocurrency price chart", "market data", "cryptocurrency industry",
+        "digital finance", "technology startup",
+    ]
+    THERMOMETER_HIT = {
+        "id": 999001,
+        "title": "Thermometer gauge temperature measurement",
+        "tags": "thermometer temperature gauge",
+        "duration": 12,
+        "videos": {"large": {"url": "https://example.test/thermometer.mp4"}},
+        "pageURL": "https://pixabay.com/videos/thermometer/",
+        "user": "creator",
+    }
+    ICICLE_HIT = {
+        "id": 999002,
+        "title": "Icicle melting in spring",
+        "tags": "icicle temperature winter",
+        "duration": 10,
+        "videos": {"large": {"url": "https://example.test/icicle.mp4"}},
+        "pageURL": "https://pixabay.com/videos/icicle/",
+        "user": "creator",
+    }
+
+    def setUp(self):
+        import random
+        from unittest.mock import patch
+        self.addCleanup(patch.stopall)
+        # 隨機 Pixabay id：episode history 會持久記住已用 id，固定 id 在
+        # 重跑時會被當成重複而跳過（見 MultiOffsetReelTests 的註解）。
+        self.thermometer_id = random.randint(100_000_000, 999_999_999)
+        self.thermometer_hit = dict(self.THERMOMETER_HIT, id=self.thermometer_id)
+        patcher = patch.object(
+            broll_engine, "score_video_relevance",
+            return_value={
+                "available": True, "accepted": True, "score": 0.28,
+                "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
+                "model": "test",
+            },
+        )
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
+        patcher.start()
+        patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
+        patcher.start()
+
+    def _fake_query(self, calls):
+        def fake_query(query, orientation="horizontal"):
+            calls.append(query)
+            if query == "thermometer gauge temperature measurement":
+                return [dict(self.ICICLE_HIT)]
+            if query == "thermometer":
+                return [dict(self.thermometer_hit)]
+            return []
+        return fake_query
+
+    @staticmethod
+    def _fake_download(url, path):
+        with open(path, "wb") as handle:
+            handle.write(b"video")
+        return True
+
+    @staticmethod
+    def _fake_ffmpeg(command, **kwargs):
+        if command[0] == "ffprobe":
+            from types import SimpleNamespace
+            return SimpleNamespace(stdout="12.0")
+        with open(command[-1], "wb") as handle:
+            handle.write(b"rendered")
+        return None
+
+    def test_single_word_fallback_queries_take_first_two_topic_words(self):
+        from media.broll_query import single_word_fallback_queries
+        self.assertEqual(
+            single_word_fallback_queries(["thermometer gauge temperature measurement"]),
+            ["thermometer", "gauge"],
+        )
+        # 通用詞不當退回查詢；太短的詞不當退回查詢。
+        self.assertEqual(
+            single_word_fallback_queries(["cryptocurrency industry market data"]),
+            ["market", "data"],
+        )
+        self.assertEqual(single_word_fallback_queries([]), [])
+        self.assertEqual(single_word_fallback_queries(["bitcoin price chart"]), ["bitcoin", "price"])
+
+    def test_terms_for_query_scores_fallback_word_on_itself(self):
+        # terms=None 交給 _editor_keyword_decision 時代表「用查詢本身計分」
+        # （terms or [query]）；score_editor_keyword_match 本身不吃 None，
+        # 所以這裡走真正的呼叫點 _editor_keyword_decision 驗證。
+        from broll_engine import _candidate_fields, _editor_keyword_decision, _terms_for_query
+        words = ["thermometer", "gauge"]
+        self.assertIsNone(_terms_for_query("thermometer", self.EDITOR_TERMS, words))
+        self.assertEqual(
+            _terms_for_query("thermometer gauge temperature measurement", self.EDITOR_TERMS, words),
+            self.EDITOR_TERMS,
+        )
+        self.assertIsNone(_terms_for_query("thermometer", None, words))
+        therm = _editor_keyword_decision(
+            _candidate_fields(self.THERMOMETER_HIT),
+            "thermometer gauge temperature measurement", terms=self.EDITOR_TERMS)
+        self.assertFalse(therm.get("accepted"))
+        therm_fallback = _editor_keyword_decision(
+            _candidate_fields(self.THERMOMETER_HIT), "thermometer",
+            terms=_terms_for_query("thermometer", self.EDITOR_TERMS, words))
+        self.assertTrue(therm_fallback.get("accepted"))
+        self.assertGreaterEqual(therm_fallback.get("score", 0), 2)
+        icicle_fallback = _editor_keyword_decision(
+            _candidate_fields(self.ICICLE_HIT), "thermometer",
+            terms=_terms_for_query("thermometer", self.EDITOR_TERMS, words))
+        self.assertFalse(icicle_fallback.get("accepted"))
+
+    def test_fetch_broll_accepts_thermometer_via_single_word_fallback(self):
+        from unittest.mock import patch
+        calls = []
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=self._fake_query(calls)), \
+                 patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
+                 patch.object(broll_engine, "suggested_editor_keywords", return_value=list(self.EDITOR_TERMS)), \
+                 patch.object(broll_engine, "_download", side_effect=self._fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=self._fake_ffmpeg):
+                result = broll_engine.fetch_pixabay_broll(
+                    "thermometer gauge temperature measurement",
+                    cache_dir=directory,
+                    source_text="MVRV 溫度計：市場平均獲利狀態",
+                )
+            self.assertIsNotNone(result)
+            self.assertIn(str(self.thermometer_id), result)
+            self.assertIn("thermometer", calls)
+            # 複合查詢先跑、冰柱被拒後才走到單詞退回。
+            self.assertLess(
+                calls.index("thermometer gauge temperature measurement"),
+                calls.index("thermometer"),
+            )
+
+    def test_fetch_reel_queries_single_word_fallback(self):
+        from unittest.mock import patch
+        calls = []
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_episode_pool_candidates", return_value=[]), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=self._fake_query(calls)), \
+                 patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: values), \
+                 patch.object(broll_engine, "suggested_editor_keywords", return_value=list(self.EDITOR_TERMS)), \
+                 patch.object(broll_engine, "_download", side_effect=self._fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=self._fake_ffmpeg):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "thermometer gauge temperature measurement", 4,
+                    cache_dir=directory, max_clips=1,
+                    source_text="MVRV 溫度計：市場平均獲利狀態",
+                )
+            self.assertIsNotNone(result)
+            self.assertTrue(os.path.isfile(result))
+            self.assertIn("thermometer", calls)
+
+    def test_fetch_image_accepts_thermometer_via_single_word_fallback(self):
+        import media_asset_library
+        from unittest.mock import patch
+        record = {
+            "media_type": "image", "provider": "Pixabay",
+            "source_id": "pixabay-image:photo:123456",
+            "title": "Thermometer gauge temperature measurement",
+            "tags": "thermometer temperature gauge", "creator": "creator",
+            "path": "/tmp/thermometer-test.jpg",
+        }
+        with patch.object(media_asset_library, "pick_assets", return_value=[record]), \
+             patch.object(media_asset_library, "get_visual_screening", return_value={
+                 "available": True, "score": 0.5, "model": "test",
+             }), \
+             patch("media.broll_query.suggested_editor_keywords",
+                   return_value=list(self.EDITOR_TERMS)):
+            result = media_asset_library.fetch_pixabay_image(
+                ["thermometer gauge temperature measurement"],
+                source_text="MVRV 溫度計：市場平均獲利狀態",
+            )
+        self.assertEqual(result, "/tmp/thermometer-test.jpg")
