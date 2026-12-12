@@ -1,0 +1,354 @@
+"""Program-drawn explanatory charts shared by Daily, Mini Story and Book Deep Dive.
+
+F2 (2026-12-12, run 48910323641 item 11): stock B-roll cannot illustrate a
+formula, a bell curve or a holder split — the fifth round promised a bell
+curve but no chart was ever generated, so the scene shipped a chart-paper
+photo instead. These charts are drawn in code from the slide's own words
+(the draft's ``chart_spec``), never a stock photo, and the scene uses the
+chart as its primary visual (``visual_type=native``) instead of B-roll.
+
+Design rules:
+- No invented data. Every number/label comes from the slide's dialogue or
+  ``lines`` via ``chart_spec``; the bell curve is the standard normal shape
+  (a schematic of the Z-Score scale), not a plotted price series.
+- Dark channel theme (bg #050914, gold #fbbf24, blue #38bdf8), 1920x1080,
+  CJK via the same system font lookup as media_engine.get_system_font_path.
+- ``resolve_native_chart(page, output_dir)`` is the single entry point:
+  render (or reuse by content hash) the PNG, then attach ``chart`` /
+  ``chart_path`` and set ``visual_type=native`` on the page dict so the
+  Mini Story render loop skips B-roll for that scene.
+"""
+import hashlib
+import json
+import math
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+WIDTH = 1920
+HEIGHT = 1080
+BG_TOP = (13, 30, 56)
+BG_BOTTOM = (5, 9, 20)
+GOLD = (251, 191, 36)
+BLUE = (56, 189, 248)
+RED = (251, 113, 133)
+GREEN = (74, 222, 128)
+WHITE = (232, 238, 247)
+MUTED = (169, 192, 221)
+PANEL = (13, 32, 56)
+PANEL_LINE = (148, 180, 220)
+
+_FONT_PATHS = (
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    r"C:\Windows\Fonts\msjh.ttc",
+    r"C:\Windows\Fonts\mingliu.ttc",
+)
+
+_FONT_CACHE = {}
+
+
+def _font(size):
+    if size not in _FONT_CACHE:
+        path = next((p for p in _FONT_PATHS if os.path.isfile(p)), None)
+        if path is None:
+            raise RuntimeError("No supported CJK font found for native charts.")
+        _FONT_CACHE[size] = ImageFont.truetype(path, size)
+    return _FONT_CACHE[size]
+
+
+def _canvas():
+    image = Image.new("RGB", (WIDTH, HEIGHT), BG_BOTTOM)
+    draw = ImageDraw.Draw(image, "RGBA")
+    for y in range(HEIGHT):
+        ratio = y / max(1, HEIGHT - 1)
+        color = tuple(
+            round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * ratio) for i in range(3)
+        )
+        draw.line([(0, y), (WIDTH, y)], fill=color)
+    return image, draw
+
+
+def _wrap(draw, text, font, max_width):
+    """Greedy CJK wrap by measured width; returns a list of lines."""
+    lines, current = [], ""
+    for char in str(text or ""):
+        trial = current + char
+        if draw.textlength(trial, font=font) <= max_width or not current:
+            current = trial
+        else:
+            lines.append(current)
+            current = char
+    if current:
+        lines.append(current)
+    return lines or [""]
+
+
+def _text(draw, xy, text, font, fill=WHITE, anchor="la"):
+    draw.text(xy, str(text or ""), font=font, fill=fill, anchor=anchor)
+
+
+def _centered(draw, cx, y, text, font, fill=WHITE):
+    draw.text((cx, y), str(text or ""), font=font, fill=fill, anchor="ma")
+
+
+def _title(draw, title, subtitle=""):
+    _centered(draw, WIDTH // 2, 52, title, _font(64), WHITE)
+    if subtitle:
+        _centered(draw, WIDTH // 2, 138, subtitle, _font(36), MUTED)
+    draw.line([(140, 208), (WIDTH - 140, 208)], fill=GOLD + (255,), width=4)
+
+
+def _panel(draw, box, fill=PANEL, outline=PANEL_LINE, width=3):
+    draw.rounded_rectangle(box, radius=24, fill=fill + (242,), outline=outline + (255,), width=width)
+
+
+def _save(image, path):
+    directory = os.path.dirname(os.path.abspath(path))
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    image.save(path, "PNG")
+    return path
+
+
+def render_mvrv_formula_chart(path, *, title="MVRV 怎麼算", numerator="市值",
+                              numerator_detail="現在價格 × 流通量",
+                              denominator="實現市值",
+                              denominator_detail="每顆幣最後移動價加總",
+                              equivalence="= 現在價格 ÷ 實現價格",
+                              readings=None):
+    """MVRV = 市值 ÷ 實現市值，分式大圖＋兩個定義卡＋三段讀法。"""
+    image, draw = _canvas()
+    _title(draw, title, "市場的溫度計：現在的價錢，除以全市場的平均成本")
+    readings = readings or ["= 1：等於全市場平均成本", "> 1：平均在賺錢", "< 1：平均在賠錢"]
+    cx = WIDTH // 2
+    # Big fraction: MVRV = 市值 / 實現市值.
+    _text(draw, (150, 330), "MVRV =", _font(92), GOLD)
+    _centered(draw, cx + 60, 300, numerator, _font(110), GOLD)
+    draw.line([(cx - 260, 448), (cx + 380, 448)], fill=WHITE + (255,), width=6)
+    _centered(draw, cx + 60, 480, denominator, _font(110), WHITE)
+    _text(draw, (cx + 430, 380), equivalence, _font(44), MUTED)
+    # Two definition cards.
+    _panel(draw, (180, 660, 900, 880))
+    _centered(draw, 540, 690, numerator, _font(52), GOLD)
+    for offset, line in enumerate(_wrap(draw, numerator_detail, _font(34), 620)):
+        _centered(draw, 540, 770 + offset * 48, line, _font(34), WHITE)
+    _panel(draw, (1020, 660, 1740, 880))
+    _centered(draw, 1380, 690, denominator, _font(52), WHITE)
+    for offset, line in enumerate(_wrap(draw, denominator_detail, _font(34), 620)):
+        _centered(draw, 1380, 770 + offset * 48, line, _font(34), WHITE)
+    # Readings strip.
+    strip_y = 940
+    total = sum(draw.textlength(item, font=_font(36)) for item in readings) + 120 * (len(readings) - 1)
+    x = (WIDTH - total) // 2
+    for item in readings:
+        width = draw.textlength(item, font=_font(36))
+        _text(draw, (x, strip_y), item, _font(36), GREEN if item.startswith(">") else RED if item.startswith("<") else WHITE)
+        x += width + 120
+    return _save(image, path)
+
+
+def render_zscore_bell_curve(path, *, title="MVRV Z-Score：偏離正常幾個標準差",
+                             formula="Z-Score = (市值 − 實現市值) ÷ 市值歷史標準差",
+                             low_z=0.0, high_z=7.0,
+                             low_label="低於 0：低估，底部常出現",
+                             high_label="高於 7：極端高估，頂部常出現",
+                             markers=None):
+    """Standard-normal schematic of the Z-Score scale with shaded zones.
+
+    The curve is the standard normal shape (mean 0, sd 1) drawn over
+    Z = -3..10; it illustrates the scale, not a plotted price series.
+    Markers are historical readings quoted in the narration.
+    """
+    image, draw = _canvas()
+    _title(draw, title, formula)
+    plot = {"x0": 180, "x1": 1740, "top": 300, "base": 880}
+    x_min, x_max = -3.0, 10.0
+
+    def to_x(z):
+        return plot["x0"] + (z - x_min) / (x_max - x_min) * (plot["x1"] - plot["x0"])
+
+    def pdf(z):
+        return math.exp(-0.5 * z * z)
+
+    peak = pdf(0.0)
+
+    def to_y(value):
+        return plot["base"] - value / peak * (plot["base"] - plot["top"])
+
+    # Shaded zones: low (blue), normal (green tint), extreme high (red).
+    zones = [
+        (x_min, float(low_z), (56, 189, 248, 48)),
+        (float(low_z), float(high_z), (74, 222, 128, 36)),
+        (float(high_z), x_max, (251, 113, 133, 64)),
+    ]
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    zone_draw = ImageDraw.Draw(overlay)
+    for start, end, color in zones:
+        xs = [to_x(start + (end - start) * i / 40.0) for i in range(41)]
+        points = [(x, to_y(pdf(x_min + (x - plot["x0"]) / (plot["x1"] - plot["x0"]) * (x_max - x_min)))) for x in xs]
+        polygon = points + [(to_x(end), plot["base"]), (to_x(start), plot["base"])]
+        zone_draw.polygon(polygon, fill=color)
+    image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
+    # Curve.
+    curve = []
+    for step in range(261):
+        z = x_min + (x_max - x_min) * step / 260.0
+        curve.append((to_x(z), to_y(pdf(z))))
+    draw.line(curve, fill=GOLD + (255,), width=6, joint="curve")
+    # Threshold dashed lines + labels.
+    for z_value, label, color in (
+        (float(low_z), f"Z = {low_z:g}", BLUE),
+        (float(high_z), f"Z = {high_z:g}", RED),
+    ):
+        x = to_x(z_value)
+        for y in range(plot["top"], plot["base"], 26):
+            draw.line([(x, y), (x, min(plot["base"], y + 14))], fill=color + (255,), width=4)
+        _centered(draw, x, plot["top"] - 52, label, _font(40), color)
+    # Zone captions.
+    _centered(draw, to_x((x_min + float(low_z)) / 2), 330, "低估區", _font(44), BLUE)
+    _centered(draw, to_x((float(low_z) + float(high_z)) / 2), 330, "合理區間", _font(44), GREEN)
+    _centered(draw, to_x((float(high_z) + x_max) / 2), 330, "極端高估", _font(44), RED)
+    # Historical markers quoted in the narration. Labels stagger vertically
+    # so adjacent readings (2021-02 ~7.2, 2017-12 ~9.4) never collide.
+    for marker_index, marker in enumerate(markers or []):
+        try:
+            z_value = float(marker.get("z"))
+        except (TypeError, ValueError):
+            continue
+        if not x_min <= z_value <= x_max:
+            continue
+        x = to_x(z_value)
+        draw.ellipse([x - 12, to_y(pdf(z_value)) - 12, x + 12, to_y(pdf(z_value)) + 12],
+                     fill=RED + (255,), outline=WHITE + (255,), width=3)
+        label = str(marker.get("label") or f"Z ≈ {z_value:g}")
+        label_y = to_y(pdf(z_value)) - (96 if marker_index % 2 == 0 else 160)
+        _centered(draw, min(max(x, 260), WIDTH - 260), label_y, label, _font(34), WHITE)
+    # Axes.
+    draw.line([(plot["x0"], plot["base"]), (plot["x1"], plot["base"])], fill=WHITE + (255,), width=4)
+    for tick in (-2, 0, 2, 4, 6, 8, 10):
+        x = to_x(tick)
+        draw.line([(x, plot["base"]), (x, plot["base"] + 14)], fill=WHITE + (255,), width=3)
+        _centered(draw, x, plot["base"] + 24, str(tick), _font(32), MUTED)
+    _centered(draw, (plot["x0"] + plot["x1"]) // 2, plot["base"] + 72, "Z-Score（標準差）", _font(32), MUTED)
+    # Reading captions.
+    _centered(draw, WIDTH // 2, 990, f"{low_label}　｜　{high_label}", _font(36), WHITE)
+    return _save(image, path)
+
+
+def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再看誰在賺錢",
+                        steps=None, cohorts=None, warning="",
+                        examples=None):
+    """Three practical steps on top, short/long holder split below."""
+    image, draw = _canvas()
+    _title(draw, title, "溫度計要這樣讀：先定錨，再看方向，最後看是誰在賺錢")
+    steps = steps or []
+    card_w, gap = 540, 30
+    x0 = (WIDTH - (card_w * 3 + gap * 2)) // 2
+    for index, step in enumerate(steps[:3]):
+        x = x0 + index * (card_w + gap)
+        _panel(draw, (x, 250, x + card_w, 560))
+        draw.ellipse([x + 36, 286, x + 116, 366], fill=GOLD + (255,))
+        _centered(draw, x + 76, 292, str(index + 1), _font(56), (5, 9, 20))
+        _text(draw, (x + 140, 300), str(step.get("label") or ""), _font(44), GOLD)
+        lines = []
+        for raw in _wrap(draw, str(step.get("detail") or ""), _font(32), card_w - 72):
+            lines.append(raw)
+        for offset, line in enumerate(lines[:4]):
+            _text(draw, (x + 36, 400 + offset * 46), line, _font(32), WHITE)
+    cohorts = cohorts or []
+    panel_y0, panel_y1 = 610, 880
+    for index, cohort in enumerate(cohorts[:2]):
+        x = 180 + index * 800
+        _panel(draw, (x, panel_y0, x + 760, panel_y1),
+               outline=BLUE if index == 0 else GOLD)
+        _text(draw, (x + 36, panel_y0 + 26), str(cohort.get("label") or ""), _font(48),
+              BLUE if index == 0 else GOLD)
+        for offset, line in enumerate(
+            _wrap(draw, str(cohort.get("detail") or ""), _font(32), 688)[:3]
+        ):
+            _text(draw, (x + 36, panel_y0 + 104 + offset * 46), line, _font(32), WHITE)
+    if warning:
+        _centered(draw, WIDTH // 2, 920, warning, _font(36), RED)
+    if examples:
+        _centered(draw, WIDTH // 2, 990, "　｜　".join(str(item) for item in examples),
+                  _font(32), MUTED)
+    return _save(image, path)
+
+
+_RENDERERS = {
+    "mvrv_formula": render_mvrv_formula_chart,
+    "zscore_bell_curve": render_zscore_bell_curve,
+    "holder_steps": render_holder_steps,
+}
+
+CHART_SPEC_KINDS = frozenset(_RENDERERS)
+
+# Only these spec keys are carried into the renderer; anything else is ignored
+# so a draft cannot smuggle unexpected content into the chart.
+_SPEC_TEXT_KEYS = {
+    "title", "numerator", "numerator_detail", "denominator",
+    "denominator_detail", "equivalence", "formula", "low_label",
+    "high_label", "warning",
+}
+_SPEC_NUMBER_KEYS = {"low_z", "high_z"}
+_SPEC_LIST_KEYS = {"readings", "markers", "steps", "cohorts", "examples"}
+
+
+def normalize_chart_spec(spec):
+    """Validate a draft chart_spec; return a cleaned dict or None."""
+    if not isinstance(spec, dict):
+        return None
+    kind = str(spec.get("kind") or "").strip()
+    if kind not in CHART_SPEC_KINDS:
+        return None
+    cleaned = {"kind": kind}
+    for key in _SPEC_TEXT_KEYS:
+        value = spec.get(key)
+        if isinstance(value, str) and value.strip():
+            cleaned[key] = value.strip()
+    for key in _SPEC_NUMBER_KEYS:
+        try:
+            cleaned[key] = float(spec.get(key))
+        except (TypeError, ValueError):
+            continue
+    for key in _SPEC_LIST_KEYS:
+        value = spec.get(key)
+        if isinstance(value, list) and value:
+            cleaned[key] = value
+    return cleaned
+
+
+def resolve_native_chart(page, output_dir):
+    """Render the page's chart_spec to PNG and attach it as the primary visual.
+
+    Returns {"chart": {...}, "chart_path": path} or None when the page has
+    no valid chart_spec. Sets page["chart"], page["chart_path"] and
+    page["visual_type"]="native" so the Mini Story render loop skips B-roll
+    for this scene and the chart is the visual, not a side card.
+    """
+    if not isinstance(page, dict):
+        return None
+    spec = normalize_chart_spec(page.get("chart_spec"))
+    if spec is None:
+        return None
+    digest = hashlib.sha256(
+        json.dumps(spec, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()[:12]
+    output_dir = str(output_dir or "native_charts")
+    filename = f"native_chart_{spec['kind']}_{digest}.png"
+    path = os.path.join(output_dir, filename)
+    if not os.path.isfile(path):
+        renderer = _RENDERERS[spec["kind"]]
+        kwargs = {key: value for key, value in spec.items() if key != "kind"}
+        renderer(path, **kwargs)
+    page["chart"] = {
+        "kind": spec["kind"], "title": spec.get("title") or "原生圖表",
+        "source": "native_chart", "path": path,
+    }
+    page["chart_path"] = path
+    page["visual_type"] = "native"
+    return {"chart": page["chart"], "chart_path": path}
