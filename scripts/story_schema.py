@@ -239,10 +239,10 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         ]
 
     return {
-        "topic_title": _clean_text(data.get("topic_title") or "極簡故事"),
+        "topic_title": _clean_text(data.get("topic_title") or "幣圈小故事"),
         "topic_summary": _clean_text(data.get("topic_summary")),
         "broll_keywords": str(data.get("broll_keywords") or "cryptocurrency,finance,data"),
-        "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
+        "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "幣圈小故事"),
         "opening": opening,
         "closing_title": _clean_text(data.get("closing_title") or "本集最後判斷"),
         "closing": closing,

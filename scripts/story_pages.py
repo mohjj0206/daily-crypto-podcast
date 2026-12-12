@@ -171,6 +171,9 @@ def prepare_native_fallback_page(page):
     # H2：溫度計幕（S1）原生重製時改用程式溫度計圖，不再只剩格線底。
     # 視覺查詢含 thermometer 且本頁沒有 chart_spec 時補一個
     # thermometer_gauge（render_revideo_slide 會惰性解析成 PNG）。
+    # M-R4：觸發詞加中文「溫度計」——本集大標本來就是中文，舊寫法只認
+    # 英文 thermometer，中文標題的溫度計頁觸發不到；查詢本身的毒詞
+    # 已由 presentation.py 的溫度計規則改掉，這裡只認主題、不認查詢詞。
     # I5：每幕 gauge 帶當幕數值——舊寫法不帶 value，全幕皆顯示預設
     # 2.1（H 輪同一支圖出現 5 次）。value 取本幕第一個 MVRV 數值，
     # readings 帶最多 3 個本幕數值打刻度，subtitle 用本幕大標取代
@@ -181,7 +184,7 @@ def prepare_native_fallback_page(page):
             str(fallback_page.get("broll_query") or ""),
             str(fallback_page.get("big") or ""),
         ]).lower()
-        if "thermometer" in query_text:
+        if "thermometer" in query_text or "溫度計" in query_text:
             readings = _mvrv_readings_for_page(fallback_page)
             fallback_page["chart_spec"] = {
                 "kind": "thermometer_gauge",

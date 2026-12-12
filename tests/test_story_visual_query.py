@@ -32,6 +32,10 @@ class StoryVisualQueryTests(unittest.TestCase):
     def test_overview_scene_with_thermometer_title_derives_a_searchable_query(self):
         # MVRV S1 總覽頁：標題沒有幣種與事件詞，舊版查詢為空、整幕 0 秒 B-roll。
         # 標題含「溫度計」時應從標題衍生出具體查詢。
+        # M-R4（2026-12-12）：溫度計規則的回傳查詢已換成比特幣價錢圖——
+        # thermometer／gauge／temperature 等詞會誤 match 醫療體溫計與
+        # 工業儀表（I 輪車諾比、L 輪 48 筆醫療誤判的根源），所以查詢
+        # 不再含 thermometer；「可搜尋、夠具體」才是本測試的意圖。
         import presentation
 
         page = {
@@ -42,7 +46,7 @@ class StoryVisualQueryTests(unittest.TestCase):
         result = resolve_story_broll_query(page, presentation.assign_broll_query)
         self.assertTrue(result)
         self.assertTrue(story_visual_query_is_specific(result))
-        self.assertIn("thermometer", result)
+        self.assertEqual(result, "bitcoin price chart on screen")
 
     def test_empty_query_falls_back_to_editor_keywords_from_the_title(self):
         # 標題沒有主題規則可對應、也沒有作者查詢時，用編輯器建議詞衍生查詢，

@@ -538,6 +538,119 @@ def _limit_true_peak(path, destination, *, limit_db=-1.2):
     return _measure_loudnorm_params(destination)
 
 
+# M-R1（2026-12-12，L 輪 true peak -0.4 dBTP 超標的根因）：
+# normalize_audio_loudness 的 limiter 只守住了 MP3 混音；之後
+# mux_speaker_avatars 把 MP3 轉 AAC 192k 重編碼，inter-sample 峰值
+# 又長回來（L 輪 214.24s 那一個孤立瞬態：-0.45 dBFS，其餘全 ≤-1.73），
+# 所以 limiter 必須放在最終混音鏈的最後一環——loudnorm 之後、編碼之前，
+# 也就是 avatar mux 的 -af，並且成品檔還要再量一次、超標就修。
+FINAL_TRUE_PEAK_LIMIT_DB = -1.8
+FINAL_TRUE_PEAK_CEILING_DB = -1.0
+
+
+def final_true_peak_filter():
+    """The last-ring true-peak limiter filter (alimiter, lookahead).
+
+    -1.8 dB 上限：給 MP3→AAC 重編碼的 inter-sample  overshoot 留約
+    0.8 dB 餘裕（L 輪實測 overshoot 約 +0.6–0.8 dB），修完仍守住
+    -1.0 dBTP 上限；只壓超過上限的瞬態，響度幾乎不動。
+    """
+    limit_linear = 10 ** (float(FINAL_TRUE_PEAK_LIMIT_DB) / 20.0)
+    return f"alimiter=limit={limit_linear:.4f}:attack=5:release=50:level=false"
+
+
+def final_audio_filter(whole_dur=None):
+    """Audio filter for the final avatar mux: pad the tail, then limit.
+
+    alimiter 必須在 apad 之後——它是鏈上最後一個音訊濾鏡，編碼前
+    再沒有任何增益／轉碼能把峰值推回去。沒有 whole_dur 時只回傳
+    limiter（Shorts 直式 mux 沒有 apad）。
+    """
+    limiter = final_true_peak_filter()
+    if whole_dur is None:
+        return limiter
+    return f"apad=whole_dur={float(whole_dur):.6f},{limiter}"
+
+
+def measure_true_peak_db(path):
+    """True peak (dBTP) of a finished audio/video file, or None."""
+    params = _measure_loudnorm_params(path)
+    if not params:
+        return None
+    try:
+        return float(params["input_tp"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def enforce_final_true_peak(path, *, limit_db=None, repair_limit_db=None):
+    """Measure a finished mix/video; repair it when true peak exceeds the ceiling.
+
+    M-R1 成品守門：量最終檔（不是中間 MP3）的 TP；超標時把音軌抽出、
+    過一次 -1.8 dB alimiter、AAC 192k 重編，再以 ``-c:v copy`` 合回
+    （字幕／其他串流一併保留），修完再量一次；兩次都修不好才報錯。
+    響度不受影響（limiter 只壓瞬態）。回傳修後的 TP（dBTP），量不到
+    回傳 None（呼叫端保留原檔、不擋片）。
+    """
+    limit_db = FINAL_TRUE_PEAK_CEILING_DB if limit_db is None else float(limit_db)
+    repair_limit_db = FINAL_TRUE_PEAK_LIMIT_DB if repair_limit_db is None else float(repair_limit_db)
+    measured = measure_true_peak_db(path)
+    if measured is None:
+        print(f"[音訊峰值] 無法量測 {os.path.basename(str(path))}，保留原檔。")
+        return None
+    if measured <= limit_db:
+        return measured
+    directory = os.path.dirname(os.path.abspath(str(path))) or "."
+    for attempt, repair_db in enumerate((repair_limit_db, repair_limit_db - 0.7)):
+        limit_linear = 10 ** (float(repair_db) / 20.0)
+        with tempfile.NamedTemporaryFile(suffix=".m4a", dir=directory, delete=False) as handle:
+            limited_audio = handle.name
+        with tempfile.NamedTemporaryFile(suffix=".mp4", dir=directory, delete=False) as handle:
+            repaired = handle.name
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(path), "-vn", "-af",
+                    f"alimiter=limit={limit_linear:.4f}:attack=5:release=50:level=false",
+                    "-c:a", "aac", "-b:a", "192k", limited_audio,
+                ],
+                check=True, capture_output=True, text=True, timeout=600,
+            )
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(path), "-i", limited_audio,
+                    "-map", "0:v", "-map", "1:a", "-map", "0:s?", "-map", "0:t?",
+                    "-c:v", "copy", "-c:a", "copy", "-c:s", "copy", "-c:t", "copy",
+                    "-movflags", "+faststart", repaired,
+                ],
+                check=True, capture_output=True, text=True, timeout=600,
+            )
+            after = measure_true_peak_db(repaired)
+            if after is None:
+                print("[音訊峰值] 修後無法量測，保留原檔。")
+                return measured
+            os.replace(repaired, path)
+            print(
+                f"[音訊峰值] 成品 TP {measured:.2f} dBTP 超標，"
+                f"alimiter {repair_db:.1f} dB 修後 {after:.2f} dBTP（第 {attempt + 1} 次）。"
+            )
+            if after <= limit_db:
+                return after
+            measured = after
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"[音訊峰值] 修復失敗（{error}），保留原檔。")
+            return measured
+        finally:
+            for temporary in (limited_audio, repaired):
+                try:
+                    os.remove(temporary)
+                except OSError:
+                    pass
+    raise RuntimeError(
+        f"成品 true peak {measured:.2f} dBTP 兩次修復後仍超過 {limit_db:.1f} dBTP：{path}"
+    )
+
+
 def normalize_audio_loudness(path, output_path=None):
     """Two-pass EBU R128 normalization to TARGET_LOUDNESS_LUFS (-14).
 

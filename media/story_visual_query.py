@@ -47,7 +47,12 @@ def resolve_story_broll_query(page, assign_broll_query):
     # 「溫度計／儀表」時回傳的查詢只有這幾種詞（見 presentation.py
     # 的溫度計規則）；整集反覆出現的「溫度計」比喻會讓歷史段／實戰段
     # 的口播查詢也被導向溫度計畫面，即使那些幕根本不是在講溫度計。
-    _THERMOMETER_METAPHOR_TERMS = {"thermometer", "gauge", "temperature", "measurement", "dial"}
+    # M-R4：溫度計規則的回傳查詢已換成比特幣價錢圖（見 presentation.py），
+    # 產物詞彙多了 screen／dashboard／monitor——門檻集合要跟著認，
+    # 否則歷史段／實戰段的 authored query 拿不回來（M 輪小測試 L-R4(a)
+    # 抓到的回歸）。集合只用來判斷「候選是否全是規則產物」：候選只要
+    # 帶一個集合外的實義詞（例如 history、analyst），門檻就不會誤判。
+    _THERMOMETER_METAPHOR_TERMS = {"thermometer", "gauge", "temperature", "measurement", "dial", "screen", "dashboard", "monitor"}
     if story_visual_query_is_specific(authored_query):
         # 標題沒有可對應的主題規則、且口播查詢「全部」只是溫度計比喻
         # 規則的產物時，authored query 優先：口播規則只是偶發關鍵詞

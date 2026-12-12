@@ -561,6 +561,14 @@ class ProductionCore:
                 reaction_intervals=reactions,
             )
 
+        # M-R1 成品守門：mux 的 MP3→AAC 重編碼會把 inter-sample 峰值
+        # 推回去（L 輪成品 -0.4 dBTP，混音本身已守住 -1.2），所以在
+        # 驗收之前量一次成品 TP、超標就地修好；響度不受影響。
+        from media.audio import enforce_final_true_peak
+
+        with StageTimer("final_true_peak", pipeline=self.pipeline, output=output_label):
+            enforce_final_true_peak(output_video_path)
+
         with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
             verified_duration = verify_media_output(
                 output_video_path,

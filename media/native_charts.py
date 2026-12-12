@@ -260,7 +260,12 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
         for offset, line in enumerate(lines[:4]):
             _text(draw, (x + 36, 400 + offset * 46), line, _font(32), WHITE)
     cohorts = cohorts or []
-    panel_y0, panel_y1 = 610, 880
+    # M-R3：同溫度計——持有者面板底原在 880、警示行 920、範例行 990，
+    # 全在裁切區（y ≥ 864），成品看不見。面板改 590–820（第三行細節
+    # 底 818），警示行放標題下方（副標 138–174 之後、分隔線 208 之前），
+    # 範例行放 824（28px 字墨底約 859，離 864 留 5px 餘裕；830 時墨底
+    # 落在 865，被小測試的像素量測抓到 3 個異常像素）。
+    panel_y0, panel_y1 = 590, 820
     for index, cohort in enumerate(cohorts[:2]):
         x = 180 + index * 800
         _panel(draw, (x, panel_y0, x + 760, panel_y1),
@@ -272,10 +277,10 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
         ):
             _text(draw, (x + 36, panel_y0 + 104 + offset * 46), line, _font(32), WHITE)
     if warning:
-        _centered(draw, WIDTH // 2, 920, warning, _font(36), RED)
+        _centered(draw, WIDTH // 2, 176, warning, _font(30), RED)
     if examples:
-        _centered(draw, WIDTH // 2, 990, "　｜　".join(str(item) for item in examples),
-                  _font(32), MUTED)
+        _centered(draw, WIDTH // 2, 824, "　｜　".join(str(item) for item in examples),
+                  _font(28), MUTED)
     return _save(image, path)
 
 
@@ -302,9 +307,14 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
         {"label": "1 – 3.5：常態區", "detail": "溫和獲利，復甦盤整"},
         {"label": "高於 3.5：熱區", "detail": "獲利偏高，留意賣壓"},
     ]
-    # Thermometer tube: x 380..520, y 280..880; bulb circle below.
-    tube_x0, tube_x1, tube_y0, tube_y1 = 380, 520, 280, 880
-    bulb_cx, bulb_cy, bulb_r = 450, 930, 95
+    # M-R3：整支溫度計必須落在字幕帶上方的安全區（y ≤ 850；avatar mux
+    # 只保留畫面上 80%，y ≥ 864 會被字幕帶／片尾暗角蓋住）。舊幾何管身
+    # 到 880、球泡底 1025、圖例第 3 行到 1008——L 輪結尾頁 770–830s
+    # 四幀證實圖例第 2 行半切、第 3 行全遮。新幾何：管身 240–690、
+    # 球泡底 790、圖例三行 610／690／770（細節行底 852）。
+    # Thermometer tube: x 380..520, y 240..690; bulb circle below.
+    tube_x0, tube_x1, tube_y0, tube_y1 = 380, 520, 240, 690
+    bulb_cx, bulb_cy, bulb_r = 450, 735, 55
     draw.rounded_rectangle([tube_x0, tube_y0, tube_x1, tube_y1], radius=70,
                            fill=(226, 232, 240), outline=WHITE, width=4)
     zone_colors = [(56, 189, 248), (251, 191, 36), (251, 113, 133)]
@@ -340,17 +350,41 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
                   fill=GOLD, width=5)
         _text(draw, (tube_x0 - 210, mark_y - 22), str(reading), _font(40), GOLD)
     # Big value + zone list on the right.
-    _centered(draw, 1150, 330, str(value), _font(220), GOLD)
-    _centered(draw, 1150, 590, str(value_label), _font(44), WHITE)
+    _centered(draw, 1150, 290, str(value), _font(220), GOLD)
+    _centered(draw, 1150, 540, str(value_label), _font(44), WHITE)
     for index, zone in enumerate(zones[:3]):
-        y = 700 + index * 110
+        y = 610 + index * 80
         color = zone_colors[index] if index < len(zone_colors) else BLUE
-        draw.ellipse([700, y + 8, 748, y + 56], fill=color)
-        _text(draw, (770, y), str(zone.get("label") or ""), _font(44), WHITE)
-        _text(draw, (770, y + 56), str(zone.get("detail") or ""), _font(32), MUTED)
+        draw.ellipse([700, y + 4, 744, y + 48], fill=color)
+        _text(draw, (770, y), str(zone.get("label") or ""), _font(40), WHITE)
+        _text(draw, (770, y + 52), str(zone.get("detail") or ""), _font(30), MUTED)
     if warning:
-        _centered(draw, WIDTH // 2, 1010, warning, _font(36), RED)
+        # M-R3：警示行原在 y=1010（裁切區，成品看不見），改放標題下方
+        #（副標 138–174 之後、金色分隔線 208 之前），30px 字底 206。
+        _centered(draw, WIDTH // 2, 176, warning, _font(30), RED)
     return _save(image, path)
+
+
+# M-R3：溫度計圖例區的設計邊界（左, 上, 右, 下），供設計稽核與
+# 小規模驗證量測。圖例是燒進圖表 PNG 的文字，設計稽核看不到它，
+# 必須用這個 bbox 另外量——底邊 852 必須 ≤ 安全區底 864。
+THERMOMETER_LEGEND_BBOX = (700, 610, 1190, 852)
+THERMOMETER_SAFE_BOTTOM = 850
+
+
+def thermometer_legend_bbox():
+    """Design bbox of the thermometer zone legend (left, top, right, bottom)."""
+    return THERMOMETER_LEGEND_BBOX
+
+
+def chart_safe_zone_bottom():
+    """Bottom edge (px) of the visible safe zone for code-drawn charts.
+
+    The avatar mux crops the video to its top 80% (y < 864) and pads a
+    dark footer with subtitles; anything drawn below ~850 risks being
+    cut or covered. Charts must keep all content above this line.
+    """
+    return THERMOMETER_SAFE_BOTTOM
 
 
 _RENDERERS = {

@@ -140,7 +140,7 @@
           "第一幕：最常見的誤讀，是把溫度計當成買賣訊號"
         ],
         "visual_prompt": "Documentary footage of a person checking a large analog thermometer gauge on a wall, warm and cool color zones, calm analytical atmosphere, no text, no illustration, no vector art",
-        "visual_query": "thermometer gauge temperature measurement analog dial",
+        "visual_query": "bitcoin price chart on screen, trader analyzing market dashboard monitor",
         "visual_type": "broll"
       },
       {
@@ -257,7 +257,7 @@
           "第三幕：MVRV 的四個冷熱區間"
         ],
         "visual_prompt": "Photorealistic chart visualization with colored temperature zones from cool blue to hot red, a line moving through the zones, clean financial data aesthetic, no text, no illustration",
-        "visual_query": "financial chart colored zones temperature gauge line graph",
+        "visual_query": "stock market chart colored zones, bull bear market screen",
         "visual_type": "broll",
         "range_chart": {
           "boundaries": [
@@ -571,7 +571,7 @@
           "第七幕：MVRV 的限制與正確用法"
         ],
         "visual_prompt": "Photorealistic documentary still life of a hardware wallet and notebook on a desk, calm home office, soft natural light, no visible seed words or private information",
-        "visual_query": "hardware wallet notebook desk home office bitcoin",
+        "visual_query": "bitcoin investor reviewing portfolio on market dashboard monitor, person thinking investment decision",
         "visual_type": "broll"
       }
     ],

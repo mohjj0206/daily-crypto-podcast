@@ -153,8 +153,13 @@ def mux_video_audio(
     command = [ffmpeg, "-y", "-i", video_path, "-i", audio_path]
     if video_filter:
         command.extend(["-vf", video_filter])
+    # M-R1：共用最終封裝也是混音鏈最後一環——AAC 重編碼前先過 limiter，
+    # 否則 inter-sample 峰值會在這裡長回來（L 輪 -0.4 dBTP 的教訓）。
+    from media.audio import final_true_peak_filter
+
     command.extend([
         "-map", "0:v:0", "-map", "1:a:0",
+        "-af", final_true_peak_filter(),
         "-c:v", "libx264", "-preset", str(preset), "-crf", str(crf),
         "-r", str(fps), "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", str(audio_bitrate),

@@ -502,7 +502,13 @@ def mux_speaker_avatars(
     # The mixed narration/bed track can be a fraction shorter than the slide timeline
     # after MP3/AAC timestamp rounding. Pad only the missing tail with silence so
     # -shortest cannot truncate the final video frame or fail duration acceptance.
-    command.extend(["-af", f"apad=whole_dur={base_duration:.6f}"])
+    # M-R1：apad 之後立刻接 alimiter——它是整條混音鏈最後一個音訊濾鏡，
+    # 編碼前再沒有任何增益／轉碼能把峰值推回去（L 輪就是 MP3→AAC 這段
+    # 把 -1.2 dB 的混音推回 -0.4 dBTP）。production_core 的成品守門
+    # enforce_final_true_peak 還會再量一次成品、超標就修。
+    from media.audio import final_audio_filter
+
+    command.extend(["-af", final_audio_filter(base_duration)])
     command.extend(["-t", f"{base_duration:.6f}", "-shortest", output_path])
     try:
         result = subprocess.run(
@@ -718,10 +724,15 @@ def mux_vertical_speaker_avatars(
         stage = "v_dog_pulse"
     filters.append(f"[{stage}]null[vout]")
     filter_threads = _avatar_filter_threads()
+    # M-R1：Shorts 直式 mux 同樣在編碼前過一次 limiter——這裡沒有 apad，
+    # 只有 alimiter 一道濾鏡，同樣是鏈上最後一環。
+    from media.audio import final_true_peak_filter
+
     command.extend([
         "-filter_complex_threads", str(filter_threads),
         "-filter_complex", ";".join(filters),
         "-map", "[vout]", "-map", "0:a:0",
+        "-af", final_true_peak_filter(),
         "-t", f"{float(speech_end):.4f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", str(video_crf),
         "-r", str(video_fps), "-pix_fmt", "yuv420p",

@@ -1,0 +1,272 @@
+"""Pinned real-video library for Mini Story (M-R4, 2026-12-12).
+
+Mo 2026-12-12 18:06/18:08/18:09（standing rule）：M 輪起 Muse 親自挑選並釘選
+驗證過的真實影片，逐幕指定；渲染時素材只來自預先建好的本地庫＋釘選素材＋
+程式圖表，渲染當下不再對外搜尋（Pixabay）配素材。
+
+This module is the local library side of that rule:
+
+- ``PINNED_VIDEO_CLIPS``：已驗證的 Mixkit 影片（逐支看過中段畫面、量過
+  25%/75% 幀 PSNR 9.9–22.9 dB，確認是真實動態），裁成 8 秒、放在
+  ``assets/pinned_videos/``（附 ``manifest.json``，Mixkit License，商業可用、
+  不需署名）。檔案在 repo 內，渲染不需要對外下載。
+- ``MVRV_PIN_SCHEDULE``：MVRV 這集的釘選排程——以大標前綴＋該標題下的
+  beat 序號指定（切分後 beat 仍保留來源頁的 ``big``，所以排程在切分後、
+  ``vary_beat_layouts`` 後套用才穩定）。每幕釘一支 8 秒全幅影片
+  （``position=full_background``、``fit=cover``），其餘 beat 仍走原生圖表，
+  形成「圖表幕／影片幕交錯」，同時解 M-R6（公式幕 150–210s 近乎相同）。
+- ``apply_pinned_video_schedule(page_data)``：把排程寫進 beat 的
+  ``manual_visual_assets``；Revide 端 ``book_manual``＋``full_background``
+  會全幅播影片、只疊標題／逐句重點（不畫原生版型），符合 Mo 11:29
+  「素材是主角就全幅顯示」。
+- ``max_single_visual_hold``／``MAX_SINGLE_VISUAL_HOLD_SECONDS``（M-R2）：
+  渲染前關卡——同一視覺（同一支釘選影片／同一種圖表／同一版型＋同一大標）
+  連續出現不得超過 30 秒；超標在 TTS／渲染前擋下。主題頁（第 0 幕 Hook）
+  是固定開場，不列入計算。
+
+The schedule is episode-specific (MVRV titles). A future episode with
+different titles simply matches nothing — no pins attached, no crash — until
+its own schedule is added here.
+"""
+
+import os
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PINNED_VIDEO_DIR = "assets/pinned_videos"
+PINNED_VIDEO_MANIFEST = "assets/pinned_videos/manifest.json"
+
+# M-R2：單一視覺最長持有上限（秒）。切分把每幕壓到 ≤20 秒，所以
+# 30 秒上限等價於「同一視覺最多連續兩幕、且第二幕必須短於 10 秒」；
+# 實務上釘選影片交錯後，每段同一視覺都只有一幕（≤20 秒）。
+MAX_SINGLE_VISUAL_HOLD_SECONDS = 30.0
+
+PINNED_VIDEO_CLIPS = {
+    "mixkit_btc_magnifier_chart_47790": {
+        "file": "assets/pinned_videos/btc_magnifier_chart_47790.mp4",
+        "duration_seconds": 8.0,
+        "content": "放大鏡在 K 線圖上移動檢視比特幣走勢",
+    },
+    "mixkit_btc_coins_spinning_38731": {
+        "file": "assets/pinned_videos/btc_coins_spinning_38731.mp4",
+        "duration_seconds": 8.0,
+        "content": "金色比特幣在桌面旋轉",
+    },
+    "mixkit_btc_cash_chart_45704": {
+        "file": "assets/pinned_videos/btc_cash_chart_45704.mp4",
+        "duration_seconds": 6.72,
+        "content": "比特幣與現金擺在股市圖表前",
+    },
+    "mixkit_btc_stack_rotating_46991": {
+        "file": "assets/pinned_videos/btc_stack_rotating_46991.mp4",
+        "duration_seconds": 8.0,
+        "content": "一疊比特幣在桌上旋轉",
+    },
+    "mixkit_market_screens_9607": {
+        "file": "assets/pinned_videos/market_screens_9607.mp4",
+        "duration_seconds": 8.0,
+        "content": "多面板市場行情螢幕",
+    },
+    "mixkit_candlestick_falling_47012": {
+        "file": "assets/pinned_videos/candlestick_falling_47012.mp4",
+        "duration_seconds": 8.0,
+        "content": "下跌的 K 線圖",
+    },
+    "mixkit_investor_tablet_charts_45706": {
+        "file": "assets/pinned_videos/investor_tablet_charts_45706.mp4",
+        "duration_seconds": 8.0,
+        "content": "投資人用平板查看股市圖表（僅手部）",
+    },
+    "mixkit_analyst_realtime_47214": {
+        "file": "assets/pinned_videos/analyst_realtime_47214.mp4",
+        "duration_seconds": 8.0,
+        "content": "分析師即時看盤（側臉可見）",
+    },
+    "mixkit_numbers_on_glasses_47792": {
+        "file": "assets/pinned_videos/numbers_on_glasses_47792.mp4",
+        "duration_seconds": 8.0,
+        "content": "數字倒映在眼鏡上",
+    },
+}
+
+# MVRV 釘選排程：(大標前綴, 該標題下的 beat 序號, 影片 id)。
+# 相鄰兩幕釘選絕不用同一支（關卡 identity 會把相鄰同片算成連續持有）；
+# 每個長段（歷史 4 幕、實戰 5 幕、限制 4 幕）至少每隔一幕釘一支，
+# 保證同一視覺連續不超過一幕。
+MVRV_PIN_SCHEDULE = [
+    ("先分清楚", 0, "mixkit_btc_magnifier_chart_47790"),
+    ("先分清楚", 2, "mixkit_btc_coins_spinning_38731"),
+    ("兩個市值", 0, "mixkit_market_screens_9607"),
+    ("兩個市值", 2, "mixkit_btc_cash_chart_45704"),
+    ("冷熱區間", 0, "mixkit_btc_stack_rotating_46991"),
+    ("冷熱區間", 2, "mixkit_btc_coins_spinning_38731"),
+    ("歷史案例", 0, "mixkit_market_screens_9607"),
+    ("歷史案例", 2, "mixkit_candlestick_falling_47012"),
+    ("Z-Score", 1, "mixkit_numbers_on_glasses_47792"),
+    ("實戰三步驟", 1, "mixkit_investor_tablet_charts_45706"),
+    ("實戰三步驟", 3, "mixkit_analyst_realtime_47214"),
+    ("限制與用法", 1, "mixkit_btc_coins_spinning_38731"),
+    ("限制與用法", 2, "mixkit_numbers_on_glasses_47792"),
+    ("MVRV 是溫度計", 1, "mixkit_btc_stack_rotating_46991"),
+]
+
+
+def pinned_video_path(clip_id):
+    """Repo-relative path of a pinned clip; empty when unknown."""
+    clip = PINNED_VIDEO_CLIPS.get(str(clip_id or ""))
+    return str(clip.get("file") or "") if clip else ""
+
+
+def local_materials_only():
+    """M-R4：渲染只用本地庫＋釘選素材＋程式圖表，不對外搜尋。
+
+    環境變數 ``MINI_STORY_LOCAL_MATERIALS_ONLY=1`` 開啟。預設關閉——
+    本地照片庫尚未建好（L 輪 26 張照片仍是渲染時 Pixabay 下載），
+    現在就全開會讓照片覆蓋從 150.8 秒掉到只剩釘選影片；等照片庫
+    入庫（assets/media_library＋manifest）後再由 workflow 開啟。
+    釘選影片不走這條開關——它們本來就是本地檔案。
+    """
+    return str(os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY") or "").strip() == "1"
+
+
+def _pinned_clip_id(item):
+    """A beat's pinned video id, if it has exactly one pinned video asset."""
+    page = (item or {}).get("page") or {}
+    for asset in page.get("manual_visual_assets") or []:
+        if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+            return str(asset["id"]).split(":", 1)[1]
+    return ""
+
+
+def beat_visual_identity(item):
+    """One beat's visual identity for the max-hold gate (M-R2).
+
+    釘選影片用影片 id；有圖表的用圖表種類；其餘用版型；再加該幕大標——
+    同一張圖表在不同章節不算同一視覺，但同一章節內連續兩幕同版型
+    （vary 沒換掉時）仍算連續持有，必須被釘選影片打斷。
+    """
+    page = (item or {}).get("page") or {}
+    clip_id = _pinned_clip_id(item)
+    if clip_id:
+        visual = "pinned_video:" + clip_id
+    elif isinstance(page.get("chart_spec"), dict) and page["chart_spec"].get("kind"):
+        visual = "chart:" + str(page["chart_spec"]["kind"])
+    elif page.get("chart_path") or page.get("chart"):
+        visual = "chart:attached"
+    else:
+        visual = "layout:" + str(page.get("layout") or page.get("slide_type") or "unknown")
+    return (visual, str(page.get("big") or ""))
+
+
+def max_single_visual_hold(page_data):
+    """Longest run of consecutive beats sharing one visual identity.
+
+    第 0 幕（主題頁／Hook）是固定開場，不列入。回傳
+    ``{"max_hold_seconds", "worst": {"start_beat", "beats", "identity",
+    "hold_seconds"}, "runs": [...]}``。
+    """
+    runs = []
+    current = None
+    for index, item in enumerate(page_data or []):
+        if index == 0:
+            continue
+        identity = beat_visual_identity(item)
+        duration = float(item.get("dur") or 0)
+        if current is not None and current["identity"] == identity:
+            current["beats"] += 1
+            current["hold_seconds"] = round(current["hold_seconds"] + duration, 3)
+        else:
+            if current is not None:
+                runs.append(current)
+            current = {
+                "start_beat": index,
+                "beats": 1,
+                "identity": identity,
+                "hold_seconds": round(duration, 3),
+            }
+    if current is not None:
+        runs.append(current)
+    worst = max(runs, key=lambda run: run["hold_seconds"]) if runs else None
+    return {
+        "max_hold_seconds": round(worst["hold_seconds"], 3) if worst else 0.0,
+        "worst": worst,
+        "runs": runs,
+    }
+
+
+def pinned_video_seconds(page_data):
+    """Total seconds of pinned-video windows in the final beat list."""
+    total = 0.0
+    for item in page_data or []:
+        page = (item or {}).get("page") or {}
+        for asset in page.get("manual_visual_assets") or []:
+            if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+                total += float(asset.get("duration_seconds") or 0)
+    return round(total, 3)
+
+
+def apply_pinned_video_schedule(page_data, schedule=None):
+    """Attach pinned videos to the scheduled beats (after split + vary).
+
+    以大標前綴分組、同組內按順序取 beat 序號；排程指定到的 beat 寫入
+    ``manual_visual_assets``（全幅、cover、從 beat 起點播 8 秒）。
+    已有不同位置人工素材的 beat 跳過（不讓 _manual_asset_schedule
+    報「同一幕多筆素材版型不同」炸掉整支片），並在回傳結果裡註明。
+    回傳 ``{"applied": [...], "skipped": [...]}``。
+    """
+    schedule = list(MVRV_PIN_SCHEDULE if schedule is None else schedule)
+    wanted = {}
+    for title_prefix, ordinal, clip_id in schedule:
+        wanted.setdefault(str(title_prefix), {})[int(ordinal)] = str(clip_id)
+    groups = {}
+    order = []
+    for item in page_data or []:
+        big = str(((item or {}).get("page") or {}).get("big") or "")
+        key = next((prefix for prefix in wanted if big.startswith(prefix)), None)
+        if key is None:
+            continue
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(item)
+    applied, skipped = [], []
+    for key in order:
+        for ordinal, clip_id in sorted(wanted[key].items()):
+            beats = groups[key]
+            if ordinal >= len(beats):
+                skipped.append({"title": key, "ordinal": ordinal, "clip": clip_id, "reason": "beat 不存在"})
+                continue
+            item = beats[ordinal]
+            page = item["page"]
+            existing = page.get("manual_visual_assets") or []
+            if any(
+                isinstance(asset, dict) and str(asset.get("position") or "right") != "full_background"
+                for asset in existing
+            ):
+                skipped.append({"title": key, "ordinal": ordinal, "clip": clip_id, "reason": "已有不同位置人工素材"})
+                continue
+            clip = PINNED_VIDEO_CLIPS.get(clip_id)
+            if not clip:
+                skipped.append({"title": key, "ordinal": ordinal, "clip": clip_id, "reason": "未知影片 id"})
+                continue
+            absolute = REPO_ROOT / clip["file"]
+            if not absolute.is_file():
+                skipped.append({"title": key, "ordinal": ordinal, "clip": clip_id, "reason": "檔案不存在：" + clip["file"]})
+                continue
+            duration = min(float(clip["duration_seconds"]), float(item.get("dur") or 0))
+            page["manual_visual_assets"] = [
+                {
+                    "id": "pinned_video:" + clip_id,
+                    "path": clip["file"],
+                    "position": "full_background",
+                    "fit": "cover",
+                    "motion": "evidence",
+                    "start_seconds": 0,
+                    "duration_seconds": round(duration, 3),
+                }
+            ]
+            applied.append({
+                "title": key, "ordinal": ordinal, "clip": clip_id,
+                "duration_seconds": round(duration, 3),
+            })
+    return {"applied": applied, "skipped": skipped}

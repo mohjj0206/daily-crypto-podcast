@@ -13,6 +13,12 @@ from media.slide_overlay_plan import CANVAS_FILL
 
 WIDTH = 1920
 HEIGHT = 1080
+# M-R3：成品可見區底邊——avatar mux 只保留畫面上 80%（y < 864），
+# 下方補暗色片尾＋字幕帶；任何文字／圖例底邊超過這條線，成品裡就
+# 會被字幕帶蓋住（L 輪結尾溫度計圖例第 2 行半切、第 3 行全遮）。
+# 設計稽核只看渲染器宣告的文字元素，燒進圖表 PNG 的圖例看不見，
+# 所以圖例 bbox 由呼叫端以 extra_elements 另外傳入。
+VISIBLE_BOTTOM = 864
 DARK_CARD = "rgba(5,12,23,0.97)"
 WHITE = "#ffffff"
 TITLE_COLOR = "#fff4d6"
@@ -139,7 +145,14 @@ def _overlay_contrast(foreground, background, opacity, backdrop):
     return round((lighter + 0.05) / (darker + 0.05), 2)
 
 
-def build_revideo_text_layout(scene, slide_index):
+def build_revideo_text_layout(scene, slide_index, extra_elements=None):
+    """Renderer-declared text geometry for one Revideo scene.
+
+    ``extra_elements``：呼叫端另外量到的圖形內文字（例如燒進圖表 PNG
+    的溫度計圖例），格式 ``{"role", "text", "font_size", "bounds_px":
+    {"left","top","right","bottom"}}``；稽核本身看不到這些字，必須由
+    呼叫端把量到的 bbox 傳進來，否則底帶檢查對它們盲目（L 輪的教訓）。
+    """
     scene = scene if isinstance(scene, dict) else {}
     layout = str(scene.get("layout") or "evidence").lower()
     media_role = str(scene.get("mediaRole") or "native")
@@ -421,6 +434,60 @@ def build_revideo_text_layout(scene, slide_index):
                 empty_required.append("evidence_requires_supporting_content")
             if roles.count("evidence_quote") != 1 or roles.count("evidence_support") != 1:
                 empty_required.append("evidence_card_content_missing")
+    # M-R3：呼叫端另外量到的圖形內文字（溫度計圖例等）併入元素清單，
+    # 讓它們接受底帶檢查（重疊檢查在前面已算完，不含它們——圖例與
+    # 卡片的相對位置由圖表幾何本身保證，不由這裡的重疊對判定）。
+    for extra in extra_elements or []:
+        if not isinstance(extra, dict):
+            continue
+        bounds = extra.get("bounds_px") or {}
+        try:
+            left = float(bounds.get("left", 0))
+            top = float(bounds.get("top", 0))
+            right = float(bounds.get("right", left))
+            bottom = float(bounds.get("bottom", top))
+        except (TypeError, ValueError):
+            continue
+        elements.append({
+            "slide": int(slide_index),
+            "role": str(extra.get("role") or "chart_legend"),
+            "text": _clean(extra.get("text") or ""),
+            "font_family": "Noto Sans CJK TC",
+            "font_size": int(extra.get("font_size") or 40),
+            "font_weight": 800,
+            "line_height": 1.2,
+            "letter_spacing": 0.0,
+            "opacity": 1.0,
+            "text_align": "left",
+            "text_color": WHITE,
+            "background_color": CANVAS_FILL,
+            "background_source": "measured_chart_bbox",
+            "contrast_ratio": None,
+            "contrast_status": "pass",
+            "coordinates_px": {
+                "x": round((left + right) / 2, 1), "y": round((top + bottom) / 2, 1),
+                "width": round(right - left, 1), "height": round(bottom - top, 1),
+            },
+            "bounds_px": {
+                "left": round(left, 1), "top": round(top, 1),
+                "right": round(right, 1), "bottom": round(bottom, 1),
+            },
+            "bounds_normalized": {
+                "left": round(left / WIDTH, 5), "top": round(top / HEIGHT, 5),
+                "right": round(right / WIDTH, 5), "bottom": round(bottom / HEIGHT, 5),
+            },
+        })
+    # M-R3：底帶檢查——任何文字元素底邊超過可見區（y=864），成品裡
+    # 就會被字幕帶蓋住。L 輪設計稽核對此盲目（全 passed），因為它只看
+    # 渲染器宣告的元素、又沒有這條檢查；溫度計圖例是燒進 PNG 的，
+    # 更要靠上面 extra_elements 傳入的 bbox 才能抓到。
+    for item in elements:
+        bottom = (item.get("bounds_px") or {}).get("bottom")
+        if bottom is not None and float(bottom) > VISIBLE_BOTTOM:
+            overflow_findings.append(
+                "below_visible_area:" + str(item.get("role") or "?")
+                + ":bottom=" + str(round(float(bottom), 1))
+            )
     return {
         "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
         "layout": layout, "media_role": media_role, "elements": elements,

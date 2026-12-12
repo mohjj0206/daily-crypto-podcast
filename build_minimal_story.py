@@ -495,8 +495,11 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
     B-roll pages get the same <= 3 sentences / <= 20s beats, so each beat
     resolves its own B-roll reel (more distinct material per beat, less
     looping) and can take its own layout in vary_beat_layouts below.
-    The theme page (first item) and the closing page (last item) are
-    never split: the opening Hook / closing payoff flow is fixed.
+    The theme page (first item) is never split: the opening Hook flow is
+    fixed. M-R2: the closing page IS split now — L round left the 96.1s
+    closing thermometer page whole (753.7–849.8s one static slide), so the
+    last-item exemption is removed; the closing payoff is carried by its
+    beats' alternating layouts and pinned video, not by one long page.
     Pages with manual_visual_assets are never split (hand-placed timing).
     Total duration, subtitle events and the global narration clock are
     untouched, exactly like split_long_native_pages.
@@ -505,12 +508,11 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
     from media.timeline import split_dialogue_into_beats as _split_beats
     import copy
 
-    total = len(page_data or [])
     out = []
     for page_index, item in enumerate(page_data or []):
         page = item.get("page") or {}
         dur = float(item.get("dur") or 0)
-        if page_index == 0 or page_index == total - 1:
+        if page_index == 0:
             out.append(item)
             continue
         if _is_deterministic_native_page(page):
@@ -577,6 +579,20 @@ _L_LAYOUT_DIVERSITY_THRESHOLD = 0.60
 _L_MAX_CONSECUTIVE_LAYOUT = 2
 
 
+def _page_has_paragraph_source(page):
+    """document／news 版型需要段落內容：lines／highlights／body／
+    summary／takeaway 任一非空才算有。結尾 quote 切出來的 beat 常常
+    只有口播、沒有 lines——給它 document 會是一張空文件卡。"""
+    page = page if isinstance(page, dict) else {}
+    for key in ("lines", "highlights", "body", "summary", "takeaway"):
+        value = page.get(key)
+        if isinstance(value, str) and value.strip():
+            return True
+        if isinstance(value, (list, tuple)) and any(str(item).strip() for item in value):
+            return True
+    return False
+
+
 def _alternate_beat_layout(page, layout, rotation):
     """Pick the alternate layout for one over-long layout run.
 
@@ -595,6 +611,11 @@ def _alternate_beat_layout(page, layout, rotation):
     key = str(layout or "").strip().lower()
     choice = alternates[rotation.get(key, 0) % len(alternates)]
     rotation[key] = rotation.get(key, 0) + 1
+    if choice in ("document", "news") and not _page_has_paragraph_source(page):
+        # M-R2：結尾頁拆分後，quote beat 可能沒有 lines（只有口播）。
+        # document／news 沒有段落可畫，改走全幅 B-roll（evidence）——
+        # 標題＋口播疊層仍在，結尾也不會剩一張空文件卡。
+        return "evidence"
     return choice
 
 
@@ -1417,6 +1438,35 @@ def render_main_story(story, production_core=None):
 
     # K-R3：渲染前關卡（第二道）——切分後的最終場景清單再驗一次，
     # 用真實 TTS 秒數／reveal；仍在正式開渲之前。
+    # M-R4：釘選真實影片（本地庫，渲染不對外搜尋）——切分＋換版型之後、
+    # K-R3 第二道關卡之前套用；排程視窗驗證（_manual_asset_schedule）
+    # 隨後會再驗一次不重疊。M-R2：單一視覺最長持有關卡——與 L-R1 版型
+    # 關卡同一位置、同一算法家族，超標在 TTS／渲染前擋下（L 輪結尾
+    # 96.1 秒靜態頁就是在這裡漏掉的）。
+    from media.pinned_video_library import (
+        MAX_SINGLE_VISUAL_HOLD_SECONDS,
+        apply_pinned_video_schedule,
+        local_materials_only,
+        max_single_visual_hold,
+        pinned_video_seconds,
+    )
+
+    _pin_result = apply_pinned_video_schedule(page_data)
+    print(
+        "[Minimal M-R4] 釘選影片："
+        + json.dumps(_pin_result, ensure_ascii=False)
+        + f"｜影片秒數 {pinned_video_seconds(page_data)}s"
+        + ("｜本地素材模式（不對外搜尋）" if local_materials_only() else "")
+    )
+    _hold = max_single_visual_hold(page_data)
+    print("[Minimal M-R2] 單一視覺最長持有：" + json.dumps(_hold, ensure_ascii=False))
+    if _hold["max_hold_seconds"] > MAX_SINGLE_VISUAL_HOLD_SECONDS:
+        raise RuntimeError(
+            "[Minimal] 渲染前持有關卡未通過（同一視覺連續超過 "
+            f"{MAX_SINGLE_VISUAL_HOLD_SECONDS} 秒，尚未開始渲染）："
+            + json.dumps(_hold["worst"], ensure_ascii=False)
+        )
+
     _preflight_failures = preflight_data_slide_layouts(page_data)
     if _preflight_failures:
         raise RuntimeError(
@@ -1649,12 +1699,15 @@ def render_main_story(story, production_core=None):
                         preferred_image_types = ("photo",)
                         has_native_chart = bool(item["page"].get("chart"))
                         has_manual_visuals = bool(item["page"].get("manual_visual_assets"))
+                        # M-R4：本地素材模式（MINI_STORY_LOCAL_MATERIALS_ONLY=1）
+                        # 時不對外搜尋／下載 B-roll，只用本地庫＋釘選素材＋程式圖表。
+                        _local_only = local_materials_only()
                         if has_manual_visuals:
                             # Keep user-assigned assets as timed foreground overlays,
                             # while searching a separate B-roll background for the
                             # rest of the narration interval. _slide_html preserves
                             # manual asset priority and places this footage beneath it.
-                            if page_broll_query:
+                            if page_broll_query and not _local_only:
                                 requested_broll = production_core.resolve_scene_asset(
                                     page_broll_query, item["dur"],
                                     orientation=broll_engine.HORIZONTAL,
@@ -1671,6 +1724,12 @@ def render_main_story(story, production_core=None):
                                     f"[Mini Story] 第 {i + 1} 幕保留人工素材前景，"
                                     "另搜尋相關 B-roll 作為未覆蓋時段的背景。"
                                 )
+                            elif page_broll_query:
+                                requested_broll = None
+                                print(
+                                    f"[Minimal] 第 {i + 1} 幕本地素材模式：不對外搜尋 "
+                                    "B-roll 背景，保留人工素材＋原生背景。"
+                                )
                             else:
                                 requested_broll = None
                                 print(
@@ -1685,6 +1744,12 @@ def render_main_story(story, production_core=None):
                             print(
                                 f"[Minimal] 第 {i + 1} 頁沒有足夠具體的場景搜尋詞，"
                                 "不搜尋泛用加密貨幣素材，改用原生動態背景。"
+                            )
+                        elif _local_only:
+                            requested_broll = None
+                            print(
+                                f"[Minimal] 第 {i + 1} 頁本地素材模式：不對外搜尋，"
+                                "改用原生動態背景。"
                             )
                         else:
                             requested_broll = production_core.resolve_scene_asset(
@@ -2097,6 +2162,17 @@ def render_main_story(story, production_core=None):
                     if manual_assets_for_scene else []
                 )
                 manual_visual_seconds = sum(row["duration"] for row in manual_schedule_rows)
+                # M-R4：人工素材分影片／照片記帳——下一輪驗證要從 audit
+                # 直接算出「真實影片秒數」（L 輪 0 秒就是這樣量出來的），
+                # 不能只記一個總數。影片以副檔名判定（mp4/mov/m4v/webm）。
+                manual_visual_video_seconds = sum(
+                    row["duration"] for row in manual_schedule_rows
+                    if os.path.splitext(str(row["asset"].get("path") or ""))[1].lower()
+                    in {".mp4", ".mov", ".m4v", ".webm"}
+                )
+                manual_visual_image_seconds = round(
+                    manual_visual_seconds - manual_visual_video_seconds, 3
+                )
                 native_fallback_seconds = max(
                     0.0, segment_duration - pixabay_seconds - manual_visual_seconds
                 )
@@ -2132,6 +2208,8 @@ def render_main_story(story, production_core=None):
                     manual_visual_asset_count=len(manual_assets_for_scene),
                     manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
                     manual_visual_seconds=round(manual_visual_seconds, 3),
+                    manual_visual_video_seconds=round(manual_visual_video_seconds, 3),
+                    manual_visual_image_seconds=round(manual_visual_image_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
                     preflight_rejected_asset_ids=preflight_rejected_asset_ids,
@@ -2201,6 +2279,8 @@ def render_main_story(story, production_core=None):
                     ),
                     "manual_visual_asset_ids": [str(asset.get("id") or "") for asset in manual_assets_for_scene],
                     "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
+                    "manual_visual_video_seconds": round(manual_visual_video_seconds, 3),
+                    "manual_visual_image_seconds": round(manual_visual_image_seconds, 3),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
                     "pixabay_image_seconds": round(pixabay_image_seconds, 3),
@@ -3472,7 +3552,7 @@ def write_story_editorial_audit(story):
 
 
 def write_metadata(story, main_result, production_core=None):
-    lines = [f"【極簡故事】{story['yt_title']}\n", "本集核心看點："]
+    lines = [f"【幣圈小故事】{story['yt_title']}\n", "本集核心看點："]
     for slide in story["slides"][:3]:
         head = slide["lines"][0] if slide["lines"] else ""
         lines.append(f"• {slide['big']}｜{head}")
@@ -3482,11 +3562,16 @@ def write_metadata(story, main_result, production_core=None):
     # YouTube chapters must begin at 00:00; the first story page follows the intro.
     chapter_lines = ["00:00 主題動畫片頭"]
     lines.append("00:00 主題動畫片頭")
+    previous_label = None
     for item in main_result["pages"]:
         label = item["page"]["big"] or "開場"
         m, s = divmod(int(cursor), 60)
-        chapter_lines.append(f"{m:02d}:{s:02d} {label}")
-        lines.append(f"{m:02d}:{s:02d} {label}")
+        # M-R5：切分後的 beat 共用同一大標，連續重複的章節合併為一章
+        #（L 輪 50 章裡「先分清楚」×6、「2個市值」×8、「冷熱區間」×6）。
+        if label != previous_label:
+            chapter_lines.append(f"{m:02d}:{s:02d} {label}")
+            lines.append(f"{m:02d}:{s:02d} {label}")
+            previous_label = label
         cursor += item["dur"]
     lines.append("")
     lines.append("免責聲明：本節目為市場資訊分享，不構成任何投資建議。加密貨幣波動劇烈，請審慎評估風險。")
@@ -3764,7 +3849,7 @@ def main():
             + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看深潛"
         ),
-        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
+        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "幣圈小故事", "幣看深潛"],
         first_comment=(
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
         ),
@@ -3788,7 +3873,7 @@ def main():
         thumb_path="story_thumb.jpg",
         main_title=story["yt_title"],
         main_description=description,
-        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
+        tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "幣圈小故事", "幣看深潛"],
         show_dca=False,
         cur_p=0,
         btc_pct=0.0,

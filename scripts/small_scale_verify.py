@@ -1097,7 +1097,10 @@ def verify_i_round(tmp: Path):
         cta = next((s for s in scenes if s.get("is_cta")), None)
         per_beat_ok = (
             len(beats) >= 3
-            and queries[0].startswith("thermometer")
+            # M-R4：溫度計規則的回傳查詢已換成比特幣價錢圖——首 beat 仍拿
+            # 溫度計幕的規則查詢（不再是舊的 thermometer gauge 毒查詢），
+            # 每 beat 仍有自己的查詢。
+            and queries[0] == "bitcoin price chart on screen"
             and any(q == "cryptocurrency price chart" for q in queries)
             and cta is not None and cta["page"].get("visual_query") == "thermometer gauge temperature measurement"
         )
@@ -1737,14 +1740,18 @@ def verify_l_round(tmp: Path):
         from presentation import assign_broll_query
         from media.story_visual_query import resolve_story_broll_query
 
+        # M-R4（2026-12-12）：草稿三幕 authored query 已換掉毒詞——
+        # 0 號溫度計幕、2 號冷熱區間幕、6 號限制幕的期望值跟著改；
+        # 3 號歷史段、5 號實戰段仍回 authored query（門檻集合已同步
+        # 認新規則查詢，見 media/story_visual_query.py）。
         expected = {
-            0: "thermometer gauge temperature measurement analog dial",
+            0: "bitcoin price chart on screen, trader analyzing market dashboard monitor",
             1: "blockchain analytics dashboard on-chain data monitors",
-            2: "financial chart colored zones temperature gauge line graph",
+            2: "stock market chart colored zones, bull bear market screen",
             3: "bitcoin price chart history cycles peaks troughs screen",
             4: "statistics bell curve standard deviation chart monitor",
             5: "analyst reviewing crypto dashboard charts step by step",
-            6: "thermometer gauge temperature measurement",
+            6: "bitcoin investor reviewing portfolio on market dashboard monitor, person thinking investment decision",
         }
         got = {}
         for index, slide in enumerate(draft["story"]["slides"]):
@@ -1851,6 +1858,500 @@ def verify_l_round(tmp: Path):
         check("Mini Story", "L-R5 Shorts 字幕不壓卡片邊框", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+def verify_m_round(tmp: Path):
+    """M 輪（run 48956889803，10/14）一次修好：M-R1–M-R6 小規模驗證。"""
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+
+    def _m_beat_list():
+        """與 verify_l_round 同一份假 TTS beat 清單（切分前 9 頁）。"""
+        from build_minimal_story import (
+            beat_layout_diversity, build_pages, distribute_reveal,
+            split_long_broll_pages, split_long_native_pages, vary_beat_layouts,
+        )
+        from scripts.visual_director import apply_visual_direction
+
+        pages = build_pages(draft["story"])
+        apply_visual_direction(pages, pipeline="mini_story")
+        page_data = []
+        cursor = 19.56
+        for page in pages:
+            groups = page.get("dialogue") or []
+            segs = [
+                {
+                    "text": (group[1] if isinstance(group, (list, tuple)) and len(group) > 1 else str(group)),
+                    "start": round(index * 9.0, 3),
+                    "duration": 9.0,
+                }
+                for index, group in enumerate(groups)
+            ]
+            dur = len(segs) * 9.0
+            page["_narration_segments"] = segs
+            page_data.append({
+                "page": page, "dur": dur, "audio": "x.mp3",
+                "reveal": distribute_reveal(
+                    len(page.get("lines") or []), dur,
+                    [(seg["text"], 9.0) for seg in segs],
+                ),
+                "start": cursor,
+            })
+            cursor += dur
+        split_data = split_long_broll_pages(split_long_native_pages(page_data))
+        varied = vary_beat_layouts(split_data)
+        return varied, beat_layout_diversity(varied)
+
+    # M-R1（a）：最後一環 limiter 的濾鏡順序——apad 之後、alimiter 最後，
+    # 且三個最終 mux（橫式 avatar、直式 Shorts、共用封裝）都有。
+    try:
+        from media.audio import final_audio_filter, final_true_peak_filter
+
+        filt = final_audio_filter(123.456)
+        order_ok = filt.startswith("apad=whole_dur=123.456000,") and filt.endswith(final_true_peak_filter())
+        avatar_src = (ROOT / "media" / "avatar_compositor.py").read_text(encoding="utf-8")
+        utils_src = (ROOT / "media" / "ffmpeg_utils.py").read_text(encoding="utf-8")
+        core_src = (ROOT / "media" / "production_core.py").read_text(encoding="utf-8")
+        mux_ok = (
+            "final_audio_filter(base_duration)" in avatar_src
+            and avatar_src.count("final_true_peak_filter()") >= 1
+            and "final_true_peak_filter()" in utils_src
+            and "enforce_final_true_peak(output_video_path)" in core_src
+        )
+        ok = order_ok and mux_ok
+        check("Mini Story", "M-R1 最後一環 limiter（apad 後接 alimiter、橫／直／共用三個 mux 都有、成品守門接進 finalize）",
+              "PASS" if ok else "FAIL",
+              f"filter={filt} mux_ok={mux_ok}" if ok else f"order_ok={order_ok} mux_ok={mux_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R1 最後一環 limiter（濾鏡順序＋mux 接線）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R1（b）：L 輪真實成片 214.24s 峰值切片——修前 TP -0.45 dBTP；
+    # 過一次 mux 同款濾鏡（alimiter -1.8 dB＋AAC 192k）後 TP ≤ -1.0，
+    # ebur128 獨立複測。檔案不在工作區時 SKIP。
+    try:
+        from media.audio import measure_audio_loudness
+
+        l_main = (
+            ROOT.parent / "goals" / "goal" / "hidden_files"
+            / "verify-run-48956889803" / "preview" / "story_main.mp4"
+        )
+        if not l_main.is_file():
+            check("Mini Story", "M-R1 true peak（L 輪 214.24s 峰值切片過 mux 濾鏡）", "SKIP", "L 輪成片不在工作區")
+        else:
+            slice_wav = tmp / "m_peak_slice.wav"
+            r = run(["ffmpeg", "-y", "-v", "error", "-ss", "205", "-i", str(l_main),
+                     "-t", "25", "-vn", "-c:a", "pcm_s16le", str(slice_wav)])
+            assert r.returncode == 0, r.stderr[-300:]
+            before = measure_audio_loudness(str(slice_wav))
+            reproduced = (
+                before.get("status") == "ok"
+                and abs(float(before["true_peak_dbfs"]) - (-0.45)) <= 0.15
+            )
+            limited = tmp / "m_peak_slice_limited.m4a"
+            r = run(["ffmpeg", "-y", "-v", "error", "-i", str(slice_wav), "-vn", "-af",
+                     final_true_peak_filter(), "-c:a", "aac", "-b:a", "192k", str(limited)])
+            assert r.returncode == 0, r.stderr[-300:]
+            after = measure_audio_loudness(str(limited))
+            ebur = run(["ffmpeg", "-i", str(limited), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"])
+            ebur_tp = None
+            match = re.search(r"True peak:\s*\n\s*Peak:\s*([-\d.]+) dBFS", ebur.stderr or "")
+            if match:
+                ebur_tp = float(match.group(1))
+            ok = (
+                reproduced
+                and after.get("status") == "ok"
+                and float(after["true_peak_dbfs"]) <= -1.0
+                and ebur_tp is not None and ebur_tp <= -1.0
+            )
+            check("Mini Story", "M-R1 true peak（L 輪 214.24s 峰值切片過 mux 濾鏡：TP ≤ -1.0、ebur128 複測）",
+                  "PASS" if ok else "FAIL",
+                  f"修前 TP {before.get('true_peak_dbfs')} dBTP → 修後 {after.get('true_peak_dbfs')} dBTP、ebur128 {ebur_tp} dBFS"
+                  if ok else f"reproduced={reproduced} before={before} after={after} ebur_tp={ebur_tp}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R1 true peak（L 輪 214.24s 峰值切片）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R1（c）：成品守門 end-to-end——L 輪整支成片複本跑
+    # enforce_final_true_peak：修前 -0.45 dBTP，修後 ≤ -1.0，時長不變。
+    # 檔案不在工作區時 SKIP。
+    try:
+        from media.audio import enforce_final_true_peak, measure_true_peak_db
+
+        l_main = (
+            ROOT.parent / "goals" / "goal" / "hidden_files"
+            / "verify-run-48956889803" / "preview" / "story_main.mp4"
+        )
+        if not l_main.is_file():
+            check("Mini Story", "M-R1 成品守門（L 輪整支成片 enforce 修復）", "SKIP", "L 輪成片不在工作區")
+        else:
+            target = tmp / "m_l_round_copy.mp4"
+            shutil.copy(l_main, target)
+            before_tp = measure_true_peak_db(str(target))
+
+            def _duration(path):
+                probe = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                             "-of", "csv=p=0", str(path)])
+                return float(probe.stdout.strip())
+
+            before_dur = _duration(target)
+            after_tp = enforce_final_true_peak(str(target))
+            after_dur = _duration(target)
+            ok = (
+                before_tp is not None and abs(before_tp - (-0.45)) <= 0.15
+                and after_tp is not None and after_tp <= -1.0
+                and abs(after_dur - before_dur) <= 0.5
+            )
+            check("Mini Story", "M-R1 成品守門（L 輪整支成片 enforce 修復：TP ≤ -1.0、時長不變）",
+                  "PASS" if ok else "FAIL",
+                  f"修前 TP {before_tp} dBTP → 修後 {after_tp} dBTP、時長 {before_dur:.2f}s→{after_dur:.2f}s"
+                  if ok else f"before_tp={before_tp} after_tp={after_tp} dur {before_dur}->{after_dur}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R1 成品守門（L 輪整支成片 enforce 修復）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R2：結尾頁已拆分（不再有 96.1 秒單頁）＋單一視覺最長持有 ≤30 秒。
+    # 對照組：L 輪真實 timeline 最長單頁 96.12 秒，關卡若在當時就存在
+    # 會擋下它。
+    try:
+        from media.pinned_video_library import (
+            MAX_SINGLE_VISUAL_HOLD_SECONDS, apply_pinned_video_schedule,
+            max_single_visual_hold, pinned_video_seconds,
+        )
+
+        varied, _diversity = _m_beat_list()
+        closing = [item for item in varied if str(item["page"].get("big") or "").startswith("MVRV 是溫度計")]
+        closing_split_ok = len(closing) == 3 and all(float(item["dur"]) <= 20.0 for item in closing)
+        pin_result = apply_pinned_video_schedule(varied)
+        hold = max_single_visual_hold(varied)
+        l_timeline = (
+            ROOT.parent / "goals" / "goal" / "hidden_files"
+            / "verify-run-48956889803" / "preview" / "story_visual_timeline.json"
+        )
+        control = None
+        if l_timeline.is_file():
+            pages = json.loads(l_timeline.read_text(encoding="utf-8"))
+            control = max(float(item.get("duration_seconds") or 0) for item in pages)
+        ok = (
+            closing_split_ok
+            and hold["max_hold_seconds"] <= MAX_SINGLE_VISUAL_HOLD_SECONDS
+            and not pin_result["skipped"]
+            and (control is None or control > MAX_SINGLE_VISUAL_HOLD_SECONDS)
+        )
+        check("Mini Story", "M-R2 結尾頁拆分＋單一視覺最長持有 ≤30 秒（結尾 3 幕各 ≤20 秒、L 輪 96.12 秒對照組會被擋）",
+              "PASS" if ok else "FAIL",
+              f"結尾 {len(closing)} 幕（{', '.join(str(item['dur']) for item in closing)}s）、最長持有 {hold['max_hold_seconds']}s、L 輪對照組最長單頁 {control}s、釘選 {len(pin_result['applied'])} 支"
+              if ok else f"closing_split_ok={closing_split_ok} closing={[float(item['dur']) for item in closing]} hold={hold} skipped={pin_result['skipped']} control={control}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R2 結尾頁拆分＋單一視覺最長持有", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R3（a）：圖例 bbox 在安全區內（底 852 ≤ 864），且底帶檢查
+    # 對舊幾何（圖例底 1008）會開罰單、對新幾何不開。
+    try:
+        from media.native_charts import thermometer_legend_bbox
+        from media.slide_layout_telemetry import VISIBLE_BOTTOM, build_revideo_text_layout
+
+        left, top, right, bottom = thermometer_legend_bbox()
+        bbox_ok = bottom <= VISIBLE_BOTTOM
+        scene = {
+            "layout": "evidence", "big": "MVRV 溫度計", "title": "MVRV 溫度計",
+            "quote": "MVRV 量的是全市場平均獲利狀態", "supporting": [],
+            "mediaRole": "native", "duration": 18.0,
+        }
+        new_layout = build_revideo_text_layout(scene, 1, extra_elements=[{
+            "role": "chart_legend", "text": "溫度計圖例", "font_size": 40,
+            "bounds_px": {"left": left, "top": top, "right": right, "bottom": bottom},
+        }])
+        old_layout = build_revideo_text_layout(scene, 1, extra_elements=[{
+            "role": "chart_legend", "text": "溫度計圖例", "font_size": 40,
+            "bounds_px": {"left": 700, "top": 700, "right": 1190, "bottom": 1008},
+        }])
+        new_clean = not any("below_visible_area" in f for f in (new_layout.get("overflow_findings") or []))
+        old_caught = any("below_visible_area:chart_legend" in f for f in (old_layout.get("overflow_findings") or []))
+        ok = bbox_ok and new_clean and old_caught
+        check("Mini Story", "M-R3 圖例 bbox 在安全區＋底帶檢查抓得到舊幾何（新底 852 不開罰單、舊底 1008 開罰單）",
+              "PASS" if ok else "FAIL",
+              f"bbox=({left},{top},{right},{bottom}) 新幾何 findings={new_layout.get('overflow_findings')} 舊幾何 findings={old_layout.get('overflow_findings')}"
+              if ok else f"bbox_ok={bbox_ok} new_clean={new_clean} old_caught={old_caught}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R3 圖例 bbox＋底帶檢查", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R3（b）：像素量測——溫度計與 holder_steps 實繪 PNG 在 y>864
+    # 沒有任何非背景像素（圖例／警示行／範例行真的在安全區內），且圖例
+    # 區確實有畫東西（不是空白圖）。
+    try:
+        from PIL import Image
+
+        from media.native_charts import BG_BOTTOM, BG_TOP, render_holder_steps, render_thermometer_gauge
+
+        def _below_safe_pixels(path):
+            image = Image.open(path).convert("RGB")
+            width, height = image.size
+            bad = 0
+            for y in range(865, height):
+                ratio = y / max(1, height - 1)
+                expected = tuple(
+                    round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * ratio) for i in range(3)
+                )
+                for x in range(0, width, 7):
+                    pixel = image.getpixel((x, y))
+                    if max(abs(pixel[i] - expected[i]) for i in range(3)) > 12:
+                        bad += 1
+            return bad
+
+        def _region_pixels(path, box):
+            image = Image.open(path).convert("RGB")
+            left, top, right, bottom = box
+            count = 0
+            for y in range(top, bottom, 3):
+                ratio = y / max(1, image.size[1] - 1)
+                expected = tuple(
+                    round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * ratio) for i in range(3)
+                )
+                for x in range(left, right, 3):
+                    pixel = image.getpixel((x, y))
+                    if max(abs(pixel[i] - expected[i]) for i in range(3)) > 12:
+                        count += 1
+            return count
+
+        gauge_path = tmp / "m_gauge.png"
+        render_thermometer_gauge(
+            str(gauge_path), value="2.1", value_label="本幕 MVRV",
+            readings=["5.4", "3.9", "0.72"],
+            subtitle="限制與用法：溫度計量的是全市場，不是你手上的幣",
+            warning="高於 3.5 需留意賣壓",
+        )
+        steps_path = tmp / "m_holder_steps.png"
+        render_holder_steps(
+            str(steps_path),
+            steps=[
+                {"label": "區間", "detail": "先確認 MVRV 落在哪一段：低於 1、1–2.4、2.4–3.5、高於 3.5"},
+                {"label": "方向和速度", "detail": "0.8 爬回 1.2 是虧損修復；3.2 衝到 3.6 是賣壓累積"},
+                {"label": "拆持有者", "detail": "拆短期與長期持有者，看是誰在賺錢"},
+            ],
+            cohorts=[
+                {"label": "短期持有者", "detail": "MVRV 變化快，反映最近買進的人賺賠"},
+                {"label": "長期持有者", "detail": "變化比較慢，反映老手的成本"},
+            ],
+            warning="短期大賺、長期觀望 → 漲幅主要由新錢推動，結構較脆弱",
+            examples=["2022-11 MVRV 約 0.72", "2024-03 MVRV 約 2.8"],
+        )
+        gauge_bad = _below_safe_pixels(gauge_path)
+        steps_bad = _below_safe_pixels(steps_path)
+        legend_drawn = _region_pixels(gauge_path, (700, 610, 1190, 852))
+        warning_drawn = _region_pixels(steps_path, (400, 176, 1520, 206))
+        ok = gauge_bad == 0 and steps_bad == 0 and legend_drawn > 1000 and warning_drawn > 50
+        check("Mini Story", "M-R3 像素量測（溫度計＋holder_steps 實繪 PNG：y>864 零非背景像素、圖例與警示行確實有畫）",
+              "PASS" if ok else "FAIL",
+              f"溫度計 y>864 異常像素 {gauge_bad}、holder_steps {steps_bad}、圖例區像素 {legend_drawn}、警示行像素 {warning_drawn}"
+              if ok else f"gauge_bad={gauge_bad} steps_bad={steps_bad} legend_drawn={legend_drawn} warning_drawn={warning_drawn}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R3 像素量測（實繪 PNG 安全區）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R3（c）：切分後最終 beat 清單過 K-R3 preflight 零失敗——
+    # 新底帶檢查不能對現有合法版型誤開罰單。
+    try:
+        from media.revideo_renderer import preflight_data_slide_layouts
+
+        varied, _diversity = _m_beat_list()
+        from media.pinned_video_library import apply_pinned_video_schedule
+
+        apply_pinned_video_schedule(varied)
+        charts_dir = tmp / "m_native_charts"
+        charts_dir.mkdir(parents=True, exist_ok=True)
+        failures = preflight_data_slide_layouts(varied, native_charts_dir=str(charts_dir))
+        ok = not failures
+        check("Mini Story", "M-R3 preflight 零失敗（切分＋釘選後最終 beat 清單，底帶檢查無誤判）",
+              "PASS" if ok else "FAIL",
+              f"{len(varied)} 幕、0 失敗" if ok else f"failures={failures}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R3 preflight 零失敗", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R4（a）：釘選影片庫——9 支檔案在 repo 內、1280x720、約 8 秒、
+    # manifest 齊全；排程 14 幕全數釘上、無跳過；影片秒數 >0。
+    try:
+        from media.pinned_video_library import (
+            MVRV_PIN_SCHEDULE, PINNED_VIDEO_CLIPS, apply_pinned_video_schedule,
+            pinned_video_seconds,
+        )
+
+        manifest = json.loads((ROOT / "assets" / "pinned_videos" / "manifest.json").read_text(encoding="utf-8"))
+        # manifest 的 file 是裸檔名、library 的 file 是含目錄相對路徑——
+        # 比對時取檔名，否則第一支就會誤判缺檔（M 輪首跑抓到的測試 bug）。
+        manifest_files = {Path(clip["file"]).name for clip in manifest["clips"]}
+        files_ok = True
+        durations = {}
+        for clip_id, clip in PINNED_VIDEO_CLIPS.items():
+            path = ROOT / clip["file"]
+            if not path.is_file() or Path(clip["file"]).name not in manifest_files:
+                files_ok = False
+                break
+            probe = run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                         "-show_entries", "stream=width,height", "-show_entries", "format=duration",
+                         "-of", "json", str(path)])
+            info = json.loads(probe.stdout or "{}")
+            stream = (info.get("streams") or [{}])[0]
+            durations[clip_id] = float((info.get("format") or {}).get("duration") or 0)
+            if stream.get("width") != 1280 or stream.get("height") != 720:
+                files_ok = False
+        varied, _diversity = _m_beat_list()
+        pin_result = apply_pinned_video_schedule(varied)
+        video_seconds = pinned_video_seconds(varied)
+        ok = (
+            files_ok and len(PINNED_VIDEO_CLIPS) == 9 and len(manifest["clips"]) == 9
+            and len(pin_result["applied"]) == len(MVRV_PIN_SCHEDULE) == 14
+            and not pin_result["skipped"]
+            and video_seconds > 0
+        )
+        check("Mini Story", "M-R4 釘選影片庫（9 支 1280x720 在庫、排程 14 幕全釘、影片秒數 >0）",
+              "PASS" if ok else "FAIL",
+              f"影片秒數 {video_seconds}s（L 輪 0 秒）、排程 {len(pin_result['applied'])}/14、檔案 {len(PINNED_VIDEO_CLIPS)} 支"
+              if ok else f"files_ok={files_ok} applied={len(pin_result['applied'])} skipped={pin_result['skipped']} video_seconds={video_seconds} durations={durations}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R4 釘選影片庫", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R4（b）：毒 query 已清——溫度計規則不再回傳 thermometer／gauge／
+    # temperature；草稿三幕 visual_query 不含毒詞；本地素材開關可開關。
+    try:
+        from media.pinned_video_library import local_materials_only
+        from media.story_visual_query import resolve_story_broll_query
+        from presentation import assign_broll_query
+
+        toxic = ("thermometer", "gauge", "temperature", "dial")
+        rule_query = assign_broll_query({"title": "MVRV 是溫度計", "body": "溫度計量的是全市場", "layout": "minimal_story"})
+        rule_ok = rule_query and not any(word in rule_query.lower() for word in toxic)
+        draft_queries = [
+            str(slide.get("visual_query") or "")
+            for slide in draft["story"]["slides"]
+        ]
+        draft_ok = not any(
+            word in query.lower() for query in draft_queries for word in toxic
+        )
+        from build_minimal_story import build_pages
+
+        built = build_pages(draft["story"])
+        resolved = [resolve_story_broll_query(page, assign_broll_query) for page in built]
+        resolved_ok = not any(
+            word in str(query).lower() for query in resolved for word in toxic
+        )
+        old_env = os.environ.get("MINI_STORY_LOCAL_MATERIALS_ONLY")
+        os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = "1"
+        flag_on = local_materials_only()
+        if old_env is None:
+            os.environ.pop("MINI_STORY_LOCAL_MATERIALS_ONLY", None)
+        else:
+            os.environ["MINI_STORY_LOCAL_MATERIALS_ONLY"] = old_env
+        flag_off = not local_materials_only()
+        ok = rule_ok and draft_ok and resolved_ok and flag_on and flag_off
+        check("Mini Story", "M-R4 毒 query 已清（溫度計規則、草稿三幕、解析後查詢皆無毒詞；本地素材開關可開關）",
+              "PASS" if ok else "FAIL",
+              f"規則查詢={rule_query!r}、解析後查詢={resolved}"
+              if ok else f"rule_ok={rule_ok} rule_query={rule_query!r} draft_ok={draft_ok} resolved_ok={resolved_ok} resolved={resolved} flag_on={flag_on} flag_off={flag_off}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R4 毒 query 已清", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R4（c）：釘選影片真的走得通 manual timeline——合成一支 4 秒
+    # 時間軸影片（渲染同一條路），產出是真實影片、有動態、時長正確。
+    try:
+        from media.revideo_renderer import _compose_manual_visual_timeline, _manual_asset_schedule
+
+        engine_dir = tmp / "m_engine"
+        (engine_dir / "public").mkdir(parents=True, exist_ok=True)
+        clip = ROOT / "assets" / "pinned_videos" / "btc_magnifier_chart_47790.mp4"
+        schedule = _manual_asset_schedule([{
+            "id": "pinned_video:mixkit_btc_magnifier_chart_47790",
+            "path": str(clip),
+            "position": "full_background", "fit": "cover",
+            "start_seconds": 0, "duration_seconds": 4,
+        }], 4.0)
+        composite = _compose_manual_visual_timeline(
+            engine_dir, schedule, 4.0, panel_size=(1920, 1080), gap_fill_path=None,
+        )
+        assert composite and os.path.isfile(composite["path"]), f"composite={composite}"
+        probe = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                     "-of", "csv=p=0", str(composite["path"])])
+        dur = float(probe.stdout.strip())
+        frame_a = tmp / "m_timeline_a.png"
+        frame_b = tmp / "m_timeline_b.png"
+        run(["ffmpeg", "-y", "-v", "error", "-ss", "0.5", "-i", str(composite["path"]), "-frames:v", "1", str(frame_a)])
+        run(["ffmpeg", "-y", "-v", "error", "-ss", "3.5", "-i", str(composite["path"]), "-frames:v", "1", str(frame_b)])
+        psnr = run(["ffmpeg", "-v", "info", "-i", str(frame_a), "-i", str(frame_b),
+                    "-filter_complex", "psnr", "-f", "null", "-"])
+        match = re.search(r"average:([0-9.]+)", psnr.stderr or "")
+        psnr_db = float(match.group(1)) if match else 99.0
+        ok = abs(dur - 4.0) <= 0.2 and psnr_db < 30.0
+        check("Mini Story", "M-R4 釘選影片 manual timeline（合成 4 秒全幅時間軸、時長正確、首尾幀有動態）",
+              "PASS" if ok else "FAIL",
+              f"時長 {dur:.2f}s、首尾幀 PSNR {psnr_db} dB" if ok else f"dur={dur} psnr_db={psnr_db} composite={composite}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R4 釘選影片 manual timeline", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R5：章節去重＋公開名稱——write_metadata 連續重複大標合併為一章；
+    # 公開輸出（描述前綴、tags、schema 預設）皆為幣圈小故事、無極簡故事。
+    try:
+        from build_minimal_story import write_metadata
+
+        story = {
+            "yt_title": "MVRV 溫度計怎麼看？市值除以實現市值，冷熱區間一次懂",
+            "slides": [
+                {"big": "先分清楚", "lines": ["MVRV 量的是全市場平均獲利狀態"]},
+                {"big": "兩個市值", "lines": ["市值：現在價格 × 流通量"]},
+                {"big": "冷熱區間", "lines": ["低於 1 不保證見底"]},
+            ],
+        }
+        fake_pages = []
+        cursor = 15.0
+        for big, dur in [("先分清楚", 18.0), ("先分清楚", 18.0), ("兩個市值", 18.0),
+                         ("兩個市值", 18.0), ("兩個市值", 18.0), ("冷熱區間", 18.0)]:
+            fake_pages.append({"page": {"big": big}, "dur": dur})
+            cursor += dur
+        main_result = {"intro_duration_seconds": 15.0, "pages": fake_pages}
+        # write_metadata 用相對路徑寫 story_metadata.txt——切到 tmp 目錄
+        # 跑，別把測試檔寫進 repo。
+        previous_cwd = os.getcwd()
+        try:
+            os.chdir(tmp)
+            chapter_lines = write_metadata(story, main_result)
+            metadata_text = (tmp / "story_metadata.txt").read_text(encoding="utf-8")
+        finally:
+            os.chdir(previous_cwd)
+        labels = [line.split(" ", 1)[1] if " " in line else line for line in chapter_lines]
+        dedup_ok = (
+            chapter_lines[0] == "00:00 主題動畫片頭"
+            and labels == ["主題動畫片頭", "先分清楚", "兩個市值", "冷熱區間"]
+        )
+        desc_ok = metadata_text.startswith("【幣圈小故事】") and "極簡故事" not in metadata_text
+        build_src = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        schema_src = (ROOT / "scripts" / "story_schema.py").read_text(encoding="utf-8")
+        tags_ok = "幣圈小故事" in build_src and "極簡故事" not in schema_src
+        tags_lines = [line for line in build_src.splitlines() if "tags=" in line and "幣看深潛" in line]
+        tags_public_ok = all("幣圈小故事" in line and "極簡故事" not in line for line in tags_lines) and len(tags_lines) == 2
+        ok = dedup_ok and desc_ok and tags_ok and tags_public_ok
+        check("Mini Story", "M-R5 章節去重＋公開名稱（重複大標合併、描述／tags／預設皆為幣圈小故事）",
+              "PASS" if ok else "FAIL",
+              f"章節={chapter_lines}" if ok else f"dedup_ok={dedup_ok} chapters={chapter_lines} desc_ok={desc_ok} tags_ok={tags_ok} tags_public_ok={tags_public_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R5 章節去重＋公開名稱", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M-R6：公式幕 beat 間視覺不同——「兩個市值」三幕的 identity 交錯
+    #（圖表／影片／圖表），且該段至少有一幕釘選影片。
+    try:
+        from media.pinned_video_library import apply_pinned_video_schedule, beat_visual_identity
+
+        varied, _diversity = _m_beat_list()
+        apply_pinned_video_schedule(varied)
+        formula = [
+            item for item in varied
+            if str(item["page"].get("big") or "").startswith("兩個市值")
+        ]
+        identities = [beat_visual_identity(item)[0] for item in formula]
+        alternating = all(a != b for a, b in zip(identities, identities[1:]))
+        has_video = any(identity.startswith("pinned_video:") for identity in identities)
+        ok = len(formula) == 3 and alternating and has_video
+        check("Mini Story", "M-R6 公式幕 beat 間視覺不同（圖表／影片交錯、三幕皆不同）",
+              "PASS" if ok else "FAIL",
+              f"公式幕 identity={identities}" if ok else f"formula={len(formula)} identities={identities}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M-R6 公式幕 beat 間視覺不同", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -1918,6 +2419,7 @@ def main():
         verify_j_round(tmp)
         verify_k_round(tmp)
         verify_l_round(tmp)
+        verify_m_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
@@ -1977,6 +2479,17 @@ NOT_COVERED = """
     字幕確實不壓卡片下緣、也不壓主持人頭像。
   - publish_bundle 在門檻失敗時是否真的進預覽 artifact：小測試只驗
     產出順序，Actions 的 artifact 上傳步驟是否收錄它，要看下輪 run。
+- M 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - 釘選影片在成片裡的實際呈現：全幅影片＋標題疊層是否真的不遮素材主體、
+    影片與圖表幕交錯的節奏是否自然、8 秒影片＋B-roll 空檔的銜接是否順，
+    只能逐幀看；小測試只驗排程、timeline 合成與秒數。
+  - 本地素材開關（MINI_STORY_LOCAL_MATERIALS_ONLY=1）的全量行為：小測試
+    只驗開關讀值與跳過搜尋的分支；開著跑整支片時照片覆蓋會掉到只剩釘選
+    影片＋原生圖表，必須等本地照片庫入庫後再開，不可直接開著驗收。
+  - 溫度計圖例在成片結尾頁的實際可見度：小測試量 PNG 像素與稽核 bbox，
+    成品仍須在 770/790/810/830s 抽幀確認圖例三行完整、無字幕帶遮擋。
+  - 成品 TP：小測試以 L 輪成片切片＋整支複本驗 limiter 與守門；M 輪
+    成片仍須用 ebur128 量整支 TP ≤ -1.0、響度 -14±1。
 """
 
 if __name__ == "__main__":

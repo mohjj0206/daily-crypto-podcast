@@ -901,7 +901,23 @@ def preflight_data_slide_layouts(pages, *, native_charts_dir=None, default_durat
                 scene_data["_visual_asset_source"] = visual_asset_info.get("source")
             _source_media, media_role = _select_source_media(scene_data, None)
             payload = _scene_payload(scene_data, duration, None, reveal, media_role)
-            text_layout = build_revideo_text_layout(payload, index + 1)
+            # M-R3：溫度計圖例是燒進圖表 PNG 的文字，設計稽核看不到它；
+            # 把量到的圖例 bbox 當 extra element 傳進去，底帶檢查才能抓到
+            #（L 輪就是這樣盲目通過，才讓圖例第 2 行半切、第 3 行全遮
+            # 的結尾頁一路放行）。
+            extra_elements = []
+            chart_spec = scene_data.get("chart_spec") or {}
+            if isinstance(chart_spec, dict) and chart_spec.get("kind") == "thermometer_gauge":
+                from media.native_charts import thermometer_legend_bbox
+
+                left, top, right, bottom = thermometer_legend_bbox()
+                extra_elements.append({
+                    "role": "chart_legend",
+                    "text": "溫度計圖例（冷區／常態區／熱區）",
+                    "font_size": 40,
+                    "bounds_px": {"left": left, "top": top, "right": right, "bottom": bottom},
+                })
+            text_layout = build_revideo_text_layout(payload, index + 1, extra_elements=extra_elements)
         except Exception as error:  # noqa: BLE001 - preflight reports, never crashes
             failures.append({
                 "slide": index + 1,
@@ -1167,7 +1183,21 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     title_text = _text(scene_data.get("title") or scene_data.get("big"), 90)
     from media.revideo_visual_audit import audit_revideo_pixels
     from media.slide_layout_telemetry import build_revideo_text_layout, append_layout_summary
-    text_layout = build_revideo_text_layout(scene_payload, int(slide_index) + 1)
+    # M-R3：同 preflight——溫度計圖例 bbox 併入稽核，否則這幕的設計
+    # 稽核對圖例盲目（L 輪結尾頁就是這樣通過的）。
+    render_extra_elements = []
+    render_chart_spec = scene_data.get("chart_spec") or {}
+    if isinstance(render_chart_spec, dict) and render_chart_spec.get("kind") == "thermometer_gauge":
+        from media.native_charts import thermometer_legend_bbox
+
+        legend_left, legend_top, legend_right, legend_bottom = thermometer_legend_bbox()
+        render_extra_elements.append({
+            "role": "chart_legend",
+            "text": "溫度計圖例（冷區／常態區／熱區）",
+            "font_size": 40,
+            "bounds_px": {"left": legend_left, "top": legend_top, "right": legend_right, "bottom": legend_bottom},
+        })
+    text_layout = build_revideo_text_layout(scene_payload, int(slide_index) + 1, extra_elements=render_extra_elements)
     pixel_audit = audit_revideo_pixels(
         output_path, actual_frames / float(fps), media_role=media_role,
     )

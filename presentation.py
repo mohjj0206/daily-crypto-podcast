@@ -108,8 +108,13 @@ def assign_broll_query(slide):
         # 若無此規則會因標題沒有幣種與事件詞而得不到查詢、整幕 0 秒 B-roll。
         # 只用「溫度計」等專指詞，不用 bare「溫度」，避免把市場情緒文案也
         # 導向溫度計畫面（情緒規則在後面仍可接手）。
+        # M-R4：查詢本身絕對不能含 thermometer／gauge／temperature——
+        # 這些詞在圖庫裡對應的是醫療體溫計、工業儀表、核電控制室
+        #（I 輪 Chernobyl、L 輪 48 次 medical_domain_mismatch＋30 次
+        # gauge_domain_mismatch 都是它）；「溫度計」只是本集的比喻，
+        # 畫面要的是金融市場儀表板，不是真的溫度計。
         (("溫度計", "體溫計", "thermometer", "gauge", "儀表板", "儀表"),
-         "thermometer gauge temperature measurement, temperature gauge dial"),
+         "bitcoin price chart on screen, cryptocurrency market dashboard monitor"),
         # 先辨識貸款抵押與槓桿清算，避免長段口播裡偶爾提到「礦工」
         # 就把整頁金融風險事件錯配成挖礦機房素材。
         (("質押借款", "抵押借款", "抵押品", "抵押", "借款", "貸款", "bitcoin-backed loan", "collateral loan", "lending"),
