@@ -41,6 +41,7 @@ class ProductionCore:
         self._scene_cache = {}
         self._validated_assets = set()
         self.last_asset_reused = False
+        self.last_asset_fallback_orientation = None
         self._output_reports = {}
         self._output_validations = {}
 
@@ -387,13 +388,20 @@ class ProductionCore:
         cache_success=False,
         explicit_scenes=False,
         source_text=None,
+        fallback_orientation=None,
     ):
         """Resolve, optionally reuse, and ffprobe-validate a scene's B-roll reel.
 
         source_text: 該場景的中文口播／投影片文字；有提供時評分詞彙改用
         編輯器的 suggested_editor_keywords(source_text)。
+        fallback_orientation: F3（2026-12-12）——指定方向取不到任何通過
+        驗證的素材時，改以該方向重試一次（例如 Shorts 直式取不到時改取
+        主片橫式素材，由呼叫端以 object-fit: cover 裁切顯示）。回傳的
+        備援素材同樣通過編輯器關鍵字＋CLIP 檢驗，只是方向不同；呼叫端
+        可用 last_asset_fallback_orientation 判斷本次是否走了備援方向。
         """
         self.last_asset_reused = False
+        self.last_asset_fallback_orientation = None
         if self.broll_engine is None:
             raise RuntimeError("ProductionCore requires a B-roll engine to resolve scene assets.")
         query = keywords
@@ -422,6 +430,26 @@ class ProductionCore:
             explicit_scenes=explicit_scenes,
             source_text=source_text,
         )
+        if not path and fallback_orientation and fallback_orientation != orientation:
+            print(
+                f"[{context or self.pipeline}] {orientation} 方向沒有通過驗證的素材，"
+                f"改以 {fallback_orientation} 方向重試（呼叫端裁切顯示）。"
+            )
+            path = fetch_broll_reel(
+                self.broll_engine,
+                query,
+                duration_seconds,
+                orientation=fallback_orientation,
+                clip_seconds=clip_seconds,
+                max_clips=max_clips,
+                context=context or self.pipeline,
+                image_types=image_types,
+                motion=motion,
+                explicit_scenes=explicit_scenes,
+                source_text=source_text,
+            )
+            if path:
+                self.last_asset_fallback_orientation = fallback_orientation
         if not path:
             return None
         if not self._validate_video_asset(path):
@@ -430,7 +458,9 @@ class ProductionCore:
                 f"改用原生動態畫面：{os.path.basename(path)}"
             )
             return None
-        if cache_success:
+        if cache_success and not self.last_asset_fallback_orientation:
+            # 備援方向的素材不寫進原方向的快取：快取 key 含方向，橫式素材
+            # 若被當成直式快取，之後的直式查詢會拿到方向錯誤的素材。
             self._scene_cache[cache_key] = path
         return path
 
