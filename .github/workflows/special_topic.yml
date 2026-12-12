@@ -2,7 +2,7 @@ name: Evergreen Tutorial
 
 on:
   schedule:
-    # 每週六台灣時間 09:00。UTC 01:00，與每日 03:15 晨報錯開。
+    # 每週六台灣時間 09:00。UTC 01:00，與每日 05:00 晨報錯開。
     - cron: '0 1 * * 6'
   workflow_dispatch:
     inputs:

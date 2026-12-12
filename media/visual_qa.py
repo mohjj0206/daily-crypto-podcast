@@ -376,7 +376,9 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
         # 必須納入成片相關性抽查；只有 native_fallback 才跳過。
         if not str(item.get("source") or "").lower().startswith("pixabay"):
             continue
-        query = str(item.get("query") or "").strip()
+        # J-R6：每素材自己的 search_query（I1 欄位）優先於整幕複合 query；
+        # 沒有 search_query 時才退回整幕 query。
+        query = str(item.get("search_query") or item.get("query") or "").strip()
         if not query:
             continue
         try:
@@ -422,6 +424,7 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
 
     from media.broll_visual_relevance import (
         score_image_relevance, MIN_MEAN_SIMILARITY, MIN_FRAME_SIMILARITY,
+        _query_phrases,
     )
 
     results = []
@@ -442,7 +445,13 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
                         ],
                         check=True, capture_output=True, timeout=35,
                     )
-                    scored = score_image_relevance(frame_path, candidate["query"])
+                    # J-R6：每幀對短 query（每條 ≤2 詞）評分、取最高分，
+                    # 不再拿整句複合 query 去評（CLIP 對整句只打 0.116–0.148，
+                    # 好素材也被否）。短 query 由 _query_phrases 展開。
+                    short_queries = _query_phrases(candidate["query"])
+                    scored = score_image_relevance(
+                        frame_path, short_queries or candidate["query"]
+                    )
                     if scored.get("available"):
                         try:
                             frame_scores.append(float(scored.get("score") or 0.0))

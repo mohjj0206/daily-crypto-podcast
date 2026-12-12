@@ -10,6 +10,7 @@
 """
 
 import hashlib
+import difflib
 import html
 import json
 import os
@@ -379,6 +380,112 @@ def distribute_reveal(n_lines, total_dur, dialogue_segments=None):
     """相容入口：依 TTS 句長與文字長度安排重點揭示時間。"""
     return _distribute_reveal_impl(n_lines, total_dur, dialogue_segments)
 
+
+# ── J-R4：長原生幕按口播切短節拍 ─────────────────────────
+# 判定「確定是原生投影片」的版型（與 media/revideo_renderer.py 的
+# _DATA_SLIDE_LAYOUT_TOKENS 同義）：這類頁面渲染時沒有 B-roll 背景，
+# 長時間靜止最明顯。B-roll 場景句本身已有實景動態，不切分。
+_NATIVE_BEAT_LAYOUTS = (
+    "comparison", "versus", "document", "news", "data", "metric", "bar", "chart",
+)
+# 每段鏡頭運動交替；刻意避開 slow_zoom_in（渲染迴圈會把它轉成
+# resolve_slide_motion 的輪替值），也絕不用 static。
+_NATIVE_BEAT_MOTIONS = (
+    "pan_left", "slow_zoom_out", "pan_right", "parallax", "pan_up", "pan_down",
+)
+
+
+def _is_deterministic_native_page(page):
+    """True when the page is guaranteed to render as a native slide (no B-roll)."""
+    page = page if isinstance(page, dict) else {}
+    layout = str(page.get("layout") or "").lower()
+    if any(layout == token or layout.startswith(token) for token in _NATIVE_BEAT_LAYOUTS):
+        return True
+    if page.get("chart_spec"):
+        return True
+    chart = page.get("chart")
+    if isinstance(chart, dict) and chart.get("points"):
+        return True
+    return False
+
+
+def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0):
+    """J-R4: split long native pages into short beats.
+
+    A deterministically-native page longer than max_beat_seconds is split
+    by its dialogue segments into beats of <= 3 sentences / <= 20s. Each
+    beat re-anchors the same title/cards with its own alternating camera
+    motion and its own reveal timestamps (densified so no gap exceeds
+    max_gap_seconds, boundaries included). Short native pages are kept
+    whole but their reveal lists are densified the same way.
+
+    Total duration, subtitle events and the global narration clock are
+    untouched: beats partition the page's own segments, and the final
+    film's audio is the global narration concat, not per-page audio.
+    Pages with manual_visual_assets are never split (hand-placed timing).
+    Returns a new list; the input is not mutated.
+    """
+    from media.timeline import densify_reveal_timestamps as _densify
+    from media.timeline import split_dialogue_into_beats as _split_beats
+    import copy
+
+    out = []
+    for page_index, item in enumerate(page_data or []):
+        page = item.get("page") or {}
+        dur = float(item.get("dur") or 0)
+        if not _is_deterministic_native_page(page):
+            out.append(item)
+            continue
+        segments = page.get("_narration_segments") or []
+        has_manual_assets = bool(page.get("manual_visual_assets"))
+        if has_manual_assets or dur <= max_beat_seconds or not segments:
+            # Short native scene: keep whole, densify reveal coverage, and
+            # make sure it has a real (non-static) camera motion — a native
+            # scene with no motion is a static slide for its whole duration.
+            new_item = dict(item)
+            new_item["reveal"] = _densify(item.get("reveal") or [], dur, max_gap_seconds)
+            if not page.get("motion") or str(page.get("motion")).strip().lower() == "static":
+                new_page = copy.deepcopy(page)
+                new_page["motion"] = _NATIVE_BEAT_MOTIONS[page_index % len(_NATIVE_BEAT_MOTIONS)]
+                new_item["page"] = new_page
+            out.append(new_item)
+            continue
+        beats = _split_beats(segments, max_sentences=3, max_seconds=max_beat_seconds)
+        if len(beats) <= 1:
+            new_item = dict(item)
+            new_item["reveal"] = _densify(item.get("reveal") or [], dur, max_gap_seconds)
+            if not page.get("motion") or str(page.get("motion")).strip().lower() == "static":
+                new_page = copy.deepcopy(page)
+                new_page["motion"] = _NATIVE_BEAT_MOTIONS[page_index % len(_NATIVE_BEAT_MOTIONS)]
+                new_item["page"] = new_page
+            out.append(new_item)
+            continue
+        lines = page.get("lines") or []
+        offset = 0.0
+        for beat_index, beat in enumerate(beats):
+            beat_dur = sum(duration for _text, duration in beat)
+            chunk_page = copy.deepcopy(page)
+            chunk_page["_narration_segments"] = [
+                {
+                    "text": text,
+                    "start": round(sum(d for _t, d in beat[:index]), 3),
+                    "duration": round(duration, 3),
+                }
+                for index, (text, duration) in enumerate(beat)
+            ]
+            chunk_page["motion"] = _NATIVE_BEAT_MOTIONS[beat_index % len(_NATIVE_BEAT_MOTIONS)]
+            chunk_reveal = distribute_reveal(len(lines), beat_dur, list(beat))
+            chunk_reveal = _densify(chunk_reveal, beat_dur, max_gap_seconds)
+            out.append({
+                "page": chunk_page,
+                "dur": round(beat_dur, 3),
+                "audio": item.get("audio"),
+                "reveal": chunk_reveal,
+                "start": round(float(item.get("start") or 0) + offset, 3),
+            })
+            offset += beat_dur
+    return out
+
 # ── Mini Story ASS 字幕（保留舊入口相容介面） ────────────
 def _fmt_ass(seconds):
     return _fmt_story_ass_impl(seconds)
@@ -555,6 +662,34 @@ def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
         json.dump(report, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     os.replace(temporary, path)
+
+
+def _intercept_vetoed_manifest_assets(path):
+    """渲染後攔截 manifest 裡已被 domain 否決清單命中的素材（J-R1）。
+
+    選片時的否決（_editor_keyword_decision／media_asset_library／preflight）
+    是第一道關；這裡是最後一道關：掃描 story_broll_manifest.json 的
+    source_assets（每項自帶 title／tags／search_query），命中否決詞的
+    素材從 source_assets 剔除、記入 rejected_assets（含 rejected_reason），
+    並印出警告，不得靜默跳過。回傳剔除筆數。
+    """
+    from media.broll_query import reject_vetoed_manifest_assets
+
+    if not os.path.isfile(path):
+        return 0
+    with open(path, "r", encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    kept, rejected = reject_vetoed_manifest_assets(manifest)
+    if not rejected:
+        return 0
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(kept, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+    print(
+        "[Minimal Manifest Veto] manifest 攔截已否決素材 "
+        + json.dumps(rejected, ensure_ascii=False)
+    )
+    return len(rejected)
 
 
 def _story_frame_warning_codes(frame_qa, *, has_broll, broll_window_seconds):
@@ -734,14 +869,11 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
     """Return recoverable B-roll QA failures that should use the native animated slide.
 
     Only hard faults trigger a remake: confirmed black/undecodable frames
-    or a sustained visual stall. F2 (2026-12-12): a rendered-frame CLIP
-    relevance rejection is now also a remake trigger — a scene whose sampled
-    frames are semantically rejected against its own query must swap the
-    material or fall back to the native/chart visual; it must not ship as
-    generic filler on a warning. Only a *confirmed* rejection remakes:
-    "unavailable"/"partial" diagnostics (CLIP model missing, too few frames)
-    stay warnings, never a remake. A chart_spec scene keeps its chart: the
-    fallback page preserves chart/chart_path, only the B-roll is cleared.
+    or a sustained visual stall. A CLIP relevance rejection stays a
+    warning (see _story_scene_warning_codes): the clip was already
+    accepted by the editor keyword rule at selection time, with CLIP only
+    vetoing the wholly unrelated, so a low rendered-frame CLIP mean must
+    not discard the downloaded footage and rebuild the whole scene.
     """
     if not has_broll:
         return []
@@ -796,8 +928,10 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
             reasons.append("sustained_visual_stall")
             break
 
-    # F2：相關性被拒已是重製觸發條件（見上），不再只是警告；被拒的素材
-    # 仍保留在帳本裡（呼叫端處理），重製不抹掉已下載素材的紀錄。
+    # A rendered-frame CLIP rejection is advisory only: the scene keeps
+    # its editor-accepted footage and the warning code is recorded by
+    # _story_scene_warning_codes. Remaking the scene natively would drop
+    # the downloaded assets from the ledger.
     if preflight.get("status") == "failed" and not reasons:
         reasons.append("broll_scene_preflight_failed")
     return reasons
@@ -1026,6 +1160,12 @@ def render_main_story(story, production_core=None):
         + (f"上限 {max_narration_seconds / 60:.1f} 分鐘。" if max_narration_seconds is not None else "Book Deep Dive 不設 TTS 時長上限。")
     )
 
+    # J-R4：長原生幕按口播切短節拍（每段 ≤3 句／≤20 秒），其餘原生幕
+    # 的 reveal 列表同樣補密到間隔 ≤8 秒。切分只改 page_data 的場景
+    # 粒度——總時長、字幕事件、全域口播時鐘都不變；最終音訊是全域
+    # concat，不是逐頁音訊，所以不需切音訊檔。
+    page_data = split_long_native_pages(page_data)
+
     # Resolve actual TTS durations before B-roll search; reject overlapping manual
     # visual windows early so a bad schedule never wastes the long render stage.
     from media.revideo_renderer import _manual_asset_schedule
@@ -1116,7 +1256,7 @@ def render_main_story(story, production_core=None):
                 "policy": {
                     "technical_failure": "stop_immediately",
                     "persistent_black_frames": "stop_immediately",
-                    "broll_relevance_failure": "remake_scene_natively_without_rejected_clip",
+                    "broll_relevance_failure": "record_warning_and_keep_selected_visual",
                     "motion_and_visual_relevance_warnings": "record_and_continue",
                     "final_full_video_qa": "still_required",
                 },
@@ -1975,6 +2115,8 @@ def render_main_story(story, production_core=None):
                     },
                 },
             )
+            # J-R1：manifest 最後一道關——已否決的素材不得留在 source_assets。
+            _intercept_vetoed_manifest_assets("story_broll_manifest.json")
             applied_broll = sum(1 for item in broll_manifest if item["source"] == "Pixabay")
             validated_broll_count = len({
                 item["asset"] for item in broll_manifest
@@ -2006,11 +2148,8 @@ def render_main_story(story, production_core=None):
     )
 
     # 4. 拼接所有頁面影片 + 片尾影片。
-    # 片尾卡顯示 DCA 公開帳本連結（LEDGER_URL），只在 Mini Story 主片；
-    # Daily／Book 不傳 url，片尾卡維持原樣。
-    import youtube_uploader
-
-    media_engine.create_outro_frame(url=youtube_uploader.LEDGER_URL)
+    # 隱私鐵則（2026-12-12，Mo 決定）：片尾卡不顯示任何連結。
+    media_engine.create_outro_frame()
     media_engine.create_outro_video(OUTRO_TOTAL_DURATION)
     concat_list = "story_video_concat.txt"
     concat_entries = [
@@ -2215,6 +2354,25 @@ def _short_display_html(text, max_units, max_lines):
     return "<br>".join(html.escape(part) for part in parts)
 
 
+def _normalize_spoken_key(value):
+    """Normalize for duplicate comparison: strip punctuation/whitespace, casefold."""
+    return "".join(ch.casefold() for ch in str(value or "") if ch.isalnum())
+
+
+def dialogue_card_similarity(spoken_text, card_line):
+    """Normalized difflib ratio between one spoken turn and one card line (J-R5)."""
+    left = _normalize_spoken_key(spoken_text)
+    right = _normalize_spoken_key(card_line)
+    if not left or not right:
+        return 0.0
+    return difflib.SequenceMatcher(None, left, right, autojunk=False).ratio()
+
+
+def dialogue_card_duplicate(spoken_text, card_line, threshold=0.7):
+    """True when a spoken turn and a card line say nearly the same thing (J-R5)."""
+    return dialogue_card_similarity(spoken_text, card_line) >= threshold
+
+
 def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_last=False, cta_delay=0.0):
     title_lines = wrap_short_display_lines(page.get("big") or "", 7, max_lines=3)
     title_size = {1: 76, 2: 64, 3: 52}.get(len(title_lines), 52)
@@ -2229,15 +2387,15 @@ def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_la
             spoken_texts.append(str(item.get("text") or ""))
         elif isinstance(item, (list, tuple)) and len(item) > 1:
             spoken_texts.append(str(item[1] or ""))
-    spoken_keys = {
-        "".join(ch.casefold() for ch in value if ch.isalnum())
-        for value in spoken_texts if value.strip()
-    }
     visual_lines = []
     for line in dedupe_slide_lines(page.get("big"), page.get("lines") or []):
-        key = "".join(ch.casefold() for ch in line if ch.isalnum())
-        # 只拿掉與口播完全相同的卡，避免重點句被字幕整段藏掉。
-        if key and key in spoken_keys:
+        # J-R5：口播 vs 卡片去重——任一口播句與任一卡片行正規化相似度
+        # ≥0.7 即視為重複，卡片行不畫（燒錄字幕已會把口播句打在畫面上，
+        # 再畫一次就是 VERDICT 的「結尾卡第三行重複」）。完全相同是
+        # 相似度 1.0 的特例，舊的精確比對由本檢查涵蓋。
+        if line.strip() and any(
+            dialogue_card_duplicate(spoken, line) for spoken in spoken_texts
+        ):
             continue
         visual_lines.append(line)
     line_markup = "".join(
@@ -2432,7 +2590,11 @@ def _story_short_claims(story, pages):
 
 STORY_SHORT_CTA_DIALOGUE = (
     ("女", "想看完整推演，請觀看今天這集正片。"),
-    ("男", "證據、限制和後續都在正片。回到頻道，把完整版看完。"),
+    # J-R5：舊男聲句「證據、限制和後續都在正片。回到頻道，把完整版看完。」
+    # 與結尾卡第一行「證據、限制與推演都在正片」近乎重複——燒錄字幕打在
+    # 卡片下方，畫面第三行與第一行重複。改為不重述卡片的說法，保留
+    # 「回到頻道」行動呼籲；卡片行不改。
+    ("男", "想看我是怎麼算出來的？回到頻道，把完整版看完。"),
 )
 
 
@@ -2997,6 +3159,8 @@ def render_short_story(story, main_result, production_core=None):
             },
         },
     )
+    # J-R1：Shorts manifest 同樣過否決攔截。
+    _intercept_vetoed_manifest_assets("story_short_broll_manifest.json")
     return short_total
 # ── Metadata ─────────────────────────────────────────────
 def _broll_attribution_text(production_core=None):
@@ -3295,6 +3459,8 @@ def main():
             timeline=story_manifest.get("timeline") or story_manifest.get("slides") or [],
             extra=story_extra,
         )
+        # J-R1：最終 manifest 也要過一次否決攔截（主片＋Shorts 兩路素材）。
+        _intercept_vetoed_manifest_assets(manifest_path)
         production_core.write_broll_audit_report(
             "story_broll_audit.json", story_episode_report
         )
@@ -3333,15 +3499,12 @@ def main():
         main_description=story_description,
         short_title=f"{story['yt_title']}｜{int(short_total)} 秒精華 #Shorts" if short_video_path else "",
         short_description=(
-            f"完整極簡故事：{youtube_uploader.LEDGER_URL}\n\n"
-            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
             "本節目為市場資訊分享，不構成任何投資建議。"
             + _broll_attribution_text(production_core)
             + "\n#Shorts #比特幣 #加密貨幣 #幣看深潛"
         ),
         tags=["加密貨幣", "比特幣", "以太幣", "區塊鏈", "極簡故事", "幣看深潛"],
         first_comment=(
-            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n"
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
         ),
         chapters=chapter_lines,

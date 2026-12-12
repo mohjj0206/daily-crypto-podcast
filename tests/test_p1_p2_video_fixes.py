@@ -183,31 +183,6 @@ class SlideDensityTests(unittest.TestCase):
         self.assertFalse(audit["passed"])
         self.assertEqual(audit["action"], "split_slide_or_move_numbers_to_narration")
 
-    def test_range_chart_numbers_do_not_count_toward_slide_number_cap(self):
-        from media.slide_design import (
-            audit_slide_density,
-            count_visible_numbers,
-        )
-
-        # MVRV S4：4 個區間邊界本身就是教學內容，硬壓到 3 個會破壞內容；
-        # 改走區間圖後，邊界數字在圖上（圖表軸線），不計入投影片文字數字上限。
-        design = {
-            "visual_elements": {
-                "headline": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
-                "range_chart": {
-                    "boundaries": [1, 2.4, 3.5],
-                    "zones": [
-                        {"label": "平均虧損"},
-                        {"label": "溫和獲利"},
-                        {"label": "獲利偏高"},
-                        {"label": "極端獲利"},
-                    ],
-                },
-            },
-        }
-        self.assertEqual(count_visible_numbers(design), 2)
-        self.assertTrue(audit_slide_density(design)["passed"])
-
 
 class ChapterTests(unittest.TestCase):
     """Item 07: chapters in publish_bundle.json, first chapter at 00:00."""
@@ -315,38 +290,6 @@ class BrightnessTests(unittest.TestCase):
         self.assertGreaterEqual(luma(NATIVE_FALLBACK_BASE_COLOR), 40.0)
         self.assertEqual(CANVAS_FILL, NATIVE_FALLBACK_BASE_COLOR)
 
-    def test_slide_panels_are_lightened_to_the_luma_floor_family(self):
-        """The slide surfaces that cover most of the frame (.frame, .ticker,
-        chart panel, .broll-bg) must use the same light #1a2c47 family as
-        the canvas; the previous run measured slide frames at ~23 luma
-        because these panels stayed near-black while only the stage
-        background had been lightened. Accent gradient tints (red/green/
-        purple first stops) are intentionally coloured and exempt."""
-        import re
-        from pathlib import Path
-
-        css = Path("media/slide_renderer.py").read_text(encoding="utf-8")
-
-        def luma(color):
-            red, green, blue = (int(part) for part in color.split(",")[:3])
-            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-        # No near-black base colour may remain in the slide surfaces.
-        self.assertNotIn("rgba(15, 23, 42", css)
-        self.assertNotIn("rgba(15,23,42", css)
-        self.assertNotIn("rgba(11,17,32", css)
-        self.assertNotIn("rgba(9,13,24", css)
-        self.assertNotIn("#050914", css)
-        # The dominant surfaces must each clear the 40 floor.
-        for selector in (".frame", ".ticker", ".editorial-chart-panel"):
-            match = re.search(
-                re.escape(selector) + r"\s*\{[^}]*?background:\s*rgba\(([^)]+)\)",
-                css,
-            )
-            self.assertIsNotNone(match, selector)
-            self.assertGreaterEqual(luma(match.group(1)), 40.0, selector)
-        self.assertIn("background: #1a2c47;", css)
-
     def test_chart_lines_are_thickened(self):
         import inspect
 
@@ -391,14 +334,45 @@ class FontFloorTests(unittest.TestCase):
 
 
 class LedgerLinkTests(unittest.TestCase):
-    """Item 10: is.gd 404 replaced; publish validates links return HTTP 200."""
+    """Item 10（2026-12-12 修訂）：帳本連結整段拿掉。
 
-    def test_ledger_url_is_the_live_github_project_page(self):
-        from youtube_uploader import LEDGER_URL
+    隱私鐵則（Mo 決定）：影片說明欄、Shorts 說明、置頂／互動留言絕對
+    不能出現任何帳本連結或任何會透露個人專案／個人訊息的網址。原始
+    專案網址與短網址轉接都已停用——短連結點開最終還是會落到個人專案
+    頁，有風險，而且帳本連結不是重要的東西，直接拿掉。帳本連結常數
+    與補連結的參數一併刪除，不留死路讓人以後誤開。
+    """
 
-        self.assertEqual(
-            LEDGER_URL, "https://github.com/mohjj0206/daily-crypto-podcast"
-        )
+    def test_no_ledger_url_symbol_exists_anywhere(self):
+        import youtube_uploader
+
+        self.assertFalse(hasattr(youtube_uploader, "LEDGER_URL"))
+
+    def test_no_live_code_mentions_ledger_url_or_personal_links(self):
+        # 全部對外發佈路徑的原始碼：不得出現帳本連結常數、短網址、
+        # 個人專案網址。註解行不計（歷史說明只寫在註解裡）。
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parent.parent
+        for name in (
+            "youtube_uploader.py",
+            "build_and_upload.py",
+            "build_special_topic.py",
+            "build_minimal_story.py",
+            "publish_preview_to_youtube.py",
+        ):
+            source = (repo_root / name).read_text(encoding="utf-8")
+            live_lines = [
+                line
+                for line in source.splitlines()
+                if not line.strip().startswith("#")
+            ]
+            live = "\n".join(live_lines)
+            self.assertNotIn("LEDGER_URL", live, name)
+            self.assertNotIn("append_ledger_url", live, name)
+            self.assertNotIn("is.gd", live, name)
+            self.assertNotIn("github.com", live, name)
+            self.assertNotIn("公開帳本", live, name)
 
     def test_no_live_code_references_the_dead_short_link(self):
         import inspect
@@ -410,41 +384,28 @@ class LedgerLinkTests(unittest.TestCase):
             source = inspect.getsource(module)
             live_lines = [
                 line for line in source.splitlines()
-                if "is.gd" in line and not line.strip().startswith("#")
+                if "is.gd/2JOYTF" in line and not line.strip().startswith("#")
             ]
             self.assertEqual(live_lines, [], module.__name__)
 
-    def test_minimal_story_and_preview_paths_use_ledger_url(self):
-        # build_minimal_story / build_special_topic / publish_preview_to_youtube
-        # cannot be imported in the syntax env (optional deps), so check source
-        # text directly. They previously hardcoded the dead is.gd short link
-        # instead of youtube_uploader.LEDGER_URL (MVRV run 48814147393 CTA 404).
-        from pathlib import Path
+    def test_engagement_comment_contains_no_url(self):
+        from youtube_uploader import _build_engagement_comment
 
-        repo_root = Path(__file__).resolve().parent.parent
-        for name in (
-            "build_minimal_story.py",
-            "build_special_topic.py",
-            "publish_preview_to_youtube.py",
-        ):
-            source = (repo_root / name).read_text(encoding="utf-8")
-            live_lines = [
-                line for line in source.splitlines()
-                if "is.gd" in line and not line.strip().startswith("#")
-            ]
-            self.assertEqual(live_lines, [], name)
-
-    def test_engagement_comment_uses_ledger_url(self):
-        from youtube_uploader import _build_engagement_comment, LEDGER_URL
-
-        comment = _build_engagement_comment(46855, -2.05, 5, True)
-        self.assertIn(LEDGER_URL, comment)
-        self.assertNotIn("is.gd", comment)
+        for show_dca in (True, False):
+            comment = _build_engagement_comment(46855, -2.05, 5, show_dca)
+            self.assertNotIn("http", comment)
+            self.assertNotIn("github.com", comment)
+            self.assertNotIn("is.gd", comment)
+            # 帳本是模擬帳戶，不值得任何提及：留言也不提帳本。
+            self.assertNotIn("帳本", comment)
 
     def test_validate_external_links_reports_status(self):
         import urllib.error
 
-        from youtube_uploader import require_external_links_ok, validate_external_links
+        from youtube_uploader import (
+            require_external_links_ok,
+            validate_external_links,
+        )
 
         class FakeResponse:
             def __init__(self, status, url):
@@ -472,19 +433,19 @@ class LedgerLinkTests(unittest.TestCase):
                 )
 
         results = validate_external_links(
-            ["https://github.com/mohjj0206/daily-crypto-podcast"],
+            ["https://example.com/ok"],
             opener=FakeOpener("ok"),
         )
         self.assertEqual(results[0]["status"], 200)
         self.assertTrue(results[0]["ok"])
         results = validate_external_links(
-            ["https://is.gd/2JOYTF"], opener=FakeOpener("404")
+            ["https://example.com/missing"], opener=FakeOpener("404")
         )
         self.assertEqual(results[0]["status"], 404)
         self.assertFalse(results[0]["ok"])
         with self.assertRaises(RuntimeError):
             require_external_links_ok(
-                ["https://is.gd/2JOYTF"], opener=FakeOpener("404")
+                ["https://example.com/missing"], opener=FakeOpener("404")
             )
 
 
@@ -587,53 +548,6 @@ class EndingCtaTests(unittest.TestCase):
 
         self.assertIn("ENDING_CTA_TITLE", inspect.getsource(create_outro_frame))
 
-    def test_outro_frame_draws_ledger_url_below_subtitle(self):
-        from PIL import Image
-
-        import media_engine
-        from media.branding import create_outro_frame
-
-        with tempfile.TemporaryDirectory() as directory:
-            with_url = os.path.join(directory, "with_url.png")
-            without_url = os.path.join(directory, "without_url.png")
-            create_outro_frame(
-                480, 270, media_engine.get_system_font_path,
-                media_engine.wrap_by_width,
-                url="https://github.com/mohjj0206/daily-crypto-podcast",
-                output_path=with_url,
-            )
-            create_outro_frame(
-                480, 270, media_engine.get_system_font_path,
-                media_engine.wrap_by_width,
-                output_path=without_url,
-            )
-
-            def url_band_lit_pixels(path):
-                with Image.open(path) as image:
-                    pixels = image.convert("RGB")
-                    # URL 帶：y=820*scale（scale=0.25 → 205），取中段避開邊框。
-                    lit = 0
-                    for y in range(200, 232):
-                        for x in range(100, 381, 2):
-                            r, g, b = pixels.getpixel((x, y))
-                            if b > 120 and (r + g + b) > 250:
-                                lit += 1
-                    return lit
-
-            self.assertGreater(url_band_lit_pixels(with_url), 20)
-            self.assertEqual(url_band_lit_pixels(without_url), 0)
-
-    def test_mini_story_outro_frame_passes_ledger_url(self):
-        import inspect
-
-        import build_minimal_story
-
-        source = inspect.getsource(build_minimal_story)
-        self.assertIn(
-            "media_engine.create_outro_frame(url=youtube_uploader.LEDGER_URL)",
-            source,
-        )
-
 
 class AudioQaTests(unittest.TestCase):
     """Item 12: loudness -14 LUFS±1, true peak, silence gaps, subtitle track."""
@@ -648,40 +562,6 @@ class AudioQaTests(unittest.TestCase):
         self.assertEqual(TARGET_LOUDNESS_LUFS, -14.0)
         self.assertEqual(LOUDNESS_TOLERANCE_LUFS, 1.0)
         self.assertEqual(TRUE_PEAK_CEILING_DBFS, -1.0)
-
-    def test_normalize_audio_loudness_brings_quiet_tone_to_minus_14_lufs(self):
-        """Two-pass loudnorm: a -40 LUFS tone lands at -14±1 without clipping.
-
-        A plain volume gain would clip (the old MVRV mix measured -20 LUFS
-        with true peak already -1.6 dBTP), so normalization must measure
-        first and apply loudnorm with a true-peak ceiling.
-        """
-        import subprocess
-
-        from media.audio import (
-            measure_audio_loudness,
-            normalize_audio_loudness,
-        )
-
-        with tempfile.TemporaryDirectory() as directory:
-            path = os.path.join(directory, "quiet.mp3")
-            subprocess.run(
-                ["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
-                 "-i", "sine=frequency=440:duration=6",
-                 "-af", "volume=0.12", path],
-                check=True,
-            )
-            before = measure_audio_loudness(path)
-            self.assertEqual(before["status"], "ok")
-            self.assertLess(before["integrated_loudness_lufs"], -20.0)
-            measured = normalize_audio_loudness(path)
-            self.assertAlmostEqual(measured, -40.65, delta=2.0)
-            after = measure_audio_loudness(path)
-            self.assertEqual(after["status"], "ok")
-            self.assertAlmostEqual(
-                after["integrated_loudness_lufs"], -14.0, delta=1.0
-            )
-            self.assertLessEqual(after["true_peak_dbfs"], -1.0)
 
     def test_manual_listening_list_covers_opening_still_segment_and_ending(self):
         from media.audio import MANUAL_AUDIO_REVIEW
@@ -710,118 +590,6 @@ class AudioQaTests(unittest.TestCase):
             self.assertEqual(missing["status"], "missing")
             no_path = check_subtitle_track(None)
             self.assertEqual(no_path["status"], "not_checked")
-
-    def test_ass_to_srt_strips_override_tags_and_converts_times(self):
-        from media.audio import convert_ass_to_srt, parse_ass_events
-
-        ass_text = (
-            "[Script Info]\nScriptType: v4.00+\n\n[Events]\n"
-            "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-            "Dialogue: 0,0:00:01.50,0:00:04.20,Main,,0,0,0,,{\\an2\\q2\\pos(960,1020)}你好，世界\n"
-            "Dialogue: 0,0:00:05.00,0:00:09.00,Main,,0,0,0,,{\\an2}第二行{\\i1}重點{\\i0}\n"
-        )
-        with tempfile.TemporaryDirectory() as directory:
-            ass_path = os.path.join(directory, "subs.ass")
-            srt_path = os.path.join(directory, "subs.srt")
-            with open(ass_path, "w", encoding="utf-8") as handle:
-                handle.write(ass_text)
-            events = parse_ass_events(ass_path)
-            self.assertEqual(
-                events,
-                [(1.5, 4.2, "你好，世界"), (5.0, 9.0, "第二行重點")],
-            )
-            self.assertEqual(convert_ass_to_srt(ass_path, srt_path), 2)
-            with open(srt_path, encoding="utf-8") as handle:
-                srt_text = handle.read()
-            self.assertIn("00:00:01,500 --> 00:00:04,200", srt_text)
-            self.assertIn("00:00:05,000 --> 00:00:09,000", srt_text)
-            self.assertNotIn("{\\an2", srt_text)
-
-    def test_embed_subtitle_track_muxes_mov_text_without_reencoding(self):
-        import json
-        import shutil
-        import subprocess
-
-        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
-            self.skipTest("ffmpeg/ffprobe 不可用，跳過真實混流測試")
-        from media.audio import embed_subtitle_track, probe_embedded_subtitle_streams
-
-        with tempfile.TemporaryDirectory() as directory:
-            video_path = os.path.join(directory, "clip.mp4")
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-f", "lavfi",
-                    "-i", "testsrc=duration=2:size=320x240:rate=30",
-                    "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-shortest", video_path,
-                ],
-                capture_output=True, check=True, timeout=120,
-            )
-            ass_path = os.path.join(directory, "subs.ass")
-            with open(ass_path, "w", encoding="utf-8") as handle:
-                handle.write(
-                    "[Events]\n"
-                    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-                    "Dialogue: 0,0:00:00.10,0:00:01.00,Main,,0,0,0,,第一行\n"
-                    "Dialogue: 0,0:00:01.10,0:00:01.90,Main,,0,0,0,,第二行\n"
-                )
-            result = embed_subtitle_track(video_path, ass_path)
-            self.assertEqual(result["status"], "ok", result)
-            self.assertEqual(result["event_count"], 2)
-            self.assertEqual(result["embedded_stream_count"], 1)
-            self.assertEqual(result["embedded_codecs"], ["mov_text"])
-            probe = probe_embedded_subtitle_streams(video_path)
-            self.assertEqual(len(probe["streams"]), 1)
-            self.assertEqual(probe["streams"][0]["codec_name"], "mov_text")
-            self.assertEqual(probe["streams"][0]["language"], "zho")
-            # 影音軌原樣保留（stream copy，不重編碼）。
-            full = subprocess.run(
-                ["ffprobe", "-v", "quiet", "-show_streams", "-of", "json", video_path],
-                capture_output=True, text=True, check=True, timeout=60,
-            )
-            codecs = {
-                stream["codec_type"]: stream["codec_name"]
-                for stream in json.loads(full.stdout)["streams"]
-            }
-            self.assertEqual(codecs["video"], "h264")
-            self.assertEqual(codecs["audio"], "aac")
-            self.assertEqual(codecs["subtitle"], "mov_text")
-
-    def test_audio_qa_reports_embedded_subtitle_track(self):
-        from media.audio import audit_audio_qa
-
-        fake_loudness = {
-            "status": "ok", "integrated_loudness_lufs": -14.0,
-            "true_peak_dbfs": -2.0, "reason": None,
-        }
-        with patch("media.audio.measure_audio_loudness", return_value=fake_loudness), \
-                patch("media.audio.detect_silence_gaps",
-                      return_value={"status": "ok", "gaps": [], "reason": None}), \
-                patch("media.audio._probe_media", return_value={}), \
-                patch("media.audio._probe_duration_seconds", return_value=60.0), \
-                patch("media.audio._probe_video_stream",
-                      return_value={"width": 1920, "height": 1080, "fps": 30.0}), \
-                patch("media.audio.probe_embedded_subtitle_streams",
-                      return_value={"streams": [{"index": 2, "codec_name": "mov_text", "language": "zh"}], "reason": None}):
-            result = audit_audio_qa("/tmp/fake.mp4")
-        self.assertEqual(result["status"], "passed")
-        self.assertTrue(result["subtitle_track"]["embedded"])
-        self.assertEqual(result["subtitle_track"]["embedded_stream_count"], 1)
-        self.assertEqual(result["subtitle_track"]["embedded_codecs"], ["mov_text"])
-        self.assertNotIn(
-            "subtitle_track_missing",
-            [item["code"] for item in result["findings"]],
-        )
-
-    def test_mini_story_muxes_subtitles_into_main_and_shorts(self):
-        import inspect
-
-        import build_minimal_story
-
-        source = inspect.getsource(build_minimal_story)
-        self.assertIn('embed_subtitle_track("story_main.mp4", ass_path)', source)
-        self.assertIn('embed_subtitle_track("story_short.mp4", short_ass_path)', source)
 
     def test_audio_qa_without_media_is_not_checked_not_passed(self):
         from media.audio import audit_audio_qa

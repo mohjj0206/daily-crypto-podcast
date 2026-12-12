@@ -108,18 +108,55 @@ def _cached_text_features(phrases, prompt_prefix):
 
 
 def _query_phrases(query):
-    """Use the original visual intent plus concise stock-footage alternatives."""
-    phrases = []
+    """J-R6: return short scoring phrases (at most 2 words) for a visual query.
+
+    A whitespace-separated composite query ("thermometer gauge temperature
+    measurement") scores only 0.116-0.148 on CLIP as one phrase, even for
+    good material, so the whole-phrase score cannot gate anything. Split
+    each comma-separated clause into single words (reusing
+    single_word_fallback_queries, which already drops the poison word
+    "gauge") and adjacent bigrams, and score each frame against each
+    short phrase, taking the max. The full composite phrase is NOT
+    returned: it states the intent, it is not a scoring phrase.
+    Bigrams containing "gauge" are skipped for the same poison reason.
+    """
+    clauses = []
     raw_values = query if isinstance(query, (list, tuple, set)) else [query]
     for raw in raw_values:
         for item in re.split(r"[,，;；|]+", str(raw or "")):
             phrase = re.sub(r"\s+", " ", item).strip()
-            if phrase and phrase.lower() not in {p.lower() for p in phrases}:
-                phrases.append(phrase)
-    # Validate against the exact editorial intent used for the provider search.
-    # Broad taxonomy alternatives can make an unrelated frame pass CLIP merely
-    # because it resembles "server room", "trading floor", and similar stock scenes.
-    return phrases[:6]
+            if phrase and phrase.lower() not in {p.lower() for p in clauses}:
+                clauses.append(phrase)
+    phrases = []
+
+    def _add(phrase):
+        phrase = re.sub(r"\s+", " ", str(phrase or "")).strip()
+        if (
+            phrase
+            and len(phrase.split()) <= 2
+            and phrase.lower() not in {p.lower() for p in phrases}
+        ):
+            phrases.append(phrase)
+
+    for clause in clauses:
+        words = clause.split()
+        if len(words) <= 2:
+            _add(clause)
+            continue
+        # Composite clause: single words first (most topical first),
+        # then adjacent bigrams. "gauge" never appears alone or in a bigram.
+        try:
+            from media.broll_query import single_word_fallback_queries as _short_queries
+            short_words = _short_queries([clause], limit=6)
+        except Exception:
+            short_words = [word for word in words if len(word) >= 4 and word.lower() != "gauge"]
+        for word in short_words:
+            _add(word)
+        for first, second in zip(words, words[1:]):
+            if first.lower() == "gauge" or second.lower() == "gauge":
+                continue
+            _add(f"{first} {second}")
+    return phrases[:8]
 
 
 def _score_image_relevance_uncached(image_path, query):

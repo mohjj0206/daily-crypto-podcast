@@ -24,6 +24,7 @@ from media.broll_query import (
     asset_has_grocery_domain,
     asset_has_medical_domain,
     build_search_queries,
+    domain_mismatch_reason,
     query_has_grocery_domain,
     query_has_medical_domain,
     score_editor_keyword_match,
@@ -939,12 +940,22 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
     # 統計證據缺失否決：場景明確要求鐘形曲線／統計圖表時，藍色抽象背景
     #（Pixabay 45902、45903）只有 data 一詞、沒有任何統計證據，不得入選。
     statistics_mismatch = statistics_evidence_missing(fields, query, terms)
+    # 量表領域錯配否決（J-R1，run 48935236439）：車諾比控制室、軍車儀表
+    # 板、咖啡機都是對 "gauge" 的真高分，CLIP 攔不住；標題／標籤命中
+    # gauge 否決清單（chernobyl／nuclear／military／espresso 等）時直接
+    # 否決，不看 CLIP 分數。與 medical／grocery 共用同一 domain_mismatch_reason
+    #（含核電／咖啡／軍武主題例外與 dashboard 汽車主題例外），不另寫分支。
+    gauge_mismatch = (
+        domain_mismatch_reason(fields, query, terms) == "gauge_domain_mismatch"
+    )
     if medical_mismatch:
         reason = "medical_domain_mismatch"
     elif grocery_mismatch:
         reason = "grocery_domain_mismatch"
     elif statistics_mismatch:
         reason = "statistics_evidence_missing"
+    elif gauge_mismatch:
+        reason = "gauge_domain_mismatch"
     elif direction_mismatch:
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
@@ -962,6 +973,7 @@ def _editor_keyword_decision(fields, query, visual=None, terms=None):
         "medical_mismatch": medical_mismatch,
         "grocery_mismatch": grocery_mismatch,
         "statistics_mismatch": statistics_mismatch,
+        "gauge_mismatch": gauge_mismatch,
         "reason": reason,
     }
 

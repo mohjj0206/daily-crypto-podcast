@@ -227,6 +227,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const scene = variables.get<ScenePayload>('scene', {})();
   const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
   const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  // J-R2/J-R3：數據幕（comparison/versus/document/news/data/metric/bar/chart）
+  // 是全幅投影片，背後不得放影片；同時是第二道關——即使 Python 端漏擋，
+  // 影片媒體在這裡也會被作廢，絕不以 B-roll 當投影片背景。
+  const DATA_SLIDE_TOKENS = ['comparison', 'versus', 'document', 'news', 'data', 'metric', 'bar', 'chart'];
+  const isDataSlide = DATA_SLIDE_TOKENS.some(token => layout === token || layout.startsWith(token))
+    || (scene.chart?.points?.length || 0) >= 2
+    || Boolean((scene as any).chartSpec || (scene as any).chart_spec);
+  if (isDataSlide && scene.mediaType === 'video') {
+    (scene as any).media = '';
+    (scene as any).mediaType = null;
+    if (scene.mediaRole === 'broll') (scene as any).mediaRole = 'native';
+  }
   const title = clean(scene.title || '本集重點', 48);
   const titleFontSize = title.length > 36 ? 36 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
   const body = clean(scene.body || scene.quote || '', 220);
@@ -263,14 +275,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ? 'rgba(57,198,176,0.16)'
         : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
-  // I4：鏡頭運動不限 broll——原生幕也要整體推近／平移（cameraTarget 是
-  // 整幅畫布 view）。舊寫法原生幕固定 'static'，60 秒完全靜止。
+  // I4：鏡頭運動不限 broll——原生幕也要有整體推近／平移；但 J-R2 之後
+  // 相機不再移動整幅 view（標題與卡片留在靜態層），只作用在媒體節點
+  // 本身（見下方 cameraTarget）。沒有媒體的原生幕就沒有相機運動，
+  // 動感改由卡片 reveal 與 J-R4 的切短節拍提供。
   const cameraMotion = clean(scene.motion || 'static', 32);
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
   const brollFrame = scene.mediaRole === 'broll' && overlay.mediaFrame
     ? overlay.mediaFrame
     : {x: 0, y: 0, width: 1920, height: 1080, framed: false};
-  const mediaInitialScale = scene.mediaRole === 'broll'
+  // J-R2：原生幕的相機改作用在媒體節點上（見 cameraTarget），平移類
+  // 運動同樣需要 1.05 起始縮放才不會露出邊緣。
+  const mediaInitialScale = (scene.mediaRole === 'broll' || scene.mediaRole === 'native')
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
   // B-roll（全螢幕與否）一律在背景層加入，不再區分 full-bleed：全幅影片
@@ -895,16 +911,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cardAccentTargetY.push(barY);
     textTargetX.push(x);
     const safeHeading = clean(heading, 52);
-    const safeDetail = clean(detail, 120);
-    // Fit both text blocks into one shared vertical budget. The old fixed
-    // heading/detail anchors could crowd the card when either block wrapped.
-    // 內文字體下限 42px（與每日投影片規則相同）：寧可刪字、減少行數，
-    // 不要把字縮到 42px 以下。字級固定 42px；放不下時減少內文行數
-    //（wrapForBox 截斷），不再縮小字級。
+    // J-R2：內文保留換行分段——clean() 會把 '\n' 壓成空格，兩點併成
+    // 一行才超高被截。逐行 clean 再以 '\n' 接回，wrapForBox 會把
+    // 每點各排一行，不再跨點斷句。
+    const safeDetail = String(detail ?? '').split('\n')
+      .map(part => clean(part, 120)).filter(Boolean).join('\n');
+    // J-R2：卡片文字不得以「…」截斷。字級 42→36→30 逐檔試、內文行數
+    // 2→3 逐檔試，wrapForBox 用 rejectOverflow=true 偵測真溢出（拋錯
+    // 即換下一組）；全部組合都不行時，在子句邊界截短內文，絕不輸出
+    // 「…」。42px 是驗收下限（item 6），優先保住 42px。
     // 只有標題、沒有內文的卡片（如流程步驟）：標題可用 3 行，卡高夠時可用 4 行，
     // 否則 42px 下流程句一定被截斷；有內文時標題仍限 2 行，留空間給內文。
-    const fittedFontSize = 42;
-    const detailFontSize = 42;
+    let fittedFontSize = 42;
+    let detailFontSize = 42;
     // innerWidth/innerHeight 必須在 headingMaxLines 之前宣告：標題-only
     // 卡片（safeDetail 為空）會讀 innerHeight 決定行數；const 在宣告前
     // 讀取是 TDZ ReferenceError，整幕渲染直接死亡（run 48917004431）。
@@ -921,22 +940,73 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     let detailHeight = 0;
     let textGap = safeDetail ? 20 : 0;
     let totalTextHeight = 0;
-    for (let attempt = 0; attempt < 10; attempt++) {
-      fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, headingMaxLines);
-      fittedDetail = safeDetail
-        ? wrapForBox(safeDetail, innerWidth, detailFontSize, detailMaxLines)
-        : '';
+    let fitted = false;
+    outer: for (const tryFontSize of [42, 36, 30]) {
+      for (let tryMaxLines = 2; tryMaxLines <= 3; tryMaxLines++) {
+        let candidateHeading = '';
+        let candidateDetail = '';
+        try {
+          candidateHeading = wrapForBox(safeHeading, innerWidth, tryFontSize, headingMaxLines, true);
+          candidateDetail = safeDetail
+            ? wrapForBox(safeDetail, innerWidth, tryFontSize, tryMaxLines, true)
+            : '';
+        } catch {
+          continue;
+        }
+        const hLines = candidateHeading ? candidateHeading.split('\n').length : 0;
+        const dLines = candidateDetail ? candidateDetail.split('\n').length : 0;
+        // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
+        // exceed its nominal font-size line box on the production font.
+        const hHeight = Math.max(0, hLines * tryFontSize * 1.48 + 14);
+        const dHeight = Math.max(0, dLines * tryFontSize * 1.48 + 14);
+        const gap = candidateDetail ? Math.max(20, Math.round(tryFontSize * 0.72)) : 0;
+        if (hHeight + gap + dHeight <= innerHeight) {
+          fittedHeading = candidateHeading;
+          fittedDetail = candidateDetail;
+          headingLineCount = hLines;
+          detailLineCount = dLines;
+          headingHeight = hHeight;
+          detailHeight = dHeight;
+          textGap = gap;
+          totalTextHeight = hHeight + gap + dHeight;
+          fittedFontSize = tryFontSize;
+          detailFontSize = tryFontSize;
+          detailMaxLines = tryMaxLines;
+          fitted = true;
+          break outer;
+        }
+      }
+    }
+    if (!fitted) {
+      // 最後手段：內文只保留第一子句（；／，／。邊界），逐字縮短直到
+      // 30px／2 行放得下；標題同樣 30px 重排。仍放不下就只留標題，
+      // 絕不輸出「…」——Python 端預檢（revideo_renderer 像素預算）
+      // 應先擋下這種內文，這裡只是渲染端保底。
+      const firstClause = safeDetail.split(/[；;，,。]/)[0] || safeDetail;
+      try {
+        fittedHeading = wrapForBox(safeHeading, innerWidth, 30, headingMaxLines, true);
+      } catch {
+        fittedHeading = wrapForBox(safeHeading, innerWidth, 30, headingMaxLines);
+      }
+      let clause = firstClause;
+      fittedDetail = '';
+      while (clause) {
+        try {
+          fittedDetail = wrapForBox(clause, innerWidth, 30, 2, true);
+          break;
+        } catch {
+          clause = clause.slice(0, -1);
+        }
+      }
+      fittedFontSize = 30;
+      detailFontSize = 30;
+      detailMaxLines = 2;
       headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
       detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
-      // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
-      // exceed its nominal font-size line box on the production font.
-      headingHeight = Math.max(0, headingLineCount * fittedFontSize * 1.48 + 14);
-      detailHeight = Math.max(0, detailLineCount * detailFontSize * 1.48 + 14);
-      textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
+      headingHeight = Math.max(0, headingLineCount * 30 * 1.48 + 14);
+      detailHeight = Math.max(0, detailLineCount * 30 * 1.48 + 14);
+      textGap = fittedDetail ? Math.max(20, Math.round(30 * 0.72)) : 0;
       totalTextHeight = headingHeight + textGap + detailHeight;
-      if (totalTextHeight <= innerHeight) break;
-      if (detailMaxLines > 1) detailMaxLines -= 1;
-      else break;
     }
     // Keep the complete heading/body group centered and non-intersecting.
     const groupTop = y - totalTextHeight / 2;
@@ -1317,7 +1387,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // 卡片下移縮高，結論橫條收尾；無巨大數字時維持原版面。
     const hasBigNumbers = Boolean(scene.leftBigNumber && scene.rightBigNumber);
     const cardY = hasBigNumbers ? 130 : 35;
-    const cardH = hasBigNumbers ? 300 : 380;
+    // J-R2：帶巨大數字時卡高 300→350——42px 下標題 1 行＋內文 2 行
+    // 共需約 244px，300px 卡的內高 212px 根本塞不下，舊程式只能把
+    // 內文截成 1 行加「…」。350px 卡內高 262px，42px／2 行放得下；
+    // 卡底 y=305，仍在進度光軌（y=321）與結論橫條（y=345）之上。
+    const cardH = hasBigNumbers ? 350 : 380;
     addCard(-430, cardY, 760, cardH, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
     addCard(430, cardY, 760, cardH, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
     if (hasBigNumbers) {
@@ -1488,6 +1562,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.44, duration * 0.14);
   const cameraJobs = [];
+  // J-R2：相機不再移動整幅 view——標題、卡片、進度條留在靜態 view 層，
+  // 鏡頭運動只作用在媒體節點本身（B-roll／圖表／原生媒體）；沒有媒體
+  // 的原生幕就沒有相機運動。（run 48935236439 的 comparison 幕整幅 view
+  // 線性左移約 900px，標題與左卡被切出框；唯一連續的 view 層變換就是
+  // 舊寫法裡原生幕的 view 相機作業。）
   const cameraTarget = scene.mediaRole === 'broll'
     ? scene.mediaType === 'video' ? mediaVideoRef()
       : scene.mediaType === 'image' ? mediaImageRef() : null
@@ -1495,17 +1574,19 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // （run 48919217824 item 14：鐘形圖 50s 兩幀相同）。給它
     // Ken Burns 慢推近 1.0→1.07，全程持續動態。
     : scene.mediaRole === 'chart' && scene.mediaType === 'image' ? mediaImageRef()
-    // I4：原生幕整體鏡頭運動——view 是整幅畫布，scale 永遠 ≥1.0
-    //（只推近不拉遠，縮放中心在畫面中央，不露出邊緣底色）。
-    : scene.mediaRole === 'native' ? view : null;
+    : scene.mediaRole === 'native'
+      ? scene.mediaType === 'video' ? mediaVideoRef()
+        : scene.mediaType === 'image' ? mediaImageRef() : null
+      : null;
   // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
   const panX = Math.round(brollFrame.width * 0.016);
   const panY = Math.round(brollFrame.height * 0.02);
   if (cameraTarget && scene.mediaRole === 'native') {
-    // I4：原生幕整體鏡頭運動。slow_zoom_out 在 view 上是 no-op
-    //（view 初始 scale 1.0 → 1.0），一律當慢推近處理；pan 搭配
-    // 1.02 倍推近，位移不超出縮放邊界；1.02 倍推近的邊緣位移約
-    // 19px，字幕帶（y≈500）推近後仍在 540 安全區內。
+    // J-R2：原生幕相機只動媒體節點（cameraTarget 已不是 view），
+    // 標題與卡片不再跟著平移。slow_zoom_out 一律當慢推近處理；pan
+    // 搭配 1.02 倍推近，位移不超出縮放邊界（媒體起始縮放 1.05，
+    // 見 mediaInitialScale）。沒有媒體時 cameraTarget 為 null，
+    // 這裡不執行，原生幕完全靜態、動感由 reveal 與切短節拍提供。
     const nativeMotion = cameraMotion === 'slow_zoom_out' ? 'slow_zoom_in' : cameraMotion;
     if (nativeMotion === 'pan_left' || nativeMotion === 'pan_right') {
       cameraJobs.push(cameraTarget.scale(1.02, duration, linear));

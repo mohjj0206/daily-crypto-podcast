@@ -1065,9 +1065,13 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
         daily_dispatch = daily_source.split("  workflow_dispatch:", 1)[1].split("\n\nconcurrency:", 1)[0]
         self.assertIn("      test_mode:", daily_dispatch)
         self.assertIn("      enable_youtube_upload:", daily_dispatch)
+        # PR #413（2026-12-12）：第三個 dispatch input 是 reuse_script
+        #（重用 Muse 寫好的當日劇本快取），與 test_mode／enable_youtube_upload
+        # 同為安全開關，不得再增加其他輸入。
+        self.assertIn("      reuse_script:", daily_dispatch)
         self.assertEqual(
             len(re.findall(r"^      [a-z0-9_]+:", daily_dispatch, flags=re.MULTILINE)),
-            2,
+            3,
         )
 
 
@@ -1782,9 +1786,12 @@ class BrollSingleWordFallbackTests(unittest.TestCase):
 
     def test_single_word_fallback_queries_take_first_two_topic_words(self):
         from media.broll_query import single_word_fallback_queries
+        # J-R1：裸詞 gauge 不再是備援詞（它會拉回車諾比／咖啡機等錯配素材），
+        # 故「thermometer gauge temperature measurement」的備援詞是
+        # ["thermometer", "temperature"]，不是舊的 ["thermometer", "gauge"]。
         self.assertEqual(
             single_word_fallback_queries(["thermometer gauge temperature measurement"]),
-            ["thermometer", "gauge"],
+            ["thermometer", "temperature"],
         )
         # 通用詞不當退回查詢；太短的詞不當退回查詢。
         self.assertEqual(

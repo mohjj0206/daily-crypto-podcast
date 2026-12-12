@@ -45,6 +45,14 @@ from scripts.text import (
 # ── Gemini API 調用（由 scripts.ai_provider 提供）──────────────────────────
 
 SCRIPT_CACHE_PATH = "cache_last_script.json"
+# 快取劇本的寫入日期欄位（Asia/Taipei，ISO YYYY-MM-DD）。重用守衛只接受
+# 「今天」的快取：過期劇本永遠不能被重用，沒寫日期的舊快取也一樣拒絕。
+SCRIPT_CACHE_DATE_FIELD = "cache_date"
+
+
+def _today_taipei_iso():
+    """今天的日期（Asia/Taipei，ISO YYYY-MM-DD）。"""
+    return datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()
 
 from scripts.ai_provider import (
     PRODUCTION_MODELS,
@@ -478,6 +486,15 @@ def load_cached_script():
     if not isinstance(cached, dict) or cached.get("script_structure_version") != 5 or any(key not in cached for key in required):
         print("[REUSE_SCRIPT] 快取欄位不完整，改走正常產稿。")
         return None
+    # 日期新鮮度守衛（安全底線）：只有今天寫的快取可以重用。過期或沒有
+    # 日期欄位的快取一律拒絕，走正常產稿（Gemini 路線完全不動）。
+    cache_date = cached.get(SCRIPT_CACHE_DATE_FIELD)
+    if cache_date != _today_taipei_iso():
+        print(
+            "[REUSE_SCRIPT] 快取非今日劇本，拒絕重用並重新產稿："
+            f"cache_date={cache_date!r}，today={_today_taipei_iso()}"
+        )
+        return None
 
     cached_script = str(cached.get("full_script") or "")
     cached_slides = cached.get("visual_slides")
@@ -503,10 +520,12 @@ def load_cached_script():
 
 
 def save_cached_script(result):
+    # 寫入時蓋上今天的日期（Asia/Taipei），供 load_cached_script 的新鮮度守衛判斷。
+    result[SCRIPT_CACHE_DATE_FIELD] = _today_taipei_iso()
     with open(SCRIPT_CACHE_PATH, "w", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
-    print(f"[REUSE_SCRIPT] 已備份劇本至 {SCRIPT_CACHE_PATH}。")
+    print(f"[REUSE_SCRIPT] 已備份劇本至 {SCRIPT_CACHE_PATH}（cache_date={result[SCRIPT_CACHE_DATE_FIELD]}）。")
 
 
 def _merge_slide_expansions(full_script, additions, expected_anchors):

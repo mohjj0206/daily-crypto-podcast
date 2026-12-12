@@ -324,6 +324,11 @@ def write_reaction_report(path, pipeline, reaction_intervals):
             "scenarios": sorted(HOST_EXPRESSION_MAP),
             "missing_expressions": MISSING_EXPRESSIONS,
         },
+        # 表情對照表（media/host_expressions.py）：哪些情境有專屬素材、缺哪些。
+        "expression_map": {
+            "scenarios": sorted(HOST_EXPRESSION_MAP),
+            "missing_expressions": MISSING_EXPRESSIONS,
+        },
         "reactions": {
             name: list(intervals.get(name, []))
             for name in ("cat", "dog", "cat_nod_smug", "cat_laugh")

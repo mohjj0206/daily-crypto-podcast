@@ -56,7 +56,20 @@ jobs:
           if [ -n "$INPUT_EPISODE_ID" ]; then
             episode_id="$INPUT_EPISODE_ID"
           else
-            episode_id="$(git diff --name-only "$GITHUB_SHA^1" "$GITHUB_SHA" | sed -n 's#^episodes/\([^/]*\)/BOOK_DEEP_DIVE_SCRIPT\.TXT$#\1#p' | head -n 1)"
+            # 從 push 事件本身找改到的腳本，不依賴 git 歷史：合併提交在
+            # 容器內可能讀不到上一版（曾因此整輪策展失敗）。
+            episode_id="$(python3 -c '
+              import json, re, sys
+              event = json.load(open(sys.argv[1]))
+              found = []
+              for commit in event.get("commits") or []:
+                  for key in ("added", "modified"):
+                      for path in commit.get(key) or []:
+                          match = re.match(r"episodes/([^/]+)/BOOK_DEEP_DIVE_SCRIPT\.TXT$", path or "")
+                          if match and match.group(1) not in found:
+                              found.append(match.group(1))
+              print(found[0] if found else "")
+            ' "$GITHUB_EVENT_PATH")"
           fi
           if [ -z "$episode_id" ]; then
             echo "::error::無法從觸發事件解析 Episode ID。"

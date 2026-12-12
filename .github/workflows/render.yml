@@ -2,12 +2,21 @@ name: Render and Upload Podcast
 
 on:
   schedule:
-    # 每日晨報只在週一至週五製作：UTC 19:15＝台灣時間 03:15。
+    # 每日晨報只在台灣週一至週五製作，台灣時間 05:00 啟動、目標 06:00 左右發布。
+    # GitHub Actions cron 的曜日與時間一律是 UTC，且台灣時間比 UTC 快 8 小時：
+    #   台灣週一 05:00 = UTC 週日 21:00；台灣週五 05:00 = UTC 週四 21:00。
+    # 所以 UTC 曜日必須寫 0-4（週日～週四），不能寫 1-5——寫 1-5 會變成台灣週二～週六 05:00。
+    # 舊 cron '15 19 * * 1-5'（UTC 週一～週五 19:15）實際是台灣週二～週六 03:15，
+    # 曜日與時間都錯，這就是之前日報時間很奇怪的原因。
+    # 換算表（date -d 驗證，2026-12-13～17）：
+    #   UTC 週日 21:00 → 台灣週一 05:00｜UTC 週一 21:00 → 台灣週二 05:00
+    #   UTC 週二 21:00 → 台灣週三 05:00｜UTC 週三 21:00 → 台灣週四 05:00
+    #   UTC 週四 21:00 → 台灣週五 05:00
     # 週六改由 Special Topic 週六台灣時間 09:00 播出（見 special_topic.yml，不動）。
-    # 原 cron 0 22 * * * 是 UTC 22:00，換算台灣時間為當日 06:00 才開始渲染。
+    # 舊 cron 0 22 * * * 是 UTC 22:00，換算台灣時間為當日 06:00 才開始渲染，
     # 抓取、1080p 合成與上傳還要數小時，成品常拖到台灣時間上午 11:00 之後。
-    # 改為 UTC 19:15，即台灣時間 03:15 啟動，預留緩衝，目標在 06:00 前發布完成。
-    - cron: '15 19 * * 1-5'
+    # 05:00 啟動：之前一次完整日報約 55 分鐘，06:00 左右發布合理；若渲染超時會晚於 06:00。
+    - cron: '0 21 * * 0-4'
   workflow_dispatch:
     inputs:
       test_mode:
@@ -19,6 +28,11 @@ on:
         description: '是否上傳至 YouTube（測試模式仍不會上傳）'
         required: false
         default: true
+        type: boolean
+      reuse_script:
+        description: '重用 Muse 寫好的當日劇本快取（cache_last_script.json），跳過 Gemini 產稿；排程觸發時自動判斷，不用手動開'
+        required: false
+        default: false
         type: boolean
 
 concurrency:
@@ -61,6 +75,27 @@ jobs:
       - name: Checkout repository
         id: checkout
         uses: actions/checkout@v4
+
+      - name: 決定是否重用 Muse 劇本快取
+        id: reuse_script_decision
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            REUSE="${{ inputs.reuse_script || 'false' }}"
+          else
+            # 排程觸發：只有 cache_last_script.json 存在、且其 cache_date
+            # 等於今天（台灣時間）才重用；否則走原來的 Gemini 路線。
+            # 日期用 UTC+8 換算，不依賴容器內的時區資料庫。
+            TODAY="$(python3 -c "from datetime import datetime, timezone, timedelta; print((datetime.now(timezone.utc) + timedelta(hours=8)).date().isoformat())")"
+            CACHE_DATE="$(python3 -c "import json; print(json.load(open('cache_last_script.json')).get('cache_date',''))" 2>/dev/null || echo "")"
+            if [ -f cache_last_script.json ] && [ -n "$CACHE_DATE" ] && [ "$CACHE_DATE" = "$TODAY" ]; then
+              REUSE="true"
+            else
+              REUSE="false"
+            fi
+          fi
+          echo "reuse=$REUSE" >> "$GITHUB_OUTPUT"
+          echo "[REUSE_SCRIPT] 決定重用劇本：$REUSE（事件：${{ github.event_name }}）"
 
 
       - name: Restore cross-run production learning history
@@ -117,6 +152,9 @@ jobs:
         id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          # 重用 Muse 寫好的當日劇本快取時，script_writer 會跳過 Gemini 產稿；
+          # 沒快取或快取過期時，load_cached_script 會拒絕並走原來路線。
+          REUSE_SCRIPT: ${{ steps.reuse_script_decision.outputs.reuse }}
           ASR_AUDIT_ENABLED: 'true'
           REVIDEO_ENABLED: 'true'
           ASR_MODEL: base

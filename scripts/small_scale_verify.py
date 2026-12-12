@@ -578,7 +578,10 @@ def verify_mini_story(tmp: Path):
         medical_veto = domain_mismatch_reason(
             medical_hit, "thermometer",
             _terms_for_query("thermometer", editor_terms, words))
-        ok = (words == ["thermometer", "gauge"]
+        # J-R1：裸詞 gauge 已不再是備援詞（溫度計／溫度才是），故期望改為
+        # ["thermometer", "temperature"]；退回計分本身（溫度計 5 分過、
+        # 冰柱 0 分擋、醫療仍否決）不變。
+        ok = (words == ["thermometer", "temperature"]
               and not with_terms.get("accepted")
               and as_fallback.get("accepted") and as_fallback.get("score", 0) >= 2
               and not icicle_fallback.get("accepted")
@@ -1008,8 +1011,13 @@ def verify_i_round(tmp: Path):
               "PASS" if motion_ok else "FAIL",
               f"motions={motions}" if motion_ok else f"有靜止幕：{motions}")
         episode = (ROOT / "revideo_engine" / "src" / "scenes" / "episode.tsx").read_text(encoding="utf-8")
+        # J-R2：原生幕相機不再作用在 view 上（run 48935236439 comparison
+        # 幕整幅左移約 900px 的教訓），改作用在媒體節點；沒有媒體時
+        # cameraTarget 為 null，原生幕不動、動感由 reveal 與切短節拍提供。
         tsx_ok = (
-            "scene.mediaRole === 'native' ? view : null" in episode
+            "scene.mediaRole === 'native' ? view : null" not in episode
+            and "cameraTarget && scene.mediaRole === 'native'" in episode
+            and "cameraTarget 已不是 view" in episode
             and "cameraMotion === 'slow_zoom_out' ? 'slow_zoom_in'" in episode
             and "const revealTimes" in episode
             and "revealAt(0," in episode and "revealAt(1," in episode and "revealAt(2," in episode
@@ -1108,6 +1116,299 @@ def verify_i_round(tmp: Path):
         check("Mini Story", "I6 Shorts 每 beat query＋結尾 CTA", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+def verify_j_round(tmp: Path):
+    """run 48935236439（10/13）之後的一次修好：J-R1–J-R6 小規模驗證。"""
+    # J1：公開輸出無禁連結（只掃公開輸出，不掃 ai_provider 等內部殘留）。
+    try:
+        import inspect
+
+        import youtube_uploader
+        from media import branding as _branding
+
+        banned = ("github.com", "is.gd", "公開帳本", "mohjj0206")
+        no_symbol = not hasattr(youtube_uploader, "LEDGER_URL")
+        comment = youtube_uploader._build_engagement_comment(46855, -2.05, 5, True)
+        comment_ok = not any(token in comment for token in banned) and "http" not in comment
+        bundle_path = tmp / "j_publish_bundle.json"
+        youtube_uploader.write_publish_bundle(
+            pipeline_type="story",
+            main_video_path="story_main.mp4",
+            short_video_path="story_short.mp4",
+            thumb_path="story_thumb.jpg",
+            main_title="MVRV 估值溫度計｜幣看深潛",
+            main_description="本節目為市場資訊分享，不構成任何投資建議。",
+            short_title="MVRV 估值溫度計｜60 秒精華 #Shorts",
+            short_description="本節目為市場資訊分享，不構成任何投資建議。\n#Shorts #比特幣 #加密貨幣 #幣看深潛",
+            tags=["加密貨幣", "比特幣", "幣看深潛"],
+            first_comment="你對「MVRV 估值溫度計」這集的看法是？留言告訴比特汪與以太喵！👇",
+            bundle_path=str(bundle_path),
+        )
+        bundle_text = bundle_path.read_text(encoding="utf-8")
+        bundle_ok = not any(token in bundle_text for token in banned)
+        # 片尾幀：url 參數預設 None，且連結文字只在 `if url:` 成立時才畫。
+        import media_engine
+
+        url_param = inspect.signature(media_engine.create_outro_frame).parameters.get("url")
+        outro_ok = (
+            url_param is not None and url_param.default is None
+            and "if url:" in inspect.getsource(_branding.create_outro_frame)
+        )
+        ok = no_symbol and comment_ok and bundle_ok and outro_ok
+        check("Mini Story", "J1 公開輸出無禁連結（無 LEDGER_URL、留言／發佈清單／片尾幀無連結）",
+              "PASS" if ok else "FAIL",
+              "LEDGER_URL 不存在、留言與發佈清單乾淨、片尾 url 預設 None 且有條件繪製"
+              if ok else f"no_symbol={no_symbol} comment_ok={comment_ok} bundle_ok={bundle_ok} outro_ok={outro_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J1 公開輸出無禁連結", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # J-R1：gauge query 有毒——domain 否決清單。
+    try:
+        from media.broll_query import (
+            domain_mismatch_reason, reject_vetoed_manifest_assets,
+            single_word_fallback_queries,
+        )
+
+        query = "thermometer gauge temperature measurement"
+        cases = [
+            ({"title": "Chernobyl nuclear power plant control room gauge", "tags": "", "keywords": ""},
+             query, "gauge_domain_mismatch"),
+            ({"title": "Espresso machine steam gauge", "tags": "", "keywords": ""},
+             query, "gauge_domain_mismatch"),
+            ({"title": "Military vehicle dashboard gauge", "tags": "", "keywords": ""},
+             query, "gauge_domain_mismatch"),
+            ({"title": "Thermometer gauge temperature measurement", "tags": "", "keywords": ""},
+             query, ""),
+            ({"title": "Car dashboard close-up", "tags": "car dashboard", "keywords": ""},
+             "car dashboard temperature", ""),
+        ]
+        veto_ok = all(
+            domain_mismatch_reason(asset, item_query) == expected
+            for asset, item_query, expected in cases
+        )
+        fallbacks = single_word_fallback_queries([query])
+        fallback_ok = "gauge" not in fallbacks and "thermometer" in fallbacks
+        fake_manifest = {
+            "source_assets": [
+                {"asset_id": "pixabay-video:chernobyl", "title": "Chernobyl nuclear power plant control room",
+                 "search_query": query},
+                {"asset_id": "pixabay-image:thermo", "title": "Thermometer on white background",
+                 "search_query": query},
+            ]
+        }
+        kept, rejected = reject_vetoed_manifest_assets(fake_manifest, query)
+        intercept_ok = (
+            len(rejected) == 1
+            and rejected[0].get("rejected_reason") == "gauge_domain_mismatch"
+            and len(kept.get("source_assets") or []) == 1
+            and fake_manifest["source_assets"][0]["asset_id"] == "pixabay-video:chernobyl"
+        )
+        ok = veto_ok and fallback_ok and intercept_ok
+        check("Mini Story", "J-R1 gauge 否決清單（車諾比／咖啡機／軍車儀表板否決、溫度計放行、裸詞 gauge 不再備援、manifest 攔截）",
+              "PASS" if ok else "FAIL",
+              "3 否決＋1 放行、備援無裸詞 gauge、假 manifest 剔除 1 筆有紀錄"
+              if ok else f"veto_ok={veto_ok} fallback_ok={fallback_ok} intercept_ok={intercept_ok} fallbacks={fallbacks}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J-R1 gauge 否決清單", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # J-R2＋J-R3：MVRV 第 4 頁（comparison）payload 預算與數據幕無媒體。
+    try:
+        from build_minimal_story import build_pages
+        from media.revideo_renderer import (
+            _estimate_text_width_px, _scene_payload, _select_source_media,
+        )
+
+        draft = json.loads(
+            (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+            .read_text(encoding="utf-8")
+        )
+        pages = build_pages(draft["story"])
+        comparison = next(
+            page for page in pages if "comparison" in str(page.get("layout") or "")
+        )
+        payload = _scene_payload(comparison, 60.0)
+        title_width = _estimate_text_width_px(payload["title"], 48)
+        left_detail = "\n".join(payload["left"])
+        right_detail = "\n".join(payload["right"])
+        title_ok = title_width <= 1580
+        cards_ok = (
+            "…" not in left_detail and "…" not in right_detail
+            and "平均虧損：熊市末段常出現" in left_detail
+            and "溫和獲利：復甦盤整" in left_detail
+            and "獲利偏高：留意賣壓" in right_detail
+            and "極端獲利：頂部常出現" in right_detail
+        )
+        check("Mini Story", "J-R2 comparison 標題像素預算＋卡片無「…」且全文完整",
+              "PASS" if title_ok and cards_ok else "FAIL",
+              f"標題 {title_width:.0f}px≤1580、左右卡片無…且四點全文在內"
+              if title_ok and cards_ok
+              else f"title_width={title_width:.0f} left={left_detail!r} right={right_detail!r}")
+        fake_reel_page = dict(comparison)
+        fake_reel_page["_visual_asset_path"] = "/tmp/fake-broll-reel.mp4"
+        fake_reel_page["_visual_asset_source"] = "pixabay"
+        source_media, media_role = _select_source_media(fake_reel_page, None)
+        payload2 = _scene_payload(fake_reel_page, 60.0)
+        data_slide_ok = (
+            source_media is None and media_role == "native"
+            and payload2["media"] == "" and payload2["fullFrameMedia"] is False
+        )
+        check("Mini Story", "J-R3 comparison 數據幕不退回 B-roll reel（_select_source_media 與 payload 皆無媒體）",
+              "PASS" if data_slide_ok else "FAIL",
+              "source_media=None、media_role=native、payload media 空、fullFrameMedia False"
+              if data_slide_ok
+              else f"source_media={source_media!r} media_role={media_role!r} payload_media={payload2['media']!r}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J-R2/J-R3 comparison 標題與數據幕", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # J-R4：MVRV 草稿建頁後，長原生幕切短節拍。
+    try:
+        from build_minimal_story import (
+            build_pages, distribute_reveal, split_long_native_pages,
+            _is_deterministic_native_page,
+        )
+        from media.revideo_renderer import _scene_payload
+
+        draft = json.loads(
+            (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+            .read_text(encoding="utf-8")
+        )
+        pages = build_pages(draft["story"])
+        page_data = []
+        start = 19.56
+        for page in pages:
+            segments = []
+            cursor = 0.0
+            for group in page.get("dialogue") or []:
+                if isinstance(group, dict):
+                    text = str(group.get("text") or "")
+                elif isinstance(group, (list, tuple)) and len(group) > 1:
+                    text = str(group[1] or "")
+                else:
+                    text = ""
+                text = text.strip()
+                if not text:
+                    continue
+                dur = max(1.0, len(text) / 8.0)
+                segments.append({"text": text, "start": round(cursor, 3), "duration": round(dur, 3)})
+                cursor += dur
+            page = dict(page)
+            page["_narration_segments"] = segments
+            dur = round(cursor, 3)
+            page_data.append({
+                "page": page, "dur": dur, "audio": "story_page_x.mp3",
+                "reveal": distribute_reveal(
+                    len(page.get("lines") or []), dur,
+                    [(row["text"], row["duration"]) for row in segments],
+                ),
+                "start": round(start, 3),
+            })
+            start += dur
+        split = split_long_native_pages(page_data)
+        problems = []
+        native_count = 0
+        for entry in split:
+            page = entry.get("page") or {}
+            if not _is_deterministic_native_page(page):
+                continue
+            native_count += 1
+            dur = float(entry.get("dur") or 0)
+            if dur > 25.0:
+                problems.append(f"原生幕 {dur:.1f}s > 25s")
+            reveal = sorted(float(value) for value in (entry.get("reveal") or []))
+            bounds = [0.0] + reveal + [dur]
+            max_gap = max(
+                (bounds[index + 1] - bounds[index] for index in range(len(bounds) - 1)),
+                default=dur,
+            )
+            if max_gap > 8.0 + 1e-9:
+                problems.append(f"原生幕 reveal 最大間隔 {max_gap:.1f}s > 8s")
+            motion = _scene_payload(page, dur).get("motion") or ""
+            if not motion or str(motion).strip().lower() == "static":
+                problems.append(f"原生幕 motion 為 {motion!r}")
+        split_happened = len(split) > len(page_data)
+        ok = native_count >= 1 and split_happened and not problems
+        check("Mini Story", "J-R4 長原生幕切短節拍（每幕 ≤25s、reveal 間隔 ≤8s、motion 非 static）",
+              "PASS" if ok else "FAIL",
+              f"建頁 {len(page_data)} 頁→切分後 {len(split)} 幕、原生幕 {native_count} 個全數符合"
+              if ok else f"native={native_count} split={len(split)}>{len(page_data)} problems={problems}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J-R4 長原生幕切短節拍", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # J-R5：Shorts 結尾卡第三行重複——口播 vs 卡片去重。
+    try:
+        import build_minimal_story as bms
+
+        card_lines = ["證據、限制與推演都在正片", "回到頻道觀看這集完整版"]
+        sims = [
+            (role, bms.dialogue_card_similarity(text, line))
+            for role, text in bms.STORY_SHORT_CTA_DIALOGUE
+            for line in card_lines
+        ]
+        sim_ok = all(score < 0.7 for _role, score in sims)
+        no_repeat_phrase = not any("都在正片" in text for _role, text in bms.STORY_SHORT_CTA_DIALOGUE)
+        ending_page = {
+            "big": "想看完整分析？",
+            "lines": list(card_lines),
+            "dialogue": list(bms.STORY_SHORT_CTA_DIALOGUE),
+            "kicker": "接著看正片",
+        }
+        ending_html = bms._short_html(ending_page, [0.0], broll_path=None, is_last=True)
+        html_ok = all(line in ending_html for line in card_lines)
+        ok = sim_ok and no_repeat_phrase and html_ok
+        check("Mini Story", "J-R5 Shorts 結尾卡口播 vs 卡片去重（相似度皆 <0.7、口播無「都在正片」、卡片行保留）",
+              "PASS" if ok else "FAIL",
+              f"最大相似度 {max(score for _r, score in sims):.2f}<0.7、口播無都在正片、結尾卡兩行皆保留"
+              if ok else f"sims={sims} no_repeat={no_repeat_phrase} html_ok={html_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J-R5 Shorts 結尾卡去重", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # J-R6：rendered relevance QA 改以短 query 評分。
+    try:
+        from unittest.mock import patch
+
+        from media.broll_visual_relevance import _query_phrases
+        from media.visual_qa import audit_rendered_scene_relevance
+
+        phrases = _query_phrases("thermometer gauge temperature measurement")
+        phrases_ok = (
+            bool(phrases)
+            and all(len(phrase.split()) <= 2 for phrase in phrases)
+            and "thermometer" in phrases
+            and "thermometer gauge temperature measurement" not in phrases
+        )
+        video = tmp / "j6_scene.mp4"
+        make_tiny_video(video, seconds=2.0)
+        captured = []
+
+        def _fake_score(image_path, query):
+            captured.append(query)
+            return {"available": True, "accepted": True, "score": 0.5,
+                    "query_phrases": query if isinstance(query, list) else [query]}
+
+        with patch("media.broll_visual_relevance.score_image_relevance", _fake_score):
+            result = audit_rendered_scene_relevance(str(video), [{
+                "segment": 1, "source": "pixabay",
+                "query": "thermometer gauge temperature measurement",
+                "start_seconds": 0.0, "end_seconds": 2.0,
+                "pixabay_seconds": 2.0, "composition": "full_bleed",
+            }])
+        flat = []
+        for query in captured:
+            flat.extend(query if isinstance(query, (list, tuple)) else [query])
+        audit_ok = (
+            bool(flat)
+            and all(len(str(item).split()) <= 2 for item in flat)
+            and "thermometer" in flat
+            and result.get("attempted", 0) >= 1
+        )
+        ok = phrases_ok and audit_ok
+        check("Mini Story", "J-R6 relevance QA 短 query 評分（_query_phrases 全短語含 thermometer、稽核傳入的 query 皆 ≤2 詞）",
+              "PASS" if ok else "FAIL",
+              f"_query_phrases={phrases}、稽核傳入 {flat}、attempted={result.get('attempted')}"
+              if ok else f"phrases={phrases} flat={flat} result={result}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "J-R6 relevance QA 短 query 評分", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -1172,6 +1473,7 @@ def main():
         verify_mini_story(tmp)
         verify_h_round(tmp)
         verify_i_round(tmp)
+        verify_j_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
@@ -1210,6 +1512,16 @@ NOT_COVERED = """
   - Revideo／Chromium 實際渲染：comparison 巨大數字是否真的逐句出現、
     整體推近是否肉眼可見、長幕是否真的有節拍感（不是 3 秒取幀才看得出）。
 - 長度：對白裁剪的估算約 14:20–14:40，實際旁白秒數要看 TTS 合成結果。
+- J 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - comparison 標題是否真的不再切邊：小測試只驗 payload 像素預算，
+    成品必須用 scripts/measure_comparison_title.py 在 215/235/255s 等
+    時間點量標題 bbox（x∈[40,1880]）。J-R2 的漂移精確機制未完全釘死
+    （整幅 view 線性左移約 900px，現有單一變換解釋不了方向與量級）；
+    修法是相機不再移動 view＋像素量測驗收，若全量仍切邊，下一輪須
+    再追機制。
+  - J-R4 切分後的實際節拍感：每段是否真的硬切、卡片是否每段重新錨定、
+    3 秒像素變化是否提升，只能在成片抽幀量測。
+  - J-R3 數據幕背後是否真的無影片：小測試驗 payload 層，成品抽幀確認。
 """
 
 if __name__ == "__main__":

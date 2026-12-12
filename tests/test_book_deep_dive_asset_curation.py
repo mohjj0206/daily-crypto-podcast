@@ -60,6 +60,120 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             curation.curate_episode("demo", "overwrite_everything")
 
+    def test_plan_merge_keeps_generated_id_when_paragraph_shifts(self):
+        # Run 48839999332 回歸：腳本插入段落後，舊段落位移一位；合併時
+        # merged = {**generated, **old} 讓舊 id 蓋掉新 id，計畫檔出現兩個
+        # demo_c0_p05（pidx 5 與 6），下游 manifest 跟著重複、製片硬失敗。
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            episode_dir = root / "episodes" / "demo"
+            episode_dir.mkdir(parents=True)
+            (episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT").write_text(
+                "測試腳本", encoding="utf-8"
+            )
+            asset_dir = root / "assets" / "book_deep_dive" / "demo"
+            asset_dir.mkdir(parents=True)
+            (asset_dir / "paragraph_visual_plan.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "records": [
+                    {"id": "demo_c0_p05", "episode_id": "demo", "chapter": 0,
+                     "paragraph_index": 5, "anchor_text": "舊段落五",
+                     "narration_text": "舊段落五", "chapter_title": "開場",
+                     "host": "A", "existing_asset_ids": ["demo_c0_p05"],
+                     "asset_status": "acquired_and_approved"},
+                ],
+            }), encoding="utf-8")
+            fake_plan = {"records": [
+                {"id": "demo_c0_p05", "episode_id": "demo", "chapter": 0,
+                 "paragraph_index": 5, "anchor_text": "新段落五",
+                 "narration_text": "新段落五", "chapter_title": "開場", "host": "A"},
+                {"id": "demo_c0_p06", "episode_id": "demo", "chapter": 0,
+                 "paragraph_index": 6, "anchor_text": "舊段落五",
+                 "narration_text": "舊段落五", "chapter_title": "開場", "host": "A"},
+            ]}
+            with patch.object(curation, "ROOT", root), \
+                 patch.object(curation, "configure_episode", lambda episode_id: None), \
+                 patch.object(curation, "_find_episode_meta", return_value={}), \
+                 patch.object(curation, "_generate_plan", return_value=fake_plan), \
+                 patch.object(curation, "_collect_episode_wiki_entities", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_pixabay", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_commons", return_value={"collected": []}), \
+                 patch.object(curation, "_find_candidate", return_value=None):
+                result = curation.curate_episode("demo", "missing_only")
+            self.assertEqual(result["paragraph_count"], 2)
+            saved = json.loads(
+                (asset_dir / "paragraph_visual_plan.json").read_text(encoding="utf-8")
+            )
+            ids = [item["id"] for item in saved["records"]]
+            self.assertEqual(ids, ["demo_c0_p05", "demo_c0_p06"])
+            shifted = saved["records"][1]
+            self.assertEqual(shifted["paragraph_index"], 6)
+            self.assertEqual(shifted["anchor_text"], "舊段落五")
+
+    def test_recurated_paragraph_renames_shifted_auto_entry_instead_of_duplicating_id(self):
+        # Run 48839999332 回歸：舊自動素材 demo_c0_p05 的錨點仍對得上
+        # 位移後的段落（pidx 6），新策展又為 pidx 5 產生同一 id 的新筆；
+        # 舊筆應沿目前座標改名為 demo_c0_p06，而不是兩個 demo_c0_p05。
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            episode_dir = root / "episodes" / "demo"
+            episode_dir.mkdir(parents=True)
+            (episode_dir / "BOOK_DEEP_DIVE_SCRIPT.TXT").write_text(
+                "測試腳本", encoding="utf-8"
+            )
+            asset_dir = root / "assets" / "book_deep_dive" / "demo"
+            asset_dir.mkdir(parents=True)
+            (asset_dir / "assets.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "demo", "assets": [
+                    {"id": "demo_c0_p05", "library_asset_key": "c" * 32,
+                     "chapter": 0, "paragraph_index": 6,
+                     "anchor_text": "段落六原文", "duration_seconds": 8,
+                     "auto_generated": True, "asset_origin": "ai_auto"},
+                ],
+            }), encoding="utf-8")
+            fake_plan = {"records": [
+                {"id": "demo_c0_p05", "episode_id": "demo", "chapter": 0,
+                 "paragraph_index": 5, "anchor_text": "新段落五",
+                 "narration_text": "新段落五", "chapter_title": "開場", "host": "A"},
+                {"id": "demo_c0_p06", "episode_id": "demo", "chapter": 0,
+                 "paragraph_index": 6, "anchor_text": "段落六原文",
+                 "narration_text": "段落六原文", "chapter_title": "開場", "host": "A"},
+            ]}
+            candidate = {"asset_key": "d" * 32, "media_type": "video",
+                         "duration_seconds": 8, "provider": "Pixabay",
+                         "title": "Bitcoin", "creator": "creator",
+                         "source_id": "pixabay:1", "license": "Pixabay",
+                         "license_url": "https://pixabay.com/",
+                         "license_status": "commercial_allowed_with_restrictions",
+                         "search_query": "bitcoin", "tags": ["bitcoin"],
+                         "relative_path": "README.md"}
+            with patch.object(curation, "ROOT", root), \
+                 patch.object(curation, "configure_episode", lambda episode_id: None), \
+                 patch.object(curation, "_find_episode_meta", return_value={}), \
+                 patch.object(curation, "_generate_plan", return_value=fake_plan), \
+                 patch.object(curation, "_collect_episode_wiki_entities", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_pixabay", return_value={"collected": []}), \
+                 patch.object(curation, "_collect_episode_commons", return_value={"collected": []}), \
+                 patch.object(curation, "_find_candidate", return_value=(candidate, {"score": 0.9})), \
+                 patch.object(curation.media_asset_library, "_read_records",
+                              return_value=[{"asset_key": "c" * 32,
+                                             "relative_path": "files/48fa8ac4d70da38a8724ec56b6a67249.png"}]), \
+                 patch.object(curation.media_asset_library, "mark_asset_used", lambda record: None), \
+                 patch.object(curation.media_asset_library, "library_stats", return_value={}):
+                result = curation.curate_episode("demo", "missing_only")
+            self.assertEqual(result["new_count"], 1)
+            saved = json.loads(
+                (asset_dir / "assets.json").read_text(encoding="utf-8")
+            )
+            ids = [item["id"] for item in saved["assets"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual(sorted(ids), ["demo_c0_p05", "demo_c0_p06"])
+            renamed = next(item for item in saved["assets"] if item["id"] == "demo_c0_p06")
+            self.assertEqual(renamed["anchor_text"], "段落六原文")
+            self.assertEqual(renamed["library_asset_key"], "c" * 32)
+            fresh = next(item for item in saved["assets"] if item["id"] == "demo_c0_p05")
+            self.assertEqual(fresh["anchor_text"], "新段落五")
+            self.assertEqual(fresh["library_asset_key"], "d" * 32)
+
     def test_first_curation_without_existing_visual_plan_does_not_crash(self):
         # Run 48801332949 回歸：EP04 首次策展時
         # assets/book_deep_dive/demo/paragraph_visual_plan.json 尚未存在，
@@ -98,8 +212,6 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
                  / "paragraph_visual_plan.json").read_text(encoding="utf-8")
             )
             self.assertEqual(len(saved["records"]), 2)
-
-
 
 
 class CurationScreenEditorRuleTests(unittest.TestCase):

@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -123,6 +124,77 @@ def _effective_broll_path(scene_data, broll_path):
     return None if _is_data_slide_scene(scene_data) else broll_path
 
 
+def _glyph_width_px(char, font_size):
+    """Mirror episode.tsx wrapForBox glyph widths (CJK 1.04x, wide caps 0.9x, A-Z0-9 0.64x, else 0.56x)."""
+    if "\u2e80" <= char <= "\u9fff" or "\uf900" <= char <= "\ufaff" or "\uff00" <= char <= "\uffef":
+        return font_size * 1.04
+    if char in "MW@#%":
+        return font_size * 0.9
+    if char.isascii() and (char.isupper() or char.isdigit()):
+        return font_size * 0.64
+    return font_size * 0.56
+
+
+def _estimate_text_width_px(text, font_size):
+    return sum(_glyph_width_px(char, font_size) for char in str(text or ""))
+
+
+def _wrap_line_count(text, font_size, width_px):
+    """Greedy line count mirroring wrapForBox soft limit (width - 1.5 * fontSize)."""
+    soft = max(font_size * 4, width_px - font_size * 1.5)
+    lines = 0
+    for paragraph in str(text or "").split("\n"):
+        paragraph = " ".join(paragraph.split())
+        if not paragraph:
+            continue
+        lines += 1
+        used = 0.0
+        for char in paragraph:
+            width = _glyph_width_px(char, font_size)
+            if used and used + width > soft:
+                lines += 1
+                used = width
+            else:
+                used += width
+    return lines
+
+
+def _shorten_at_clause(text, font_size, width_px, max_lines):
+    """Shorten text at clause boundaries (；/，/。) until it wraps within max_lines; never append '…'."""
+    text = str(text or "").strip()
+    if _wrap_line_count(text, font_size, width_px) <= max_lines:
+        return text
+    parts = [part for part in re.split(r"[；;，,。]", text) if part.strip()]
+    for keep in range(len(parts) - 1, 0, -1):
+        candidate = "；".join(parts[:keep])
+        if _wrap_line_count(candidate, font_size, width_px) <= max_lines:
+            return candidate
+    candidate = parts[0] if parts else text
+    while candidate and _wrap_line_count(candidate, font_size, width_px) > max_lines:
+        candidate = candidate[:-1]
+    return candidate
+
+
+def _fit_title_to_box(title_text):
+    """J-R2: comparison/data titles must fit the 1580px title box in at most 2 lines."""
+    size = 36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
+    if _wrap_line_count(title_text, size, 1580) > 2:
+        return _shorten_at_clause(title_text, 36, 1580, 2)
+    return title_text
+
+
+def _fit_comparison_detail(items):
+    """J-R2: a comparison card's joined detail must wrap within 2 lines at 42px in a 648px inner box."""
+    items = [str(item) for item in (items or []) if str(item).strip()]
+    while items and _wrap_line_count("\n".join(items), 42, 648) > 2:
+        if len(items) > 1:
+            items = items[:-1]
+        else:
+            items = [_shorten_at_clause(items[0], 42, 648, 2)]
+            break
+    return items
+
+
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
@@ -229,6 +301,17 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
                 role=direction.get("narrative_role") or scene.get("narrative_role") or "",
                 overlay_mode=scene.get("overlay_mode") or "",
             )
+    # J-R2：標題與 comparison 卡片的像素預算（與 episode.tsx wrapForBox
+    # 同一字寬模型）。標題超過 1580px／2 行時在子句邊界截短；comparison
+    # 卡片的合併內文超過 42px／2 行時先捨棄後面的點、再截短首點——
+    # 絕不讓渲染端被迫以「…」截斷。
+    title_text = _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64)
+    title_text = _fit_title_to_box(title_text)
+    left_items = [_text(item, 90) for item in left[:3]] if isinstance(left, list) else []
+    right_items = [_text(item, 90) for item in right[:3]] if isinstance(right, list) else []
+    if "comparison" in layout or "versus" in layout:
+        left_items = _fit_comparison_detail(left_items)
+        right_items = _fit_comparison_detail(right_items)
     return {
         "overlay": overlay,
         "fullFrameMedia": full_frame_media,
@@ -241,7 +324,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             for row in (manual_media.get("windows") or []) if isinstance(row, dict)
         ],
         "manualGapFill": bool(manual_media.get("gap_fill")),
-        "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
+        "title": title_text,
         "body": _text(body, 220),
         "layout": layout,
         "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
@@ -260,8 +343,8 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "chart": _chart_payload(scene.get("chart")),
         "steps": _items(steps, 3),
         "events": _items(events),
-        "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
-        "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
+        "left": left_items,
+        "right": right_items,
         "leftBigNumber": left_big_number,
         "rightBigNumber": right_big_number,
         "conclusionBar": conclusion_bar,
@@ -288,6 +371,30 @@ def _select_source_media(scene_data, broll_path=None):
     has_selected_asset = "_visual_asset_path" in scene_data
     selected_asset = scene_data.get("_visual_asset_path") if has_selected_asset else None
     selected_source = str(scene_data.get("_visual_asset_source") or "")
+    if _is_data_slide_scene(scene_data) and selected_source != "book_manual":
+        # J-R3：數據幕是全幅投影片，背後不得放 B-roll reel 或任何通用
+        # 影片／素材；只保留圖表圖片（chart）與 NotebookLM 頁面
+        # （notebooklm）作為內容本身，其餘一律回傳無媒體＋native。
+        if selected_source == "notebooklm_studio":
+            notebooklm_path = scene_data.get("notebooklm_slide_path")
+            if notebooklm_path and selected_asset == notebooklm_path:
+                return notebooklm_path, "notebooklm"
+            return None, "native"
+        chart_points = _chart_payload(scene_data.get("chart")).get("points") or []
+        animated_native_chart = (
+            not broll_path
+            and len(chart_points) >= 2
+            and "bar" in _layout(scene_data)
+            and selected_source == "native"
+        )
+        # 可動畫的原生圖表（≥2 點長條圖）由 chart 資料現場畫，不用靜態圖；
+        # J-R3 不得蓋掉這條既有規則（否則靜態圖會取代動畫圖表）。
+        if animated_native_chart:
+            return None, "native"
+        chart_path = scene_data.get("chart_path")
+        if chart_path and selected_source == "native" and selected_asset == chart_path:
+            return chart_path, "chart"
+        return None, "native"
     chart_points = _chart_payload(scene_data.get("chart")).get("points") or []
     animated_native_chart = (
         not broll_path

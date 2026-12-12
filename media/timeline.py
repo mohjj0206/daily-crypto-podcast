@@ -349,3 +349,83 @@ def distribute_reveal_timestamps(n_lines, total_dur, dialogue_segments=None):
         anchors[i] = max(anchors[i], round(anchors[i - 1] + 0.08, 3))
     return [min(total, value) for value in anchors]
 
+
+
+def densify_reveal_timestamps(anchors, total_dur, max_gap=8.0):
+    """J-R4: insert focus timestamps so no gap exceeds max_gap.
+
+    Gaps are measured against the scene boundaries (0 and total_dur) as
+    well as between consecutive anchors, so the returned list "covers"
+    the whole scene: sorted([0] + result + [total_dur]) has max gap
+    <= max_gap. Anchors at exactly total_dur are kept (a card revealed
+    at the last frame is still a reveal); 0 is never returned.
+    """
+    total = max(0.0, float(total_dur))
+    if total <= 0:
+        return []
+    gap = max(0.5, float(max_gap))
+    points = sorted({
+        round(float(a), 3)
+        for a in (anchors or [])
+        if _is_finite_number(a) and 0 < float(a) <= total
+    })
+    if not points:
+        if total > gap:
+            points = [round(total / 2, 3)]
+        else:
+            return []
+    changed = True
+    while changed:
+        changed = False
+        bounds = [0.0] + [p for p in points if p < total] + [total]
+        for index in range(len(bounds) - 1):
+            if bounds[index + 1] - bounds[index] > gap + 1e-9:
+                mid = round((bounds[index] + bounds[index + 1]) / 2, 3)
+                if 0 < mid < total and mid not in points:
+                    points.append(mid)
+                    points.sort()
+                    changed = True
+                    break
+    return points
+
+
+def _is_finite_number(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return number == number and number not in (float("inf"), float("-inf"))
+
+
+def split_dialogue_into_beats(segments, max_sentences=3, max_seconds=20.0):
+    """J-R4: split narration segments into beats of <= max_sentences and <= max_seconds.
+
+    Segments may be (text, duration) tuples or {"text": ..., "duration": ...}
+    dicts (the normalized _narration_segments form). A single sentence
+    longer than max_seconds stays alone in its beat: sentences are never
+    cut in the middle.
+    """
+    beats = []
+    current = []
+    current_dur = 0.0
+    for item in segments or []:
+        if isinstance(item, dict):
+            text, duration = item.get("text", ""), item.get("duration", 0)
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            text, duration = item[0], item[1]
+        else:
+            continue
+        try:
+            duration = float(duration)
+        except (TypeError, ValueError):
+            continue
+        if duration <= 0 or not str(text or "").strip():
+            continue
+        if current and (len(current) >= max_sentences or current_dur + duration > max_seconds):
+            beats.append(current)
+            current, current_dur = [], 0.0
+        current.append((str(text), duration))
+        current_dur += duration
+    if current:
+        beats.append(current)
+    return beats

@@ -145,6 +145,11 @@ def single_word_fallback_queries(queries, limit=2):
     decision, so a forehead-thermometer medical photo stays rejected.
     Only the first `limit` distinct words are returned, in query order, so
     the most topical word ("thermometer") is tried first.
+    J-R1 (run 48935236439): bare "gauge" is never returned — it is a poison
+    word on Pixabay (Chernobyl control rooms, military dashboards, espresso
+    machines all score 0.24-0.29 on it), so "thermometer" stays the first
+    fallback and a gauge scene falls back to "temperature"/"measurement"
+    instead of re-querying "gauge" alone.
     """
     generic_words = set()
     for phrase in EDITOR_GENERIC_TERMS:
@@ -158,11 +163,68 @@ def single_word_fallback_queries(queries, limit=2):
         for word in _EDITOR_WORD_SPLIT.split(str(query or "").lower()):
             if len(word) < 4 or word in generic_words or word in seen:
                 continue
+            if word == "gauge":
+                continue
             seen.add(word)
             words.append(word)
             if len(words) >= max(0, int(limit or 0)):
                 return words
     return words
+
+
+def reject_vetoed_manifest_assets(manifest, query=""):
+    """渲染前攔截 manifest 裡已被 domain 否決清單命中的素材（J-R1）.
+
+    `manifest` 是 story_broll_manifest 類 dict（或含 "items"/"assets"/
+    "timeline" 列表的 dict）：掃描每項素材的 title／tags（再加它自己的
+    search_query 當場景查詢），命中 domain_mismatch_reason（gauge／
+    medical／grocery／statistics 任一）就剔除，並把剔除紀錄寫進 manifest
+    的 "rejected_assets"（每筆含 asset_id／title／rejected_reason），不得
+    靜默跳過。回傳 (kept_manifest, rejected_list)；傳入的 manifest 不改
+    動（回傳淺拷貝）。每項的查詢優先取 item 自身的 search_query／query
+    欄位，取不到才用 `query` 參數的場景查詢。
+    """
+    if isinstance(manifest, dict):
+        items = None
+        items_key = None
+        for key in ("source_assets", "items", "assets", "timeline", "segments"):
+            if isinstance(manifest.get(key), list):
+                items = manifest[key]
+                items_key = key
+                break
+        if items is None:
+            return dict(manifest), []
+        kept = dict(manifest)
+    elif isinstance(manifest, list):
+        items = manifest
+        items_key = None
+        kept = list(manifest)
+    else:
+        return manifest, []
+    kept_items = []
+    rejected = []
+    for item in items:
+        if not isinstance(item, dict):
+            kept_items.append(item)
+            continue
+        item_query = (
+            item.get("search_query") or item.get("query") or query or ""
+        )
+        reason = domain_mismatch_reason(item, item_query)
+        if reason:
+            rejected.append({
+                "asset_id": item.get("asset_id") or item.get("id") or "",
+                "title": str(item.get("title") or ""),
+                "rejected_reason": reason,
+            })
+            continue
+        kept_items.append(item)
+    if items_key is not None:
+        kept[items_key] = kept_items
+        prior = list(kept.get("rejected_assets") or [])
+        kept["rejected_assets"] = prior + rejected
+        return kept, rejected
+    return kept_items, rejected
 
 
 def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
@@ -566,6 +628,28 @@ GROCERY_DOMAIN_PHRASES = frozenset({
     "grocery shopping",
 })
 
+# 量表／儀表領域詞彙（J-R1，run 48935236439）：「gauge」這個查詢詞本身
+# 就是毒——Pixabay 上 "gauge" 搜回來的頭部結果是車諾比控制室、軍車儀
+# 表板、咖啡機、汽車儀表板；CLIP 對 "gauge" 打 0.24–0.29 高分，因為
+# 那些畫面確實都是「真 gauge」，現有 medical／grocery／statistics 三類
+# 否決攔不住。場景本身不含該領域詞時才否決（真正講核電／咖啡／軍武的
+# 節目不受影響）；「dashboard」只在查詢不含汽車主題時否決（汽車主題的
+# 節目講儀表板是合理的）。單一強詞即否決（chernobyl 一詞已足夠定性），
+# 不像醫療類需兩個詞——核災現場配比特幣週期頂部是完全離題。
+GAUGE_DOMAIN_TERMS = frozenset({
+    "chernobyl", "nuclear", "reactor", "military", "tank", "espresso",
+    "coffee", "dashboard",
+})
+
+GAUGE_DOMAIN_PHRASES = frozenset({
+    "control room", "power plant", "car dashboard", "nuclear power",
+})
+
+# 汽車主題詞：查詢含這些詞時，"dashboard" 不否決（節目本身在講車）。
+CAR_THEME_TERMS = frozenset({
+    "car", "vehicle", "automobile", "driving", "driver", "auto",
+})
+
 # 統計需求詞：場景明確要鐘形曲線／統計圖表時，素材必須帶有統計證據，
 # 否則藍色抽象背景（Pixabay 45902、45903）會靠「data」一詞混進來。
 # 「data」刻意不在證據詞內——它太泛，抽象背景的標籤裡一定有 data。
@@ -644,6 +728,51 @@ def query_has_grocery_domain(query, terms=None):
     return bool(words & GROCERY_DOMAIN_TERMS)
 
 
+def _gauge_domain_hits(asset):
+    """量表領域命中集合（詞＋片語），供否決與汽車主題例外共用。"""
+    asset = asset or {}
+    text = " ".join([
+        str(asset.get("title") or ""),
+        str(asset.get("tags") or ""),
+    ])
+    words = _domain_words(text)
+    hits = set(words & GAUGE_DOMAIN_TERMS)
+    normalized = re.sub(r"[^a-z0-9]+", " ", text.lower())
+    for phrase in GAUGE_DOMAIN_PHRASES:
+        if re.sub(r"[^a-z0-9]+", " ", phrase) in normalized:
+            hits.add(phrase)
+    return hits
+
+
+def asset_has_gauge_domain(asset):
+    """標題／標籤是否屬於量表錯配領域（車諾比／核電／軍武／咖啡機儀表）。
+
+    任一強詞或片語命中即成立；「dashboard」單獨出現也算（汽車儀表板
+    同樣是溫度計場景的錯配），查詢本身含汽車主題時由呼叫端放行。
+    """
+    return bool(_gauge_domain_hits(asset))
+
+
+def query_has_gauge_domain(query, terms=None):
+    """查詢或編輯器建議詞是否本身就是量表領域主題（核電／咖啡／軍武）。"""
+    texts = [str(query or "")]
+    texts.extend(str(term or "") for term in (terms or []))
+    joined = " ".join(texts).lower()
+    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", joined))
+    if words & GAUGE_DOMAIN_TERMS:
+        return True
+    return _domain_phrase_hit(joined, GAUGE_DOMAIN_PHRASES)
+
+
+def query_has_car_theme(query, terms=None):
+    """查詢或編輯器建議詞是否本身就是汽車主題（dashboard 不否決的例外）。"""
+    texts = [str(query or "")]
+    texts.extend(str(term or "") for term in (terms or []))
+    joined = " ".join(texts).lower()
+    words = set(re.findall(r"[a-z0-9][a-z0-9\-]*", joined))
+    return bool(words & CAR_THEME_TERMS)
+
+
 def statistics_evidence_missing(asset, query, terms=None):
     """場景明確要求統計圖表，但素材沒有任何統計證據。
 
@@ -687,6 +816,14 @@ def domain_mismatch_reason(asset, query, terms=None):
         return "grocery_domain_mismatch"
     if statistics_evidence_missing(asset, query, terms):
         return "statistics_evidence_missing"
+    gauge_hits = _gauge_domain_hits(asset)
+    if gauge_hits and not query_has_gauge_domain(query, terms):
+        # 汽車主題例外：命中只有 "dashboard"（或 car dashboard 片語）且
+        # 查詢本身在講車時不否決；其他量表詞（chernobyl／nuclear／
+        # military／espresso 等）不受此例外影響。
+        car_only = gauge_hits <= {"dashboard", "car dashboard"}
+        if not (car_only and query_has_car_theme(query, terms)):
+            return "gauge_domain_mismatch"
     return ""
 
 
