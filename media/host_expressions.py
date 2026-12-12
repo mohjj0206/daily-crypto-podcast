@@ -6,6 +6,9 @@
 - cat_shocked_react.mp4：以太喵驚訝反應
 - dog_shocked_react.mp4：比特汪驚訝反應
 - cat_think_nod_smug_ez.mp4：以太喵思考點頭／得意反應
+- assets/generated/reusable/cat_laugh_react.mp4：以太喵大笑 3 秒（由
+  cat_single.png 模型生成，2026-12-12 逐幀驗證通過，像真度完整保留；
+  合成音已移除。可重用庫 assets/generated/＋MANIFEST.json，勿重生成）
 - cat_single.png / dog_single.png：兩位主持人靜態單人圖（聆聽／待機用）
 - avatar.png：雙主持人合併靜態圖（avatars.py 會左右切半當備援）
 
@@ -22,6 +25,8 @@ EXPRESSION_ASSETS = {
     "cat_shocked": "cat_shocked_react.mp4",
     "dog_shocked": "dog_shocked_react.mp4",
     "cat_nod_smug": "cat_think_nod_smug_ez.mp4",
+    # H6：貓大笑反應（2026-12-12 模型生成測試通過，存入可重用庫）。
+    "cat_laugh": "assets/generated/reusable/cat_laugh_react.mp4",
     "cat_still": "cat_single.png",
     "dog_still": "dog_single.png",
 }
@@ -29,9 +34,12 @@ EXPRESSION_ASSETS = {
 # 情境 → 主持人 → 說話／聆聽／反應素材。reaction 為 None 代表該情境沒有
 # 專屬反應短片，渲染端只做說話／聆聽切換，不硬套不相關的反應。
 HOST_EXPRESSION_MAP = {
-    # 講冷笑話：說話者用說話動畫，另一位維持聆聽靜態；沒有專屬笑／大笑短片。
+    # 講冷笑話：說話者用說話動畫，另一位維持聆聽靜態；貓有大笑反應短片
+    # （assets/generated/reusable/cat_laugh_react.mp4，2026-12-12 驗證通過），
+    # 狗仍沒有對等素材。
     "joke": {
-        "cat": {"speaking": "cat_vtober.mp4", "listening": "cat_single.png", "reaction": None},
+        "cat": {"speaking": "cat_vtober.mp4", "listening": "cat_single.png",
+                "reaction": "assets/generated/reusable/cat_laugh_react.mp4"},
         "dog": {"speaking": "dor_vtober.mp4", "listening": "dog_single.png", "reaction": None},
     },
     # 被捧（判斷獲證據支持）：只有以太喵有點頭得意短片；比特汪沒有對等素材。
@@ -66,12 +74,11 @@ HOST_EXPRESSION_MAP = {
 }
 
 # 明確缺的素材（不要編造檔名；補素材前渲染端只能用說話／聆聽靜態代替）：
-# - 冷笑話／大笑反應短片：貓、狗都沒有。
+# - 冷笑話／大笑反應短片：貓已有（cat_laugh_react.mp4），狗還沒有。
 # - 被吐槽反應短片：貓、狗都沒有。
 # - 嚴肅風險專屬表情短片：貓、狗都沒有（只能用靜態聆聽，不可套歡樂表情）。
 # - 得意／點頭反應短片：只有貓有（cat_think_nod_smug_ez.mp4），狗沒有。
 MISSING_EXPRESSIONS = [
-    {"scenario": "joke", "host": "cat", "missing": "冷笑話／大笑反應短片"},
     {"scenario": "joke", "host": "dog", "missing": "冷笑話／大笑反應短片"},
     {"scenario": "teased", "host": "cat", "missing": "被吐槽反應短片"},
     {"scenario": "teased", "host": "dog", "missing": "被吐槽反應短片"},
