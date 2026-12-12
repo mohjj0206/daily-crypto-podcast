@@ -67,7 +67,9 @@ def main():
     )
     video_output = root / "revideo_smoke_video_broll.mp4"
     video_scene = dict(scene)
-    video_scene["visual_direction"] = dict(scene["visual_direction"], media_composition="split_right")
+    # H7：B-roll 場景一律全幅、不疊簡報卡片——split_right 也不再有文字欄，
+    # media_composition 只影響已停用的疊層計畫，故改 full_bleed。
+    video_scene["visual_direction"] = dict(scene["visual_direction"], media_composition="full_bleed")
     render_slide_video(
         2, video_scene, 2.0, [0.2, 0.8, 1.4], str(video_path), None,
         "Revideo production smoke", frame_count=60,
@@ -175,6 +177,65 @@ def main():
         )
         layout_outputs.append(output)
 
+    # H1：原生 evidence＋長內文（run 48919217824 R1：S2／S4 重製時
+    # Evidence 內文換行超 5 行、舊程式直接 throw 整幕死亡）。
+    # 內文約 200 字、42px 約 6 行，降級後必須成功渲染（縮字／截斷），
+    # 不得再 throw。
+    long_evidence_scene = {
+        "title": "MVRV 只看全市場平均",
+        "layout": "evidence",
+        "body": "MVRV 只看全市場平均，長短期持有者行為不同，沉睡幣拉低平均成本，"
+                "搭配其他指標一起看才完整，單一指標不能代表整體市場趨勢，"
+                "低於 1 不保證見底，高於 3.5 不代表明天必跌，溫度計量的是狀態不是水晶球。",
+        "quote": "單一指標不能代表整體市場趨勢",
+        "source": "交叉比對鏈上數據與公開報告",
+    }
+    long_evidence_output = root / "revideo_smoke_evidence_long_body.mp4"
+    render_slide_video(
+        20, long_evidence_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo native evidence long body smoke", frame_count=60,
+        output_path=str(long_evidence_output), audit_path=str(audit),
+    )
+    layout_outputs.append(long_evidence_output)
+
+    # H6：comparison 巨大數字（range_chart → 左右大數字＋結論橫條）與
+    # document 逐段藍底亮起。兩者都走 _scene_payload 的新欄位，必須
+    # 成功渲染，不得因 payload 缺欄位而壞版。
+    big_number_scene = {
+        "title": "MVRV 的四個冷熱區間",
+        "layout": "comparison",
+        "range_chart": {
+            "edge_left": "＜1",
+            "edge_right": "＞3.5",
+            "zones": [{"label": "平均虧損"}, {"label": "溫和獲利"},
+                      {"label": "獲利偏高"}, {"label": "極端獲利"}],
+        },
+        "lines": ["平均虧損：熊市末段常出現", "溫和獲利：復甦盤整",
+                  "獲利偏高：留意賣壓", "極端獲利：頂部常出現"],
+    }
+    big_number_output = root / "revideo_smoke_comparison_big_numbers.mp4"
+    render_slide_video(
+        21, big_number_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo comparison big numbers smoke", frame_count=60,
+        output_path=str(big_number_output), audit_path=str(audit),
+    )
+    layout_outputs.append(big_number_output)
+
+    document_scene = {
+        "title": "量子電腦逼近，比特幣還剩多少時間",
+        "layout": "document",
+        "lines": ["第一段：研究指出量子糾錯效率大幅提升",
+                  "第二段：編碼效率從 98 個物理位元降到 48 個"],
+        "source": "Nature 論文摘要",
+    }
+    document_output = root / "revideo_smoke_document.mp4"
+    render_slide_video(
+        22, document_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo document layout smoke", frame_count=60,
+        output_path=str(document_output), audit_path=str(audit),
+    )
+    layout_outputs.append(document_output)
+
     outputs = (image_output, video_output, native_output, chart_output, title_only_output, *layout_outputs)
     for output in outputs:
         if not output.is_file() or output.stat().st_size < 1024:
@@ -191,19 +252,22 @@ def main():
     ):
         raise RuntimeError("Revideo smoke audit did not persist renderer-declared text geometry.")
     broll_rows = [row for row in rows if row.get("media_role") == "broll"]
+    # H7（Mo 2026-12-12）：全幅場景幕不疊任何簡報卡片——B-roll 稽核的文字
+    # 元素必須是空的（字幕由後端 ffmpeg 燒錄，不在 Revideo 疊層裡）。
+    # 舊契約「B-roll 必須有 media_caption」已廢止：有字幕卡就是 H7 失敗。
     if not broll_rows or any(
-        not any(item.get("role") == "media_caption" for item in (row.get("text_layout") or {}).get("elements", []))
+        (row.get("text_layout") or {}).get("elements")
         for row in broll_rows
     ):
-        raise RuntimeError("Revideo B-roll smoke did not render the required Chinese caption text.")
+        raise RuntimeError("Revideo B-roll smoke rendered slide cards over full-frame media (H7).")
     if {row.get("media_role") for row in rows} != {"broll", "native"}:
         raise RuntimeError("Revideo smoke audit did not exercise both real-media and native layouts.")
     broll_compositions = {
         (row.get("media") or {}).get("composition")
         for row in rows if row.get("media_role") == "broll"
     }
-    if not {"full_bleed", "split_right"}.issubset(broll_compositions):
-        raise RuntimeError("Revideo smoke audit did not exercise multiple B-roll compositions: " + repr(broll_compositions))
+    if broll_compositions != {"full_bleed"}:
+        raise RuntimeError("Revideo smoke B-roll scenes must all be full_bleed (H7): " + repr(broll_compositions))
     expected_layouts = {
         "bar_comparison", "process_flow", "comparison", "evidence", "timeline", "data",
     }
