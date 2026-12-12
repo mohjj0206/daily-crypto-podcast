@@ -184,7 +184,21 @@
         ],
         "visual_prompt": "Documentary footage of blockchain analytics dashboards on large monitors, transaction flow visualizations, analysts reviewing on-chain data, realistic screen glow, no readable invented text",
         "visual_query": "blockchain analytics dashboard on-chain data monitors",
-        "visual_type": "broll"
+        "visual_type": "broll",
+        "chart_spec": {
+          "kind": "mvrv_formula",
+          "title": "MVRV 怎麼算",
+          "numerator": "市值",
+          "numerator_detail": "現在價格 × 流通量",
+          "denominator": "實現市值",
+          "denominator_detail": "每顆幣最後移動價加總",
+          "equivalence": "= 現在價格 ÷ 實現價格",
+          "readings": [
+            "= 1：等於全市場平均成本",
+            "> 1：平均在賺錢",
+            "< 1：平均在賠錢"
+          ]
+        }
       },
       {
         "big": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
@@ -362,7 +376,26 @@
         ],
         "visual_prompt": "Documentary footage of a statistician reviewing bell curve distribution charts on a monitor, standard deviation visualization, calm research atmosphere, no text, no illustration",
         "visual_query": "statistics bell curve standard deviation chart monitor",
-        "visual_type": "broll"
+        "visual_type": "broll",
+        "chart_spec": {
+          "kind": "zscore_bell_curve",
+          "title": "MVRV Z-Score：偏離正常幾個標準差",
+          "formula": "Z-Score = (市值 − 實現市值) ÷ 市值歷史標準差",
+          "low_z": 0.0,
+          "high_z": 7.0,
+          "low_label": "低於 0：低估，底部常出現",
+          "high_label": "高於 7：極端高估，頂部常出現",
+          "markers": [
+            {
+              "z": 9.4,
+              "label": "2017-12 約 9.4"
+            },
+            {
+              "z": 7.2,
+              "label": "2021-02 約 7.2"
+            }
+          ]
+        }
       },
       {
         "big": "實戰三步驟：區間、方向、再看誰在賺錢",
@@ -430,7 +463,40 @@
         ],
         "visual_prompt": "Documentary footage of a person reviewing an on-chain dashboard step by step, checking zones, trend direction and holder cohorts, focused analytical workflow, no readable invented text",
         "visual_query": "analyst reviewing crypto dashboard charts step by step",
-        "visual_type": "broll"
+        "visual_type": "broll",
+        "chart_spec": {
+          "kind": "holder_steps",
+          "title": "實戰三步驟：區間、方向、再看誰在賺錢",
+          "steps": [
+            {
+              "label": "區間",
+              "detail": "先確認 MVRV 落在哪一段：低於 1、1–2.4、2.4–3.5、高於 3.5"
+            },
+            {
+              "label": "方向和速度",
+              "detail": "0.8 爬回 1.2 是虧損修復；3.2 衝到 3.6 是賣壓累積"
+            },
+            {
+              "label": "拆持有者",
+              "detail": "拆短期與長期持有者，看是誰在賺錢"
+            }
+          ],
+          "cohorts": [
+            {
+              "label": "短期持有者",
+              "detail": "MVRV 變化快，反映最近買進的人賺賠"
+            },
+            {
+              "label": "長期持有者",
+              "detail": "變化比較慢，反映老手的成本"
+            }
+          ],
+          "warning": "短期大賺、長期觀望 → 漲幅主要由新錢推動，結構較脆弱",
+          "examples": [
+            "2022-11 MVRV 約 0.72",
+            "2024-03 MVRV 約 2.8"
+          ]
+        }
       },
       {
         "big": "限制與用法：溫度計量的是全市場，不是你手上的幣",
