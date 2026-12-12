@@ -107,7 +107,7 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         self.assertEqual(kwargs["privacy_status"], "private")
         self.assertTrue(kwargs["publish_engagement"])
         self.assertEqual(kwargs["engagement_comment"], "本集資料來源與補充")
-        self.assertTrue(kwargs["append_ledger_url"])
+        self.assertNotIn("append_ledger_url", kwargs)
         self.assertEqual(kwargs["comment_asset"], "置頂留言")
         self.assertTrue(kwargs["add_to_playlist"])
 

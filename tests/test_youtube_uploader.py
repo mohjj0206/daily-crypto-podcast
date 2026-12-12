@@ -112,7 +112,6 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 is_test=False,
                 publish_engagement=True,
                 engagement_comment="本集補充資訊",
-                append_ledger_url=True,
                 comment_asset="置頂留言",
                 add_to_playlist=False,
             )
@@ -121,7 +120,6 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
             youtube,
             "aB3_xYz-901",
             "本集補充資訊",
-            append_ledger_url=True,
             asset="置頂留言",
         )
 
@@ -143,13 +141,12 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 is_test=False,
                 publish_engagement=True,
                 engagement_comment="本集補充資訊",
-                append_ledger_url=True,
                 comment_asset="置頂留言",
                 add_to_playlist=True,
             )
         self.assertEqual(result["main_video_id"], "aB3_xYz-901")
         self.assertEqual(upload_main.call_args.kwargs["engagement_comment"], "本集補充資訊")
-        self.assertTrue(upload_main.call_args.kwargs["append_ledger_url"])
+        self.assertNotIn("append_ledger_url", upload_main.call_args.kwargs)
         self.assertEqual(upload_main.call_args.kwargs["comment_asset"], "置頂留言")
 
     def test_shared_insert_uses_requested_privacy_and_confirms_upload(self):
@@ -187,11 +184,12 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 self.assertTrue(youtube_uploader.upload_thumbnail(youtube, "aB3_xYz-901", thumb))
         youtube.thumbnails.return_value.set.return_value.execute.assert_called_once()
         self.assertTrue(youtube_uploader.publish_comment(
-            youtube, "aB3_xYz-901", "New episode", append_ledger_url=True
+            youtube, "aB3_xYz-901", "New episode"
         ))
         comment_body = youtube.commentThreads.return_value.insert.call_args.kwargs["body"]
         text = comment_body["snippet"]["topLevelComment"]["snippet"]["textOriginal"]
-        self.assertIn(youtube_uploader.LEDGER_URL, text)
+        self.assertEqual(text, "New episode")
+        self.assertNotIn("http", text)
 
     def test_shared_playlist_service_supports_existing_and_tutorial_lists(self):
         youtube = mock.Mock()
@@ -243,7 +241,6 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
                 "asset": "Special Topic",
                 "thumbnail_asset": "封面縮圖",
                 "engagement_comment": None,
-                "append_ledger_url": False,
                 "comment_asset": "互動留言",
             },
         )

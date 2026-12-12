@@ -282,8 +282,7 @@ def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
     """根據當日行情產生一則互動二選一留言文字。"""
     if show_dca:
         return (
-            f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}，DCA 帳本繼續紀律執行中！\n"
-            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
+            f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}！\n\n"
             "你這個月選擇「繼續定期定額、不管短線波動」還是「暫停一個月先觀望」？\n"
             "留言告訴比特汪與以太喵，讓我們一起追蹤你的策略！👇"
         )
@@ -322,7 +321,6 @@ def upload_main_video(
     publish_engagement=True, add_to_playlist=True, asset="主片",
     thumbnail_asset="封面縮圖",
     engagement_comment=None,
-    append_ledger_url=False,
     comment_asset="互動留言",
     playlist_title=None,
     create_playlist_if_missing=False,
@@ -373,7 +371,6 @@ def upload_main_video(
             youtube,
             video_id,
             comment_text,
-            append_ledger_url=bool(append_ledger_url),
             asset=comment_asset,
         )
     if add_to_playlist:
@@ -419,7 +416,6 @@ def upload_episode_outputs(
     playlist_asset="播放清單",
     playlist_after_shorts=False,
     engagement_comment=None,
-    append_ledger_url=False,
     comment_asset="互動留言",
 ):
     """Run the shared main → optional Shorts upload lifecycle for every programme.
@@ -453,7 +449,6 @@ def upload_episode_outputs(
         asset=main_asset,
         thumbnail_asset=main_thumbnail_asset,
         engagement_comment=engagement_comment,
-        append_ledger_url=bool(append_ledger_url),
         comment_asset=comment_asset,
         **main_upload_options,
     )
@@ -550,7 +545,6 @@ def upload_short_video(
     if description is None:
         short_description = with_reporting_disclaimer(
             f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
             + (f"▶️ 完整市場解析：{main_video_url}\n\n" if main_video_url else "")
             + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
             + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
@@ -598,16 +592,12 @@ def upload_short_video(
 
 
 PLAYLIST_EVERGREEN = "【幣看深潛｜加密貨幣百科】"
-# 2026-12-12 隱私鐵則：影片說明欄、Shorts 說明、置頂留言絕對不能出現
-# github.com 這類看得出個人帳號的原始網址（帳號名稱會連到個人專案）。
-# 公開帳本連結改走短網址轉接：短連結本身不含任何個人識別，點開才到
-# 專案頁。短連結由 is.gd 產生，2026-12-12 實測驗證：301 轉接到專案頁
-# 並回 HTTP 200。若短連結失效，發布前的 require_external_links_ok
-# 會擋下上傳，屆時應先把連結整段拿掉，不要硬放一個壞連結。
-# 舊短連結 is.gd/2JOYTF 曾跳轉到錯誤目標並回 404，
-# 已停用；真正的 DCA 公開帳本目標連結尚未確認，待 Mo 提供後再集中
-# 改這一個常數（屆時仍須走短網址轉接，不可直接貼原始網址）。
-LEDGER_URL = "https://is.gd/ys414S"
+# 2026-12-12 隱私鐵則（Mo 決定）：影片說明欄、Shorts 說明、置頂／互動
+# 留言絕對不能出現任何帳本連結或任何會透露個人專案／個人訊息的網址。
+# 原始專案網址與短網址轉接都已停用：短連結點開最終還是會落到個人
+# 專案頁，有風險，而且帳本連結不是重要的東西，直接拿掉。此處不再
+# 保留帳本連結常數；日後如需公開連結，必須先經 Mo 同意，且不得
+# 指向個人帳號或個人專案。
 
 
 def validate_external_links(urls, *, timeout=10, opener=None):
@@ -726,14 +716,12 @@ def upload_thumbnail(youtube, video_id, thumb_path, asset="封面縮圖"):
         return False
 
 
-def publish_comment(youtube, video_id, comment_text, append_ledger_url=False, asset="互動留言"):
-    """統一發布影片留言；可選擇補上公開帳本連結。"""
+def publish_comment(youtube, video_id, comment_text, asset="互動留言"):
+    """統一發布影片留言。隱私鐵則：留言絕對不補任何連結。"""
     text = str(comment_text or "").strip()
     if not text:
         print(f"{asset}內容為空，略過。")
         return False
-    if append_ledger_url and LEDGER_URL not in text:
-        text = f"{text}\n\n📊 公開帳本：{LEDGER_URL}"
     try:
         youtube.commentThreads().insert(
             part="snippet",
@@ -807,7 +795,6 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
     credits = str(broll_credits or rendered.get("broll_credits") or "").strip()
     description = with_reporting_disclaimer(
-        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{LEDGER_URL}\n\n"
         f"{REPORTING_POSITIONING}\n\n"
         f"{presentation.tutorial_badge(ep_id)}\n"
         f"{tutorial.get('lesson_title') or tutorial.get('title')}\n\n"
@@ -818,8 +805,7 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
     )
     short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description = with_reporting_disclaimer(
-        "完整教學：{main_video_url}\n"
-        f"📊 公開帳本：{LEDGER_URL}\n\n"
+        "完整教學：{main_video_url}\n\n"
         "結構示意，不構成投資建議。"
         + (("\n\n" + credits) if credits else "")
         + "\n#Shorts #幣看深潛 #比特幣"

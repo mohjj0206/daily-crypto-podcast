@@ -359,7 +359,6 @@ def main():
     # 並可能讓說明欄第一個時間戳不是 00:00，導致 YouTube 不建立章節。
     yt_description = with_reporting_disclaimer(
         (f"{highlights_block}\n\n" if highlights_block else "")
-        + f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
         + broll_credits
         + f"{main_render['v_desc']}"
     )
@@ -370,9 +369,6 @@ def main():
     upload_result = {}
     if enable_yt:
         print("[5/5] 上傳至 YouTube 並發布頻道互動...")
-        # 發布前驗證說明欄連結確為 HTTP 200；舊 is.gd 短連結曾跳轉到 404，
-        # 不可在未驗證的情況下把壞連結發出去。
-        youtube_uploader.require_external_links_ok([youtube_uploader.LEDGER_URL])
         youtube = youtube_uploader.build_youtube_client()
         upload_result = youtube_uploader.upload_episode_outputs(
             youtube,
@@ -433,7 +429,6 @@ def main():
     main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
     short_description = with_reporting_disclaimer(
         f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
         f"▶️ 完整市場解析：{main_video_url}\n\n"
         + broll_credits
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
