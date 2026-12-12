@@ -593,6 +593,243 @@ def verify_mini_story(tmp: Path):
               "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+# ---------------------------------------------------------------- H1–H6（本輪）
+def verify_h_round(tmp: Path):
+    """run 48919217824（9/13）之後的一次修好：H1–H6 小規模驗證。"""
+    # H1：Evidence 守衛不再 throw——Revideo 端降級、Python 端改走 document。
+    try:
+        episode = (ROOT / "revideo_engine" / "src" / "scenes" / "episode.tsx").read_text(encoding="utf-8")
+        no_throw = "Evidence 文字配置超出卡片高度" not in episode
+        has_degrade = "fittedFontSize" in episode and "detailMaxLines = fittedMaxLines" in episode
+        check("Mini Story", "H1 Evidence 守衛降級（Revideo 不再 throw）",
+              "PASS" if no_throw and has_degrade else "FAIL",
+              "throw 已移除、縮字／縮行降級在場" if no_throw and has_degrade else "仍有 throw 或無降級")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H1 Evidence 守衛降級", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        from scripts.story_pages import prepare_native_fallback_page
+
+        long_body = "這是一段很長的證據內文，" * 20
+        rerouted = prepare_native_fallback_page({"layout": "evidence", "body": long_body, "lines": []})
+        check("Mini Story", "H1 長內文 evidence 改走 document 版型",
+              "PASS" if rerouted.get("layout") == "document" else "FAIL",
+              f"layout={rerouted.get('layout')}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H1 長內文 evidence 改走 document 版型", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        from media import revideo_renderer
+        import build_minimal_story
+
+        has_tail = hasattr(revideo_renderer, "LAST_NODE_ERROR_TAIL")
+        has_helper = hasattr(build_minimal_story, "_node_error_tail")
+        check("Mini Story", "H1 node 錯誤尾段進 preflight 紀錄",
+              "PASS" if has_tail and has_helper else "FAIL",
+              "LAST_NODE_ERROR_TAIL＋_node_error_tail 在場" if has_tail and has_helper else "缺掛鉤")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H1 node 錯誤尾段進 preflight 紀錄", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H2：溫度計釘選＋程式溫度計圖（均亮 62.1，遠高於 40 下限）。
+    try:
+        from media.native_charts import render_thermometer_gauge
+
+        out = tmp / "thermometer_gauge.png"
+        render_thermometer_gauge(str(out))
+        from PIL import Image
+
+        img = Image.open(out).convert("L")
+        pixels = list(img.getdata())
+        mean_luma = sum(pixels) / len(pixels)
+        check("Mini Story", "H2 程式溫度計圖渲染＋亮度",
+              "PASS" if img.size == (1920, 1080) and mean_luma >= 40 else "FAIL",
+              f"尺寸 {img.size}、平均亮度 {mean_luma:.1f}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H2 程式溫度計圖渲染＋亮度", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        from media_asset_library import PINNED_PHOTO_IDS
+
+        pinned = PINNED_PHOTO_IDS.get("thermometer", ())
+        check("Mini Story", "H2 溫度計釘選照片（434313、1193537）",
+              "PASS" if "434313" in pinned and "1193537" in pinned else "FAIL",
+              f"pinned={pinned}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H2 溫度計釘選照片", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H3：兩道關卡對齊為 0.22（選片否決線＝預檢門檻）。
+    try:
+        from broll_engine import CLIP_EDITOR_VETO_FLOOR, _editor_keyword_decision, _candidate_fields
+        from media.broll_visual_relevance import MIN_MEAN_SIMILARITY
+        from media_asset_library import IMAGE_CLIP_VETO_FLOOR
+
+        aligned = (CLIP_EDITOR_VETO_FLOOR == MIN_MEAN_SIMILARITY == 0.22
+                   and IMAGE_CLIP_VETO_FLOOR == 0.22)
+        decision = _editor_keyword_decision(
+            _candidate_fields({"title": "financial market chart",
+                               "tags": "stock market trading", "creator": ""}),
+            "financial market chart",
+            {"available": True, "accepted": False, "score": 0.18,
+             "reason": "visual_similarity_below_threshold"})
+        rejected = (not decision["accepted"]
+                    and decision["reason"] == "clip_unrelated_below_floor")
+        check("Mini Story", "H3 選片／預檢 CLIP 門檻對齊 0.22、0.18 選片即否決",
+              "PASS" if aligned and rejected else "FAIL",
+              f"影片線={CLIP_EDITOR_VETO_FLOOR}、預檢={MIN_MEAN_SIMILARITY}、圖片線={IMAGE_CLIP_VETO_FLOOR}、0.18 判定={decision.get('reason')}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H3 選片／預檢 CLIP 門檻對齊", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H5：E 方案——句內音高輪廓。紙面女聲 ≥3.3 才放行（紙面→實測校正），
+    # 男聲 ≥2.8；單一長嚴肅句內至少 2 個不同音高（3 秒窗量得到變化）。
+    try:
+        import re
+        from scripts import voice_text
+
+        dialogue = (
+            "[serious]頂部方面，2013 年兩次高點的 MVRV 大約在 5.4 到 5.7，2017 年 12 月大約 3.9。"
+            "[debate]可是這個推論真的成立嗎？"
+            "[serious]其實市場長大了。越來越多資金用比較高的價格買進並長期持有，實現市值跟著墊高。"
+            "[data]2015 年 1 月跌破 1，2018 年 12 月大約 0.85，2020 年 3 月大約 0.85。"
+            "[excited]價格創新高，但 MVRV 只到 2.8！"
+            "[serious]所以如果還在等 MVRV 衝到 3.7 才要動作，可能會等到一個市場再也不去的數字。"
+        )
+        def paper_std(scale):
+            ssml = voice_text.build_ssml_inner(dialogue, pitch_scale=scale)
+            pitches = [float(v) for v in re.findall(r'pitch="([+-][\d.]+)st"', ssml)]
+            mean = sum(pitches) / len(pitches)
+            return math.sqrt(sum((v - mean) ** 2 for v in pitches) / len(pitches))
+        female_std = paper_std(1.25)
+        male_std = paper_std(1.0)
+        single = voice_text.build_ssml_inner("[serious]風險仍然存在，而且比想像中更嚴重，必須謹慎看待。")
+        single_pitches = sorted({float(v) for v in re.findall(r'pitch="([+-][\d.]+)st"', single)})
+        ok = female_std >= 3.3 and male_std >= 2.8 and len(single_pitches) >= 2
+        check("Mini Story", "H5 E 方案紙面校正（女 ≥3.3、男 ≥2.8、句內有輪廓）",
+              "PASS" if ok else "FAIL",
+              f"女紙面 {female_std:.2f}st、男紙面 {male_std:.2f}st、單句音高 {single_pitches}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H5 E 方案紙面校正", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H6：版型（comparison 巨大數字、document 逐段）＋Shorts 標題底板＋頭像情緒。
+    try:
+        from media.revideo_renderer import _scene_payload
+
+        payload = _scene_payload({
+            "layout": "comparison",
+            "range_chart": {"edge_left": "＜1", "edge_right": "＞3.5",
+                            "zones": [{"label": "平均虧損"}, {"label": "溫和獲利"}]},
+            "lines": ["平均虧損：熊市末段常出現", "極端獲利：頂部常出現"],
+        }, 60.0, media_role="native")
+        doc_payload = _scene_payload(
+            {"layout": "document", "lines": ["第一段", "第二段"]},
+            60.0, reveal_seconds=[2.0, 5.0], media_role="native")
+        ok = (payload["leftBigNumber"] == "＜1" and payload["rightBigNumber"] == "＞3.5"
+              and "平均虧損" in payload["conclusionBar"]
+              and len(doc_payload["paragraphs"]) == 2
+              and doc_payload["paragraphs"][0]["revealAt"] == 2.0)
+        check("Mini Story", "H6 comparison 巨大數字＋document 逐段 payload",
+              "PASS" if ok else "FAIL",
+              f"數字 {payload['leftBigNumber']}/{payload['rightBigNumber']}、段落 {len(doc_payload['paragraphs'])}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H6 comparison/document payload", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        short_source = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        plated = "background:rgba(4,12,26,.88)" in short_source
+        check("Mini Story", "H6 Shorts 標題加深色底板（不再裸貼 B-roll）",
+              "PASS" if plated else "FAIL", "標題底板在場" if plated else "無底板")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H6 Shorts 標題底板", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        from media.emotional_reactions import build_emotion_intervals, build_reaction_intervals
+        from media.host_expressions import expression_for
+
+        events = [{"start": 20.0, "end": 24.0, "text": "比特幣突破歷史新高了！"}]
+        speakers = {"F": [(20.0, 24.0)], "M": []}
+        emotion = build_emotion_intervals(events, speakers)
+        laugh = build_reaction_intervals(
+            [{"start": 10.0, "end": 14.0, "text": "哈哈，這個冷笑話不錯吧。"}],
+            {"F": [(10.0, 14.0)], "M": []})
+        joke = expression_for("joke", "cat")
+        ok = (len(emotion["cat"]) == 1 and emotion["cat"][0]["emotion"] == "excited"
+              and len(laugh["cat_laugh"]) == 1 and joke["reaction_exists"])
+        check("Mini Story", "H6 頭像情緒（excited 脈衝＋貓大笑 clip 已接線）",
+              "PASS" if ok else "FAIL",
+              f"excited 段 {len(emotion['cat'])}、大笑段 {len(laugh['cat_laugh'])}、clip 存在={joke['reaction_exists']}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H6 頭像情緒", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H7（Mo 2026-12-12）：一句旁白一張全幅畫面——場景全幅放場景、上面不疊
+    # 簡報卡片；數據段才切投影片、投影片背後不放 B-roll。
+    try:
+        from media.revideo_renderer import _is_data_slide_scene, _scene_payload
+        from media.slide_layout_telemetry import build_revideo_text_layout
+
+        broll_payload = _scene_payload(
+            {"title": "MVRV 是溫度計", "layout": "evidence",
+             "lines": ["低於 1 不保證見底", "高於 3.5 不代表明天必跌"]},
+            60.0, media_path="/production-assets/thermometer.mp4",
+            media_role="broll")
+        data_scene = {"layout": "comparison",
+                      "range_chart": {"edge_left": "＜1", "edge_right": "＞3.5", "zones": [{"label": "虧損"}]}}
+        scene_scene = {"layout": "evidence", "lines": ["低於 1 不保證見底"]}
+        chart_scene = {"layout": "evidence", "chart_spec": {"kind": "thermometer_gauge"}}
+        layout = build_revideo_text_layout(broll_payload, 1)
+        ok = (broll_payload.get("fullFrameMedia") is True
+              and broll_payload.get("overlay") is None
+              and _is_data_slide_scene(data_scene)
+              and _is_data_slide_scene(chart_scene)
+              and not _is_data_slide_scene(scene_scene)
+              and layout["element_count"] == 0)
+        check("Mini Story", "H7 全幅場景（B-roll 無疊層、數據幕才走投影片）",
+              "PASS" if ok else "FAIL",
+              f"fullFrame={broll_payload.get('fullFrameMedia')}、overlay={broll_payload.get('overlay')}、"
+              f"數據幕判定={_is_data_slide_scene(data_scene)}/{_is_data_slide_scene(chart_scene)}/"
+              f"{_is_data_slide_scene(scene_scene)}、稽核文字數={layout['element_count']}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H7 全幅場景", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        episode = (ROOT / "revideo_engine" / "src" / "scenes" / "episode.tsx").read_text(encoding="utf-8")
+        ok = ("isFullFrameMedia" in episode
+              and "fullFrameMedia" in episode
+              and "fallbackOverlay(title, titleFontSize)" in episode)
+        check("Mini Story", "H7 Revideo 全幅幕跳過 fallback 標題卡",
+              "PASS" if ok else "FAIL",
+              "isFullFrameMedia＋空疊層在場" if ok else "缺全幅守衛")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H7 Revideo 全幅幕", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # H7 Shorts：背景影片不循環、蓋不滿改照片推鏡、視覺與文字分區。
+    try:
+        from media.story_slides import _broll_background_html
+
+        video_html = _broll_background_html(str(ROOT / "assets" / "generated" / "reusable" / "cat_laugh_react.mp4"))
+        short_source = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        zone_split = ("height:47%" in short_source and "top:940px" in short_source
+                      and "shortStillZoom" in short_source)
+        video_tag = video_html.split("<video")[1].split(">")[0]
+        no_loop = " loop" not in video_tag
+        helpers = ("_probe_short_media_duration_seconds" in short_source
+                   and "fetch_pixabay_image_reel" in short_source)
+        ok = no_loop and zone_split and helpers
+        check("Mini Story", "H7 Shorts 不循環＋照片推鏡＋視覺文字分區",
+              "PASS" if ok else "FAIL",
+              f"影片無 loop={no_loop}、分區＋慢推={zone_split}、蓋不滿改照片={helpers}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H7 Shorts 不循環", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        # 分區幾何：文字區頂（940px）必須在視覺區底（47% × 1920 = 902px）之下，
+        # 兩區零重疊——逐幀驗收「簡報蓋住素材超過一半」即不通過的靜態保證。
+        import re as _re
+
+        short_source = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        visual = _re.search(r"\.broll\{\{[^}]*height:(\d+)%", short_source)
+        copy = _re.search(r"\.copy\{\{[^}]*top:(\d+)px", short_source)
+        visual_bottom = float(visual.group(1)) / 100 * 1920 if visual else -1
+        copy_top = float(copy.group(1)) if copy else -1
+        ok = visual is not None and copy is not None and copy_top >= visual_bottom
+        check("Mini Story", "H7 Shorts 分區零重疊（文字頂 ≥ 視覺底）",
+              "PASS" if ok else "FAIL",
+              f"視覺底 {visual_bottom:.0f}px、文字頂 {copy_top:.0f}px")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "H7 Shorts 分區零重疊", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 # ---------------------------------------------------------------- Book Deep Dive
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
@@ -656,6 +893,7 @@ def main():
         tmp = Path(temp)
         verify_daily(tmp)
         verify_mini_story(tmp)
+        verify_h_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
