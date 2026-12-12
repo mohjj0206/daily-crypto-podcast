@@ -18,7 +18,6 @@ from scripts.orchestrator import require_publish_ready
 
 import youtube_uploader
 
-LEDGER_URL = youtube_uploader.LEDGER_URL
 VALID_PRIVACY = ("public", "unlisted", "private")
 
 
@@ -125,7 +124,6 @@ def main():
         privacy_status=privacy,
         publish_engagement=bool(str(bundle.get("first_comment") or "").strip()),
         engagement_comment=bundle.get("first_comment") or "",
-        append_ledger_url=True,
         comment_asset="置頂留言",
         add_to_playlist=True,
         main_asset="主片",

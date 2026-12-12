@@ -1596,7 +1596,6 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
     ep_id = tutorial.get("ep_id", "EP")
     title = f"{presentation.tutorial_badge(ep_id)}｜{tutorial.get('title', '系統教學')}"
     description = (
-        f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n\n"
         f"{presentation.tutorial_badge(ep_id)}\n"
         f"{tutorial.get('lesson_title') or tutorial.get('title')}\n\n"
         "本集圖表是教學結構示意，不是即時持倉普查，也不構成投資建議。\n"
@@ -1607,13 +1606,12 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
     main_url = (
         f"https://www.youtube.com/watch?v={main_video_id}"
         if youtube_uploader.is_real_video_id(main_video_id)
-        else youtube_uploader.LEDGER_URL
+        else ""
     )
     short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
     short_description = (
-        f"完整教學：{main_url}\n"
-        f"📊 公開帳本：{youtube_uploader.LEDGER_URL}\n\n"
-        "結構示意，不構成投資建議。"
+        (f"完整教學：{main_url}\n\n" if main_url else "")
+        + "結構示意，不構成投資建議。"
         + rendered.get("broll_credits", "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
@@ -1628,7 +1626,6 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         short_description=short_description,
         tags=["幣看深潛", "比特幣", "UTXO", "系統教學", ep_id],
         first_comment=(
-            f"📊 比特汪 BTC 定期定額公開帳本（即時追蹤）：{youtube_uploader.LEDGER_URL}\n"
             f"你對「{tutorial.get('title', '系統教學')}」還有哪個環節想更深入？留言告訴我們！"
         ),
     )

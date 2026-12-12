@@ -334,19 +334,44 @@ class FontFloorTests(unittest.TestCase):
 
 
 class LedgerLinkTests(unittest.TestCase):
-    """Item 10: 帳本連結走短網址轉接，說明欄不得出現看得出個人帳號的原始網址。
+    """Item 10（2026-12-12 修訂）：帳本連結整段拿掉。
 
-    2026-12-12 隱私鐵則：LEDGER_URL 必須是短網址（is.gd），短連結本身
-    不含任何個人識別；原始目標網址絕對不能出現在影片說明欄、Shorts
-    說明或置頂留言。短連結須事先驗證 301 轉接到目標頁並回 HTTP 200。
+    隱私鐵則（Mo 決定）：影片說明欄、Shorts 說明、置頂／互動留言絕對
+    不能出現任何帳本連結或任何會透露個人專案／個人訊息的網址。原始
+    專案網址與短網址轉接都已停用——短連結點開最終還是會落到個人專案
+    頁，有風險，而且帳本連結不是重要的東西，直接拿掉。帳本連結常數
+    與補連結的參數一併刪除，不留死路讓人以後誤開。
     """
 
-    def test_ledger_url_is_a_verified_short_url_without_personal_identifier(self):
-        from youtube_uploader import LEDGER_URL
+    def test_no_ledger_url_symbol_exists_anywhere(self):
+        import youtube_uploader
 
-        self.assertEqual(LEDGER_URL, "https://is.gd/ys414S")
-        self.assertNotIn("github.com", LEDGER_URL)
-        self.assertNotIn("mohjj0206", LEDGER_URL)
+        self.assertFalse(hasattr(youtube_uploader, "LEDGER_URL"))
+
+    def test_no_live_code_mentions_ledger_url_or_personal_links(self):
+        # 全部對外發佈路徑的原始碼：不得出現帳本連結常數、短網址、
+        # 個人專案網址。註解行不計（歷史說明只寫在註解裡）。
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parent.parent
+        for name in (
+            "youtube_uploader.py",
+            "build_and_upload.py",
+            "build_special_topic.py",
+            "build_minimal_story.py",
+            "publish_preview_to_youtube.py",
+        ):
+            source = (repo_root / name).read_text(encoding="utf-8")
+            live_lines = [
+                line
+                for line in source.splitlines()
+                if not line.strip().startswith("#")
+            ]
+            live = "\n".join(live_lines)
+            self.assertNotIn("LEDGER_URL", live, name)
+            self.assertNotIn("append_ledger_url", live, name)
+            self.assertNotIn("is.gd", live, name)
+            self.assertNotIn("github.com", live, name)
 
     def test_no_live_code_references_the_dead_short_link(self):
         import inspect
@@ -362,40 +387,19 @@ class LedgerLinkTests(unittest.TestCase):
             ]
             self.assertEqual(live_lines, [], module.__name__)
 
-    def test_minimal_story_and_preview_paths_use_ledger_url(self):
-        # build_minimal_story / build_special_topic / publish_preview_to_youtube
-        # cannot be imported in the syntax env (optional deps), so check source
-        # text directly. They must use youtube_uploader.LEDGER_URL (now a short
-        # URL) instead of hardcoding any raw URL (the dead is.gd/2JOYTF short
-        # link previously caused a CTA 404 in MVRV run 48814147393).
-        from pathlib import Path
+    def test_engagement_comment_contains_no_url(self):
+        from youtube_uploader import _build_engagement_comment
 
-        repo_root = Path(__file__).resolve().parent.parent
-        for name in (
-            "build_minimal_story.py",
-            "build_special_topic.py",
-            "publish_preview_to_youtube.py",
-        ):
-            source = (repo_root / name).read_text(encoding="utf-8")
-            live_lines = [
-                line for line in source.splitlines()
-                if "is.gd/2JOYTF" in line and not line.strip().startswith("#")
-            ]
-            self.assertEqual(live_lines, [], name)
-
-    def test_engagement_comment_uses_ledger_url(self):
-        from youtube_uploader import _build_engagement_comment, LEDGER_URL
-
-        comment = _build_engagement_comment(46855, -2.05, 5, True)
-        self.assertIn(LEDGER_URL, comment)
-        self.assertNotIn("is.gd/2JOYTF", comment)
-        self.assertNotIn("github.com", comment)
+        for show_dca in (True, False):
+            comment = _build_engagement_comment(46855, -2.05, 5, show_dca)
+            self.assertNotIn("http", comment)
+            self.assertNotIn("github.com", comment)
+            self.assertNotIn("is.gd", comment)
 
     def test_validate_external_links_reports_status(self):
         import urllib.error
 
         from youtube_uploader import (
-            LEDGER_URL,
             require_external_links_ok,
             validate_external_links,
         )
@@ -426,19 +430,19 @@ class LedgerLinkTests(unittest.TestCase):
                 )
 
         results = validate_external_links(
-            [LEDGER_URL],
+            ["https://example.com/ok"],
             opener=FakeOpener("ok"),
         )
         self.assertEqual(results[0]["status"], 200)
         self.assertTrue(results[0]["ok"])
         results = validate_external_links(
-            ["https://is.gd/2JOYTF"], opener=FakeOpener("404")
+            ["https://example.com/missing"], opener=FakeOpener("404")
         )
         self.assertEqual(results[0]["status"], 404)
         self.assertFalse(results[0]["ok"])
         with self.assertRaises(RuntimeError):
             require_external_links_ok(
-                ["https://is.gd/2JOYTF"], opener=FakeOpener("404")
+                ["https://example.com/missing"], opener=FakeOpener("404")
             )
 
 
