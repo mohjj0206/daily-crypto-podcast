@@ -9,12 +9,15 @@ from media.host_expressions import HOST_EXPRESSION_MAP, MISSING_EXPRESSIONS, exp
 # 觸發規則 → 主持人表現情境（media/host_expressions.py 對照表）。
 # 驚訝類用驚訝短片；重大風險用嚴肅情境（沒有專屬短片，只切說話／聆聽，
 # 絕不套驚訝或得意）；判斷獲驗證用得意（只有貓有短片）。
+# H6：冷笑話用貓大笑短片（assets/generated/reusable/cat_laugh_react.mp4，
+# 2026-12-12 驗證通過）；狗仍無對等素材，不硬套。
 SCENARIO_FOR_TRIGGER = {
     "market_drop": "surprised",
     "breakout_or_surge": "surprised",
     "unexpected_data": "surprised",
     "critical_risk": "serious_risk",
     "cat_nod_smug": "smug",
+    "joke_laugh": "joke",
 }
 
 
@@ -52,6 +55,12 @@ REACTION_RULES = (
         r"(?:重點|關鍵)就在於|這正是(?:關鍵|原因|重點)|"
         r"答案很清楚|一語道破|說穿了|"
         r"\b(?:as expected|called it|proved our point)\b",
+        re.IGNORECASE,
+    )),
+    # H6：冷笑話／大笑觸發（貓大笑短片專用；狗無對等素材）。
+    # 只認明確的笑聲或笑話標記，不把一般幽默語氣誤判成大笑。
+    ("joke_laugh", re.compile(
+        r"哈哈|呵呵|嘿嘿|冷笑話|開玩笑|好笑|幽默|\(笑\)|（笑）|笑死|笑翻",
         re.IGNORECASE,
     )),
 )
@@ -119,7 +128,7 @@ def build_reaction_intervals(
     只在判斷獲得驗證、關鍵推論明朗等肯定語境出現，且可在任一主持人
     播報時由貓咪作為聆聽反應。所有事件都會裁切在真實 TTS 發言區間內。
     """
-    result = {"cat": [], "dog": [], "cat_nod_smug": []}
+    result = {"cat": [], "dog": [], "cat_nod_smug": [], "cat_laugh": []}
     candidates = []
     for event in subtitle_events or []:
         fields = _event_fields(event)
@@ -132,8 +141,10 @@ def build_reaction_intervals(
 
         trigger_time = start + (end - start) * min(1.0, trigger_position / max(1, len(text)))
         nod_smug_match = "cat_nod_smug" in matched
-        standard_matches = [name for name in matched if name != "cat_nod_smug"]
+        laugh_match = "joke_laugh" in matched
+        standard_matches = [name for name in matched if name not in ("cat_nod_smug", "joke_laugh")]
         nod_candidate_added = False
+        laugh_candidate_added = False
 
         for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
             for speaker_start, speaker_end in (speaker_intervals or {}).get(speaker_code, []):
@@ -187,13 +198,37 @@ def build_reaction_intervals(
                             "text": text[:120],
                         })
                         nod_candidate_added = True
+
+                # H6：冷笑話由貓大笑反應（3 秒短片）；不論誰講笑話，
+                # 笑的都是貓（狗無對等素材，絕不把貓的短片套到狗身上）。
+                if laugh_match and not laugh_candidate_added:
+                    laugh_start = max(
+                        float(speaker_start), overlap_start,
+                        min(overlap_end, trigger_time - 0.12),
+                    )
+                    laugh_end = min(
+                        float(speaker_end),
+                        max(overlap_end, laugh_start + 3.0),
+                    )
+                    if laugh_end - laugh_start >= 0.35:
+                        candidates.append({
+                            "speaker": "cat_laugh",
+                            "start": laugh_start,
+                            "end": laugh_end,
+                            "triggers": ["joke_laugh"],
+                            "scenario": "joke",
+                            "expression": expression_for("joke", "cat"),
+                            "text": text[:120],
+                        })
+                        laugh_candidate_added = True
                 break
 
-    last_end = {"cat": -1e9, "dog": -1e9, "cat_nod_smug": -1e9}
+    last_end = {"cat": -1e9, "dog": -1e9, "cat_nod_smug": -1e9, "cat_laugh": -1e9}
     cooldowns = {
         "cat": float(cooldown_seconds),
         "dog": float(cooldown_seconds),
         "cat_nod_smug": max(12.0, float(cooldown_seconds)),
+        "cat_laugh": max(12.0, float(cooldown_seconds)),
     }
     for event in sorted(candidates, key=lambda item: (item["start"], item["speaker"])):
         speaker = event["speaker"]
@@ -216,19 +251,73 @@ def build_reaction_intervals(
     return result
 
 
+def build_emotion_intervals(
+    subtitle_events,
+    speaker_intervals,
+    *,
+    cooldown_seconds=8.0,
+    limit=8,
+):
+    """H6：per-segment emotion → 頭像程式變換時間軸（不需新 clip）。
+
+    infer_emotion（scripts/voice_text.py）已逐段算出情緒；excited 段
+    （驚嘆號／突破／新高）在說話主持人頭像上加縮放脈衝（compositor 沿用
+    既有的 fallback pulse 寫法）。serious／data／analytical／debate 不加
+    變換：嚴肅段按設計不套歡樂表情。回傳 {"cat": [...], "dog": [...]}，
+    每筆 {"start", "end", "emotion": "excited"}，已裁切在說話區間內、
+    單一主持人冷卻 8 秒、全集最多 8 段。
+    """
+    from scripts.voice_text import infer_emotion
+
+    result = {"cat": [], "dog": []}
+    last_end = {"cat": -1e9, "dog": -1e9}
+    for event in subtitle_events or []:
+        fields = _event_fields(event)
+        if not fields:
+            continue
+        start, end, text = fields
+        if infer_emotion(text) != "excited":
+            continue
+        for speaker_code, speaker_name in (("F", "cat"), ("M", "dog")):
+            matched = False
+            for speaker_start, speaker_end in (speaker_intervals or {}).get(speaker_code, []):
+                overlap_start = max(start, float(speaker_start))
+                overlap_end = min(end, float(speaker_end))
+                if overlap_end - overlap_start <= 0.35:
+                    continue
+                if overlap_start < last_end[speaker_name] + float(cooldown_seconds):
+                    matched = True
+                    break
+                if sum(len(result[name]) for name in result) >= int(limit):
+                    matched = True
+                    break
+                result[speaker_name].append({
+                    "start": round(overlap_start, 3),
+                    "end": round(overlap_end, 3),
+                    "emotion": "excited",
+                })
+                last_end[speaker_name] = overlap_end
+                matched = True
+                break
+            if matched:
+                break
+    return result
+
+
 def write_reaction_report(path, pipeline, reaction_intervals):
     """Persist the exact scheduled mascot reactions and whether source clips exist."""
-    intervals = reaction_intervals or {"cat": [], "dog": [], "cat_nod_smug": []}
+    intervals = reaction_intervals or {"cat": [], "dog": [], "cat_nod_smug": [], "cat_laugh": []}
     report = {
         "schema_version": 2,
         "pipeline": str(pipeline),
         "reaction_count": sum(
-            len(intervals.get(name, [])) for name in ("cat", "dog", "cat_nod_smug")
+            len(intervals.get(name, [])) for name in ("cat", "dog", "cat_nod_smug", "cat_laugh")
         ),
         "asset_availability": {
             "cat_shocked_react.mp4": os.path.isfile("cat_shocked_react.mp4"),
             "dog_shocked_react.mp4": os.path.isfile("dog_shocked_react.mp4"),
             "cat_think_nod_smug_ez.mp4": os.path.isfile("cat_think_nod_smug_ez.mp4"),
+            "cat_laugh_react.mp4": os.path.isfile("assets/generated/reusable/cat_laugh_react.mp4"),
         },
         # 表情對照表（media/host_expressions.py）：哪些情境有專屬素材、缺哪些。
         "expression_map": {
@@ -237,7 +326,12 @@ def write_reaction_report(path, pipeline, reaction_intervals):
         },
         "reactions": {
             name: list(intervals.get(name, []))
-            for name in ("cat", "dog", "cat_nod_smug")
+            for name in ("cat", "dog", "cat_nod_smug", "cat_laugh")
+        },
+        # H6：程式驅動的情緒變換（excited 縮放脈衝，不需新 clip）。
+        "emotion_intervals": {
+            name: list((intervals.get("emotion") or {}).get(name, []))
+            for name in ("cat", "dog")
         },
     }
     with open(path, "w", encoding="utf-8") as handle:
