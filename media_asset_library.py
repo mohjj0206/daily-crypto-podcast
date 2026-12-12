@@ -12,6 +12,7 @@ import re
 import shutil
 import time
 from media import broll_budget
+from media.broll_query import domain_mismatch_reason, score_editor_keyword_match
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -314,12 +315,30 @@ def find_assets_many(queries, *, media_type="video", orientation="", limit=50, i
         stored = set(record.get("tag_tokens") or []) | _tokens(record.get("tags")) | _tokens(record.get("title"))
         item_base = dict(record)
         item_base["path"] = path
+        # F4／共用化 E7：素材庫重用路徑以前繞過編輯器關鍵字否決（broll_engine
+        # 的兩條 B-roll 路徑有逐筆否決，但 find_assets 的呼叫端——topic_art、
+        # wiki_entity_assets、book curation、special_topic——完全沒過否決，
+        # 醫療／超市／統計錯配素材因此能從庫裡重用進片）。在此統一套用與
+        # _editor_keyword_decision 相同的否決：領域錯配（醫療／超市／統計
+        # 證據缺失）直接排除，編輯器關鍵字分數未達門檻也不回傳；CLIP 否決
+        # 仍由呼叫端（broll_engine）對入圍者逐筆執行，這裡沒有 CLIP 證據。
+        veto_fields = {
+            "title": record.get("title"),
+            "tags": record.get("tags"),
+            "search_query": record.get("search_query"),
+            "keywords": record.get("keywords"),
+            "creator": record.get("creator") or record.get("user"),
+        }
         for key, tokens in query_tokens.items():
             overlap = len(tokens.intersection(stored))
             if not overlap:
                 continue
             score = overlap / max(1, len(tokens))
             if score < 0.30:
+                continue
+            if domain_mismatch_reason(veto_fields, key):
+                continue
+            if not score_editor_keyword_match(veto_fields, [key]).get("accepted"):
                 continue
             item = dict(item_base)
             item["match_score"] = round(score, 3)
