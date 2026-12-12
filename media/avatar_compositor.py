@@ -99,15 +99,20 @@ def _avatar_filter_threads():
     return max(1, min(4, cpu_count, requested))
 
 
-def _cat_nod_smug_split_filter(input_index, branch_count):
-    """Fan out one decoded nod/smug source to all reaction intervals."""
+def _reaction_clip_split_filter(input_index, branch_count, prefix):
+    """Fan out one decoded reaction source to all of its intervals."""
     count = max(0, int(branch_count or 0))
     if not count:
         return ""
     outputs = "".join(
-        f"[cat_nod_smug_source_{index}]" for index in range(count)
+        f"[{prefix}_source_{index}]" for index in range(count)
     )
     return f"[{int(input_index)}:v]split={count}{outputs}"
+
+
+def _cat_nod_smug_split_filter(input_index, branch_count):
+    """Fan out one decoded nod/smug source to all reaction intervals."""
+    return _reaction_clip_split_filter(input_index, branch_count, "cat_nod_smug")
 
 
 def mux_speaker_avatars(
@@ -165,6 +170,19 @@ def mux_speaker_avatars(
     cat_nod_smug_intervals = _sample_reaction_intervals(
         reaction_intervals.get("cat_nod_smug"), 6
     )
+    # H6：貓大笑反應（assets/generated/reusable/cat_laugh_react.mp4，
+    # 3 秒短片，全集最多 4 次）；狗無對等素材。
+    cat_laugh_intervals = _sample_reaction_intervals(reaction_intervals.get("cat_laugh"), 4)
+    cat_laugh_asset = _existing_path(reaction_asset_for("cat", "joke"), os.path.isfile)
+    cat_laugh_available = bool(cat_laugh_intervals) and bool(cat_laugh_asset)
+    # H6：excited 段的程式縮放脈衝（不需新 clip），沿用 fallback pulse 寫法。
+    emotion_intervals = reaction_intervals.get("emotion") or {}
+    cat_excited = _interval_expression([
+        (item["start"], item["end"]) for item in emotion_intervals.get("cat", [])
+    ])
+    dog_excited = _interval_expression([
+        (item["start"], item["end"]) for item in emotion_intervals.get("dog", [])
+    ])
     reaction_videos = {
         "cat": _existing_path(reaction_asset_for("cat", "surprised"), os.path.isfile)
         if cat_reaction_intervals else None,
@@ -209,6 +227,13 @@ def mux_speaker_avatars(
         cat_nod_smug_inputs = [
             f"cat_nod_smug_source_{index}"
             for index, _event in enumerate(cat_nod_smug_intervals)
+        ]
+    cat_laugh_inputs = []
+    if cat_laugh_available:
+        add_input("cat_laugh_source", cat_laugh_asset, True)
+        cat_laugh_inputs = [
+            f"cat_laugh_source_{index}"
+            for index, _event in enumerate(cat_laugh_intervals)
         ]
     fallback_reactions = {}
     for speaker in ("cat", "dog"):
@@ -259,6 +284,10 @@ def mux_speaker_avatars(
         f"cat_nod_smug_mask_{index}"
         for index in range(len(cat_nod_smug_inputs))
     )
+    mask_labels.extend(
+        f"cat_laugh_mask_{index}"
+        for index in range(len(cat_laugh_inputs))
+    )
     if mask_labels:
         mask_source = f"[{indexes['circle_mask']}:v]scale={avatar_size}:{avatar_size},format=gray"
         if len(mask_labels) == 1:
@@ -270,6 +299,12 @@ def mux_speaker_avatars(
         filters.append(
             _cat_nod_smug_split_filter(
                 indexes["cat_nod_smug_source"], len(cat_nod_smug_inputs)
+            )
+        )
+    if cat_laugh_inputs:
+        filters.append(
+            _reaction_clip_split_filter(
+                indexes["cat_laugh_source"], len(cat_laugh_inputs), "cat_laugh"
             )
         )
     for speaker in active:
@@ -285,6 +320,25 @@ def mux_speaker_avatars(
     dog_talk = "[dog_talk_circle]" if talk_videos["dog"] else "[dog_talk_scaled]"
     cat_x, cat_y = cat_position
     dog_x, dog_y = dog_position
+    # H6：excited 脈衝分支。說話頭像的濾鏡輸出只能被接一次，先 split 一份
+    # 做脈衝分支（1+0.10*|sin| 放大，沿用 fallback pulse 的寫法），主分支
+    # 照常走 talk overlay；脈衝分支在 excited 區間內覆蓋上去。
+    cat_pulse_enabled = cat_excited != "0" and bool(talk_videos["cat"] or full_animation_enabled)
+    dog_pulse_enabled = dog_excited != "0" and bool(talk_videos["dog"] or full_animation_enabled)
+    if cat_pulse_enabled:
+        filters.append(
+            f"{cat_talk}split=2[cat_talk_main][cat_emotion_src];"
+            f"[cat_emotion_src]scale=w='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame[cat_emotion_pulse]"
+        )
+        cat_talk = "[cat_talk_main]"
+    if dog_pulse_enabled:
+        filters.append(
+            f"{dog_talk}split=2[dog_talk_main][dog_emotion_src];"
+            f"[dog_emotion_src]scale=w='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':"
+            f"h='trunc({avatar_size}*(1+0.10*abs(sin(2*PI*2.7*t)))/2)*2':eval=frame[dog_emotion_pulse]"
+        )
+        dog_talk = "[dog_talk_main]"
     if full_animation_enabled:
         filters.extend([
             f"[v_sub][cat_idle_scaled]overlay=x={cat_x}:y={float(cat_y):g}:"
@@ -346,6 +400,32 @@ def mux_speaker_avatars(
             f"eval=frame:enable='between(t,{start:.6f},{end:.6f})'[{output_label}]"
         )
         stage = output_label
+    # H6：貓大笑反應（與 nod_smug 同一 split 寫法，3 秒短片）。
+    for index, event in enumerate(cat_laugh_intervals[:len(cat_laugh_inputs)]):
+        start = float(event["start"])
+        end = float(event["end"])
+        input_name = cat_laugh_inputs[index]
+        clip_label = f"cat_laugh_square_{index}"
+        circle_label = f"cat_laugh_circle_{index}"
+        mask_label = f"cat_laugh_mask_{index}"
+        output_label = f"v_cat_laugh_{index}"
+        filters.append(
+            f"[{input_name}]{_VIDEO_RANGE_NORMALIZATION},fps={video_fps},"
+            f"setpts=PTS-STARTPTS+{start:.6f}/TB,"
+            f"scale={avatar_size}:{avatar_size}:force_original_aspect_ratio=increase,"
+            f"crop={avatar_size}:{avatar_size},setsar=1,format=rgba[{clip_label}];"
+            f"[{clip_label}][{mask_label}]alphamerge[{circle_label}];"
+            f"[{stage}][{circle_label}]overlay=x={cat_x}:y={float(cat_y):g}:"
+            f"eval=frame:enable='between(t,{start:.6f},{end:.6f})'[{output_label}]"
+        )
+        stage = output_label
+    # H6：excited 脈衝覆蓋（貓）：在 excited 區間內以放大分支蓋住說話頭像。
+    if cat_pulse_enabled:
+        filters.append(
+            f"[{stage}][cat_emotion_pulse]overlay=x='{cat_x}-(overlay_w-{avatar_size})/2':"
+            f"y='{float(cat_y):g}-(overlay_h-{avatar_size})/2':eval=frame:enable='{cat_excited}'[v_cat_emotion]"
+        )
+        stage = "v_cat_emotion"
     if full_animation_enabled:
         filters.extend([
             f"[{stage}][dog_idle_scaled]overlay=x={dog_x}:y={float(dog_y):g}:"
@@ -389,6 +469,13 @@ def mux_speaker_avatars(
             f"enable='{dog_speaking}'[v_dog_speaking]"
         )
         stage = "v_dog_speaking"
+    # H6：excited 脈衝覆蓋（狗）。
+    if dog_pulse_enabled:
+        filters.append(
+            f"[{stage}][dog_emotion_pulse]overlay=x='{dog_x}-(overlay_w-{avatar_size})/2':"
+            f"y='{float(dog_y):g}-(overlay_h-{avatar_size})/2':eval=frame:enable='{dog_excited}'[v_dog_emotion]"
+        )
+        stage = "v_dog_emotion"
     filters.append(f"[{stage}]null[v_out]")
     filter_threads = _avatar_filter_threads()
     command.extend([
