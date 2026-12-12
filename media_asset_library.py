@@ -369,8 +369,31 @@ def mark_asset_used(record):
     record["usage_count"] = int(record.get("usage_count") or 0) + 1
     _write_record(record)
 
+def _recently_used(record, minutes=60):
+    """本輪製片剛挑用過的素材是否還在活躍使用中。
+
+    run 48898128167：B-roll 下載觸發的容量管理在同一輪製片中清掉了
+    稍後場景要用的素材。剛被挑用（last_used_at 在 60 分鐘內）的紀錄
+    一律不列入清檔候選；上限是軟性約束，寧可暫時超一點也不要刪掉
+    正在用的檔案。解析失敗時視為未使用（維持舊行為）。
+    """
+    raw = str(record.get("last_used_at") or "").strip()
+    if not raw:
+        return False
+    try:
+        used_at = datetime.fromisoformat(raw)
+    except ValueError:
+        return False
+    if used_at.tzinfo is None:
+        used_at = used_at.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - used_at).total_seconds() < minutes * 60
+
+
 def prune_library(max_bytes=MAX_LIBRARY_BYTES):
-    """Keep the reusable pool bounded; evict least-recently-used assets first."""
+    """Keep the reusable pool bounded; evict least-recently-used assets first.
+
+    60 分鐘內剛被使用過的素材不列入清檔候選（見 _recently_used）。
+    """
     records = _read_records()
     total = sum(
         int(record.get("file_size_bytes") or 0)
@@ -384,6 +407,8 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
     for record in records:
         if total <= max_bytes:
             break
+        if _recently_used(record):
+            continue
         path = os.path.join(ROOT, record.get("relative_path", ""))
         try:
             size = os.path.getsize(path)
