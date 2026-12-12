@@ -275,6 +275,10 @@ def apply_manual_image_assets(
             "path": relative,
             "content_sha256": content_sha256,
             "media_type": media_type,
+            # 渲染階段據此判斷檔案在製片中途遺失時可否跳過：自動策展素材
+            # （run 48898128167：mini_auto_c6_p4 通過 apply 後，被素材庫容量
+            # 管理在同一輪製片中清掉，第 7 幕渲染時檔案已不存在）。
+            "auto_curated": bool(is_auto),
             "source_url": source_url or None,
             "library_asset_key": library_asset_key or None,
             "library_metadata": ({key: library_record.get(key) for key in ("provider", "source_id", "title", "creator", "source_url", "license", "license_url", "license_status", "search_query", "tags")} if library_record else None),
