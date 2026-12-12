@@ -242,8 +242,11 @@ def _broll_background_html(broll_path):
     if mime_type and mime_type.startswith("image/"):
         media_markup = f'<img class="broll broll-image" src="data:{mime_type};base64,{encoded}" alt="">'
     else:
+        # H7（Mo 2026-12-12）：背景影片不循環——同一支短片重複播放是他點名
+        # 的品質問題。影片播一次就停在最後一幀；蓋不滿時長的影片由呼叫端
+        # 改用照片動態推鏡，不在這裡用 loop 湊滿。
         media_markup = (
-            '<video class="broll" autoplay muted loop playsinline preload="auto" '
+            '<video class="broll" autoplay muted playsinline preload="auto" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     return media_markup + '<div class="dark-mask"></div>'
@@ -319,6 +322,11 @@ def assign_story_layouts(slides):
         if not isinstance(slide, dict):
             continue
         layout = resolve_story_layout_variant(slide)
+        if layout == 'evidence' and isinstance(slide.get('range_chart'), dict):
+            # H6：帶 range_chart（冷熱區間）的 evidence 頁本質是數據對照，
+            # 走 comparison 版型＋巨大數字（edge_left／edge_right），
+            # 不再用 evidence 卡片只列 4 條文字。
+            layout = 'comparison'
         if layout == 'evidence' and previous == 'evidence':
             text_blob = ' '.join([str(slide.get('big') or ''), *[str(x) for x in (slide.get('lines') or [])]])
             if len(slide.get('lines') or []) >= 2 and any(token in text_blob for token in ('然而', '但是', '相反', '另一方面', '差異', '比較')):
@@ -1017,10 +1025,10 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   const broll = document.querySelector("video.broll");
   const stage = document.querySelector(".stage");
   if (broll && stage) {{
-    // B-roll is the continuous scene, not a 2–4 second intro that disappears
-    // before the information cards take over. Keep it moving beneath the timed
-    // editorial overlays for the full spoken scene.
-    broll.loop = true;
+    // H7（Mo 2026-12-12）：B-roll 不循環——短片播完停在最後一幀，仍留在
+    // 畫面上當連續場景，不消失、也不重播。蓋不滿時長的影片由呼叫端改用
+    // 照片動態推鏡，不在這裡用 loop 湊滿。
+    broll.loop = false;
     broll.addEventListener("playing", () => stage.classList.add("broll-playing"), {{ once: true }});
     broll.addEventListener("error", () => {{
       stage.classList.add("broll-unavailable");
