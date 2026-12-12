@@ -427,7 +427,25 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
     """
     from media.timeline import densify_reveal_timestamps as _densify
     from media.timeline import split_dialogue_into_beats as _split_beats
+    from media.native_charts import chart_state_for_beat as _chart_state_for_beat
+    from media.native_charts import normalize_chart_spec as _normalize_chart_spec
     import copy
+
+    def _assign_chart_state(page, beat_index, total_beats):
+        """N-R1：給圖表頁的 beat 寫入逐態（原地改 copy 後的 page）。
+
+        沒有合法 chart_spec 時不寫；單幕圖表顯示全圖（最後一態）。
+        空組跳過（chart_state_for_beat 依 spec 計算），相鄰 beat
+        的圖必不相同。
+        """
+        spec = _normalize_chart_spec(page.get("chart_spec"))
+        if spec is None:
+            return
+        state = _chart_state_for_beat(spec["kind"], beat_index, total_beats, spec)
+        if state is not None:
+            page["chart_state"] = state
+            page.pop("chart", None)
+            page.pop("chart_path", None)
 
     out = []
     for page_index, item in enumerate(page_data or []):
@@ -448,6 +466,11 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
                 new_page = copy.deepcopy(page)
                 new_page["motion"] = _NATIVE_BEAT_MOTIONS[page_index % len(_NATIVE_BEAT_MOTIONS)]
                 new_item["page"] = new_page
+            else:
+                new_page = copy.deepcopy(page)
+                new_item["page"] = new_page
+            # N-R1：未切分的圖表頁是單幕——顯示全圖（最後一態）。
+            _assign_chart_state(new_page, 0, 1)
             out.append(new_item)
             continue
         beats = _split_beats(segments, max_sentences=3, max_seconds=max_beat_seconds)
@@ -458,6 +481,11 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
                 new_page = copy.deepcopy(page)
                 new_page["motion"] = _NATIVE_BEAT_MOTIONS[page_index % len(_NATIVE_BEAT_MOTIONS)]
                 new_item["page"] = new_page
+            else:
+                new_page = copy.deepcopy(page)
+                new_item["page"] = new_page
+            # N-R1：切分後只剩一幕的圖表頁同樣顯示全圖。
+            _assign_chart_state(new_page, 0, 1)
             out.append(new_item)
             continue
         lines = page.get("lines") or []
@@ -474,6 +502,8 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
                 for index, (text, duration) in enumerate(beat)
             ]
             chunk_page["motion"] = _NATIVE_BEAT_MOTIONS[beat_index % len(_NATIVE_BEAT_MOTIONS)]
+            # N-R1：每個 beat 一個圖表態——第 k 個 beat 畫 0..k 組。
+            _assign_chart_state(chunk_page, beat_index, len(beats))
             chunk_reveal = distribute_reveal(len(lines), beat_dur, list(beat))
             chunk_reveal = _densify(chunk_reveal, beat_dur, max_gap_seconds)
             out.append({
@@ -719,6 +749,448 @@ def beat_layout_diversity(page_data):
         "adjacent_repeat_ratio": ratio,
         "max_consecutive_layout": max_run,
     }
+
+
+# ── N 輪：圖表逐態＋持有自動拆解 ──────────────────────────
+
+def _beat_has_pinned_video(item):
+    """True when a beat already carries a pinned-video asset."""
+    page = (item or {}).get("page") or {}
+    for asset in page.get("manual_visual_assets") or []:
+        if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+            return True
+    return False
+
+
+def _beat_has_conflicting_manual_assets(item):
+    """True when a beat has manual assets that are not full_background.
+
+    Attaching a pinned clip there would make _manual_asset_schedule
+    report "同一幕多筆素材版型不同" and fail the whole film.
+    """
+    page = (item or {}).get("page") or {}
+    for asset in page.get("manual_visual_assets") or []:
+        if isinstance(asset, dict) and str(asset.get("position") or "right") != "full_background":
+            return True
+    return False
+
+
+def normalize_chart_stages(page_data):
+    """N-R1: renumber chart states among each scene's *visible* chart beats.
+
+    split_long_native_pages assigns stages by beat index within the scene,
+    but a pinned-video beat consumes a stage number while showing no chart
+    at all — without renumbering, the remaining chart beats would share
+    the last stage and hold again. Call after apply_pinned_video_schedule
+    and before the hold gate: walk each scene (consecutive beats with the
+    same big title + chart kind) and give its visible chart beats stages
+    0, 1, 2, ... in order, capped at the kind's last group. A scene with
+    more visible chart beats than groups still shares the final stage;
+    N-R2's auto-break handles that residue, and the hold gate still
+    raises if it cannot be broken. Mutates page_data in place (the render
+    loop resolves chart PNGs from chart_state afterwards, so a changed
+    stage always renders the matching PNG). Returns a report dict.
+    """
+    from media.native_charts import (
+        chart_effective_stages,
+        chart_stage_count,
+        normalize_chart_spec,
+    )
+
+    report = {"renumbered": [], "shared_final_stage": []}
+    items = list(page_data or [])
+    index = 0
+    while index < len(items):
+        page = (items[index] or {}).get("page") or {}
+        spec = normalize_chart_spec(page.get("chart_spec"))
+        if spec is None:
+            index += 1
+            continue
+        big = str(page.get("big") or "")
+        kind = spec["kind"]
+        group = []
+        cursor = index
+        while cursor < len(items):
+            other = (items[cursor] or {}).get("page") or {}
+            if str(other.get("big") or "") != big:
+                break
+            other_spec = normalize_chart_spec(other.get("chart_spec"))
+            if other_spec is not None and other_spec["kind"] != kind:
+                break
+            # 同一大標但沒有 chart_spec 的 beat（釘選影片幕）是本場景
+            # 的一部分：它不顯示圖表、不佔態編號，也不切斷場景——
+            # 舊寫法把它當成場景邊界，態編號會在每段碎片重算回 0，
+            # 兩段碎片的首幕又共用同一態。
+            if other_spec is not None:
+                group.append(cursor)
+            cursor += 1
+        visible = [i for i in group if not _beat_has_pinned_video(items[i])]
+        groups = chart_stage_count(kind)
+        # N-R1：空組跳過——相鄰可見圖表 beat 的態必不相同，否則
+        # identity 雖不同、畫面卻相同，關卡會被騙過。
+        effective = chart_effective_stages(spec) or list(range(groups))
+        for position, beat_index in enumerate(visible):
+            beat_page = items[beat_index]["page"]
+            state = {
+                "stage": effective[min(position, len(effective) - 1)],
+                "stages": groups,
+            }
+            if (beat_page.get("chart_state") or {}) != state:
+                beat_page["chart_state"] = state
+                beat_page.pop("chart", None)
+                beat_page.pop("chart_path", None)
+                report["renumbered"].append({
+                    "beat": beat_index, "big": big, "kind": kind,
+                    "stage": state["stage"],
+                })
+        if len(visible) > len(effective):
+            report["shared_final_stage"].append({
+                "big": big, "kind": kind,
+                "visible_beats": len(visible), "groups": groups,
+                "effective_stages": len(effective),
+            })
+        index = cursor
+    return report
+
+
+def _unused_pinned_clip_id(page_data, exclude_ids=()):
+    """First pinned clip (manifest order) not used anywhere in the film
+    and not in ``exclude_ids`` (e.g. clips on neighbouring beats).
+
+    Reuse of a clip elsewhere in the film is allowed (M 輪同一支最多出現
+    3 次）；只避開相鄰兩幕用同一支，否則相鄰同片又算成連續持有。
+    """
+    from media.pinned_video_library import PINNED_VIDEO_CLIPS
+
+    used = set()
+    for item in page_data or []:
+        page = (item or {}).get("page") or {}
+        for asset in page.get("manual_visual_assets") or []:
+            if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+                used.add(str(asset["id"]).split(":", 1)[1])
+    excluded = set(exclude_ids or ())
+    for clip_id in PINNED_VIDEO_CLIPS:
+        if clip_id not in used and clip_id not in excluded:
+            return clip_id
+    for clip_id in PINNED_VIDEO_CLIPS:
+        if clip_id not in excluded:
+            return clip_id
+    return None
+
+
+def _attach_pinned_clip(item, clip_id):
+    """Attach one pinned clip to a beat as a full-frame video asset.
+
+    Same asset shape as apply_pinned_video_schedule (full_background,
+    cover, from the beat start, capped at the clip's 8s length). The
+    beat becomes a pinned-video beat, so its previous visual stops
+    holding. Only call on beats without conflicting manual assets.
+    """
+    from media.pinned_video_library import PINNED_VIDEO_CLIPS
+
+    clip = PINNED_VIDEO_CLIPS.get(clip_id)
+    if not clip:
+        return False
+    page = item.get("page") or {}
+    duration = min(float(clip["duration_seconds"]), float(item.get("dur") or 0))
+    page["manual_visual_assets"] = [{
+        "id": "pinned_video:" + clip_id,
+        "path": clip["file"],
+        "position": "full_background",
+        "fit": "cover",
+        "motion": "evidence",
+        "start_seconds": 0,
+        "duration_seconds": round(duration, 3),
+    }]
+    return True
+
+
+def _neighbour_clip_ids(page_data, beat_index):
+    """Pinned clip ids on the beats immediately before/after ``beat_index``."""
+    ids = set()
+    for neighbour in (beat_index - 1, beat_index + 1):
+        if 0 <= neighbour < len(page_data or []):
+            page = (page_data[neighbour] or {}).get("page") or {}
+            for asset in page.get("manual_visual_assets") or []:
+                if isinstance(asset, dict) and str(asset.get("id") or "").startswith("pinned_video:"):
+                    ids.add(str(asset["id"]).split(":", 1)[1])
+    return ids
+
+
+def auto_break_long_holds(page_data):
+    """N-R2: break over-limit holds automatically before the hold gate raises.
+
+    For each run longer than MAX_SINGLE_VISUAL_HOLD_SECONDS (30s), in order:
+    - layout run: flip the first beat's layout to its alternate
+      (_alternate_beat_layout); when no alternate exists (e.g. timeline
+      steps), attach an unused pinned clip to the first beat instead.
+    - chart run (beats sharing one stage): attach an unused pinned clip
+      to the first beat — the beat becomes a full-frame video beat and
+      its chart state stops holding.
+    - pinned-video run (the same clip twice in a row): replace the first
+      beat's clip with an unused one.
+    - a run containing a single beat over 30s is unfixable here (no
+      visual swap shortens one beat); it is reported and left for the
+      hold gate to raise on.
+    Holds are recomputed after each pass, up to 3 passes. Returns
+    (page_data, report). Beats that cannot be broken are left alone and
+    the hold gate still raises on them — the gate is never weakened, and
+    a single long sentence that no clip can split still fails loudly.
+    """
+    from media.pinned_video_library import (
+        MAX_SINGLE_VISUAL_HOLD_SECONDS,
+        max_single_visual_hold,
+    )
+
+    items = list(page_data or [])
+    report = {"interventions": [], "unfixable": [], "passes": 0}
+    if len(items) < 2:
+        return items, report
+    import copy
+
+    rotation = {}
+    for _pass in range(3):
+        report["passes"] += 1
+        hold = max_single_visual_hold(items)
+        over = [run for run in hold.get("runs") or []
+                if float(run.get("hold_seconds") or 0) > MAX_SINGLE_VISUAL_HOLD_SECONDS]
+        if not over:
+            break
+        changed = False
+        for run in over:
+            start = int(run.get("start_beat") or 0)
+            identity = run.get("identity") or ["", ""]
+            visual = str(identity[0] or "")
+            # 單一 beat 本身就超過 30 秒（或 run 內任一 beat 如此）：換視覺、
+            # 換版型都無法縮短持有（同一個 beat、同一個 identity，秒數
+            # 不變），白白換 clip 只是徒勞。唯一解是拆句／拆 beat——那是
+            # 草稿層的修正，這裡直接列為無法修復，留給持有關卡擋下。
+            run_beats = int(run.get("beats") or 0)
+            run_durations = [
+                float((items[index] or {}).get("dur") or 0)
+                for index in range(start, min(len(items), start + run_beats))
+            ]
+            if run_beats <= 1 or (run_durations and max(run_durations) > MAX_SINGLE_VISUAL_HOLD_SECONDS):
+                report["unfixable"].append({
+                    "start_beat": start, "identity": identity,
+                    "hold_seconds": run.get("hold_seconds"),
+                    "reason": "run 內有單一 beat 本身超過 30 秒，換視覺無法縮短持有；需拆句或拆 beat",
+                })
+                continue
+            target = start
+            item = items[target]
+            if _beat_has_conflicting_manual_assets(item):
+                report["unfixable"].append({
+                    "start_beat": start, "identity": identity,
+                    "hold_seconds": run.get("hold_seconds"),
+                    "reason": "已有不同位置人工素材，無法介入",
+                })
+                continue
+            if visual.startswith("pinned_video:"):
+                # Same clip twice in a row: swap the first beat's clip.
+                clip_id = _unused_pinned_clip_id(
+                    items, exclude_ids=_neighbour_clip_ids(items, target))
+                if clip_id is None:
+                    report["unfixable"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "reason": "無可用釘選影片可替換",
+                    })
+                    continue
+                items[target] = copy.deepcopy(item)
+                if not _attach_pinned_clip(items[target], clip_id):
+                    report["unfixable"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "reason": "無可用釘選影片可替換",
+                    })
+                    continue
+                report["interventions"].append({
+                    "start_beat": start, "identity": identity,
+                    "hold_seconds": run.get("hold_seconds"),
+                    "action": "replace_pinned_clip", "clip": clip_id,
+                })
+                changed = True
+            elif visual.startswith("chart:"):
+                clip_id = _unused_pinned_clip_id(
+                    items, exclude_ids=_neighbour_clip_ids(items, target))
+                if clip_id is None:
+                    report["unfixable"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "reason": "無可用釘選影片可介入",
+                    })
+                    continue
+                items[target] = copy.deepcopy(item)
+                if not _attach_pinned_clip(items[target], clip_id):
+                    report["unfixable"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "reason": "無可用釘選影片可介入",
+                    })
+                    continue
+                report["interventions"].append({
+                    "start_beat": start, "identity": identity,
+                    "hold_seconds": run.get("hold_seconds"),
+                    "action": "attach_pinned_clip", "clip": clip_id,
+                })
+                changed = True
+            else:
+                # Layout run: flip the layout first; no alternate → pin a clip.
+                # 翻到的新版型不能和前一幕相同，否則只是把持有換成另一種
+                # 相鄰重複；候選都撞時改插釘選影片。
+                page = item.get("page") or {}
+                layout = str(_render_layout(page)).strip()
+                previous_layout = ""
+                if target > 0:
+                    previous_layout = str(
+                        _render_layout((items[target - 1] or {}).get("page") or {})
+                    ).strip()
+                new_layout = None
+                for _attempt in range(3):
+                    candidate = _alternate_beat_layout(page, layout, rotation)
+                    if candidate is None:
+                        break
+                    if candidate != previous_layout:
+                        new_layout = candidate
+                        break
+                if new_layout is not None:
+                    new_page = copy.deepcopy(page)
+                    _apply_beat_layout(new_page, new_layout)
+                    items[target] = dict(item)
+                    items[target]["page"] = new_page
+                    report["interventions"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "action": "flip_layout",
+                        "from": layout, "to": new_layout,
+                    })
+                    changed = True
+                else:
+                    clip_id = _unused_pinned_clip_id(
+                        items, exclude_ids=_neighbour_clip_ids(items, target))
+                    if clip_id is None:
+                        report["unfixable"].append({
+                            "start_beat": start, "identity": identity,
+                            "hold_seconds": run.get("hold_seconds"),
+                            "reason": "無版型可換、亦無可用釘選影片",
+                        })
+                        continue
+                    items[target] = copy.deepcopy(item)
+                    if not _attach_pinned_clip(items[target], clip_id):
+                        report["unfixable"].append({
+                            "start_beat": start, "identity": identity,
+                            "hold_seconds": run.get("hold_seconds"),
+                            "reason": "無版型可換、亦無可用釘選影片",
+                        })
+                        continue
+                    report["interventions"].append({
+                        "start_beat": start, "identity": identity,
+                        "hold_seconds": run.get("hold_seconds"),
+                        "action": "attach_pinned_clip", "clip": clip_id,
+                    })
+                    changed = True
+        if not changed:
+            break
+    report["final_hold"] = max_single_visual_hold(items)
+    report["final_diversity"] = beat_layout_diversity(items)
+    return items, report
+
+
+# N-R2：TTS 前的持有預檢——不要等 TTS 跑完（約 3–4 分鐘）才在持有
+# 關卡擋下。L 輪真實 TTS 速率 4.9–6.4 字／秒（公式幕 494 字／86.2 秒
+# ≈ 5.7）；單句超過 200 字在任何實測速率下都超過 30 秒，連逐態
+# 也救不了（一個 beat 就是一句話），這種草稿句必須在 TTS 前就擋下
+# 重寫。圖表幕的估計持有只警告（TTS 後 auto-break 會處理），不擋。
+_TTS_CHARS_PER_SECOND = 5.0
+_PRE_TTS_MAX_SENTENCE_CHARS = 200
+
+
+def _strip_emotion_tags(text):
+    """Remove [serious]/[laugh] style emotion tags before char counting."""
+    import re
+
+    return re.sub(r"\[[^\]]*\]", "", str(text or ""))
+
+
+def preflight_hold_estimate(pages):
+    """N-R2: estimate holds from the draft before any TTS runs.
+
+    Raises RuntimeError when a single dialogue turn exceeds
+    ``_PRE_TTS_MAX_SENTENCE_CHARS`` characters (over 30s at every
+    measured TTS rate, so no per-beat state or clip can save it).
+    Otherwise returns a report of estimated per-scene beat counts and
+    chart-scene holds (warnings only — the post-TTS auto-break owns
+    those). ``pages`` are build_pages() output; durations are estimated
+    at ``_TTS_CHARS_PER_SECOND`` chars/s, calibrated on the L round.
+    """
+    from media.native_charts import chart_stage_count
+
+    report = {"scenes": [], "warnings": []}
+    for page in pages or []:
+        if not isinstance(page, dict):
+            continue
+        turns = []
+        for group in page.get("dialogue") or []:
+            if isinstance(group, dict):
+                text = str(group.get("text") or "")
+            elif isinstance(group, (list, tuple)) and len(group) >= 2:
+                text = str(group[1] or "")
+            else:
+                text = str(group or "")
+            text = _strip_emotion_tags(text).strip()
+            if text:
+                turns.append(text)
+        durations = [len(text) / _TTS_CHARS_PER_SECOND for text in turns]
+        for text, duration in zip(turns, durations):
+            if len(text) > _PRE_TTS_MAX_SENTENCE_CHARS:
+                raise RuntimeError(
+                    "[Minimal] TTS 前持有預檢未通過（單句口播超過 "
+                    f"{_PRE_TTS_MAX_SENTENCE_CHARS} 字，估計 {duration:.1f} 秒，"
+                    "在任何實測 TTS 速率下都超過 30 秒持有上限；請先把該句"
+                    "拆成兩句再渲染）："
+                    + json.dumps({
+                        "big": str(page.get("big") or ""),
+                        "chars": len(text),
+                        "text": text[:60],
+                    }, ensure_ascii=False)
+                )
+        # Estimated beat count under the same split rules (<=3 turns,
+        # <=20s per beat); warn when a chart scene would need more
+        # distinct states than its renderer has groups.
+        beats = 0
+        current_turns = 0
+        current_seconds = 0.0
+        for duration in durations:
+            if (
+                current_turns >= 3
+                or (current_turns and current_seconds + duration > 20.0)
+            ):
+                beats += 1
+                current_turns = 0
+                current_seconds = 0.0
+            current_turns += 1
+            current_seconds += duration
+        if current_turns:
+            beats += 1
+        spec = page.get("chart_spec") or {}
+        kind = str(spec.get("kind") or "") if isinstance(spec, dict) else ""
+        scene = {
+            "big": str(page.get("big") or ""),
+            "kind": kind or None,
+            "estimated_beats": beats,
+            "estimated_seconds": round(sum(durations), 1),
+        }
+        if kind:
+            groups = chart_stage_count(kind)
+            scene["stage_groups"] = groups
+            if beats > groups:
+                report["warnings"].append(
+                    f"圖表幕「{scene['big']}」估計 {beats} 幕、多於逐態組數 "
+                    f"{groups}：最後幾幕會共用同一態，TTS 後由自動拆解介入"
+                )
+        report["scenes"].append(scene)
+    return report
 
 
 # ── Mini Story ASS 字幕（保留舊入口相容介面） ────────────
@@ -1224,6 +1696,13 @@ def render_main_story(story, production_core=None):
             "請先依原稿逐幕濃縮並重新通過章節完整性驗證；不會截斷或跳過章節。"
         )
     pages = build_pages(story)
+    # N-R2：TTS 前持有預檢——單句超過 200 字在任何實測 TTS 速率下都
+    # 超過 30 秒持有上限，逐態也救不了；在 TTS 之前就擋下重寫，不要
+    # 等 TTS 跑完（約 3–4 分鐘）才在持有關卡失敗。圖表幕的估計持有
+    # 只警告，TTS 後由自動拆解處理。
+    _hold_estimate = preflight_hold_estimate(pages)
+    for warning in _hold_estimate.get("warnings") or []:
+        print("[Minimal N-R2] TTS 前持有預檢提醒：" + warning)
     # K-R3：渲染前關卡（第一道）——數據幕的版面幾何在 TTS／B-roll／逐幕
     # 渲染之前先驗一次；J-R3 類回歸（原生圖表角色翻轉）在幾秒內擋下，
     # 而不是幾分鐘後才在第 N 幕爆炸。
@@ -1466,6 +1945,18 @@ def render_main_story(story, production_core=None):
         + f"｜影片秒數 {pinned_video_seconds(page_data)}s"
         + ("｜本地素材模式（不對外搜尋）" if local_materials_only() else "")
     )
+    # N-R1：釘選後重編圖表態——釘選 beat 不顯示圖表，不該佔用態編號，
+    # 否則剩下的圖表 beat 會共用最後一態、持有又連起來。
+    _stage_report = normalize_chart_stages(page_data)
+    if _stage_report.get("renumbered"):
+        print("[Minimal N-R1] 圖表態重編："
+              + json.dumps(_stage_report, ensure_ascii=False))
+    # N-R2：持有關卡改為「先自動拆、再擋」——超標 run 先自動介入
+    # （換版型／插釘選影片），介入後仍超標才 raise。關卡本身不放寬。
+    page_data, _break_report = auto_break_long_holds(page_data)
+    if _break_report.get("interventions"):
+        print("[Minimal N-R2] 持有自動拆解："
+              + json.dumps(_break_report, ensure_ascii=False))
     _hold = max_single_visual_hold(page_data)
     print("[Minimal M-R2] 單一視覺最長持有：" + json.dumps(_hold, ensure_ascii=False))
     if _hold["max_hold_seconds"] > MAX_SINGLE_VISUAL_HOLD_SECONDS:

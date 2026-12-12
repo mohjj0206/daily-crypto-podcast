@@ -104,8 +104,10 @@ PINNED_VIDEO_CLIPS = {
 MVRV_PIN_SCHEDULE = [
     ("先分清楚", 0, "mixkit_btc_magnifier_chart_47790"),
     ("先分清楚", 2, "mixkit_btc_coins_spinning_38731"),
-    ("兩個市值", 0, "mixkit_market_screens_9607"),
-    ("兩個市值", 2, "mixkit_btc_cash_chart_45704"),
+    # N-R2：草稿大標是「2個市值」（阿拉伯數字 2），舊前綴「兩個市值」
+    # 永遠對不上——M 輪公式幕因此一支釘選影片都沒拿到，M-R6 形同未做。
+    ("2個市值", 0, "mixkit_market_screens_9607"),
+    ("2個市值", 2, "mixkit_btc_cash_chart_45704"),
     ("冷熱區間", 0, "mixkit_btc_stack_rotating_46991"),
     ("冷熱區間", 2, "mixkit_btc_coins_spinning_38731"),
     ("歷史案例", 0, "mixkit_market_screens_9607"),
@@ -276,7 +278,20 @@ def beat_visual_identity(item):
     if clip_id:
         visual = "pinned_video:" + clip_id
     elif isinstance(page.get("chart_spec"), dict) and page["chart_spec"].get("kind"):
-        visual = "chart:" + str(page["chart_spec"]["kind"])
+        kind = str(page["chart_spec"]["kind"])
+        # N-R1：圖表 identity 認「狀態」不只認 kind——同一張圖逐態揭示
+        # 時，每個 beat 是不同視覺（chart:mvrv_formula#s0、#s1…）。
+        # 舊路徑（沒有 chart_state）沿用 chart:<kind>，行為不變。
+        state = page.get("chart_state") or {}
+        try:
+            stage = int(state.get("stage"))
+            stages = int(state.get("stages"))
+        except (TypeError, ValueError):
+            stage = stages = None
+        if stage is not None and stages:
+            visual = f"chart:{kind}#s{stage}"
+        else:
+            visual = "chart:" + kind
     elif page.get("chart_path") or page.get("chart"):
         visual = "chart:attached"
     else:

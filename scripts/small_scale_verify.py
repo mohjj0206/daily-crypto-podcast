@@ -1871,9 +1871,15 @@ def verify_m_round(tmp: Path):
             beat_layout_diversity, build_pages, distribute_reveal,
             split_long_broll_pages, split_long_native_pages, vary_beat_layouts,
         )
+        from scripts.story_schema import _normalize_story
         from scripts.visual_director import apply_visual_direction
 
-        pages = build_pages(draft["story"])
+        # N-R3：小測試必須走真實管線的正規化——原始草稿大標「兩個市值」
+        # 在正規化後是「2個市值」；M 輪小測試沒正規化，排程前綴在測試
+        # 裡對得上、在真實渲染裡對不上，M-R6 因此測試通過、實跑失效。
+        story = _normalize_story(
+            json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False)
+        pages = build_pages(story)
         apply_visual_direction(pages, pipeline="mini_story")
         page_data = []
         cursor = 19.56
@@ -2339,7 +2345,7 @@ def verify_m_round(tmp: Path):
         apply_pinned_video_schedule(varied)
         formula = [
             item for item in varied
-            if str(item["page"].get("big") or "").startswith("兩個市值")
+            if str(item["page"].get("big") or "").startswith("2個市值")
         ]
         identities = [beat_visual_identity(item)[0] for item in formula]
         alternating = all(a != b for a, b in zip(identities, identities[1:]))
@@ -2350,6 +2356,495 @@ def verify_m_round(tmp: Path):
               f"公式幕 identity={identities}" if ok else f"formula={len(formula)} identities={identities}")
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "M-R6 公式幕 beat 間視覺不同", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
+# ---------------------------------------------------------------- N 輪
+# N 輪 MVRV 真實 beat 清單（M 輪 run 48969125581 持有報告＋L 輪
+# story_visual_timeline.json）：(秒數, 場景, 種類, 細節)。
+# 種類：chart（圖表種類）／pinned（釘選影片 id）／layout（版型名）。
+# 秒數是 L 輪真實 TTS 秒數（M 輪 TTS 總 852 秒；L 輪時間軸 830.28 秒
+# ＋片頭 19.56 秒 ≈ 849.8 秒，同一套 TTS、同一份草稿）；結尾 96.12 秒
+# 單幕是 M 輪拆出的 6 幕，其中 29.64 秒的 run 含 2 幕，以 14.82＋14.82
+# 均分（持有報告只給 run 總數，不給單幕秒數）。
+# 版型／identity 以 M 輪 job log 第 1624 行的持有報告為準（不是 L 輪
+# 的版型清單——兩輪版型不同，例如 beat 6 是 news 不是 quote、
+# beat 53 是 evidence 不是 quote）。
+_N_MVRV_BEATS = [
+    (11.304, "先分清楚", "pinned", "mixkit_btc_magnifier_chart_47790"),
+    (17.376, "先分清楚", "layout", "evidence"),
+    (4.68, "先分清楚", "pinned", "mixkit_btc_coins_spinning_38731"),
+    (22.08, "先分清楚", "layout", "evidence"),
+    (8.64, "先分清楚", "layout", "evidence"),
+    (13.368, "先分清楚", "layout", "news"),
+    (8.664, "2個市值", "chart", "mvrv_formula"),
+    (19.68, "2個市值", "chart", "mvrv_formula"),
+    (4.872, "2個市值", "chart", "mvrv_formula"),
+    (29.376, "2個市值", "chart", "mvrv_formula"),
+    (7.152, "2個市值", "chart", "mvrv_formula"),
+    (16.344, "2個市值", "chart", "mvrv_formula"),
+    (10.128, "冷熱區間", "pinned", "mixkit_btc_stack_rotating_46991"),
+    (26.04, "冷熱區間", "layout", "comparison"),
+    (5.52, "冷熱區間", "pinned", "mixkit_btc_coins_spinning_38731"),
+    (21.6, "冷熱區間", "layout", "comparison"),
+    (9.168, "冷熱區間", "layout", "comparison"),
+    (14.352, "冷熱區間", "layout", "evidence"),
+    (6.504, "歷史案例", "pinned", "mixkit_market_screens_9607"),
+    (24.624, "歷史案例", "layout", "timeline_steps"),
+    (1.608, "歷史案例", "pinned", "mixkit_candlestick_falling_47012"),
+    (25.536, "歷史案例", "layout", "timeline_steps"),
+    (10.56, "歷史案例", "layout", "timeline_steps"),
+    (23.952, "歷史案例", "layout", "news"),
+    (6.768, "歷史案例", "layout", "timeline_steps"),
+    (18.576, "歷史案例", "layout", "timeline_steps"),
+    (8.376, "Z-Score", "chart", "zscore_bell_curve"),
+    (25.848, "Z-Score", "pinned", "mixkit_numbers_on_glasses_47792"),
+    (2.904, "Z-Score", "chart", "zscore_bell_curve"),
+    (20.04, "Z-Score", "chart", "zscore_bell_curve"),
+    (5.808, "Z-Score", "chart", "zscore_bell_curve"),
+    (27.288, "Z-Score", "chart", "zscore_bell_curve"),
+    (19.488, "實戰三步驟", "chart", "holder_steps"),
+    (20.184, "實戰三步驟", "pinned", "mixkit_investor_tablet_charts_45706"),
+    (1.56, "實戰三步驟", "chart", "holder_steps"),
+    (23.328, "實戰三步驟", "pinned", "mixkit_analyst_realtime_47214"),
+    (6.912, "實戰三步驟", "chart", "holder_steps"),
+    (20.232, "實戰三步驟", "chart", "holder_steps"),
+    (8.088, "實戰三步驟", "chart", "holder_steps"),
+    (21.096, "實戰三步驟", "chart", "holder_steps"),
+    (5.64, "限制與用法", "layout", "evidence"),
+    (19.44, "限制與用法", "pinned", "mixkit_btc_coins_spinning_38731"),
+    (23.376, "限制與用法", "pinned", "mixkit_numbers_on_glasses_47792"),
+    (7.272, "限制與用法", "layout", "evidence"),
+    (24.36, "限制與用法", "layout", "evidence"),
+    (2.424, "限制與用法", "layout", "news"),
+    (22.584, "限制與用法", "layout", "evidence"),
+    (18.792, "MVRV 是溫度計", "layout", "quote"),
+    (20.64, "MVRV 是溫度計", "pinned", "mixkit_btc_stack_rotating_46991"),
+    (14.304, "MVRV 是溫度計", "layout", "evidence"),
+    (14.82, "MVRV 是溫度計", "layout", "quote"),
+    (14.82, "MVRV 是溫度計", "layout", "quote"),
+    (12.744, "MVRV 是溫度計", "layout", "evidence"),
+]
+
+# N 輪 fixture 的場景大標——正規化後的真實大標（_normalize_story 把
+# 中文數字轉阿拉伯數字：兩個市值→2個市值、頂部一次→頂部1次）。
+_N_MVRV_BIGS = {
+    "先分清楚": "先分清楚：MVRV 是溫度計，不是水晶球",
+    "2個市值": "2個市值：現在的價錢，和最後1次移動的價錢",
+    "冷熱區間": "冷熱區間：低於 1、高於 3.5，各自代表什麼",
+    "歷史案例": "歷史案例：頂部1次比1次低，底部都在 1 以下",
+    "Z-Score": "Z-Score：把差距換算成標準差，跨週期才好比較",
+    "實戰三步驟": "實戰三步驟：區間、方向、再看誰在賺錢",
+    "限制與用法": "限制與用法：溫度計量的是全市場，不是你手上的幣",
+    "MVRV 是溫度計": "MVRV 是溫度計，不是買賣指令；看區間、看趨勢、再看其他指標",
+}
+
+
+def verify_n_round(tmp: Path):
+    """N 輪（M 輪 run 48969125581 無成品，持有關卡 86.088 秒擋下）：
+    做法 A——圖表場景按 beat 逐態渲染＋持有先自動拆再擋。
+    小測試用真實 MVRV 草稿＋真實 TTS 秒數跑完整持有模擬（M 輪小測試
+    用假 9.0 秒／幕、又沒走正規化，是本次漏網的直接原因）。
+    """
+    from build_minimal_story import build_pages
+    from scripts.story_schema import _normalize_story
+
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+    # 真實草稿必須走正規化（_normalize_story）——真實渲染管線就是這
+    # 麼走的；M 輪小測試直接用原始草稿，大標「兩個市值」在測試裡對得
+    # 上排程、在真實渲染裡（正規化後「2個市值」）對不上，M-R6 因此
+    # 在測試通過、實跑失效。
+    story = _normalize_story(
+        json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False
+    )
+    chart_specs = {}
+    for slide in story.get("slides") or []:
+        spec = (slide.get("chart_spec") or {})
+        if spec.get("kind"):
+            chart_specs[spec["kind"]] = dict(spec)
+
+    def _n_page_data():
+        """真實 MVRV beat 清單（beat 0 主題頁＋beat 1–53），不帶態。"""
+        items = [{"page": {"big": "MVRV 估值溫度計", "layout": "process_flow"},
+                  "dur": 49.44, "start": 0.0}]
+        start = 49.44
+        for dur, scene, kind, detail in _N_MVRV_BEATS:
+            page = {"big": _N_MVRV_BIGS[scene],
+                    "lines": ["本幕重點說明文字，用於段落來源判定"]}
+            if kind == "chart":
+                page["chart_spec"] = dict(chart_specs[detail])
+                page["layout"] = "process_flow"
+            elif kind == "pinned":
+                page["layout"] = "evidence"
+                page["manual_visual_assets"] = [{
+                    "id": "pinned_video:" + detail,
+                    "path": "assets/pinned_videos/" + detail.replace("mixkit_", "") + ".mp4",
+                    "position": "full_background", "fit": "cover",
+                    "motion": "evidence", "start_seconds": 0,
+                    "duration_seconds": round(min(8.0, dur), 3),
+                }]
+            else:
+                page["layout"] = detail
+                if detail == "comparison":
+                    # 冷熱區間對照幕：range_chart 有 4 區，_layout 才會
+                    # 判 comparison、_alternate_beat_layout 才會走
+                    # evidence 分支（與真實草稿一致）。
+                    page["range_chart"] = {"zones": [
+                        {"label": "平均虧損"}, {"label": "溫和獲利"},
+                        {"label": "獲利偏高"}, {"label": "極端獲利"},
+                    ]}
+            items.append({"page": page, "dur": dur, "start": round(start, 3)})
+            start += dur
+        return items
+
+    def _n_provisional_stages(items):
+        """模擬切分時的暫編態：場景內按 beat 序號編（釘選 beat 也佔號，
+        因為切分時釘選還沒套用——真實管線就是這樣）。"""
+        from media.native_charts import chart_state_for_beat
+
+        scene_total = {}
+        for item in items:
+            scene_total[item["page"]["big"]] = scene_total.get(item["page"]["big"], 0) + 1
+        scene_pos = {}
+        for item in items:
+            page = item["page"]
+            big = page["big"]
+            spec = page.get("chart_spec")
+            if spec:
+                page["chart_state"] = chart_state_for_beat(
+                    spec["kind"], scene_pos.get(big, 0), scene_total[big], spec)
+            scene_pos[big] = scene_pos.get(big, 0) + 1
+
+    # N-R1（a）：逐態渲染——三種真實圖表每個有效態都是不同張 PNG，
+    # 且最後一態與舊行為（stage=None）畫面完全相同（M-R1/M-R3 的
+    # 全圖不被逐態改壞）。
+    try:
+        import hashlib
+
+        from media.native_charts import (
+            chart_effective_stages, chart_stage_count, resolve_native_chart,
+        )
+
+        distinct_ok = True
+        legacy_ok = True
+        detail_parts = []
+        for kind, spec in chart_specs.items():
+            stages = chart_effective_stages(spec)
+            hashes = []
+            for stage in stages:
+                page = {"chart_spec": dict(spec),
+                        "chart_state": {"stage": stage,
+                                        "stages": chart_stage_count(kind)}}
+                result = resolve_native_chart(page, str(tmp / "n_native_charts"))
+                hashes.append(hashlib.sha256(
+                    Path(result["chart_path"]).read_bytes()).hexdigest()[:12])
+            legacy_page = {"chart_spec": dict(spec)}
+            legacy = resolve_native_chart(legacy_page, str(tmp / "n_native_charts"))
+            legacy_hash = hashlib.sha256(
+                Path(legacy["chart_path"]).read_bytes()).hexdigest()[:12]
+            distinct_ok = distinct_ok and len(set(hashes)) == len(hashes)
+            legacy_ok = legacy_ok and legacy_hash == hashes[-1]
+            detail_parts.append(f"{kind} {len(stages)} 態皆不同、末態＝舊圖")
+        ok = distinct_ok and legacy_ok
+        check("Mini Story", "N-R1 逐態渲染（三種真實圖表每態不同 PNG、末態等於舊全圖）",
+              "PASS" if ok else "FAIL",
+              "、".join(detail_parts) if ok else f"distinct_ok={distinct_ok} legacy_ok={legacy_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R1 逐態渲染（三種真實圖表每態不同 PNG、末態等於舊全圖）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R1（b）：identity 認狀態——同 kind 不同態是不同視覺；沒有
+    # chart_state 時沿用舊 chart:<kind>（舊路徑不變）。
+    try:
+        from media.pinned_video_library import beat_visual_identity
+
+        base = {"page": {"big": "2個市值", "chart_spec": {"kind": "mvrv_formula"}}}
+        no_state = beat_visual_identity(base)[0]
+        staged = []
+        for stage in (0, 1, 2):
+            item = {"page": {"big": "2個市值",
+                             "chart_spec": {"kind": "mvrv_formula"},
+                             "chart_state": {"stage": stage, "stages": 6}}}
+            staged.append(beat_visual_identity(item)[0])
+        ok = (no_state == "chart:mvrv_formula"
+              and staged == ["chart:mvrv_formula#s0", "chart:mvrv_formula#s1",
+                             "chart:mvrv_formula#s2"])
+        check("Mini Story", "N-R1 identity 認圖表狀態（同 kind 不同態不同視覺、無態沿用舊制）",
+              "PASS" if ok else "FAIL",
+              f"無態={no_state}、有態={staged}" if ok else f"no_state={no_state} staged={staged}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R1 identity 認圖表狀態", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R1（c）：切分寫態——公式幕 6 句真實秒數切出 6 幕、態 0–5；
+    # 單幕圖表頁顯示全圖；空組跳過（無警示的溫度計有效態只有 0–2）。
+    try:
+        from build_minimal_story import split_long_native_pages
+        from media.native_charts import chart_effective_stages
+
+        formula_page = {
+            "big": "2個市值", "lines": ["市值", "實現市值"],
+            "layout": "process_flow", "visual_type": "native",
+            "chart_spec": dict(chart_specs["mvrv_formula"]),
+            "motion": "auto",
+            "_narration_segments": [
+                {"text": "句一", "start": 0.0, "duration": 8.664},
+                {"text": "句二", "start": 8.664, "duration": 19.68},
+                {"text": "句三", "start": 28.344, "duration": 4.872},
+                {"text": "句四", "start": 33.216, "duration": 29.376},
+                {"text": "句五", "start": 62.592, "duration": 7.152},
+                {"text": "句六", "start": 69.744, "duration": 16.344},
+            ],
+        }
+        split_items = split_long_native_pages([{
+            "page": formula_page, "dur": 86.088, "audio": "x.mp3",
+            "reveal": [], "start": 0.0,
+        }])
+        stages = [(item["page"].get("chart_state") or {}).get("stage")
+                  for item in split_items]
+        single_page = {
+            "big": "2個市值", "lines": ["市值"], "layout": "process_flow",
+            "visual_type": "native",
+            "chart_spec": dict(chart_specs["mvrv_formula"]),
+            "motion": "auto",
+            "_narration_segments": [
+                {"text": "一句話", "start": 0.0, "duration": 9.0},
+            ],
+        }
+        single_items = split_long_native_pages([{
+            "page": single_page, "dur": 9.0, "audio": "x.mp3",
+            "reveal": [], "start": 0.0,
+        }])
+        single_stage = (single_items[0]["page"].get("chart_state") or {}).get("stage")
+        gauge_effective = chart_effective_stages(
+            {"kind": "thermometer_gauge", "value": "2.1"})
+        ok = (len(split_items) == 6 and stages == [0, 1, 2, 3, 4, 5]
+              and single_stage == 5 and gauge_effective == [0, 1, 2])
+        check("Mini Story", "N-R1 切分寫態（公式 6 幕態 0–5、單幕全圖、空組跳過）",
+              "PASS" if ok else "FAIL",
+              f"公式幕 stages={stages}、單幕 stage={single_stage}、無警示溫度計有效態={gauge_effective}"
+              if ok else f"beats={len(split_items)} stages={stages} single={single_stage} gauge={gauge_effective}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R1 切分寫態", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R1（d）：釘選後重編——Z-Score 可見圖表幕態 0–4、三步驟 0–5，
+    # 沒有共用最後一態（釘選 beat 不佔態編號）。
+    try:
+        from build_minimal_story import normalize_chart_stages
+        from media.pinned_video_library import beat_visual_identity
+
+        items = _n_page_data()
+        _n_provisional_stages(items)
+        report = normalize_chart_stages(items)
+        zscore_stages = []
+        holder_stages = []
+        for item in items:
+            page = item["page"]
+            spec = page.get("chart_spec") or {}
+            identity = beat_visual_identity(item)[0]
+            if spec.get("kind") == "zscore_bell_curve" and identity.startswith("chart:"):
+                zscore_stages.append((page.get("chart_state") or {}).get("stage"))
+            if spec.get("kind") == "holder_steps" and identity.startswith("chart:"):
+                holder_stages.append((page.get("chart_state") or {}).get("stage"))
+        ok = (zscore_stages == [0, 1, 2, 3, 4]
+              and holder_stages == [0, 1, 2, 3, 4, 5]
+              and not report.get("shared_final_stage"))
+        check("Mini Story", "N-R1 釘選後重編（Z-Score 態 0–4、三步驟 0–5、無共用末態）",
+              "PASS" if ok else "FAIL",
+              f"Z-Score={zscore_stages}、三步驟={holder_stages}"
+              if ok else f"zscore={zscore_stages} holder={holder_stages} report={report}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R1 釘選後重編", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R2（a）＋N-R3：真實持有模擬——修前必須精確重現 M 輪失敗
+    # （最長 86.088 秒、公式幕 6 幕）；修後（重編＋自動拆）最長
+    # ≤30 秒、7 個超標 run 全拆掉、版型多樣性仍 ≤0.60。
+    try:
+        from build_minimal_story import (
+            auto_break_long_holds, beat_layout_diversity, normalize_chart_stages,
+        )
+        from media.pinned_video_library import (
+            MAX_SINGLE_VISUAL_HOLD_SECONDS, max_single_visual_hold,
+        )
+
+        items = _n_page_data()
+        pre = max_single_visual_hold(items)
+        pre_ok = abs(pre["max_hold_seconds"] - 86.088) < 0.01
+        _n_provisional_stages(items)
+        normalize_chart_stages(items)
+        fixed_items, break_report = auto_break_long_holds(items)
+        post = max_single_visual_hold(fixed_items)
+        over_runs = [run for run in post.get("runs") or []
+                     if float(run.get("hold_seconds") or 0) > MAX_SINGLE_VISUAL_HOLD_SECONDS]
+        diversity = beat_layout_diversity(fixed_items)
+        ok = (pre_ok
+              and post["max_hold_seconds"] <= MAX_SINGLE_VISUAL_HOLD_SECONDS
+              and not over_runs
+              and not break_report.get("unfixable")
+              and diversity["adjacent_repeat_ratio"] <= 0.60)
+        check("Mini Story", "N-R2＋N-R3 真實持有模擬（修前 86.088 秒重現、修後 ≤30 秒、7 超標 run 全拆、版型 ≤0.60）",
+              "PASS" if ok else "FAIL",
+              f"修前 {pre['max_hold_seconds']}s→修後 {post['max_hold_seconds']}s、介入 {len(break_report.get('interventions') or [])} 次、版型比 {diversity['adjacent_repeat_ratio']}"
+              if ok else f"pre_ok={pre_ok} pre={pre['max_hold_seconds']} post={post['max_hold_seconds']} over={over_runs} unfixable={break_report.get('unfixable')} diversity={diversity['adjacent_repeat_ratio']}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R2＋N-R3 真實持有模擬", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R2（b）：釘選排程修復——「2個市值」前綴對得上正規化後的大標，
+    # 公式幕拿到兩支釘選影片（M 輪因「兩個市值」對不上，一支都沒有，
+    # M-R6 形同未做）。檔案缺失時 SKIP，不觸發下載。
+    try:
+        from media.pinned_video_library import (
+            _is_valid_mp4, apply_pinned_video_schedule, beat_visual_identity,
+        )
+
+        formula_clips = [
+            ROOT / "assets" / "pinned_videos" / "market_screens_9607.mp4",
+            ROOT / "assets" / "pinned_videos" / "btc_cash_chart_45704.mp4",
+        ]
+        if not all(_is_valid_mp4(str(path)) for path in formula_clips):
+            check("Mini Story", "N-R2 釘選排程修復（公式幕拿到兩支釘選影片）",
+                  "SKIP", "本地無有效公式幕釘選影片檔")
+        else:
+            from build_minimal_story import split_long_native_pages
+            from scripts.visual_director import apply_visual_direction
+
+            pages = build_pages(story)
+            apply_visual_direction(pages, pipeline="mini_story")
+            page_data = []
+            cursor = 19.56
+            for page in pages:
+                groups = page.get("dialogue") or []
+                segs = [
+                    {"text": (group[1] if isinstance(group, (list, tuple)) and len(group) > 1 else str(group)),
+                     "start": round(index * 9.0, 3), "duration": 9.0}
+                    for index, group in enumerate(groups)
+                ]
+                dur = len(segs) * 9.0
+                page["_narration_segments"] = segs
+                page_data.append({"page": page, "dur": dur, "audio": "x.mp3",
+                                  "reveal": [], "start": cursor})
+                cursor += dur
+            varied = split_long_native_pages(page_data)
+            apply_pinned_video_schedule(varied)
+            formula = [item for item in varied
+                       if str(item["page"].get("big") or "").startswith("2個市值")]
+            clips = [beat_visual_identity(item)[0] for item in formula]
+            # 假 9.0 秒／句：6 句切成 3 幕（每幕 ≤3 句／≤20 秒），
+            # 不是真實秒數的 6 幕；重點是排程的兩支影片都有套上。
+            ok = (len(formula) == 3
+                  and "pinned_video:mixkit_market_screens_9607" in clips
+                  and "pinned_video:mixkit_btc_cash_chart_45704" in clips)
+            check("Mini Story", "N-R2 釘選排程修復（公式幕拿到兩支釘選影片）",
+                  "PASS" if ok else "FAIL",
+                  f"公式幕 identity={clips}" if ok else f"formula={len(formula)} clips={clips}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R2 釘選排程修復（公式幕拿到兩支釘選影片）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R2（c）＋N-R3 負向對照：60 秒單一圖表 run 必須被攔下——
+    # auto-break 換視覺救不了單一 beat（秒數不變），列為無法修復，
+    # 持有仍 60 秒，關卡條件（>30 秒）依然成立。
+    try:
+        from build_minimal_story import auto_break_long_holds
+        from media.pinned_video_library import (
+            MAX_SINGLE_VISUAL_HOLD_SECONDS, max_single_visual_hold,
+        )
+
+        single = [
+            {"page": {"big": "MVRV 估值溫度計", "layout": "process_flow"},
+             "dur": 49.44, "start": 0.0},
+            {"page": {"big": "2個市值",
+                      "chart_spec": dict(chart_specs["mvrv_formula"]),
+                      "chart_state": {"stage": 5, "stages": 6},
+                      "layout": "process_flow"},
+             "dur": 60.0, "start": 49.44},
+        ]
+        _fixed, report = auto_break_long_holds(single)
+        hold = max_single_visual_hold(_fixed)
+        ok = (hold["max_hold_seconds"] == 60.0
+              and len(report.get("unfixable") or []) == 1
+              and hold["max_hold_seconds"] > MAX_SINGLE_VISUAL_HOLD_SECONDS)
+        check("Mini Story", "N-R2＋N-R3 負向對照（60 秒單一圖表 run 攔得下、不被靜默放行）",
+              "PASS" if ok else "FAIL",
+              f"持有仍 {hold['max_hold_seconds']}s、unfixable={len(report.get('unfixable') or [])}"
+              if ok else f"hold={hold} report={report}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R2＋N-R3 負向對照", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R2（d）：TTS 前預檢——220 字單句在 TTS 前就擋下；真實 MVRV
+    # 草稿（最長單句 189 字）不擋；三步驟估計幕數多於態組數時警告。
+    try:
+        from build_minimal_story import preflight_hold_estimate
+
+        bad_pages = [{"big": "測試幕", "dialogue": [["汪", "x" * 220]]}]
+        raised = False
+        try:
+            preflight_hold_estimate(bad_pages)
+        except RuntimeError as exc:
+            raised = "TTS 前持有預檢" in str(exc)
+        real_pages = build_pages(story)
+        real_report = preflight_hold_estimate(real_pages)
+        holder_warning = any("實戰三步驟" in warning and "多於逐態組數" in warning
+                             for warning in real_report.get("warnings") or [])
+        ok = raised and holder_warning
+        check("Mini Story", "N-R2 TTS 前預檢（220 字單句擋下、真實草稿不擋、三步驟估計超組數警告）",
+              "PASS" if ok else "FAIL",
+              f"220 字擋下={raised}、三步驟警告={holder_warning}"
+              if ok else f"raised={raised} warnings={real_report.get('warnings')}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R2 TTS 前預檢", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # N-R4：M-R1／M-R3／M-R5 不被 N 輪改壞（小測試順帶驗一次）。
+    try:
+        from media.audio import final_audio_filter, final_true_peak_filter
+        from media.native_charts import thermometer_legend_bbox
+
+        filt = final_audio_filter(123.456)
+        limiter_ok = filt.startswith("apad=whole_dur=123.456000,") and filt.endswith(final_true_peak_filter())
+        # M-R3(a) 的門檻是 avatar 裁切線 864（圖例底 852 ≤ 864）；
+        # chart_safe_zone_bottom() 回傳 850 是設計目標值，不是 enforced
+        # 門檻——用 850 會把 M 輪已驗收的 852 誤判為失敗。
+        legend_bottom = thermometer_legend_bbox()[3]
+        legend_ok = legend_bottom == 852 and legend_bottom <= 864
+        check("Mini Story", "N-R4 M-R1／M-R3 不破壞（limiter 仍在最後一環、溫度計圖例底仍在安全區）",
+              "PASS" if limiter_ok and legend_ok else "FAIL",
+              f"limiter 末環={limiter_ok}、圖例底 {legend_bottom}（M 輪 852、≤864）"
+              if limiter_ok and legend_ok else f"limiter_ok={limiter_ok} legend_bottom={legend_bottom}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R4 M-R1／M-R3 不破壞", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        from build_minimal_story import write_metadata
+
+        story_meta = {
+            "yt_title": "MVRV 溫度計怎麼看？市值除以實現市值，冷熱區間一次懂",
+            "slides": [
+                {"big": "先分清楚", "lines": ["MVRV 量的是全市場平均獲利狀態"]},
+                {"big": "兩個市值", "lines": ["市值：現在價格 × 流通量"]},
+                {"big": "冷熱區間", "lines": ["低於 1 不保證見底"]},
+            ],
+        }
+        fake_pages = []
+        for big, dur in [("先分清楚", 18.0), ("先分清楚", 18.0), ("兩個市值", 18.0),
+                         ("兩個市值", 18.0), ("兩個市值", 18.0), ("冷熱區間", 18.0)]:
+            fake_pages.append({"page": {"big": big}, "dur": dur})
+        main_result = {"intro_duration_seconds": 15.0, "pages": fake_pages}
+        previous_cwd = os.getcwd()
+        try:
+            os.chdir(tmp)
+            chapter_lines = write_metadata(story_meta, main_result)
+            metadata_text = (tmp / "story_metadata.txt").read_text(encoding="utf-8")
+        finally:
+            os.chdir(previous_cwd)
+        labels = [line.split(" ", 1)[1] if " " in line else line for line in chapter_lines]
+        dedup_ok = (chapter_lines[0] == "00:00 主題動畫片頭"
+                    and labels == ["主題動畫片頭", "先分清楚", "兩個市值", "冷熱區間"])
+        desc_ok = metadata_text.startswith("【幣圈小故事】") and "極簡故事" not in metadata_text
+        check("Mini Story", "N-R4 M-R5 不破壞（章節去重＋幣圈小故事公開名稱）",
+              "PASS" if dedup_ok and desc_ok else "FAIL",
+              f"章節={chapter_lines}" if dedup_ok and desc_ok else f"dedup_ok={dedup_ok} desc_ok={desc_ok} chapters={chapter_lines}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "N-R4 M-R5 不破壞", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
 # ---------------------------------------------------------------- M2 小修補
@@ -2553,6 +3048,7 @@ def main():
         verify_k_round(tmp)
         verify_l_round(tmp)
         verify_m_round(tmp)
+        verify_n_round(tmp)
         verify_m2_pinned_fetch(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]

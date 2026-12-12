@@ -113,13 +113,149 @@ def _save(image, path):
     return path
 
 
+def _shows(stage, group):
+    """N-R1: whether a stage group is visible at this chart state.
+
+    ``stage`` is None (legacy: draw everything) or a 0-based index;
+    group ``k`` draws when stage >= k, so stage 0 shows only the first
+    group and the last stage shows the full chart.
+    """
+    return stage is None or int(stage) >= int(group)
+
+
+# N-R1（做法 A）：圖表逐態渲染——每個原生圖表按敘事順序分成若干組，
+# 第 k 個 beat 只畫 0..k 組，下一 beat 多畫一組，觀眾看到的是圖表
+# 一步步長出來，而不是同一張圖靜止 86 秒。組數必須 ≥ 該圖表場景
+# 在真實草稿裡的 beat 數（MVRV：公式 6、Z-Score 6、三步驟 7、
+# 溫度計 4），否則最後幾個 beat 會共用同一態、持有又連起來；
+# 超出組數的 beat 由 N-R2 的自動拆解接手（釘選影片介入）。
+CHART_STAGE_GROUPS = {
+    # 公式：分子 → 分母 → 等式 → 分子定義 → 分母定義 → 讀數
+    "mvrv_formula": (
+        "title_numerator", "denominator", "equivalence",
+        "numerator_definition", "denominator_definition", "readings",
+    ),
+    # Z-Score：骨架曲線 → 區間底色 → 區間標籤 → 閾值線 → 2017 標記
+    # → 2021 標記＋讀數
+    "zscore_bell_curve": (
+        "base_curve", "zone_shading", "zone_captions",
+        "threshold_lines", "marker_first", "marker_rest_captions",
+    ),
+    # 三步驟：步驟 1 → 步驟 2 → 步驟 3 → 短期持有者 → 長期持有者
+    # → 警示 → 範例
+    "holder_steps": (
+        "step_1", "step_2", "step_3", "cohort_short",
+        "cohort_long", "warning", "examples",
+    ),
+    # 溫度計：管身＋區間 → 水銀＋數值 → 刻度＋圖例 → 警示
+    "thermometer_gauge": (
+        "tube_zones", "mercury_value", "readings_legend", "warning",
+    ),
+}
+
+
+def chart_stage_count(kind):
+    """Number of reveal groups for a chart kind (0 when unknown)."""
+    return len(CHART_STAGE_GROUPS.get(str(kind or ""), ()))
+
+
+def _chart_group_has_content(kind, group, spec):
+    """Whether stage group ``group`` draws anything for this chart spec.
+
+    A group with no content (e.g. a thermometer with no warning text, a
+    Z-Score with no markers) renders identically to the previous stage —
+    assigning it as a beat's state would claim a new visual while the
+    viewer sees the same picture. Empty groups are skipped when stages
+    are assigned, so consecutive beats always show different images
+    until the effective stages run out.
+    """
+    spec = spec if isinstance(spec, dict) else {}
+    if kind == "zscore_bell_curve":
+        if group == 4:
+            return bool(spec.get("markers"))
+        return True
+    if kind == "holder_steps":
+        if group == 5:
+            return bool(str(spec.get("warning") or "").strip())
+        if group == 6:
+            return bool(spec.get("examples"))
+        if group in (0, 1, 2):
+            return len(spec.get("steps") or []) > group
+        if group in (3, 4):
+            return len(spec.get("cohorts") or []) > (group - 3)
+        return True
+    if kind == "thermometer_gauge":
+        if group == 3:
+            return bool(str(spec.get("warning") or "").strip())
+        return True
+    return True  # mvrv_formula: every group has defaults, always non-empty
+
+
+def chart_effective_stages(spec):
+    """Ordered stage indices that actually change the image for a spec.
+
+    Usually 0..groups-1; a spec with an empty group (no warning, no
+    markers) skips that index. Returns [] for an unknown kind.
+    """
+    kind = str((spec or {}).get("kind") or "")
+    groups = chart_stage_count(kind)
+    return [index for index in range(groups)
+            if _chart_group_has_content(kind, index, spec or {})]
+
+
+def chart_state_for_beat(kind, beat_index, total_beats, spec=None):
+    """N-R1: chart state for one beat of a chart scene.
+
+    Beat ``beat_index`` (0-based, within the scene's beats) shows groups
+    0..stage. A single-beat scene shows the full chart (last stage);
+    multi-beat scenes reveal one group per beat, capped at the last
+    group. Empty groups are skipped (see _chart_group_has_content) so
+    consecutive beats never render the same picture while effective
+    stages remain. Returns None for an unknown kind.
+    """
+    groups = chart_stage_count(kind)
+    if groups == 0:
+        return None
+    effective = chart_effective_stages(spec) if spec is not None else list(range(groups))
+    if not effective:
+        effective = list(range(groups))
+    if int(total_beats) <= 1:
+        return {"stage": effective[-1], "stages": groups}
+    return {"stage": effective[min(int(beat_index), len(effective) - 1)], "stages": groups}
+
+
+def normalize_chart_state(state, kind):
+    """Validate a chart_state dict {"stage", "stages"} for a kind.
+
+    Returns a cleaned dict or None when the state is missing/invalid.
+    ``stages`` must equal the kind's group count; ``stage`` is clamped
+    into 0..stages-1 so a stale state can never draw a group that does
+    not exist.
+    """
+    groups = chart_stage_count(kind)
+    if groups == 0 or not isinstance(state, dict):
+        return None
+    try:
+        stage = int(state.get("stage"))
+        stages = int(state.get("stages"))
+    except (TypeError, ValueError):
+        return None
+    if stages != groups:
+        return None
+    return {"stage": max(0, min(stage, groups - 1)), "stages": groups}
+
+
 def render_mvrv_formula_chart(path, *, title="MVRV 怎麼算", numerator="市值",
                               numerator_detail="現在價格 × 流通量",
                               denominator="實現市值",
                               denominator_detail="每顆幣最後移動價加總",
                               equivalence="= 現在價格 ÷ 實現價格",
-                              readings=None):
-    """MVRV = 市值 ÷ 實現市值，分式大圖＋兩個定義卡＋三段讀法。"""
+                              readings=None, stage=None):
+    """MVRV = 市值 ÷ 實現市值，分式大圖＋兩個定義卡＋三段讀法。
+
+    N-R1：``stage`` 逐態揭示——0 只畫標題＋分子，1 加分母，2 加等式，
+    3 加分子定義卡，4 加分母定義卡，5 全圖；None 畫全圖（舊行為）。
+    """
     image, draw = _canvas()
     _title(draw, title, "市場的溫度計：現在的價錢，除以全市場的平均成本")
     readings = readings or ["= 1：等於全市場平均成本", "> 1：平均在賺錢", "< 1：平均在賠錢"]
@@ -128,25 +264,30 @@ def render_mvrv_formula_chart(path, *, title="MVRV 怎麼算", numerator="市值
     _text(draw, (150, 330), "MVRV =", _font(92), GOLD)
     _centered(draw, cx + 60, 300, numerator, _font(110), GOLD)
     draw.line([(cx - 260, 448), (cx + 380, 448)], fill=WHITE + (255,), width=6)
-    _centered(draw, cx + 60, 480, denominator, _font(110), WHITE)
-    _text(draw, (cx + 430, 380), equivalence, _font(44), MUTED)
+    if _shows(stage, 1):
+        _centered(draw, cx + 60, 480, denominator, _font(110), WHITE)
+    if _shows(stage, 2):
+        _text(draw, (cx + 430, 380), equivalence, _font(44), MUTED)
     # Two definition cards.
-    _panel(draw, (180, 660, 900, 880))
-    _centered(draw, 540, 690, numerator, _font(52), GOLD)
-    for offset, line in enumerate(_wrap(draw, numerator_detail, _font(34), 620)):
-        _centered(draw, 540, 770 + offset * 48, line, _font(34), WHITE)
-    _panel(draw, (1020, 660, 1740, 880))
-    _centered(draw, 1380, 690, denominator, _font(52), WHITE)
-    for offset, line in enumerate(_wrap(draw, denominator_detail, _font(34), 620)):
-        _centered(draw, 1380, 770 + offset * 48, line, _font(34), WHITE)
+    if _shows(stage, 3):
+        _panel(draw, (180, 660, 900, 880))
+        _centered(draw, 540, 690, numerator, _font(52), GOLD)
+        for offset, line in enumerate(_wrap(draw, numerator_detail, _font(34), 620)):
+            _centered(draw, 540, 770 + offset * 48, line, _font(34), WHITE)
+    if _shows(stage, 4):
+        _panel(draw, (1020, 660, 1740, 880))
+        _centered(draw, 1380, 690, denominator, _font(52), WHITE)
+        for offset, line in enumerate(_wrap(draw, denominator_detail, _font(34), 620)):
+            _centered(draw, 1380, 770 + offset * 48, line, _font(34), WHITE)
     # Readings strip.
-    strip_y = 940
-    total = sum(draw.textlength(item, font=_font(36)) for item in readings) + 120 * (len(readings) - 1)
-    x = (WIDTH - total) // 2
-    for item in readings:
-        width = draw.textlength(item, font=_font(36))
-        _text(draw, (x, strip_y), item, _font(36), GREEN if item.startswith(">") else RED if item.startswith("<") else WHITE)
-        x += width + 120
+    if _shows(stage, 5):
+        strip_y = 940
+        total = sum(draw.textlength(item, font=_font(36)) for item in readings) + 120 * (len(readings) - 1)
+        x = (WIDTH - total) // 2
+        for item in readings:
+            width = draw.textlength(item, font=_font(36))
+            _text(draw, (x, strip_y), item, _font(36), GREEN if item.startswith(">") else RED if item.startswith("<") else WHITE)
+            x += width + 120
     return _save(image, path)
 
 
@@ -155,12 +296,15 @@ def render_zscore_bell_curve(path, *, title="MVRV Z-Score：偏離正常幾個�
                              low_z=0.0, high_z=7.0,
                              low_label="低於 0：低估，底部常出現",
                              high_label="高於 7：極端高估，頂部常出現",
-                             markers=None):
+                             markers=None, stage=None):
     """Standard-normal schematic of the Z-Score scale with shaded zones.
 
     The curve is the standard normal shape (mean 0, sd 1) drawn over
     Z = -3..10; it illustrates the scale, not a plotted price series.
     Markers are historical readings quoted in the narration.
+
+    N-R1：``stage`` 逐態揭示——0 只畫骨架曲線＋軸線，1 加區間底色，
+    2 加區間標籤，3 加閾值線，4 加第一個歷史標記，5 全圖；None 畫全圖。
     """
     image, draw = _canvas()
     _title(draw, title, formula)
@@ -186,11 +330,12 @@ def render_zscore_bell_curve(path, *, title="MVRV Z-Score：偏離正常幾個�
     ]
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     zone_draw = ImageDraw.Draw(overlay)
-    for start, end, color in zones:
-        xs = [to_x(start + (end - start) * i / 40.0) for i in range(41)]
-        points = [(x, to_y(pdf(x_min + (x - plot["x0"]) / (plot["x1"] - plot["x0"]) * (x_max - x_min)))) for x in xs]
-        polygon = points + [(to_x(end), plot["base"]), (to_x(start), plot["base"])]
-        zone_draw.polygon(polygon, fill=color)
+    if _shows(stage, 1):
+        for start, end, color in zones:
+            xs = [to_x(start + (end - start) * i / 40.0) for i in range(41)]
+            points = [(x, to_y(pdf(x_min + (x - plot["x0"]) / (plot["x1"] - plot["x0"]) * (x_max - x_min)))) for x in xs]
+            polygon = points + [(to_x(end), plot["base"]), (to_x(start), plot["base"])]
+            zone_draw.polygon(polygon, fill=color)
     image = Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
     draw = ImageDraw.Draw(image, "RGBA")
     # Curve.
@@ -200,21 +345,26 @@ def render_zscore_bell_curve(path, *, title="MVRV Z-Score：偏離正常幾個�
         curve.append((to_x(z), to_y(pdf(z))))
     draw.line(curve, fill=GOLD + (255,), width=6, joint="curve")
     # Threshold dashed lines + labels.
-    for z_value, label, color in (
-        (float(low_z), f"Z = {low_z:g}", BLUE),
-        (float(high_z), f"Z = {high_z:g}", RED),
-    ):
-        x = to_x(z_value)
-        for y in range(plot["top"], plot["base"], 26):
-            draw.line([(x, y), (x, min(plot["base"], y + 14))], fill=color + (255,), width=4)
-        _centered(draw, x, plot["top"] - 52, label, _font(40), color)
+    if _shows(stage, 3):
+        for z_value, label, color in (
+            (float(low_z), f"Z = {low_z:g}", BLUE),
+            (float(high_z), f"Z = {high_z:g}", RED),
+        ):
+            x = to_x(z_value)
+            for y in range(plot["top"], plot["base"], 26):
+                draw.line([(x, y), (x, min(plot["base"], y + 14))], fill=color + (255,), width=4)
+            _centered(draw, x, plot["top"] - 52, label, _font(40), color)
     # Zone captions.
-    _centered(draw, to_x((x_min + float(low_z)) / 2), 330, "低估區", _font(44), BLUE)
-    _centered(draw, to_x((float(low_z) + float(high_z)) / 2), 330, "合理區間", _font(44), GREEN)
-    _centered(draw, to_x((float(high_z) + x_max) / 2), 330, "極端高估", _font(44), RED)
+    if _shows(stage, 2):
+        _centered(draw, to_x((x_min + float(low_z)) / 2), 330, "低估區", _font(44), BLUE)
+        _centered(draw, to_x((float(low_z) + float(high_z)) / 2), 330, "合理區間", _font(44), GREEN)
+        _centered(draw, to_x((float(high_z) + x_max) / 2), 330, "極端高估", _font(44), RED)
     # Historical markers quoted in the narration. Labels stagger vertically
     # so adjacent readings (2021-02 ~7.2, 2017-12 ~9.4) never collide.
+    # N-R1：第一個標記在第 4 態出現，其餘標記在第 5 態（全圖）出現。
     for marker_index, marker in enumerate(markers or []):
+        if not _shows(stage, 4 if marker_index == 0 else 5):
+            continue
         try:
             z_value = float(marker.get("z"))
         except (TypeError, ValueError):
@@ -235,20 +385,28 @@ def render_zscore_bell_curve(path, *, title="MVRV Z-Score：偏離正常幾個�
         _centered(draw, x, plot["base"] + 24, str(tick), _font(32), MUTED)
     _centered(draw, (plot["x0"] + plot["x1"]) // 2, plot["base"] + 72, "Z-Score（標準差）", _font(32), MUTED)
     # Reading captions.
-    _centered(draw, WIDTH // 2, 990, f"{low_label}　｜　{high_label}", _font(36), WHITE)
+    if _shows(stage, 5):
+        _centered(draw, WIDTH // 2, 990, f"{low_label}　｜　{high_label}", _font(36), WHITE)
     return _save(image, path)
 
 
 def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再看誰在賺錢",
                         steps=None, cohorts=None, warning="",
-                        examples=None):
-    """Three practical steps on top, short/long holder split below."""
+                        examples=None, stage=None):
+    """Three practical steps on top, short/long holder split below.
+
+    N-R1：``stage`` 逐態揭示——0 只畫步驟 1，1 加步驟 2，2 加步驟 3，
+    3 加短期持有者面板，4 加長期持有者面板，5 加警示，6 全圖；
+    None 畫全圖（舊行為）。
+    """
     image, draw = _canvas()
     _title(draw, title, "溫度計要這樣讀：先定錨，再看方向，最後看是誰在賺錢")
     steps = steps or []
     card_w, gap = 540, 30
     x0 = (WIDTH - (card_w * 3 + gap * 2)) // 2
     for index, step in enumerate(steps[:3]):
+        if not _shows(stage, index):
+            continue
         x = x0 + index * (card_w + gap)
         _panel(draw, (x, 250, x + card_w, 560))
         draw.ellipse([x + 36, 286, x + 116, 366], fill=GOLD + (255,))
@@ -267,6 +425,8 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
     # 落在 865，被小測試的像素量測抓到 3 個異常像素）。
     panel_y0, panel_y1 = 590, 820
     for index, cohort in enumerate(cohorts[:2]):
+        if not _shows(stage, 3 + index):
+            continue
         x = 180 + index * 800
         _panel(draw, (x, panel_y0, x + 760, panel_y1),
                outline=BLUE if index == 0 else GOLD)
@@ -276,9 +436,9 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
             _wrap(draw, str(cohort.get("detail") or ""), _font(32), 688)[:3]
         ):
             _text(draw, (x + 36, panel_y0 + 104 + offset * 46), line, _font(32), WHITE)
-    if warning:
+    if warning and _shows(stage, 5):
         _centered(draw, WIDTH // 2, 176, warning, _font(30), RED)
-    if examples:
+    if examples and _shows(stage, 6):
         _centered(draw, WIDTH // 2, 824, "　｜　".join(str(item) for item in examples),
                   _font(28), MUTED)
     return _save(image, path)
@@ -287,7 +447,7 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
 def render_thermometer_gauge(path, *, title="MVRV 溫度計",
                              value="2.1", value_label="目前 MVRV",
                              zones=None, warning="", subtitle=None,
-                             readings=None):
+                             readings=None, stage=None):
     """Code-drawn thermometer gauge (H2): the S1 native fallback visual.
 
     A vertical thermometer with cold/neutral/hot zones and a mercury level
@@ -299,6 +459,9 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
     drawn as marker ticks on the tube, so the same gauge does not repeat
     identically in every scene; subtitle defaults to the S1 line only
     when the caller does not supply this scene's title.
+
+    N-R1：``stage`` 逐態揭示——0 只畫空管身＋區間，1 加水銀＋數值，
+    2 加刻度＋圖例，3 加警示；None 畫全圖（舊行為）。
     """
     image, draw = _canvas()
     _title(draw, title, subtitle if subtitle is not None else "先分清楚：溫度計量的是全市場平均獲利狀態")
@@ -329,36 +492,40 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
         numeric = 2.1
     fraction = max(0.0, min(1.0, numeric / 4.0))
     mercury_top = tube_y1 - int((tube_y1 - tube_y0) * fraction)
-    draw.rectangle([tube_x0 + 8, mercury_top, tube_x1 - 8, tube_y1],
-                   fill=(220, 38, 38))
-    draw.ellipse([bulb_cx - bulb_r, bulb_cy - bulb_r, bulb_cx + bulb_r, bulb_cy + bulb_r],
-                 fill=(220, 38, 38), outline=WHITE, width=4)
-    draw.line([(tube_x0 - 30, mercury_top), (tube_x1 + 30, mercury_top)],
-              fill=WHITE, width=6)
-    _text(draw, (tube_x1 + 48, mercury_top - 24), str(value), _font(56), WHITE)
+    if _shows(stage, 1):
+        draw.rectangle([tube_x0 + 8, mercury_top, tube_x1 - 8, tube_y1],
+                       fill=(220, 38, 38))
+        draw.ellipse([bulb_cx - bulb_r, bulb_cy - bulb_r, bulb_cx + bulb_r, bulb_cy + bulb_r],
+                     fill=(220, 38, 38), outline=WHITE, width=4)
+        draw.line([(tube_x0 - 30, mercury_top), (tube_x1 + 30, mercury_top)],
+                  fill=WHITE, width=6)
+        _text(draw, (tube_x1 + 48, mercury_top - 24), str(value), _font(56), WHITE)
     # I5：本幕其他數值以刻度線＋數字標在管身左側（水銀柱是 value 本身）。
-    for reading in (readings or [])[:3]:
-        try:
-            number = float(str(reading).replace(",", ""))
-        except (TypeError, ValueError):
-            continue
-        if number == numeric:
-            continue
-        fraction_reading = max(0.0, min(1.0, number / 4.0))
-        mark_y = tube_y1 - int((tube_y1 - tube_y0) * fraction_reading)
-        draw.line([(tube_x0 - 78, mark_y), (tube_x0 - 8, mark_y)],
-                  fill=GOLD, width=5)
-        _text(draw, (tube_x0 - 210, mark_y - 22), str(reading), _font(40), GOLD)
+    if _shows(stage, 2):
+        for reading in (readings or [])[:3]:
+            try:
+                number = float(str(reading).replace(",", ""))
+            except (TypeError, ValueError):
+                continue
+            if number == numeric:
+                continue
+            fraction_reading = max(0.0, min(1.0, number / 4.0))
+            mark_y = tube_y1 - int((tube_y1 - tube_y0) * fraction_reading)
+            draw.line([(tube_x0 - 78, mark_y), (tube_x0 - 8, mark_y)],
+                      fill=GOLD, width=5)
+            _text(draw, (tube_x0 - 210, mark_y - 22), str(reading), _font(40), GOLD)
     # Big value + zone list on the right.
-    _centered(draw, 1150, 290, str(value), _font(220), GOLD)
-    _centered(draw, 1150, 540, str(value_label), _font(44), WHITE)
-    for index, zone in enumerate(zones[:3]):
-        y = 610 + index * 80
-        color = zone_colors[index] if index < len(zone_colors) else BLUE
-        draw.ellipse([700, y + 4, 744, y + 48], fill=color)
-        _text(draw, (770, y), str(zone.get("label") or ""), _font(40), WHITE)
-        _text(draw, (770, y + 52), str(zone.get("detail") or ""), _font(30), MUTED)
-    if warning:
+    if _shows(stage, 1):
+        _centered(draw, 1150, 290, str(value), _font(220), GOLD)
+        _centered(draw, 1150, 540, str(value_label), _font(44), WHITE)
+    if _shows(stage, 2):
+        for index, zone in enumerate(zones[:3]):
+            y = 610 + index * 80
+            color = zone_colors[index] if index < len(zone_colors) else BLUE
+            draw.ellipse([700, y + 4, 744, y + 48], fill=color)
+            _text(draw, (770, y), str(zone.get("label") or ""), _font(40), WHITE)
+            _text(draw, (770, y + 52), str(zone.get("detail") or ""), _font(30), MUTED)
+    if warning and _shows(stage, 3):
         # M-R3：警示行原在 y=1010（裁切區，成品看不見），改放標題下方
         #（副標 138–174 之後、金色分隔線 208 之前），30px 字底 206。
         _centered(draw, WIDTH // 2, 176, warning, _font(30), RED)
@@ -444,8 +611,15 @@ def resolve_native_chart(page, output_dir):
     spec = normalize_chart_spec(page.get("chart_spec"))
     if spec is None:
         return None
+    # N-R1：逐態是圖表狀態的一部分——不同態是不同張圖，雜湊必須區分，
+    # 否則第 2 個 beat 會命中第 1 個 beat 的快取、畫面又靜止了。
+    # 沒有 chart_state 時（舊路徑／單幕圖表）沿用舊檔名，行為不變。
+    state = normalize_chart_state(page.get("chart_state"), spec["kind"])
+    digest_source = dict(spec)
+    if state is not None:
+        digest_source["chart_state"] = state
     digest = hashlib.sha256(
-        json.dumps(spec, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        json.dumps(digest_source, ensure_ascii=False, sort_keys=True).encode("utf-8")
     ).hexdigest()[:12]
     output_dir = str(output_dir or "native_charts")
     filename = f"native_chart_{spec['kind']}_{digest}.png"
@@ -453,11 +627,16 @@ def resolve_native_chart(page, output_dir):
     if not os.path.isfile(path):
         renderer = _RENDERERS[spec["kind"]]
         kwargs = {key: value for key, value in spec.items() if key != "kind"}
+        if state is not None:
+            kwargs["stage"] = state["stage"]
         renderer(path, **kwargs)
     page["chart"] = {
         "kind": spec["kind"], "title": spec.get("title") or "原生圖表",
         "source": "native_chart", "path": path,
     }
+    if state is not None:
+        page["chart"]["stage"] = state["stage"]
+        page["chart"]["stages"] = state["stages"]
     page["chart_path"] = path
     page["visual_type"] = "native"
     return {"chart": page["chart"], "chart_path": path}
