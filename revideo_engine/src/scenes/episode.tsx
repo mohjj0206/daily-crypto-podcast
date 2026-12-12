@@ -877,10 +877,14 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // 否則 42px 下流程句一定被截斷；有內文時標題仍限 2 行，留空間給內文。
     const fittedFontSize = 42;
     const detailFontSize = 42;
-    const headingMaxLines = safeDetail ? 2 : (innerHeight >= 260 ? 4 : 3);
-    let detailMaxLines = 2;
+    // innerWidth/innerHeight 必須在 headingMaxLines 之前宣告：標題-only
+    // 卡片（safeDetail 為空）會讀 innerHeight 決定行數；const 在宣告前
+    // 讀取是 TDZ ReferenceError，整幕渲染直接死亡（run 48917004431）。
+    // 順序與 addEvidenceCard 一致：先算內框尺寸，再用它排版。
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
+    const headingMaxLines = safeDetail ? 2 : (innerHeight >= 260 ? 4 : 3);
+    let detailMaxLines = 2;
     let fittedHeading = '';
     let fittedDetail = '';
     let headingLineCount = 0;
