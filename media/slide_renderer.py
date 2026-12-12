@@ -413,7 +413,9 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
             with open(broll_path, "rb") as broll_file:
                 broll_data = base64.b64encode(broll_file.read()).decode("ascii")
             broll_markup = (
-                '<video class="broll-bg" autoplay muted loop playsinline preload="auto" '
+                # H7（Mo 2026-12-12）：背景影片不循環——播完停在最後一幀，
+                # 不拿短片重複播放湊滿時長（與 _broll_background_html 同規則）。
+                '<video class="broll-bg" autoplay muted playsinline preload="auto" '
                 f'src="data:video/mp4;base64,{broll_data}"></video>'
                 '<div class="broll-veil"></div>'
             )
