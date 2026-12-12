@@ -489,10 +489,28 @@ def _manual_timeline_command(segments, panel_size, output, total, *, gap_fill_pa
     return command
 
 
+def _is_auto_curated_manual_asset(item):
+    """判斷人工素材是否為自動策展產生（檔案中途遺失時可跳過不擋片）。
+
+    apply 階段會帶 auto_curated 旗標；舊資料或未經 apply 的排程則以
+    Mini Story 舊版策展器的 mini_auto_ 機械命名判斷。人工指定的素材
+    兩者皆無，檔案遺失仍維持硬失敗。
+    """
+    if isinstance(item, dict) and item.get("auto_curated") is True:
+        return True
+    if str((item or {}).get("asset_origin") or "") == "ai_auto":
+        return True
+    return str((item or {}).get("id") or "").startswith("mini_auto_")
+
+
 def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_size=(720, 600), gap_fill_path=None):
     """把同一幕的人工圖片／影片合成一支靜音時間軸影片。
 
     回傳 {"path": 影片路徑, "gap_fill": 空檔是否已用 B-roll 補滿}；沒有素材時回傳 None。
+    排程裡的自動策展素材若在製片中途遺失（例如素材庫容量管理清掉剛
+    驗證過的檔案，run 48898128167 的 mini_auto_c6_p4），跳過該筆、改用
+    B-roll 補空檔，不讓整支片硬失敗；全部遺失時回傳 None，由呼叫端改
+    走 B-roll。人工指定素材檔案遺失仍是設定錯誤，維持硬失敗。
     """
     if not schedule:
         return None
@@ -504,6 +522,13 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
         item = row["asset"]
         source = str(item.get("path") or "").strip()
         if not source or not os.path.isfile(source):
+            if _is_auto_curated_manual_asset(item):
+                print(
+                    "[REVIDEO_MANUAL_TIMELINE] 跳過遺失的自動素材 "
+                    + str(item.get("id") or source)
+                    + "：檔案在製片中途已不存在（素材庫容量管理或快取輪替），改用 B-roll"
+                )
+                continue
             raise RuntimeError("人工指定素材不存在：" + (str(item.get("id") or source) or "(empty path)"))
         # 依每筆素材自己的 fit 設定（contain／cover）直接輸出成素材框尺寸。
         staged_path = _copy_media(
@@ -516,6 +541,8 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
             raise RuntimeError("人工指定素材格式不支援：" + str(item.get("id") or source))
         staged.append((row, engine_dir / "public" / staged_path.lstrip("/")))
 
+    if not staged:
+        return None
     segments = _manual_timeline_segments(staged, duration)
     if not segments:
         return None
@@ -587,34 +614,43 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             panel_size=manual_media_size(manual_layout), gap_fill_path=manual_gap_fill,
         )
         if not composite:
-            raise RuntimeError("人工圖片／影片素材時間軸合成失敗")
-        if not composite.get("gap_fill"):
-            manual_gap_fill = None
-        manual_media = {
-            "id": "manual_visual_timeline",
-            "path": composite["path"],
-            "media_type": "video",
-            "start_seconds": 0,
-            "duration_seconds": float(duration),
-            "position": manual_layout,
-            "motion": schedule[0]["asset"].get("motion") or "evidence",
-            "fit": "cover",
-            "source_start_seconds": 0,
-            "source_end_seconds": None,
-            "gap_fill": bool(manual_gap_fill),
-            "windows": [
-                {"start": row["start"], "end": row["end"],
-                 "motion": row["asset"].get("motion") or "evidence",
-                 "id": row["asset"].get("id")}
-                for row in schedule
-            ],
-        }
-        manual_path = str(manual_media.get("path") or "").strip()
-        if not manual_path or not os.path.isfile(manual_path):
-            raise RuntimeError("人工圖片／影片素材不存在：" + (manual_path or "(empty path)"))
-        scene_data["_visual_asset_path"] = manual_path
-        scene_data["_visual_asset_source"] = "book_manual"
-        scene_data["_book_manual_media"] = manual_media
+            # 排程裡的自動策展素材全數在製片中途遺失（run 48898128167）：
+            # 不擋整支片，清除本幕已綁定的人工素材選擇，改走 B-roll。
+            print(
+                "[REVIDEO_MANUAL_TIMELINE] 本幕人工素材皆已失效，改用 B-roll 背景："
+                + ", ".join(str(row["asset"].get("id") or "") for row in schedule)
+            )
+            scene_data.pop("_visual_asset_path", None)
+            scene_data.pop("_visual_asset_source", None)
+            scene_data.pop("_book_manual_media", None)
+        else:
+            if not composite.get("gap_fill"):
+                manual_gap_fill = None
+            manual_media = {
+                "id": "manual_visual_timeline",
+                "path": composite["path"],
+                "media_type": "video",
+                "start_seconds": 0,
+                "duration_seconds": float(duration),
+                "position": manual_layout,
+                "motion": schedule[0]["asset"].get("motion") or "evidence",
+                "fit": "cover",
+                "source_start_seconds": 0,
+                "source_end_seconds": None,
+                "gap_fill": bool(manual_gap_fill),
+                "windows": [
+                    {"start": row["start"], "end": row["end"],
+                     "motion": row["asset"].get("motion") or "evidence",
+                     "id": row["asset"].get("id")}
+                    for row in schedule
+                ],
+            }
+            manual_path = str(manual_media.get("path") or "").strip()
+            if not manual_path or not os.path.isfile(manual_path):
+                raise RuntimeError("人工圖片／影片素材不存在：" + (manual_path or "(empty path)"))
+            scene_data["_visual_asset_path"] = manual_path
+            scene_data["_visual_asset_source"] = "book_manual"
+            scene_data["_book_manual_media"] = manual_media
     source_media, media_role = _select_source_media(scene_data, broll_path)
     if media_role == "book_manual" and manual_media and source_media == manual_media.get("path"):
         # 合成後的時間軸已位於 Revideo public 目錄且尺寸正確，不需再次轉檔。
