@@ -1334,3 +1334,34 @@ class MiniStoryChaptersTests(unittest.TestCase):
         for line in chapters:
             self.assertIn(line, description)
 
+
+
+class NativeFallbackRenderFailureTests(unittest.TestCase):
+    """G6：原生重製失敗時，硬失敗標記必須進終驗帳本，不可靜默放行。"""
+
+    def test_failed_scene_with_kept_broll_is_counted_failed(self):
+        import json
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "story_scene_preflight.json")
+            report = {
+                "status": "failed",
+                "scenes": [
+                    {
+                        "scene": 1,
+                        "status": "failed",
+                        "decision": "native_fallback_render_failed_kept_broll",
+                        "failure_reason": "ReferenceError: Cannot access 'innerHeight' before initialization",
+                        "native_fallback_render_failed": True,
+                        "warning_codes": [],
+                    },
+                    {"scene": 2, "status": "passed", "decision": "broll", "warning_codes": []},
+                ],
+            }
+            build_minimal_story._write_story_scene_preflight(report, path=path)
+            with open(path, encoding="utf-8") as handle:
+                saved = json.load(handle)
+        self.assertEqual(saved["failed_scene_count"], 1)
+        self.assertEqual(saved["fallback_scene_count"], 0)
+        self.assertEqual(saved["scene_pass_rate"], 0.5)
+        self.assertEqual(
+            saved["scenes"][0]["decision"], "native_fallback_render_failed_kept_broll")
