@@ -76,6 +76,21 @@ _ROLE_PITCH_DELTA = (
 _CLAUSE_PITCH_JITTER_ST = (0.0, 1.0, -1.0)
 _CLAUSE_RATE_JITTER = (1.00, 1.03, 0.97)
 
+# F1（2026-12-12，run 48910323641 驗收 13 項女聲 2.73st 未過）：
+# 女聲 Wavenet-A 對同一 SSML 音高指令的實測起伏小於男聲（紙面 3.05st，
+# 實測女 2.73st、男 2.96st），故女聲的音高幅度要放大。PITCH_SCALE_BY_VOICE
+# 由 media/tts.py 依說話者嗓音帶入 build_ssml_inner(pitch_scale=...)。
+# 另設紙面→實測校正門檻：女聲紙面須 ≥3.3st 才放行（見
+# scripts/small_scale_verify.py），男聲 ≥2.8st。
+PITCH_SCALE_BY_VOICE = {"female": 1.25, "male": 1.0}
+
+# 連續同情緒對比輪替：同一情緒連續出現 3 句以上時，從第 3 句起交替
+# ±CONTRAST_PITCH_ST，避免整段嚴肅句全部擠在同一個音高（MVRV 草稿
+# serious 佔 24/46 行，是韻律拉不開的主因之一）。這是韻律層面的對比
+# 手段，不改情緒判斷本身；音高仍箝制在 ±10.0st 內。
+CONTRAST_PITCH_ST = 2.5
+CONTRAST_RUN_MIN = 3
+
 
 def _clause_role_pitch_delta(clause, emotion, multi_clause=False):
     """敘事角色帶來的音高調整（半音）與角色名。
@@ -335,15 +350,25 @@ def pronounce_for_tts(text):
     return s
 
 
-def build_ssml_inner(text, uniform_audio_rate=False):
+def build_ssml_inner(text, uniform_audio_rate=False, pitch_scale=1.0):
     """Build emotion-aware SSML；逐句 prosody 同時控制語速與音高。
 
     uniform_audio_rate=True 時只保留音高（舊版 B 方案，現已無產線使用，
     僅供測試與相容）。預設逐句都帶 rate，情緒的語速起伏由此承擔；
-    audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
+    audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。
+    pitch_scale：音高幅度倍率（F1 按嗓音校正：女聲 1.25、男聲 1.0）。
+    基準音高、敘事角色調整、疑問抬升與微抖動都同倍率放大，結果箝制在
+    ±10.0st 內；語速不受 pitch_scale 影響。"""
     raw = str(text or "")
     rendered = []
     clause_counter = [0]
+    emotion_run = {"emotion": None, "count": 0}
+    try:
+        pitch_scale = float(pitch_scale)
+    except (TypeError, ValueError):
+        pitch_scale = 1.0
+    if pitch_scale <= 0:
+        pitch_scale = 1.0
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
@@ -379,13 +404,28 @@ def build_ssml_inner(text, uniform_audio_rate=False):
         clause_index = clause_counter[0]
         clause_counter[0] += 1
         jitter_index = int(clause_index) % len(_CLAUSE_PITCH_JITTER_ST)
+        jitter = _CLAUSE_PITCH_JITTER_ST[jitter_index] * pitch_scale
+        # 連續同情緒輪替：同一情緒連到第 3 句起，交替加／減對比音高，
+        # 避免長串嚴肅句全部停在同一音高。跨段落呼叫時（生產每行對白各
+        # 自建 SSML）輪替在每行內重新累計，仍能打散行內連續子句。
+        if emotion_run["emotion"] == emotion:
+            emotion_run["count"] += 1
+        else:
+            emotion_run["emotion"] = emotion
+            emotion_run["count"] = 1
+        contrast = 0.0
+        if emotion_run["count"] >= CONTRAST_RUN_MIN:
+            contrast = (
+                CONTRAST_PITCH_ST if emotion_run["count"] % 2 == 1
+                else -CONTRAST_PITCH_ST
+            )
         if is_question and emotion != "debate":
             # 疑問句在段落基準音高上抬升 2.0st（不是固定 +2.0st 絕對值）：
             # 舊版絕對值讓全片四成子句都擠在 +2.0st，段落中位數失去對比；
             # 相對抬升讓嚴肅提問留在低音區、分析提問升到高音區，問句本身
             # 的句尾上揚保留，段落間的音高分布也隨之拉開。
             base_pitch = float(str(style["pitch"]).replace("st", ""))
-            pitch_value = base_pitch + 2.0 + _CLAUSE_PITCH_JITTER_ST[jitter_index]
+            pitch_value = base_pitch * pitch_scale + 2.0 * pitch_scale + jitter + contrast
             pitch_value = max(-10.0, min(10.0, pitch_value))
         else:
             base_pitch = float(str(style["pitch"]).replace("st", ""))
@@ -393,7 +433,9 @@ def build_ssml_inner(text, uniform_audio_rate=False):
                 clause, emotion, multi_clause=len(clauses) >= 2
             )
             pitch_value = (
-                base_pitch + role_delta + _CLAUSE_PITCH_JITTER_ST[jitter_index]
+                base_pitch * pitch_scale
+                + role_delta * pitch_scale
+                + jitter + contrast
             )
             pitch_value = max(-10.0, min(10.0, pitch_value))
         pitch = f"{pitch_value:+.1f}st"
