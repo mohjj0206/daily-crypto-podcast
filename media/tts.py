@@ -276,17 +276,30 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     # 雙軌分離：字幕／簡報保留原始格式，僅 TTS 發音用臨時副本做數字轉換。
     tts_speak_text = pronounce_for_tts(txt)
     profile = voice_profile if isinstance(voice_profile, dict) else {}
-    ssml_builder = (
-        (lambda value: build_ssml_inner(value, uniform_audio_rate=True))
-        if profile.get("uniform_audio_rate") else build_ssml_inner
-    )
+    # F1 按嗓音校正音高幅度：女聲 Wavenet-A／Standard-A／Neural2-A 對同一
+    # SSML 音高指令的實測起伏小於男聲（run 48910323641：紙面 3.05st，實測
+    # 女 2.73st、男 2.96st），女聲 SSML 音高放大 1.25 倍，男聲維持 1.0。
+    # 以語音 ID 末碼判別嗓音（-A 為女聲、-B／-C 為男聲），備援語音切換時
+    # 仍按實際語音 ID 判別，不依 role 寫死。build_ssml_inner 不認得
+    # pitch_scale 的舊版注入（相容）則退回無倍率呼叫。
     settings = _resolve_voice_settings(role, profile)
     v_name = settings["primary_voice"]
     fallback_voice = settings["fallback_voice"]
     pitch = settings["pitch"]
-    # audioConfig 語速一律是基準 1.2x（C 方案）；情緒的語速與音高起伏
-    # 由逐句 SSML prosody 承擔。語音 ID 不變，停頓仍由 SSML <break>
-    #（voice_text.build_ssml_inner）執行。
+    pitch_scale = 1.25 if str(v_name).strip().endswith("-A") else 1.0
+
+    def _ssml_with_scale(value, uniform_audio_rate=False):
+        try:
+            return build_ssml_inner(
+                value, uniform_audio_rate=uniform_audio_rate, pitch_scale=pitch_scale
+            )
+        except TypeError:
+            return build_ssml_inner(value, uniform_audio_rate=uniform_audio_rate)
+
+    ssml_builder = (
+        (lambda value: _ssml_with_scale(value, uniform_audio_rate=True))
+        if profile.get("uniform_audio_rate") else _ssml_with_scale
+    )
     speaking_rate = emotion_speaking_rate(tts_speak_text, settings["speaking_rate"])
     input_format = settings["input_format"]
     timeout_seconds = settings["timeout_seconds"]
