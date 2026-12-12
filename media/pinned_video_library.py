@@ -9,7 +9,10 @@ This module is the local library side of that rule:
 - ``PINNED_VIDEO_CLIPS``：已驗證的 Mixkit 影片（逐支看過中段畫面、量過
   25%/75% 幀 PSNR 9.9–22.9 dB，確認是真實動態），裁成 8 秒、放在
   ``assets/pinned_videos/``（附 ``manifest.json``，Mixkit License，商業可用、
-  不需署名）。檔案在 repo 內，渲染不需要對外下載。
+  不需署名）。檔案原則上在 repo 內；但 mp4 是二進位檔，GitHub connector
+  的 snapshot push 推不上去（M2 前置：遠端只有 0 位元組佔位），所以
+  ``ensure_pinned_videos()`` 會在渲染準備階段按 manifest 記載的
+  ``source_url`` 把缺的同一支補抓回來——取回已驗證的檔案，不做搜尋。
 - ``MVRV_PIN_SCHEDULE``：MVRV 這集的釘選排程——以大標前綴＋該標題下的
   beat 序號指定（切分後 beat 仍保留來源頁的 ``big``，所以排程在切分後、
   ``vary_beat_layouts`` 後套用才穩定）。每幕釘一支 8 秒全幅影片
@@ -29,12 +32,17 @@ different titles simply matches nothing — no pins attached, no crash — until
 its own schedule is added here.
 """
 
+import json
 import os
+import shutil
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PINNED_VIDEO_DIR = "assets/pinned_videos"
 PINNED_VIDEO_MANIFEST = "assets/pinned_videos/manifest.json"
+PINNED_VIDEO_MANIFEST_PATH = REPO_ROOT / PINNED_VIDEO_MANIFEST
 
 # M-R2：單一視覺最長持有上限（秒）。切分把每幕壓到 ≤20 秒，所以
 # 30 秒上限等價於「同一視覺最多連續兩幕、且第二幕必須短於 10 秒」；
@@ -109,6 +117,124 @@ MVRV_PIN_SCHEDULE = [
     ("限制與用法", 2, "mixkit_numbers_on_glasses_47792"),
     ("MVRV 是溫度計", 1, "mixkit_btc_stack_rotating_46991"),
 ]
+
+
+def load_pinned_manifest(manifest_path=None):
+    """讀 manifest.json，回傳 [{id, file, source_url}]（跳過缺 file 的條目）。
+
+    manifest 是唯一權威來源：9 支影片的檔名與 Mixkit CDN 連結都在裡面；
+    ``PINNED_VIDEO_CLIPS`` 只管排程用的 id→檔名對照，不含連結。
+    """
+    path = Path(manifest_path) if manifest_path is not None else PINNED_VIDEO_MANIFEST_PATH
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    clips = []
+    for entry in (data or {}).get("clips") or []:
+        if not isinstance(entry, dict) or not entry.get("file"):
+            continue
+        clips.append({
+            "id": str(entry.get("id") or ""),
+            "file": str(entry["file"]),
+            "source_url": str(entry.get("source_url") or ""),
+        })
+    return clips
+
+
+def _is_valid_mp4(path):
+    """檔案存在、大小 >0、且前 32 位元組含 MP4 ftyp box 才算有效影片。
+
+    遠端佔位檔是 0 位元組、下載一半的殘檔沒有 ftyp——兩種都要觸發補抓，
+    不能只看 is_file()。
+    """
+    try:
+        if Path(path).stat().st_size <= 0:
+            return False
+        with open(path, "rb") as handle:
+            return b"ftyp" in handle.read(32)
+    except OSError:
+        return False
+
+
+def _download_file(url, dest, timeout=120):
+    """下載單一檔案到 dest（支援 http(s)／file://），原子寫入。
+
+    先寫 ``<dest>.tmp-fetch`` 再 rename，避免失敗殘檔被誤認成有效影片。
+    """
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "daily-crypto-podcast pinned-video fetch (M2)"}
+    )
+    tmp = Path(dest).with_suffix(Path(dest).suffix + ".tmp-fetch")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            with open(tmp, "wb") as out:
+                shutil.copyfileobj(response, out)
+        tmp.replace(dest)
+    except Exception:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def ensure_pinned_videos(manifest_path=None, video_dir=None, download=None, timeout=120):
+    """M2：釘選影片缺檔時自動補抓（渲染準備階段呼叫）。
+
+    逐支檢查 manifest 列出的影片：本地已是有效 MP4 就跳過；缺檔、0 位元組、
+    或不是有效 MP4，就從該支 manifest 記載的 ``source_url`` 下載同一支
+    到 ``assets/pinned_videos/<file>``，下載後再驗一次檔頭。
+
+    這不是渲染時對外搜尋：9 支都是 Muse 事先逐支看過、驗證過、寫死在
+    manifest 裡的，補抓只是取回已選定的檔案，不做關鍵字匹配、不走 Pixabay。
+    任何一支補抓失敗就 raise RuntimeError（附上 clip、URL、錯誤），
+    絕不靜默跳過、絕不退回 Pixabay 搜尋——缺素材寧可讓渲染在準備階段
+    就明確失敗，也不要出缺畫面的成品。
+
+    ``download`` 可注入 ``(url, dest, timeout)`` 簽名的下載函式（小測試用）。
+    回傳 ``{"fetched": [...], "already_present": [...], "failed": [...]}``。
+    """
+    fetch = download or _download_file
+    base = Path(video_dir) if video_dir is not None else REPO_ROOT / PINNED_VIDEO_DIR
+    fetched, present, failed = [], [], []
+    for clip in load_pinned_manifest(manifest_path):
+        clip_id = clip["id"]
+        dest = base / clip["file"]
+        if _is_valid_mp4(dest):
+            present.append(clip_id)
+            continue
+        url = clip["source_url"]
+        if not url:
+            failed.append({
+                "clip": clip_id, "file": clip["file"], "url": url,
+                "error": "manifest 未記載 source_url，無法補抓",
+            })
+            print(f"[PinnedVideo M2] 補抓失敗：{clip_id}（{clip['file']}）：manifest 未記載 source_url")
+            continue
+        try:
+            print(f"[PinnedVideo M2] 缺檔補抓：{clip_id} ← {url}")
+            fetch(url, dest, timeout)
+            if not _is_valid_mp4(dest):
+                raise RuntimeError("下載後驗證失敗：檔案不存在、大小為 0 或不是有效 MP4")
+            fetched.append(clip_id)
+        except Exception as exc:  # noqa: BLE001
+            failed.append({
+                "clip": clip_id, "file": clip["file"], "url": url,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            print(f"[PinnedVideo M2] 補抓失敗：{clip_id} ← {url}：{type(exc).__name__}: {exc}")
+    print(
+        "[PinnedVideo M2] 釘選影片就緒："
+        + json.dumps(
+            {"fetched": fetched, "already_present": present, "failed": [f["clip"] for f in failed]},
+            ensure_ascii=False,
+        )
+    )
+    if failed:
+        raise RuntimeError(
+            "[PinnedVideo M2] 釘選影片缺檔補抓失敗（不退回 Pixabay 搜尋）："
+            + json.dumps(failed, ensure_ascii=False)
+        )
+    return {"fetched": fetched, "already_present": present, "failed": failed}
 
 
 def pinned_video_path(clip_id):
@@ -213,7 +339,12 @@ def apply_pinned_video_schedule(page_data, schedule=None):
     已有不同位置人工素材的 beat 跳過（不讓 _manual_asset_schedule
     報「同一幕多筆素材版型不同」炸掉整支片），並在回傳結果裡註明。
     回傳 ``{"applied": [...], "skipped": [...]}``。
+
+    M2：套用排程前先跑 ``ensure_pinned_videos()``——遠端缺檔（0 位元組
+    佔位）時先按 manifest 補抓已驗證的同一支，檔案齊了才套排程；
+    補抓失敗會直接 raise，不會在這裡靜默跳過整段釘選。
     """
+    ensure_pinned_videos()
     schedule = list(MVRV_PIN_SCHEDULE if schedule is None else schedule)
     wanted = {}
     for title_prefix, ordinal, clip_id in schedule:

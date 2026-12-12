@@ -1235,6 +1235,14 @@ def render_main_story(story, production_core=None):
             "[Minimal] 渲染前版面關卡未通過（數據幕幾何失敗，尚未產生 TTS／開始渲染）："
             + json.dumps(_preflight_failures, ensure_ascii=False)
         )
+    # M2：釘選影片缺檔補抓——9 支 Mixkit mp4 是二進位檔，GitHub connector
+    # snapshot push 推不上去，遠端只有 0 位元組佔位；渲染準備階段先按
+    # manifest 記載的 source_url 補抓已驗證的同一支（取回已選定檔案，
+    # 不是對外搜尋），缺檔失敗在 TTS 之前就擋下，不要等排程套用才發現。
+    from media.pinned_video_library import ensure_pinned_videos
+
+    _pinned_fetch = ensure_pinned_videos()
+    print("[Minimal M2] 釘選影片就緒：" + json.dumps(_pinned_fetch, ensure_ascii=False))
     checkpoint = StoryCheckpoint(story, enabled=not IS_TEST)
     checkpoint.restore()
     os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir

@@ -2352,6 +2352,139 @@ def verify_m_round(tmp: Path):
         check("Mini Story", "M-R6 公式幕 beat 間視覺不同", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+# ---------------------------------------------------------------- M2 小修補
+def verify_m2_pinned_fetch(tmp: Path):
+    """M2（2026-12-12）：釘選影片缺檔自動補抓——9 支 mp4 推不上 GitHub，
+    遠端只有 0 位元組佔位；渲染準備階段按 manifest 的 source_url 補抓
+    已驗證的同一支，不做搜尋。測試全用本地小檔案模擬，不真的下載 Mixkit。
+    """
+    from media.pinned_video_library import (
+        _is_valid_mp4, ensure_pinned_videos, load_pinned_manifest,
+    )
+
+    def _fake_manifest(directory: Path, clips):
+        manifest = directory / "manifest.json"
+        manifest.write_text(
+            json.dumps({"clips": clips}, ensure_ascii=False), encoding="utf-8"
+        )
+        return manifest
+
+    # M2（a）：缺檔會補、已存在不重抓、0 位元組佔位會被覆蓋。
+    try:
+        work = tmp / "m2_fetch"
+        src_dir = work / "src"
+        video_dir = work / "videos"
+        src_dir.mkdir(parents=True)
+        video_dir.mkdir(parents=True)
+        source = src_dir / "tiny.mp4"
+        make_tiny_video(source, seconds=1.0)
+        assert _is_valid_mp4(source)
+        manifest = _fake_manifest(work, [
+            {"id": "clip_a", "file": "clip_a.mp4", "source_url": source.as_uri()},
+        ])
+        calls = []
+        def _counting_download(url, dest, timeout=120):
+            calls.append(url)
+            shutil.copyfile(Path(url[7:]), dest)
+        first = ensure_pinned_videos(
+            manifest_path=manifest, video_dir=video_dir, download=_counting_download
+        )
+        fetched_once = first["fetched"] == ["clip_a"] and len(calls) == 1
+        fetched_valid = _is_valid_mp4(video_dir / "clip_a.mp4")
+        second = ensure_pinned_videos(
+            manifest_path=manifest, video_dir=video_dir, download=_counting_download
+        )
+        not_refetched = second["fetched"] == [] and second["already_present"] == ["clip_a"] and len(calls) == 1
+        (video_dir / "clip_a.mp4").write_bytes(b"")
+        third = ensure_pinned_videos(
+            manifest_path=manifest, video_dir=video_dir, download=_counting_download
+        )
+        zero_byte_refetched = third["fetched"] == ["clip_a"] and _is_valid_mp4(video_dir / "clip_a.mp4")
+        ok = fetched_once and fetched_valid and not_refetched and zero_byte_refetched
+        check("Mini Story", "M2 缺檔補抓（缺檔會補、已存在不重抓、0 位元組佔位會覆蓋）",
+              "PASS" if ok else "FAIL",
+              f"calls={len(calls)} valid={fetched_valid}" if ok
+              else f"first={first} second={second} third={third} calls={len(calls)}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M2 缺檔補抓（缺檔會補、已存在不重抓、0 位元組佔位會覆蓋）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M2（b）：補抓失敗明確報錯（不靜默跳過、不退回搜尋），錯誤要指名 clip 與 URL。
+    try:
+        work = tmp / "m2_fail"
+        video_dir = work / "videos"
+        video_dir.mkdir(parents=True)
+        manifest = _fake_manifest(work, [
+            {"id": "clip_bad", "file": "clip_bad.mp4",
+             "source_url": "file:///definitely/not/here.mp4"},
+        ])
+        try:
+            ensure_pinned_videos(manifest_path=manifest, video_dir=video_dir)
+            raised = False
+            detail = "沒有報錯就通過了"
+        except RuntimeError as exc:
+            raised = "clip_bad" in str(exc) and "file:///definitely/not/here.mp4" in str(exc)
+            detail = str(exc)[:200]
+        check("Mini Story", "M2 補抓失敗明確報錯（指名 clip 與 URL、不靜默跳過）",
+              "PASS" if raised else "FAIL", detail)
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M2 補抓失敗明確報錯（指名 clip 與 URL、不靜默跳過）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M2（c）：manifest 未記載 source_url 也明確報錯；_is_valid_mp4 擋垃圾檔。
+    try:
+        work = tmp / "m2_nourl"
+        video_dir = work / "videos"
+        video_dir.mkdir(parents=True)
+        manifest = _fake_manifest(work, [
+            {"id": "clip_nourl", "file": "clip_nourl.mp4", "source_url": ""},
+        ])
+        try:
+            ensure_pinned_videos(manifest_path=manifest, video_dir=video_dir)
+            raised = False
+        except RuntimeError as exc:
+            raised = "clip_nourl" in str(exc)
+        garbage = tmp / "m2_garbage.mp4"
+        garbage.write_bytes(b"not a video at all, just text........")
+        valid_check = (not _is_valid_mp4(garbage)) and (not _is_valid_mp4(tmp / "m2_missing.mp4"))
+        ok = raised and valid_check
+        check("Mini Story", "M2 無 source_url 報錯＋檔頭驗證擋垃圾檔／缺檔",
+              "PASS" if ok else "FAIL", f"raised={raised} valid_check={valid_check}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M2 無 source_url 報錯＋檔頭驗證擋垃圾檔／缺檔",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # M2（d）：真實 manifest 仍是 9 支、每支都有 source_url；載入路徑接線——
+    # render_main_story 在 TTS 前呼叫 ensure，apply 排程前也會再兜底一次。
+    try:
+        clips = load_pinned_manifest()
+        manifest_ok = (
+            len(clips) == 9
+            and all(clip["file"] and clip["source_url"].startswith("https://assets.mixkit.co/")
+                    for clip in clips)
+        )
+        build_src = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        wired_early = (
+            "ensure_pinned_videos()" in build_src
+            and build_src.index("ensure_pinned_videos()") < build_src.index("checkpoint = StoryCheckpoint")
+        )
+        lib_src = (ROOT / "media" / "pinned_video_library.py").read_text(encoding="utf-8")
+        wired_apply = (
+            "ensure_pinned_videos()" in lib_src.split("def apply_pinned_video_schedule")[1]
+        )
+        note = json.loads(
+            (ROOT / "assets" / "pinned_videos" / "manifest.json").read_text(encoding="utf-8")
+        )["note"]
+        note_ok = "補抓" in note and "不做關鍵字匹配" in note
+        ok = manifest_ok and wired_early and wired_apply and note_ok
+        check("Mini Story", "M2 真實 manifest 9 支皆有 source_url＋兩處接線＋note 已更新",
+              "PASS" if ok else "FAIL",
+              f"clips={len(clips)} early={wired_early} apply={wired_apply} note={note_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "M2 真實 manifest 9 支皆有 source_url＋兩處接線＋note 已更新",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -2420,6 +2553,7 @@ def main():
         verify_k_round(tmp)
         verify_l_round(tmp)
         verify_m_round(tmp)
+        verify_m2_pinned_fetch(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
