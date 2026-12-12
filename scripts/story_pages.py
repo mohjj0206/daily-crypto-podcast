@@ -74,7 +74,7 @@ def build_pages(
             "highlights", "cards", "ticker_items", "steps", "events",
             "timeline_events", "left_points", "right_points",
             "compare_positive", "compare_risk", "compare_positive_label",
-            "compare_risk_label", "chart_spec", "chart_path",
+            "compare_risk_label", "chart_spec", "chart_path", "range_chart",
             "visual_elements", "evidence_facts", "source_citations",
             "counterpoint", "alternative_scenarios", "watchlist",
         ):
@@ -148,4 +148,50 @@ def prepare_native_fallback_page(page):
     fallback_page["_visual_asset_path"] = None
     fallback_page["_visual_asset_source"] = "native"
     fallback_page.pop("_broll_composition_assigned", None)
+    # H1（run 48919217824 R1）：原生重製的 evidence 頁若內文換行超 5 行，
+    # 舊流程直接在 Revideo 內 throw。重製前先估算行數（42px 字、卡片
+    # 內寬約 1500px、每行約 34 個中文字），超標改走 document 版型
+    # （逐段藍底亮起、每段獨立卡片，不受 5 行守衛限制）；Revideo 端
+    # 也已改為降級（縮字／截斷）不再 throw，兩層保底。
+    if fallback_page.get("layout") == "evidence":
+        body = str(fallback_page.get("body") or "")
+        lines = fallback_page.get("lines") or []
+        detail_text = body or " ".join(str(x) for x in lines)
+        wrapped = _estimate_wrapped_lines(detail_text, chars_per_line=34)
+        if wrapped > 5:
+            fallback_page["layout"] = "document"
+            fallback_page["slide_type"] = "document"
+    # H2：溫度計幕（S1）原生重製時改用程式溫度計圖，不再只剩格線底。
+    # 視覺查詢含 thermometer 且本頁沒有 chart_spec 時補一個
+    # thermometer_gauge（render_revideo_slide 會惰性解析成 PNG）。
+    if not fallback_page.get("chart_spec"):
+        query_text = " ".join([
+            str(fallback_page.get("visual_query") or ""),
+            str(fallback_page.get("broll_query") or ""),
+            str(fallback_page.get("big") or ""),
+        ]).lower()
+        if "thermometer" in query_text:
+            fallback_page["chart_spec"] = {
+                "kind": "thermometer_gauge",
+                "title": "MVRV 溫度計",
+            }
     return fallback_page
+
+
+def _estimate_wrapped_lines(text, chars_per_line=34):
+    """Rough line-count estimate for native-fallback routing (H1).
+
+    Counts CJK characters at full width and ASCII at half width, matching
+    the Revideo evidence card's inner width at 42px. Used only to decide
+    whether an evidence page should reroute to the document layout; the
+    renderer itself degrades font size / truncates as a second guard.
+    """
+    import math
+
+    total = 0.0
+    for chunk in str(text or "").split("\n"):
+        width = 0.0
+        for ch in chunk:
+            width += 1.0 if ord(ch) > 0x2FFF else 0.5
+        total += max(1.0, math.ceil(width / chars_per_line)) if width else 1.0
+    return int(total)
