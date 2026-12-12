@@ -2939,6 +2939,16 @@ def main():
     )
     print("[Minimal 1/4] 依 CHATGPT.TXT 原稿整理雙人旁白與分鏡...")
     story = build_custom_story(material, prices)
+    # 主題防呆日誌（run 48892059024 的教訓）：06:40 重送掉了 draft_preview／
+    # prebuilt_file，靜默改走核准稿、渲染了量子故事而非 MVRV，整晚沒人發現。
+    # 這行讓每一次執行的主題與路徑在 job log 第一眼就能核對。
+    print(
+        "[Minimal] 製片主題："
+        f"{story.get('topic_title') or story.get('title') or ''}"
+        f"（draft_preview={is_draft_preview_story(story)}，"
+        f"prebuilt={os.environ.get('MINI_STORY_PREBUILT_FILE', 'CHATGPT_MINI_STORY.json')}，"
+        f"slides={len(story.get('slides') or [])}）"
+    )
     # 研究草稿預覽不綁定人工素材：人工素材是按核准稿 CHATGPT.TXT 綁定的，
     # 其 anchor_text 在草稿分鏡裡找不到，硬綁定會報錯中斷製片。
     # 草稿預覽只用自動視覺，人工素材只屬於已核准稿。
