@@ -228,6 +228,11 @@ class BrollQueryPlanningTests(unittest.TestCase):
         ])
 
     def test_engine_search_plan_does_not_add_contextual_fallbacks_for_editorial_scenes(self):
+        # 編輯場景（explicit_scenes）不得加入情境式 taxonomy 退回查詢
+        # （例如 quantum 場景補「quantum computing laboratory」）。
+        # G3 單詞退回是另一種機制：只取作者查詢本身的前兩個單詞
+        # （quantum、computer），不引入其他場景詞；複合查詢 0 接受時才會
+        # 被用到（run 48917004431 的 MVRV S1 溫度計查詢正是 explicit 場景）。
         with patch.object(broll_engine, "_rank_queries_by_history", side_effect=lambda values: list(values)), \
              patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
              patch.object(broll_engine.broll_budget, "exhausted", return_value=True), \
@@ -242,7 +247,11 @@ class BrollQueryPlanningTests(unittest.TestCase):
         self.assertEqual(plan.kwargs["queries"], [
             "quantum computer laboratory",
             "superconducting quantum processor",
+            "quantum",
+            "computer",
         ])
+        self.assertNotIn("quantum computing laboratory", plan.kwargs["queries"])
+        self.assertNotIn("quantum processor research lab", plan.kwargs["queries"])
 
     def test_central_bank_scene_matches_without_crypto_entity(self):
         result = score_metadata_relevance(
