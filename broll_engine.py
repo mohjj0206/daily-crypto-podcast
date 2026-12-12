@@ -28,6 +28,7 @@ from media.broll_query import (
     query_has_medical_domain,
     score_editor_keyword_match,
     score_metadata_relevance,
+    single_word_fallback_queries,
     statistics_evidence_missing,
     suggested_editor_keywords,
 )
@@ -874,6 +875,23 @@ def _candidate_fields(candidate):
     }
 
 
+def _terms_for_query(query, editor_terms, fallback_words):
+    """Scoring terms for one query, honouring the single-word fallback.
+
+    Composite queries are scored against the editor terms derived from the
+    narration. A fallback word must instead be its own scoring term
+    (terms=None): with crypto editor terms, a thermometer-tagged hit scores
+    0 and is rejected no matter how the query is worded (run 48917004431);
+    scored on the word itself it gets term +4 / word +1 = 5. Domain vetoes
+    (medical/grocery/statistics) still apply inside the decision.
+    """
+    if editor_terms is None:
+        return None
+    if str(query or "").lower() in {str(word).lower() for word in (fallback_words or [])}:
+        return None
+    return editor_terms
+
+
 def _editor_keyword_decision(fields, query, visual=None, terms=None):
     """Accept exactly like the asset editor, with CLIP only as a veto.
 
@@ -1086,6 +1104,14 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
 
     # 先查本地素材庫；只要有足夠相關素材，就不必呼叫 Pixabay API。
     queries = _rank_queries_by_history(_clean_keywords(keywords))
+    # G3 單詞退回：複合查詢 0 接受時（run 48917004431 的 S1：8 候選全因
+    # 關鍵字分數 0-1 被拒），用查詢裡的前兩個單詞再試一次。單詞查詢排在
+    # 複合查詢之後，只在複合查詢沒填滿時才會被用到；評分時單詞本身就是
+    # 計分詞彙（見 _terms_for_query），否則溫度計素材對加密詞彙仍是 0 分。
+    fallback_words = single_word_fallback_queries(queries)
+    if fallback_words:
+        known = {str(item).lower() for item in queries}
+        queries = list(queries) + [word for word in fallback_words if word.lower() not in known]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries)
     if not queries:
         _episode_stats[orient]["failed"] += 1
@@ -1129,7 +1155,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if candidate.get("asset_key") in excluded_library:
                 continue
             candidate_relevance = _editor_keyword_decision(
-                _candidate_fields(candidate), query, terms=editor_terms
+                _candidate_fields(candidate), query,
+                terms=_terms_for_query(query, editor_terms, fallback_words),
             )
             _audit_broll("library_candidate", query=query, asset_key=candidate.get("asset_key"), title=candidate.get("title", ""), tags=candidate.get("tags", ""), relevance=candidate_relevance)
             if candidate_relevance["accepted"]:
@@ -1147,7 +1174,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 [(candidate.get("asset_key"), _candidate_fields(candidate), candidate) for candidate, _ in shortlist],
                 query,
                 lambda candidate, query: _score_video_relevance(candidate["path"], query, candidate),
-                terms=editor_terms,
+                terms=_terms_for_query(query, editor_terms, fallback_words),
             )
             if best_key is not None:
                 record = next(
@@ -1214,7 +1241,10 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
                 continue
-            relevance = _editor_keyword_decision(_candidate_fields(hit), query, terms=editor_terms)
+            relevance = _editor_keyword_decision(
+                _candidate_fields(hit), query,
+                terms=_terms_for_query(query, editor_terms, fallback_words),
+            )
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="Pixabay", query=query,
@@ -1240,7 +1270,10 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 title=str(hit.get("title") or ""), source_url=str(hit.get("pageURL") or ""),
                 visual_relevance=visual,
             )
-            relevance = _editor_keyword_decision(_candidate_fields(hit), query, visual, terms=editor_terms)
+            relevance = _editor_keyword_decision(
+                _candidate_fields(hit), query, visual,
+                terms=_terms_for_query(query, editor_terms, fallback_words),
+            )
             if not relevance.get("accepted"):
                 last_reason = relevance.get("reason", "視覺關聯性未達門檻")
                 _audit_broll(
@@ -1357,6 +1390,15 @@ def fetch_pixabay_broll_reel(
         lowered = {item.lower() for item in queries}
         queries = [term for term in lead_terms if term.lower() not in lowered] + queries
     queries = queries[:_MAX_QUERIES_PER_REEL]
+    # G3 單詞退回（與 fetch_pixabay_broll 相同機制）：複合查詢 0 接受時，
+    # 用場景自己的查詢裡的前兩個單詞再試一次。必須從 specific_queries
+    # 衍生：lead terms 是編輯器通用詞（cryptocurrency price chart），
+    # 從它們衍生只會得到 price/chart 這類通用詞，蓋掉真正的場景詞。
+    # 評分時單詞本身就是計分詞彙（見 _terms_for_query）。
+    fallback_words = single_word_fallback_queries(specific_queries)
+    if fallback_words:
+        known = {str(item).lower() for item in queries}
+        queries = list(queries) + [word for word in fallback_words if word.lower() not in known]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
         _episode_stats[orient]["requested"] += required
@@ -1393,7 +1435,10 @@ def fetch_pixabay_broll_reel(
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
-            relevance = _editor_keyword_decision(_candidate_fields(record), query, terms=editor_terms)
+            relevance = _editor_keyword_decision(
+                _candidate_fields(record), query,
+                terms=_terms_for_query(query, editor_terms, fallback_words),
+            )
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
                 _audit_broll("metadata_rejected", provider="asset_library", query=query,
@@ -1408,7 +1453,7 @@ def fetch_pixabay_broll_reel(
             [(record.get("asset_key"), _candidate_fields(record), record) for record, _ in shortlist],
             query,
             lambda record, query: _score_video_relevance(record["path"], query, record),
-            terms=editor_terms,
+            terms=_terms_for_query(query, editor_terms, fallback_words),
         )
         if best_key is None:
             for record, _ in shortlist:
@@ -1531,7 +1576,10 @@ def fetch_pixabay_broll_reel(
                                      asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
                         continue
-                    relevance = _editor_keyword_decision(_candidate_fields(hit), query, terms=editor_terms)
+                    relevance = _editor_keyword_decision(
+                        _candidate_fields(hit), query,
+                        terms=_terms_for_query(query, editor_terms, fallback_words),
+                    )
                     _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
                                  asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                  tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""),
@@ -1581,7 +1629,10 @@ def fetch_pixabay_broll_reel(
             title=str(hit.get("title") or hit.get("tags") or ""),
             source_url=str(hit.get("pageURL") or ""), visual_relevance=visual,
         )
-        decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual, terms=editor_terms)
+        decision = _editor_keyword_decision(
+            _candidate_fields(hit), source_query, visual,
+            terms=_terms_for_query(source_query, editor_terms, fallback_words),
+        )
         if not decision.get("accepted"):
             if decision.get("reason") == "clip_unrelated_below_floor":
                 _record_query_feedback(source_query, "visual_rejected")
