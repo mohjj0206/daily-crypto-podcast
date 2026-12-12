@@ -27,6 +27,10 @@ from media.broll_visual_relevance import score_image_relevance
 
 LICENSE_OK = {"commercial_allowed_with_restrictions", "original"}
 
+# 補充館藏專用的 CLIP 否決線 0.10（見 _screen 內說明）：不跟 broll_engine
+# 的 H3 選片對齊線（0.22）浮動。
+CLIP_CURATION_VETO_FLOOR = 0.10
+
 # 自動補齊素材預設開啟：編輯器載入本集後自動補齊、Workflow 在腳本更新時
 # 自動執行；預設模式 missing_only 只補缺少段落，不動人工素材。
 AUTO_CURATE_DEFAULT = True
@@ -242,12 +246,16 @@ def _screen(record: dict, query: str, source_text: str | None = None) -> dict | 
     the editor's suggested_editor_keywords(source_text) instead of the
     single search query.
     """
-    from broll_engine import CLIP_EDITOR_VETO_FLOOR
     from media.broll_query import (
         EDITOR_GENERIC_TERMS,
         score_editor_keyword_match,
         suggested_editor_keywords,
     )
+
+    # 補充庫藏專用的 CLIP 否決線（0.10）：H3 把 broll_engine 的選片否決線
+    # 對齊預檢 0.22，那是「逐幕選片」的關卡；這裡是「補充館藏」的編輯器
+    # 規則，文件寫明 0.22 會拒掉多數館藏（平均 ~0.18）使補充永遠找不到
+    # 素材，故保留 0.10 的無關否決線，不跟著 broll_engine 浮動。
 
     if not isinstance(record, dict) or record.get("license_status") not in LICENSE_OK:
         return None
@@ -290,7 +298,7 @@ def _screen(record: dict, query: str, source_text: str | None = None) -> dict | 
         clip_score = float(evidence.get("score") or 0.0)
     except (TypeError, ValueError):
         clip_score = 0.0
-    if clip_score < CLIP_EDITOR_VETO_FLOOR:
+    if clip_score < CLIP_CURATION_VETO_FLOOR:
         return None
     return {**evidence, "editor_keyword": keyword}
 
