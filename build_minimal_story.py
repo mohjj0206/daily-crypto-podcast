@@ -493,6 +493,13 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
         for beat_index, beat in enumerate(beats):
             beat_dur = sum(duration for _text, duration in beat)
             chunk_page = copy.deepcopy(page)
+            # O-R3：切分碎片必須帶著內容——母頁沒有 lines／body 時（如結尾
+            # 收束頁只有口播），碎片用自己這幕的口播句當 lines；否則碎片
+            # 是裸頁，版型備援會把它推去 evidence、渲染再因空 supporting
+            # 硬失敗（N 輪 slide 51）。母頁有 lines 時不動（圖表頁的 lines
+            # 是圖表說明，不該被口播句蓋掉）。
+            if not _page_has_paragraph_source(chunk_page):
+                chunk_page["lines"] = [text for text, _duration in beat]
             chunk_page["_narration_segments"] = [
                 {
                     "text": text,
@@ -561,6 +568,10 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
         for beat_index, beat in enumerate(beats):
             beat_dur = sum(duration for _text, duration in beat)
             chunk_page = copy.deepcopy(page)
+            # O-R3：同 split_long_native_pages——母頁沒有 lines／body 時，
+            # 碎片用自己這幕的口播句當 lines，否則是裸頁（N 輪 slide 51）。
+            if not _page_has_paragraph_source(chunk_page):
+                chunk_page["lines"] = [text for text, _duration in beat]
             chunk_page["_narration_segments"] = [
                 {
                     "text": text,
@@ -621,6 +632,73 @@ def _page_has_paragraph_source(page):
         if isinstance(value, (list, tuple)) and any(str(item).strip() for item in value):
             return True
     return False
+
+
+def _page_has_evidence_source(page):
+    """evidence／news 版型需要的內文來源（與 slide_layout_telemetry 的
+    evidence 規則同一標準，以 _scene_payload 實際讀到的欄位為準）：
+    design.supporting_points／excerpt／takeaway、highlights／lines／
+    source_sections 任一非空，或 body／summary／takeaway 非空。
+    注意 raw page 的 `supporting` 欄位不會進 payload，不算在內。"""
+    page = page if isinstance(page, dict) else {}
+    design = page.get("visual_elements") if isinstance(page.get("visual_elements"), dict) else {}
+    points = design.get("supporting_points")
+    if isinstance(points, (list, tuple)):
+        for item in points:
+            if isinstance(item, dict):
+                if any(str(item.get(key) or "").strip() for key in ("detail", "value", "label")):
+                    return True
+            elif isinstance(item, str) and item.strip():
+                return True
+    for key in ("excerpt", "takeaway"):
+        value = design.get(key)
+        if isinstance(value, str) and value.strip():
+            return True
+    for key in ("highlights", "lines", "source_sections"):
+        value = page.get(key)
+        if isinstance(value, (list, tuple)) and any(str(item).strip() for item in value):
+            return True
+    for key in ("body", "summary", "takeaway"):
+        value = page.get(key)
+        if isinstance(value, str) and value.strip():
+            return True
+        if isinstance(value, (list, tuple)) and any(str(item).strip() for item in value):
+            return True
+    return False
+
+
+def demote_empty_evidence_beats(page_data):
+    """O-R1(b)：沒有內文的 evidence／news beat 自動降級為 quote 版型。
+
+    在持有關卡之後、第二道 preflight 之前，對最終 beat 清單走一遍：
+    有效版型是 evidence／news、但沒有任何 evidence 內文來源的 beat，
+    用 _apply_beat_layout 改為 quote。quote 版型只需要標題＋口播——
+    L 輪結尾就是 quote 頁且通過——而空 evidence 頁的 support 卡只剩
+    「依來源資料交叉核對」備援標籤，成品難看；更重要的是它曾在渲染
+    時因 evidence_requires_supporting_content 硬失敗、炸掉整個 build
+    （N 輪 slide 51）。放在持有關卡之後，是因為版型標籤會進持有
+    identity，降級前持有已經驗過，不能在關卡前改版型。
+    Returns (page_data, report)；report 列出被降級的 beat。共用渲染器
+    的 _DOWNGRADED_EMPTY_CONTENT 仍是最後一道防線，保護任何循其他
+    路徑抵達渲染器的空 evidence 頁。
+    """
+    report = {"demoted": []}
+    items = list(page_data or [])
+    for index, item in enumerate(items):
+        page = (item or {}).get("page") or {}
+        layout = str(_render_layout(page)).strip().lower()
+        if layout not in ("evidence", "news"):
+            continue
+        if _page_has_evidence_source(page):
+            continue
+        _apply_beat_layout(page, "quote")
+        report["demoted"].append({
+            "beat": index,
+            "title": str(page.get("big") or ""),
+            "from": layout,
+            "to": "quote",
+        })
+    return items, report
 
 
 def _alternate_beat_layout(page, layout, rotation):
@@ -1966,10 +2044,25 @@ def render_main_story(story, production_core=None):
             + json.dumps(_hold["worst"], ensure_ascii=False)
         )
 
-    _preflight_failures = preflight_data_slide_layouts(page_data)
+    # O-R1(b)：持有關卡之後、第二道 preflight 之前，把沒有內文的
+    # evidence／news beat 降級為 quote——版型標籤會進持有 identity，
+    # 所以不能在持有關卡前改；降級後 preflight 與渲染看到的是同一份
+    # 清單。O-R3 已讓切分碎片帶內容，MVRV 草稿在這裡應無降級。
+    page_data, _demote_report = demote_empty_evidence_beats(page_data)
+    if _demote_report.get("demoted"):
+        print("[Minimal O-R1] 空 evidence 降級為 quote："
+              + json.dumps(_demote_report, ensure_ascii=False))
+
+    # O-R2：第二道 preflight 改驗全部版型（K-R3 只驗數據幕，漏掉了
+    # N 輪 slide 51 這種非數據幕的空內容頁）。最終 beat 清單只在
+    # TTS 實測切分後才存在，所以這道關卡在 TTS 之後、渲染之前——
+    # 幾秒內擋下，不再花 28 分鐘渲染到第 50 張才炸掉。
+    from media.revideo_renderer import preflight_all_slide_layouts
+
+    _preflight_failures = preflight_all_slide_layouts(page_data)
     if _preflight_failures:
         raise RuntimeError(
-            "[Minimal] 渲染前版面關卡未通過（切分後最終場景清單有數據幕幾何失敗，尚未開始渲染）："
+            "[Minimal] 渲染前版面關卡未通過（切分後最終場景清單有版面幾何失敗，尚未開始渲染）："
             + json.dumps(_preflight_failures, ensure_ascii=False)
         )
 

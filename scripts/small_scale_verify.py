@@ -2847,6 +2847,247 @@ def verify_n_round(tmp: Path):
         check("Mini Story", "N-R4 M-R5 不破壞", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+def verify_o_round(tmp: Path):
+    """O 輪（N 輪 run 48974046511 渲染失敗，無成品）：
+    第 51 張投影片是 evidence 版型、沒有 supporting／body，幾何驗證
+    硬失敗，28 分鐘渲染白跑。一次修三點：
+    O-R1 空 evidence 不再炸 build（降級警告＋降級為 quote）、
+    O-R2 preflight 擴到全部版型（最終 beat 清單逐頁驗）、
+    O-R3 切分碎片必須帶內容（最終 beat 清單 empty_content_slide_count == 0）。
+    """
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+    from scripts.story_schema import _normalize_story
+
+    story = _normalize_story(
+        json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False
+    )
+    chart_specs = {}
+    for slide in story.get("slides") or []:
+        spec = (slide.get("chart_spec") or {})
+        if spec.get("kind"):
+            chart_specs[spec["kind"]] = dict(spec)
+
+    # O-R1(a)：空 evidence 只記警告、不炸 build；有內文時不記此項。
+    try:
+        from media.revideo_renderer import _slide_layout_hard_failures
+        from media.slide_layout_telemetry import build_revideo_text_layout
+
+        bare = {"title": "MVRV 是溫度計，不是買賣指令", "layout": "evidence",
+                "mediaRole": "native", "quote": "", "body": "", "supporting": []}
+        tl = build_revideo_text_layout(bare, 51)
+        has_item = "evidence_requires_supporting_content" in (tl.get("empty_required_content") or [])
+        is_hard, _hard, downgraded = _slide_layout_hard_failures(tl)
+        full = dict(bare, body="搭配恐慌貪婪指數一起看")
+        tl_full = build_revideo_text_layout(full, 51)
+        no_item = "evidence_requires_supporting_content" not in (tl_full.get("empty_required_content") or [])
+        ok = has_item and not is_hard and "evidence_requires_supporting_content" in downgraded and no_item
+        check("Mini Story", "O-R1(a) 空 evidence 降級警告（規則仍記、但不硬失敗；有內文不記此項）",
+              "PASS" if ok else "FAIL",
+              f"空頁記項={has_item}、硬失敗={is_hard}、降級={downgraded}、有內文不記={no_item}"
+              if ok else f"has_item={has_item} is_hard={is_hard} downgraded={downgraded} no_item={no_item}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "O-R1(a) 空 evidence 降級警告", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # O-R1(b)：空 evidence beat 降級為 quote；有內文的不動。
+    try:
+        from build_minimal_story import _page_has_evidence_source, demote_empty_evidence_beats
+
+        bare_beat = {"page": {"big": "MVRV 是溫度計", "layout": "evidence",
+                              "visual_direction": {"layout": "evidence"},
+                              "lines": [], "body": None}, "dur": 14.304}
+        full_beat = {"page": {"big": "先分清楚", "layout": "evidence",
+                              "visual_direction": {"layout": "evidence"},
+                              "lines": ["MVRV 量的是全市場平均獲利狀態"]}, "dur": 18.0}
+        bare_source = _page_has_evidence_source(bare_beat["page"])
+        full_source = _page_has_evidence_source(full_beat["page"])
+        items, report = demote_empty_evidence_beats([bare_beat, full_beat])
+        demoted = report.get("demoted") or []
+        ok = (not bare_source and full_source
+              and len(demoted) == 1 and demoted[0]["beat"] == 0 and demoted[0]["to"] == "quote"
+              and items[0]["page"].get("layout") == "quote"
+              and items[1]["page"].get("layout") == "evidence")
+        check("Mini Story", "O-R1(b) 空 evidence 降級為 quote（有內文的不動）",
+              "PASS" if ok else "FAIL",
+              f"空頁無來源={not bare_source}、有內文有來源={full_source}、降級={demoted}"
+              if ok else f"bare_source={bare_source} full_source={full_source} demoted={demoted}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "O-R1(b) 空 evidence 降級為 quote", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # O-R2：全版型 preflight 抓得到舊 preflight 看不見的非數據幕硬失敗；
+    # 舊數據幕 preflight 對同一清單是盲的（process 不是數據幕）。
+    try:
+        from media.revideo_renderer import (
+            preflight_all_slide_layouts, preflight_data_slide_layouts,
+        )
+
+        mixed = [
+            {"page": {"big": "先分清楚", "layout": "evidence",
+                      "lines": ["MVRV 量的是全市場平均獲利狀態"]}, "dur": 18.0},
+            {"page": {"big": "測試流程頁", "layout": "process_flow",
+                      "lines": [], "flow_steps": []}, "dur": 14.0},
+        ]
+        charts = str(tmp / "o2_charts")
+        all_failures = preflight_all_slide_layouts(mixed, native_charts_dir=charts)
+        data_failures = preflight_data_slide_layouts(mixed, native_charts_dir=charts)
+        hit = [f for f in all_failures if f.get("slide") == 2]
+        ok = (len(hit) == 1
+              and "process_requires_steps" in json.dumps(hit[0].get("hard_failures") or {}, ensure_ascii=False)
+              and data_failures == [])
+        check("Mini Story", "O-R2 全版型 preflight（非數據幕硬失敗被點名、舊數據幕 preflight 盲）",
+              "PASS" if ok else "FAIL",
+              f"全版型點名 slide 2 process_requires_steps、舊 preflight 零回報"
+              if ok else f"all_failures={all_failures} data_failures={data_failures}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "O-R2 全版型 preflight", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # O-R3(a)：切分碎片帶內容——裸頁切出來的每幕 lines 都是自己的口播句；
+    # 母頁有 lines 時不動（圖表頁的 lines 是圖表說明）；圖表態照常編。
+    try:
+        from build_minimal_story import split_long_broll_pages, split_long_native_pages
+
+        bare_page = {
+            "big": "MVRV 是溫度計", "layout": "quote", "lines": [],
+            "_narration_segments": [
+                {"text": "第一句口播內容。", "start": 0.0, "duration": 9.0},
+                {"text": "第二句口播內容。", "start": 9.0, "duration": 9.0},
+                {"text": "第三句口播內容。", "start": 18.0, "duration": 9.0},
+            ],
+        }
+        # split_long_broll_pages 永不切分第 0 頁（主題頁），所以裸頁放第 1 頁。
+        theme_item = {"page": {"big": "MVRV 估值溫度計", "layout": "process_flow",
+                               "lines": ["主題"]},
+                      "dur": 9.0, "audio": "x.mp3", "reveal": [], "start": 0.0}
+        split_items = split_long_broll_pages([
+            theme_item,
+            {"page": bare_page, "dur": 27.0, "audio": "x.mp3",
+             "reveal": [], "start": 9.0},
+        ])[1:]
+        all_lines = [line for item in split_items for line in (item["page"].get("lines") or [])]
+        lined_page = dict(bare_page, lines=["母頁重點一", "母頁重點二"])
+        lined_items = split_long_broll_pages([
+            theme_item,
+            {"page": lined_page, "dur": 27.0, "audio": "x.mp3",
+             "reveal": [], "start": 9.0},
+        ])[1:]
+        lined_ok = all(item["page"].get("lines") == ["母頁重點一", "母頁重點二"]
+                       for item in lined_items)
+        formula_page = {
+            "big": "2個市值", "lines": [], "layout": "process_flow", "visual_type": "native",
+            "chart_spec": dict(chart_specs["mvrv_formula"]), "motion": "auto",
+            "_narration_segments": [
+                {"text": "句一", "start": 0.0, "duration": 9.0},
+                {"text": "句二", "start": 9.0, "duration": 9.0},
+                {"text": "句三", "start": 18.0, "duration": 9.0},
+            ],
+        }
+        native_items = split_long_native_pages([{
+            "page": formula_page, "dur": 27.0, "audio": "x.mp3",
+            "reveal": [], "start": 0.0,
+        }])
+        native_stages = [(item["page"].get("chart_state") or {}).get("stage")
+                         for item in native_items]
+        native_ok = (len(native_items) == 2
+                     and all((item["page"].get("lines") or []) for item in native_items)
+                     and len({stage for stage in native_stages if stage is not None}) == 2)
+        ok = (len(split_items) == 2
+              and all((item["page"].get("lines") or []) for item in split_items)
+              and all_lines == ["第一句口播內容。", "第二句口播內容。", "第三句口播內容。"]
+              and lined_ok and native_ok)
+        check("Mini Story", "O-R3(a) 切分碎片帶口播句（裸頁每幕有 lines、母頁有 lines 不動、圖表態照常編）",
+              "PASS" if ok else "FAIL",
+              f"裸頁切 {len(split_items)} 幕、lines={all_lines}、母頁 lines 不動={lined_ok}、圖表態={native_stages}"
+              if ok else f"split={len(split_items)} all_lines={all_lines} lined_ok={lined_ok} native_ok={native_ok} stages={native_stages}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "O-R3(a) 切分碎片帶口播句", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # O-R3(b) MUST：真實 MVRV 草稿走真實管線順序（visual direction 先對
+    # 草稿 slides、再 build_pages——M 輪小測試反過來對 built pages 呼叫，
+    # 結尾頁版型會從 quote 被蓋成 process，與真實渲染不一致）跑出最終
+    # beat 清單：全版型 preflight 零失敗、逐頁 telemetry 的
+    # empty_content_slide_count == 0、結尾每幕都有 lines、版型多樣性
+    # 仍 ≤0.60、持有仍 ≤30 秒、O-R1(b) 在此草稿無事可做。
+    try:
+        from build_minimal_story import (
+            auto_break_long_holds, beat_layout_diversity, build_pages,
+            demote_empty_evidence_beats, distribute_reveal,
+            normalize_chart_stages, split_long_broll_pages,
+            split_long_native_pages, vary_beat_layouts,
+        )
+        from media.pinned_video_library import (
+            _is_valid_mp4, apply_pinned_video_schedule, load_pinned_manifest,
+            max_single_visual_hold,
+        )
+        from media.revideo_renderer import (
+            _preflight_one_slide_layout, _preflight_page_items,
+            preflight_all_slide_layouts,
+        )
+        from scripts.visual_director import apply_visual_direction
+
+        apply_visual_direction(story.get("slides") or [], pipeline="mini_story")
+        pages = build_pages(story)
+        page_data = []
+        cursor = 19.56
+        for page in pages:
+            groups = page.get("dialogue") or []
+            segs = [
+                {"text": (group[1] if isinstance(group, (list, tuple)) and len(group) > 1 else str(group)),
+                 "start": round(index * 9.0, 3), "duration": 9.0}
+                for index, group in enumerate(groups)
+            ]
+            dur = len(segs) * 9.0
+            page["_narration_segments"] = segs
+            page_data.append({
+                "page": page, "dur": dur, "audio": "x.mp3",
+                "reveal": distribute_reveal(len(page.get("lines") or []), dur,
+                                            [(seg["text"], 9.0) for seg in segs]),
+                "start": cursor,
+            })
+            cursor += dur
+        split_data = split_long_broll_pages(split_long_native_pages(page_data))
+        varied = vary_beat_layouts(split_data)
+        # 釘選排程：本地 9 支 mp4 齊全時走真實排程；缺檔時跳過（斷言不依賴釘選）。
+        try:
+            clips = load_pinned_manifest()
+            clip_paths = [ROOT / "assets" / "pinned_videos" / str(clip.get("file") or "")
+                          for clip in clips]
+            pinned_ok = bool(clip_paths) and all(_is_valid_mp4(str(path)) for path in clip_paths)
+        except Exception:  # noqa: BLE001
+            pinned_ok = False
+        if pinned_ok:
+            apply_pinned_video_schedule(varied)
+        normalize_chart_stages(varied)
+        fixed_items, _break_report = auto_break_long_holds(varied)
+        hold = max_single_visual_hold(fixed_items)
+        demoted_items, demote_report = demote_empty_evidence_beats(fixed_items)
+        charts_dir = str(tmp / "o_charts")
+        failures = preflight_all_slide_layouts(demoted_items, native_charts_dir=charts_dir)
+        empty_detail = []
+        for index, (page, dur, reveal) in enumerate(_preflight_page_items(demoted_items, 30.0)):
+            result = _preflight_one_slide_layout(page, dur, reveal, index, charts_dir)
+            tl = result.get("text_layout") or {}
+            if tl.get("empty_required_content"):
+                empty_detail.append((result.get("slide"), result.get("layout"), tl.get("empty_required_content")))
+            if "error" in result:
+                empty_detail.append((result.get("slide"), "ERROR", result["error"]))
+        closing = [item for item in demoted_items
+                   if str(item["page"].get("big") or "").startswith("MVRV 是溫度計")]
+        closing_ok = len(closing) >= 2 and all((item["page"].get("lines") or []) for item in closing)
+        diversity = beat_layout_diversity(demoted_items)
+        ok = (failures == [] and not empty_detail and closing_ok
+              and diversity["adjacent_repeat_ratio"] <= 0.60
+              and hold["max_hold_seconds"] <= 30.0
+              and not demote_report.get("demoted"))
+        check("Mini Story", "O-R3(b) MUST 真實 MVRV 最終 beat 清單零空內容（preflight 零失敗、empty_content_slide_count==0、結尾每幕有 lines、版型≤0.60、持有≤30s）",
+              "PASS" if ok else "FAIL",
+              f"preflight 零失敗、空內容 0、結尾 {len(closing)} 幕皆有 lines、版型比 {diversity['adjacent_repeat_ratio']}、持有 {hold['max_hold_seconds']}s、降級 0 支、釘選排程={'走' if pinned_ok else '跳過'}"
+              if ok else f"failures={failures} empty={empty_detail} closing_ok={closing_ok} diversity={diversity['adjacent_repeat_ratio']} hold={hold['max_hold_seconds']} demoted={demote_report.get('demoted')}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "O-R3(b) MUST 真實 MVRV 最終 beat 清單零空內容", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 # ---------------------------------------------------------------- M2 小修補
 def verify_m2_pinned_fetch(tmp: Path):
     """M2（2026-12-12）：釘選影片缺檔自動補抓——9 支 mp4 推不上 GitHub，
@@ -3049,6 +3290,7 @@ def main():
         verify_l_round(tmp)
         verify_m_round(tmp)
         verify_n_round(tmp)
+        verify_o_round(tmp)
         verify_m2_pinned_fetch(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]

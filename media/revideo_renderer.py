@@ -797,7 +797,16 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
 
 
 # K-R2：只有這類「單幕內容缺口」可降級為警告，絕不因此中止整個 build。
-_DOWNGRADED_EMPTY_CONTENT = ("metrics_requires_data_cards",)
+# O-R1：evidence_requires_supporting_content 同理——一張只有標題＋引言、
+# 沒有 supporting／body 的 evidence 頁，卡片本身仍能正常渲染（引言卡＋
+# 「依來源資料交叉核對」備援標籤），不值得炸掉整個 build（N 輪 slide 51
+# 就是這樣炸掉 28 分鐘渲染的）。真正的修復在切分帶內容（O-R3）與
+# evidence 空頁降級為 quote（O-R1(b)，build_minimal_story.py），這裡是
+# 共用渲染器的最後一道防線，保護三條產線。
+_DOWNGRADED_EMPTY_CONTENT = (
+    "metrics_requires_data_cards",
+    "evidence_requires_supporting_content",
+)
 
 
 def _slide_layout_hard_failures(text_layout):
@@ -805,7 +814,10 @@ def _slide_layout_hard_failures(text_layout):
 
     Returns (is_hard, hard_failures, downgraded). A slide whose ONLY problem
     is metrics_requires_data_cards (a formula/chart page with no declared
-    data cards) is a warning, not a reason to kill the whole render.
+    data cards) or evidence_requires_supporting_content (an evidence page
+    with no supporting/body content — its cards still render with the
+    quote plus the fallback support label) is a warning, not a reason to
+    kill the whole render.
     """
     text_layout = text_layout if isinstance(text_layout, dict) else {}
     empty_required = list(text_layout.get("empty_required_content") or [])
@@ -830,6 +842,109 @@ def _slide_layout_hard_failures(text_layout):
     return is_hard, hard, downgraded
 
 
+def _preflight_one_slide_layout(page, duration, reveal, index, charts_dir):
+    """Shared per-slide geometry check (K-R3/O-R2): build the exact
+    render-time payload for one slide and run slide-layout telemetry on it.
+
+    Returns a dict with slide/title/layout/media_role/text_layout plus
+    is_hard/hard_failures/downgraded — or an "error" entry when the
+    payload itself cannot be built. Never raises for a slide's own
+    problem, so callers can report every failing slide at once.
+    """
+    import copy
+
+    from media.slide_layout_telemetry import build_revideo_text_layout
+
+    scene_data = copy.deepcopy(page)
+    try:
+        if scene_data.get("chart_spec") and not scene_data.get("chart_path"):
+            from media.native_charts import resolve_native_chart
+
+            resolve_native_chart(scene_data, charts_dir)
+        # Mirror render_main_story's normalize step (layout/visual_elements).
+        from media.storyboard import normalize_scene
+
+        normalized = normalize_scene(
+            {
+                **scene_data,
+                "visual_query": scene_data.get("visual_query") or scene_data.get("broll_query") or "",
+                "visual_type": scene_data.get("visual_type") or (
+                    "chart" if scene_data.get("chart") else "broll"
+                ),
+            },
+            index + 1,
+            fallback_query=scene_data.get("visual_query") or scene_data.get("broll_query") or "",
+        )
+        scene_data.update(normalized)
+        # Mirror the render loop's asset decision with B-roll off. Manual
+        # pages are overridden to book_manual at render time.
+        if scene_data.get("manual_visual_assets"):
+            scene_data["_visual_asset_path"] = "manual_visual_timeline"
+            scene_data["_visual_asset_source"] = "book_manual"
+        else:
+            from media.story_slides import resolve_story_visual_asset
+
+            visual_asset_info = resolve_story_visual_asset(scene_data, None)
+            scene_data["_visual_asset_path"] = visual_asset_info.get("path")
+            scene_data["_visual_asset_source"] = visual_asset_info.get("source")
+        _source_media, media_role = _select_source_media(scene_data, None)
+        payload = _scene_payload(scene_data, duration, None, reveal, media_role)
+        # M-R3：溫度計圖例是燒進圖表 PNG 的文字，設計稽核看不到它；
+        # 把量到的圖例 bbox 當 extra element 傳進去，底帶檢查才能抓到
+        #（L 輪就是這樣盲目通過，才讓圖例第 2 行半切、第 3 行全遮
+        # 的結尾頁一路放行）。
+        extra_elements = []
+        chart_spec = scene_data.get("chart_spec") or {}
+        if isinstance(chart_spec, dict) and chart_spec.get("kind") == "thermometer_gauge":
+            from media.native_charts import thermometer_legend_bbox
+
+            left, top, right, bottom = thermometer_legend_bbox()
+            extra_elements.append({
+                "role": "chart_legend",
+                "text": "溫度計圖例（冷區／常態區／熱區）",
+                "font_size": 40,
+                "bounds_px": {"left": left, "top": top, "right": right, "bottom": bottom},
+            })
+        text_layout = build_revideo_text_layout(payload, index + 1, extra_elements=extra_elements)
+    except Exception as error:  # noqa: BLE001 - preflight reports, never crashes
+        return {
+            "slide": index + 1,
+            "title": str(page.get("big") or page.get("title") or ""),
+            "layout": _layout(page),
+            "error": "{}: {}".format(type(error).__name__, error),
+        }
+    is_hard, hard_failures, downgraded = _slide_layout_hard_failures(text_layout)
+    return {
+        "slide": index + 1,
+        "title": str(page.get("big") or page.get("title") or ""),
+        "layout": text_layout.get("layout"),
+        "media_role": media_role,
+        "text_layout": text_layout,
+        "is_hard": is_hard,
+        "hard_failures": hard_failures,
+        "downgraded": downgraded,
+    }
+
+
+def _preflight_page_items(pages, default_duration):
+    """Normalize preflight input into (page, duration, reveal) triples.
+
+    ``pages`` accepts raw page dicts or page_data items
+    (``{"page": ..., "dur": ..., "reveal": ...}``).
+    """
+    items = []
+    for entry in (pages or []):
+        if isinstance(entry, dict) and isinstance(entry.get("page"), dict):
+            items.append((
+                entry["page"],
+                float(entry.get("dur") or default_duration),
+                entry.get("reveal"),
+            ))
+        elif isinstance(entry, dict):
+            items.append((entry, float(default_duration), None))
+    return items
+
+
 def preflight_data_slide_layouts(pages, *, native_charts_dir=None, default_duration=30.0):
     """K-R3: fail-fast geometry gate for data slides, before TTS/rendering.
 
@@ -848,92 +963,64 @@ def preflight_data_slide_layouts(pages, *, native_charts_dir=None, default_durat
     hard-failure dicts (empty list = pass); never raises for a slide's own
     geometry problem, so callers can report every failing slide at once.
     """
-    import copy
-
-    from media.slide_layout_telemetry import build_revideo_text_layout
-
-    failures = []
     charts_dir = native_charts_dir or os.path.join(os.getcwd(), "native_charts")
-    items = []
-    for entry in (pages or []):
-        if isinstance(entry, dict) and isinstance(entry.get("page"), dict):
-            items.append((
-                entry["page"],
-                float(entry.get("dur") or default_duration),
-                entry.get("reveal"),
-            ))
-        elif isinstance(entry, dict):
-            items.append((entry, float(default_duration), None))
-    for index, (page, duration, reveal) in enumerate(items):
+    failures = []
+    for index, (page, duration, reveal) in enumerate(
+        _preflight_page_items(pages, default_duration)
+    ):
         if not _is_data_slide_scene(page):
             continue
-        scene_data = copy.deepcopy(page)
-        try:
-            if scene_data.get("chart_spec") and not scene_data.get("chart_path"):
-                from media.native_charts import resolve_native_chart
-
-                resolve_native_chart(scene_data, charts_dir)
-            # Mirror render_main_story's normalize step (layout/visual_elements).
-            from media.storyboard import normalize_scene
-
-            normalized = normalize_scene(
-                {
-                    **scene_data,
-                    "visual_query": scene_data.get("visual_query") or scene_data.get("broll_query") or "",
-                    "visual_type": scene_data.get("visual_type") or (
-                        "chart" if scene_data.get("chart") else "broll"
-                    ),
-                },
-                index + 1,
-                fallback_query=scene_data.get("visual_query") or scene_data.get("broll_query") or "",
-            )
-            scene_data.update(normalized)
-            # Mirror the render loop's asset decision with B-roll off. Manual
-            # pages are overridden to book_manual at render time.
-            if scene_data.get("manual_visual_assets"):
-                scene_data["_visual_asset_path"] = "manual_visual_timeline"
-                scene_data["_visual_asset_source"] = "book_manual"
-            else:
-                from media.story_slides import resolve_story_visual_asset
-
-                visual_asset_info = resolve_story_visual_asset(scene_data, None)
-                scene_data["_visual_asset_path"] = visual_asset_info.get("path")
-                scene_data["_visual_asset_source"] = visual_asset_info.get("source")
-            _source_media, media_role = _select_source_media(scene_data, None)
-            payload = _scene_payload(scene_data, duration, None, reveal, media_role)
-            # M-R3：溫度計圖例是燒進圖表 PNG 的文字，設計稽核看不到它；
-            # 把量到的圖例 bbox 當 extra element 傳進去，底帶檢查才能抓到
-            #（L 輪就是這樣盲目通過，才讓圖例第 2 行半切、第 3 行全遮
-            # 的結尾頁一路放行）。
-            extra_elements = []
-            chart_spec = scene_data.get("chart_spec") or {}
-            if isinstance(chart_spec, dict) and chart_spec.get("kind") == "thermometer_gauge":
-                from media.native_charts import thermometer_legend_bbox
-
-                left, top, right, bottom = thermometer_legend_bbox()
-                extra_elements.append({
-                    "role": "chart_legend",
-                    "text": "溫度計圖例（冷區／常態區／熱區）",
-                    "font_size": 40,
-                    "bounds_px": {"left": left, "top": top, "right": right, "bottom": bottom},
-                })
-            text_layout = build_revideo_text_layout(payload, index + 1, extra_elements=extra_elements)
-        except Exception as error:  # noqa: BLE001 - preflight reports, never crashes
+        result = _preflight_one_slide_layout(page, duration, reveal, index, charts_dir)
+        if "error" in result:
+            failures.append({key: result[key] for key in ("slide", "title", "layout", "error")})
+        elif result["is_hard"]:
             failures.append({
-                "slide": index + 1,
-                "title": str(page.get("big") or page.get("title") or ""),
-                "layout": _layout(page),
-                "error": "{}: {}".format(type(error).__name__, error),
+                "slide": result["slide"],
+                "title": result["title"],
+                "layout": result["layout"],
+                "media_role": result["media_role"],
+                "hard_failures": result["hard_failures"],
             })
-            continue
-        is_hard, hard_failures, _downgraded = _slide_layout_hard_failures(text_layout)
-        if is_hard:
+    return failures
+
+
+def preflight_all_slide_layouts(pages, *, native_charts_dir=None, default_duration=30.0):
+    """O-R2: fail-fast geometry gate for EVERY slide on the final beat list.
+
+    K-R3's preflight_data_slide_layouts only checks data slides (their
+    media role is deterministic pre-B-roll); non-data slides were skipped
+    on the grounds that their role depends on unresolved B-roll — which
+    is how N round's bare evidence fragment (slide 51, layout evidence,
+    no supporting/body) sailed through preflight and killed the render
+    28 minutes in. The geometry telemetry depends on layout + scene
+    content, not on which B-roll (if any) the slide eventually takes,
+    so the same render-time payload construction is a faithful check for
+    every slide. Call on the final beat list (after split/vary/pin/
+    normalize/auto-break): a slide that would hard-fail at render is
+    listed here in seconds, before B-roll search and rendering.
+    (The final list only exists after TTS-measured splitting, so this
+    gate sits post-TTS but pre-render — it saves the 28-minute render,
+    not the 3–4 minute TTS; see the second preflight call site.)
+
+    Returns a list of hard-failure dicts (empty list = pass); never raises
+    for a slide's own geometry problem, so callers can report every
+    failing slide at once.
+    """
+    charts_dir = native_charts_dir or os.path.join(os.getcwd(), "native_charts")
+    failures = []
+    for index, (page, duration, reveal) in enumerate(
+        _preflight_page_items(pages, default_duration)
+    ):
+        result = _preflight_one_slide_layout(page, duration, reveal, index, charts_dir)
+        if "error" in result:
+            failures.append({key: result[key] for key in ("slide", "title", "layout", "error")})
+        elif result["is_hard"]:
             failures.append({
-                "slide": index + 1,
-                "title": str(page.get("big") or page.get("title") or ""),
-                "layout": text_layout.get("layout"),
-                "media_role": media_role,
-                "hard_failures": hard_failures,
+                "slide": result["slide"],
+                "title": result["title"],
+                "layout": result["layout"],
+                "media_role": result["media_role"],
+                "hard_failures": result["hard_failures"],
             })
     return failures
 
