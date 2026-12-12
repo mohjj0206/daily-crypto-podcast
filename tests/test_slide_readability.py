@@ -46,8 +46,11 @@ class SlideReadabilityTests(unittest.TestCase):
     def test_story_broll_remains_a_continuous_scene_behind_narration_overlays(self):
         source = inspect.getsource(story_slides._slide_html)
         broll_source = inspect.getsource(story_slides._broll_background_html)
-        self.assertIn('loop playsinline', broll_source)
-        self.assertIn("broll.loop = true", source)
+        # H7（Mo 2026-12-12）：背景影片不循環——播完停在最後一幀，仍留在
+        # 畫面上當連續場景，不消失、也不重播。
+        self.assertIn('autoplay muted playsinline', broll_source)
+        self.assertNotIn('muted loop', broll_source)
+        self.assertIn("broll.loop = false", source)
         self.assertNotIn('broll.style.opacity = "0"', source)
         self.assertNotIn("hideBroll", source)
 
@@ -112,7 +115,7 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn(".slide-stage.has-broll .impact-quote-box", renderer)
         self.assertIn(".slide-stage.has-broll .spotlight-card", renderer)
         self.assertIn("documentaryPush", renderer)
-        self.assertIn('autoplay muted loop playsinline', renderer)
+        self.assertIn('autoplay muted playsinline', renderer)
 
     def test_daily_broll_composition_no_longer_defaults_to_side_panel(self):
         source = inspect.getsource(main_renderer.render_main_video)
