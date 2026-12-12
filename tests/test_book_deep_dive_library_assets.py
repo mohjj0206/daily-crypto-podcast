@@ -62,8 +62,8 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
         library = root / "assets" / "media_library"
         files = library / "files"
         catalog = library / "catalog"
-        files.mkdir(parents=True)
-        catalog.mkdir(parents=True)
+        files.mkdir(parents=True, exist_ok=True)
+        catalog.mkdir(parents=True, exist_ok=True)
         media = files / (key + ".mp4")
         media.write_bytes(b"cached-video-content")
         import hashlib
@@ -166,6 +166,44 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
             self.assertEqual(audit["asset_count"], 0)
             self.assertEqual(
                 audit["skipped_stale_auto_assets"][0]["reason"], "anchor_matches_0")
+
+    def test_apply_marks_auto_curated_flag_for_render_stage(self):
+        # run 48898128167：自動素材通過 apply 後檔案在製片中途被清掉，
+        # 渲染階段要能認出它是自動策展素材才能跳過；人工素材旗標為 False。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            auto_key = "a" * 32
+            manual_key = "b" * 32
+            self._write_library_video(root, auto_key)
+            self._write_library_video(root, manual_key)
+            source_hash = "0" * 64
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [
+                    {"id": "mini_auto_c1_p1", "library_asset_key": auto_key,
+                     "chapter": 0, "anchor_text": "Bitcoin exchange",
+                     "duration_seconds": 6},
+                    {"id": "handpicked", "library_asset_key": manual_key,
+                     "chapter": 1, "anchor_text": "Quantum computing",
+                     "duration_seconds": 6},
+                ],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [
+                {"dialogue": [{"text": "Bitcoin exchange brings the market together."}]},
+                {"dialogue": [{"text": "Quantum computing may change everything."}]},
+            ]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            auto_asset = package["story"]["slides"][0]["manual_visual_assets"][0]
+            manual_asset = package["story"]["slides"][1]["manual_visual_assets"][0]
+            self.assertIs(auto_asset["auto_curated"], True)
+            self.assertIs(manual_asset["auto_curated"], False)
 
     def test_rejects_review_required_cached_asset(self):
         with tempfile.TemporaryDirectory() as temp:
