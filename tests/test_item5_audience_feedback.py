@@ -225,10 +225,17 @@ class HostExpressionTests(unittest.TestCase):
             # 狗沒有得意短片：如實回傳 None，不編造檔名。
             self.assertIsNone(reaction_asset_for("dog", "smug"))
             self.assertIsNone(reaction_asset_for("dog", "joke"))
+            # 貓已有大笑反應短片（assets/generated/reusable/cat_laugh_react.mp4，
+            # 2026-12-12 模型生成測試通過）；狗仍沒有對等素材。
+            self.assertEqual(
+                reaction_asset_for("cat", "joke"),
+                "assets/generated/reusable/cat_laugh_react.mp4",
+            )
             self.assertTrue(expression_for("surprised", "cat")["reaction_exists"])
             self.assertFalse(expression_for("serious_risk", "cat")["reaction_exists"])
             missing = {(item["scenario"], item["host"]) for item in MISSING_EXPRESSIONS}
-            self.assertIn(("joke", "cat"), missing)
+            self.assertNotIn(("joke", "cat"), missing)
+            self.assertIn(("joke", "dog"), missing)
             self.assertIn(("smug", "dog"), missing)
             self.assertIn(("serious_risk", "dog"), missing)
             for scenario in HOST_EXPRESSION_MAP:
