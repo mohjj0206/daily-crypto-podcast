@@ -8,7 +8,6 @@ from media.slide_overlay_plan import (
     BODY_FONTS,
     BODY_LINE_HEIGHT,
     PAST_OPACITY,
-    PENDING_OPACITY,
     SAFE_BOTTOM,
     _cap_slide_numbers,
     build_overlay_plan,
@@ -243,8 +242,10 @@ class OverlayPlanTimingTests(unittest.TestCase):
         self.assertTrue(0.0 <= bright[0] < 15.5, bright)
         self.assertTrue(15.5 <= bright[1] < 31.5, bright)
         self.assertTrue(31.5 <= bright[2] < 48.0, bright)
-        # 尚未講到的重點以預告亮度顯示，講完的重點退為次要亮度。
-        self.assertEqual(points[1]["keys"][0][1], PENDING_OPACITY)
+        # F5 真逐點出現：尚未講到的重點完全隱藏（不透明度 0），講到時才點亮；
+        # 講完的重點退為次要亮度。舊版以 0.55 預告全部重點，畫面上一開始
+        # 就看得到所有重點，只剩金框在移動。
+        self.assertEqual(points[1]["keys"][0], [0.0, 0.0])
         self.assertEqual(points[0]["keys"][-1][1], PAST_OPACITY)
         self.assertEqual(points[-1]["keys"][-1][1], 1.0)
         for item in points:
