@@ -215,6 +215,9 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                     if str(section).strip()
                 ],
                 "dialogue": dialogue,
+                # H6：range_chart（冷熱區間邊界）是 comparison 版型巨大數字
+                # 的來源，必須跨過正規化帶進 build_pages。
+                "range_chart": slide.get("range_chart") if isinstance(slide.get("range_chart"), dict) else None,
             }
         )
         if chart_spec is not None:
