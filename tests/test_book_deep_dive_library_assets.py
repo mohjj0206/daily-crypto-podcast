@@ -55,8 +55,15 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
             self.assertEqual(audit["status"], "passed")
             manual = package["story"]["slides"][0]["manual_visual_assets"][0]
             self.assertEqual(manual["library_asset_key"], key)
-            self.assertEqual(manual["path"], "assets/media_library/files/" + media.name)
+            # 釘選（run 48898128167）：apply 通過後立刻複製到 staging，渲染讀副本；
+            # 原始路徑保留在 source_path。
+            self.assertEqual(
+                manual["path"], "assets/manual_staging/ep01/cached_bitcoin.mp4")
+            self.assertEqual(
+                manual["source_path"], "assets/media_library/files/" + media.name)
             self.assertEqual(manual["content_sha256"], digest)
+            self.assertTrue((root / manual["path"]).is_file())
+            self.assertEqual((root / manual["path"]).read_bytes(), b"cached-video-content")
 
     def _write_library_video(self, root, key):
         library = root / "assets" / "media_library"
@@ -204,6 +211,117 @@ class BookDeepDiveLibraryAssetTests(unittest.TestCase):
             manual_asset = package["story"]["slides"][1]["manual_visual_assets"][0]
             self.assertIs(auto_asset["auto_curated"], True)
             self.assertIs(manual_asset["auto_curated"], False)
+
+    def test_staged_asset_survives_library_file_deletion_after_apply(self):
+        # run 48898128167 的根治：apply 通過後、渲染前，library 原檔被
+        # prune／快取輪替刪掉也不該影響製片——渲染讀的是 staging 副本。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            key = "a" * 32
+            digest = self._write_library_video(root, key)
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            source_hash = "0" * 64
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [{"id": "mini_auto_c6_p4", "library_asset_key": key,
+                            "chapter": 0, "anchor_text": "Bitcoin exchange",
+                            "duration_seconds": 6}],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            staged = root / package["story"]["slides"][0]["manual_visual_assets"][0]["path"]
+            # 模擬 prune 在製片中途刪掉 library 原檔。
+            (root / "assets" / "media_library" / "files" / (key + ".mp4")).unlink()
+            self.assertTrue(staged.is_file())
+            self.assertEqual(staged.read_bytes(), b"cached-video-content")
+
+    def test_auto_asset_with_missing_library_file_is_skipped(self):
+        # run 48892059024 只攔了 key 找不到；catalog 紀錄還在、檔案已被刪掉
+        # 時，自動素材也要跳過（人工素材仍硬失敗）。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            key = "a" * 32
+            self._write_library_video(root, key)
+            (root / "assets" / "media_library" / "files" / (key + ".mp4")).unlink()
+            source_hash = "0" * 64
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [{"id": "mini_auto_c1_p1", "library_asset_key": key,
+                            "chapter": 0, "anchor_text": "Bitcoin exchange",
+                            "duration_seconds": 6}],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 0)
+            self.assertEqual(
+                audit["skipped_stale_auto_assets"][0]["reason"], "library_file_missing")
+
+    def test_auto_asset_with_sha_mismatch_is_skipped(self):
+        # catalog 紀錄還在、檔案內容已被快取輪替換掉（SHA 不符）：自動素材跳過。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            key = "a" * 32
+            self._write_library_video(root, key)
+            (root / "assets" / "media_library" / "files" / (key + ".mp4")).write_bytes(
+                b"different-content")
+            source_hash = "0" * 64
+            manifest = root / "assets" / "mini_story" / "mini_story_0123456789abcdef" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "mini_story_0123456789abcdef",
+                "source_sha256": source_hash,
+                "assets": [{"id": "mini_auto_c1_p1", "library_asset_key": key,
+                            "chapter": 0, "anchor_text": "Bitcoin exchange",
+                            "duration_seconds": 6}],
+            }), encoding="utf-8")
+            package = {"episode_id": "mini_story_0123456789abcdef", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange brings the market together."}]
+            }]}}
+            audit = apply_manual_image_assets(
+                package, root=root, episode_id="mini_story_0123456789abcdef",
+                pipeline="mini_story", source_sha256=source_hash)
+            self.assertEqual(audit["status"], "passed")
+            self.assertEqual(audit["asset_count"], 0)
+            self.assertEqual(
+                audit["skipped_stale_auto_assets"][0]["reason"], "library_sha_mismatch")
+
+    def test_manual_asset_with_missing_library_file_still_fails(self):
+        # 人工指定的素材檔案缺失仍是設定錯誤，維持硬失敗（只放寬自動素材）。
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            key = "a" * 32
+            self._write_library_video(root, key)
+            (root / "assets" / "media_library" / "files" / (key + ".mp4")).unlink()
+            manifest = root / "assets" / "book_deep_dive" / "ep01" / "assets.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "episode_id": "ep01",
+                "assets": [{"id": "handpicked", "library_asset_key": key,
+                            "chapter": 0, "anchor_text": "Bitcoin exchange"}],
+            }), encoding="utf-8")
+            package = {"episode_id": "ep01", "story": {"slides": [{
+                "dialogue": [{"text": "Bitcoin exchange"}]
+            }]}}
+            with self.assertRaisesRegex(ValueError, "快取檔案不存在"):
+                apply_manual_image_assets(package, root=root, episode_id="ep01")
 
     def test_rejects_review_required_cached_asset(self):
         with tempfile.TemporaryDirectory() as temp:
