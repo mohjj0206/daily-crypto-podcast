@@ -60,7 +60,8 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         with open(broll_path, "rb") as handle:
             encoded = base64.b64encode(handle.read()).decode("ascii")
         broll_markup = (
-            '<video autoplay muted loop playsinline preload="auto" '
+            # H7（Mo 2026-12-12）：背景影片不循環——播完停在最後一幀。
+            '<video autoplay muted playsinline preload="auto" '
             f'src="data:video/mp4;base64,{encoded}"></video>'
         )
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
