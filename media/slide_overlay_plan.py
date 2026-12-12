@@ -389,7 +389,11 @@ def _text_item(
     visible_to=None,
 ):
     height = len(lines) * font_size * line_height
-    visible_from = keys[0][0] if keys else 0.0
+    # 可見起始時間是第一個不透明度 >0 的 key（真逐點出現的重點在開場是
+    # [0.0, 0.0] 隱藏，visibleFrom 必須是點亮時間，不是 keys[0] 的 0.0）。
+    visible_from = next(
+        (float(at) for at, value in (keys or []) if float(value) > 0), 0.0
+    ) if keys else 0.0
     return {
         "id": identifier, "kind": kind,
         "role": "title" if kind == "title" else "media_caption",
@@ -435,16 +439,16 @@ def _point_times(points, segments, reveal_seconds, duration):
 
 
 def _point_keys(index, count, times, duration):
-    """重點先以較暗的預告狀態出現，被講到時點亮，講完後退為次要亮度。"""
-    appear = min(0.5 + 0.2 * index, max(0.0, duration - 0.45))
+    """重點在被講到之前完全隱藏，講到時出現、點亮，下一點出現後退為次要亮度。
+
+    F5（2026-12-12，run 48910323641 動感評估）：舊版讓每個重點在開場
+    0.5–1.1s 就以 0.55 不透明度「預告」出現，畫面上一開始就看得到全部
+    重點，只剩金框在移動——觀眾看到的是靜態投影片，不是逐點出現。
+    真逐點出現：第一個 key 是 [0.0, 0.0]（隱藏），第二個 key 在講到該點
+    的時間點亮為 1.0；Revideo keyJob 只在值 >0 時才進場滑入。
+    """
     bright_at = float(times[index])
-    keys = []
-    if bright_at <= appear + FADE_SECONDS + 0.05:
-        keys.append([round(appear, 3), 1.0])
-        bright_at = appear
-    else:
-        keys.append([round(appear, 3), PENDING_OPACITY])
-        keys.append([round(bright_at, 3), 1.0])
+    keys = [[0.0, 0.0], [round(bright_at, 3), 1.0]]
     if index + 1 < count:
         next_at = max(float(times[index + 1]), bright_at + FADE_SECONDS + 0.05)
         if next_at < duration - 0.2:
