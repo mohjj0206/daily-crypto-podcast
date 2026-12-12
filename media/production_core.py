@@ -497,7 +497,15 @@ class ProductionCore:
         self, subtitle_events, speaker_intervals, report_path, *, report_pipeline=None
     ):
         """Build and persist mascot reactions through the episode's shared policy."""
+        from media.emotional_reactions import build_emotion_intervals
+
         reactions = build_reaction_intervals(
+            subtitle_events or [],
+            speaker_intervals or {"F": [], "M": []},
+        )
+        # H6：excited 段的程式縮放脈衝與 clip 反應走同一份報告／時間軸，
+        # compositor 從 reactions["emotion"] 讀取。
+        reactions["emotion"] = build_emotion_intervals(
             subtitle_events or [],
             speaker_intervals or {"F": [], "M": []},
         )
