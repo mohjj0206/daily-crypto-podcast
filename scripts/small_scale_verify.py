@@ -490,6 +490,108 @@ def verify_mini_story(tmp: Path):
           "PASS" if ok else "FAIL",
           f"COVID={r_covid}、病童={r_child}、溫度計={r_therm}")
 
+    # G4 原生 process_flow 頁的 _scene_payload：S1 式純字串 steps 必須產生
+    # detail == "" 的標題-only 項目——正是 run 48917004431 引爆 TDZ 的形狀。
+    # 若這裡 steps 沒有 detail == ""，代表 payload 改了，G1 的修復對象已不存在。
+    try:
+        from media.revideo_renderer import _scene_payload
+        payload = _scene_payload(
+            {"title": "MVRV 是溫度計", "layout": "process_flow",
+             "visual_elements": {"steps": [
+                 "MVRV 量的是全市場平均獲利狀態",
+                 "低於 1 不保證見底",
+                 "高於 3.5 不代表明天必跌",
+             ]}},
+            49.433, media_role="native")
+        steps = payload.get("steps") or []
+        title_only = [item for item in steps
+                      if isinstance(item, dict) and (item.get("detail") or "") == ""]
+        ok = (payload.get("layout") == "process_flow" and len(steps) == 3
+              and len(title_only) == 3
+              and all(item.get("label") for item in title_only))
+        check("Mini Story", "G4 原生 process_flow 標題-only payload（steps 皆 detail == \"\"）",
+              "PASS" if ok else "FAIL",
+              f"layout={payload.get('layout')}、steps={len(steps)}、標題-only={len(title_only)}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "G4 原生 process_flow 標題-only payload（steps 皆 detail == \"\"）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # G2 tsc 靜態攔截 TDZ：episode.tsx 若有 const 先用後宣告，tsc 報
+    # TS2448/TS2454。只認這兩個碼；@revideo/2d 等模組找不到的 TS2792
+    # 是預期的（--noResolve 不裝依賴），不算失敗。取不到編譯器時 SKIP，
+    # 但 G4 斷言仍須 PASS；真正的渲染證明來自 G5 全量渲染。
+    try:
+        episode = ROOT / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        result = run([
+            "npx", "-y", "-p", "typescript@5.6.3", "tsc", "--noEmit",
+            "--jsx", "react-jsx", "--target", "es2022", "--module", "esnext",
+            "--skipLibCheck", "--noResolve", str(episode),
+        ], timeout=180)
+        output = (result.stdout or "") + (result.stderr or "")
+        if "TS2448" in output or "TS2454" in output:
+            tdz = [line for line in output.splitlines() if "TS2448" in line or "TS2454" in line]
+            check("Mini Story", "G2 tsc 攔截 TDZ（episode.tsx 無 TS2448/TS2454）",
+                  "FAIL", "; ".join(tdz[:3]))
+        elif "error TS" in output or result.returncode in (0, 2):
+            check("Mini Story", "G2 tsc 攔截 TDZ（episode.tsx 無 TS2448/TS2454）",
+                  "PASS", "tsc 已跑、無 TDZ 錯誤")
+        else:
+            check("Mini Story", "G2 tsc 攔截 TDZ（episode.tsx 無 TS2448/TS2454）",
+                  "SKIP", f"tsc 未跑出預期輸出（returncode={result.returncode}）")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "G2 tsc 攔截 TDZ（episode.tsx 無 TS2448/TS2454）",
+              "SKIP", f"編譯器不可用：{type(exc).__name__}: {exc}")
+
+    # G3 單詞退回計分：複合查詢 0 接受時，單詞本身就是計分詞彙。
+    # 溫度計素材對加密詞彙是 0 分（run 48917004431：8 候選全被拒），
+    # 對單詞 "thermometer" 是 term 4 分＋word 1 分＝5 分，通過；
+    # 只含 "temperature" 的冰柱素材對單詞仍是 0 分，仍被拒；
+    # 醫療否決不因單詞退回而失效。
+    try:
+        # terms=None 交給 _editor_keyword_decision 時代表「用查詢本身計分」
+        # （terms or [query]）；score_editor_keyword_match 本身不吃 None。
+        from broll_engine import (
+            _candidate_fields, _editor_keyword_decision, _terms_for_query,
+        )
+        from media.broll_query import single_word_fallback_queries
+        editor_terms = ["cryptocurrency price chart", "market data",
+                        "cryptocurrency industry", "digital finance", "technology startup"]
+        composite = "thermometer gauge temperature measurement"
+        words = single_word_fallback_queries([composite])
+        therm_hit = {"title": "Thermometer gauge temperature measurement",
+                     "tags": "thermometer temperature gauge", "search_query": "",
+                     "keywords": "", "creator": ""}
+        icicle_hit = {"title": "Icicle melting in spring",
+                      "tags": "icicle temperature winter", "search_query": "",
+                      "keywords": "", "creator": ""}
+        medical_hit = {"title": "Forehead thermometer temperature check",
+                       "tags": "thermometer temperature medical", "search_query": "",
+                       "keywords": "", "creator": ""}
+        with_terms = _editor_keyword_decision(
+            _candidate_fields(therm_hit), composite, terms=editor_terms)
+        as_fallback = _editor_keyword_decision(
+            _candidate_fields(therm_hit), "thermometer",
+            terms=_terms_for_query("thermometer", editor_terms, words))
+        icicle_fallback = _editor_keyword_decision(
+            _candidate_fields(icicle_hit), "thermometer",
+            terms=_terms_for_query("thermometer", editor_terms, words))
+        medical_veto = domain_mismatch_reason(
+            medical_hit, "thermometer",
+            _terms_for_query("thermometer", editor_terms, words))
+        ok = (words == ["thermometer", "gauge"]
+              and not with_terms.get("accepted")
+              and as_fallback.get("accepted") and as_fallback.get("score", 0) >= 2
+              and not icicle_fallback.get("accepted")
+              and medical_veto == "medical_domain_mismatch")
+        check("Mini Story", "G3 單詞退回計分（溫度計過、冰柱擋、醫療仍否決）",
+              "PASS" if ok else "FAIL",
+              f"fallback={words}、複合計分={with_terms.get('score')}、"
+              f"單詞計分={as_fallback.get('score')}、冰柱={icicle_fallback.get('score')}、"
+              f"醫療={medical_veto}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "G3 單詞退回計分（溫度計過、冰柱擋、醫療仍否決）",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
 
 # ---------------------------------------------------------------- Book Deep Dive
 def verify_book(tmp: Path):
