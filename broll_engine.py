@@ -75,14 +75,18 @@ _MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 16
 
 # 素材接受規則與編輯器一致：關鍵字評分決定接受，CLIP 只排序與極低否決。
-# 過去 CLIP 硬門檻 0.22 擋掉了多數影像素材（實測平均相似度約 0.18）；
-# 0.10 以下才代表與主題完全無關。
-CLIP_EDITOR_VETO_FLOOR = 0.10
+# H3（run 48919217824 R2）：選片否決底線 0.10 與預檢門檻 0.22 不一致，
+# CLIP 0.10–0.22 的片選得進來、預檢又否決，4/6 幕因此走原生重製。
+# 兩道關卡對齊為同一條線 0.22：選片時 CLIP 已知低於 0.22 就不選，
+# 不再先下載、渲染、再被預檢否決。代價是更多幕走原生圖表／文件版型
+# （H2／H6 已把原生版型做成真正的視覺，而非深藍空卡）。
+CLIP_EDITOR_VETO_FLOOR = 0.22
 CLIP_CLEAR_MATCH_SCORE = 0.22
 _EDITOR_SHORTLIST_PER_QUERY = 4
 # 原生動態底圖基底色：配合全頻道亮度下限（平均 40），不再用接近全黑的底色。
-NATIVE_FALLBACK_BASE_COLOR = "#1a2c47"
-NATIVE_FALLBACK_GRID_COLOR = "0x4a6a8a@0.5"
+# H4：#1a2c47（亮度 42）被卡片與暗化層壓到全片平均 28.8，改用更亮的海軍藍。
+NATIVE_FALLBACK_BASE_COLOR = "#24466e"
+NATIVE_FALLBACK_GRID_COLOR = "0x6a8ab0@0.5"
 
 # 同集輪換狀態：記錄每個版型已用過的清單，避免重複。
 _episode_used = {HORIZONTAL: [], VERTICAL: []}
@@ -806,8 +810,10 @@ def _query_pixabay(keyword, orientation):
                             "origin_query": str(keyword),
                         })
                         known_ids.add(asset_id)
-            else:
-                _episode_query_cooldown.add(cache_key)
+            # H3：空結果不再進冷卻。Pixabay 每次查詢抽隨機頁（page 1–5），
+            # 空結果只是「這一頁沒有」，下一幕重查同一詞可能抽到別頁；
+            # 舊邏輯把空結果寫進冷卻，單詞退回因此每集只有一次真查詢機會。
+            # 冷卻只保留給真正失敗的請求（下方 except 分支）。
             return [dict(item) for item in hits]
         except Exception as exc:  # noqa: BLE001 - 搜尋逾時／暫時性網路錯誤可有限重試
             last_error = str(exc) or exc.__class__.__name__
