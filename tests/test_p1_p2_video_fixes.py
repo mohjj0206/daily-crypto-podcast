@@ -334,14 +334,19 @@ class FontFloorTests(unittest.TestCase):
 
 
 class LedgerLinkTests(unittest.TestCase):
-    """Item 10: is.gd 404 replaced; publish validates links return HTTP 200."""
+    """Item 10: 帳本連結走短網址轉接，說明欄不得出現看得出個人帳號的原始網址。
 
-    def test_ledger_url_is_the_live_github_project_page(self):
+    2026-12-12 隱私鐵則：LEDGER_URL 必須是短網址（is.gd），短連結本身
+    不含任何個人識別；原始目標網址絕對不能出現在影片說明欄、Shorts
+    說明或置頂留言。短連結須事先驗證 301 轉接到目標頁並回 HTTP 200。
+    """
+
+    def test_ledger_url_is_a_verified_short_url_without_personal_identifier(self):
         from youtube_uploader import LEDGER_URL
 
-        self.assertEqual(
-            LEDGER_URL, "https://github.com/mohjj0206/daily-crypto-podcast"
-        )
+        self.assertEqual(LEDGER_URL, "https://is.gd/ys414S")
+        self.assertNotIn("github.com", LEDGER_URL)
+        self.assertNotIn("mohjj0206", LEDGER_URL)
 
     def test_no_live_code_references_the_dead_short_link(self):
         import inspect
@@ -353,15 +358,16 @@ class LedgerLinkTests(unittest.TestCase):
             source = inspect.getsource(module)
             live_lines = [
                 line for line in source.splitlines()
-                if "is.gd" in line and not line.strip().startswith("#")
+                if "is.gd/2JOYTF" in line and not line.strip().startswith("#")
             ]
             self.assertEqual(live_lines, [], module.__name__)
 
     def test_minimal_story_and_preview_paths_use_ledger_url(self):
         # build_minimal_story / build_special_topic / publish_preview_to_youtube
         # cannot be imported in the syntax env (optional deps), so check source
-        # text directly. They previously hardcoded the dead is.gd short link
-        # instead of youtube_uploader.LEDGER_URL (MVRV run 48814147393 CTA 404).
+        # text directly. They must use youtube_uploader.LEDGER_URL (now a short
+        # URL) instead of hardcoding any raw URL (the dead is.gd/2JOYTF short
+        # link previously caused a CTA 404 in MVRV run 48814147393).
         from pathlib import Path
 
         repo_root = Path(__file__).resolve().parent.parent
@@ -373,7 +379,7 @@ class LedgerLinkTests(unittest.TestCase):
             source = (repo_root / name).read_text(encoding="utf-8")
             live_lines = [
                 line for line in source.splitlines()
-                if "is.gd" in line and not line.strip().startswith("#")
+                if "is.gd/2JOYTF" in line and not line.strip().startswith("#")
             ]
             self.assertEqual(live_lines, [], name)
 
@@ -382,12 +388,17 @@ class LedgerLinkTests(unittest.TestCase):
 
         comment = _build_engagement_comment(46855, -2.05, 5, True)
         self.assertIn(LEDGER_URL, comment)
-        self.assertNotIn("is.gd", comment)
+        self.assertNotIn("is.gd/2JOYTF", comment)
+        self.assertNotIn("github.com", comment)
 
     def test_validate_external_links_reports_status(self):
         import urllib.error
 
-        from youtube_uploader import require_external_links_ok, validate_external_links
+        from youtube_uploader import (
+            LEDGER_URL,
+            require_external_links_ok,
+            validate_external_links,
+        )
 
         class FakeResponse:
             def __init__(self, status, url):
@@ -415,7 +426,7 @@ class LedgerLinkTests(unittest.TestCase):
                 )
 
         results = validate_external_links(
-            ["https://github.com/mohjj0206/daily-crypto-podcast"],
+            [LEDGER_URL],
             opener=FakeOpener("ok"),
         )
         self.assertEqual(results[0]["status"], 200)

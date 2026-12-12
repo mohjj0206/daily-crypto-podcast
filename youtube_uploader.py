@@ -598,11 +598,16 @@ def upload_short_video(
 
 
 PLAYLIST_EVERGREEN = "【幣看深潛｜加密貨幣百科】"
-# 2026-12-11 實測：舊短連結 https://is.gd/2JOYTF 跳轉到
-# mohjj0206.github.io/daily-crypto-podcast/ 並回 404，已停用。改連專案
-# GitHub 頁（實測 HTTP 200）。真正的 DCA 公開帳本目標連結尚未確認，
-# 待 Mo 提供後再集中改回這一個常數。
-LEDGER_URL = "https://github.com/mohjj0206/daily-crypto-podcast"
+# 2026-12-12 隱私鐵則：影片說明欄、Shorts 說明、置頂留言絕對不能出現
+# github.com 這類看得出個人帳號的原始網址（帳號名稱會連到個人專案）。
+# 公開帳本連結改走短網址轉接：短連結本身不含任何個人識別，點開才到
+# 專案頁。短連結由 is.gd 產生，2026-12-12 實測驗證：301 轉接到專案頁
+# 並回 HTTP 200。若短連結失效，發布前的 require_external_links_ok
+# 會擋下上傳，屆時應先把連結整段拿掉，不要硬放一個壞連結。
+# 舊短連結 is.gd/2JOYTF 曾跳轉到錯誤目標並回 404，
+# 已停用；真正的 DCA 公開帳本目標連結尚未確認，待 Mo 提供後再集中
+# 改這一個常數（屆時仍須走短網址轉接，不可直接貼原始網址）。
+LEDGER_URL = "https://is.gd/ys414S"
 
 
 def validate_external_links(urls, *, timeout=10, opener=None):
