@@ -498,6 +498,76 @@ class RevideoRendererTests(unittest.TestCase):
             self.assertEqual(timeline.count(str(reel)), 2)
             self.assertIn("concat=n=3:v=1:a=0[outv]", timeline[timeline.index("-filter_complex") + 1])
 
+    def test_manual_timeline_skips_missing_auto_curated_assets(self):
+        import tempfile
+        from media.revideo_renderer import _compose_manual_visual_timeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "figure.mp4"
+            source.write_bytes(b"fake-mp4-source")
+            missing_auto = root / "gone-mini-auto.mp4"
+            missing_flagged = root / "gone-book-auto.mp4"
+            commands = []
+
+            def fake_ffmpeg(command, **kwargs):
+                commands.append(command)
+                Path(command[-1]).write_bytes(b"x" * 2048)
+
+            schedule = _manual_asset_schedule([
+                {"id": "figure", "path": str(source), "start_seconds": 5, "duration_seconds": 8, "fit": "cover"},
+                # run 48898128167：mini_auto_c6_p4 通過 apply 後被素材庫容量管理
+                # 清掉，第 7 幕渲染時檔案已不存在；自動策展素材應跳過不擋片。
+                {"id": "mini_auto_c6_p4", "path": str(missing_auto), "start_seconds": 15, "duration_seconds": 8},
+                # Book 管線自動素材沒有 mini_auto_ 前綴，靠 apply 帶的旗標判斷。
+                {"id": "bitcoin_standard_c0_p01", "path": str(missing_flagged), "start_seconds": 25,
+                 "duration_seconds": 8, "auto_curated": True},
+            ], 40)
+            with patch("media.revideo_renderer.subprocess.run", side_effect=fake_ffmpeg):
+                with patch("builtins.print"):
+                    result = _compose_manual_visual_timeline(
+                        root / "revideo_engine", schedule, 40, panel_size=(700, 600),
+                    )
+            self.assertIsNotNone(result)
+            self.assertTrue(result["path"].endswith(".manual-timeline.mp4"))
+            rendered = " ".join(" ".join(str(part) for part in command) for command in commands)
+            self.assertIn(str(source), rendered)
+            self.assertNotIn(str(missing_auto), rendered)
+            self.assertNotIn(str(missing_flagged), rendered)
+
+    def test_manual_timeline_returns_none_when_all_auto_assets_are_missing(self):
+        import tempfile
+        from media.revideo_renderer import _compose_manual_visual_timeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            commands = []
+            schedule = _manual_asset_schedule([
+                {"id": "mini_auto_c6_p4", "path": str(root / "gone.mp4"), "start_seconds": 5, "duration_seconds": 8},
+            ], 40)
+            with patch("media.revideo_renderer.subprocess.run", side_effect=lambda *a, **k: commands.append(a)):
+                with patch("builtins.print"):
+                    result = _compose_manual_visual_timeline(
+                        root / "revideo_engine", schedule, 40, panel_size=(700, 600),
+                    )
+            self.assertIsNone(result)
+            self.assertEqual(commands, [])
+
+    def test_manual_timeline_still_fails_for_missing_handpicked_asset(self):
+        import tempfile
+        from media.revideo_renderer import _compose_manual_visual_timeline
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            schedule = _manual_asset_schedule([
+                {"id": "handpicked", "path": str(root / "gone.mp4"), "start_seconds": 5, "duration_seconds": 8},
+            ], 40)
+            with patch("builtins.print"):
+                with self.assertRaisesRegex(RuntimeError, "人工指定素材不存在"):
+                    _compose_manual_visual_timeline(
+                        root / "revideo_engine", schedule, 40, panel_size=(700, 600),
+                    )
+
     def test_manual_timeline_falls_back_to_dark_gaps_when_broll_fill_fails(self):
         import subprocess
         import tempfile
