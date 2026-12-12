@@ -228,25 +228,249 @@ def verify_mini_story(tmp: Path):
               "PASS" if ok else "FAIL",
               f"重驗證後 duration={record.get('duration_seconds') if record else None}、字幕軌 {len(streams)} 條")
 
-    # 播音 SSML：用真正的 MVRV 草稿對白（生產輸入本身，仍是秒級小驗證），
-    # 句間音高標準差（紙面）須 ≥2.8st。注意：紙面數字只是代理指標，
+    # 播音 SSML（F1）：用真正的 MVRV 草稿對白（生產輸入本身，仍是秒級小驗證），
+    # 按生產方式逐行建 SSML、按嗓音分開算紙面句間音高標準差。女聲 Wavenet-A
+    # 對同一 SSML 音高指令的實測起伏小於男聲（run 48910323641：紙面 3.05st，
+    # 實測女 2.73st、男 2.96st），故女聲 SSML 音高放大 1.25 倍，紙面→實測
+    # 校正門檻：女聲紙面須 ≥3.3st 才放行，男聲 ≥2.8st。紙面數字只是代理指標，
     # 成品音訊是否達標要等全量渲染後實測。
-    from scripts.voice_text import build_ssml_inner
+    from collections import Counter
+    from scripts.voice_text import build_ssml_inner, infer_emotion, PITCH_SCALE_BY_VOICE
     draft = json.loads((ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json").read_text(encoding="utf-8"))
     draft_story = draft.get("story") or draft
-    texts = []
+    lines = []
     for slide in draft_story.get("slides") or []:
         for line in slide.get("dialogue") or []:
-            text = line[1] if isinstance(line, (list, tuple)) else line.get("text", "")
-            if text:
-                texts.append(text)
-    dialogue = " ".join(texts)
-    ssml = build_ssml_inner(dialogue)
-    pitches = [float(x) for x in re.findall(r'pitch="([+-]?[\d.]+)st"', ssml)]
-    std = statistics.pstdev(pitches) if len(pitches) > 1 else 0.0
-    check("Mini Story", "播音 SSML 句間音高標準差（紙面，MVRV 草稿對白）",
-          "PASS" if std >= 2.8 else "FAIL",
-          f"{len(pitches)} 子句、std={std:.2f}st、範圍 {min(pitches):.1f}～{max(pitches):.1f}st")
+            if isinstance(line, (list, tuple)):
+                lines.append((str(line[0]), str(line[1])))
+            else:
+                lines.append((str(line.get("role") or ""), str(line.get("text") or "")))
+    emotions = Counter(infer_emotion(text) for _, text in lines if text)
+    serious_share = emotions.get("serious", 0) / max(1, sum(emotions.values()))
+    paper = {}
+    for role, scale in (("男", PITCH_SCALE_BY_VOICE["male"]), ("女", PITCH_SCALE_BY_VOICE["female"])):
+        pitches = []
+        for line_role, text in lines:
+            if line_role != role or not text:
+                continue
+            ssml = build_ssml_inner(text, pitch_scale=scale)
+            pitches += [float(x) for x in re.findall(r'pitch="([+-]?[\d.]+)st"', ssml)]
+        paper[role] = (
+            statistics.pstdev(pitches) if len(pitches) > 1 else 0.0,
+            len(pitches),
+            min(pitches) if pitches else 0.0,
+            max(pitches) if pitches else 0.0,
+        )
+    male_ok = paper["男"][0] >= 2.8
+    female_ok = paper["女"][0] >= 3.3
+    check("Mini Story", "播音 SSML 句間音高標準差（紙面，分嗓音，MVRV 草稿對白）",
+          "PASS" if male_ok and female_ok else "FAIL",
+          f"男 {paper['男'][0]:.2f}st（{paper['男'][1]} 子句，門檻 2.8）"
+          f"、女 {paper['女'][0]:.2f}st（{paper['女'][1]} 子句，門檻 3.3）"
+          f"、serious 佔 {serious_share:.0%}")
+
+    # F2 原生程式圖表：MVRV 草稿第 2／5／6 幕（公式／鐘形曲線／持有人拆分）
+    # 必須走 chart_spec → 1920x1080 程式圖表、visual_type=native，不再搜尋
+    # 通用 B-roll。走真實載入鏈（草稿 → _normalize_story → build_pages →
+    # resolve_native_chart），不是只測繪圖函式。
+    try:
+        import presentation
+        from scripts.mini_story_topic_pipeline import load_draft_preview_json
+        from scripts.story_schema import _normalize_story
+        from scripts.story_pages import build_pages
+        from media.story_slides import assign_story_layouts
+        from media.native_charts import resolve_native_chart
+        from PIL import Image
+        draft = load_draft_preview_json(
+            str(ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json"))
+        story = _normalize_story(
+            json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False)
+        pages = build_pages(
+            story, sanitize_text=presentation.sanitize_text,
+            assign_story_layouts=assign_story_layouts)
+        chart_pages = [p for p in pages if (p.get("chart_spec") or {}).get("kind")]
+        rendered = []
+        for page in chart_pages:
+            result = resolve_native_chart(page, str(tmp / "native_charts"))
+            if result:
+                rendered.append((page, result))
+        kinds = sorted((p.get("chart_spec") or {}).get("kind") for p, _ in rendered)
+        sizes_ok = all(
+            Image.open(r["chart_path"]).size == (1920, 1080)
+            and os.path.getsize(r["chart_path"]) > 20000
+            for _, r in rendered
+        )
+        native_ok = all(p.get("visual_type") == "native" for p, _ in rendered)
+        check("Mini Story", "F2 原生圖表：公式／鐘形曲線／持有人拆分皆程式繪製、主視覺 native",
+              "PASS" if kinds == ["holder_steps", "mvrv_formula", "zscore_bell_curve"] and sizes_ok and native_ok else "FAIL",
+              f"kinds={kinds}、1920x1080 且 >20KB={sizes_ok}、visual_type=native={native_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F2 原生圖表：公式／鐘形曲線／持有人拆分皆程式繪製、主視覺 native",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # F2 擋下規則：成片抽幀相關性被拒 → 立即原生重製，不再只是警告放行；
+    # 診斷不可用（CLIP 模型缺失）時不重製。
+    try:
+        import build_minimal_story as bms
+        rejected = bms._story_scene_native_fallback_reasons(
+            {"scene_relevance": {"status": "rejected", "rejected": 1}}, has_broll=True)
+        unavailable = bms._story_scene_native_fallback_reasons(
+            {"scene_relevance": {"status": "unavailable", "rejected": 0}}, has_broll=True)
+        check("Mini Story", "F2 擋下規則：相關性被拒重製、診斷不可用不重製",
+              "PASS" if "broll_relevance_rejected" in rejected and not unavailable else "FAIL",
+              f"被拒→{rejected}、不可用→{unavailable}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F2 擋下規則：相關性被拒重製、診斷不可用不重製",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # F3 Shorts 備援：直式取不到時改取橫式（同一套檢驗），備援方向不寫進
+    # 直式快取。用假 broll engine 驗 resolve_scene_asset 的備援分支。
+    try:
+        from media.production_core import ProductionCore
+        import media.production_core as production_core_module
+        calls = []
+
+        def fake_fetch(engine, query, duration, *, orientation, **kwargs):
+            calls.append(orientation)
+            return None if orientation == "vertical" else "/tmp/fake_horizontal_reel.mp4"
+
+        real_fetch = production_core_module.fetch_broll_reel
+        real_validate = ProductionCore._validate_video_asset
+        production_core_module.fetch_broll_reel = fake_fetch
+        ProductionCore._validate_video_asset = lambda self, path: True
+        try:
+            core = ProductionCore("minimal_story", broll_engine=object())
+            path = core.resolve_scene_asset(
+                "thermometer gauge", 10.0, "vertical", cache_success=True,
+                fallback_orientation="horizontal")
+            vertical_cached = core._scene_cache.get(
+                next((k for k in core._scene_cache if "vertical" in str(k)), None))
+            check("Mini Story", "F3 Shorts 備援：直式無素材時取橫式、不污染直式快取",
+                  "PASS" if path == "/tmp/fake_horizontal_reel.mp4"
+                  and core.last_asset_fallback_orientation == "horizontal"
+                  and calls == ["vertical", "horizontal"]
+                  and vertical_cached is None else "FAIL",
+                  f"path={path}、fallback={core.last_asset_fallback_orientation}、calls={calls}")
+        finally:
+            production_core_module.fetch_broll_reel = real_fetch
+            ProductionCore._validate_video_asset = real_validate
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F3 Shorts 備援：直式無素材時取橫式、不污染直式快取",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # F4 共用化 E7：素材庫重用路徑補上編輯器否決。醫療素材（COVID 量體溫）
+    # 即使 token 有重疊也不得從庫裡回傳；正常素材仍回傳。
+    try:
+        import media_asset_library
+        lib_root = tmp / "lib"
+        library = lib_root / "assets" / "media_library"
+        files, catalog = library / "files", library / "catalog"
+        files.mkdir(parents=True, exist_ok=True)
+        catalog.mkdir(parents=True, exist_ok=True)
+        for key, title, tags in (
+            # 醫療素材的詞彙重疊故意拉到 0.75（≥0.30 門檻）：沒有 F4 否決
+            # 它會被回傳；有否決才被排除，測試才不是空的。
+            ("c" * 32, "Coronavirus temperature screening gauge measurement", "covid-19 temperature gauge measurement health check"),
+            ("d" * 32, "Thermometer gauge measurement", "thermometer temperature gauge"),
+        ):
+            media = files / (key + ".mp4")
+            media.write_bytes(b"tiny-video-bytes")
+            (catalog / (key + ".json")).write_text(json.dumps({
+                "asset_key": key, "relative_path": "files/" + media.name,
+                "media_type": "video", "title": title, "tags": tags,
+                "creator": "creator", "auto_reuse": True,
+            }), encoding="utf-8")
+        old_cwd = os.getcwd()
+        os.chdir(lib_root)
+        try:
+            found = media_asset_library.find_assets_many(
+                ["thermometer gauge temperature measurement"], media_type="video")
+        finally:
+            os.chdir(old_cwd)
+        titles = [item.get("title") for item in found["thermometer gauge temperature measurement"]]
+        check("Mini Story", "F4 素材庫重用否決：醫療素材不回傳、正常素材回傳",
+              "PASS" if titles == ["Thermometer gauge measurement"] else "FAIL",
+              f"回傳={titles}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F4 素材庫重用否決：醫療素材不回傳、正常素材回傳",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # F5 真逐點出現：overlay plan 的重點在被講到之前必須完全隱藏（key
+    # [0.0, 0.0]），開場前 25% 場景最多只有 1 個重點可見。
+    try:
+        from media.slide_overlay_plan import build_overlay_plan
+        plan = build_overlay_plan(
+            title="測試場景", duration=60.0, media_role="broll",
+            points=[{"text": "第一點", "source_index": 0},
+                    {"text": "第二點", "source_index": 1},
+                    {"text": "第三點", "source_index": 2}],
+            reveal_seconds=[10.0, 30.0, 50.0])
+        point_items = [item for item in (plan.get("texts") or [])
+                       if str(item.get("id") or "").startswith("point")]
+        keys_ok = all(
+            len(item.get("keys") or []) >= 2
+            and (item["keys"][0] == [0.0, 0.0] or item["keys"][0] == [0, 0])
+            and item["keys"][1][1] == 1.0
+            for item in point_items
+        ) and len(point_items) == 3
+
+        def opacity_at(item, moment):
+            value = 0.0
+            for at, opacity in (item.get("keys") or []):
+                if float(at) <= moment:
+                    value = float(opacity)
+                else:
+                    break
+            return value
+
+        early_visible = sum(
+            1 for item in point_items if opacity_at(item, 15.0) > 0)
+        check("Mini Story", "F5 真逐點出現：開場隱藏、講到才亮、前 25% 最多 1 點可見",
+              "PASS" if keys_ok and early_visible <= 1 else "FAIL",
+              f"keys 正確={keys_ok}、15s 時可見 {early_visible} 點")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F5 真逐點出現：開場隱藏、講到才亮、前 25% 最多 1 點可見",
+              "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # F6 核准稿路徑：prune 容量管理不得刪掉 60 分鐘內剛被挑用的素材
+    # （run 48898128167 的 bug：製片中途清掉後面場景要用的檔案）。
+    # staging 綁定已由上方「素材綁定」項覆蓋；這裡只驗 prune 釘選。
+    try:
+        import media_asset_library
+        from datetime import datetime, timedelta, timezone
+        lib_root = tmp / "prune"
+        library = lib_root / "assets" / "media_library"
+        files, catalog = library / "files", library / "catalog"
+        files.mkdir(parents=True, exist_ok=True)
+        catalog.mkdir(parents=True, exist_ok=True)
+        now = datetime.now(timezone.utc)
+        for key, used_at in (
+            ("e" * 32, now),  # 剛用過：必須保留
+            ("f" * 32, now - timedelta(days=30)),  # 很久沒用：可清
+        ):
+            media = files / (key + ".mp4")
+            media.write_bytes(b"x" * 1000)
+            (catalog / (key + ".json")).write_text(json.dumps({
+                "asset_key": key, "relative_path": "files/" + media.name,
+                "media_type": "video", "file_size_bytes": 1000,
+                "last_used_at": used_at.isoformat(timespec="seconds"),
+                "first_saved_at": (now - timedelta(days=60)).isoformat(timespec="seconds"),
+                "auto_reuse": True,
+            }), encoding="utf-8")
+        old_cwd = os.getcwd()
+        os.chdir(lib_root)
+        try:
+            removed = media_asset_library.prune_library(max_bytes=1500)
+        finally:
+            os.chdir(old_cwd)
+        recent_kept = (files / ("e" * 32 + ".mp4")).is_file()
+        old_gone = not (files / ("f" * 32 + ".mp4")).is_file()
+        check("Mini Story", "F6 prune 釘選：60 分鐘內用過的保留、久未用的清掉",
+              "PASS" if removed == 1 and recent_kept and old_gone else "FAIL",
+              f"清掉 {removed} 個、剛用過保留={recent_kept}、久未用清掉={old_gone}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "F6 prune 釘選：60 分鐘內用過的保留、久未用的清掉",
+              "FAIL", f"{type(exc).__name__}: {exc}")
 
     # Shorts 醫療否決：COVID 量體溫、生病兒童要擋；溫度計本身不擋
     from media.broll_query import domain_mismatch_reason
@@ -344,13 +568,16 @@ def main():
 
 NOT_COVERED = """
 小測試覆蓋不到、必須靠全量渲染才看得到的東西（誠實列出）：
-- 真實 TTS 音色與音高實現：SSML 紙面標準差 3.05st 不等於成品音訊量測；
-  D 方案是否真的讓音訊句間標準差 ≥2.8st，只能等全量渲染後用
-  scripts/measure_narration_prosody.py 量成品。
-- 真實 B-roll 搜尋與 Pixabay 回傳：小測試只驗否決邏輯（詞彙層），
-  真實素材的相關性、覆蓋率、S6 是否真的拿到鐘形曲線，只能看成品抽幀。
+- 真實 TTS 音色與音高實現：SSML 紙面標準差（男 3.45st、女 3.96st）
+  不等於成品音訊量測；F1 的按嗓音校正＋對比輪替是否真的讓音訊句間
+  標準差 ≥2.8st，只能等全量渲染後用 scripts/measure_narration_prosody.py 量成品。
+- 真實 B-roll 搜尋與 Pixabay 回傳：小測試只驗否決邏輯（詞彙層）與
+  Shorts 備援分支；真實素材的相關性、覆蓋率、直式／橫式備援實際拿到
+  幾段，只能看成品抽幀。S6 鐘形曲線本輪已改走程式圖表（小測試驗圖表
+  產出），但圖表在成片裡的呈現（是否被字幕／卡片遮住、是否全程可見）
+  仍要逐幀看。
 - Revideo／Chromium 實際渲染：投影片是否截斷、Shorts 白閃、CTA 三重複、
-  片尾卡連結位置、亮度分布，都要逐幀看。
+  片尾卡連結位置、亮度分布、真逐點出現是否在畫面上真的逐點出現，都要逐幀看。
 - GitHub Actions 環境差異：加密素材庫快取還原、CLIP 模型、字體、ffmpeg 版本，
   本機沒有；快取輪替本身只能在 Actions 驗證（staging 已讓它不再致命）。
 - Book 的 Hook 拼片、亮度／響度開關、作者／書封專屬管線：本輪未修，
