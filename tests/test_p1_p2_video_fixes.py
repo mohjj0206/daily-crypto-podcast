@@ -372,6 +372,7 @@ class LedgerLinkTests(unittest.TestCase):
             self.assertNotIn("append_ledger_url", live, name)
             self.assertNotIn("is.gd", live, name)
             self.assertNotIn("github.com", live, name)
+            self.assertNotIn("公開帳本", live, name)
 
     def test_no_live_code_references_the_dead_short_link(self):
         import inspect
@@ -395,6 +396,8 @@ class LedgerLinkTests(unittest.TestCase):
             self.assertNotIn("http", comment)
             self.assertNotIn("github.com", comment)
             self.assertNotIn("is.gd", comment)
+            # 帳本是模擬帳戶，不值得任何提及：留言也不提帳本。
+            self.assertNotIn("帳本", comment)
 
     def test_validate_external_links_reports_status(self):
         import urllib.error

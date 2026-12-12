@@ -282,7 +282,7 @@ def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
     """根據當日行情產生一則互動二選一留言文字。"""
     if show_dca:
         return (
-            f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}，DCA 帳本繼續紀律執行中！\n\n"
+            f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}！\n\n"
             "你這個月選擇「繼續定期定額、不管短線波動」還是「暫停一個月先觀望」？\n"
             "留言告訴比特汪與以太喵，讓我們一起追蹤你的策略！👇"
         )

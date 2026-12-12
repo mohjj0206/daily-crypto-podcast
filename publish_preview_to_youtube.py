@@ -4,7 +4,7 @@
   1. 上傳主片並套用標題、說明、標籤與隱私狀態；
   2. 上傳自訂封面縮圖；
   3. 加入播放清單（若頻道內有「幣看深潛」清單或設定 YOUTUBE_PLAYLIST_ID）；
-  4. 發佈置頂第一則留言（含帳本連結）；
+  4. 發佈置頂第一則留言（不含任何連結）；
   5. 若存在 Shorts 成片，上傳並在說明欄回填主片連結 https://youtu.be/<id>。
 
 授權沿用 youtube_uploader 的 OAuth（YT_CLIENT_ID／YT_CLIENT_SECRET／YT_REFRESH_TOKEN）。
