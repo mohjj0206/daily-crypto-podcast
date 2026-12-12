@@ -372,7 +372,9 @@ def audit_rendered_scene_relevance(video_path, visual_timeline, *, max_scenes=12
     """
     candidates = []
     for item in visual_timeline or []:
-        if str(item.get("source") or "").lower() != "pixabay":
+        # F3：橫式備援來源 pixabay_horizontal_crop 同樣是 Pixabay 素材，
+        # 必須納入成片相關性抽查；只有 native_fallback 才跳過。
+        if not str(item.get("source") or "").lower().startswith("pixabay"):
             continue
         query = str(item.get("query") or "").strip()
         if not query:
