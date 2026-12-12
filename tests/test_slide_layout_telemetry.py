@@ -32,7 +32,9 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertEqual(caption["font_size"], 42)  # 內文字級下限 42px（第三輪修正，舊值 36 已過時）
                 self.assertEqual(
                     caption["background_color"],
-                    "rgba(5,12,23,0.92)" if spec["panel"] else "#1a2c47",
+                    # H4（2026-12-12）：非面板版型的底色由 #1a2c47 提亮為
+                    # #24466e（與 CANVAS_FILL 同值），避免原生幕平均亮度被壓低。
+                    "rgba(5,12,23,0.92)" if spec["panel"] else "#24466e",
                 )
                 self.assertEqual(caption["contrast_status"], "pass")
                 self.assertEqual(audit["overlay"]["composition"], composition)
