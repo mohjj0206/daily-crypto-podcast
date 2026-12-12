@@ -71,7 +71,9 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("fittedDetail = safeDetail", source)
         self.assertIn("clean(heading, 52)", source)
         self.assertIn("clean(detail, 120)", source)
-        self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
+        # H4（2026-12-12）：卡片底板由 #050c17 提亮為 #162c48（rgba 22,44,72），
+        # 仍是深色底板配純白字（高對比不變），避免原生幕平均亮度被壓到 28.8。
+        self.assertIn("fill={'rgba(22,44,72,0.97)'}", source)
         self.assertIn("fill={'#ffffff'}", source)
         # 高對比來自深色底板與純白字，不再依賴會蓋住筆畫的黑色描邊。
         self.assertNotIn("stroke={'rgba(0,0,0,0.92)'}", source)
