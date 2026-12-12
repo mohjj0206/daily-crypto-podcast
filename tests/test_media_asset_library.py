@@ -65,6 +65,26 @@ class MediaAssetLibraryTests(unittest.TestCase):
         self.assertEqual(media_asset_library.prune_library(max_bytes=0), 1)
         self.assertEqual(media_asset_library.find_assets("bitcoin exchange"), [])
 
+    def test_prune_skips_assets_used_within_the_last_hour(self):
+        # run 48898128167：製片中途的 B-roll 下載觸發容量管理，清掉了本輪
+        # 稍後還要用的素材。60 分鐘內剛被挑用過的紀錄不列入清檔候選。
+        record = self._register("one.mp4")
+        media_asset_library.mark_asset_used(record)
+        self.assertEqual(media_asset_library.prune_library(max_bytes=0), 0)
+        self.assertEqual(len(media_asset_library.find_assets("bitcoin exchange")), 1)
+
+    def test_prune_still_evicts_long_unused_assets(self):
+        record = self._register("one.mp4")
+        # 未被挑用過（last_used_at 為空）且 first_saved_at 是現在，仍屬
+        # 可清檔；把 first_saved_at 改成兩天前，確認會被清掉。
+        import datetime as _dt
+        old = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(days=2)).isoformat(timespec="seconds")
+        record["last_used_at"] = ""
+        record["first_saved_at"] = old
+        media_asset_library._write_record(record)
+        self.assertEqual(media_asset_library.prune_library(max_bytes=0), 1)
+        self.assertEqual(media_asset_library.find_assets("bitcoin exchange"), [])
+
     def _video(self, name, content=b"test-video"):
         path = os.path.join(self.root, name)
         with open(path, "wb") as handle:
