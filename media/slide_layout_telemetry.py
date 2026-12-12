@@ -191,9 +191,11 @@ def build_revideo_text_layout(scene, slide_index):
             elements[-1].update(extra)
 
     overlay = None
-    if media_role in ("broll", "book_manual"):
+    if media_role in ("broll", "book_manual") and not scene.get("fullFrameMedia"):
         # B-roll／人工素材場景的文字由 slide_overlay_plan 統一排版；Revideo 場景畫的
         # 就是這份計畫，因此這裡驗證的是實際會出現在畫面上的文字框。
+        # H7：全幅場景幕（fullFrameMedia）不畫任何疊層文字，稽核不得為了補計畫
+        # 而重建一份不存在的疊層，否則驗收會誤判畫面上有字幕卡。
         overlay = scene.get("overlay") if isinstance(scene.get("overlay"), dict) else None
         if overlay is None:
             from media.slide_overlay_plan import build_overlay_plan
