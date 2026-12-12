@@ -477,6 +477,33 @@ def build_revideo_text_layout(scene, slide_index, extra_elements=None):
                 "right": round(right / WIDTH, 5), "bottom": round(bottom / HEIGHT, 5),
             },
         })
+    # Q-R1：像素級截斷檢查（不用 OCR）——用渲染器自己的字寬／換行模型
+    # （slide_overlay_plan.slide_text_fit，與 episode.tsx 同規則）算出
+    # 每一張投影片的文字是否放得下。舊寫法只看疊層計畫的 truncatedCount，
+    # 原生投影片 overlay=None 時永遠是 None／0，P 輪兩處截斷就是這樣漏掉的。
+    # fits 為 False（渲染器會 throw）或字級被迫低於 42px（驗收第 6 項內文
+    # 下限）或內文被子句截短，都算截斷；preflight 必須先拆頁，不得放行。
+    text_fit_results = []
+    try:
+        from media.slide_overlay_plan import slide_text_fit as _slide_text_fit
+
+        text_fit_results = _slide_text_fit(scene) or []
+    except Exception:  # noqa: BLE001 - 遙測不得因模型失敗而炸掉整幕
+        text_fit_results = []
+    truncated_text_count = 0
+    truncation_details = []
+    for fit in text_fit_results:
+        if not isinstance(fit, dict):
+            continue
+        below_42 = int(fit.get("font_size") or 42) < 42
+        if not fit.get("fits") or below_42 or fit.get("shortened_detail"):
+            truncated_text_count += 1
+            truncation_details.append({
+                "element": str(fit.get("element") or "?"),
+                "fits": bool(fit.get("fits")),
+                "font_size": fit.get("font_size"),
+                "reason": str(fit.get("reason") or ""),
+            })
     # M-R3：底帶檢查——任何文字元素底邊超過可見區（y=864），成品裡
     # 就會被字幕帶蓋住。L 輪設計稽核對此盲目（全 passed），因為它只看
     # 渲染器宣告的元素、又沒有這條檢查；溫度計圖例是燒進 PNG 的，
@@ -499,8 +526,10 @@ def build_revideo_text_layout(scene, slide_index, extra_elements=None):
         "small_text_count": sum(item["font_size"] < 26 and item["role"] != "title" for item in elements),
         "low_contrast_count": sum(item["contrast_status"] == "low" for item in elements),
         "unknown_contrast_count": sum(item["contrast_status"] == "unknown" for item in elements),
+        "truncated_text_count": truncated_text_count,
+        "truncation_details": truncation_details,
         "coordinate_space": "1920x1080; coordinates_px x/y are absolute canvas pixel centers",
-        "measurement": "renderer-declared text and geometry; OCR disabled",
+        "measurement": "renderer-declared text and geometry; truncation via renderer glyph-width model (slide_text_fit), OCR disabled",
         "overlay": {
             "mode": overlay.get("mode"), "composition": overlay.get("composition"),
             "timing_source": overlay.get("timingSource"), "page_count": overlay.get("pageCount"),

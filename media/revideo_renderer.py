@@ -830,6 +830,10 @@ def _slide_layout_hard_failures(text_layout):
     with no supporting/body content — its cards still render with the
     quote plus the fallback support label) is a warning, not a reason to
     kill the whole render.
+    Q-R1: truncated_text_count > 0 is a hard failure — the renderer-side
+    glyph-width model (slide_text_fit) found text that cannot be shown in
+    full at >=42px; the preflight must split the page first, never ship
+    a sentence cut off with "...".
     """
     text_layout = text_layout if isinstance(text_layout, dict) else {}
     empty_required = list(text_layout.get("empty_required_content") or [])
@@ -842,6 +846,8 @@ def _slide_layout_hard_failures(text_layout):
         "small_text_count": text_layout.get("small_text_count", 0),
         "low_contrast_count": text_layout.get("low_contrast_count", 0),
         "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
+        "truncated_text_count": int(text_layout.get("truncated_text_count") or 0),
+        "truncation_details": text_layout.get("truncation_details") or [],
     }
     is_hard = bool(
         other_empty
@@ -850,6 +856,7 @@ def _slide_layout_hard_failures(text_layout):
         or hard["small_text_count"]
         or hard["low_contrast_count"]
         or hard["unknown_contrast_count"]
+        or hard["truncated_text_count"]
     )
     return is_hard, hard, downgraded
 

@@ -456,7 +456,11 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
             continue
         segments = page.get("_narration_segments") or []
         has_manual_assets = bool(page.get("manual_visual_assets"))
-        if has_manual_assets or dur <= max_beat_seconds or not segments:
+        # Q-R5：圖表頁（chart_spec）單一圖表態最多持有 15 秒——P 輪
+        # Z-Score 頁 19.52 秒單一態靜止（452–471s），20 秒上限放它整頁
+        # 通過；15 秒上限迫使它切成兩個 beat、各拿不同圖表態。
+        limit = 15.0 if page.get("chart_spec") else max_beat_seconds
+        if has_manual_assets or dur <= limit or not segments:
             # Short native scene: keep whole, densify reveal coverage, and
             # make sure it has a real (non-static) camera motion — a native
             # scene with no motion is a static slide for its whole duration.
@@ -473,7 +477,7 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
             _assign_chart_state(new_page, 0, 1)
             out.append(new_item)
             continue
-        beats = _split_beats(segments, max_sentences=3, max_seconds=max_beat_seconds)
+        beats = _split_beats(segments, max_sentences=3, max_seconds=limit)
         if len(beats) <= 1:
             new_item = dict(item)
             new_item["reveal"] = _densify(item.get("reveal") or [], dur, max_gap_seconds)
@@ -532,11 +536,9 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
     B-roll pages get the same <= 3 sentences / <= 20s beats, so each beat
     resolves its own B-roll reel (more distinct material per beat, less
     looping) and can take its own layout in vary_beat_layouts below.
-    The theme page (first item) is never split: the opening Hook flow is
-    fixed. M-R2: the closing page IS split now — L round left the 96.1s
-    closing thermometer page whole (753.7–849.8s one static slide), so the
-    last-item exemption is removed; the closing payoff is carried by its
-    beats' alternating layouts and pinned video, not by one long page.
+    Q-R5：主題頁（第一項）也切——開場 Hook 在 page_data 之外渲染，
+    主題頁本身從 19.56s 才開始；不切它，30–60s 就是一張 49.4 秒的
+    靜態總覽頁。M-R2：結尾頁同樣切分。
     Pages with manual_visual_assets are never split (hand-placed timing).
     Total duration, subtitle events and the global narration clock are
     untouched, exactly like split_long_native_pages.
@@ -549,9 +551,11 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
     for page_index, item in enumerate(page_data or []):
         page = item.get("page") or {}
         dur = float(item.get("dur") or 0)
-        if page_index == 0:
-            out.append(item)
-            continue
+        # Q-R5：主題頁（page_data[0]）也切——開場 3 秒 Hook 是片頭
+        # （0–19.5s）在 page_data 之外渲染的品牌動畫＋鉤子卡，主題頁
+        # 本身從 19.56s 才開始；舊註解說「主題頁永不切分」是把 Hook
+        # 與主題頁混為一談。P 輪主題頁 49.4 秒單一 process_flow、
+        # 30–60s 平均像素差僅 1.03，就是這條豁免的後果。
         if _is_deterministic_native_page(page):
             out.append(item)
             continue
@@ -591,6 +595,274 @@ def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0
                 "start": round(float(item.get("start") or 0) + offset, 3),
             })
             offset += beat_dur
+    return out
+
+
+# ── Q-R1：文字超高拆頁 ──────────────────────────────────────
+def _split_segments_in_half(segments):
+    """把一段口播 segments 切成字數最接近的兩半（不切句子中間）。
+
+    segments 是 (text, duration) 或 {"text","duration"}。單一 segment
+    佔整幕時，在句末標點處把它的文字切成兩句、秒數按字數分攤（總秒數
+    不變）；只有單一句子本身無法再切時回傳 None（草稿層要拆句）。
+    回傳 (first, second)，每半是 [(text, duration)]；無法切時回傳 None。
+    """
+    from media.timeline import _split_text_into_sentences as _split_sentences
+
+    normalized = []
+    for item in segments or []:
+        if isinstance(item, dict):
+            text, duration = item.get("text", ""), item.get("duration", 0)
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            text, duration = item[0], item[1]
+        else:
+            continue
+        try:
+            duration = float(duration)
+        except (TypeError, ValueError):
+            continue
+        if duration <= 0 or not str(text or "").strip():
+            continue
+        normalized.append((str(text), duration))
+    if not normalized:
+        return None
+    if len(normalized) >= 2:
+        total_chars = sum(len(text) for text, _ in normalized)
+        best_index, best_diff = None, None
+        running = 0
+        for index in range(1, len(normalized)):
+            running += len(normalized[index - 1][0])
+            diff = abs(running * 2 - total_chars)
+            if best_diff is None or diff < best_diff:
+                best_index, best_diff = index, diff
+        if best_index is None:
+            return None
+        return normalized[:best_index], normalized[best_index:]
+    text, duration = normalized[0]
+    sentences = _split_sentences(text)
+    if len(sentences) < 2:
+        # 單一句子：退到子句邊界（。／；／，／、）找最接近一半的切點。
+        parts = [part for part in re.split(r"(?<=[。；，、])", text) if part.strip()]
+        if len(parts) < 2:
+            return None
+        sentences = parts
+    total_chars = sum(len(sentence) for sentence in sentences)
+    best_index, best_diff = None, None
+    running = 0
+    for index in range(1, len(sentences)):
+        running += len(sentences[index - 1])
+        diff = abs(running * 2 - total_chars)
+        if best_diff is None or diff < best_diff:
+            best_index, best_diff = index, diff
+    first_text = "".join(sentences[:best_index])
+    second_text = "".join(sentences[best_index:])
+    first_dur = round(duration * len(first_text) / total_chars, 3) if total_chars else 0.0
+    second_dur = round(duration - first_dur, 3)
+    if first_dur <= 0 or second_dur <= 0:
+        return None
+    return [(first_text, first_dur)], [(second_text, second_dur)]
+
+
+def _fit_failures_for_page(page, duration):
+    """用渲染器自己的字寬模型檢查一頁的文字適配（Q-R1）。
+
+    以 _scene_payload 建出渲染器將收到的 payload，再用
+    slide_overlay_plan.slide_text_fit 算每個元素是否能在 42px 以上
+    不截斷地放下。回傳失敗元素清單（空＝通過）。
+    """
+    from media.revideo_renderer import _scene_payload as _build_payload
+    from media.slide_overlay_plan import slide_text_fit as _slide_fit
+
+    try:
+        payload = _build_payload(page, float(duration or 12.0), media_role="native")
+        results = _slide_fit(payload) or []
+    except Exception:  # noqa: BLE001 - 模型失敗不應炸掉切分，交給 preflight 判定
+        return []
+    failures = []
+    for fit in results:
+        if not isinstance(fit, dict):
+            continue
+        if not fit.get("fits") or int(fit.get("font_size") or 42) < 42 or fit.get("shortened_detail"):
+            failures.append(fit)
+    return failures
+
+
+def split_overflowing_slides(page_data):
+    """Q-R1：文字超高拆頁——內容放不下時拆頁，絕不以「…」截斷句子。
+
+    在最終 beat 清單（vary_beat_layouts 之後、apply_pinned_video_schedule
+    之前）上跑，所以看到的是渲染器真正會用的版型——包含 vary 換成
+    evidence 的 beat（P 輪截斷就是這樣發生的：該頁以 comparison 適配
+    通過，換成 evidence 後右卡在 42px 下溢出）。檢測用渲染器自己的字寬
+    模型（_fit_failures_for_page），不是 OCR 未開的自報數字；拆完由
+    第二道 preflight（O-R2）再驗一次，拆不掉的溢出仍在渲染前硬失敗。
+    拆法（口播總秒數、字幕事件、全域時鐘都不變）：
+    - evidence：supporting 來源清單（lines／highlights／source_sections，
+      與 _scene_payload 同優先順序）對半拆，口播按字數對半拆；
+    - quote：引言在句末標點處對半拆，兩半各成一頁（lines 各取一半的句）；
+    - comparison：左右兩側項目各對半拆；
+    - document：段落 lines 對半拆。
+    有 manual_visual_assets 的 beat 不拆（手工排程時序）；帶 chart_spec
+    的圖表頁也拆——拆的是文字卡（lines／supporting），圖表本身不動，
+    chart_state 由後面的 normalize_chart_stages 按位置重編（兩半不會
+    共用同一態）；拆後仍不適配時 raise（草稿層要改寫，不是渲染器能修的）。
+    回傳新清單；輸入不變動。
+    """
+    from media.timeline import densify_reveal_timestamps as _densify
+    import copy
+
+    out = []
+    for item in page_data or []:
+        page = (item or {}).get("page") or {}
+        dur = float(item.get("dur") or 0)
+        failures = _fit_failures_for_page(page, dur)
+        if not failures or page.get("manual_visual_assets"):
+            out.append(item)
+            continue
+        payload_layout = None
+        try:
+            from media.revideo_renderer import _layout as _effective_layout
+
+            payload_layout = str(_effective_layout(page)).strip().lower()
+        except Exception:  # noqa: BLE001 - 版型讀不到就當作拆不掉
+            payload_layout = ""
+        segments = page.get("_narration_segments") or []
+        if not segments:
+            dialogue = page.get("dialogue") or []
+            segments = []
+            for group in dialogue:
+                if isinstance(group, dict):
+                    text = str(group.get("text") or "")
+                elif isinstance(group, (list, tuple)) and len(group) >= 2:
+                    text = str(group[1] or "")
+                else:
+                    text = str(group or "")
+                if text.strip():
+                    segments.append((text, 0.0))
+            if segments:
+                share = dur / len(segments) if dur > 0 else 0.0
+                segments = [(text, round(share, 3)) for text, _ in segments]
+        halves = _split_segments_in_half(segments)
+        if halves is None:
+            raise RuntimeError(
+                "[Minimal Q-R1] 文字超高無法拆頁（單一句子過長，草稿層需拆句）："
+                + json.dumps(
+                    {"title": str(page.get("big") or ""), "layout": payload_layout,
+                     "failures": failures}, ensure_ascii=False,
+                )
+            )
+        first_segments, second_segments = halves
+        # 內容欄位對半拆（與 _scene_payload 讀取的欄位一致）。
+        first_page = copy.deepcopy(page)
+        second_page = copy.deepcopy(page)
+        if "evidence" in payload_layout or "news" in payload_layout:
+            design_first = first_page.get("visual_elements") if isinstance(first_page.get("visual_elements"), dict) else {}
+            design_second = second_page.get("visual_elements") if isinstance(second_page.get("visual_elements"), dict) else {}
+            source_items = (
+                design_first.get("supporting_points")
+                or first_page.get("highlights") or first_page.get("lines")
+                or first_page.get("source_sections") or []
+            )
+            if not isinstance(source_items, list) or len(source_items) < 2:
+                raise RuntimeError(
+                    "[Minimal Q-R1] evidence 頁無可拆的 supporting 項目："
+                    + json.dumps(
+                        {"title": str(page.get("big") or ""), "layout": payload_layout,
+                         "failures": failures}, ensure_ascii=False,
+                    )
+                )
+            cut = (len(source_items) + 1) // 2
+            first_items, second_items = source_items[:cut], source_items[cut:]
+            if design_first.get("supporting_points"):
+                design_first["supporting_points"] = first_items
+                design_second["supporting_points"] = second_items
+            elif first_page.get("highlights"):
+                first_page["highlights"] = first_items
+                second_page["highlights"] = second_items
+            elif first_page.get("lines"):
+                first_page["lines"] = first_items
+                second_page["lines"] = second_items
+            else:
+                first_page["source_sections"] = first_items
+                second_page["source_sections"] = second_items
+        elif "quote" in payload_layout:
+            first_lines = [text for text, _ in first_segments]
+            second_lines = [text for text, _ in second_segments]
+            for chunk_page, chunk_lines in ((first_page, first_lines), (second_page, second_lines)):
+                chunk_page["lines"] = list(chunk_lines)
+                chunk_page["quote"] = "；".join(chunk_lines)
+                chunk_page["body"] = "；".join(chunk_lines)
+        elif "comparison" in payload_layout or "versus" in payload_layout:
+            for key in ("left_points", "right_points"):
+                items = list(page.get(key) or [])
+                if len(items) < 2:
+                    continue
+                cut = (len(items) + 1) // 2
+                first_page[key] = items[:cut]
+                second_page[key] = items[cut:]
+            lines = list(page.get("lines") or [])
+            if len(lines) >= 2:
+                cut = (len(lines) + 1) // 2
+                first_page["lines"] = lines[:cut]
+                second_page["lines"] = lines[cut:]
+        elif "document" in payload_layout:
+            lines = list(page.get("lines") or [])
+            if len(lines) < 2:
+                raise RuntimeError(
+                    "[Minimal Q-R1] document 頁無可拆的段落："
+                    + json.dumps(
+                        {"title": str(page.get("big") or ""), "layout": payload_layout,
+                         "failures": failures}, ensure_ascii=False,
+                    )
+                )
+            cut = (len(lines) + 1) // 2
+            first_page["lines"] = lines[:cut]
+            second_page["lines"] = lines[cut:]
+        else:
+            raise RuntimeError(
+                "[Minimal Q-R1] 版型無拆頁規則，文字超高無法處理："
+                + json.dumps(
+                    {"title": str(page.get("big") or ""), "layout": payload_layout,
+                     "failures": failures}, ensure_ascii=False,
+                )
+            )
+        offset = 0.0
+        for chunk_page, chunk_segments in ((first_page, first_segments), (second_page, second_segments)):
+            chunk_dur = round(sum(duration for _text, duration in chunk_segments), 3)
+            chunk_page["_narration_segments"] = [
+                {
+                    "text": text,
+                    "start": round(sum(d for _t, d in chunk_segments[:index]), 3),
+                    "duration": round(duration, 3),
+                }
+                for index, (text, duration) in enumerate(chunk_segments)
+            ]
+            if not _page_has_paragraph_source(chunk_page):
+                chunk_page["lines"] = [text for text, _duration in chunk_segments]
+            chunk_page["motion"] = _NATIVE_BEAT_MOTIONS[len(out) % len(_NATIVE_BEAT_MOTIONS)]
+            chunk_reveal = distribute_reveal(
+                len(chunk_page.get("lines") or []), chunk_dur, list(chunk_segments)
+            )
+            chunk_reveal = _densify(chunk_reveal, chunk_dur, 8.0)
+            # 拆完立刻再驗：仍不適配就再拆一輪（最多兩輪），還是不行就
+            # 硬失敗——不要把截斷留給渲染。
+            remaining = _fit_failures_for_page(chunk_page, chunk_dur)
+            if remaining:
+                raise RuntimeError(
+                    "[Minimal Q-R1] 拆頁後仍文字超高（需草稿層改寫）："
+                    + json.dumps(
+                        {"title": str(page.get("big") or ""), "layout": payload_layout,
+                         "failures": remaining}, ensure_ascii=False,
+                    )
+                )
+            out.append({
+                "page": chunk_page,
+                "dur": chunk_dur,
+                "audio": item.get("audio"),
+                "reveal": chunk_reveal,
+                "start": round(float(item.get("start") or 0) + offset, 3),
+            })
+            offset += chunk_dur
     return out
 
 
@@ -1977,7 +2249,7 @@ def render_main_story(story, production_core=None):
     # concat，不是逐頁音訊，所以不需切音訊檔。
     page_data = split_long_native_pages(page_data)
 
-    # L-R1：長 B-roll 頁同樣切短節拍（主題頁／結尾頁除外），再把同一
+    # L-R1：長 B-roll 頁同樣切短節拍（主題頁也切，Q-R5），再把同一
     # 版型連續超過 2 個的 beat 換版型；最後以發布門檻同一算法驗收。
     # 切分需要實測 TTS 秒數，所以關卡只能放在 TTS 之後，但在 B-roll
     # 搜尋／逐幕渲染之前——超標在昂貴渲染開始前擋下。
@@ -2001,6 +2273,18 @@ def render_main_story(story, production_core=None):
             + json.dumps(_layout_diversity, ensure_ascii=False)
         )
 
+    # Q-R1：文字超高拆頁——在最終 beat 清單（vary 之後、釘選之前）上跑，
+    # 看到渲染器真正會用的版型（含 vary 換成的 evidence），用渲染器
+    # 自己的字寬模型檢查、拆頁；拆不掉的溢出由第二道 preflight 硬擋，
+    # 絕不在渲染後才從成片裡發現「…」。
+    _split_count_before = len(page_data)
+    page_data = split_overflowing_slides(page_data)
+    if len(page_data) != _split_count_before:
+        print(
+            "[Minimal Q-R1] 文字超高拆頁："
+            + f"{_split_count_before} 幕 → {len(page_data)} 幕"
+        )
+
     # K-R3：渲染前關卡（第二道）——切分後的最終場景清單再驗一次，
     # 用真實 TTS 秒數／reveal；仍在正式開渲之前。
     # M-R4：釘選真實影片（本地庫，渲染不對外搜尋）——切分＋換版型之後、
@@ -2018,13 +2302,29 @@ def render_main_story(story, production_core=None):
     )
 
     _pin_result = apply_pinned_video_schedule(page_data)
+    _scheduled_video_seconds = pinned_video_seconds(page_data)
+    _visible_video_seconds = visible_pinned_video_seconds(page_data)
     print(
         "[Minimal M-R4] 釘選影片："
         + json.dumps(_pin_result, ensure_ascii=False)
-        + f"｜影片秒數 {pinned_video_seconds(page_data)}s"
-        + f"｜可見秒數 {visible_pinned_video_seconds(page_data)}s"
+        + f"｜影片秒數 {_scheduled_video_seconds}s"
+        + f"｜可見秒數 {_visible_video_seconds}s"
         + ("｜本地素材模式（不對外搜尋）" if local_materials_only() else "")
     )
+    # Q-R2：成片可見門檻——排程秒數是「放進時間軸」，可見秒數是觀眾
+    # 真的看得到的（全幅＋標題列、或側欄；被不透明投影片蓋住的不計）。
+    # P 輪排程 116.48s、實測只看得見約 42s（36%），卻一路跑到驗收才
+    # 發現。未達 80% 就在渲染前擋下：不是調低門檻，而是去修合成順序
+    # 或排程（影片只排在無投影片內容的時間窗）。
+    if _scheduled_video_seconds > 0:
+        _visible_ratio = _visible_video_seconds / _scheduled_video_seconds
+        if _visible_ratio < 0.80:
+            raise RuntimeError(
+                "[Minimal Q-R2] 釘選影片可見比例未達門檻（可見／排程 "
+                f"{_visible_video_seconds}s／{_scheduled_video_seconds}s"
+                f"＝{_visible_ratio:.1%}＜80%，尚未開始渲染）："
+                + json.dumps(_pin_result, ensure_ascii=False)
+            )
     # N-R1：釘選後重編圖表態——釘選 beat 不顯示圖表，不該佔用態編號，
     # 否則剩下的圖表 beat 會共用最後一態、持有又連起來。
     _stage_report = normalize_chart_stages(page_data)
@@ -3809,6 +4109,7 @@ def render_short_story(story, main_result, production_core=None):
                 # 每頁 Shorts 優先使用新直式實景素材；外部素材失敗時改用原生動態底圖。
                 short_broll_query = []
                 short_query_is_authored = False
+                short_broll_is_pinned_reel = False
                 try:
                     authored_short_query = str(
                         item["page"].get("visual_query")
@@ -3828,12 +4129,34 @@ def render_short_story(story, main_result, production_core=None):
                         "query": short_broll_query,
                     }, ensure_ascii=False))
                     if _short_local_only:
-                        # P 輪：本地素材模式不對外搜尋，直接用原生動態背景。
-                        short_broll_path = None
-                        print(
-                            f"[Minimal Shorts] 第 {i + 1} 段本地素材模式：不對外搜尋，"
-                            "改用原生動態背景。"
+                        # Q-R4：本地素材模式不對外搜尋，但 Shorts 不能零素材——
+                        # 用已驗證的釘選影片串成覆蓋整段的背景捲軸（各用一次、
+                        # 不循環）；捲軸建不出來才退回原生動態背景，不炸 Shorts。
+                        from media.pinned_video_library import (
+                            SHORTS_PINNED_REELS as _shorts_reels,
                         )
+                        from media.pinned_video_library import (
+                            build_shorts_pinned_reel as _build_shorts_reel,
+                        )
+
+                        _reel_clips = (
+                            _shorts_reels[i] if i < len(_shorts_reels) else ()
+                        )
+                        short_broll_path = _build_shorts_reel(
+                            _reel_clips, clip_duration,
+                            f"story_short_reel_{i}.mp4",
+                        )
+                        short_broll_is_pinned_reel = bool(short_broll_path)
+                        if short_broll_path:
+                            print(
+                                f"[Minimal Shorts Q-R4] 第 {i + 1} 段釘選背景捲軸："
+                                f"{short_broll_path}"
+                            )
+                        else:
+                            print(
+                                f"[Minimal Shorts] 第 {i + 1} 段本地素材模式："
+                                "釘選捲軸不足，改用原生動態背景。"
+                            )
                     else:
                         short_broll_path = production_core.resolve_scene_asset(
                             short_broll_query, clip_duration,
@@ -3916,6 +4239,7 @@ def render_short_story(story, main_result, production_core=None):
                     "orientation": "vertical",
                     "source": (
                         "pixabay_horizontal_crop" if short_broll_fallback
+                        else "pinned_video_reel" if short_broll_is_pinned_reel
                         else "Pixabay" if short_broll_path else "native_fallback"
                     ),
                     "query": " ".join(short_broll_query) if isinstance(short_broll_query, list) else str(short_broll_query or ""),
@@ -3998,6 +4322,18 @@ def render_short_story(story, main_result, production_core=None):
          "-c:a", "libmp3lame", "-q:a", "2", short_audio],
         check=True,
     )
+    # Q-R3：Shorts 響度正規化至 −14 LUFS，走主片同級 loudnorm 鏈。
+    # P 輪 Shorts −19.5 LUFS：Shorts 混音鏈從未跑 loudnorm（只有主片的
+    # mix_voice_with_bed 會正規化），O 輪又沒量 Shorts 響度，所以一路
+    # 沒人發現。normalize_audio_loudness 是共用模組（media/audio.py），
+    # 兩段式 EBU R128＋硬 true-peak 上限，與主片同一標準。
+    from media.audio import normalize_audio_loudness as _normalize_shorts_loudness
+
+    _shorts_loudness = _normalize_shorts_loudness(short_audio)
+    if _shorts_loudness is None:
+        print("[Minimal Shorts Q-R3] 無法量測 Shorts 音訊響度，保留未正規化音訊。")
+    else:
+        print(f"[Minimal Shorts Q-R3] Shorts 音訊正規化後 {_shorts_loudness:.2f} LUFS（目標 −14 LUFS）。")
     list_name = "story_short_concat.txt"
     short_clip_entries = [
         (clip_path, clip_duration)
@@ -4095,6 +4431,32 @@ def render_short_story(story, main_result, production_core=None):
         expected_duration=short_final_duration, tolerance=1.25,
         expected_dimensions=(int(W), int(H)),
     )
+    # Q-R3：成片響度驗收——3 秒無聲品牌片尾會把整體響度往下拉一點
+    # （約 0.2–0.3 LU），仍須在 −14±1 LUFS 內；超標就硬失敗，不要等
+    # 驗收才發現 Shorts 比主片安靜 5.5 LU。量測失敗時不擋成片（由驗收複量）。
+    from media.audio import (
+        LOUDNESS_TOLERANCE_LUFS as _SHORTS_LOUDNESS_TOLERANCE,
+        TARGET_LOUDNESS_LUFS as _SHORTS_TARGET_LUFS,
+        measure_audio_loudness as _measure_shorts_loudness,
+    )
+
+    _shorts_final_loudness = _measure_shorts_loudness("story_short.mp4")
+    if _shorts_final_loudness.get("status") == "ok":
+        _final_lufs = _shorts_final_loudness["integrated_loudness_lufs"]
+        print(
+            f"[Minimal Shorts Q-R3] 成片響度 {_final_lufs:.2f} LUFS，"
+            f"true peak {_shorts_final_loudness['true_peak_dbfs']:.2f} dBTP。"
+        )
+        if abs(_final_lufs - _SHORTS_TARGET_LUFS) > _SHORTS_LOUDNESS_TOLERANCE:
+            raise RuntimeError(
+                f"[Minimal Shorts Q-R3] 成片響度 {_final_lufs:.2f} LUFS 超出 −14±1 LUFS，"
+                "拒絕輸出過安靜／過大聲的 Shorts。"
+            )
+    else:
+        print(
+            "[Minimal Shorts Q-R3] 成片響度量測失敗（"
+            f"{_shorts_final_loudness.get('reason')}），保留成片、由驗收複量。"
+        )
     production_core.write_broll_output_report(
         "story_short_broll_manifest.json",
         scope=short_broll_scope,

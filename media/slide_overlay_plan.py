@@ -211,6 +211,350 @@ def fit_text(text, width, fonts, max_lines):
     return font_size, lines, truncated
 
 
+# ── Q-R1：渲染器文字適配模型（與 revideo_engine/src/scenes/episode.tsx 同規則） ──
+# P 輪兩處截斷（結尾引言停在「低於 1 是大家」、evidence 右卡「留意賣…」）
+# 的共同根因：渲染器以「…」截斷，而 pipeline audit 自報 truncated_text_count: 0
+#（OCR 未開、原生投影片 overlay=None，遙測根本看不到截斷）。這個模型用渲染器
+# 自己的字寬／換行規則（像素級寬度，不是 OCR）在渲染前算出每一張投影片的
+# 文字是否放得下；放不下就由 build_minimal_story.split_overflowing_slides
+# 拆頁，絕不讓「…」進成片。模型與 episode.tsx 的 wrapForBox／addCard／
+# addEvidenceCard 逐行對照，任一邊改規則時另一邊必須同步改（小測試
+# verify_q_round 直接對照兩邊的幾何常數）。
+
+class _WrapOverflow(Exception):
+    """wrap_for_box 在 reject_overflow=True 時拋出：文字超出可用行數。"""
+
+
+def ts_glyph_width(char, font_size):
+    """episode.tsx wrapForBox 的字寬：與 Python glyph_width 不同（後者用
+    east_asian_width 分類、空白 0.3×）；這裡逐字對照 TS 的正則分類。"""
+    font_size = float(font_size)
+    if re.match(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]", char):
+        return font_size * 1.04
+    if char in "MW@#%":
+        return font_size * 0.9
+    if re.match(r"[A-Z0-9]", char):
+        return font_size * 0.64
+    return font_size * 0.56
+
+
+def ts_text_width(text, font_size):
+    return sum(ts_glyph_width(char, font_size) for char in str(text or ""))
+
+
+_TS_TOKEN_RE = re.compile(
+    r"[A-Za-z0-9$#@][A-Za-z0-9._\-+/%$#@&',:]*[A-Za-z0-9%]|[A-Za-z0-9]|\s+|.",
+    re.S,
+)
+
+
+def wrap_for_box(text, width, font_size, max_lines, reject_overflow=False):
+    """episode.tsx wrapForBox 的逐行移植（同 token 規則、同字寬、同留白）。
+
+    回傳 (lines, truncated)：truncated=True 表示超過 max_lines 而被「…」
+    截斷；reject_overflow=True 時超過行數改拋 _WrapOverflow（渲染器行為）。
+    注意 TS 的 maxWidth = width − fontSize×1.5（不是 Python _wrap_greedy
+    的 1.04×），行尾標點懸掛用不含留白的硬上限 limit。
+    """
+    font_size = float(font_size)
+    source = re.sub(r"\r", "", str(text or "")).strip()
+    if not source:
+        return [], False
+    max_width = max(font_size * 4, float(width) - font_size * 1.5)
+    limit = max(font_size * 3, float(width))
+    soft_limit = max_width
+    lines = []
+    for paragraph in source.split("\n"):
+        # TS：paragraph.split(/\n+/) 後 cleaned = paragraph.split(/\s+/).join(' ')
+        cleaned = " ".join(paragraph.split())
+        if not cleaned:
+            continue
+        line = []
+        used = 0.0
+        for token in _TS_TOKEN_RE.findall(cleaned):
+            if token.isspace():
+                if line and line[-1] != " ":
+                    line.append(" ")
+                    used += ts_glyph_width(" ", font_size)
+                continue
+            pieces = [token] if ts_text_width(token, font_size) <= soft_limit else list(token)
+            for piece in pieces:
+                piece_width = ts_text_width(piece, font_size)
+                if not line or used + piece_width <= soft_limit:
+                    line.append(piece)
+                    used += piece_width
+                    continue
+                if piece in _NO_LINE_START and used + piece_width <= limit:
+                    line.append(piece)
+                    used += piece_width
+                    continue
+                carried = []
+                while line and (line[-1] == " " or line[-1] in _NO_LINE_END):
+                    last = line.pop()
+                    if last != " ":
+                        carried.insert(0, last)
+                if line:
+                    lines.append("".join(line).rstrip())
+                line = carried + [piece]
+                used = ts_text_width("".join(line), font_size)
+        if line:
+            lines.append("".join(line).rstrip())
+    if len(lines) > int(max_lines):
+        if reject_overflow:
+            raise _WrapOverflow(
+                "文字超出可用行數：{} 行 > {} 行".format(len(lines), max_lines)
+            )
+        clipped = lines[:max(1, int(max_lines))]
+        last = re.sub(r"[，、；：,;:。. ]+$", "", clipped[-1])
+        while last and ts_text_width(last + "…", font_size) > limit:
+            last = last[:-1]
+        clipped[-1] = re.sub(r"[，、；：,;: ]+$", "", last) + "…"
+        return clipped, True
+    return lines, False
+
+
+def _clean_ts(value, limit):
+    """episode.tsx clean()：空白正規化後靜默切到 limit 字（無「…」）。"""
+    return re.sub(r"\s+", " ", str(value or "")).strip()[: int(limit)]
+
+
+def fit_add_card(heading, detail, width, height):
+    """episode.tsx addCard 的適配模型。
+
+    幾何：innerWidth=w−112、innerHeight=h−88；標題行數上限＝有內文時 2，
+    無內文時 innerHeight≥260 用 4 否則 3；字級 42→36→30、內文行數 2→3；
+    行高＝行數×字級×1.48＋14；間隙＝有內文時 max(20, 字級×0.72)。
+    回傳 dict：fits（渲染器不會以「…」截斷、也不會 throw）、font_size、
+    heading_lines、detail_lines、shortened_detail（內文在最後手段被子句
+    截短）、reason。注意 Q-R1 之後渲染器的最後手段標題改為 throw，所以
+    fits=False 表示這張卡在渲染時會炸掉整幕——preflight 必須先拆頁。
+    """
+    heading = _clean_ts(heading, 220)
+    detail = "\n".join(
+        _clean_ts(part, 120) for part in str(detail or "").split("\n")
+    ).strip()
+    detail = "\n".join(part for part in detail.split("\n") if part)
+    inner_width = max(120, float(width) - 112)
+    inner_height = max(100, float(height) - 88)
+    heading_max_lines = 2 if detail else (4 if inner_height >= 260 else 3)
+    for font_size in (42, 36, 30):
+        for try_max_lines in (2, 3):
+            try:
+                heading_lines, _ = wrap_for_box(
+                    heading, inner_width, font_size, heading_max_lines, True
+                )
+                detail_lines, _ = (
+                    wrap_for_box(detail, inner_width, font_size, try_max_lines, True)
+                    if detail
+                    else ([], False)
+                )
+            except _WrapOverflow:
+                continue
+            h_lines = len(heading_lines)
+            d_lines = len(detail_lines)
+            h_height = max(0, h_lines * font_size * 1.48 + 14) if h_lines else 0
+            d_height = max(0, d_lines * font_size * 1.48 + 14) if d_lines else 0
+            gap = max(20, round(font_size * 0.72)) if detail_lines else 0
+            if h_height + gap + d_height <= inner_height:
+                return {
+                    "fits": True,
+                    "font_size": font_size,
+                    "heading_lines": h_lines,
+                    "detail_lines": d_lines,
+                    "shortened_detail": False,
+                    "reason": "",
+                }
+    # 最後手段：標題 30px 仍放不下 → 渲染器 throw（Q-R1）；內文只保留
+    # 第一子句、逐字縮短直到 30px／2 行放得下（子句邊界截短，無「…」）。
+    try:
+        heading_lines, _ = wrap_for_box(
+            heading, inner_width, 30, heading_max_lines, True
+        )
+    except _WrapOverflow:
+        return {
+            "fits": False,
+            "font_size": 30,
+            "heading_lines": 0,
+            "detail_lines": 0,
+            "shortened_detail": False,
+            "reason": "heading_overflow_30px_{}lines".format(heading_max_lines),
+        }
+    shortened = False
+    first_clause = re.split(r"[；;，,。]", detail)[0] if detail else ""
+    clause = first_clause
+    detail_lines = []
+    while clause:
+        try:
+            detail_lines, _ = wrap_for_box(clause, inner_width, 30, 2, True)
+            break
+        except _WrapOverflow:
+            clause = clause[:-1]
+            shortened = True
+    if detail and not detail_lines:
+        shortened = True
+    return {
+        "fits": True,
+        "font_size": 30,
+        "heading_lines": len(heading_lines),
+        "detail_lines": len(detail_lines),
+        "shortened_detail": shortened,
+        "reason": "last_resort_30px",
+    }
+
+
+def fit_evidence_card(detail, width, height, detail_font_size=42, detail_max_lines=5):
+    """episode.tsx addEvidenceCard 的適配模型（Q-R1 後：rejectOverflow）。
+
+    幾何：innerWidth=w−112、innerHeight=h−88；標題高 42×1.42＋12；
+    內文與標題間隙 16；字級 detail_font_size→36→30、行數
+    detail_max_lines→1；行高＝行數×字級×1.34＋12。
+    回傳 dict：fits（某組字級／行數能在不截斷下放得下）、font_size、
+    lines、fits_at_42（42px 下不截斷放得下——驗收第 6 項內文字體下限）、
+    reason。fits 但 fits_at_42 為 False 時 preflight 應拆頁而非縮字。
+    """
+    inner_width = max(120, float(width) - 112)
+    inner_height = max(100, float(height) - 88)
+    heading_height = 42 * 1.42 + 12
+    text_gap = 16 if detail else 0
+    fits_at_42 = False
+    for font_size in (detail_font_size, 36, 30):
+        for try_max_lines in range(int(detail_max_lines), 0, -1):
+            try:
+                lines, _ = wrap_for_box(
+                    detail, inner_width, font_size, try_max_lines, True
+                )
+            except _WrapOverflow:
+                continue
+            line_count = len(lines)
+            height = line_count * font_size * 1.34 + 12 if line_count else 0
+            if heading_height + text_gap + height <= inner_height:
+                if font_size == 42:
+                    fits_at_42 = True
+                return {
+                    "fits": True,
+                    "font_size": font_size,
+                    "lines": line_count,
+                    "fits_at_42": fits_at_42,
+                    "reason": "",
+                }
+    return {
+        "fits": False,
+        "font_size": 30,
+        "lines": 0,
+        "fits_at_42": False,
+        "reason": "evidence_overflow",
+    }
+
+
+def fit_document_text(title, paragraphs, title_width=1400, para_width=1400):
+    """episode.tsx document／news 版型的適配模型（Q-R1 後：rejectOverflow）。
+
+    標題 52px／2 行、每段 40px／3 行（卡片高 860、最多 4 段）。回傳 dict：
+    fits、title_lines、para_lines（每段行數）、reason。
+    """
+    try:
+        title_lines, _ = wrap_for_box(title, title_width, 52, 2, True)
+    except _WrapOverflow:
+        return {"fits": False, "title_lines": 0, "para_lines": [], "reason": "doc_title_overflow"}
+    para_lines = []
+    for paragraph in paragraphs or []:
+        if not str(paragraph or "").strip():
+            continue
+        try:
+            lines, _ = wrap_for_box(paragraph, para_width, 40, 3, True)
+        except _WrapOverflow:
+            return {
+                "fits": False,
+                "title_lines": len(title_lines),
+                "para_lines": para_lines,
+                "reason": "doc_para_overflow",
+            }
+        para_lines.append(len(lines))
+    return {
+        "fits": True,
+        "title_lines": len(title_lines),
+        "para_lines": para_lines,
+        "reason": "",
+    }
+
+
+def slide_text_fit(payload):
+    """對一份 Revideo scene payload 做文字適配檢查（Q-R1）。
+
+    覆蓋 quote／evidence／comparison／document 四種版型（其餘版型回傳
+    空清單，沿用既有遙測檢查）。每項回傳 {element, fits, fits_at_42,
+    font_size, lines, reason}；fits 為 False 或 fits_at_42 為 False 時
+    preflight 必須拆頁（或改版型），不得放行。
+    """
+    payload = payload if isinstance(payload, dict) else {}
+    layout = str(payload.get("layout") or "").lower()
+    results = []
+    if layout in ("quote",):
+        quote = str(payload.get("quote") or payload.get("body") or payload.get("title") or "")
+        source = str(payload.get("source") or "")
+        fit = fit_add_card(quote, source, 1420, 360)
+        results.append({"element": "quote", **fit})
+    elif layout in ("evidence", "news"):
+        quote = str(payload.get("quote") or payload.get("body") or "")
+        source = str(payload.get("source") or "")
+        quote_copy = "\n".join(
+            part for part in [quote[:170], ("來源：" + source[:72]) if source else ""] if part
+        )
+        supporting = payload.get("supporting") or []
+        if isinstance(supporting, str):
+            supporting = [supporting]
+        items = [
+            _clean_ts(
+                (item or {}).get("detail") or (item or {}).get("value")
+                or (item or {}).get("label") or item,
+                45,
+            )
+            for item in list(supporting)[:4]
+            if isinstance(item, (dict, str)) and str(
+                (item or {}).get("detail") or (item or {}).get("value")
+                or (item or {}).get("label") or item or ""
+            ).strip()
+        ]
+        if items:
+            support_copy = "\n".join(
+                "{}. {}".format(index + 1, item) for index, item in enumerate(items)
+            )
+        else:
+            support_copy = _clean_ts(payload.get("body") or "", 180) or "依來源資料交叉核對"
+        left = fit_evidence_card(quote_copy, 900, 500, 42, 5)
+        results.append({"element": "evidence_quote", **left})
+        right = fit_evidence_card(support_copy, 620, 500, 42, 5)
+        results.append({"element": "evidence_support", **right})
+    elif layout in ("comparison", "versus"):
+        has_big = bool(payload.get("leftBigNumber") and payload.get("rightBigNumber"))
+        card_h = 350 if has_big else 380
+        for side in ("left", "right"):
+            items = payload.get(side) or []
+            if isinstance(items, str):
+                items = [items]
+            detail = "\n".join(str(item)[:90] for item in list(items)[:3])
+            title = str(
+                payload.get(side + "Title")
+                or ("支持因素" if side == "left" else "限制與風險")
+            )
+            fallback = (
+                "目前可確認的支持因素" if side == "left" else "仍需留意的限制與風險"
+            )
+            fit = fit_add_card(title, detail or fallback, 760, card_h)
+            results.append({"element": "comparison_" + side, **fit})
+    elif layout in ("document",):
+        paragraphs = payload.get("paragraphs") or []
+        texts = [
+            str((para or {}).get("text") or "") for para in paragraphs
+            if isinstance(para, dict)
+        ]
+        fit = fit_document_text(
+            str(payload.get("title") or ""), texts
+        )
+        results.append({"element": "document", **fit})
+    return results
+
+
 _ROLE_PALETTES = {
     "hook": {
         "accent": "#f5c56b",

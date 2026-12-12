@@ -102,6 +102,13 @@ PINNED_VIDEO_CLIPS = {
 # 每個長段（歷史 4 幕、實戰 5 幕、限制 4 幕）至少每隔一幕釘一支，
 # 保證同一視覺連續不超過一幕。
 MVRV_PIN_SCHEDULE = [
+    # Q-R4：主題頁（page_data[0]，19.6–69s）是前三場景的第一幕；P 輪
+    # 它是 native、零真實素材，第一支看得見的影片拖到 269s。Q-R5 把
+    # 主題頁切成 ≤20s 的 beats 後，這三個序號各釘一支不同影片（與下一
+    # 組「先分清楚」首支放大鏡不同支，不違反相鄰不同片規則）。
+    ("MVRV 估值溫度計", 0, "mixkit_btc_coins_spinning_38731"),
+    ("MVRV 估值溫度計", 1, "mixkit_market_screens_9607"),
+    ("MVRV 估值溫度計", 2, "mixkit_btc_stack_rotating_46991"),
     ("先分清楚", 0, "mixkit_btc_magnifier_chart_47790"),
     ("先分清楚", 2, "mixkit_btc_coins_spinning_38731"),
     # N-R2：草稿大標是「2個市值」（阿拉伯數字 2），舊前綴「兩個市值」
@@ -119,6 +126,24 @@ MVRV_PIN_SCHEDULE = [
     ("限制與用法", 2, "mixkit_numbers_on_glasses_47792"),
     ("MVRV 是溫度計", 1, "mixkit_btc_stack_rotating_46991"),
 ]
+
+
+# Q-R4：Shorts 三段背景捲軸（按 beat 序號）。H7：Shorts 背景影片必須
+# 蓋滿整個 beat，絕不循環播一支 8 秒短片；因此每段串「各用一次」的
+# 不同影片，總長蓋過該段口播（beat 0 約 13.5s→16s、beat 1 約 11.5s→16s、
+# beat 2 約 26.6s→30.7s），再由 build_shorts_pinned_reel 裁到段長。
+# 來源只限 manifest 已驗證的釘選影片；捲軸建不出來時 Shorts 退回
+# 原生動態背景，不炸整支片。
+SHORTS_PINNED_REELS = (
+    ("mixkit_btc_coins_spinning_38731", "mixkit_btc_stack_rotating_46991"),
+    ("mixkit_btc_magnifier_chart_47790", "mixkit_market_screens_9607"),
+    (
+        "mixkit_btc_coins_spinning_38731",
+        "mixkit_market_screens_9607",
+        "mixkit_btc_cash_chart_45704",
+        "mixkit_candlestick_falling_47012",
+    ),
+)
 
 
 def load_pinned_manifest(manifest_path=None):
@@ -366,6 +391,12 @@ def visible_pinned_video_seconds(page_data):
     - ``full_overlay``：影片以 0.34 透明度壓在投影片下，只計 0——
       觀眾看到的是投影片，不是影片。
     - 其他／未知位置：不計。
+    - Q-R2：渲染器端 data-slide guard（episode.tsx）會作廢數據投影片
+      上非 book_manual 的影片節點；釘選影片是 book_manual（Q-R1 後
+      豁免），影片節點存在且疊層計畫在窗口內只放標題列，全幅可見。
+      資產字典沒有 media_role 時視為 book_manual（_select_source_media
+      對人工素材的判定）；若將來有非 book_manual 的釘選影片出現在
+      數據投影片上，它會被 guard 作廢，這裡不計。
 
     前提是疊層計畫確實做到標題列模式——小測試 P-R2 直接驗疊層計畫
     的矩形（影片窗口內不得有不透明大面板），不是只信這個加總。
@@ -379,9 +410,107 @@ def visible_pinned_video_seconds(page_data):
             if not str(asset.get("id") or "").startswith("pinned_video:"):
                 continue
             position = str(asset.get("position") or "")
-            if position in ("full_background", "left", "right", "left_wide", "right_wide"):
-                total += float(asset.get("duration_seconds") or 0)
+            if position not in ("full_background", "left", "right", "left_wide", "right_wide"):
+                continue
+            media_role = str(asset.get("media_role") or "book_manual")
+            if is_data_slide_layout(page) and media_role != "book_manual":
+                continue
+            total += float(asset.get("duration_seconds") or 0)
     return round(total, 3)
+
+
+# Q-R2：數據投影片判定——與 revideo_engine/src/scenes/episode.tsx 的
+# DATA_SLIDE_TOKENS 及 media/revideo_renderer._is_data_slide_scene 同規則
+#（版型 token／chart_spec／chart points ≥2）。三處任一改規則，其餘兩處
+# 必須同步改；小測試 Q-R2 直接對照三邊在 MVRV 最終場景清單上的判定。
+DATA_SLIDE_LAYOUT_TOKENS = (
+    "comparison", "versus", "document", "news", "data", "metric", "bar", "chart",
+)
+
+
+def is_data_slide_layout(page):
+    """這一頁在渲染器眼中是不是數據投影片（comparison/document/news/
+    metrics/chart 等）。數據投影片上的影片節點只有 book_manual 能存活，
+    其餘會被 episode.tsx 的 data-slide guard 作廢。"""
+    page = page if isinstance(page, dict) else {}
+    direction = page.get("visual_direction") or {}
+    layout = str(
+        direction.get("layout") or page.get("layout") or page.get("layout_type")
+        or page.get("slide_type") or "evidence"
+    ).strip().lower()
+    range_chart = page.get("range_chart") or {}
+    if isinstance(range_chart, dict) and len(range_chart.get("zones") or []) >= 2:
+        layout = "comparison"
+    if any(layout == token or layout.startswith(token) for token in DATA_SLIDE_LAYOUT_TOKENS):
+        return True
+    if page.get("chart_spec"):
+        return True
+    chart = page.get("chart")
+    if isinstance(chart, dict) and len(chart.get("points") or []) >= 2:
+        return True
+    return False
+
+
+def build_shorts_pinned_reel(clip_ids, duration_seconds, output_path):
+    """Q-R4：把已驗證的釘選影片串成一支 Shorts 背景捲軸。
+
+    H7：Shorts 背景影片必須蓋滿整個 beat，絕不循環播一支 8 秒短片；
+    因此按 clip_ids 順序串「各用一次」的不同影片，總長蓋過
+    duration_seconds 後裁到該長度，再 cover-crop 成 1080×1920 直式。
+    來源只限 manifest 裡已驗證的釘選影片（先跑 ensure_pinned_videos
+    補抓缺檔），不做關鍵字匹配、不走 Pixabay。輸出只有畫面、沒有音軌
+    （Shorts 音訊是旁白混音，背景影片的原音不應混進來）。
+    任何失敗（缺檔、ffmpeg 失敗、總長不足）都回傳 None、不 raise——
+    Shorts 退回原生動態背景，絕不因此炸掉整支片。
+    """
+    import subprocess
+    import tempfile
+
+    from media.ffmpeg_utils import write_concat_manifest
+
+    try:
+        ensure_pinned_videos()
+    except Exception:  # noqa: BLE001 - 補抓失敗就退回原生背景，不炸 Shorts
+        return None
+    entries = []
+    covered = 0.0
+    for clip_id in clip_ids or []:
+        clip = PINNED_VIDEO_CLIPS.get(str(clip_id))
+        if not clip:
+            continue
+        absolute = REPO_ROOT / clip["file"]
+        if not absolute.is_file():
+            continue
+        seconds = float(clip.get("duration_seconds") or 0)
+        if seconds <= 0:
+            continue
+        entries.append((str(absolute), seconds))
+        covered += seconds
+        if covered >= float(duration_seconds or 0):
+            break
+    if not entries or covered < float(duration_seconds or 0) or float(duration_seconds or 0) <= 0:
+        return None
+    try:
+        with tempfile.TemporaryDirectory(prefix="shorts_reel_") as tmpdir:
+            list_path = os.path.join(tmpdir, "reel.txt")
+            write_concat_manifest(entries, list_path)
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_path,
+                    "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+                    "-t", str(float(duration_seconds)),
+                    "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30",
+                    str(output_path),
+                ],
+                check=True,
+                capture_output=True,
+                timeout=300,
+            )
+    except Exception:  # noqa: BLE001 - 任何 ffmpeg 失敗都退回原生背景
+        return None
+    if not os.path.isfile(str(output_path)) or os.path.getsize(str(output_path)) <= 0:
+        return None
+    return str(output_path)
 
 
 def apply_pinned_video_schedule(page_data, schedule=None):
@@ -445,6 +574,7 @@ def apply_pinned_video_schedule(page_data, schedule=None):
                     "position": "full_background",
                     "fit": "cover",
                     "motion": "evidence",
+                    "media_role": "book_manual",
                     "start_seconds": 0,
                     "duration_seconds": round(duration, 3),
                 }

@@ -12,8 +12,24 @@ from media.subtitles import (
     split_caption_sentences,
 )
 
+# Q-R3：字幕不斷詞——本集領域詞彙在 token 化時就是單一 token，貪心換行
+# 與二段再平衡都只能在詞與詞之間斷句，絕不能把「全市場」切成「全市／場」
+#（P 輪 story_short_subs.ass 13.49–16.41s 的實例）。寫在最前面、按長度
+# 遞減排列（「實現市值」要先於「市值」匹配，否則短詞先吃掉一半）。
+# 這是本集詞表（MVRV／幣圈領域詞），不是通用中文分詞——未列入的詞仍可
+# 能在字元處斷開；新增主題時把該集的關鍵詞補進來。
+_STORY_PROTECTED_WORDS = (
+    "恐慌貪婪指數", "未實現獲利", "未實現虧損", "實現市值", "平均獲利",
+    "全市場", "比特幣", "溫度計", "水晶球", "持有者", "流通量", "標準差",
+    "熊市", "頂部", "底部", "區間", "趨勢", "復甦", "賣壓", "鏈上",
+    "市值", "歷史",
+)
 _STORY_TOKEN_RE = re.compile(
-    rf"{NUMERIC_CORE_PATTERN}(?:{NUMERIC_UNIT_PATTERN})?"
+    "|".join(
+        re.escape(word)
+        for word in sorted(_STORY_PROTECTED_WORDS, key=len, reverse=True)
+    )
+    + rf"|{NUMERIC_CORE_PATTERN}(?:{NUMERIC_UNIT_PATTERN})?"
     r"|[A-Za-z]+(?:[A-Za-z0-9._-]*[A-Za-z0-9])?|.",
     re.IGNORECASE,
 )

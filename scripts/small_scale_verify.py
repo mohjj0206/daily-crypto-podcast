@@ -1546,7 +1546,8 @@ def verify_l_round(tmp: Path):
     try:
         from build_minimal_story import (
             beat_layout_diversity, build_pages, distribute_reveal,
-            split_long_broll_pages, split_long_native_pages, vary_beat_layouts,
+            split_long_broll_pages, split_long_native_pages,
+            split_overflowing_slides, vary_beat_layouts,
         )
         from media.revideo_renderer import _layout, _scene_payload, preflight_data_slide_layouts
         from scripts.visual_director import apply_visual_direction
@@ -1584,7 +1585,11 @@ def verify_l_round(tmp: Path):
         total_after = round(sum(item["dur"] for item in varied), 3)
         charts_dir = tmp / "l_native_charts"
         charts_dir.mkdir(parents=True, exist_ok=True)
-        preflight_failures = preflight_data_slide_layouts(varied, native_charts_dir=str(charts_dir))
+        # Q-R1：preflight 跑在拆頁後的清單上（生產順序 vary →
+        # split_overflowing → pin → preflight）；未拆頁的 evidence 內文
+        # 在 30px 才放得下（fits_at_42 False），是真實截斷失敗，不是誤判。
+        split_varied = split_overflowing_slides(varied)
+        preflight_failures = preflight_data_slide_layouts(split_varied, native_charts_dir=str(charts_dir))
         docs = [item for item in varied if _layout(item["page"]) in ("document", "news")]
         doc_paragraphs_ok = all(
             _scene_payload(item["page"], item["dur"], None, None, "native").get("paragraphs")
@@ -2017,16 +2022,25 @@ def verify_m_round(tmp: Path):
     # 對照組：L 輪真實 timeline 最長單頁 96.12 秒，關卡若在當時就存在
     # 會擋下它。
     try:
+        from build_minimal_story import normalize_chart_stages
         from media.pinned_video_library import (
             MAX_SINGLE_VISUAL_HOLD_SECONDS, apply_pinned_video_schedule,
-            max_single_visual_hold, pinned_video_seconds,
+            max_single_visual_hold,
         )
 
         varied, _diversity = _m_beat_list()
         closing = [item for item in varied if str(item["page"].get("big") or "").startswith("MVRV 是溫度計")]
         closing_split_ok = len(closing) == 3 and all(float(item["dur"]) <= 20.0 for item in closing)
-        pin_result = apply_pinned_video_schedule(varied)
+        apply_pinned_video_schedule(varied)
+        # 生產順序：pin → normalize → hold。normalize 把被釘選影片佔掉
+        # 態號的可見圖表 beat 重編（holder_steps 10 幕 7 態：不重編時
+        # 末 4 幕同擠 s6、持有 36 秒；重編後末 2 幕共用 s6、持有 18 秒）。
+        normalize_chart_stages(varied)
         hold = max_single_visual_hold(varied)
+        # 排程無跳過：在真實秒數清單上驗——主題頁真實 49.44 秒切 4 幕，
+        # 假 9 秒骨架只有 36 秒／2 幕，Q-R4 的 ordinal 2 天生不存在；
+        # 排程是對真實清單設計的，假清單的跳過不是生產問題。
+        _real_list, real_pin = _q_final_beat_list()
         l_timeline = (
             ROOT.parent / "goals" / "goal" / "hidden_files"
             / "verify-run-48956889803" / "preview" / "story_visual_timeline.json"
@@ -2038,13 +2052,13 @@ def verify_m_round(tmp: Path):
         ok = (
             closing_split_ok
             and hold["max_hold_seconds"] <= MAX_SINGLE_VISUAL_HOLD_SECONDS
-            and not pin_result["skipped"]
+            and not real_pin["skipped"]
             and (control is None or control > MAX_SINGLE_VISUAL_HOLD_SECONDS)
         )
         check("Mini Story", "M-R2 結尾頁拆分＋單一視覺最長持有 ≤30 秒（結尾 3 幕各 ≤20 秒、L 輪 96.12 秒對照組會被擋）",
               "PASS" if ok else "FAIL",
-              f"結尾 {len(closing)} 幕（{', '.join(str(item['dur']) for item in closing)}s）、最長持有 {hold['max_hold_seconds']}s、L 輪對照組最長單頁 {control}s、釘選 {len(pin_result['applied'])} 支"
-              if ok else f"closing_split_ok={closing_split_ok} closing={[float(item['dur']) for item in closing]} hold={hold} skipped={pin_result['skipped']} control={control}")
+              f"結尾 {len(closing)} 幕（{', '.join(str(item['dur']) for item in closing)}s）、最長持有 {hold['max_hold_seconds']}s、L 輪對照組最長單頁 {control}s、釘選 {len(real_pin['applied'])} 支"
+              if ok else f"closing_split_ok={closing_split_ok} closing={[float(item['dur']) for item in closing]} hold={hold} skipped={real_pin['skipped']} control={control}")
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "M-R2 結尾頁拆分＋單一視覺最長持有", "FAIL", f"{type(exc).__name__}: {exc}")
 
@@ -2157,8 +2171,13 @@ def verify_m_round(tmp: Path):
         from media.revideo_renderer import preflight_data_slide_layouts
 
         varied, _diversity = _m_beat_list()
+        # Q-R1：preflight 跑在拆頁後的清單上（生產順序 vary →
+        # split_overflowing → pin → preflight），否則 evidence 內文
+        # 30px 才放得下的 3 幕會被算成 preflight 失敗。
+        from build_minimal_story import split_overflowing_slides
         from media.pinned_video_library import apply_pinned_video_schedule
 
+        varied = split_overflowing_slides(varied)
         apply_pinned_video_schedule(varied)
         charts_dir = tmp / "m_native_charts"
         charts_dir.mkdir(parents=True, exist_ok=True)
@@ -2171,11 +2190,10 @@ def verify_m_round(tmp: Path):
         check("Mini Story", "M-R3 preflight 零失敗", "FAIL", f"{type(exc).__name__}: {exc}")
 
     # M-R4（a）：釘選影片庫——9 支檔案在 repo 內、1280x720、約 8 秒、
-    # manifest 齊全；排程 14 幕全數釘上、無跳過；影片秒數 >0。
+    # manifest 齊全；排程 17 幕全數釘上、無跳過；影片秒數 >0。
     try:
         from media.pinned_video_library import (
-            MVRV_PIN_SCHEDULE, PINNED_VIDEO_CLIPS, apply_pinned_video_schedule,
-            pinned_video_seconds,
+            MVRV_PIN_SCHEDULE, PINNED_VIDEO_CLIPS, pinned_video_seconds,
         )
 
         manifest = json.loads((ROOT / "assets" / "pinned_videos" / "manifest.json").read_text(encoding="utf-8"))
@@ -2197,18 +2215,20 @@ def verify_m_round(tmp: Path):
             durations[clip_id] = float((info.get("format") or {}).get("duration") or 0)
             if stream.get("width") != 1280 or stream.get("height") != 720:
                 files_ok = False
-        varied, _diversity = _m_beat_list()
-        pin_result = apply_pinned_video_schedule(varied)
-        video_seconds = pinned_video_seconds(varied)
+        # Q-R4：排程在真實秒數清單上驗（主題頁真實 49.44 秒切 4 幕、
+        # 17 個排程全數套上；假 9 秒骨架主題頁只有 2 幕，ordinal 2
+        # 天生不存在——見 M-R2 的說明）。檔案／manifest 檢查仍在上面。
+        _real_list, pin_result = _q_final_beat_list()
+        video_seconds = pinned_video_seconds(_real_list)
         ok = (
             files_ok and len(PINNED_VIDEO_CLIPS) == 9 and len(manifest["clips"]) == 9
-            and len(pin_result["applied"]) == len(MVRV_PIN_SCHEDULE) == 14
+            and len(pin_result["applied"]) == len(MVRV_PIN_SCHEDULE) == 17
             and not pin_result["skipped"]
             and video_seconds > 0
         )
-        check("Mini Story", "M-R4 釘選影片庫（9 支 1280x720 在庫、排程 14 幕全釘、影片秒數 >0）",
+        check("Mini Story", "M-R4 釘選影片庫（9 支 1280x720 在庫、排程 17 幕全釘、影片秒數 >0）",
               "PASS" if ok else "FAIL",
-              f"影片秒數 {video_seconds}s（L 輪 0 秒）、排程 {len(pin_result['applied'])}/14、檔案 {len(PINNED_VIDEO_CLIPS)} 支"
+              f"影片秒數 {video_seconds}s（L 輪 0 秒）、排程 {len(pin_result['applied'])}/17、檔案 {len(PINNED_VIDEO_CLIPS)} 支"
               if ok else f"files_ok={files_ok} applied={len(pin_result['applied'])} skipped={pin_result['skipped']} video_seconds={video_seconds} durations={durations}")
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "M-R4 釘選影片庫", "FAIL", f"{type(exc).__name__}: {exc}")
@@ -2340,13 +2360,16 @@ def verify_m_round(tmp: Path):
     except Exception as exc:  # noqa: BLE001
         check("Mini Story", "M-R5 章節去重＋公開名稱", "FAIL", f"{type(exc).__name__}: {exc}")
 
-    # M-R6：公式幕 beat 間視覺不同——「兩個市值」三幕的 identity 交錯
+    # M-R6：公式幕 beat 間視覺不同——「兩個市值」六幕的 identity 交錯
     #（圖表／影片／圖表），且該段至少有一幕釘選影片。
     try:
+        from build_minimal_story import normalize_chart_stages
         from media.pinned_video_library import apply_pinned_video_schedule, beat_visual_identity
 
         varied, _diversity = _m_beat_list()
         apply_pinned_video_schedule(varied)
+        # 生產順序：pin → normalize（可見圖表 beat 態號重編 0、1、2…）。
+        normalize_chart_stages(varied)
         formula = [
             item for item in varied
             if str(item["page"].get("big") or "").startswith("2個市值")
@@ -2354,8 +2377,10 @@ def verify_m_round(tmp: Path):
         identities = [beat_visual_identity(item)[0] for item in formula]
         alternating = all(a != b for a, b in zip(identities, identities[1:]))
         has_video = any(identity.startswith("pinned_video:") for identity in identities)
-        ok = len(formula) == 3 and alternating and has_video
-        check("Mini Story", "M-R6 公式幕 beat 間視覺不同（圖表／影片交錯、三幕皆不同）",
+        # Q-R5：圖表頁 15 秒上限——假 9 秒一句、兩句 18 秒超限，6 句
+        # 各成一幕（20 秒上限時是 3 幕）；重點仍是相鄰視覺皆不同＋有影片。
+        ok = len(formula) == 6 and alternating and has_video
+        check("Mini Story", "M-R6 公式幕 beat 間視覺不同（圖表／影片交錯、六幕皆不同）",
               "PASS" if ok else "FAIL",
               f"公式幕 identity={identities}" if ok else f"formula={len(formula)} identities={identities}")
     except Exception as exc:  # noqa: BLE001
@@ -2734,9 +2759,10 @@ def verify_n_round(tmp: Path):
             formula = [item for item in varied
                        if str(item["page"].get("big") or "").startswith("2個市值")]
             clips = [beat_visual_identity(item)[0] for item in formula]
-            # 假 9.0 秒／句：6 句切成 3 幕（每幕 ≤3 句／≤20 秒），
-            # 不是真實秒數的 6 幕；重點是排程的兩支影片都有套上。
-            ok = (len(formula) == 3
+            # 假 9.0 秒／句：Q-R5 圖表頁 15 秒上限——兩句 18 秒超限，
+            # 6 句各成一幕（20 秒上限時是 3 幕）；重點是排程的兩支
+            # 影片都有套上。
+            ok = (len(formula) == 6
                   and "pinned_video:mixkit_market_screens_9607" in clips
                   and "pinned_video:mixkit_btc_cash_chart_45704" in clips)
             check("Mini Story", "N-R2 釘選排程修復（公式幕拿到兩支釘選影片）",
@@ -2961,7 +2987,8 @@ def verify_o_round(tmp: Path):
                 {"text": "第三句口播內容。", "start": 18.0, "duration": 9.0},
             ],
         }
-        # split_long_broll_pages 永不切分第 0 頁（主題頁），所以裸頁放第 1 頁。
+        # Q-R5 起 split_long_broll_pages 也切第 0 頁（主題頁豁免已移除）；
+        # 裸頁放第 1 頁只是讓主題 item 排在前面，與切分豁免無關。
         theme_item = {"page": {"big": "MVRV 估值溫度計", "layout": "process_flow",
                                "lines": ["主題"]},
                       "dur": 9.0, "audio": "x.mp3", "reveal": [], "start": 0.0}
@@ -2994,9 +3021,11 @@ def verify_o_round(tmp: Path):
         }])
         native_stages = [(item["page"].get("chart_state") or {}).get("stage")
                          for item in native_items]
-        native_ok = (len(native_items) == 2
+        # Q-R5：圖表頁 15 秒上限——3 句 × 9 秒各成一幕（20 秒上限時
+        # 是 2 幕）；重點仍是每幕有 lines、每幕態號皆不同。
+        native_ok = (len(native_items) == 3
                      and all((item["page"].get("lines") or []) for item in native_items)
-                     and len({stage for stage in native_stages if stage is not None}) == 2)
+                     and len({stage for stage in native_stages if stage is not None}) == 3)
         ok = (len(split_items) == 2
               and all((item["page"].get("lines") or []) for item in split_items)
               and all_lines == ["第一句口播內容。", "第二句口播內容。", "第三句口播內容。"]
@@ -3019,7 +3048,8 @@ def verify_o_round(tmp: Path):
             auto_break_long_holds, beat_layout_diversity, build_pages,
             demote_empty_evidence_beats, distribute_reveal,
             normalize_chart_stages, split_long_broll_pages,
-            split_long_native_pages, vary_beat_layouts,
+            split_long_native_pages, split_overflowing_slides,
+            vary_beat_layouts,
         )
         from media.pinned_video_library import (
             _is_valid_mp4, apply_pinned_video_schedule, load_pinned_manifest,
@@ -3053,6 +3083,10 @@ def verify_o_round(tmp: Path):
             cursor += dur
         split_data = split_long_broll_pages(split_long_native_pages(page_data))
         varied = vary_beat_layouts(split_data)
+        # Q-R1：生產順序 vary → split_overflowing → pin → normalize →
+        # auto-break → demote → preflight；未拆頁時 evidence 內文
+        # 30px 才放得下、結尾引言 4 行超高，preflight 會報失敗。
+        varied = split_overflowing_slides(varied)
         # 釘選排程：本地 9 支 mp4 齊全時走真實排程；缺檔時跳過（斷言不依賴釘選）。
         try:
             clips = load_pinned_manifest()
@@ -3465,6 +3499,504 @@ def verify_p_round(tmp: Path):
         check("Mini Story", "P-R5 Shorts 標題實測秒數", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+# ---------------------------------------------------------------- Q 輪
+def _q_mvrv_page_data():
+    """Q 輪共用：真實 MVRV 草稿＋真實逐頁 TTS 秒數的最終前 beat 清單。
+
+    草稿走 _normalize_story（真實渲染管線同一路徑）；逐頁秒數是
+    _N_MVRV_BEATS（M 輪實測）按場景加總，主題頁 49.44s；每頁的
+    _narration_segments 由該頁對話組按字數分攤秒數（與真實 TTS 的
+    逐句秒數不完全相同——小測試驗的是切分／適配／排程機制，不是逐句
+    TTS；最終持有關卡仍由 Actions 真實 TTS 後的關卡判定，見
+    NOT_COVERED 的 Q 輪段落）。
+    """
+    import copy
+
+    from build_minimal_story import build_pages
+    from scripts.story_schema import _normalize_story
+
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+    story = _normalize_story(
+        json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False
+    )
+    pages = build_pages(story)
+    scene_totals = {}
+    for dur, scene, _kind, _detail in _N_MVRV_BEATS:
+        scene_totals[scene] = scene_totals.get(scene, 0.0) + float(dur)
+    big_to_scene = {big: scene for scene, big in _N_MVRV_BIGS.items()}
+    page_data = []
+    start = 19.56
+    for page in pages:
+        big = str(page.get("big") or "")
+        if big.startswith("MVRV 估值溫度計"):
+            dur = 49.44
+        else:
+            dur = scene_totals.get(big_to_scene.get(big, ""), 0.0)
+        if dur <= 0:
+            continue
+        page = copy.deepcopy(page)
+        groups = []
+        for group in page.get("dialogue") or []:
+            if isinstance(group, dict):
+                text = str(group.get("text") or "")
+            elif isinstance(group, (list, tuple)) and len(group) >= 2:
+                text = str(group[1] or "")
+            else:
+                text = str(group or "")
+            if text.strip():
+                groups.append(text)
+        total_chars = sum(len(text) for text in groups) or 1
+        segments, used = [], 0.0
+        for index, text in enumerate(groups):
+            if index == len(groups) - 1:
+                share = round(dur - used, 3)
+            else:
+                share = round(dur * len(text) / total_chars, 3)
+                used += share
+            segments.append({
+                "text": text,
+                "start": round(sum(s["duration"] for s in segments), 3),
+                "duration": share,
+            })
+        page["_narration_segments"] = segments
+        page_data.append({"page": page, "dur": round(float(dur), 3), "reveal": [0.0], "start": round(start, 3)})
+        start += dur
+    return pages, page_data
+
+
+def _q_fit_failures(item):
+    """一幕的文字適配失敗元素（Q-R1 模型）；空清單＝42px 以上不截斷。"""
+    from media.revideo_renderer import _scene_payload as _build_payload
+    from media.slide_overlay_plan import slide_text_fit as _slide_fit
+
+    page = (item or {}).get("page") or {}
+    payload = _build_payload(page, float(item.get("dur") or 12.0), media_role="native")
+    results = _slide_fit(payload) or []
+    return [
+        fit for fit in results if isinstance(fit, dict)
+        and (not fit.get("fits") or int(fit.get("font_size") or 42) < 42 or fit.get("shortened_detail"))
+    ]
+
+
+def _q_final_beat_list():
+    """跑真實切分鏈到 Q-R1 拆頁＋釘選排程（ensure  stub，不下載）。"""
+    import media.pinned_video_library as _pvl
+
+    from build_minimal_story import (
+        normalize_chart_stages,
+        split_long_broll_pages,
+        split_long_native_pages,
+        split_overflowing_slides,
+        vary_beat_layouts,
+    )
+    from media.pinned_video_library import apply_pinned_video_schedule
+
+    _pages, page_data = _q_mvrv_page_data()
+    page_data = split_long_native_pages(page_data)
+    page_data = split_long_broll_pages(page_data)
+    page_data = vary_beat_layouts(page_data)
+    page_data = split_overflowing_slides(page_data)
+    original_ensure = _pvl.ensure_pinned_videos
+    try:
+        _pvl.ensure_pinned_videos = lambda *args, **kwargs: {
+            "fetched": [], "already_present": [], "failed": [],
+        }
+        pin_result = apply_pinned_video_schedule(page_data)
+    finally:
+        _pvl.ensure_pinned_videos = original_ensure
+    normalize_chart_stages(page_data)
+    return page_data, pin_result
+
+
+def verify_q_round(tmp: Path):
+    """Q 輪（2026-12-13）：P 輪驗收 run 48993906958（9/14）的 5 項失敗一次修完。
+
+    Q-R1 文字適配（模型重現 P 輪兩處截斷＋拆頁後零失敗＋遙測看得見）；
+    Q-R2 合成順序（book_manual 豁免＋可見／排程 ≥80%＋三邊判定一致）；
+    Q-R3 Shorts 響度（共用 loudnorm 到 −14 LUFS＋字幕不斷詞）；
+    Q-R4 首三場景真實視覺（主題頁釘選＋Shorts 捲軸）；
+    Q-R5 長靜態段（主題頁切分＋圖表頁 15 秒切分）。
+    """
+    # Q-R1（a）：fit 模型重現 P 輪 evidence 截斷——冷熱區間頁以 comparison
+    # 適配通過，但 vary 換成 evidence（拿掉 range_chart）後右卡在 42px
+    # 下溢出（P 輪 315s「留意賣…」＋第 4 項消失）；舊模型只看疊層計畫、
+    # 原生幕 truncated_text_count 是 None，永遠看不到。
+    try:
+        from build_minimal_story import build_pages
+        from media.revideo_renderer import _scene_payload as _build_payload
+        from media.slide_overlay_plan import slide_text_fit as _slide_fit
+        from scripts.story_schema import _normalize_story
+
+        draft = json.loads(
+            (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+            .read_text(encoding="utf-8")
+        )
+        story = _normalize_story(
+            json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False
+        )
+        pages = build_pages(story)
+        cold = next(p for p in pages if str(p.get("big") or "").startswith("冷熱區間"))
+        comparison_fits = _slide_fit(_build_payload(cold, 30.0, media_role="native"))
+        comparison_bad = [f for f in comparison_fits if not f.get("fits") or int(f.get("font_size") or 42) < 42]
+        # vary 的換版：layout 改 evidence、range_chart 拿掉（_apply_beat_layout 同款）。
+        import copy as _copy
+
+        swapped = _copy.deepcopy(cold)
+        swapped["layout"] = "evidence"
+        direction = swapped.get("visual_direction")
+        if isinstance(direction, dict):
+            direction["layout"] = "evidence"
+        swapped.pop("range_chart", None)
+        evidence_fits = _slide_fit(_build_payload(swapped, 30.0, media_role="native"))
+        support = next((f for f in evidence_fits if f.get("element") == "evidence_support"), {})
+        evidence_bad = (
+            support.get("fits") is True and support.get("fits_at_42") is False
+        )
+        ok = (not comparison_bad) and evidence_bad
+        check("Mini Story", "Q-R1 fit 模型重現 P 輪截斷（comparison 通過、vary 換 evidence 後右卡 42px 放不下）",
+              "PASS" if ok else "FAIL",
+              "comparison 適配通過、evidence 右卡需縮到 "
+              f"{support.get('font_size')}px（P 輪成片 42px 下截成「留意賣…」）"
+              if ok else f"comparison_bad={comparison_bad} evidence_fits={evidence_fits}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R1 fit 模型重現 P 輪截斷", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R1（b）：結尾引言——147 字引言在新版 addCard（標題上限 220）
+    # 下 42px／4 行放得下；舊版 clean(heading, 52) 會靜默切到「低於 1 是大家」。
+    try:
+        from media.slide_overlay_plan import fit_add_card
+
+        quote = (
+            "最後整理1次：MVRV 是市值除以實現市值，量的是全市場平均起來賺了多少、"
+            "還是賠了多少。低於 1 是大家普遍在賠錢的區域，歷史上常出現在熊市底部附近；"
+            "高於 3.5 是大家普遍賺很多的區域，歷史上常出現在週期頂部附近。"
+        )
+        fit = fit_add_card(quote, "", 1420, 360)
+        ts_source = (
+            Path(__file__).resolve().parents[1] / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        cap_ok = "clean(heading, 220)" in ts_source and "clean(heading, 52)" not in ts_source
+        ok = fit.get("fits") and int(fit.get("font_size") or 0) >= 42 and cap_ok
+        check("Mini Story", "Q-R1 結尾引言 42px 放得下（addCard 標題上限 52→220，舊版切到「低於 1 是大家」）",
+              "PASS" if ok else "FAIL",
+              f"147 字引言 {fit.get('font_size')}px／{fit.get('heading_lines')} 行、TS 已改 220"
+              if ok else f"fit={fit} cap_ok={cap_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R1 結尾引言 42px 放得下", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R1（c）：全鏈——真實切分鏈＋Q-R1 拆頁後，最終 beat 清單零文字
+    # 適配失敗；第二道 preflight（O-R2）同樣零失敗（渲染前就攔下，不再
+    # 靠 OCR 未開的自報數字）。
+    try:
+        from media.revideo_renderer import preflight_all_slide_layouts
+
+        page_data, _pin = _q_final_beat_list()
+        remaining = []
+        for index, item in enumerate(page_data):
+            bad = _q_fit_failures(item)
+            if bad:
+                remaining.append((index, bad))
+        preflight_failures = preflight_all_slide_layouts(page_data)
+        ok = not remaining and not preflight_failures
+        check("Mini Story", "Q-R1 全鏈拆頁後零截斷（最終 beat 清單 fit 全過、第二道 preflight 零失敗）",
+              "PASS" if ok else "FAIL",
+              f"{len(page_data)} 幕全過、preflight 零失敗"
+              if ok else f"remaining={remaining[:3]} preflight={preflight_failures[:3]}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R1 全鏈拆頁後零截斷", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R1（d）：遙測看得見截斷——build_revideo_text_layout 對溢出的
+    # evidence 頁回報 truncated_text_count > 0（舊寫法是 None／0），
+    # 修好的頁回報 0；_slide_layout_hard_failures 把它列為硬失敗。
+    try:
+        from build_minimal_story import build_pages
+        from media.revideo_renderer import _scene_payload as _build_payload
+        from media.revideo_renderer import _slide_layout_hard_failures
+        from media.slide_layout_telemetry import build_revideo_text_layout
+        from scripts.story_schema import _normalize_story
+
+        draft = json.loads(
+            (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+            .read_text(encoding="utf-8")
+        )
+        story = _normalize_story(
+            json.dumps(draft["story"], ensure_ascii=False), [], [], require_source=False
+        )
+        pages = build_pages(story)
+        cold = next(p for p in pages if str(p.get("big") or "").startswith("冷熱區間"))
+        import copy as _copy
+
+        swapped = _copy.deepcopy(cold)
+        swapped["layout"] = "evidence"
+        direction = swapped.get("visual_direction")
+        if isinstance(direction, dict):
+            direction["layout"] = "evidence"
+        swapped.pop("range_chart", None)
+        bad_layout = build_revideo_text_layout(_build_payload(swapped, 30.0, media_role="native"), 19)
+        bad_count = bad_layout.get("truncated_text_count")
+        bad_hard, _hard, _down = _slide_layout_hard_failures(bad_layout)
+        page_data, _pin = _q_final_beat_list()
+        good_counts = []
+        for item in page_data:
+            layout = build_revideo_text_layout(
+                _build_payload(item["page"], float(item.get("dur") or 12.0), media_role="native"),
+                1,
+            )
+            good_counts.append(int(layout.get("truncated_text_count") or 0))
+        ok = (bad_count or 0) > 0 and bad_hard and all(count == 0 for count in good_counts)
+        check("Mini Story", "Q-R1 遙測截斷計數（溢出頁 >0 且為硬失敗、修好清單全為 0）",
+              "PASS" if ok else "FAIL",
+              f"溢出頁 truncated_text_count={bad_count} 且硬失敗、最終 {len(page_data)} 幕全為 0"
+              if ok else f"bad_count={bad_count} bad_hard={bad_hard} good_nonzero={[c for c in good_counts if c]}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R1 遙測截斷計數", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R2（a）：可見門檻——最終清單可見／排程 ≥80%（P 輪實測 36%）。
+    try:
+        from media.pinned_video_library import (
+            pinned_video_seconds,
+            visible_pinned_video_seconds,
+        )
+
+        page_data, pin_result = _q_final_beat_list()
+        scheduled = pinned_video_seconds(page_data)
+        visible = visible_pinned_video_seconds(page_data)
+        ratio = visible / scheduled if scheduled else 0.0
+        ok = scheduled > 0 and ratio >= 0.80
+        check("Mini Story", "Q-R2 可見秒數門檻（最終清單可見／排程 ≥80%，P 輪 36%）",
+              "PASS" if ok else "FAIL",
+              f"排程 {scheduled}s、可見 {visible}s、比例 {ratio:.1%}（17 支釘選全數套用）"
+              if ok else f"scheduled={scheduled} visible={visible} ratio={ratio:.1%} pin={pin_result}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R2 可見秒數門檻", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R2（b）：三邊判定一致——is_data_slide_layout 與
+    # revideo_renderer._is_data_slide_scene 在最終清單上零分歧；且
+    # 非 book_manual 影片在數據投影片上不計可見（TS guard 會作廢它）。
+    try:
+        from media.pinned_video_library import is_data_slide_layout, visible_pinned_video_seconds
+        from media.revideo_renderer import _is_data_slide_scene
+
+        page_data, _pin = _q_final_beat_list()
+        mismatches = [
+            index for index, item in enumerate(page_data)
+            if is_data_slide_layout(item["page"]) != _is_data_slide_scene(item["page"])
+        ]
+        synthetic = [{
+            "page": {
+                "big": "測試數據幕", "layout": "comparison",
+                "manual_visual_assets": [{
+                    "id": "pinned_video:test_clip", "path": "x.mp4",
+                    "position": "full_background", "media_role": "broll",
+                    "duration_seconds": 8.0,
+                }],
+            },
+            "dur": 8.0,
+        }]
+        synthetic_visible = visible_pinned_video_seconds(synthetic)
+        ts_source = (
+            Path(__file__).resolve().parents[1] / "revideo_engine" / "src" / "scenes" / "episode.tsx"
+        ).read_text(encoding="utf-8")
+        guard_ok = "scene.mediaRole !== 'book_manual'" in ts_source
+        ok = not mismatches and synthetic_visible == 0 and guard_ok
+        check("Mini Story", "Q-R2 數據幕判定三邊一致（Python 兩邊零分歧、非 book_manual 數據幕影片不計可見、TS 豁免 book_manual）",
+              "PASS" if ok else "FAIL",
+              f"最終 {len(page_data)} 幕零分歧、合成 broll 數據幕可見 0s、TS guard 已豁免 book_manual"
+              if ok else f"mismatches={mismatches} synthetic_visible={synthetic_visible} guard_ok={guard_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R2 數據幕判定三邊一致", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R3（a）：Shorts 響度——共用 loudnorm 把一段約 −23 LUFS 的測試
+    # 音訊正規化到 −14±1 LUFS、true peak ≤ −1.0 dBTP。
+    try:
+        import subprocess
+
+        from media.audio import measure_audio_loudness, normalize_audio_loudness
+
+        tone_path = str(tmp / "q_shorts_tone.mp3")
+        subprocess.run(
+            ["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=5",
+             "-af", "volume=0.1", "-c:a", "libmp3lame", "-q:a", "2", tone_path],
+            check=True, capture_output=True, timeout=120,
+        )
+        before = measure_audio_loudness(tone_path)
+        normalized = normalize_audio_loudness(tone_path)
+        after = measure_audio_loudness(tone_path)
+        after_lufs = (after or {}).get("integrated_loudness_lufs")
+        after_tp = (after or {}).get("true_peak_dbfs")
+        ok = (
+            (before or {}).get("status") == "ok"
+            and normalized is not None
+            and after_lufs is not None and abs(after_lufs - (-14.0)) <= 1.0
+            and after_tp is not None and after_tp <= -1.0
+        )
+        check("Mini Story", "Q-R3 Shorts 響度共用 loudnorm（測試音 −23 LUFS → −14±1 LUFS、TP ≤ −1.0）",
+              "PASS" if ok else "FAIL",
+              f"正規化前 {before.get('integrated_loudness_lufs')} LUFS → 正規化後 {after_lufs} LUFS、TP {after_tp} dBTP"
+              if ok else f"before={before} normalized={normalized} after={after}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R3 Shorts 響度共用 loudnorm", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R3（b）：字幕不斷詞——P 輪實例「MVRV 量的是全市場平均獲利狀態」
+    # 在 Shorts 字級 64／寬 880 下不再切成「全市／場」，「全市場」完整
+    # 留在同一段。
+    try:
+        import media_engine
+
+        from media.story_subtitles import split_ass_subtitle
+
+        chunks = split_ass_subtitle(
+            "MVRV 量的是全市場平均獲利狀態", 880, media_engine, font_size=64
+        )
+        joined = "".join(chunks)
+        mid_word = any(
+            chunk.endswith("全") or chunk.endswith("全市")
+            or chunk.startswith("市") or chunk.startswith("場")
+            for chunk in chunks
+        )
+        ok = (not mid_word) and "全市場" in joined and chunks != ["MVRV 量的是全市", "場平均獲利狀態"]
+        check("Mini Story", "Q-R3 Shorts 字幕不斷詞（「全市場」完整在同一段，不再切成「全市／場」）",
+              "PASS" if ok else "FAIL",
+              f"切分結果 {chunks}"
+              if ok else f"chunks={chunks}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R3 Shorts 字幕不斷詞", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R4（a）：首三場景真實視覺——最終清單前 3 幕（主題頁 beats 0–2）
+    # 皆有釘選影片，第一支看得見的影片在 19.56s（P 輪拖到 269s）。
+    try:
+        page_data, _pin = _q_final_beat_list()
+        first_three = page_data[:3]
+        pinned = [
+            bool((item.get("page") or {}).get("manual_visual_assets"))
+            for item in first_three
+        ]
+        first_pinned_start = next(
+            (float(item.get("start") or 0) for item in page_data
+             if (item.get("page") or {}).get("manual_visual_assets")),
+            None,
+        )
+        ok = all(pinned) and first_pinned_start is not None and first_pinned_start <= 20.0
+        check("Mini Story", "Q-R4 首三場景真實視覺（主題頁前 3 幕皆釘選影片、首支可見影片 ≤20s）",
+              "PASS" if ok else "FAIL",
+              f"前 3 幕皆有釘選影片、首支在 {first_pinned_start}s（P 輪 269s）"
+              if ok else f"pinned={pinned} first_pinned_start={first_pinned_start}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R4 首三場景真實視覺", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R4（b）：Shorts 捲軸——已驗證釘選影片串成 1080×1920 直式捲軸、
+    # 長度蓋過目標段長；總長不足時回傳 None（退回原生背景，不炸 Shorts）。
+    try:
+        import subprocess
+
+        import media.pinned_video_library as _pvl
+
+        clip_a = str(tmp / "q_reel_a.mp4")
+        clip_b = str(tmp / "q_reel_b.mp4")
+        for clip_path in (clip_a, clip_b):
+            subprocess.run(
+                ["ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x224488:s=1280x720:d=2",
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", clip_path],
+                check=True, capture_output=True, timeout=120,
+            )
+        original_clips = dict(_pvl.PINNED_VIDEO_CLIPS)
+        original_ensure = _pvl.ensure_pinned_videos
+        try:
+            _pvl.PINNED_VIDEO_CLIPS = {
+                "test_reel_a": {"file": clip_a, "duration_seconds": 2.0},
+                "test_reel_b": {"file": clip_b, "duration_seconds": 2.0},
+            }
+            _pvl.ensure_pinned_videos = lambda *args, **kwargs: {
+                "fetched": [], "already_present": [], "failed": [],
+            }
+            reel_path = str(tmp / "q_shorts_reel.mp4")
+            built = _pvl.build_shorts_pinned_reel(
+                ("test_reel_a", "test_reel_b"), 3.0, reel_path
+            )
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                 "-show_entries", "stream=width,height", "-show_entries", "format=duration",
+                 "-of", "json", reel_path],
+                check=True, capture_output=True, text=True, timeout=60,
+            ) if built else None
+            info = json.loads(probe.stdout) if probe else {}
+            stream = (info.get("streams") or [{}])[0]
+            duration = float((info.get("format") or {}).get("duration") or 0)
+            dims_ok = stream.get("width") == 1080 and stream.get("height") == 1920
+            short_none = _pvl.build_shorts_pinned_reel(
+                ("test_reel_a",), 10.0, str(tmp / "q_shorts_reel_short.mp4")
+            ) is None
+            ok = built is not None and dims_ok and duration >= 3.0 and short_none
+        finally:
+            _pvl.PINNED_VIDEO_CLIPS = original_clips
+            _pvl.ensure_pinned_videos = original_ensure
+        check("Mini Story", "Q-R4 Shorts 釘選捲軸（1080×1920、蓋過段長、總長不足回 None）",
+              "PASS" if ok else "FAIL",
+              f"捲軸 {built}、{stream.get('width')}×{stream.get('height')}、{duration:.1f}s、不足時回 None"
+              if ok else f"built={built} dims_ok={dims_ok} duration={duration} short_none={short_none}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R4 Shorts 釘選捲軸", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R5（a）：主題頁切分——49.44s 主題頁切成 ≥2 幕、總秒數不變；
+    # 開場 Hook 在 page_data 之外，不受影響。
+    try:
+        from build_minimal_story import split_long_broll_pages
+
+        _pages, page_data = _q_mvrv_page_data()
+        theme_only = [page_data[0]]
+        split = split_long_broll_pages(theme_only)
+        total = round(sum(float(item.get("dur") or 0) for item in split), 3)
+        ok = len(split) >= 2 and abs(total - 49.44) < 0.01 and all(
+            float(item.get("dur") or 0) <= 20.0 for item in split
+        )
+        check("Mini Story", "Q-R5 主題頁切分（49.44s → ≥2 幕、每幕 ≤20s、總秒數不變）",
+              "PASS" if ok else "FAIL",
+              f"主題頁切成 {len(split)} 幕、每幕 {[item.get('dur') for item in split]}s、總 {total}s"
+              if ok else f"beats={len(split)} total={total} durs={[item.get('dur') for item in split]}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R5 主題頁切分", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # Q-R5（b）：圖表頁 15 秒切分——19.52s Z-Score 頁切成 2 幕、每幕
+    # ≤15s、圖表態相鄰不同（P 輪 452–471s 單一態靜止 19.52s）。
+    try:
+        from build_minimal_story import split_long_native_pages
+        from media.native_charts import chart_state_for_beat
+
+        _pages, page_data = _q_mvrv_page_data()
+        zscore_page = next(
+            item for item in page_data
+            if str((item.get("page") or {}).get("big") or "").startswith("Z-Score")
+        )
+        chart_page = {
+            "page": dict(zscore_page["page"]),
+            "dur": 19.52,
+            "reveal": [0.0],
+            "start": 452.0,
+        }
+        chart_page["page"]["_narration_segments"] = [
+            {"text": "Z-Score 前半段說明文字", "start": 0.0, "duration": 9.76},
+            {"text": "Z-Score 後半段說明文字", "start": 9.76, "duration": 9.76},
+        ]
+        split = split_long_native_pages([chart_page])
+        states = [
+            (item["page"].get("chart_state") or {}).get("stage") for item in split
+        ]
+        durs = [float(item.get("dur") or 0) for item in split]
+        ok = (
+            len(split) == 2 and all(dur <= 15.0 for dur in durs)
+            and len(set(states)) == 2 and all(state is not None for state in states)
+        )
+        check("Mini Story", "Q-R5 圖表頁 15 秒切分（19.52s Z-Score → 2 幕 ≤15s、態相鄰不同）",
+              "PASS" if ok else "FAIL",
+              f"切成 {len(split)} 幕、秒數 {durs}、態 {states}"
+              if ok else f"beats={len(split)} durs={durs} states={states}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "Q-R5 圖表頁 15 秒切分", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 # ---------------------------------------------------------------- M2 小修補
 def verify_m2_pinned_fetch(tmp: Path):
     """M2（2026-12-12）：釘選影片缺檔自動補抓——9 支 mp4 推不上 GitHub，
@@ -3669,6 +4201,7 @@ def main():
         verify_n_round(tmp)
         verify_o_round(tmp)
         verify_p_round(tmp)
+        verify_q_round(tmp)
         verify_m2_pinned_fetch(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
@@ -3757,6 +4290,24 @@ NOT_COVERED = """
     肉眼可見（數字跳動／標記出現／鏡頭推近），不是 3 秒取幀才看得出。
   - Shorts 標題數字：小測試只驗回傳值來源與 round()；成品須核對
     publish_bundle.json 的 short_title 與 ffprobe 實測 Shorts 長度一致。
+- Q 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - 逐句 TTS 秒數：小測試用 _N_MVRV_BEATS 逐頁加總＋字數分攤模擬逐句
+    秒數，與真實 TTS 不完全相同；最終持有關卡（N-R2 auto-break＋30 秒
+    門檻）仍由 Actions 真實 TTS 後判定。Q 輪拆頁本身不製造長持有（模擬
+    中拆分場景最長 run 27.51s、仍在門檻內，auto-break 可再介入），但
+    真實 TTS 偏慢時仍可能由持有關卡擋下——那是關卡的本分，不是拆頁的錯。
+  - 可見秒數的成片實證：小測試以模型加總（排程 121.566s、可見 121.566s、
+    100%）驗合成順序修復；成品須逐秒像素差＋抽幀確認全幅影片窗口內
+    真的只有標題列、影片主體全程可見。
+  - Shorts 捲軸的成片實證：小測試以合成色塊驗 1080×1920＋段長覆蓋；
+    成品須抽幀確認三段 Shorts 背景真的是釘選影片（不是原生動態背景），
+    且影片主體在直式裁切後仍完整。
+  - Shorts 成片響度：小測試以測試音驗共用 loudnorm；成品須用
+    measure_audio_loudness 量 story_short.mp4 在 −14±1 LUFS 內（3 秒
+    無聲片尾會再拉低約 0.2–0.3 LU），render 內的 Q-R3 驗收已會硬擋超標。
+  - 文字適配的真像素：小測試用渲染器字寬模型（與 episode.tsx 同規則）
+    驗適配，不是 OCR；成品仍須逐幀確認結尾引言與編號清單完整無「…」、
+    無字幕帶遮擋。
 """
 
 if __name__ == "__main__":

@@ -234,7 +234,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const isDataSlide = DATA_SLIDE_TOKENS.some(token => layout === token || layout.startsWith(token))
     || (scene.chart?.points?.length || 0) >= 2
     || Boolean((scene as any).chartSpec || (scene as any).chart_spec);
-  if (isDataSlide && scene.mediaType === 'video') {
+  // Q-R2：book_manual（釘選／人工素材）不受此限——Python 端已明確保留
+  // 它（_select_source_media），且 P 輪疊層計畫在影片窗口內只留標題列、
+  // 投影片內容延到窗口結束才出現，影片不是「投影片背景」。舊寫法連
+  // book_manual 一起作廢，P 輪 15 支釘選因此只看得見 5 支（數據幕
+  // comparison／document／metrics／news 全滅）。
+  if (isDataSlide && scene.mediaType === 'video' && scene.mediaRole !== 'book_manual') {
     (scene as any).media = '';
     (scene as any).mediaType = null;
     if (scene.mediaRole === 'broll') (scene as any).mediaRole = 'native';
@@ -910,7 +915,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cardAccentTargetX.push(x);
     cardAccentTargetY.push(barY);
     textTargetX.push(x);
-    const safeHeading = clean(heading, 52);
+    const safeHeading = clean(heading, 220); // Q-R1：標題不得以 clean() 的
+    // 字數上限靜默截斷——147 字引言曾被切成 52 字（P 輪 slide 51 停在
+    // 「低於 1 是大家」）。上限改為 220（與 Python _text 上限一致），
+    // 超長標題由下方 fit 迴圈以 rejectOverflow 偵測、Python 端
+    // preflight 拆頁；渲染端絕不靜默切句。
     // J-R2：內文保留換行分段——clean() 會把 '\n' 壓成空格，兩點併成
     // 一行才超高被截。逐行 clean 再以 '\n' 接回，wrapForBox 會把
     // 每點各排一行，不再跨點斷句。
@@ -986,7 +995,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       try {
         fittedHeading = wrapForBox(safeHeading, innerWidth, 30, headingMaxLines, true);
       } catch {
-        fittedHeading = wrapForBox(safeHeading, innerWidth, 30, headingMaxLines);
+        // Q-R1：最後手段也不得以「…」截斷標題——Python 端 preflight
+        // 應先拆頁，走到這裡就是 preflight 漏網，直接炸掉整幕，不要
+        // 讓觀眾看到沒寫完的句子。
+        throw new Error('卡片標題超出可用行數（30px／' + headingMaxLines + ' 行仍放不下）：' + safeHeading.slice(0, 40));
       }
       let clause = firstClause;
       fittedDetail = '';
@@ -1119,16 +1131,22 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // H1（run 48919217824 R1）：Evidence 內文超過 5 行時舊程式直接 throw，
     // 預檢否決的 S2／S4 因此重製失敗、只能留著被否決的 B-roll。改為降級：
     // 先縮字級（42→36→30px），再縮行數（5→1 行），一定塞得進卡片；
-    // wrapForBox 不再用 rejectOverflow=true，超出行數以「…」截斷。
-    // 字級與行數的降級是渲染端保底，Python 端重製前也會先估算行數、
-    // 超標的 evidence 頁改走 document 版型（見 story_pages）。
+    // Q-R1：降級絕不能以「…」截斷——wrapForBox 必須用 rejectOverflow=true
+    // 偵測真溢出（舊寫法接受被截斷的候選，P 輪 evidence 右卡第 3 項
+    // 「留意賣…」、第 4 項消失）。放不下就換下一組字級／行數，全部
+    // 不行就 throw；Python 端 preflight 應先拆頁，走到這裡就是漏網。
     let fittedDetail = '';
     let fittedFontSize = detailFontSize;
     let fittedMaxLines = detailMaxLines;
     let detailHeight = 0;
     outer: for (const tryFontSize of [detailFontSize, 36, 30]) {
       for (let tryMaxLines = detailMaxLines; tryMaxLines >= 1; tryMaxLines -= 1) {
-        const candidate = wrapForBox(detail, innerWidth, tryFontSize, tryMaxLines);
+        let candidate = '';
+        try {
+          candidate = wrapForBox(detail, innerWidth, tryFontSize, tryMaxLines, true);
+        } catch {
+          continue;
+        }
         const lineCount = candidate ? candidate.split('\n').length : 0;
         const height = lineCount ? lineCount * tryFontSize * 1.34 + 12 : 0;
         if (headingHeight + textGap + height <= innerHeight) {
@@ -1141,10 +1159,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       }
     }
     if (!fittedDetail && detail) {
-      fittedDetail = wrapForBox(detail, innerWidth, 30, 1);
-      fittedFontSize = 30;
-      fittedMaxLines = 1;
-      detailHeight = fittedDetail ? 30 * 1.34 + 12 : 0;
+      throw new Error('Evidence 內文超出卡片（30px／1 行仍放不下）：' + detail.slice(0, 40));
     }
     detailFontSize = fittedFontSize;
     detailMaxLines = fittedMaxLines;
@@ -1275,8 +1290,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const valFont = heroVal.length > 10 ? 44 : 56;
         const valHeight = Math.round(valFont * 1.38 + 14);
         const subCopy = [labelText, detailText].filter(Boolean).join('\n');
-        // 內文字體下限 42px：卡片副標固定 42px，最多 2 行，寧可刪字不縮字。
-        const subWrapped = wrapForBox(subCopy, innerW, 42, 2);
+        // Q-R1：內文字體下限 42px：卡片副標固定 42px，最多 2 行，寧可刪字不縮字。
+        // 副標超出行數時以「…」截斷是靜默截斷（與 P 輪 evidence 同類缺陷）：
+        // rejectOverflow 偵測到就直接炸掉，Python 端 preflight 應先拆頁。
+        const subWrapped = wrapForBox(subCopy, innerW, 42, 2, true);
         const subLines = subWrapped ? subWrapped.split('\n').length : 1;
         const subHeight = Math.round(subLines * 42 * 1.44 + 14);
         const groupTop = 35 - (valHeight + 22 + subHeight) / 2;
@@ -1350,7 +1367,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
           textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
           fontSize={42} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
-          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 42, 3)}
+          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 42, 3, true)}
         </Txt>,
       );
     });
@@ -1485,7 +1502,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Txt ref={docTitleRef} x={0} y={-360} width={1480} height={110}
         textAlign={'left'} textWrap={true} fontFamily={'Noto Sans CJK TC'}
         fontSize={52} fontWeight={900} fill={'#1f2937'} opacity={0}>
-        {wrapForBox(title, 1400, 52, 2)}
+        {wrapForBox(title, 1400, 52, 2, true)}
       </Txt>,
     );
     if (isNews && scene.source) {
@@ -1512,7 +1529,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     for (const [index, paragraph] of paragraphs.entries()) {
       const text = paragraph.text || '';
       if (!text) continue;
-      const wrapped = wrapForBox(text, 1400, 40, 3);
+      const wrapped = wrapForBox(text, 1400, 40, 3, true);
       const lineCount = wrapped ? wrapped.split('\n').length : 0;
       const blockHeight = Math.max(72, lineCount * 40 * 1.4 + 24);
       const blockCenterY = paragraphTop + blockHeight / 2;
