@@ -50,6 +50,7 @@ from media.story_slides import (
     _broll_background_html, _slide_html, dedupe_slide_lines, resolve_manual_visual_assets,
     resolve_story_layout_variant, resolve_story_visual_asset, assign_story_layouts,
 )
+from media.native_charts import resolve_native_chart
 from media.branding import (
     build_intro_animation_filter,
     create_intro_frame as create_brand_intro_frame,
@@ -674,11 +675,14 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
     """Return recoverable B-roll QA failures that should use the native animated slide.
 
     Only hard faults trigger a remake: confirmed black/undecodable frames
-    or a sustained visual stall. A CLIP relevance rejection stays a
-    warning (see _story_scene_warning_codes): the clip was already
-    accepted by the editor keyword rule at selection time, with CLIP only
-    vetoing the wholly unrelated, so a low rendered-frame CLIP mean must
-    not discard the downloaded footage and rebuild the whole scene.
+    or a sustained visual stall. F2 (2026-12-12): a rendered-frame CLIP
+    relevance rejection is now also a remake trigger — a scene whose sampled
+    frames are semantically rejected against its own query must swap the
+    material or fall back to the native/chart visual; it must not ship as
+    generic filler on a warning. Only a *confirmed* rejection remakes:
+    "unavailable"/"partial" diagnostics (CLIP model missing, too few frames)
+    stay warnings, never a remake. A chart_spec scene keeps its chart: the
+    fallback page preserves chart/chart_path, only the B-roll is cleared.
     """
     if not has_broll:
         return []
@@ -691,6 +695,10 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
     }
     if hard_codes.intersection({"dark_frames_detected", "no_frames_sampled"}):
         reasons.append("black_or_undecodable_frames")
+
+    relevance = preflight.get("scene_relevance") or {}
+    if relevance.get("status") == "rejected" or int(relevance.get("rejected") or 0) > 0:
+        reasons.append("broll_relevance_rejected")
 
     frame_warnings = (
         (preflight.get("frame_qa") or {}).get("warnings") or []
@@ -720,10 +728,8 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
             reasons.append("sustained_visual_stall")
             break
 
-    # A rendered-frame CLIP rejection is advisory only: the scene keeps
-    # its editor-accepted footage and the warning code is recorded by
-    # _story_scene_warning_codes. Remaking the scene natively would drop
-    # the downloaded assets from the ledger.
+    # F2：相關性被拒已是重製觸發條件（見上），不再只是警告；被拒的素材
+    # 仍保留在帳本裡（呼叫端處理），重製不抹掉已下載素材的紀錄。
     if preflight.get("status") == "failed" and not reasons:
         reasons.append("broll_scene_preflight_failed")
     return reasons
@@ -1042,7 +1048,7 @@ def render_main_story(story, production_core=None):
                 "policy": {
                     "technical_failure": "stop_immediately",
                     "persistent_black_frames": "stop_immediately",
-                    "broll_relevance_failure": "record_warning_and_keep_selected_visual",
+                    "broll_relevance_failure": "remake_scene_natively_without_rejected_clip",
                     "motion_and_visual_relevance_warnings": "record_and_continue",
                     "final_full_video_qa": "still_required",
                 },
@@ -1091,6 +1097,22 @@ def render_main_story(story, production_core=None):
                             else "deterministic_content_fallback"
                         ),
                     }, ensure_ascii=False))
+                    # F2：程式繪製的原生說明圖（chart_spec）優先於 B-roll。
+                    # 必須在 normalize_scene 之前解析：visual_type 才會是
+                    # native、composition 才會是 none，且圖表路徑會進 scene
+                    # cache key；否則本頁仍會去搜尋通用 B-roll 素材。
+                    native_chart = resolve_native_chart(
+                        item["page"],
+                        os.path.join(
+                            os.path.dirname(os.path.abspath(story_layout_audit_path)),
+                            "native_charts",
+                        ),
+                    )
+                    if native_chart:
+                        print(
+                            f"[Minimal] 第 {i + 1} 頁使用原生程式圖表作為主視覺："
+                            f"{native_chart['chart_path']}，不搜尋 B-roll。"
+                        )
                     scene = normalize_scene(
                         {
                             **item["page"],
@@ -2553,14 +2575,23 @@ def render_short_story(story, main_result, production_core=None):
                         cache_success=True,
                         explicit_scenes=short_query_is_authored,
                         source_text=_page_source_text(item["page"]),
+                        # F3：直式取不到時改取主片橫式素材（同一套編輯器＋
+                        # CLIP 檢驗），Shorts 以 object-fit: cover 裁切顯示；
+                        # 備援方向的素材不寫進直式快取，見 resolve_scene_asset。
+                        fallback_orientation=broll_engine.HORIZONTAL,
+                    )
+                    short_broll_fallback = bool(
+                        short_broll_path
+                        and production_core.last_asset_fallback_orientation
                     )
                 except Exception as error:
                     print(f"[Minimal Shorts] 第 {i + 1} 段 Pixabay 搜尋失敗，改用動態背景：{error}")
                     short_broll_path = None
+                    short_broll_fallback = False
                 if not short_broll_path:
                     print(
-                        f"[Minimal Shorts] 第 {i + 1} 段沒有可用直式素材，"
-                        "不使用橫式素材硬裁切，改用原生動態背景。"
+                        f"[Minimal Shorts] 第 {i + 1} 段直式與橫式備援都沒有可用素材，"
+                        "改用原生動態背景。"
                     )
                 if not short_broll_path or not os.path.isfile(short_broll_path):
                     short_broll_path = None
@@ -2579,7 +2610,10 @@ def render_short_story(story, main_result, production_core=None):
                     "end_seconds": round(short_visual_cursor + clip_duration, 3),
                     "duration_seconds": round(clip_duration, 3),
                     "orientation": "vertical",
-                    "source": "Pixabay" if short_broll_path else "native_fallback",
+                    "source": (
+                        "pixabay_horizontal_crop" if short_broll_fallback
+                        else "Pixabay" if short_broll_path else "native_fallback"
+                    ),
                     "query": " ".join(short_broll_query) if isinstance(short_broll_query, list) else str(short_broll_query or ""),
                     "query_origin": "authored_scene" if short_query_is_authored else "deterministic_fallback",
                     "title": str(item["page"].get("big") or story.get("topic_title", "")),
