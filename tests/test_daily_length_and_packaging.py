@@ -243,14 +243,15 @@ class ThumbnailPackagingTests(unittest.TestCase):
 
 
 class RenderWorkflowTests(unittest.TestCase):
-    def test_daily_render_runs_weekdays_only_at_utc_1915(self):
+    def test_daily_render_runs_weekdays_only_at_utc_2100_sun_thu(self):
         text = (REPO_ROOT / ".github" / "workflows" / "render.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("- cron: '15 19 * * 1-5'", text)
-        self.assertNotIn("- cron: '15 19 * * *'", text)
-        self.assertIn("UTC 19:15", text)
-        self.assertIn("台灣時間 03:15", text)
+        # 台灣週一至週五 05:00 = UTC 週日～週四 21:00（台灣比 UTC 快 8 小時）。
+        self.assertIn("- cron: '0 21 * * 0-4'", text)
+        self.assertNotIn("- cron: '0 21 * * 1-5'", text)
+        self.assertIn("UTC 週日 21:00", text)
+        self.assertIn("台灣週一 05:00", text)
 
     def test_saturday_special_topic_schedule_is_untouched(self):
         text = (REPO_ROOT / ".github" / "workflows" / "special_topic.yml").read_text(
