@@ -14,7 +14,10 @@ async function main() {
   // so its own cleanup and final mux target the same directory.
   const outputDir = path.relative(process.cwd(), path.dirname(output)) || '.';
   const outputFile = path.basename(output);
-  const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage']};
+  // pipe: true：Puppeteer 預設用 --remote-debugging-port 連瀏覽器；Hatch
+  // 沙箱 Chromium 沒有對外網路，必須改走 pipe（Playwright 本來就用 pipe）。
+  // 標準 Chromium 也支援 pipe，CI 不受影響。
+  const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage'], pipe: true};
   if (payload.chromium) puppeteer.executablePath = payload.chromium;
   const result = await renderVideo({
     projectFile: './src/project.ts',
@@ -57,5 +60,7 @@ async function main() {
 
 main().catch(error => {
   process.stderr.write('[REVIDEO_RENDER_FAILED] ' + (error?.stack || error) + '\n');
-  process.exitCode = 1;
+  // 失敗時立刻退出：Vite server 會讓 event loop 繼續活著，否則呼叫端
+  // 要等到自己的 timeout（240s）才會發現渲染早就失敗了。
+  process.exit(1);
 });
