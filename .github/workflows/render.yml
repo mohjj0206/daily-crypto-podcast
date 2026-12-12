@@ -29,6 +29,11 @@ on:
         required: false
         default: true
         type: boolean
+      reuse_script:
+        description: '重用 Muse 寫好的當日劇本快取（cache_last_script.json），跳過 Gemini 產稿；排程觸發時自動判斷，不用手動開'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -70,6 +75,27 @@ jobs:
       - name: Checkout repository
         id: checkout
         uses: actions/checkout@v4
+
+      - name: 決定是否重用 Muse 劇本快取
+        id: reuse_script_decision
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            REUSE="${{ inputs.reuse_script || 'false' }}"
+          else
+            # 排程觸發：只有 cache_last_script.json 存在、且其 cache_date
+            # 等於今天（台灣時間）才重用；否則走原來的 Gemini 路線。
+            # 日期用 UTC+8 換算，不依賴容器內的時區資料庫。
+            TODAY="$(python3 -c "from datetime import datetime, timezone, timedelta; print((datetime.now(timezone.utc) + timedelta(hours=8)).date().isoformat())")"
+            CACHE_DATE="$(python3 -c "import json; print(json.load(open('cache_last_script.json')).get('cache_date',''))" 2>/dev/null || echo "")"
+            if [ -f cache_last_script.json ] && [ -n "$CACHE_DATE" ] && [ "$CACHE_DATE" = "$TODAY" ]; then
+              REUSE="true"
+            else
+              REUSE="false"
+            fi
+          fi
+          echo "reuse=$REUSE" >> "$GITHUB_OUTPUT"
+          echo "[REUSE_SCRIPT] 決定重用劇本：$REUSE（事件：${{ github.event_name }}）"
 
 
       - name: Restore cross-run production learning history
@@ -126,6 +152,9 @@ jobs:
         id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          # 重用 Muse 寫好的當日劇本快取時，script_writer 會跳過 Gemini 產稿；
+          # 沒快取或快取過期時，load_cached_script 會拒絕並走原來路線。
+          REUSE_SCRIPT: ${{ steps.reuse_script_decision.outputs.reuse }}
           ASR_AUDIT_ENABLED: 'true'
           REVIDEO_ENABLED: 'true'
           ASR_MODEL: base
