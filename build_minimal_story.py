@@ -516,6 +516,15 @@ def _mux_story_avatars(video_path, audio_path, output_path, subtitle_path, speak
         raise
 
 
+def _node_error_tail():
+    """H1：最近一次 Revideo node 渲染失敗的 stderr 尾段（見 revideo_renderer.LAST_NODE_ERROR_TAIL）。"""
+    try:
+        from media import revideo_renderer
+        return str(revideo_renderer.LAST_NODE_ERROR_TAIL or "")
+    except Exception:
+        return ""
+
+
 def _write_story_scene_preflight(report, path="story_scene_preflight.json"):
     """Persist scene-by-scene QA evidence immediately so failed runs remain diagnosable."""
     report["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -1308,13 +1317,16 @@ def render_main_story(story, production_core=None):
                         "targetclosederror", "target page", "browser has been closed",
                     ))
                     if not retryable_browser_error:
-                        scene_preflight["scenes"].append({
+                        failure_record = {
                             "scene": i + 1,
                             "title": str(item["page"].get("big") or ""),
                             "stage": "slide_render",
                             "status": "failed",
                             "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
-                        })
+                        }
+                        if _node_error_tail():
+                            failure_record["node_error_tail"] = _node_error_tail()
+                        scene_preflight["scenes"].append(failure_record)
                         scene_preflight["status"] = "failed"
                         scene_preflight["failure_scene"] = i + 1
                         _write_story_scene_preflight(scene_preflight)
@@ -1350,25 +1362,31 @@ def render_main_story(story, production_core=None):
                             context="Mini Story Main",
                         )
                     except Exception as retry_error:
-                        scene_preflight["scenes"].append({
+                        failure_record = {
                             "scene": i + 1,
                             "title": str(item["page"].get("big") or ""),
                             "stage": "slide_render_retry",
                             "status": "failed",
                             "failure_reason": f"{type(retry_error).__name__}: {str(retry_error)[:1000]}",
-                        })
+                        }
+                        if _node_error_tail():
+                            failure_record["node_error_tail"] = _node_error_tail()
+                        scene_preflight["scenes"].append(failure_record)
                         scene_preflight["status"] = "failed"
                         scene_preflight["failure_scene"] = i + 1
                         _write_story_scene_preflight(scene_preflight)
                         raise
                 except Exception as render_error:
-                    scene_preflight["scenes"].append({
+                    failure_record = {
                         "scene": i + 1,
                         "title": str(item["page"].get("big") or ""),
                         "stage": "slide_render",
                         "status": "failed",
                         "failure_reason": f"{type(render_error).__name__}: {str(render_error)[:1000]}",
-                    })
+                    }
+                    if _node_error_tail():
+                        failure_record["node_error_tail"] = _node_error_tail()
+                    scene_preflight["scenes"].append(failure_record)
                     scene_preflight["status"] = "failed"
                     scene_preflight["failure_scene"] = i + 1
                     _write_story_scene_preflight(scene_preflight)
@@ -2178,20 +2196,29 @@ background:radial-gradient(120% 90% at 50% 18%,#12305a 0%,#0a1122 42%,#05070f 10
 .coin-dock{{position:absolute;top:48px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:18px;align-items:center;}}
 .coin-badge{{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:22px;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.95);}}
 .coin-badge img{{width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6));}}
- .broll{{position:absolute;inset:0 0 auto;width:100%;height:72%;object-fit:cover;z-index:2;opacity:1;
-animation:none;}}
+ .broll{{position:absolute;inset:0 0 auto;width:100%;height:47%;object-fit:cover;z-index:2;opacity:1;
+animation:none;border-bottom:4px solid rgba(251,191,36,.85);}}
 .dark-mask{{display:none;}}
-/* 文字停在上方 70%。下方留給字幕與主持人，避免卡字壓到頭像。 */
-.copy{{position:absolute;left:52px;right:52px;top:220px;bottom:31%;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center;}}
+/* H7（Mo 2026-12-12）：視覺與文字分區，不混在一起——視覺只佔上方 47%，
+   文字在下方深色區（940px 起），不再疊在影片／照片上面。下方 360px
+   留給字幕與主持人，避免卡字壓到頭像。 */
+.copy{{position:absolute;left:52px;right:52px;top:940px;bottom:360px;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;}}
 .stage.has-broll .copy{{animation:none !important;}}
 @keyframes storyShortBroll{{0%,68%,94%,100%{{opacity:0;}}72%,90%{{opacity:1;}}}}
 @keyframes storyShortSlide{{0%,68%,94%,100%{{opacity:1;}}72%,90%{{opacity:0;}}}}
 .broll{{opacity:1;animation:none;transition:opacity .65s ease;}}
+/* H7：靜幀（照片／圖表）加慢速推鏡，全幅靜幀＋動態，不再用循環影片湊時間。
+   --broll-cycle 是本 beat 長度（stage 行內樣式，8–18s）。 */
+@keyframes shortStillZoom{{from{{transform:scale(1);}}to{{transform:scale(1.09);}}}}
+.broll-image{{animation:shortStillZoom var(--broll-cycle,12s) ease-out forwards;transform-origin:50% 42%;}}
 .kicker{{color:#7dd3fc;font-size:28px;font-weight:900;letter-spacing:8px;text-shadow:0 2px 12px rgba(0,0,0,.9);}}
 .big{{color:#fbbf24;font-size:{title_size}px;font-weight:900;line-height:1.18;max-width:100%;word-break:keep-all;overflow-wrap:normal;line-break:strict;white-space:normal;
+/* H6：Shorts beat 1 黃色標題曾直接壓在溫度計照片的儀表盤上、部分字看不見。
+   標題改加深色底板（與 .line 同款），不再裸貼在 B-roll 上。 */
+background:rgba(4,12,26,.88);border-radius:18px;padding:18px 24px;box-shadow:0 8px 28px rgba(0,0,0,.45);
 text-shadow:0 6px 28px rgba(251,191,36,.55);animation:none !important;opacity:1 !important;transform:none !important;}}
 .lines{{display:flex;flex-direction:column;gap:18px;align-items:stretch;}}
-.line{{font-size:40px;font-weight:800;color:#f8fafc;opacity:0;visibility:hidden;max-width:100%;min-height:112px;box-sizing:border-box;word-break:keep-all;overflow-wrap:normal;line-break:strict;text-align:left;line-height:1.35;padding:22px 26px 22px 28px;border:1px solid rgba(125,211,252,.4);border-left:8px solid #38bdf8;border-radius:18px;background:rgba(4,12,26,.9);box-shadow:0 16px 36px rgba(0,0,0,.35);
+.line{{font-size:38px;font-weight:800;color:#f8fafc;opacity:0;visibility:hidden;max-width:100%;min-height:96px;box-sizing:border-box;word-break:keep-all;overflow-wrap:normal;line-break:strict;text-align:left;line-height:1.35;padding:22px 26px 22px 28px;border:1px solid rgba(125,211,252,.4);border-left:8px solid #38bdf8;border-radius:18px;background:rgba(4,12,26,.9);box-shadow:0 16px 36px rgba(0,0,0,.35);
 transition:opacity .35s,transform .35s,border-color .35s,box-shadow .35s;}}
 .line.active{{opacity:1;visibility:visible;transform:translateY(0);border-left-color:#fbbf24;border-color:rgba(251,191,36,.85);
 box-shadow:0 0 32px rgba(251,191,36,.28),0 16px 36px rgba(0,0,0,.4);}}
@@ -2206,8 +2233,9 @@ const nodes=[].slice.call(document.querySelectorAll(".line"));const times={revea
 let start=null;
 const broll=document.querySelector(".broll");
 if(broll){{
-const hideBroll=()=>{{broll.style.opacity="0";window.setTimeout(()=>broll.pause(),700);}};
-broll.addEventListener("ended",hideBroll,{{once:true}});
+// H7：影片不循環，播完停在最後一幀（不再播完淡出露底色，也不再重播）。
+const holdLastFrame=()=>{{broll.pause();}};
+broll.addEventListener("ended",holdLastFrame,{{once:true}});
 }}
 function apply(a){{for(let i=0;i<nodes.length;i++){{nodes[i].classList.remove("active","done");
 if(i<a)nodes[i].classList.add("done");else if(i===a)nodes[i].classList.add("active");}}}}
@@ -2494,6 +2522,25 @@ def assign_story_short_timing(scenes, segment_durations, *, cta_seconds=SHORT_CT
     }
 
 
+def _probe_short_media_duration_seconds(path):
+    """ffprobe 讀媒體時長（秒）；讀不到回傳 None（呼叫端視為不適用）。"""
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(path),
+            ],
+            check=True, capture_output=True, text=True, timeout=20,
+        )
+        return float((result.stdout or "").strip())
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+        return None
+
+
+def _is_short_video_path(path):
+    return str(path or "").lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv"))
+
+
 def render_short_story(story, main_result, production_core=None):
     production_core = production_core or ProductionCore(
         "minimal_story", broll_engine=broll_engine
@@ -2630,6 +2677,35 @@ def render_short_story(story, main_result, production_core=None):
                         f"[Minimal Shorts] 第 {i + 1} 段沒有通過相關性檢查的背景影片，"
                         "改用原生動態背景；不以無關素材補位，也不因此中止整支 Shorts。"
                     )
+                # H7（Mo 2026-12-12）：Shorts 背景影片必須蓋滿本 beat，否則不要
+                # 拿 8 秒短片循環湊滿時間（量額溫影片一直重播就是這樣來的）。
+                # 蓋不滿時改用照片動態推鏡：單張已驗證照片、整段長度、不循環；
+                # 照片也取不到才用原生動態背景。
+                if short_broll_path and _is_short_video_path(short_broll_path):
+                    short_video_seconds = _probe_short_media_duration_seconds(short_broll_path)
+                    if short_video_seconds is None or short_video_seconds < clip_duration - 0.5:
+                        print(
+                            f"[Minimal Shorts] 第 {i + 1} 段影片只有 "
+                            f"{short_video_seconds if short_video_seconds is not None else '未知'}s、"
+                            f"蓋不滿 {clip_duration:.1f}s，改用照片動態推鏡，不循環短片。"
+                        )
+                        image_reel_path = None
+                        try:
+                            image_reel_path = production_core.broll_engine.fetch_pixabay_image_reel(
+                                short_broll_query, clip_duration,
+                                orientation=broll_engine.VERTICAL,
+                                image_types=("photo",), motion="slow_zoom_in",
+                                explicit_scenes=short_query_is_authored,
+                                source_text=_page_source_text(item["page"]),
+                            )
+                        except Exception as error:
+                            print(f"[Minimal Shorts] 第 {i + 1} 段照片動態推鏡失敗，改用原生動態背景：{error}")
+                        short_broll_path = (
+                            image_reel_path
+                            if image_reel_path and os.path.isfile(image_reel_path)
+                            else None
+                        )
+                        short_broll_fallback = False
                 page_text = " ".join(
                     [str(item["page"].get("big") or story.get("topic_title", ""))]
                     + [str(value) for value in (item["page"].get("lines") or [])]
