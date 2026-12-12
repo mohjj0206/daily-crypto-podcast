@@ -114,7 +114,7 @@ class ContextualReactionTimelineTests(unittest.TestCase):
         events = [{"start": 4, "end": 5, "text": "市場出現驚人數據"}]
         speakers = {"F": [(0, 3)], "M": [(5, 7)]}
         result = build_reaction_intervals(events, speakers)
-        self.assertEqual(result, {"cat": [], "dog": [], "cat_nod_smug": []})
+        self.assertEqual(result, {"cat": [], "dog": [], "cat_nod_smug": [], "cat_laugh": []})
 
     def test_cat_nod_smug_appears_for_validated_insight_even_when_dog_is_speaking(self):
         events = [
