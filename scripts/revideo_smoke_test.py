@@ -97,6 +97,27 @@ def main():
         "Revideo native layout smoke", frame_count=60,
         output_path=str(native_output), audit_path=str(audit),
     )
+    # G2：原生 process_flow＋標題-only steps（run 48917004431 直接死因）。
+    # MVRV S1 的 steps 是純字串，_items 產生 {"label": ..., "detail": ""}；
+    # 標題-only 卡片在 addCard 讀 innerHeight 決定行數，宣告順序錯就 TDZ
+    # 整幕死亡。舊 smoke 只有帶 detail 的 process_flow，從未觸發此分支。
+    title_only_scene = {
+        "title": "MVRV 是溫度計",
+        "layout": "process_flow",
+        "visual_elements": {
+            "steps": [
+                "MVRV 量的是全市場平均獲利狀態",
+                "低於 1 不保證見底",
+                "高於 3.5 不代表明天必跌",
+            ]
+        },
+    }
+    title_only_output = root / "revideo_smoke_native_process_flow_title_only.mp4"
+    render_slide_video(
+        5, title_only_scene, 2.0, [0.2, 0.8, 1.4], None, None,
+        "Revideo native title-only process flow smoke", frame_count=60,
+        output_path=str(title_only_output), audit_path=str(audit),
+    )
     # Exercise every native slide family with real 1080p frames. This catches
     # typography regressions in comparison/evidence/timeline/data cards before
     # a full episode render is attempted.
@@ -154,7 +175,7 @@ def main():
         )
         layout_outputs.append(output)
 
-    outputs = (image_output, video_output, native_output, chart_output, *layout_outputs)
+    outputs = (image_output, video_output, native_output, chart_output, title_only_output, *layout_outputs)
     for output in outputs:
         if not output.is_file() or output.stat().st_size < 1024:
             raise RuntimeError("Revideo smoke render did not produce an MP4: " + str(output))
