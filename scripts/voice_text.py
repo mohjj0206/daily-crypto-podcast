@@ -84,6 +84,32 @@ _CLAUSE_RATE_JITTER = (1.00, 1.03, 0.97)
 # scripts/small_scale_verify.py），男聲 ≥2.8st。
 PITCH_SCALE_BY_VOICE = {"female": 1.25, "male": 1.0}
 
+# E 方案（2026-12-12，H5，取代 D 方案的子句級跳音做法）：句內音高輪廓。
+# D 方案停滯的原因（女聲實測 2.73→2.78st，第 4 次失敗）：驗收量測
+# scripts/measure_narration_prosody.py 算的是「3 秒窗內」的 F0 標準差，
+# 不是句間中位數的標準差。D 方案把音高跳動放在子句邊界，一個 3 秒窗
+# 裡大多只有一個子句，窗內 F0 幾乎是同一音高＋自然語調，SSML 跳音
+# 再大也進不了窗內標準差；紙面句間標準差（女 3.96st）因此系統性高估
+# 實測（女 2.78st）。E 方案改在「每個子句內部」做音高輪廓：把一句話
+# 切成起／承／轉三段，每段各給一個音高（依情緒上升、下降或波浪），
+# 讓 3 秒窗內真的有音高在動。D 方案的敘事角色調整與對比輪替保留為
+# 子句基準音高；輪廓只在基準上疊加，不改情緒判斷。
+# 輪廓偏移（半音，不乘 pitch_scale）：第一段永遠是 0，
+# 即子句基準音高不變（現有測試契約：單子句 [serious] 仍是 -5.0st），
+# 後兩段才偏離基準——窗內 F0 由後兩段拉開。疑問句一律句尾上揚。
+# 偏移不乘 scale：女聲基準已 ×1.25，再乘會把後段頂到 ±10st 箝制，
+# 兩段同時箝制在 -10.0st 反而吃掉輪廓形狀。
+# 疑問句輪廓是 (0, 1, 3)：疑問基準已含舊版 +2.0st 抬升（測試契約：
+# [analytical] 問句第一段 +4.0st），輪廓只再加句尾上揚，末段 +7.0st。
+_CLAUSE_PITCH_CONTOUR = {
+    "excited": (0.0, 2.0, 4.0),
+    "debate": (0.0, 2.0, 4.0),
+    "serious": (0.0, -2.0, -3.5),
+    "data": (0.0, 4.0, 0.0),
+    "analytical": (0.0, 4.0, -1.0),
+}
+_QUESTION_PITCH_CONTOUR = (0.0, 1.0, 3.0)
+
 # 連續同情緒對比輪替：同一情緒連續出現 3 句以上時，從第 3 句起交替
 # ±CONTRAST_PITCH_ST，避免整段嚴肅句全部擠在同一個音高（MVRV 草稿
 # serious 佔 24/46 行，是韻律拉不開的主因之一）。這是韻律層面的對比
@@ -350,6 +376,103 @@ def pronounce_for_tts(text):
     return s
 
 
+def _split_contour_segments(text):
+    """E 方案：把一個子句切成最多三段，供句內音高輪廓使用。
+
+    優先在頓號／逗號／分號處切（標點留在前一段尾）；沒有標點且夠長
+    （≥12 字）時按字數均分三段；短句不切（單一 prosody，基準音高不變）。
+    切點不落在 HTML 實體（&...;）中間，也不切斷數字詞組（九千四百二十五
+    點七四萬元 必須整段在同一個 prosody 內，TTS 才會連讀）與對比詞組
+    （真正重要的是／但是 等，否則 <emphasis> 標記套不上）。
+    """
+    plain = str(text or "")
+    if not plain:
+        return []
+    parts = re.split(r"(?<=[，、；])", plain)
+    parts = [part for part in parts if part]
+    if len(parts) >= 3:
+        return parts[:3] if len(parts) == 3 else [parts[0], parts[1], "".join(parts[2:])]
+    if len(parts) == 2:
+        return parts
+    if len(plain) < 12:
+        return [plain]
+    chars = list(plain)
+    third = max(1, len(chars) // 3)
+    cuts = [third, third * 2]
+    # 數字詞組的字元集（pronounce_for_tts 已把阿拉伯數字轉成中文讀法，
+    # 故以中文數字為主，阿拉伯數字與小數點也一併保護）。
+    _NUMERAL_CHARS = set("0123456789零〇一二兩三四五六七八九十百千萬億點.．％%元角分")
+    # 對比詞組：與下方的 <emphasis level="strong"> 規則同一份詞表。
+    _NO_SPLIT_PHRASES = (
+        "關鍵在於", "真正重要的是", "不能忽略", "核心問題", "但這不代表",
+        "反過來看", "反過來", "值得注意的是", "最重要的是", "原因在於",
+        "真正的問題", "換句話說", "需要注意的是", "但是", "可是", "不過", "然而",
+    )
+
+    def _protected_spans():
+        """切點不可落入的區間（左閉右開）：數字詞組與對比詞組。"""
+        spans = []
+        index = 0
+        while index < len(chars):
+            if chars[index] in _NUMERAL_CHARS:
+                end = index
+                while end < len(chars) and chars[end] in _NUMERAL_CHARS:
+                    end += 1
+                spans.append((index, end))
+                index = end
+            else:
+                index += 1
+        for phrase in _NO_SPLIT_PHRASES:
+            pos = plain.find(phrase)
+            while pos != -1:
+                spans.append((pos, pos + len(phrase)))
+                pos = plain.find(phrase, pos + 1)
+        return spans
+
+    spans = _protected_spans()
+
+    def _valid_cut(index):
+        return all(not (start < index < end) for start, end in spans)
+
+    def _safe_cut(index):
+        while index < len(chars) and chars[index] == ";":
+            index += 1
+        window = "".join(chars[max(0, index - 6):index])
+        if "&" in window and ";" not in window:
+            while index < len(chars) and chars[index] != ";":
+                index += 1
+            index += 1
+        index = min(max(index, 1), len(chars) - 1)
+        if _valid_cut(index):
+            return index
+        # 切點落在受保護區間內：先往後移到區間尾端，區間已到句尾時
+        # 改往前移到區間開頭；前後都無合法位置時回傳 1（呼叫端再降級）。
+        forward = index
+        while forward < len(chars) and not _valid_cut(forward):
+            forward += 1
+        if forward < len(chars):
+            return forward
+        backward = index
+        while backward > 1 and not _valid_cut(backward):
+            backward -= 1
+        return backward
+
+    cut1 = _safe_cut(cuts[0])
+    if not _valid_cut(cut1):
+        return [plain]
+    cut2 = _safe_cut(cuts[1])
+    if cut2 <= cut1 or not _valid_cut(cut2):
+        # 三段切不開（例如數字詞組佔滿整句）：找 cut1 之後第一個合法切點，
+        # 沒有就只切兩段，數字詞組仍完整留在第二段。
+        later = cut1 + 1
+        while later < len(chars) and not _valid_cut(later):
+            later += 1
+        if later >= len(chars):
+            return ["".join(chars[:cut1]), "".join(chars[cut1:])]
+        cut2 = later
+    return ["".join(chars[:cut1]), "".join(chars[cut1:cut2]), "".join(chars[cut2:])]
+
+
 def build_ssml_inner(text, uniform_audio_rate=False, pitch_scale=1.0):
     """Build emotion-aware SSML；逐句 prosody 同時控制語速與音高。
 
@@ -358,7 +481,10 @@ def build_ssml_inner(text, uniform_audio_rate=False, pitch_scale=1.0):
     audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。
     pitch_scale：音高幅度倍率（F1 按嗓音校正：女聲 1.25、男聲 1.0）。
     基準音高、敘事角色調整、疑問抬升與微抖動都同倍率放大，結果箝制在
-    ±10.0st 內；語速不受 pitch_scale 影響。"""
+    ±10.0st 內；語速不受 pitch_scale 影響。E 方案（H5）：每個子句再切
+    最多三段，後兩段按情緒輪廓偏離基準（輪廓偏移不乘 pitch_scale，
+    避免女聲基準已 ×1.25 後又頂到 ±10st 箝制），讓 3 秒窗內真的有音高
+    在動；短句不切，第一段永遠是子句基準音高。"""
     raw = str(text or "")
     rendered = []
     clause_counter = [0]
@@ -382,21 +508,12 @@ def build_ssml_inner(text, uniform_audio_rate=False, pitch_scale=1.0):
             lambda match: match.group(0).replace(",", "").replace("，", "").replace("$", ""), spoken
         )
         spoken = html.escape(spoken, quote=False)
-        # 僅對純整數套用適度停頓與強調，不使用 <say-as interpret-as="cardinal">，
-        # 避免 Google Cloud TTS（cmn-TW）在相鄰小數或中文單位時靜默略過數字。
-        spoken = re.sub(
-            r"(?<![.\d])(\d{3,})(?![.\d])",
-            r'<break time="160ms"/><emphasis level="moderate">\1</emphasis>',
-            spoken,
-        )
-        spoken = re.sub(
-            r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
-            r"但這不代表|反過來看|反過來|值得注意的是|最重要的是|"
-            r"原因在於|真正的問題|換句話說|需要注意的是|"
-            r"但是|可是|不過|然而)",
-            r'<emphasis level="strong">\1</emphasis>',
-            spoken,
-        )
+        # E 方案（H5）：句內音高輪廓。先把子句切成最多三段（標點處切，
+        # 短句不切），每段各給一個音高：第一段＝子句基準音高（D 方案的
+        # 角色調整／對比輪替／疑問抬升都算在基準裡），後兩段按情緒輪廓
+        # 偏離基準，讓 3 秒窗內真的有音高在動。強調與停頓標記按段套用，
+        # 避免把 <emphasis> 標籤從中間切開。
+        segments = _split_contour_segments(spoken)
         # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
         is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
         style = _EMOTION[emotion]
@@ -419,42 +536,60 @@ def build_ssml_inner(text, uniform_audio_rate=False, pitch_scale=1.0):
                 CONTRAST_PITCH_ST if emotion_run["count"] % 2 == 1
                 else -CONTRAST_PITCH_ST
             )
+        base_pitch = float(str(style["pitch"]).replace("st", ""))
         if is_question and emotion != "debate":
-            # 疑問句在段落基準音高上抬升 2.0st（不是固定 +2.0st 絕對值）：
-            # 舊版絕對值讓全片四成子句都擠在 +2.0st，段落中位數失去對比；
-            # 相對抬升讓嚴肅提問留在低音區、分析提問升到高音區，問句本身
-            # 的句尾上揚保留，段落間的音高分布也隨之拉開。
-            base_pitch = float(str(style["pitch"]).replace("st", ""))
-            pitch_value = base_pitch * pitch_scale + 2.0 * pitch_scale + jitter + contrast
-            pitch_value = max(-10.0, min(10.0, pitch_value))
+            # 疑問句保留舊版 +2.0st 抬升（測試契約：[analytical] 問句第一段
+            # +4.0st），句尾上揚再由輪廓後兩段承擔（+1.0／+3.0st），
+            # 不疊加敘事角色調整。
+            clause_pitch = base_pitch * pitch_scale + 2.0 * pitch_scale + jitter + contrast
+            contour = _QUESTION_PITCH_CONTOUR
         else:
-            base_pitch = float(str(style["pitch"]).replace("st", ""))
             role_delta, _role = _clause_role_pitch_delta(
                 clause, emotion, multi_clause=len(clauses) >= 2
             )
-            pitch_value = (
+            clause_pitch = (
                 base_pitch * pitch_scale
                 + role_delta * pitch_scale
                 + jitter + contrast
             )
-            pitch_value = max(-10.0, min(10.0, pitch_value))
-        pitch = f"{pitch_value:+.1f}st"
-        if uniform_audio_rate:
-            prosody = f'<prosody pitch="{pitch}">'
-        else:
-            rate_value = float(str(style["rate"]).rstrip("%")) * _CLAUSE_RATE_JITTER[jitter_index]
-            rate = f"{rate_value:.1f}".rstrip("0").rstrip(".") + "%"
-            prosody = f'<prosody rate="{rate}" pitch="{pitch}">'
-        spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
-        spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
-        # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
-        # [pause] 不是支援的標記（sanitize_text 會直接 strip 掉，不產生停頓），
-        # 不要發明新的 SSML 標籤；停頓只用「……」。
-        spoken = re.sub(r"…{2,}", '<break time="400ms"/>', spoken)
-        spoken = re.sub(r"…", '<break time="250ms"/>', spoken)
-        rendered.append(
-            prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
-        )
+            contour = _CLAUSE_PITCH_CONTOUR.get(emotion, (0.0, 4.0, -1.0))
+        for segment_index, segment in enumerate(segments):
+            segment_pitch = max(
+                -10.0,
+                min(10.0, clause_pitch + contour[min(segment_index, 2)]),
+            )
+            pitch = f"{segment_pitch:+.1f}st"
+            if uniform_audio_rate:
+                prosody = f'<prosody pitch="{pitch}">'
+            else:
+                rate_value = float(str(style["rate"]).rstrip("%")) * _CLAUSE_RATE_JITTER[jitter_index]
+                rate = f"{rate_value:.1f}".rstrip("0").rstrip(".") + "%"
+                prosody = f'<prosody rate="{rate}" pitch="{pitch}">'
+            # 僅對純整數套用適度停頓與強調，不使用 <say-as interpret-as="cardinal">，
+            # 避免 Google Cloud TTS（cmn-TW）在相鄰小數或中文單位時靜默略過數字。
+            segment = re.sub(
+                r"(?<![.\d])(\d{3,})(?![.\d])",
+                r'<break time="160ms"/><emphasis level="moderate">\1</emphasis>',
+                segment,
+            )
+            segment = re.sub(
+                r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
+                r"但這不代表|反過來看|反過來|值得注意的是|最重要的是|"
+                r"原因在於|真正的問題|換句話說|需要注意的是|"
+                r"但是|可是|不過|然而)",
+                r'<emphasis level="strong">\1</emphasis>',
+                segment,
+            )
+            segment = re.sub(r"([，、])", r'\1<break time="110ms"/>', segment)
+            segment = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', segment)
+            # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
+            # [pause] 不是支援的標記（sanitize_text 會直接 strip 掉，不產生停頓），
+            # 不要發明新的 SSML 標籤；停頓只用「……」。
+            segment = re.sub(r"…{2,}", '<break time="400ms"/>', segment)
+            segment = re.sub(r"…", '<break time="250ms"/>', segment)
+            # 只有第一段帶段落開頭的情緒停頓，後段不重複。
+            lead_break = f'<break time="{style["break"]}"/>' if segment_index == 0 else ""
+            rendered.append(prosody + lead_break + segment + "</prosody>")
 
     for paragraph in raw.splitlines() or [raw]:
         paragraph = paragraph.strip()
