@@ -48,6 +48,7 @@ outro_frame.png
 # Downloaded media assets are persisted only in the encrypted Actions cache
 .asset-library-cache/
 assets/media_library/
+assets/manual_staging/
 assets/coin_icons/
 assets/image_cache/
 production_render.log
