@@ -1432,24 +1432,9 @@ def render_main_story(story, production_core=None):
                             "立即改用原生動態版重製本幕，不等整片完成。"
                         )
                         item["page"] = _prepare_native_fallback_page(item["page"])
-                        fallback_out = render_slide_video(
-                            i, item["page"], item["dur"], item["reveal"],
-                            None, browser, label,
-                            coin_context=story.get("topic_title", ""),
-                            frame_count=story_slide_frame_counts[i],
-                            audit_path=story_layout_audit_path,
-                        )
-                        fallback_check = _audit_story_scene_preflight(
-                            fallback_out, segment_duration, "", "full_bleed",
-                            has_broll=False,
-                        )
-                        scene_record["fallback_check"] = fallback_check
-                        scene_record["decision"] = "recovered_with_native_fallback"
-                        scene_record["asset"] = None
-                        scene_record["composition"] = "full_bleed"
-                        # Keep the downloaded footage in the ledger: it was
-                        # fetched and accepted, then rejected by preflight.
-                        # Without this the assets evaporate (asset_ids=[]).
+                        # 保留已下載的素材在帳本：它已下載且通過初篩，之後才被
+                        # 預檢否決；沒有這段，帳本裡會憑空消失（asset_ids=[]）。
+                        # 先算再渲染：重製失敗時仍能保留這筆否決紀錄（G6）。
                         if cached_entry:
                             preflight_rejected_assets = [{
                                 "asset_id": source.get("asset_id"),
@@ -1467,12 +1452,48 @@ def render_main_story(story, production_core=None):
                                     production_core.get_broll_manifest()[broll_manifest_start:]
                                 )
                         preflight_rejected_reasons = list(fallback_reasons)
-                        broll_path = None
-                        has_broll_visual = False
-                        cached_entry = None
-                        cached_broll_record = {}
-                        out = fallback_out
-                        preflight = fallback_check
+                        try:
+                            fallback_out = render_slide_video(
+                                i, item["page"], item["dur"], item["reveal"],
+                                None, browser, label,
+                                coin_context=story.get("topic_title", ""),
+                                frame_count=story_slide_frame_counts[i],
+                                audit_path=story_layout_audit_path,
+                            )
+                        except Exception as remake_error:
+                            # G6：原生重製失敗不應整支片作廢（run 48917004431：
+                            # 一幕重製失敗＝整支片死亡，已渲染的 S1 與已完成的
+                            # TTS 全數作廢）。保留已渲染好的 B-roll 原幕繼續
+                            # 往下走，但本幕在終驗標 hard fail，不可靜默放行
+                            # 被否決的素材；終驗狀態見下方 status 覆寫與
+                            # scene_preflight 整體狀態。
+                            scene_record["native_fallback_render_failed"] = True
+                            scene_record["native_fallback_render_error"] = (
+                                f"{type(remake_error).__name__}: {str(remake_error)[:500]}"
+                            )
+                            scene_record["decision"] = (
+                                "native_fallback_render_failed_kept_broll"
+                            )
+                            print(
+                                f"::error::[Mini Story Scene Preflight] 第 {scene_number} 幕"
+                                "原生重製失敗，保留已渲染的 B-roll 原幕並標記硬失敗："
+                                f"{type(remake_error).__name__}: {remake_error}"
+                            )
+                        else:
+                            fallback_check = _audit_story_scene_preflight(
+                                fallback_out, segment_duration, "", "full_bleed",
+                                has_broll=False,
+                            )
+                            scene_record["fallback_check"] = fallback_check
+                            scene_record["decision"] = "recovered_with_native_fallback"
+                            scene_record["asset"] = None
+                            scene_record["composition"] = "full_bleed"
+                            broll_path = None
+                            has_broll_visual = False
+                            cached_entry = None
+                            cached_broll_record = {}
+                            out = fallback_out
+                            preflight = fallback_check
                     if preflight.get("status") == "failed":
                         scene_record["status"] = "failed"
                         scene_record["failure_reason"] = "persistent_black_or_undecodable_frames"
@@ -1492,6 +1513,14 @@ def render_main_story(story, production_core=None):
                     scene_record["warning_codes"] = warning_codes
                     scene_record["diagnostic_state"] = preflight.get("diagnostic_state", "verified")
                     scene_record["status"] = "warning" if warning_codes else "passed"
+                    if scene_record.get("native_fallback_render_failed"):
+                        # G6：重製失敗的幕即使技術檢查通過，終驗仍須硬失敗，
+                        # 讓整支片跑完、可驗收，但絕不靜默放行被否決的素材。
+                        scene_record["status"] = "failed"
+                        scene_record["failure_reason"] = scene_record.get(
+                            "native_fallback_render_error",
+                            "native_fallback_render_failed",
+                        )
                     scene_record["final_check"] = preflight
                     if warning_codes:
                         print(
@@ -1839,7 +1868,9 @@ def render_main_story(story, production_core=None):
                 "layout_distribution": story_design_summary["layout_distribution"],
             }, ensure_ascii=False))
             scene_preflight["status"] = (
-                "passed_with_warnings"
+                "failed"
+                if any(item.get("status") == "failed" for item in scene_preflight["scenes"])
+                else "passed_with_warnings"
                 if any(item.get("status") == "warning" for item in scene_preflight["scenes"])
                 else "passed"
             )
