@@ -473,6 +473,7 @@ def fetch_pixabay_image(
         EDITOR_GENERIC_TERMS,
         domain_mismatch_reason,
         score_editor_keyword_match,
+        single_word_fallback_queries,
         suggested_editor_keywords,
     )
 
@@ -482,9 +483,24 @@ def fetch_pixabay_image(
         if not [term for term in editor_terms if term not in EDITOR_GENERIC_TERMS]:
             editor_terms = None
 
+    # G3 單詞退回：複合查詢 0 接受時，用查詢裡的前兩個單詞再試一次。
+    # 單詞查詢評分時單詞本身就是計分詞彙（terms=[query]），否則溫度計
+    # 素材對加密詞彙仍是 0 分（run 48917004431）。
+    fallback_words = single_word_fallback_queries(queries)
+    search_queries = list(queries[:2])
+    for word in fallback_words:
+        if word.lower() not in {item.lower() for item in search_queries}:
+            search_queries.append(word)
+
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
-    for query in queries[:2]:
+    fallback_set = {word.lower() for word in fallback_words}
+    for query in search_queries:
+        # 單詞退回查詢用單詞本身計分；複合查詢用編輯器詞彙。
+        query_terms = [query] if query.lower() in fallback_set else (
+            list(editor_terms) if editor_terms else [query])
+        query_terms_or_none = None if query.lower() in fallback_set else (
+            list(editor_terms) if editor_terms else None)
         # Reuse vetted cached photos, but never reuse one already assigned in this episode.
         cached = [
             item for item in pick_assets(
@@ -509,17 +525,13 @@ def fetch_pixabay_image(
         for item in cached:
             # Editor rule first: keyword score decides acceptance; CLIP only
             # vetoes a clearly unrelated image (mean similarity < 0.10).
-            keyword = score_editor_keyword_match(
-                item, list(editor_terms) if editor_terms else [query]
-            )
+            keyword = score_editor_keyword_match(item, query_terms)
             if not keyword.get("accepted"):
                 continue
             # Same domain vetoes as the video path: a sick-child temperature
             # photo must not illustrate a thermometer scene just because its
             # tags contain "temperature".
-            if domain_mismatch_reason(
-                item, query, list(editor_terms) if editor_terms else None
-            ):
+            if domain_mismatch_reason(item, query, query_terms_or_none):
                 continue
             model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
             evidence = get_visual_screening(item, query, model_id)
@@ -543,7 +555,12 @@ def fetch_pixabay_image(
         print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
         return None
     os.makedirs(cache_dir, exist_ok=True)
-    for query in queries[:2]:
+    for query in search_queries:
+        # 單詞退回查詢用單詞本身計分；複合查詢用編輯器詞彙。
+        query_terms = [query] if query.lower() in fallback_set else (
+            list(editor_terms) if editor_terms else [query])
+        query_terms_or_none = None if query.lower() in fallback_set else (
+            list(editor_terms) if editor_terms else None)
         if broll_budget.exhausted("image_api_requests"):
             print("[Asset Library] 本集 Pixabay 圖片搜尋額度已用完，改用原生動態背景。")
             return None
@@ -576,14 +593,14 @@ def fetch_pixabay_image(
                 hit_tags = str(hit.get("tags") or "")
                 keyword = score_editor_keyword_match(
                     {"title": hit_tags, "tags": hit_tags, "creator": hit.get("user")},
-                    list(editor_terms) if editor_terms else [query],
+                    query_terms,
                 )
                 if not keyword.get("accepted"):
                     continue
                 if domain_mismatch_reason(
                     {"title": hit_tags, "tags": hit_tags},
                     query,
-                    list(editor_terms) if editor_terms else None,
+                    query_terms_or_none,
                 ):
                     continue
                 image_url = hit.get("largeImageURL") or hit.get("webformatURL")
