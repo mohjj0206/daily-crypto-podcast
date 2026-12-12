@@ -489,6 +489,24 @@ def _manual_timeline_command(segments, panel_size, output, total, *, gap_fill_pa
     return command
 
 
+def _resolve_manual_source(engine_dir, source):
+    """解析人工素材路徑：相對路徑先對 repo 根目錄解析。
+
+    舊程式用 os.path.isfile(source) 直接判斷，相對路徑的成敗取決於當時
+    CWD 是否為 repo 根目錄；在 Actions 以外的位置執行時會誤判遺失。
+    """
+    source = str(source or "").strip()
+    if not source:
+        return source
+    if os.path.isabs(source) or os.path.isfile(source):
+        return source
+    repo_root = Path(engine_dir).resolve().parent
+    candidate = repo_root / source
+    if candidate.is_file():
+        return str(candidate)
+    return source
+
+
 def _is_auto_curated_manual_asset(item):
     """判斷人工素材是否為自動策展產生（檔案中途遺失時可跳過不擋片）。
 
@@ -520,7 +538,7 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
     staged = []
     for row in schedule:
         item = row["asset"]
-        source = str(item.get("path") or "").strip()
+        source = _resolve_manual_source(engine_dir, str(item.get("path") or "").strip())
         if not source or not os.path.isfile(source):
             if _is_auto_curated_manual_asset(item):
                 print(
