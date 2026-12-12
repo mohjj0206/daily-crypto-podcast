@@ -54,6 +54,43 @@ def estimate_f0_track(samples, rate=16000, frame_s=0.05, hop_s=0.025):
     return np.array(f0_values), np.array(rms_values)
 
 
+def split_window_medians_adaptive(medians):
+    """把 3 秒窗的音高中位數用 1D 2-means 分成兩群（補充量測）。
+
+    固定 160Hz 分群是驗收指標（不改），但男聲 Wavenet-B 的中位音高常落
+    在 160Hz 附近，第四輪男聲窗只有 137、女聲窗 461，明顯失衡——大量男聲窗
+    被誤歸女聲群，男聲標準差會被截斷低估。這個補充分群用資料本身的雙峰
+    找分界，只用來判斷「D 方案是否真的有效、還是量測把改善吃掉了」，
+    不取代 160Hz 的驗收數字。回傳 [(中心 Hz, 窗數, 句間標準差 st), ...]。
+    """
+    values = sorted(float(v) for v in medians if v and v > 0)
+    if len(values) < 10:
+        return []
+    low = values[len(values) // 10]
+    high = values[len(values) * 9 // 10]
+    if high - low < 20:
+        return []
+    c_low, c_high = low, high
+    for _ in range(50):
+        group_low = [v for v in values if abs(v - c_low) <= abs(v - c_high)]
+        group_high = [v for v in values if abs(v - c_low) > abs(v - c_high)]
+        if not group_low or not group_high:
+            return []
+        new_low = sum(group_low) / len(group_low)
+        new_high = sum(group_high) / len(group_high)
+        if abs(new_low - c_low) < 0.01 and abs(new_high - c_high) < 0.01:
+            c_low, c_high = new_low, new_high
+            break
+        c_low, c_high = new_low, new_high
+    overall_median = float(np.median(values))
+    out = []
+    for center, group in ((c_low, group_low), (c_high, group_high)):
+        if len(group) >= 5:
+            arr = np.array([12 * math.log2(v / overall_median) for v in group])
+            out.append((round(float(center), 1), len(group), round(float(np.std(arr)), 2)))
+    return out
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -112,6 +149,15 @@ def main(argv):
                   f"{float(np.std(arr)):.2f} 半音，"
                   f"P10–P90：{float(np.percentile(arr, 10)):.2f} ～ "
                   f"{float(np.percentile(arr, 90)):.2f} 半音")
+    # 補充：資料驅動雙群分群（不取代上面 160Hz 的驗收數字）。
+    window_medians = []
+    for begin in range(0, len(f0) - window_frames, window_frames // 2):
+        seg = f0[begin:begin + window_frames]
+        seg_voiced = seg[(seg > 0)]
+        if len(seg_voiced) >= 40:
+            window_medians.append(float(np.median(seg_voiced)))
+    for center, count, std in split_window_medians_adaptive(window_medians):
+        print(f"句間平均音高標準差（自適應分群，中心 {center} Hz，{count} 窗）：{std:.2f} 半音")
     print(f"整段 F0 標準差（僅供參考，含男女聲差）：{float(np.std(semitones)):.2f} 半音")
     return 0
 
