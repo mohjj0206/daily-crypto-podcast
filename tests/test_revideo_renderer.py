@@ -382,7 +382,7 @@ class RevideoRendererTests(unittest.TestCase):
                 {"id": "right", "start_seconds": 5, "duration_seconds": 2, "position": "right"},
             ], 20)
 
-    def test_overlay_plan_is_attached_only_to_broll_and_manual_scenes(self):
+    def test_overlay_plan_is_attached_only_to_manual_scenes(self):
         scene = {
             "big": "公鑰是否曝光，決定風險類型",
             "lines": ["P2PK、P2TR：公鑰可直接在鏈上看見", "重複使用地址會增加長期暴露"],
@@ -394,17 +394,11 @@ class RevideoRendererTests(unittest.TestCase):
         }
         native = _scene_payload(scene, 18)
         self.assertIsNone(native["overlay"])
+        # H7（Mo 2026-12-12）：B-roll 場景全幅放場景、不疊簡報卡片——
+        # overlay 為 None，改以 fullFrameMedia 標記；疊層計畫只留給人工素材場景。
         broll = _scene_payload(scene, 18, "/production-assets/clip.mp4", [1.0, 2.0], "broll")
-        overlay = broll["overlay"]
-        self.assertEqual(overlay["composition"], "split_left")
-        self.assertEqual(overlay["mode"], "points")
-        self.assertEqual(overlay["timingSource"], "narration_aligned")
-        self.assertEqual(overlay["accent"], "#39c6b0")
-        self.assertEqual(overlay["findings"], [])
-        self.assertEqual(
-            [item["raw"] for item in overlay["texts"]],
-            ["公鑰是否曝光，決定風險類型"] + scene["lines"],
-        )
+        self.assertIsNone(broll["overlay"])
+        self.assertTrue(broll["fullFrameMedia"])
         # 口播內容不會被排版流程改寫或回寫到 payload 的其他欄位。
         self.assertEqual(scene["_narration_segments"][0]["text"], "P2PK 和 P2TR 的公鑰可以直接在鏈上看見。")
         import json
