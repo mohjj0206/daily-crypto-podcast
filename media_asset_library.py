@@ -452,6 +452,104 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 
 
+# H2 釘選已驗證照片：查詢含這些詞時，先用 Pixabay id 直接抓，不再
+# 依賴每輪搜尋前 30 名輪動（run 48919217824：Shorts 已用 434313／
+# 1193537 兩張溫度計照片，CLIP 0.3267；主片 S1 卻因輪替拿到金幣照，
+# 預檢再否決）。photo id 是 Pixabay 公開照片編號，不是憑證。
+# H3：圖片 CLIP 否決線與預檢門檻對齊為 0.22（舊 0.10）：CLIP 0.10–0.22
+# 的照片選得進來、預檢又否決，與影片同一條鏈條問題。
+IMAGE_CLIP_VETO_FLOOR = 0.22
+
+PINNED_PHOTO_IDS = {
+    "thermometer": ("434313", "1193537"),
+    "gauge": ("434313",),
+}
+
+
+def _fetch_pinned_photo(queries, api_key, orientation, cache_dir,
+                        excluded_sources, score_image_relevance):
+    """Try pinned photo ids for a thermometer/gauge query via Pixabay id lookup.
+
+    Returns the registered library path on success, else None (caller falls
+    back to the generic search). A pinned photo still has to pass the CLIP
+    screen (0.22 floor, H3 aligned with preflight, same as other images);
+    a failed id never blocks the episode.
+    """
+    for query in queries or []:
+        words = {word for word in PINNED_PHOTO_IDS if word in str(query or "").lower()}
+        if not words:
+            continue
+        for word in sorted(words):
+            for photo_id in PINNED_PHOTO_IDS[word]:
+                source_id = f"pixabay-image:photo:{photo_id}"
+                if source_id in (excluded_sources or set()):
+                    continue
+                try:
+                    params = {"key": api_key, "id": photo_id, "image_type": "photo",
+                              "safesearch": "true"}
+                    url = "https://pixabay.com/api/?" + urllib.parse.urlencode(params)
+                    request = urllib.request.Request(
+                        url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+                    with urllib.request.urlopen(request, timeout=12) as response:
+                        payload = json.loads(response.read().decode("utf-8"))
+                    hits = list(payload.get("hits") or [])
+                    if not hits:
+                        continue
+                    hit = hits[0]
+                    image_url = hit.get("largeImageURL") or hit.get("webformatURL")
+                    if not image_url:
+                        continue
+                    extension = os.path.splitext(
+                        urllib.parse.urlparse(image_url).path)[1].lower()
+                    if extension not in (".jpg", ".jpeg", ".png", ".webp"):
+                        extension = ".jpg"
+                    os.makedirs(cache_dir, exist_ok=True)
+                    temporary = os.path.join(
+                        cache_dir, f"pixabay_photo_{photo_id}{extension}")
+                    request = urllib.request.Request(
+                        image_url, headers={"User-Agent": "daily-crypto-podcast/1.0"})
+                    with urllib.request.urlopen(request, timeout=20) as response:
+                        raw = response.read()
+                    if not raw:
+                        continue
+                    with open(temporary, "wb") as handle:
+                        handle.write(raw)
+                    evidence = score_image_relevance(temporary, query)
+                    if evidence.get("available") and float(evidence.get("score") or 0.0) < IMAGE_CLIP_VETO_FLOOR:
+                        print(f"[Asset Library] 釘選照片 CLIP 未過（{evidence.get('score')}），跳過：{photo_id}")
+                        continue
+                    record = register_asset_file(
+                        temporary, media_type="image", provider="Pixabay",
+                        source_id=source_id,
+                        title="thermometer gauge temperature measurement",
+                        creator=str(hit.get("user") or ""),
+                        source_url=str(hit.get("pageURL") or ""), search_query=query,
+                        tags="thermometer gauge temperature measurement",
+                        orientation=orientation, duration_seconds=None,
+                        license_name="Pixabay Content License",
+                        license_url="https://pixabay.com/service/license/",
+                        license_status="commercial_allowed_with_restrictions",
+                        attribution_required=False, auto_reuse=True,
+                    )
+                    if record:
+                        set_visual_screening(
+                            record, query, evidence,
+                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                        )
+                        mark_asset_used(record)
+                        print(f"[Asset Library] 命中釘選溫度計照片：{query} -> {photo_id} (CLIP {evidence.get('score')})")
+                        return os.path.join(ROOT, record["relative_path"])
+                except Exception as error:  # noqa: BLE001 - 釘選失敗只落回一般搜尋
+                    print(f"[Asset Library] 釘選照片抓取失敗（{photo_id}）：{type(error).__name__}")
+                    continue
+                finally:
+                    try:
+                        os.remove(temporary)
+                    except (OSError, NameError):
+                        pass
+    return None
+
+
 def fetch_pixabay_image(
     keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache", exclude_keys=None, exclude_source_ids=None,
@@ -524,7 +622,7 @@ def fetch_pixabay_image(
         ]
         for item in cached:
             # Editor rule first: keyword score decides acceptance; CLIP only
-            # vetoes a clearly unrelated image (mean similarity < 0.10).
+            # vetoes a clearly unrelated image (mean similarity < 0.22, H3 aligned with preflight).
             keyword = score_editor_keyword_match(item, query_terms)
             if not keyword.get("accepted"):
                 continue
@@ -544,13 +642,20 @@ def fetch_pixabay_image(
                 evidence = score_image_relevance(item["path"], query)
                 if evidence.get("available"):
                     set_visual_screening(item, query, evidence, model_id)
-            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
+            if evidence.get("available") and float(evidence.get("score") or 0.0) < IMAGE_CLIP_VETO_FLOOR:
                 print(f"[Asset Library] 圖片與主題完全無關（CLIP {evidence.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
                 continue
             print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
             return item["path"]
 
     api_key = (os.environ.get("PIXABAY_API_KEY") or "").strip()
+    if api_key:
+        pinned_path = _fetch_pinned_photo(
+            search_queries, api_key, orientation, cache_dir,
+            excluded_sources, score_image_relevance,
+        )
+        if pinned_path:
+            return pinned_path
     if not api_key:
         print("[Asset Library] 圖片素材庫沒有命中，且未設定 PIXABAY_API_KEY。")
         return None
@@ -627,7 +732,7 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                     evidence = score_image_relevance(temporary, query)
-                    if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
+                    if evidence.get("available") and float(evidence.get("score") or 0.0) < IMAGE_CLIP_VETO_FLOOR:
                         print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
                         continue
                     record = register_asset_file(
