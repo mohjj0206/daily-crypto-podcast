@@ -79,7 +79,7 @@ class SlidePlannerTests(unittest.TestCase):
         self.assertIn('content:"VS"', rendered)
         self.assertIn(".stage.has-broll::after", rendered)
         self.assertIn("is-revealed", rendered)
-        self.assertIn("broll.loop = true", rendered)
+        self.assertIn("broll.loop = false", rendered)
         self.assertNotIn('<div class="story-composition"', rendered)
         self.assertNotIn("chapter-kicker", rendered)
 
