@@ -99,8 +99,8 @@ from media.browser_capture import BrowserVideoCapture
 from media.episode_assembly import assemble_episode_segments
 from media.broll_policy import format_broll_attribution
 from media.shorts_layout import (
-    SHORTS_SUBTITLE_BASELINE_RATIO,
-    shorts_subtitle_baseline_y,
+    MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO,
+    mini_story_shorts_subtitle_baseline_y,
     wrap_short_display_lines,
 )
 from media.short_strategy import SHORT_CTA_SECONDS, short_highlight_budget
@@ -485,6 +485,220 @@ def split_long_native_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.
             })
             offset += beat_dur
     return out
+
+
+def split_long_broll_pages(page_data, max_beat_seconds=20.0, max_gap_seconds=8.0):
+    """L-R1: split long B-roll pages into short beats, mirroring J-R4.
+
+    J-R4 only split deterministically-native pages, so a 118s history
+    page stayed one single timeline entry while its B-roll looped. Long
+    B-roll pages get the same <= 3 sentences / <= 20s beats, so each beat
+    resolves its own B-roll reel (more distinct material per beat, less
+    looping) and can take its own layout in vary_beat_layouts below.
+    The theme page (first item) and the closing page (last item) are
+    never split: the opening Hook / closing payoff flow is fixed.
+    Pages with manual_visual_assets are never split (hand-placed timing).
+    Total duration, subtitle events and the global narration clock are
+    untouched, exactly like split_long_native_pages.
+    """
+    from media.timeline import densify_reveal_timestamps as _densify
+    from media.timeline import split_dialogue_into_beats as _split_beats
+    import copy
+
+    total = len(page_data or [])
+    out = []
+    for page_index, item in enumerate(page_data or []):
+        page = item.get("page") or {}
+        dur = float(item.get("dur") or 0)
+        if page_index == 0 or page_index == total - 1:
+            out.append(item)
+            continue
+        if _is_deterministic_native_page(page):
+            out.append(item)
+            continue
+        segments = page.get("_narration_segments") or []
+        if page.get("manual_visual_assets") or dur <= max_beat_seconds or not segments:
+            out.append(item)
+            continue
+        beats = _split_beats(segments, max_sentences=3, max_seconds=max_beat_seconds)
+        if len(beats) <= 1:
+            out.append(item)
+            continue
+        lines = page.get("lines") or []
+        offset = 0.0
+        for beat_index, beat in enumerate(beats):
+            beat_dur = sum(duration for _text, duration in beat)
+            chunk_page = copy.deepcopy(page)
+            chunk_page["_narration_segments"] = [
+                {
+                    "text": text,
+                    "start": round(sum(d for _t, d in beat[:index]), 3),
+                    "duration": round(duration, 3),
+                }
+                for index, (text, duration) in enumerate(beat)
+            ]
+            chunk_page["motion"] = _NATIVE_BEAT_MOTIONS[beat_index % len(_NATIVE_BEAT_MOTIONS)]
+            chunk_reveal = distribute_reveal(len(lines), beat_dur, list(beat))
+            chunk_reveal = _densify(chunk_reveal, beat_dur, max_gap_seconds)
+            out.append({
+                "page": chunk_page,
+                "dur": round(beat_dur, 3),
+                "audio": item.get("audio"),
+                "reveal": chunk_reveal,
+                "start": round(float(item.get("start") or 0) + offset, 3),
+            })
+            offset += beat_dur
+    return out
+
+
+# ── L-R1：切分後最終 beat 清單的版型多樣化 ───────────────────
+# J-R4 切分把同一投影片切成多個 beat 重新錨定，beat 數 7→31 但版型
+# 種類沒變，adjacent_repeat_ratio 反被推高（K 輪 0.7667，門檻 0.60）。
+# 在切分後、渲染前，把同一版型連續超過 2 個的 beat 換成另一種版型：
+# 數據／圖表幕輪替 document／news（羊皮紙＋藍底逐段亮起，段落取自
+# 本頁 lines，內容不丟失）；帶 range_chart 的對照幕（_layout 會強制
+# 回 comparison，改版型標籤無效）改為全幅 B-roll beat（拿掉該 beat
+# 的 range_chart，口播與字幕仍帶著區間數字）。document／news 仍是
+# _DATA_SLIDE_LAYOUT_TOKENS 的數據幕，全幅、背後不放 B-roll，也過
+# K-R3 幾何關卡。
+_L_BEAT_LAYOUT_ALTERNATES = {
+    "metrics": ("document", "news"),
+    "data": ("document", "news"),
+    "chart": ("document", "news"),
+    "bar": ("document", "news"),
+    "comparison": ("document", "news"),
+    "timeline": ("document", "news"),
+    "process": ("document", "news"),
+    "process_flow": ("document", "news"),
+    "evidence": ("document", "news"),
+    "quote": ("document",),
+}
+_L_LAYOUT_DIVERSITY_THRESHOLD = 0.60
+_L_MAX_CONSECUTIVE_LAYOUT = 2
+
+
+def _alternate_beat_layout(page, layout, rotation):
+    """Pick the alternate layout for one over-long layout run.
+
+    Returns "evidence" for range_chart comparison beats (a full-frame
+    B-roll beat — the comparison label cannot be changed while the chart
+    is attached), otherwise rotates document/news for the beat's family.
+    Returns None when no alternate exists for the layout.
+    """
+    page = page if isinstance(page, dict) else {}
+    range_chart = page.get("range_chart") or {}
+    if isinstance(range_chart, dict) and len(range_chart.get("zones") or []) >= 2:
+        return "evidence"
+    alternates = _L_BEAT_LAYOUT_ALTERNATES.get(str(layout or "").strip().lower())
+    if not alternates:
+        return None
+    key = str(layout or "").strip().lower()
+    choice = alternates[rotation.get(key, 0) % len(alternates)]
+    rotation[key] = rotation.get(key, 0) + 1
+    return choice
+
+
+def _apply_beat_layout(page, layout):
+    """Set a beat's layout in both places the render path reads.
+
+    _layout() reads visual_direction.layout first, so that is the
+    authoritative one; page["layout"] is kept in sync for direct readers.
+    A B-roll beat ("evidence") drops the beat copy's range_chart so the
+    forced-comparison rule cannot pull it back to comparison.
+    """
+    page = page if isinstance(page, dict) else {}
+    direction = page.get("visual_direction")
+    if not isinstance(direction, dict):
+        direction = {}
+        page["visual_direction"] = direction
+    direction["layout"] = layout
+    page["layout"] = layout
+    if layout == "evidence":
+        page.pop("range_chart", None)
+    return page
+
+
+def vary_beat_layouts(page_data):
+    """L-R1: reassign layouts so no layout runs longer than 2 beats.
+
+    Walks the final beat list (after split_long_native_pages and
+    split_long_broll_pages) and swaps the layout of any beat that would
+    be the 3rd+ consecutive beat of the same layout. Returns a new list;
+    the input is not mutated. Short lists (< 5 beats) are returned
+    untouched — the publish gate does not score them either.
+    """
+    import copy
+
+    items = list(page_data or [])
+    if len(items) < 5:
+        return items
+    rotation = {}
+    layouts = [str(_render_layout(item.get("page") or {})).strip() for item in items]
+    run_layout = None
+    run_count = 0
+    for index, item in enumerate(items):
+        layout = layouts[index]
+        if layout == run_layout:
+            run_count += 1
+        else:
+            run_layout = layout
+            run_count = 1
+        if run_count <= _L_MAX_CONSECUTIVE_LAYOUT:
+            continue
+        new_layout = _alternate_beat_layout(item.get("page") or {}, layout, rotation)
+        if new_layout is None:
+            continue
+        new_page = copy.deepcopy(item.get("page") or {})
+        _apply_beat_layout(new_page, new_layout)
+        new_item = dict(item)
+        new_item["page"] = new_page
+        items[index] = new_item
+        layouts[index] = str(_render_layout(new_page)).strip()
+        run_layout = layouts[index]
+        run_count = 1
+    return items
+
+
+def beat_layout_diversity(page_data):
+    """L-R1: layout diversity of a beat list, same algorithm/threshold
+    as the publish gate (media/production_quality_audit.py:278).
+
+    Returns layout counts, adjacent-repeat count/ratio, unique layout
+    count and the longest same-layout run.
+    """
+    from collections import Counter
+
+    layouts = [
+        str(_render_layout(item.get("page") or {})).strip()
+        for item in (page_data or [])
+        if isinstance(item, dict)
+    ]
+    layouts = [name for name in layouts if name]
+    adjacent = sum(
+        1 for previous, current in zip(layouts, layouts[1:])
+        if previous == current
+    )
+    ratio = (
+        round(adjacent / max(1, len(layouts) - 1), 4)
+        if len(layouts) > 1 else 0.0
+    )
+    max_run = 0
+    run = 0
+    previous = None
+    for name in layouts:
+        run = run + 1 if name == previous else 1
+        previous = name
+        max_run = max(max_run, run)
+    return {
+        "layouts": layouts,
+        "layout_counts": dict(Counter(layouts)),
+        "layout_scene_count": len(layouts),
+        "unique_layout_count": len(set(layouts)),
+        "adjacent_repeat_count": adjacent,
+        "adjacent_repeat_ratio": ratio,
+        "max_consecutive_layout": max_run,
+    }
+
 
 # ── Mini Story ASS 字幕（保留舊入口相容介面） ────────────
 def _fmt_ass(seconds):
@@ -1176,6 +1390,30 @@ def render_main_story(story, production_core=None):
     # 粒度——總時長、字幕事件、全域口播時鐘都不變；最終音訊是全域
     # concat，不是逐頁音訊，所以不需切音訊檔。
     page_data = split_long_native_pages(page_data)
+
+    # L-R1：長 B-roll 頁同樣切短節拍（主題頁／結尾頁除外），再把同一
+    # 版型連續超過 2 個的 beat 換版型；最後以發布門檻同一算法驗收。
+    # 切分需要實測 TTS 秒數，所以關卡只能放在 TTS 之後，但在 B-roll
+    # 搜尋／逐幕渲染之前——超標在昂貴渲染開始前擋下。
+    page_data = split_long_broll_pages(page_data)
+    page_data = vary_beat_layouts(page_data)
+    _layout_diversity = beat_layout_diversity(page_data)
+    print(
+        "[Minimal L-R1] 切分後版型多樣性："
+        + json.dumps(_layout_diversity, ensure_ascii=False)
+    )
+    if (
+        _layout_diversity["layout_scene_count"] >= 5
+        and (
+            _layout_diversity["unique_layout_count"] < 3
+            or _layout_diversity["adjacent_repeat_ratio"] >= _L_LAYOUT_DIVERSITY_THRESHOLD
+            or _layout_diversity["max_consecutive_layout"] > _L_MAX_CONSECUTIVE_LAYOUT
+        )
+    ):
+        raise RuntimeError(
+            "[Minimal] 渲染前版型關卡未通過（切分後最終場景清單版型重複超標，尚未開始渲染）："
+            + json.dumps(_layout_diversity, ensure_ascii=False)
+        )
 
     # K-R3：渲染前關卡（第二道）——切分後的最終場景清單再驗一次，
     # 用真實 TTS 秒數／reveal；仍在正式開渲之前。
@@ -2444,9 +2682,10 @@ background:radial-gradient(120% 90% at 50% 18%,#12305a 0%,#0a1122 42%,#05070f 10
 animation:none;border-bottom:4px solid rgba(251,191,36,.85);}}
 .dark-mask{{display:none;}}
 /* H7（Mo 2026-12-12）：視覺與文字分區，不混在一起——視覺只佔上方 47%，
-   文字在下方深色區（940px 起），不再疊在影片／照片上面。下方 360px
-   留給字幕與主持人，避免卡字壓到頭像。 */
-.copy{{position:absolute;left:52px;right:52px;top:940px;bottom:360px;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;}}
+   文字在下方深色區（940px 起），不再疊在影片／照片上面。L-R5：下方
+   留 460px（原 360px）給字幕與主持人，資訊卡底緣收到 1460px，燒錄
+   字幕（baseline 1560）不再貼著卡片下緣。 */
+.copy{{position:absolute;left:52px;right:52px;top:940px;bottom:460px;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;}}
 .stage.has-broll .copy{{animation:none !important;}}
 @keyframes storyShortBroll{{0%,68%,94%,100%{{opacity:0;}}72%,90%{{opacity:1;}}}}
 @keyframes storyShortSlide{{0%,68%,94%,100%{{opacity:1;}}72%,90%{{opacity:0;}}}}
@@ -3088,7 +3327,7 @@ def render_short_story(story, main_result, production_core=None):
         short_subtitle_events, "story_short_subs.ass",
         main_width=W, main_height=H, font_size=64,
         max_width=W - 200, margin_v=18, max_lines=1,
-        baseline_y=shorts_subtitle_baseline_y(H),
+        baseline_y=mini_story_shorts_subtitle_baseline_y(H),
     )
     _ensure_nonempty_file(short_ass_path, "Shorts 字幕檔")
     mux_video_audio(
@@ -3174,8 +3413,8 @@ def render_short_story(story, main_result, production_core=None):
             "narration_segments": short_narration_segments,
             "subtitle_window": {"start_seconds": 0.0, "end_seconds": round(short_total, 3)},
             "subtitle_safe_area": {
-                "baseline_y": shorts_subtitle_baseline_y(H),
-                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
+                "baseline_y": mini_story_shorts_subtitle_baseline_y(H),
+                "baseline_ratio": MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO,
             },
         },
     )
@@ -3500,7 +3739,9 @@ def main():
             {"short": {"path": "story_short.mp4", "tolerance": 1.25}},
         )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
-    require_publish_ready("production_qa_report.json", pipeline="story")
+    # L-R3：章節／發佈清單在發布門檻之前產出（只依賴已驗證的成片與
+    # Shorts，不依賴門檻結果）。門檻失敗時 publish_bundle.json 仍在，
+    # 章節與 CTA 文字才可驗收；門檻本身不動。
     print("[Minimal 4/4] 輸出 metadata...")
     chapter_lines = write_metadata(story, main_result, production_core=production_core)
 
@@ -3529,6 +3770,7 @@ def main():
         ),
         chapters=chapter_lines,
     )
+    require_publish_ready("production_qa_report.json", pipeline="story")
 
     if not enable_yt:
         print("[ENABLE_YOUTUBE_UPLOAD=false] 跳過 YouTube 上傳，保留 story_main.mp4 等供 Releases 預覽。")

@@ -43,7 +43,30 @@ def resolve_story_broll_query(page, assign_broll_query):
     title_candidates = scene_candidates(title_query)
     narration_candidates = scene_candidates(narration_query)
     mapped_queries = title_candidates + narration_candidates
+    # L-R4：溫度計比喻規則的產物詞彙。編輯器關鍵詞規則在口播出現
+    # 「溫度計／儀表」時回傳的查詢只有這幾種詞（見 presentation.py
+    # 的溫度計規則）；整集反覆出現的「溫度計」比喻會讓歷史段／實戰段
+    # 的口播查詢也被導向溫度計畫面，即使那些幕根本不是在講溫度計。
+    _THERMOMETER_METAPHOR_TERMS = {"thermometer", "gauge", "temperature", "measurement", "dial"}
     if story_visual_query_is_specific(authored_query):
+        # 標題沒有可對應的主題規則、且口播查詢「全部」只是溫度計比喻
+        # 規則的產物時，authored query 優先：口播規則只是偶發關鍵詞
+        # 命中（例如整集反覆出現的「溫度計」比喻），而 authored query
+        # 是為本幕刻意寫的視覺 brief。口播若有真正對題的查詢（例如
+        # 挖礦），仍由口播優先——authored query 也可能離題（見
+        # test_story_narration_query_precedes_authored_query_when_
+        # title_is_generic：authored 講量子、口播講挖礦）。標題本身
+        # 有主題規則時（例如標題就講溫度計）仍走下方既有的 ≥2 詞重疊
+        # 檢驗。
+        if (
+            not title_candidates
+            and narration_candidates
+            and all(
+                story_query_tokens(candidate) <= _THERMOMETER_METAPHOR_TERMS
+                for candidate in narration_candidates
+            )
+        ):
+            return authored_query
         reference_queries = title_candidates or narration_candidates
         if not reference_queries:
             return authored_query

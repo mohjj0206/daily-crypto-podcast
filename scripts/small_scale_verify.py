@@ -1531,6 +1531,326 @@ def verify_k_round(tmp: Path):
         check("Mini Story", "K-R3/K-R4 渲染前關卡", "FAIL", f"{type(exc).__name__}: {exc}")
 
 
+def verify_l_round(tmp: Path):
+    """run 48947872004 被發布門檻擋下（10/13）之後的一次修好：L-R1–L-R5 小規模驗證。"""
+    draft = json.loads(
+        (ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json")
+        .read_text(encoding="utf-8")
+    )
+
+    # L-R1：用假 TTS 秒數重建 K 輪 beat 清單（切分前 9 頁），驗切分＋
+    # 版型輪替＋多樣性關卡。修前對照（未輪替）必須仍超標，否則關卡是空過。
+    try:
+        from build_minimal_story import (
+            beat_layout_diversity, build_pages, distribute_reveal,
+            split_long_broll_pages, split_long_native_pages, vary_beat_layouts,
+        )
+        from media.revideo_renderer import _layout, _scene_payload, preflight_data_slide_layouts
+        from scripts.visual_director import apply_visual_direction
+
+        pages = build_pages(draft["story"])
+        apply_visual_direction(pages, pipeline="mini_story")
+        page_data = []
+        cursor = 19.56
+        for page in pages:
+            groups = page.get("dialogue") or []
+            segs = [
+                {
+                    "text": (group[1] if isinstance(group, (list, tuple)) and len(group) > 1 else str(group)),
+                    "start": round(index * 9.0, 3),
+                    "duration": 9.0,
+                }
+                for index, group in enumerate(groups)
+            ]
+            dur = len(segs) * 9.0
+            page["_narration_segments"] = segs
+            page_data.append({
+                "page": page, "dur": dur, "audio": "x.mp3",
+                "reveal": distribute_reveal(
+                    len(page.get("lines") or []), dur,
+                    [(seg["text"], 9.0) for seg in segs],
+                ),
+                "start": cursor,
+            })
+            cursor += dur
+        total_before = round(sum(item["dur"] for item in page_data), 3)
+        split_data = split_long_broll_pages(split_long_native_pages(page_data))
+        pre = beat_layout_diversity(split_data)
+        varied = vary_beat_layouts(split_data)
+        post = beat_layout_diversity(varied)
+        total_after = round(sum(item["dur"] for item in varied), 3)
+        charts_dir = tmp / "l_native_charts"
+        charts_dir.mkdir(parents=True, exist_ok=True)
+        preflight_failures = preflight_data_slide_layouts(varied, native_charts_dir=str(charts_dir))
+        docs = [item for item in varied if _layout(item["page"]) in ("document", "news")]
+        doc_paragraphs_ok = all(
+            _scene_payload(item["page"], item["dur"], None, None, "native").get("paragraphs")
+            for item in docs
+        ) if docs else False
+        broll_beats = [
+            item for item in varied
+            if _layout(item["page"]) == "evidence" and "range_chart" not in item["page"]
+            and str(item["page"].get("big") or "").startswith("冷熱區間")
+        ]
+        ok = (
+            pre["adjacent_repeat_ratio"] >= 0.60
+            and post["adjacent_repeat_ratio"] < 0.60
+            and post["max_consecutive_layout"] <= 2
+            and post["unique_layout_count"] >= 3
+            and len(docs) >= 1
+            and doc_paragraphs_ok
+            and len(broll_beats) >= 1
+            and not preflight_failures
+            and total_before == total_after
+        )
+        check("Mini Story", "L-R1 切分後版型多樣化（修前對照 ratio ≥0.60、輪替後 <0.60、連續 ≤2、≥3 種版型、document／news 有段落、冷熱區間有全幅 B-roll beat、K-R3 preflight 0 失敗、總時長不變）",
+              "PASS" if ok else "FAIL",
+              f"修前 ratio={pre['adjacent_repeat_ratio']}（{pre['adjacent_repeat_count']} 對、連續 {pre['max_consecutive_layout']}）→ 輪替後 ratio={post['adjacent_repeat_ratio']}（{post['adjacent_repeat_count']} 對、連續 {post['max_consecutive_layout']}、{post['unique_layout_count']} 種、document／news {len(docs)} 幕、B-roll 交錯 {len(broll_beats)} 幕、preflight {len(preflight_failures)} 失敗、時長 {total_before}s→{total_after}s"
+              if ok else f"pre={pre} post={post} docs={len(docs)} doc_para_ok={doc_paragraphs_ok} broll_beats={len(broll_beats)} preflight={preflight_failures} dur {total_before}->{total_after}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R1 切分後版型多樣化", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R2：合成陷阱音訊——響度 -14±0.5（走 early-return 路徑）但
+    # TP 超過 -1.0（K 輪 -14.42 LUFS／-0.62 dBTP 的縮影）。limiter
+    # 後 TP 必須 ≤ -1.0，響度仍在 -14±1 內；再以 ebur128 獨立複測。
+    try:
+        from media.audio import measure_audio_loudness, normalize_audio_loudness
+
+        synth = tmp / "l_peak_trap.mp3"
+        r = run([
+            "ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+            "aevalsrc='(lt(t,2)+gte(t,2.2))*0.24*sin(2*PI*440*t)+(gte(t,2)*lt(t,2.2))*0.93*sin(2*PI*880*t)':duration=5",
+            "-c:a", "libmp3lame", "-b:a", "192k", str(synth),
+        ])
+        assert r.returncode == 0, r.stderr[-300:]
+        before = measure_audio_loudness(str(synth))
+        trap_ok = (
+            before.get("status") == "ok"
+            and abs(float(before["integrated_loudness_lufs"]) - (-14.0)) <= 0.5
+            and float(before["true_peak_dbfs"]) > -1.0
+        )
+        tested = tmp / "l_peak_trap_limited.mp3"
+        shutil.copy(synth, tested)
+        normalize_audio_loudness(str(tested))
+        after = measure_audio_loudness(str(tested))
+        ebur = run([
+            "ffmpeg", "-i", str(tested), "-vn", "-af", "ebur128=peak=true",
+            "-f", "null", "-",
+        ])
+        ebur_tp = None
+        match = re.search(r"True peak:\s*\n\s*Peak:\s*([-\d.]+) dBFS", ebur.stderr or "")
+        if match:
+            ebur_tp = float(match.group(1))
+        ok = (
+            trap_ok
+            and after.get("status") == "ok"
+            and abs(float(after["integrated_loudness_lufs"]) - (-14.0)) <= 1.0
+            and float(after["true_peak_dbfs"]) <= -1.0
+            and ebur_tp is not None and ebur_tp <= -1.0
+        )
+        check("Mini Story", "L-R2 true peak limiter（合成陷阱：early-return 路徑、limiter 後 TP ≤ -1.0、響度仍 -14±1、ebur128 獨立複測）",
+              "PASS" if ok else "FAIL",
+              f"修前 {before.get('integrated_loudness_lufs')} LUFS／{before.get('true_peak_dbfs')} dBTP → 修後 {after.get('integrated_loudness_lufs')} LUFS／{after.get('true_peak_dbfs')} dBTP、ebur128 {ebur_tp} dBFS"
+              if ok else f"trap_ok={trap_ok} before={before} after={after} ebur_tp={ebur_tp}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R2 true peak limiter（合成陷阱）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R2（真實成片）：K 輪 story_main.mp4 的音訊必須先重現
+    # -14.42 LUFS／-0.62 dBTP，limiter 後 TP ≤ -1.0、響度仍 -14±1。
+    # 檔案只在工作區驗證目錄存在時才跑得到，否則 SKIP（不擋渲染）。
+    try:
+        from media.audio import measure_audio_loudness, normalize_audio_loudness
+
+        k_main = (
+            ROOT.parent / "goals" / "goal" / "hidden_files"
+            / "verify-run-48947872004" / "preview" / "story_main.mp4"
+        )
+        if not k_main.is_file():
+            check("Mini Story", "L-R2 true peak limiter（K 輪真實成片音訊）", "SKIP", "K 輪成片不在工作區，改以合成陷阱驗證")
+        else:
+            k_audio = tmp / "l_k_round_audio.m4a"
+            r = run(["ffmpeg", "-y", "-v", "error", "-i", str(k_main), "-vn", "-c:a", "copy", str(k_audio)])
+            assert r.returncode == 0, r.stderr[-300:]
+            before = measure_audio_loudness(str(k_audio))
+            reproduced = (
+                before.get("status") == "ok"
+                and abs(float(before["integrated_loudness_lufs"]) - (-14.42)) <= 0.3
+                and abs(float(before["true_peak_dbfs"]) - (-0.62)) <= 0.3
+            )
+            tested = tmp / "l_k_round_audio_limited.m4a"
+            shutil.copy(k_audio, tested)
+            normalize_audio_loudness(str(tested))
+            after = measure_audio_loudness(str(tested))
+            ok = (
+                reproduced
+                and after.get("status") == "ok"
+                and abs(float(after["integrated_loudness_lufs"]) - (-14.0)) <= 1.0
+                and float(after["true_peak_dbfs"]) <= -1.0
+            )
+            check("Mini Story", "L-R2 true peak limiter（K 輪真實成片音訊）",
+                  "PASS" if ok else "FAIL",
+                  f"修前 {before.get('integrated_loudness_lufs')} LUFS／{before.get('true_peak_dbfs')} dBTP → 修後 {after.get('integrated_loudness_lufs')} LUFS／{after.get('true_peak_dbfs')} dBTP"
+                  if ok else f"reproduced={reproduced} before={before} after={after}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R2 true peak limiter（K 輪真實成片音訊）", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R3：publish_bundle.json 在門檻之前產出。驗原始碼順序（bundle
+    # 呼叫在 require_publish_ready 之前）＋ bundle 本身不依賴門檻：
+    # 沒有 QA 報告時也能寫出 publish_bundle.json。
+    try:
+        import youtube_uploader
+
+        source = (ROOT / "build_minimal_story.py").read_text(encoding="utf-8")
+        bundle_at = source.find("youtube_uploader.write_publish_bundle(")
+        metadata_at = source.find("chapter_lines = write_metadata(")
+        gate_at = source.find('require_publish_ready("production_qa_report.json", pipeline="story")')
+        order_ok = 0 < metadata_at < bundle_at < gate_at
+        bundle_path = tmp / "publish_bundle.json"
+        youtube_uploader.write_publish_bundle(
+            pipeline_type="story",
+            main_video_path="story_main.mp4",
+            short_video_path=None,
+            thumb_path="story_thumb.jpg",
+            main_title="L-R3 測試標題",
+            main_description="測試描述",
+            short_title="",
+            short_description="",
+            tags=["測試"],
+            first_comment="測試首則留言",
+            chapters=["00:00 主題動畫片頭", "00:20 測試章節一", "00:40 測試章節二"],
+            bundle_path=str(bundle_path),
+            qa_report_path=str(tmp / "does_not_exist_qa.json"),
+        )
+        bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+        bundle_ok = bundle.get("chapters", [""])[0].startswith("00:00")
+        ok = order_ok and bundle_ok
+        check("Mini Story", "L-R3 publish_bundle 在門檻前產出（原始碼順序＋無 QA 報告也能寫出 bundle、章節 00:00 起）",
+              "PASS" if ok else "FAIL",
+              f"順序 metadata@{metadata_at} bundle@{bundle_at} gate@{gate_at}、bundle 章節首行={bundle.get('chapters', [''])[0] if bundle_ok else bundle}"
+              if ok else f"order_ok={order_ok} metadata@{metadata_at} bundle@{bundle_at} gate@{gate_at} bundle_ok={bundle_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R3 publish_bundle 在門檻前產出", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R4(a)：標題無主題規則時，具體的 authored query 優先於口播
+    # 比喻詞；標題本身有主題時行為不變。
+    try:
+        from presentation import assign_broll_query
+        from media.story_visual_query import resolve_story_broll_query
+
+        expected = {
+            0: "thermometer gauge temperature measurement analog dial",
+            1: "blockchain analytics dashboard on-chain data monitors",
+            2: "financial chart colored zones temperature gauge line graph",
+            3: "bitcoin price chart history cycles peaks troughs screen",
+            4: "statistics bell curve standard deviation chart monitor",
+            5: "analyst reviewing crypto dashboard charts step by step",
+            6: "thermometer gauge temperature measurement",
+        }
+        got = {}
+        for index, slide in enumerate(draft["story"]["slides"]):
+            page = {
+                "big": slide.get("big"), "lines": slide.get("lines") or [],
+                "dialogue": slide.get("dialogue") or [],
+                "visual_query": slide.get("visual_query") or "",
+            }
+            got[index] = resolve_story_broll_query(page, assign_broll_query)
+        ok = got == expected
+        check("Mini Story", "L-R4(a) B-roll 查詢不再被溫度計比喻綁架（歷史段／實戰段回 authored query、標題講溫度計的幕不變）",
+              "PASS" if ok else "FAIL",
+              "7 幕查詢全數符合預期（3 號歷史段、5 號實戰段已回 authored query）"
+              if ok else f"got={got} expected={expected}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R4(a) B-roll 查詢不再被溫度計比喻綁架", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R4(b)：無影片候選時以不同照片輪替（每張 ≤7 秒），不再單張循環。
+    try:
+        import broll_engine
+        from unittest.mock import patch
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            reels = []
+            for index in range(3):
+                path = os.path.join(directory, f"photo_{index}.mp4")
+                make_tiny_video(Path(path), seconds=2.0)
+                reels.append(path)
+            calls = {"count": 0}
+
+            def fake_fetch(queries, duration, orientation, motion):
+                index = calls["count"]
+                calls["count"] += 1
+                if index >= len(reels):
+                    return reels[-1]
+                broll_engine._episode_manifest.append({
+                    "asset_id": f"photo-{index}", "asset_type": "image",
+                    "segment_seconds": duration,
+                })
+                return reels[index]
+
+            with patch.object(broll_engine, "fetch_pixabay_image_reel", side_effect=fake_fetch), \
+                 patch.object(broll_engine, "_probe_media_duration", return_value=7.0):
+                got = broll_engine._distinct_photo_reels(
+                    ["bitcoin price chart history"], "horizontal", 20.0,
+                )
+            distinct_ok = (
+                len(got) == 3
+                and len({path for path, _ in got}) == 3
+                and all(abs(duration - 7.0) < 0.01 for _path, duration in got)
+            )
+            # 同一張照片重複取到時只取一次就停（manifest 不再長出新照片）。
+            broll_engine.reset_episode_rotation()
+            with patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=reels[0]), \
+                 patch.object(broll_engine, "_probe_media_duration", return_value=7.0):
+                repeat = broll_engine._distinct_photo_reels(
+                    ["bitcoin price chart history"], "horizontal", 20.0,
+                )
+            repeat_ok = len(repeat) == 1
+            source = (ROOT / "broll_engine.py").read_text(encoding="utf-8")
+            loop_gone = "loop_paths.append(image_reel)" not in source
+            ok = distinct_ok and repeat_ok and loop_gone
+            check("Mini Story", "L-R4(b) 無影片時不同照片輪替（3 張不同照片各 ≤7 秒、重複照片只取一次、舊單張循環已移除）",
+                  "PASS" if ok else "FAIL",
+                  f"不同照片 {len(got)} 張各 7.0 秒、重複取用停在 {len(repeat)} 張、舊循環程式已移除"
+                  if ok else f"distinct_ok={distinct_ok} got={got} repeat_ok={repeat_ok} repeat={repeat} loop_gone={loop_gone}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R4(b) 無影片時不同照片輪替", "FAIL", f"{type(exc).__name__}: {exc}")
+
+    # L-R5：Mini Story Shorts 字幕不再貼卡片下緣。共用 0.78 不動；
+    # Mini Story 用 0.8125（baseline 1560）：卡片底 1460 → 字幕頂
+    # 約 1496（留 36px），字幕底 1560 → 頭像頂 1573（留 13px）。
+    try:
+        from build_minimal_story import _short_html
+        from media.shorts_layout import (
+            MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO,
+            SHORTS_SUBTITLE_BASELINE_RATIO,
+            mini_story_shorts_subtitle_baseline_y,
+            shorts_subtitle_baseline_y,
+        )
+
+        shared_ok = (
+            SHORTS_SUBTITLE_BASELINE_RATIO == 0.78
+            and shorts_subtitle_baseline_y(1920) == 1498
+        )
+        mini_ratio_ok = MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO == 0.8125
+        mini_baseline = mini_story_shorts_subtitle_baseline_y(1920)
+        html = _short_html(
+            {"big": "測試標題", "lines": ["測試卡片行一", "測試卡片行二"], "dialogue": []},
+            [0.0], broll_path=None,
+        )
+        copy_ok = "bottom:460px" in html and "bottom:360px" not in html
+        copy_bottom = 1920 - 460
+        subtitle_top = mini_baseline - 64
+        avatar_top = 1573
+        gap_ok = copy_bottom < subtitle_top and mini_baseline < avatar_top
+        ok = shared_ok and mini_ratio_ok and mini_baseline == 1560 and copy_ok and gap_ok
+        check("Mini Story", "L-R5 Shorts 字幕不壓卡片邊框（共用 0.78 不動、Mini Story baseline 1560、卡片底 1460、字幕與頭像留白）",
+              "PASS" if ok else "FAIL",
+              f"共用 baseline {shorts_subtitle_baseline_y(1920)} 不動、Mini Story baseline {mini_baseline}、卡片底 {copy_bottom}→字幕頂 {subtitle_top}（{subtitle_top - copy_bottom}px）、字幕底 {mini_baseline}→頭像頂 {avatar_top}（{avatar_top - mini_baseline}px）"
+              if ok else f"shared_ok={shared_ok} mini_ratio_ok={mini_ratio_ok} mini_baseline={mini_baseline} copy_ok={copy_ok} gap_ok={gap_ok}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "L-R5 Shorts 字幕不壓卡片邊框", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -1597,6 +1917,7 @@ def main():
         verify_i_round(tmp)
         verify_j_round(tmp)
         verify_k_round(tmp)
+        verify_l_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
@@ -1645,6 +1966,17 @@ NOT_COVERED = """
   - J-R4 切分後的實際節拍感：每段是否真的硬切、卡片是否每段重新錨定、
     3 秒像素變化是否提升，只能在成片抽幀量測。
   - J-R3 數據幕背後是否真的無影片：小測試驗 payload 層，成品抽幀確認。
+- L 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - 版型輪替的實際觀感：document／news 卡在成片裡是否真的逐段亮起、
+    全幅 B-roll beat 是否真的放對題素材、同一投影片是否肉眼不再單調，
+    只能逐幀看；小測試只驗版型序列與 payload 段落。
+  - 真實 B-roll 搜尋結果：歷史段／實戰段換查詢後是否真的拿到對題影片、
+    無影片頁是否真的由多張不同照片輪替（而非同一張循環），只能看成品
+    抽幀與 manifest 的 source_asset_seconds。
+  - Shorts 字幕與卡片的實際間距：小測試只驗幾何數字，成品須抽幀確認
+    字幕確實不壓卡片下緣、也不壓主持人頭像。
+  - publish_bundle 在門檻失敗時是否真的進預覽 artifact：小測試只驗
+    產出順序，Actions 的 artifact 上傳步驟是否收錄它，要看下輪 run。
 """
 
 if __name__ == "__main__":

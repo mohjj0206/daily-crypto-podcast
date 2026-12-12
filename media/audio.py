@@ -513,6 +513,31 @@ def _measure_loudnorm_params(path):
         return None
 
 
+def _limit_true_peak(path, destination, *, limit_db=-1.2):
+    """Hard-limit true peak with a lookahead limiter (alimiter).
+
+    Only samples above the limit are attenuated, so integrated loudness
+    is essentially untouched — unlike re-running loudnorm gain, which
+    would push an already on-target mix (-14.42 LUFS) off target.
+    ``limit_db`` sits 0.2 dB below the -1.0 dBTP ceiling as inter-sample
+    / re-encode margin. Returns the post-limit measurement dict, or None
+    when the limiter pass itself failed (caller keeps the input file).
+    """
+    limit_linear = 10 ** (float(limit_db) / 20.0)
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(path), "-vn", "-af",
+                f"alimiter=limit={limit_linear:.4f}:attack=5:release=50:level=false",
+                "-c:a", "libmp3lame", "-b:a", "192k", str(destination),
+            ],
+            check=True, capture_output=True, text=True, timeout=300,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return _measure_loudnorm_params(destination)
+
+
 def normalize_audio_loudness(path, output_path=None):
     """Two-pass EBU R128 normalization to TARGET_LOUDNESS_LUFS (-14).
 
@@ -521,7 +546,13 @@ def normalize_audio_loudness(path, output_path=None):
     pushing true peak over the -1 dBTP ceiling. A plain volume gain would
     clip: the mix measures about -20 LUFS with true peak already at -1.6
     dBTP, so +6 dB of gain alone would push peaks past 0 dBFS.
-    Returns the pre-normalization integrated loudness, or None when the
+
+    L-R2: loudnorm's TP is a gain target, not a hard limiter — and the
+    early-return path below used to skip peak protection entirely, so a
+    mix already at -14.42 LUFS kept its -0.62 dBTP peak (K round run
+    48947872004). True peak is now enforced on BOTH paths with a hard
+    alimiter pass that only touches samples above the ceiling.
+    Returns the post-normalization integrated loudness, or None when the
     measurement is unavailable (the caller keeps the unnormalized mix).
     """
     params = _measure_loudnorm_params(path)
@@ -538,9 +569,31 @@ def normalize_audio_loudness(path, output_path=None):
         }
     except (KeyError, TypeError, ValueError):
         return None
-    if abs(integrated - TARGET_LOUDNESS_LUFS) <= 0.5:
-        return integrated
     destination = output_path or path
+    if abs(integrated - TARGET_LOUDNESS_LUFS) <= 0.5:
+        # 響度已達標：不動整體增益，但峰值仍須守住 -1.0 dBTP 上限。
+        if measured["TP"] <= TRUE_PEAK_CEILING_DBFS:
+            return integrated
+        directory = os.path.dirname(os.path.abspath(destination)) or "."
+        with tempfile.NamedTemporaryFile(
+            suffix=".mp3", dir=directory, delete=False
+        ) as handle:
+            temporary = handle.name
+        try:
+            limited = _limit_true_peak(path, temporary)
+            if limited is None:
+                return integrated
+            os.replace(temporary, destination)
+        except OSError:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
+            return integrated
+        try:
+            return float(limited["input_i"])
+        except (KeyError, TypeError, ValueError):
+            return integrated
     directory = os.path.dirname(os.path.abspath(destination)) or "."
     with tempfile.NamedTemporaryFile(
         suffix=".mp3", dir=directory, delete=False
@@ -562,6 +615,26 @@ def normalize_audio_loudness(path, output_path=None):
             ],
             check=True, capture_output=True, text=True, timeout=300,
         )
+        # loudnorm 線性增益的 TP 只是目標值，MP3 重編碼的 inter-sample
+        # 峰值仍可能超標；量測一次，超標就再過一次硬 limiter。
+        after = _measure_loudnorm_params(temporary)
+        if after is not None:
+            try:
+                if float(after["input_tp"]) > TRUE_PEAK_CEILING_DBFS:
+                    limited_path = temporary + ".limited.mp3"
+                    try:
+                        limited = _limit_true_peak(temporary, limited_path)
+                        if limited is not None:
+                            os.replace(limited_path, temporary)
+                            after = limited
+                    finally:
+                        try:
+                            if os.path.isfile(limited_path):
+                                os.remove(limited_path)
+                        except OSError:
+                            pass
+            except (KeyError, TypeError, ValueError):
+                pass
         os.replace(temporary, destination)
     except (OSError, subprocess.SubprocessError):
         try:

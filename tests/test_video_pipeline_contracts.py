@@ -507,7 +507,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("subtitle_path=subtitle_path", minimal_short)
         self.assertIn("subtitle_path=short_ass_path", minimal_short)
         self.assertIn("max_width=W - 200, margin_v=18", minimal_short)
-        self.assertIn("baseline_y=shorts_subtitle_baseline_y(H)", minimal_short)
+        # L-R5：Mini Story Shorts 改用專用 baseline（0.8125，y=1560），
+        # 不再用共用 0.78（字幕會貼著資訊卡下緣）；Daily／教學 Shorts
+        # 仍用共用 baseline，見下方 tutorial_short 斷言與
+        # test_crypto_visuals_and_short_subtitles 的 0.78 釘選。
+        self.assertIn("baseline_y=mini_story_shorts_subtitle_baseline_y(H)", minimal_short)
+        self.assertNotIn("baseline_y=shorts_subtitle_baseline_y(H)", minimal_short)
         self.assertIn("shorts_subtitle_baseline_y(1920)", tutorial_short)
         short_output = Path("media/short_output.py").read_text(encoding="utf-8")
         self.assertIn("expected_dimensions=(int(width), int(height))", short_output)

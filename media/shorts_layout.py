@@ -4,6 +4,14 @@ import re
 
 SHORTS_SUBTITLE_BASELINE_RATIO = 0.78
 
+# L-R5：Mini Story Shorts 專用字幕 baseline。共用 0.78（y≈1498）時，
+# 燒錄字幕會貼著資訊卡下緣（卡片底約 1430–1452）。Mini Story 的
+# .copy 區改為 bottom:460px（底緣 1460）後，字幕 baseline 移到
+# 1560（ratio 0.8125）：字幕頂約 1496，與卡片底至少留 36px；字幕
+# 底 1560 與主持人頭像頂 1573 仍有 13px。Daily／教學 Shorts 不動，
+# 仍用共用 0.78。
+MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO = 0.8125
+
 # 這些詞要整組換行，避免「簽／章」、「量子電／腦」這類單字斷行。
 _KEEP_TOGETHER = (
     "橢圓曲線簽章",
@@ -22,6 +30,14 @@ def shorts_subtitle_baseline_y(frame_height):
     if height <= 0:
         raise ValueError("Shorts frame height must be positive.")
     return int(round(height * SHORTS_SUBTITLE_BASELINE_RATIO))
+
+
+def mini_story_shorts_subtitle_baseline_y(frame_height):
+    """Mini Story Shorts subtitle baseline (L-R5); see the constant above."""
+    height = int(frame_height)
+    if height <= 0:
+        raise ValueError("Shorts frame height must be positive.")
+    return int(round(height * MINI_STORY_SHORTS_SUBTITLE_BASELINE_RATIO))
 
 
 def _char_units(ch):

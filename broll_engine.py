@@ -1361,6 +1361,64 @@ def _candidate_search_plan(remaining_needed, query_count):
 # 8 秒釘選照片慢推鏡放在最前面，再接影片串接。
 PINNED_LEAD_SECONDS = 8.0
 
+# L-R4：單張照片最多承擔 _PHOTO_HOLD_SECONDS 秒；無影片候選時以不同
+# 照片輪替補滿，而不是同一張照片循環重播（K 輪 run 48947872004 的
+# 歷史段 118 秒只剩一張 CD 光碟照循環，同一張照片撐了約 100 秒）。
+# 每幕最多取 _MAX_DISTINCT_PHOTOS_PER_REEL 張不同照片；取完仍不足時
+# 才循環這組不同照片（每張連續持有仍 ≤7 秒、重現間隔拉長到整組長度）。
+_PHOTO_HOLD_SECONDS = 7.0
+_MAX_DISTINCT_PHOTOS_PER_REEL = 6
+_PHOTO_MOTION_ROTATION = ("slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right")
+
+
+def _distinct_photo_reels(queries, orient, target_seconds, *, explicit_scenes=False,
+                           source_text=None, max_photos=_MAX_DISTINCT_PHOTOS_PER_REEL,
+                           already_covered=0.0):
+    """Fetch up to ``max_photos`` DISTINCT photo-motion reels, each <= 7s.
+
+    Successive calls exclude already-used images (the episode manifest),
+    so each fetch returns a different photo while Pixabay keeps supplying
+    new ones. Stops early when the target is covered, the episode budget
+    is exhausted, the fetch fails, or a fetch returns no NEW image (the
+    same photo again — looping it here would defeat the rotation).
+    Returns a list of (reel_path, duration_seconds).
+    """
+    reels = []
+    seen_ids = set()
+    covered = float(already_covered or 0.0)
+    while covered + 0.15 < float(target_seconds) and len(reels) < max_photos:
+        if broll_budget.exhausted("elapsed_seconds"):
+            break
+        before = len(_episode_manifest)
+        try:
+            kwargs = {
+                "orientation": orient,
+                "motion": _PHOTO_MOTION_ROTATION[len(reels) % len(_PHOTO_MOTION_ROTATION)],
+            }
+            if explicit_scenes:
+                kwargs["explicit_scenes"] = True
+            if source_text:
+                kwargs["source_text"] = source_text
+            reel = fetch_pixabay_image_reel(queries, _PHOTO_HOLD_SECONDS, **kwargs)
+        except Exception as error:
+            _audit_broll("image_fallback_error", error=type(error).__name__)
+            reel = None
+        if not reel or not os.path.isfile(reel):
+            break
+        duration = _probe_media_duration(reel) or _PHOTO_HOLD_SECONDS
+        reels.append((reel, duration))
+        covered += duration
+        if len(_episode_manifest) <= before:
+            # 未新增照片：取回的是已用過的同一張，下一輪只會重複，停止。
+            break
+        new_entry = _episode_manifest[-1] if _episode_manifest else {}
+        asset_id = str((new_entry or {}).get("asset_id") or "")
+        if asset_id:
+            if asset_id in seen_ids:
+                break
+            seen_ids.add(asset_id)
+    return reels
+
 
 def _patch_image_manifest_offset(offset_seconds, *, pinned_only=False):
     """Set segment_offset_seconds on the latest image manifest entry.
@@ -1743,79 +1801,107 @@ def fetch_pixabay_broll_reel(
         selected.append((source_path, hit, str(video_id), source_query, False, visual))
 
     if not selected:
-        # 完全沒有影片候選時，仍必須先嘗試圖片；超過 7 秒的長段以原生動態底片補尾。
-        image_reel = None
-        # 一張照片最多承擔 7 秒；長口播剩餘時間交給原生動態圖表／簡報，
-        # 避免同一張照片被緩慢推鏡十幾至數十秒。
-        image_target_duration = min(target_duration, 7.0)
-        image_motions = ("slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right")
-        image_motion = image_motions[
-            sum(1 for item in _episode_manifest if item.get("asset_type") == "image")
-            % len(image_motions)
-        ]
-        if not broll_budget.exhausted("elapsed_seconds"):
-            try:
-                image_kwargs = {"orientation": orient, "motion": image_motion}
-                if explicit_scenes:
-                    image_kwargs["explicit_scenes"] = True
-                if source_text:
-                    image_kwargs["source_text"] = source_text
-                image_reel = fetch_pixabay_image_reel(
-                    queries, image_target_duration, **image_kwargs,
+        # L-R4：完全沒有影片候選時，以不同照片輪替填滿場景；一張照片
+        # 最多承擔 7 秒，不再把同一張照片循環重播十幾至數十秒（K 輪
+        # 歷史段 118 秒只剩一張 CD 光碟照循環）。釘選開場照片（若有）
+        # 算第一張不同照片；取不到新照片時才循環既有照片組填滿，仍不
+        # 用 lavfi 格子補尾（格子是空畫面的主因）。
+        photo_reels = []
+        if pinned_lead_reel:
+            photo_reels.append((pinned_lead_reel, pinned_lead_duration))
+        photo_reels.extend(_distinct_photo_reels(
+            queries, orient, target_duration,
+            explicit_scenes=explicit_scenes, source_text=source_text,
+            already_covered=sum(duration for _path, duration in photo_reels),
+        ))
+        if not photo_reels:
+            _episode_stats[orient]["failed"] += required
+            print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
+            return None
+        base_seconds = sum(duration for _path, duration in photo_reels)
+        width, height = _ORIENTATION_WH[orient]
+        reel_path = os.path.join(
+            cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
+        )
+        if base_seconds + 0.15 >= target_duration:
+            # 不同照片已覆蓋全場：只有一張時沿用舊 fast path 直接回傳，
+            # 多張時串接後裁到場景長度。
+            if len(photo_reels) == 1:
+                _episode_stats[orient]["success"] += 1
+                _audit_broll(
+                    "image_only_fallback_selected",
+                    query=(queries[0] if queries else ""),
+                    duration_seconds=round(base_seconds, 3),
+                    distinct_photos=1,
+                    query_count=len(queries),
+                    path=os.path.basename(photo_reels[0][0]),
                 )
-            except Exception as error:
-                _audit_broll("image_fallback_error", error=type(error).__name__)
-        if image_reel and os.path.isfile(image_reel) and os.path.getsize(image_reel) > 0:
-            image_duration = _probe_media_duration(image_reel)
-            if image_duration is not None and image_duration + 0.15 >= image_target_duration:
-                if image_duration + 0.15 >= target_duration:
+                print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
+                return photo_reels[0][0]
+            try:
+                with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
+                    concat_path = os.path.join(work, "concat.txt")
+                    _write_concat_list(concat_path, [path for path, _duration in photo_reels])
+                    _concat_reencode(
+                        concat_path, reel_path, width, height,
+                        timeout=90, duration=target_duration,
+                    )
+                final_duration = _probe_media_duration(reel_path)
+                if final_duration is not None and final_duration + 0.15 >= target_duration:
                     _episode_stats[orient]["success"] += 1
                     _audit_broll(
                         "image_only_fallback_selected",
                         query=(queries[0] if queries else ""),
-                        duration_seconds=round(image_duration, 3),
+                        duration_seconds=round(base_seconds, 3),
+                        distinct_photos=len(photo_reels),
                         query_count=len(queries),
-                        path=os.path.basename(image_reel),
+                        path=os.path.basename(reel_path),
                     )
-                    print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
-                    return image_reel
-
-                # 照片循環重播填滿場景（同一張照片 zoompan 慢推重播），不再用
-                # lavfi 格子補尾：格子是空畫面的主因，且 concat 逾時曾拖垮整幕。
-                width, height = _ORIENTATION_WH[orient]
-                reel_path = os.path.join(
-                    cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
+                    return reel_path
+            except (OSError, subprocess.SubprocessError) as error:
+                _audit_broll(
+                    "image_fallback_concat_error", error=type(error).__name__,
+                    detail=str(getattr(error, "stderr", ""))[:500],
                 )
-                loop_seconds = image_duration
-                loop_paths = [image_reel]
-                while loop_seconds + 0.15 < target_duration and len(loop_paths) < 32:
-                    loop_paths.append(image_reel)
-                    loop_seconds += image_duration
-                try:
-                    with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
-                        concat_path = os.path.join(work, "concat.txt")
-                        _write_concat_list(concat_path, loop_paths)
-                        _concat_reencode(
-                            concat_path, reel_path, width, height,
-                            timeout=90, duration=target_duration,
-                        )
-                    final_duration = _probe_media_duration(reel_path)
-                    if final_duration is not None and final_duration + 0.15 >= target_duration:
-                        _episode_stats[orient]["success"] += 1
-                        _audit_broll(
-                            "image_only_fallback_selected",
-                            query=(queries[0] if queries else ""),
-                            duration_seconds=round(image_duration, 3),
-                            looped_media_seconds=round(loop_seconds - image_duration, 3),
-                            query_count=len(queries),
-                            path=os.path.basename(reel_path),
-                        )
-                        return reel_path
-                except (OSError, subprocess.SubprocessError) as error:
-                    _audit_broll(
-                        "image_fallback_concat_error", error=type(error).__name__,
-                        detail=str(getattr(error, "stderr", ""))[:500],
-                    )
+            _episode_stats[orient]["failed"] += required
+            print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
+            return None
+        # 不同照片不夠覆蓋全場：循環這組照片填滿（每張連續持有仍 ≤7 秒，
+        # 重現間隔是整組長度，不再是同一張照片每 7 秒重現一次）。
+        loop_paths = [path for path, _duration in photo_reels]
+        loop_seconds = base_seconds
+        cycle = 0
+        while loop_seconds + 0.15 < target_duration and len(loop_paths) < 64:
+            path, duration = photo_reels[cycle % len(photo_reels)]
+            loop_paths.append(path)
+            loop_seconds += duration
+            cycle += 1
+        try:
+            with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
+                concat_path = os.path.join(work, "concat.txt")
+                _write_concat_list(concat_path, loop_paths)
+                _concat_reencode(
+                    concat_path, reel_path, width, height,
+                    timeout=90, duration=target_duration,
+                )
+            final_duration = _probe_media_duration(reel_path)
+            if final_duration is not None and final_duration + 0.15 >= target_duration:
+                _episode_stats[orient]["success"] += 1
+                _audit_broll(
+                    "image_only_fallback_selected",
+                    query=(queries[0] if queries else ""),
+                    duration_seconds=round(base_seconds, 3),
+                    distinct_photos=len(photo_reels),
+                    looped_media_seconds=round(loop_seconds - base_seconds, 3),
+                    query_count=len(queries),
+                    path=os.path.basename(reel_path),
+                )
+                return reel_path
+        except (OSError, subprocess.SubprocessError) as error:
+            _audit_broll(
+                "image_fallback_concat_error", error=type(error).__name__,
+                detail=str(getattr(error, "stderr", ""))[:500],
+            )
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
