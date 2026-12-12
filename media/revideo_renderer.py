@@ -13,6 +13,11 @@ from pathlib import Path
 
 REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v3"
 
+# H1：最近一次 node 渲染失敗的 stderr 尾段（最後 30 行）。run 48919217824
+# 的 R1 是 Revideo 內 throw，Python 端只看到 CalledProcessError、node
+# stderr 沒有進任何紀錄。build_minimal_story 把它寫進 preflight 紀錄。
+LAST_NODE_ERROR_TAIL = ""
+
 
 def _text(value, limit=220):
     if value is None:
@@ -82,6 +87,34 @@ def _layout(scene):
     ).strip().lower()
 
 
+# H7（Mo 2026-12-12）：數據段才切投影片，投影片本身就是全幅、背後不放
+# B-roll。數據幕的判定：版型是數據對照／文件／新聞／數據／指標／長條圖，
+# 或帶 chart_spec（程式圖表）／chart points。其他版型（evidence／process／
+# timeline／quote）是場景句：有 B-roll 時全幅放場景、上面不疊簡報卡片。
+_DATA_SLIDE_LAYOUT_TOKENS = (
+    "comparison", "versus", "document", "news", "data", "metric", "bar", "chart",
+)
+
+
+def _is_data_slide_scene(scene):
+    scene = scene if isinstance(scene, dict) else {}
+    layout = _layout(scene)
+    if any(layout == token or layout.startswith(token) for token in _DATA_SLIDE_LAYOUT_TOKENS):
+        return True
+    if scene.get("chart_spec"):
+        return True
+    chart = scene.get("chart")
+    if isinstance(chart, dict) and chart.get("points"):
+        return True
+    return False
+
+
+def _effective_broll_path(scene_data, broll_path):
+    """H7：數據幕不配 B-roll（投影片本身就是全幅、背後不放影片）。
+    book_manual 人工素材不受影響（_select_source_media 仍優先取它）。"""
+    return None if _is_data_slide_scene(scene_data) else broll_path
+
+
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
@@ -131,6 +164,30 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             left = lines[:2]
         elif not right and len(lines) >= 4:
             right = lines[2:4]
+    # H6：數據對照版型的巨大數字與結論橫條（InvestorsTW 規格）。
+    # range_chart 來自草稿（build_pages／_normalize_story 保留）。
+    range_chart = scene.get("range_chart") or design.get("range_chart") or {}
+    left_big_number = ""
+    right_big_number = ""
+    conclusion_bar = ""
+    if "comparison" in layout and isinstance(range_chart, dict):
+        left_big_number = _text(range_chart.get("edge_left"), 24)
+        right_big_number = _text(range_chart.get("edge_right"), 24)
+        zones = range_chart.get("zones") or []
+        zone_labels = [_text(zone.get("label"), 24) for zone in zones if isinstance(zone, dict)]
+        if zone_labels:
+            conclusion_bar = _text(" ｜ ".join(zone_labels), 120)
+    # H6：文件版型的逐段內容（每段一段文字＋出現時間），Revideo 以藍底
+    # 逐段亮起；news 版型共用同一結構（標題＋照片＋內文）。
+    paragraphs = []
+    if layout in ("document", "news"):
+        source_lines = [line for line in (lines if isinstance(lines, list) else []) if str(line).strip()][:4]
+        for index, line in enumerate(source_lines):
+            if reveal_seconds and index < len(reveal_seconds):
+                reveal_at = float(reveal_seconds[index])
+            else:
+                reveal_at = round(duration * (index + 1) / (len(source_lines) + 1), 2)
+            paragraphs.append({"text": _text(line, 120), "revealAt": reveal_at})
     supporting_source = design.get("supporting_points")
     if not supporting_source:
         supporting_source = [value for value in (design.get("excerpt"), design.get("takeaway")) if value]
@@ -139,25 +196,34 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
     direction = scene.get("visual_direction") or {}
     manual_media = scene.get("_book_manual_media") or {}
     overlay = None
+    full_frame_media = False
     if media_role in ("broll", "book_manual"):
-        # 文字疊層（標題、重點、逐句口播重點）在 Python 端先排版與配時，
-        # Revideo 只負責照計畫繪製，版面遙測也驗證同一份計畫。
-        from media.slide_overlay_plan import build_overlay_plan
-        overlay = build_overlay_plan(
-            title=scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點",
-            points=lines if isinstance(lines, (list, tuple)) else [],
-            body=_text(body, 220),
-            duration=duration,
-            media_role=media_role,
-            composition=direction.get("media_composition") or scene.get("media_composition") or "full_bleed",
-            manual_position=manual_media.get("position") or "right",
-            narration_segments=scene.get("_narration_segments"),
-            reveal_seconds=reveal_seconds,
-            role=direction.get("narrative_role") or scene.get("narrative_role") or "",
-            overlay_mode=scene.get("overlay_mode") or "",
-        )
+        if media_role == "broll":
+            # H7（Mo 2026-12-12）：場景句全幅放場景——B-roll 上面不再疊標題／
+            # 重點／節拍卡片。字幕由後端 ffmpeg 燒錄，不在 Revideo 疊層裡。
+            # Revideo 端以 fullFrameMedia 跳過 fallbackOverlay（見 episode.tsx），
+            # 否則 overlay=None 會被補一個標題卡。
+            full_frame_media = True
+        else:
+            # 文字疊層（標題、重點、逐句口播重點）在 Python 端先排版與配時，
+            # Revideo 只負責照計畫繪製，版面遙測也驗證同一份計畫。
+            from media.slide_overlay_plan import build_overlay_plan
+            overlay = build_overlay_plan(
+                title=scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點",
+                points=lines if isinstance(lines, (list, tuple)) else [],
+                body=_text(body, 220),
+                duration=duration,
+                media_role=media_role,
+                composition=direction.get("media_composition") or scene.get("media_composition") or "full_bleed",
+                manual_position=manual_media.get("position") or "right",
+                narration_segments=scene.get("_narration_segments"),
+                reveal_seconds=reveal_seconds,
+                role=direction.get("narrative_role") or scene.get("narrative_role") or "",
+                overlay_mode=scene.get("overlay_mode") or "",
+            )
     return {
         "overlay": overlay,
+        "fullFrameMedia": full_frame_media,
         "manualWindows": [
             {
                 "start": round(float(row.get("start") or 0.0), 3),
@@ -188,6 +254,10 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "events": _items(events),
         "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
         "right": [_text(item, 90) for item in right[:3]] if isinstance(right, list) else [],
+        "leftBigNumber": left_big_number,
+        "rightBigNumber": right_big_number,
+        "conclusionBar": conclusion_bar,
+        "paragraphs": paragraphs,
         "leftTitle": _text(design.get("left_title") or scene.get("compare_positive_label") or "支持論點", 48),
         "rightTitle": _text(design.get("right_title") or scene.get("compare_risk_label") or "反方檢驗", 48),
         "media": media_path or "",
@@ -609,6 +679,20 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     _ensure_node_modules(repo_root)
 
     scene_data = dict(slide) if isinstance(slide, dict) else {}
+    # H2：原生重製路徑（preflight 否決後）不會再跑 build 迴圈的
+    # resolve_native_chart；chart_spec 若還沒解析成 PNG，在此惰性解析，
+    # 否則重製幕拿不到圖表、只剩格線底。主路徑已解析過的會命中快取檔。
+    if scene_data.get("chart_spec") and not scene_data.get("chart_path"):
+        from media.native_charts import resolve_native_chart
+
+        resolve_native_chart(
+            scene_data,
+            os.path.join(
+                os.path.dirname(os.path.abspath(str(output_path))),
+                "native_charts",
+            ),
+        )
+    manual_assets = scene_data.get("manual_visual_assets")
     manual_assets = scene_data.get("manual_visual_assets")
     if not isinstance(manual_assets, list) or not manual_assets:
         manual_assets = scene_data.get("book_manual_images")
@@ -669,6 +753,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
             scene_data["_visual_asset_path"] = manual_path
             scene_data["_visual_asset_source"] = "book_manual"
             scene_data["_book_manual_media"] = manual_media
+    # H7（Mo 2026-12-12）：數據幕不配 B-roll——投影片本身就是全幅畫面，
+    # 背後不放一支影片在跑。book_manual（Book 人工素材）不受影響，
+    # _select_source_media 仍優先取人工素材時間軸。
+    broll_path = _effective_broll_path(scene_data, broll_path)
     source_media, media_role = _select_source_media(scene_data, broll_path)
     if media_role == "book_manual" and manual_media and source_media == manual_media.get("path"):
         # 合成後的時間軸已位於 Revideo public 目錄且尺寸正確，不需再次轉檔。
@@ -717,10 +805,26 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         env["NODE_PATH"] = str(Path(subprocess.run(
             ["npm", "root", "-g"], check=True, capture_output=True, text=True
         ).stdout.strip()))
-        subprocess.run(
-            ["node", str(render_script), str(payload_path)],
-            cwd=str(engine_dir), env=env, check=True, timeout=timeout,
-        )
+        global LAST_NODE_ERROR_TAIL
+        LAST_NODE_ERROR_TAIL = ""
+        try:
+            subprocess.run(
+                ["node", str(render_script), str(payload_path)],
+                cwd=str(engine_dir), env=env, check=True, timeout=timeout,
+                capture_output=True, text=True,
+            )
+        except subprocess.CalledProcessError as node_error:
+            # H1：node stderr（Revideo 內的 throw 訊息）以前直接丟失。
+            # 留最後 30 行進例外與模組變數，preflight 紀錄才找得到根因。
+            tail_source = (node_error.stderr or "") or (node_error.stdout or "")
+            tail_lines = [line for line in tail_source.splitlines() if line.strip()]
+            LAST_NODE_ERROR_TAIL = "\n".join(tail_lines[-30:])
+            raise RuntimeError(
+                "Revideo node render failed (exit {}): {}".format(
+                    node_error.returncode,
+                    LAST_NODE_ERROR_TAIL[-2000:] or "no node output captured",
+                )
+            ) from node_error
     finally:
         payload_path.unlink(missing_ok=True)
         if media_url:
