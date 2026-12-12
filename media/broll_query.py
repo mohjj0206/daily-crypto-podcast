@@ -130,6 +130,41 @@ def _normalize_query(value):
     return " ".join(words[:5]).strip()
 
 
+def single_word_fallback_queries(queries, limit=2):
+    """Derive single-word Pixabay fallbacks from composite queries.
+
+    run 48917004431: the composite S1 query "thermometer gauge temperature
+    measurement" returned 8 Pixabay hits, every one scoring 0-1 against the
+    editor terms (each hit matched at most one word; the acceptance threshold
+    is 2), so the scene fell back to a static bitcoin photo and the preflight
+    rejection then walked into the native remake. A single-word query is
+    scored on the word itself (callers pass terms=None for fallback queries),
+    so a hit tagged with that word scores term +4 / word +1 = 5 and passes,
+    while a hit tagged only with a sibling word ("temperature") still scores
+    0. Domain vetoes (medical/grocery/statistics) still apply inside the
+    decision, so a forehead-thermometer medical photo stays rejected.
+    Only the first `limit` distinct words are returned, in query order, so
+    the most topical word ("thermometer") is tried first.
+    """
+    generic_words = set()
+    for phrase in EDITOR_GENERIC_TERMS:
+        generic_words.update(
+            word for word in _EDITOR_WORD_SPLIT.split(str(phrase).lower())
+            if len(word) >= 4
+        )
+    seen = set()
+    words = []
+    for query in queries or []:
+        for word in _EDITOR_WORD_SPLIT.split(str(query or "").lower()):
+            if len(word) < 4 or word in generic_words or word in seen:
+                continue
+            seen.add(word)
+            words.append(word)
+            if len(words) >= max(0, int(limit or 0)):
+                return words
+    return words
+
+
 def build_search_queries(keywords, max_queries=8, *, explicit_scenes=False):
     """Turn long or abstract storyboard text into short Pixabay-friendly queries.
 
