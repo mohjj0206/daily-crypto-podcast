@@ -6,6 +6,7 @@ import re
 import presentation
 from scripts.text import clean_slide_text
 from media.storyboard import normalize_scene
+from media.native_charts import normalize_chart_spec
 
 
 MAX_LINES_PER_SLIDE = 4
@@ -138,6 +139,10 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             lines = [visual_anchor[:MAX_LINE_CHARS]] if visual_anchor else ["本頁重點"]
         # Preserve complete editorial phrases. Rendering is responsible for wrapping.
         normalized_chart = _normalize_chart(slide.get("chart"), require_source)
+        # F2：程式繪製的原生說明圖（公式／鐘形曲線／持有人拆分）以 chart_spec
+        # 攜帶；只有 media/native_charts.py 認得的 kind 才保留，未知 kind
+        # 視為無 chart_spec，不讓草稿把任意內容帶進圖表。
+        chart_spec = normalize_chart_spec(slide.get("chart_spec"))
         visual_body = " ".join(lines) or " ".join(text for _, text in dialogue)
         visual_query_fallback = presentation.assign_broll_query({
             "title": big,
@@ -148,7 +153,14 @@ def _normalize_story(raw, news_items, prices, require_source=False):
             {
                 **slide,
                 "layout": slide.get("layout") or slide.get("slide_type") or "",
-                "visual_type": slide.get("visual_type") or ("chart" if normalized_chart else "broll"),
+                # F2：有原生說明圖（chart_spec）或數據圖（chart）的頁面不得走
+                # B-roll；chart_spec 優先於草稿寫死的 visual_type=broll，
+                # 否則圖表永遠不會被當成主視覺。
+                "visual_type": (
+                    "native" if chart_spec else
+                    "chart" if normalized_chart else
+                    slide.get("visual_type") or "broll"
+                ),
                 "composition": slide.get("composition"),
             },
             len(slides) + 1,
@@ -205,6 +217,8 @@ def _normalize_story(raw, news_items, prices, require_source=False):
                 "dialogue": dialogue,
             }
         )
+        if chart_spec is not None:
+            slides[-1]["chart_spec"] = chart_spec
 
     if not slides:
         raise ValueError("story 沒有可用的 slides")
