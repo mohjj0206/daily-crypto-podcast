@@ -281,16 +281,22 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
 
 def render_thermometer_gauge(path, *, title="MVRV 溫度計",
                              value="2.1", value_label="目前 MVRV",
-                             zones=None, warning=""):
+                             zones=None, warning="", subtitle=None,
+                             readings=None):
     """Code-drawn thermometer gauge (H2): the S1 native fallback visual.
 
     A vertical thermometer with cold/neutral/hot zones and a mercury level
     for the current reading, plus a big value number and zone labels on the
     right. No stock photo is needed and no model image is generated: the
     shape is drawn from the slide's own numbers every time.
+
+    I5: readings (up to 3 numbers from this scene's own narration) are
+    drawn as marker ticks on the tube, so the same gauge does not repeat
+    identically in every scene; subtitle defaults to the S1 line only
+    when the caller does not supply this scene's title.
     """
     image, draw = _canvas()
-    _title(draw, title, "先分清楚：溫度計量的是全市場平均獲利狀態")
+    _title(draw, title, subtitle if subtitle is not None else "先分清楚：溫度計量的是全市場平均獲利狀態")
     zones = zones or [
         {"label": "低於 1：冷區", "detail": "平均虧損，熊市末段常出現"},
         {"label": "1 – 3.5：常態區", "detail": "溫和獲利，復甦盤整"},
@@ -320,6 +326,19 @@ def render_thermometer_gauge(path, *, title="MVRV 溫度計",
     draw.line([(tube_x0 - 30, mercury_top), (tube_x1 + 30, mercury_top)],
               fill=WHITE, width=6)
     _text(draw, (tube_x1 + 48, mercury_top - 24), str(value), _font(56), WHITE)
+    # I5：本幕其他數值以刻度線＋數字標在管身左側（水銀柱是 value 本身）。
+    for reading in (readings or [])[:3]:
+        try:
+            number = float(str(reading).replace(",", ""))
+        except (TypeError, ValueError):
+            continue
+        if number == numeric:
+            continue
+        fraction_reading = max(0.0, min(1.0, number / 4.0))
+        mark_y = tube_y1 - int((tube_y1 - tube_y0) * fraction_reading)
+        draw.line([(tube_x0 - 78, mark_y), (tube_x0 - 8, mark_y)],
+                  fill=GOLD, width=5)
+        _text(draw, (tube_x0 - 210, mark_y - 22), str(reading), _font(40), GOLD)
     # Big value + zone list on the right.
     _centered(draw, 1150, 330, str(value), _font(220), GOLD)
     _centered(draw, 1150, 590, str(value_label), _font(44), WHITE)
@@ -346,7 +365,7 @@ CHART_SPEC_KINDS = frozenset(_RENDERERS)
 # Only these spec keys are carried into the renderer; anything else is ignored
 # so a draft cannot smuggle unexpected content into the chart.
 _SPEC_TEXT_KEYS = {
-    "title", "numerator", "numerator_detail", "denominator",
+    "title", "subtitle", "numerator", "numerator_detail", "denominator",
     "denominator_detail", "equivalence", "formula", "low_label",
     "high_label", "warning", "value", "value_label",
 }

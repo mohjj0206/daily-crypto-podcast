@@ -38,6 +38,11 @@ def build_pages(
         "big": topic_title,
         "lines": split_summary_lines(story.get("topic_summary") or "", sanitize_text),
         "dialogue": story.get("opening") or [],
+        # I4：主題頁與結尾頁不在 visual_director 的 slides 範圍內（vd
+        # 只處理內容幕），沒有 motion 時 payload 是 '' → Revideo 端
+        # cameraMotion 退回 'static'，原生重製的主題幕會全程靜止。
+        # 主題頁是開場 3 秒 Hook 所在，給慢推近；結尾頁同理。
+        "motion": "slow_zoom_in",
     }]
     for slide in story.get("slides") or []:
         visual_type = slide.get("visual_type") or "broll"
@@ -103,6 +108,8 @@ def build_pages(
             "metrics": [],
             "chart": None,
             "dialogue": closing,
+            # I4：同主題頁——結尾頁也不在 vd 範圍內，給慢推近以免靜止。
+            "motion": "slow_zoom_in",
         })
 
     layout_counts = assign_story_layouts(pages)
@@ -164,6 +171,10 @@ def prepare_native_fallback_page(page):
     # H2：溫度計幕（S1）原生重製時改用程式溫度計圖，不再只剩格線底。
     # 視覺查詢含 thermometer 且本頁沒有 chart_spec 時補一個
     # thermometer_gauge（render_revideo_slide 會惰性解析成 PNG）。
+    # I5：每幕 gauge 帶當幕數值——舊寫法不帶 value，全幕皆顯示預設
+    # 2.1（H 輪同一支圖出現 5 次）。value 取本幕第一個 MVRV 數值，
+    # readings 帶最多 3 個本幕數值打刻度，subtitle 用本幕大標取代
+    # 寫死的「先分清楚」副標。
     if not fallback_page.get("chart_spec"):
         query_text = " ".join([
             str(fallback_page.get("visual_query") or ""),
@@ -171,11 +182,48 @@ def prepare_native_fallback_page(page):
             str(fallback_page.get("big") or ""),
         ]).lower()
         if "thermometer" in query_text:
+            readings = _mvrv_readings_for_page(fallback_page)
             fallback_page["chart_spec"] = {
                 "kind": "thermometer_gauge",
                 "title": "MVRV 溫度計",
+                "subtitle": str(fallback_page.get("big") or ""),
+                "value": readings[0] if readings else "2.1",
+                # 有本幕數值才稱「本幕 MVRV」；沒有時沿用預設標籤，不假裝是本幕數字。
+                "value_label": "本幕 MVRV" if readings else "目前 MVRV",
+                "readings": readings,
             }
     return fallback_page
+
+
+def _mvrv_readings_for_page(page):
+    """I5：從本幕口播／投影片行／大標擷取 MVRV 數值（出現順序、去重、最多 3 個）。
+
+    只取帶小數點、0 < v <= 6.5 的數：MVRV 歷史頂部約 5.7，7.2／9.4
+    是 Z-Score 不是 MVRV，年份（2013 等整數）與計數（50、155）自然
+    排除。同一支溫度計圖在多幕重複時（H 輪 5 次皆顯示預設 2.1），
+    每幕 gauge 改帶自己幕的數值；沒有任何數值時回傳空 list。
+    """
+    import re
+
+    parts = []
+    for group in (page or {}).get("dialogue") or []:
+        if isinstance(group, dict):
+            parts.append(str(group.get("text") or ""))
+        elif isinstance(group, (list, tuple)) and len(group) > 1:
+            parts.append(str(group[1] or ""))
+    parts.extend(str(value) for value in ((page or {}).get("lines") or []))
+    parts.append(str((page or {}).get("big") or ""))
+    readings = []
+    for match in re.findall(r"\d+\.\d+", " ".join(parts)):
+        try:
+            value = float(match)
+        except ValueError:
+            continue
+        if 0.0 < value <= 6.5 and match not in readings:
+            readings.append(match)
+        if len(readings) >= 3:
+            break
+    return readings
 
 
 def _estimate_wrapped_lines(text, chars_per_line=34):

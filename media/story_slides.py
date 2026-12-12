@@ -267,11 +267,13 @@ def resolve_story_layout_variant(slide):
         return 'data'
     if len(metrics) >= 2:
         return 'metrics'
-    # 區間圖（冷熱區間 bar）本身就是視覺主體，數字在圖上、不在文字卡；
-    # 用 evidence 版式：圖在上、說明在下，不套 comparison 的 VS 對比版式。
+    # 區間圖（冷熱區間 bar）本身就是數據對照：左右兩端是兩個量級數字
+    # （＜1 vs ＞3.5），應走 comparison 版型＋巨大數字（I3）。
+    # 舊流程回傳 evidence，導致 comparison 巨大數字在稽核與渲染兩路
+    # 都被吃掉（run 48927549648：版型分佈 comparison 0、幀上無巨大數字）。
     range_chart = slide.get('range_chart') or {}
     if len(range_chart.get('zones') or []) >= 2:
-        return 'evidence'
+        return 'comparison'
     # Preserve explicit editorial intent. Previously a quote/comparison/timeline
     # hint was often overwritten by the generic "two lines => evidence" fallback,
     # making nominally different layouts look almost identical in the final video.

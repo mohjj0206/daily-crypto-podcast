@@ -71,6 +71,13 @@ def _canonical_layout(scene, text):
     )
     if scene.get("chart") or scene.get("chart_spec") or scene.get("chart_path"):
         return "data"
+    # I3：區間圖（冷熱區間 bar）是數據對照——左右兩端是兩個量級數字，
+    # 必須走 comparison，否則 visual_direction 會把 build_pages 已指派的
+    # comparison 蓋回 evidence（_layout() 優先讀 visual_direction，
+    # run 48927549648 的冷熱區間幕因此在渲染路徑上失去巨大數字）。
+    range_chart = scene.get("range_chart") or {}
+    if len(range_chart.get("zones") or []) >= 2:
+        return "comparison"
     if scene.get("flow_steps") or scene.get("steps"):
         return "process"
     if scene.get("events") or scene.get("timeline_events"):

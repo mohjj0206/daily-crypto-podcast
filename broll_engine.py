@@ -1343,6 +1343,70 @@ def _candidate_search_plan(remaining_needed, query_count):
     }
 
 
+# I2：釘選照片（溫度計／氣壓計）是已驗證的橫式開場候選（CLIP 0.3267）。
+# 主片走 video-first，影片夠用時照片永遠沒機會進 reel（H 輪 S1 只有
+# Shorts 用到釘選照）。橫式 reel 在溫度計／氣壓計查詢時先取一支
+# 8 秒釘選照片慢推鏡放在最前面，再接影片串接。
+PINNED_LEAD_SECONDS = 8.0
+
+
+def _patch_image_manifest_offset(offset_seconds, *, pinned_only=False):
+    """Set segment_offset_seconds on the latest image manifest entry.
+
+    fetch_pixabay_image_reel appends its entry without a reel offset
+    (it does not know where the clip lands in the final reel); the
+    caller patches it once the position is known. Manifest slices are
+    by index and already-serialized records are unaffected, so patching
+    the shared dict cannot corrupt another scene's record.
+    """
+    pinned_ids = {
+        f"pixabay-image:photo:{photo_id}"
+        for ids in (media_asset_library.PINNED_PHOTO_IDS or {}).values()
+        for photo_id in ids
+    }
+    for entry in reversed(_episode_manifest):
+        if not isinstance(entry, dict) or entry.get("asset_type") != "image":
+            continue
+        if pinned_only and str(entry.get("asset_id") or "") not in pinned_ids:
+            continue
+        entry["segment_offset_seconds"] = round(float(offset_seconds), 3)
+        return True
+    return False
+
+
+def _pinned_photo_lead_reel(queries, orientation, *, explicit_scenes=False, source_text=None):
+    """Return a short motion clip of a pinned photo for the reel lead, or None.
+
+    Only for horizontal reels whose queries mention a pinned term
+    (thermometer/gauge). The photo goes through the same image path as
+    Shorts (fetch_pixabay_image_reel -> _fetch_pinned_photo), so it is
+    CLIP-screened and library-registered, not a blind pick. Any failure
+    returns None: the reel continues without a lead.
+    """
+    if str(orientation or "").lower() != HORIZONTAL:
+        return None
+    pinned_words = set(media_asset_library.PINNED_PHOTO_IDS or {})
+    if not any(
+        word in str(query or "").lower()
+        for query in (queries or [])
+        for word in pinned_words
+    ):
+        return None
+    try:
+        reel = fetch_pixabay_image_reel(
+            list(queries or []), PINNED_LEAD_SECONDS,
+            orientation=HORIZONTAL, image_types=("photo",),
+            motion="slow_zoom_in", explicit_scenes=explicit_scenes,
+            source_text=source_text,
+        )
+    except Exception as error:  # noqa: BLE001 - 釘選失敗只落回無開場照片
+        print(f"[Pixabay B-Roll] 釘選開場照片失敗：{type(error).__name__}")
+        return None
+    if not reel or not os.path.isfile(reel):
+        return None
+    return reel
+
+
 @broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
@@ -1412,6 +1476,20 @@ def fetch_pixabay_broll_reel(
         _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords", required_clips=required)
         print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
         return None
+    # I2：橫式＋釘選詞查詢時，先取釘選照片當 reel 開場（8 秒慢推鏡）。
+    # 放在影片搜尋之前：照片是開場畫面，不是影片不夠時的補尾。
+    pinned_lead_reel = _pinned_photo_lead_reel(
+        queries, orient, explicit_scenes=explicit_scenes, source_text=source_text,
+    )
+    pinned_lead_duration = 0.0
+    if pinned_lead_reel:
+        pinned_lead_duration = (
+            _probe_media_duration(pinned_lead_reel) or PINNED_LEAD_SECONDS
+        )
+        _patch_image_manifest_offset(0.0, pinned_only=True)
+        _audit_broll("pinned_lead_selected", query=(queries[0] if queries else ""),
+                     duration_seconds=round(pinned_lead_duration, 3),
+                     path=os.path.basename(pinned_lead_reel))
     # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
     selected = []
     selected_library_keys = set()
@@ -1839,7 +1917,11 @@ def fetch_pixabay_broll_reel(
                 "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
                 "attribution_required_by_provider": False,
                 "segment_seconds": round(segment_duration, 3),
-                "segment_offset_seconds": round(offset, 3),
+                # I1/I2：reel 內位置（釘選開場照片之後、之前各段累加），
+                # 不是來源片內偏移。舊值一律是來源偏移（首段皆 0.0），
+                # preflight 無法用它定位各素材第一次出現的窗口。
+                "segment_offset_seconds": round(
+                    pinned_lead_duration + (elapsed - segment_duration), 3),
                 "library_asset_key": library_key,
                 "reused_from_library": bool(from_library),
                 "relevance_score": relevance["score"],
@@ -1879,7 +1961,10 @@ def fetch_pixabay_broll_reel(
             return None
 
         # 影片不足的部分最多以 8 秒通過 OpenCLIP 的照片補充；剩餘時間使用原生動態簡報，避免單張照片停留過久。
-        timeline_paths = [concat_path]
+        # I2：釘選開場照片在最前面，影片串接在其後、補尾照片在最後。
+        timeline_paths = (
+            ([pinned_lead_reel] if pinned_lead_reel else []) + [concat_path]
+        )
         remainder = max(0.0, target_duration - elapsed)
         if remainder > 0.5 and not broll_budget.exhausted("elapsed_seconds"):
             image_duration = min(remainder, 8.0)
@@ -1889,9 +1974,14 @@ def fetch_pixabay_broll_reel(
                     image_kwargs["explicit_scenes"] = True
                 if source_text:
                     image_kwargs["source_text"] = source_text
+                manifest_before_image = len(_episode_manifest)
                 image_reel = fetch_pixabay_image_reel(
                     queries, image_duration, **image_kwargs,
                 )
+                if len(_episode_manifest) > manifest_before_image:
+                    # 補尾照片在 reel 裡的位置：開場照片＋影片串接之後。
+                    _episode_manifest[-1]["segment_offset_seconds"] = round(
+                        pinned_lead_duration + elapsed, 3)
             except Exception as error:
                 image_reel = None
                 _audit_broll("image_fallback_error", error=type(error).__name__)

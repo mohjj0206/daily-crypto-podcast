@@ -831,6 +831,283 @@ def verify_h_round(tmp: Path):
 
 
 # ---------------------------------------------------------------- Book Deep Dive
+def verify_i_round(tmp: Path):
+    """run 48927549648（11/13）之後的一次修好：I1–I6 小規模驗證。"""
+    # I1：preflight 逐素材評分——每支素材用自己入選的 query、在自己第一次
+    # 出現的窗口取樣；只剔除不及格者，不整幕否決。
+    try:
+        import build_minimal_story as bms
+
+        manifest = [
+            {"asset_id": "pixabay-image:photo:434313", "asset_type": "image",
+             "search_query": "thermometer gauge temperature measurement",
+             "segment_seconds": 8.0, "segment_offset_seconds": 0.0},
+            {"asset_id": "pixabay-video:123", "asset_type": "video",
+             "search_query": "thermometer gauge temperature measurement",
+             "segment_seconds": 10.0, "segment_offset_seconds": 8.0},
+            {"asset_id": "pixabay-video:456", "asset_type": "video",
+             "search_query": "cryptocurrency price chart",
+             "segment_seconds": 6.0, "segment_offset_seconds": 18.0},
+        ]
+        cands = bms._reel_asset_candidates(
+            manifest, "thermometer gauge temperature measurement", 24.0, "full_frame")
+        windows_ok = (
+            len(cands) == 3
+            and (cands[0]["start_seconds"], cands[0]["pixabay_seconds"]) == (0.0, 8.0)
+            and (cands[1]["start_seconds"], cands[1]["pixabay_seconds"]) == (8.0, 10.0)
+            and (cands[2]["start_seconds"], cands[2]["pixabay_seconds"]) == (18.0, 6.0)
+            and cands[2]["query"] == "cryptocurrency price chart"
+            and cands[0]["query"].startswith("thermometer")
+        )
+        check("Mini Story", "I1 逐素材 preflight 候選（各素材自己的 query＋窗口）",
+              "PASS" if windows_ok else "FAIL",
+              f"3 候選、窗口 0-8/8-18/18-24、第三支用 price chart" if windows_ok else f"候選={cands}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I1 逐素材 preflight 候選", "FAIL", f"{type(exc).__name__}: {exc}")
+    try:
+        import build_minimal_story as bms
+        from unittest.mock import patch
+
+        manifest = [
+            {"asset_id": "pixabay-image:photo:434313", "asset_type": "image",
+             "search_query": "thermometer gauge temperature measurement",
+             "segment_seconds": 8.0, "segment_offset_seconds": 0.0},
+            {"asset_id": "pixabay-video:123", "asset_type": "video",
+             "search_query": "thermometer gauge temperature measurement",
+             "segment_seconds": 10.0, "segment_offset_seconds": 8.0},
+            {"asset_id": "pixabay-video:456", "asset_type": "video",
+             "search_query": "cryptocurrency price chart",
+             "segment_seconds": 6.0, "segment_offset_seconds": 18.0},
+        ]
+        video = tmp / "i1_reel.mp4"
+        make_tiny_video(video, seconds=24.0)
+        captured = {}
+
+        def _fake_audit(path, timeline, **kwargs):
+            captured["timeline"] = list(timeline)
+            captured["max_scenes"] = kwargs.get("max_scenes")
+            return {"status": "warning", "accepted": 2, "rejected": 1}
+
+        with patch("media.visual_qa.audit_rendered_scene_relevance", _fake_audit):
+            result = bms._audit_story_scene_preflight(
+                str(video), 24.0, "thermometer gauge temperature measurement",
+                "full_frame", has_broll=True, reel_assets=manifest)
+        timeline = captured.get("timeline") or []
+        audit_ok = (
+            len(timeline) == 3 and captured.get("max_scenes") == 3
+            and timeline[2]["query"] == "cryptocurrency price chart"
+            and timeline[0]["start_seconds"] == 0.0
+            and timeline[2]["start_seconds"] == 18.0
+        )
+        check("Mini Story", "I1 preflight 呼叫逐素材稽核（3 項、非整幕單一 query）",
+              "PASS" if audit_ok else "FAIL",
+              f"3 項、max_scenes=3、第三項 price chart @18s" if audit_ok else f"timeline={timeline}")
+        partial = bms._story_scene_native_fallback_reasons(
+            {"scene_relevance": {"status": "warning", "accepted": 2, "rejected": 1}}, has_broll=True)
+        total = bms._story_scene_native_fallback_reasons(
+            {"scene_relevance": {"status": "warning", "accepted": 0, "rejected": 2}}, has_broll=True)
+        legacy = bms._story_scene_native_fallback_reasons(
+            {"scene_relevance": {"status": "rejected", "rejected": 1}}, has_broll=True)
+        rule_ok = (not partial) and bool(total) and bool(legacy)
+        check("Mini Story", "I1 降級規則（部分通過不重製、全部不及格才重製、F2 舊案仍重製）",
+              "PASS" if rule_ok else "FAIL",
+              f"部分通過={partial}、全部不及格={total}、舊案={legacy}" if rule_ok else "規則不符")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I1 preflight 逐素材稽核", "FAIL", f"{type(exc).__name__}: {exc}")
+    # I2：釘選照片進主片橫式 reel 開場（stub 掉圖片 reel，不碰網路）。
+    try:
+        import broll_engine
+
+        fake_reel = tmp / "pinned_lead.mp4"
+        make_tiny_video(fake_reel, seconds=8.0)
+        calls = {}
+        real_fetch = broll_engine.fetch_pixabay_image_reel
+
+        def _stub_image_reel(queries, duration, **kwargs):
+            calls["queries"] = list(queries)
+            calls["orientation"] = kwargs.get("orientation")
+            calls["duration"] = duration
+            return str(fake_reel)
+
+        broll_engine.fetch_pixabay_image_reel = _stub_image_reel
+        try:
+            lead = broll_engine._pinned_photo_lead_reel(
+                ["thermometer gauge temperature measurement"], "horizontal")
+            lead_ok = lead == str(fake_reel) and calls.get("orientation") == "horizontal"
+            no_lead_other = broll_engine._pinned_photo_lead_reel(
+                ["cryptocurrency price chart"], "horizontal") is None
+            no_lead_vertical = broll_engine._pinned_photo_lead_reel(
+                ["thermometer gauge temperature measurement"], "vertical") is None
+        finally:
+            broll_engine.fetch_pixabay_image_reel = real_fetch
+        check("Mini Story", "I2 釘選開場照片（橫式＋溫度計查詢才取、其餘不取）",
+              "PASS" if lead_ok and no_lead_other and no_lead_vertical else "FAIL",
+              f"溫度計橫式取到、價錢查詢不取、直式不取" if lead_ok and no_lead_other and no_lead_vertical
+              else f"lead={lead} other={no_lead_other} vertical={no_lead_vertical}")
+        source = (ROOT / "broll_engine.py").read_text(encoding="utf-8")
+        wired = ("_pinned_photo_lead_reel(" in source
+                 and "timeline_paths = (\n            ([pinned_lead_reel] if pinned_lead_reel else []) + [concat_path]" in source
+                 and "pinned_lead_duration + (elapsed - segment_duration)" in source)
+        check("Mini Story", "I2 reel 組裝（開場照片在前、影片段 offset 是 reel 位置）",
+              "PASS" if wired else "FAIL",
+              "開場前置＋reel 位置 offset 已接線" if wired else "組裝未接線")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I2 釘選開場照片", "FAIL", f"{type(exc).__name__}: {exc}")
+    # I3：comparison 版型走完整個渲染路徑（assign→visual_direction→
+    # _layout→payload），巨大數字真的進 payload。
+    try:
+        import json as _json
+        from scripts.story_schema import _normalize_story
+        from scripts.visual_director import apply_visual_direction, _canonical_layout
+        from build_minimal_story import build_pages
+        from media.revideo_renderer import _scene_payload, _layout, _is_data_slide_scene
+        from media.story_slides import resolve_story_layout_variant
+
+        raw = _json.loads((ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json").read_text(encoding="utf-8"))
+        story = _normalize_story(_json.dumps(raw["story"]), [], {})
+        apply_visual_direction(story.get("slides") or [], pipeline="mini_story")
+        pages = build_pages(story)
+        range_page = pages[3]
+        vd_ok = _canonical_layout(range_page, "") == "comparison"
+        resolve_ok = resolve_story_layout_variant(range_page) == "comparison"
+        # 故意給一個「錯誤」的 visual_direction：_layout 仍須強制 comparison。
+        forced = _layout(dict(range_page, visual_direction={"layout": "evidence"}))
+        payload = _scene_payload(range_page, 59.7, None, [5.956, 20.995, 37.509, 52.198])
+        payload_ok = (
+            payload.get("layout") == "comparison"
+            and payload.get("leftBigNumber") == "＜1"
+            and payload.get("rightBigNumber") == "＞3.5"
+            and bool(payload.get("conclusionBar"))
+            and payload.get("mediaRole") == "native"
+            and _is_data_slide_scene(range_page)
+        )
+        check("Mini Story", "I3 comparison 渲染路徑（vd／resolve／_layout 強制／payload 巨大數字）",
+              "PASS" if vd_ok and resolve_ok and forced == "comparison" and payload_ok else "FAIL",
+              f"vd={vd_ok} resolve={resolve_ok} 強制={forced} payload 巨大數字＋native" if vd_ok and resolve_ok and forced == "comparison" and payload_ok
+              else f"vd={vd_ok} resolve={resolve_ok} forced={forced} payload={payload.get('layout')}/{payload.get('leftBigNumber')}/{payload.get('rightBigNumber')}")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I3 comparison 渲染路徑", "FAIL", f"{type(exc).__name__}: {exc}")
+    # I4：原生幕整體鏡頭運動＋巨大數字逐句出現＋進度點放大。
+    try:
+        import json as _json
+        from scripts.story_schema import _normalize_story
+        from scripts.visual_director import apply_visual_direction
+        from build_minimal_story import build_pages
+        from media.revideo_renderer import _scene_payload
+
+        raw = _json.loads((ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json").read_text(encoding="utf-8"))
+        story = _normalize_story(_json.dumps(raw["story"]), [], {})
+        apply_visual_direction(story.get("slides") or [], pipeline="mini_story")
+        pages = build_pages(story)
+        motions = []
+        for page in pages:
+            payload = _scene_payload(page, 30.0, None, [0.0, 5.0, 10.0])
+            motions.append(str(payload.get("motion") or ""))
+        motion_ok = all(m and m != "static" for m in motions)
+        check("Mini Story", "I4 原生幕 payload 皆帶非靜止鏡頭運動（9 幕）",
+              "PASS" if motion_ok else "FAIL",
+              f"motions={motions}" if motion_ok else f"有靜止幕：{motions}")
+        episode = (ROOT / "revideo_engine" / "src" / "scenes" / "episode.tsx").read_text(encoding="utf-8")
+        tsx_ok = (
+            "scene.mediaRole === 'native' ? view : null" in episode
+            and "cameraMotion === 'slow_zoom_out' ? 'slow_zoom_in'" in episode
+            and "const revealTimes" in episode
+            and "revealAt(0," in episode and "revealAt(1," in episode and "revealAt(2," in episode
+            and "width={20} height={20} radius={10}" in episode
+        )
+        check("Mini Story", "I4 episode.tsx 機制（native 鏡頭／逐句 revealAt／20px 亮點）",
+              "PASS" if tsx_ok else "FAIL",
+              "native cameraTarget＋逐句時間＋20px 亮點在場" if tsx_ok else "缺機制")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I4 原生幕鏡頭運動", "FAIL", f"{type(exc).__name__}: {exc}")
+    # I5：每幕 gauge 帶當幕數值，不再全幕同一支 2.1 圖。
+    try:
+        import json as _json
+        from scripts.story_schema import _normalize_story
+        from scripts.visual_director import apply_visual_direction
+        from build_minimal_story import build_pages
+        from scripts.story_pages import prepare_native_fallback_page, _mvrv_readings_for_page
+        from media.native_charts import render_thermometer_gauge, resolve_native_chart
+
+        raw = _json.loads((ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json").read_text(encoding="utf-8"))
+        story = _normalize_story(_json.dumps(raw["story"]), [], {})
+        apply_visual_direction(story.get("slides") or [], pipeline="mini_story")
+        pages = build_pages(story)
+        values = {}
+        for index, page in enumerate(pages):
+            fallback = prepare_native_fallback_page(
+                dict(page, visual_query="thermometer gauge temperature measurement"))
+            spec = fallback.get("chart_spec") or {}
+            if spec.get("kind") == "thermometer_gauge":
+                values[index] = (spec.get("value"), tuple(spec.get("readings") or ()))
+        distinct = len({value for value, _ in values.values()}) >= 2
+        history_ok = values.get(4, (None,))[0] == "5.4" and "3.9" in (values.get(4, (None, ()))[1] or ())
+        range_ok = values.get(3, (None,))[0] == "2.4"
+        out_hist = tmp / "gauge_hist.png"
+        render_thermometer_gauge(str(out_hist), title="MVRV 溫度計", value="5.4",
+                                 value_label="本幕 MVRV", subtitle="歷史案例",
+                                 readings=["5.4", "5.7", "3.9"])
+        out_default = tmp / "gauge_default.png"
+        render_thermometer_gauge(str(out_default))
+        chart_a = resolve_native_chart(
+            {"chart_spec": {"kind": "thermometer_gauge", "title": "MVRV 溫度計", "value": "5.4",
+                            "readings": ["5.4", "5.7", "3.9"]}}, str(tmp / "nc_a"))
+        chart_b = resolve_native_chart(
+            {"chart_spec": {"kind": "thermometer_gauge", "title": "MVRV 溫度計", "value": "3.5",
+                            "readings": ["3.5"]}}, str(tmp / "nc_b"))
+        render_ok = (out_hist.is_file() and out_hist.stat().st_size > 10000
+                     and hashlib.sha256(out_hist.read_bytes()).hexdigest()
+                     != hashlib.sha256(out_default.read_bytes()).hexdigest()
+                     and chart_a["chart_path"] != chart_b["chart_path"])
+        check("Mini Story", "I5 每幕 gauge 數值不同（歷史幕 5.4／3.9、區間幕 2.4）",
+              "PASS" if distinct and history_ok and range_ok else "FAIL",
+              f"各幕 value={values}" if distinct and history_ok and range_ok else f"values={values}")
+        check("Mini Story", "I5 帶刻度的 gauge 渲染＋不同數值不同檔",
+              "PASS" if render_ok else "FAIL",
+              "刻度圖可畫、不同數值快取檔名不同" if render_ok else "渲染或快取不符")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I5 每幕 gauge 數值", "FAIL", f"{type(exc).__name__}: {exc}")
+    # I6：Shorts 每 beat 自己的 query；結尾 CTA 去重。
+    try:
+        import json as _json
+        from scripts.story_schema import _normalize_story
+        from scripts.visual_director import apply_visual_direction
+        from build_minimal_story import (
+            build_pages, build_story_short_scenes, _resolve_story_broll_query,
+            SHORT_ENDING_CTA_TEXT, _short_html,
+        )
+
+        raw = _json.loads((ROOT / "mini_story_drafts" / "mini_story_draft_onchain-mvrv-temperature.json").read_text(encoding="utf-8"))
+        story = _normalize_story(_json.dumps(raw["story"]), [], {})
+        apply_visual_direction(story.get("slides") or [], pipeline="mini_story")
+        pages = build_pages(story)
+        page_data = [{"page": dict(p, visual_query="thermometer gauge temperature measurement"),
+                      "dur": 10.0, "reveal": [0.0]} for p in pages]
+        scenes = build_story_short_scenes(story, page_data)
+        beats = [s for s in scenes if not s.get("is_cta")]
+        queries = [_resolve_story_broll_query(s["page"]) for s in beats]
+        cta = next((s for s in scenes if s.get("is_cta")), None)
+        per_beat_ok = (
+            len(beats) >= 3
+            and queries[0].startswith("thermometer")
+            and any(q == "cryptocurrency price chart" for q in queries)
+            and cta is not None and cta["page"].get("visual_query") == "thermometer gauge temperature measurement"
+        )
+        check("Mini Story", "I6 Shorts 每 beat 自己的 query（首 beat 溫度計、K 線 beat 價錢圖）",
+              "PASS" if per_beat_ok else "FAIL",
+              f"queries={queries}" if per_beat_ok else f"queries={queries}")
+        html = _short_html(cta["page"], [0.0], None, is_last=True)
+        cta_ok = (SHORT_ENDING_CTA_TEXT == "追蹤訂閱《幣看深潛》"
+                  and SHORT_ENDING_CTA_TEXT in html
+                  and "觀看正片完整版" not in html
+                  and "《幣看深潛》" in html)
+        check("Mini Story", "I6 結尾 CTA 去重（只留訂閱、無「觀看正片完整版」重複）",
+              "PASS" if cta_ok else "FAIL",
+              f"CTA={SHORT_ENDING_CTA_TEXT}" if cta_ok else f"CTA={SHORT_ENDING_CTA_TEXT} html 含舊文案")
+    except Exception as exc:  # noqa: BLE001
+        check("Mini Story", "I6 Shorts 每 beat query＋結尾 CTA", "FAIL", f"{type(exc).__name__}: {exc}")
+
+
 def verify_book(tmp: Path):
     from scripts.book_deep_dive_assets import apply_manual_image_assets
     root = tmp / "book"
@@ -894,6 +1171,7 @@ def main():
         verify_daily(tmp)
         verify_mini_story(tmp)
         verify_h_round(tmp)
+        verify_i_round(tmp)
         verify_book(tmp)
     failed = [r for r in RESULTS if r[2] == "FAIL"]
     skipped = [r for r in RESULTS if r[2] == "SKIP"]
@@ -922,6 +1200,15 @@ NOT_COVERED = """
   本機沒有；快取輪替本身只能在 Actions 驗證（staging 已讓它不再致命）。
 - Book 的 Hook 拼片、亮度／響度開關、作者／書封專屬管線：本輪未修，
   小測試標 SKIP，全量 MVRV 渲染也不覆蓋，留待 Book 專輪。
+- I 輪小測試覆蓋不到、仍須全量渲染驗證：
+  - 真實 3 秒像素變化：原生幕整體推近＋逐句出現的實際逐幀差異量
+    （建議下限：字幕帶除外、3 秒平均絕對像素變化 ≥1.0%），只能在
+    成片抽幀量測。
+  - 真實 B-roll 搜尋結果：釘選開場照片是否真的出現在主片 S1 前 8 秒、
+    每幕 reel 是否真的含真實素材（preflight 逐素材評分是否真的保留
+    通過的素材、只剔除不及格者）。
+  - Revideo／Chromium 實際渲染：comparison 巨大數字是否真的逐句出現、
+    整體推近是否肉眼可見、長幕是否真的有節拍感（不是 3 秒取幀才看得出）。
 - 長度：對白裁剪的估算約 14:20–14:40，實際旁白秒數要看 TTS 合成結果。
 """
 

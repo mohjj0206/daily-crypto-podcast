@@ -35,7 +35,9 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
             cta_delay=0.15,
         )
         self.assertEqual(rendered.count("想看完整分析？"), 1)
-        self.assertIn("觀看正片完整版・追蹤訂閱《幣看深潛》", rendered)
+        # I6：CTA 不再重複「觀看正片完整版」（上一行已說「回到頻道觀看這集完整版」）。
+        self.assertIn("追蹤訂閱《幣看深潛》", rendered)
+        self.assertNotIn("觀看正片完整版", rendered)
 
     def test_broll_still_warning_after_short_insert_is_expected_static_tail(self):
         codes, ignored = build_minimal_story._story_frame_warning_codes(
@@ -521,7 +523,8 @@ class MiniStoryTranscriptIntegrationTests(unittest.TestCase):
         )
         self.assertNotIn("這句口播字幕會重複", rendered)
         self.assertIn("視覺摘要", rendered)
-        self.assertIn("觀看正片完整版", rendered)
+        # I6：CTA 只留訂閱動作，「觀看正片完整版」不再重複出現。
+        self.assertNotIn("觀看正片完整版", rendered)
         self.assertIn("追蹤訂閱《幣看深潛》", rendered)
         self.assertIn("word-break:keep-all", rendered)
         self.assertNotIn("overflow-wrap:anywhere", rendered)

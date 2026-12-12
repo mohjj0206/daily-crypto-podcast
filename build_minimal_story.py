@@ -48,7 +48,7 @@ from scripts.story_pages import (
 
 from media.story_slides import (
     _broll_background_html, _slide_html, dedupe_slide_lines, resolve_manual_visual_assets,
-    resolve_story_layout_variant, resolve_story_visual_asset, assign_story_layouts,
+    resolve_story_visual_asset, assign_story_layouts,
 )
 from media.native_charts import resolve_native_chart
 from media.branding import (
@@ -70,7 +70,7 @@ from media.story_visual_query import (
 )
 from media.crypto_visuals import build_coin_badges_html, coin_icon_credit
 from media.story_capture import render_slide_video, _story_frame_count, _story_frame_counts, concat_story_segments, _capture_offset_from_recording_duration, _probe_recording_duration
-from media.revideo_renderer import REVIDEO_RENDERER_VERSION
+from media.revideo_renderer import REVIDEO_RENDERER_VERSION, _layout as _render_layout
 from media.production_telemetry import record_stage
 from media.avatar_compositor import (mux_speaker_avatars as _mux_speaker_avatars, mux_vertical_speaker_avatars as _mux_vertical_speaker_avatars)
 
@@ -601,7 +601,52 @@ def _story_frame_warning_codes(frame_qa, *, has_broll, broll_window_seconds):
     return list(dict.fromkeys(codes)), expected_static_tail
 
 
-def _audit_story_scene_preflight(video_path, duration, query, composition, *, has_broll):
+def _reel_asset_candidates(reel_assets, fallback_query, actual_duration, composition):
+    """I1：把一幕的 reel 展開成逐素材的 preflight 候選。
+
+    每個素材用「它入選時用的 query」（manifest 的 search_query）評分，
+    取樣窗口是它在 reel 裡的第一次出現區間 [offset, offset+segment)，
+    不再用整句複合 query 只評 reel 首段 4.2 秒。沒有 offset 的素材
+    （照片補尾）依序排在已知區段之後；超出成片長度的素材跳過。
+    回傳 audit_rendered_scene_relevance 吃得下的 timeline items，
+    空 list 代表沒有可用逐素材資料（呼叫端退回整幕單一 query 舊行為）。
+    """
+    items = []
+    cursor = 0.0
+    for index, asset in enumerate(reel_assets or []):
+        if not isinstance(asset, dict):
+            continue
+        query = str(asset.get("search_query") or fallback_query or "").strip()
+        if not query:
+            continue
+        try:
+            segment = float(asset.get("segment_seconds") or 0.0)
+        except (TypeError, ValueError):
+            segment = 0.0
+        if segment <= 0:
+            continue
+        try:
+            offset = float(asset.get("segment_offset_seconds"))
+        except (TypeError, ValueError):
+            offset = None
+        start = offset if offset is not None and offset >= 0 else cursor
+        end = min(float(actual_duration), start + segment)
+        if start >= float(actual_duration) or end <= start:
+            continue
+        items.append({
+            "segment": index + 1,
+            "source": "pixabay",
+            "query": query,
+            "start_seconds": round(start, 3),
+            "end_seconds": round(end, 3),
+            "pixabay_seconds": round(end - start, 3),
+            "composition": composition,
+        })
+        cursor = max(cursor, end)
+    return items
+
+
+def _audit_story_scene_preflight(video_path, duration, query, composition, *, has_broll, reel_assets=None):
     """Fast per-slide gate: validate the encoded segment, detect black frames, and score B-roll."""
     from media.ffmpeg_utils import verify_media_output
     from media.visual_qa import analyze_rendered_video, audit_rendered_scene_relevance
@@ -633,9 +678,13 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
         "rejected": 0, "unavailable": 0, "scenes": [],
     }
     if has_broll and query:
-        relevance = audit_rendered_scene_relevance(
-            video_path,
-            [{
+        # I1：逐素材評分——每個素材用自己入選時的 query、在自己第一次出現
+        # 的窗口取樣；只剔除不及格的素材，不因一支片不合就否決整幕。
+        # 沒有逐素材資料（快取幕、舊 manifest）時退回整幕單一 query。
+        candidates = _reel_asset_candidates(
+            reel_assets, query, actual_duration, composition)
+        if not candidates:
+            candidates = [{
                 "segment": 1,
                 "source": "pixabay",
                 "query": query,
@@ -643,8 +692,9 @@ def _audit_story_scene_preflight(video_path, duration, query, composition, *, ha
                 "end_seconds": float(actual_duration),
                 "pixabay_seconds": broll_window_seconds,
                 "composition": composition,
-            }],
-            max_scenes=1,
+            }]
+        relevance = audit_rendered_scene_relevance(
+            video_path, candidates, max_scenes=max(1, len(candidates)),
         )
     return {
         "status": "failed" if hard_frame_warnings else (
@@ -706,7 +756,16 @@ def _story_scene_native_fallback_reasons(preflight, *, has_broll):
         reasons.append("black_or_undecodable_frames")
 
     relevance = preflight.get("scene_relevance") or {}
-    if relevance.get("status") == "rejected" or int(relevance.get("rejected") or 0) > 0:
+    # I1：逐素材評分後，只有「全部素材都不及格」才整幕重製。部分素材
+    # 通過時保留該幕（被拒的素材記在 preflight_rejected_assets，不再
+    # 進未來 reel）；舊的 rejected > 0 即重製曾讓 H 輪 6/9 幕因一支片
+    # 不合就整幕作廢（run 48927549648 R1）。status == "rejected" 的
+    # 舊型紀錄（accepted 缺失＝0）仍觸發重製，診斷不可用不觸發。
+    rejected = int(relevance.get("rejected") or 0)
+    accepted = int(relevance.get("accepted") or 0)
+    if (relevance.get("status") == "rejected" and accepted == 0) or (
+        rejected > 0 and accepted == 0
+    ):
         reasons.append("broll_relevance_rejected")
 
     frame_warnings = (
@@ -1434,10 +1493,17 @@ def render_main_story(story, production_core=None):
                     ),
                 })
                 try:
+                    # I1：新 reel 用 manifest 切片逐素材評分（每個素材的
+                    # search_query＋offset）；快取幕沒有逐素材 query／offset
+                    # 紀錄，退回整幕單一 query（快取幕本就已通過驗收）。
                     preflight = _audit_story_scene_preflight(
                         out, segment_duration, page_broll_query,
                         item["page"].get("composition", "full_bleed"),
                         has_broll=has_broll_visual,
+                        reel_assets=(
+                            None if cached_entry else
+                            production_core.get_broll_manifest()[broll_manifest_start:]
+                        ),
                     )
                     scene_record["initial_check"] = preflight
                     fallback_reasons = _story_scene_native_fallback_reasons(
@@ -1705,9 +1771,9 @@ def render_main_story(story, production_core=None):
                         + [str(value) for value in (item["page"].get("lines") or [])]
                         + [str(group[1]) for group in (item["page"].get("dialogue") or []) if len(group) > 1]
                     ),
-                    # Record the real visual composition used by _slide_html,
-                    # not one constant pipeline label; QA can now measure layout diversity.
-                    "layout": resolve_story_layout_variant(item["page"]),
+                    # I3：用渲染路徑同一函數 _render_layout，不再二次推導
+                    #（舊 resolve 曾把 comparison 區間幕推回 evidence）。
+                    "layout": _render_layout(item["page"]),
                     "visual_type": item["page"].get("visual_type", "broll"),
                     "composition": item["page"].get("composition", "full_bleed"),
                     "visual_asset_source": visual_asset_info["source"],
@@ -2179,7 +2245,7 @@ def _short_html(page, reveal_seconds, broll_path=None, coin_context='', *, is_la
     )
     cta_markup = (
         f'<div class="short-cta" style="animation-delay:{max(0.0, float(cta_delay)):.2f}s">'
-        '<strong>觀看正片完整版・追蹤訂閱《幣看深潛》</strong></div>'
+        f'<strong>{html.escape(SHORT_ENDING_CTA_TEXT)}</strong></div>'
         if is_last else ""
     )
     reveal_json = json.dumps([round(x, 3) for x in reveal_seconds])
@@ -2370,6 +2436,13 @@ STORY_SHORT_CTA_DIALOGUE = (
 )
 
 
+# I6：結尾卡 CTA——舊文案「觀看正片完整版・追蹤訂閱《幣看深潛》」與上一行
+# 「回到頻道觀看這集完整版」重複「觀看…完整版」。H 輪幀 s_0010 證實
+# 《》內是節目名《幣看深潛》（正確，不是集名、不是錯置），CTA 只留訂閱動作，
+# 「看完整版」由上一行承擔。
+SHORT_ENDING_CTA_TEXT = "追蹤訂閱《幣看深潛》"
+
+
 def compose_story_short_dialogue(story, pages, *, char_budget=220):
     """把整集收成一段順的雙人摘要，而不是從長片中間截一段。"""
     topic, titles, claims = _story_short_claims(story, pages)
@@ -2436,16 +2509,22 @@ def build_story_short_scenes(story, pages, *, char_budget=220):
     for index, group in enumerate(groups):
         card = claims[index] if index < len(claims) else ""
         title = hook if index == 0 else (titles[index] if index < len(titles) else hook)
+        beat_page = {
+            "big": title,
+            "lines": [card] if card else [],
+            "dialogue": group,
+            "kicker": "本集重點",
+        }
+        # I6：每 beat 用自己的口播／標題衍生 visual_query，不共用 S1 的
+        # 溫度計 query；衍生不到（例如只講抽象判斷的 beat）才退回整集
+        # 主題 query。搜尋與稽核都用這條 query，K 線 beat 才不會被拿
+        # 溫度計 query 打 0.1399（H 輪 production_qa_report segment 3）。
+        beat_query = _resolve_story_broll_query(beat_page)
+        beat_page["visual_query"] = beat_query or source_query
         scenes.append({
             "is_cta": False,
             "dialogue": group,
-            "page": {
-                "big": title,
-                "lines": [card] if card else [],
-                "dialogue": group,
-                "visual_query": source_query,
-                "kicker": "本集重點",
-            },
+            "page": beat_page,
         })
     scenes.append({
         "is_cta": True,

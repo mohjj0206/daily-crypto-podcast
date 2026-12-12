@@ -263,7 +263,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ? 'rgba(57,198,176,0.16)'
         : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
-  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  // I4：鏡頭運動不限 broll——原生幕也要整體推近／平移（cameraTarget 是
+  // 整幅畫布 view）。舊寫法原生幕固定 'static'，60 秒完全靜止。
+  const cameraMotion = clean(scene.motion || 'static', 32);
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
   const brollFrame = scene.mediaRole === 'broll' && overlay.mediaFrame
     ? overlay.mediaFrame
@@ -689,9 +691,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       // H6：舊光軌只有 4px、逐幀差異量不到（item 14 判定靜止）。
       // 加粗到 6px 並在軌頭加一顆 14px 亮點，全程等速前進，
       // 讓原生幕每 5 秒取幀都有可量測的畫面變化。
+      // I4：亮點 14px 在 1920 寬畫面仍太小，放大到 20px。
       view.add(<Rect x={0} y={321} width={1800} height={6} radius={3} fill={'rgba(255,255,255,0.12)'} />);
       view.add(<Rect ref={nativeProgressRef} x={-900} y={321} width={0} height={6} radius={3} fill={roleAccent} />);
-      view.add(<Rect ref={nativeProgressDotRef} x={-900} y={321} width={14} height={14} radius={7} fill={'#ffd166'} />);
+      view.add(<Rect ref={nativeProgressDotRef} x={-900} y={321} width={20} height={20} radius={10} fill={'#ffd166'} />);
     }
   }
 
@@ -1105,8 +1108,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     }
   };
 
-  if (scene.mediaRole !== 'native') {
-    // Real footage, chart images and NotebookLM pages stay visually dominant.
+  // I4：巨大數字逐句出現——revealTimestamps 是口播逐句起始秒（H 輪冷熱區間
+  // 幕為 [5.956, 20.995, 37.509, 52.198]）。左大數字跟第一句、右大數字
+  // 跟第二句、結論橫條跟第三句；沒有時間戳時退回舊固定時間。
+  // 放在版型分支之前：suppliedTimes 定義在 1509 行，分支裡引用它會踩
+  // TDZ（F 輪 run 48917004431 的同類錯誤）。
+  const revealTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
+  const revealAt = (index: number, fallback: number) =>
+    Math.max(0, Math.min(duration - 0.5, revealTimes[index] ?? fallback));
+
+  if (scene.mediaRole !== 'native') {    // Real footage, chart images and NotebookLM pages stay visually dominant.
     // B-roll／人工素材的標題與重點已由上方的疊層計畫繪製；圖表與 NotebookLM
     // 頁面本身就是完整版面，不再疊加第二層卡片。
   } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
@@ -1326,11 +1337,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           {scene.rightBigNumber}
         </Txt>,
       );
+      // I4：左右巨大數字分開出現——左數字跟第一句口播、右數字跟第二句，
+      // 不再兩顆同時彈出（舊寫法同一個 waitFor）。
       extraMotionJobs.push((function* () {
-        yield* waitFor(Math.min(0.45, duration * 0.16));
+        yield* waitFor(revealAt(0, Math.min(0.45, duration * 0.16)));
         yield* all(
           leftBigRef().opacity(1, 0.42, easeOutCubic),
           leftBigRef().scale(1, 0.42, easeOutBack),
+        );
+      })());
+      extraMotionJobs.push((function* () {
+        yield* waitFor(revealAt(1, revealAt(0, Math.min(0.45, duration * 0.16)) + 0.5));
+        yield* all(
           rightBigRef().opacity(1, 0.42, easeOutCubic),
           rightBigRef().scale(1, 0.42, easeOutBack),
         );
@@ -1347,8 +1365,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
             {scene.conclusionBar}
           </Txt>,
         );
+        // I4：結論橫條跟第三句口播出現（舊寫法固定 duration*0.35）。
         extraMotionJobs.push((function* () {
-          yield* waitFor(Math.min(1.0, duration * 0.35));
+          yield* waitFor(revealAt(2, Math.min(1.0, duration * 0.35)));
           yield* barTxtRef().opacity(1, 0.3, easeOutCubic);
         })());
       }
@@ -1364,7 +1383,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Txt ref={vsTxtRef} x={0} y={cardY} fontSize={44} fontWeight={900} fill={'#f5c56b'} scale={0.4} opacity={0}>VS</Txt>,
     );
     extraMotionJobs.push((function* () {
-      yield* waitFor(Math.min(0.45, duration * 0.16));
+      // I4：VS 圓章跟第一句口播（左大數字）一起出現。
+      yield* waitFor(revealAt(0, Math.min(0.45, duration * 0.16)));
       yield* all(
         vsRingRef().opacity(1, 0.36, easeOutCubic),
         vsRingRef().scale(1, 0.42, easeOutBack),
@@ -1474,11 +1494,32 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     // H6：程式圖（chart）是全幅靜態圖，舊流程亮起後完全靜止
     // （run 48919217824 item 14：鐘形圖 50s 兩幀相同）。給它
     // Ken Burns 慢推近 1.0→1.07，全程持續動態。
-    : scene.mediaRole === 'chart' && scene.mediaType === 'image' ? mediaImageRef() : null;
+    : scene.mediaRole === 'chart' && scene.mediaType === 'image' ? mediaImageRef()
+    // I4：原生幕整體鏡頭運動——view 是整幅畫布，scale 永遠 ≥1.0
+    //（只推近不拉遠，縮放中心在畫面中央，不露出邊緣底色）。
+    : scene.mediaRole === 'native' ? view : null;
   // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
   const panX = Math.round(brollFrame.width * 0.016);
   const panY = Math.round(brollFrame.height * 0.02);
-  if (cameraTarget && scene.mediaRole === 'chart') {
+  if (cameraTarget && scene.mediaRole === 'native') {
+    // I4：原生幕整體鏡頭運動。slow_zoom_out 在 view 上是 no-op
+    //（view 初始 scale 1.0 → 1.0），一律當慢推近處理；pan 搭配
+    // 1.02 倍推近，位移不超出縮放邊界；1.02 倍推近的邊緣位移約
+    // 19px，字幕帶（y≈500）推近後仍在 540 安全區內。
+    const nativeMotion = cameraMotion === 'slow_zoom_out' ? 'slow_zoom_in' : cameraMotion;
+    if (nativeMotion === 'pan_left' || nativeMotion === 'pan_right') {
+      cameraJobs.push(cameraTarget.scale(1.02, duration, linear));
+      cameraJobs.push(cameraTarget.x(nativeMotion === 'pan_left' ? -panX : panX, duration, linear));
+    } else if (nativeMotion === 'pan_up' || nativeMotion === 'pan_down') {
+      cameraJobs.push(cameraTarget.scale(1.02, duration, linear));
+      cameraJobs.push(cameraTarget.y(nativeMotion === 'pan_up' ? -panY : panY, duration, linear));
+    } else if (nativeMotion === 'parallax') {
+      cameraJobs.push(cameraTarget.scale(1.025, duration, linear));
+      cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration, linear));
+    } else if (nativeMotion !== 'static') {
+      cameraJobs.push(cameraTarget.scale(1.02, duration, linear));
+    }
+  } else if (cameraTarget && scene.mediaRole === 'chart') {
     cameraJobs.push(cameraTarget.scale(1.07, duration, linear));
   } else if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
     // 破題與張力鏡頭採用開場微衝擊推近，強化畫面第一秒吸睛力。

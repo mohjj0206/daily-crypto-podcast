@@ -86,11 +86,11 @@ class StorySlideTextLayoutTests(unittest.TestCase):
             self.assertIn(label, markup)
         for tick in ("1", "2.4", "3.5"):
             self.assertIn(f">{tick}<", markup)
-        # 區間圖改走 evidence 版式，不套 comparison 的 VS 對比版式。
-        self.assertEqual(resolve_story_layout_variant(slide), "evidence")
+        # I3：區間圖改走 comparison 版式（巨大數字對照），不再推回 evidence。
+        self.assertEqual(resolve_story_layout_variant(slide), "comparison")
         rendered = _slide_html(slide, [0.0, 3.0], None, 4, slide_duration=8.0)
         self.assertIn("range-chart", rendered)
-        self.assertIn("layout-evidence", rendered)
+        self.assertIn("layout-comparison", rendered)
 
     def test_range_chart_markup_is_empty_without_a_valid_spec(self):
         from media.story_slides import _range_chart_markup

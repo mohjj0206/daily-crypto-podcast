@@ -81,10 +81,18 @@ def _chart_payload(value):
 
 def _layout(scene):
     direction = scene.get("visual_direction") or {}
-    return str(
+    layout = str(
         direction.get("layout") or scene.get("layout") or scene.get("layout_type")
         or scene.get("slide_type") or "evidence"
     ).strip().lower()
+    # I3：區間圖（冷熱區間 bar）是數據對照，渲染路徑必須是 comparison。
+    # visual_direction 在 build_pages 指派之前就算好（_canonical_layout），
+    # 曾把 comparison 蓋回 evidence；這裡以場景實際攜帶的 range_chart
+    # 為準，不讓任何一層重推導吃掉巨大數字版型。
+    range_chart = scene.get("range_chart") or {}
+    if isinstance(range_chart, dict) and len(range_chart.get("zones") or []) >= 2:
+        return "comparison"
+    return layout
 
 
 # H7（Mo 2026-12-12）：數據段才切投影片，投影片本身就是全幅、背後不放
