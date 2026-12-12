@@ -27,15 +27,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 WIDTH = 1920
 HEIGHT = 1080
-BG_TOP = (13, 30, 56)
-BG_BOTTOM = (5, 9, 20)
+BG_TOP = (38, 66, 108)
+BG_BOTTOM = (24, 44, 74)
 GOLD = (251, 191, 36)
 BLUE = (56, 189, 248)
 RED = (251, 113, 133)
 GREEN = (74, 222, 128)
 WHITE = (232, 238, 247)
 MUTED = (169, 192, 221)
-PANEL = (13, 32, 56)
+PANEL = (32, 58, 96)
 PANEL_LINE = (148, 180, 220)
 
 _FONT_PATHS = (
@@ -279,10 +279,66 @@ def render_holder_steps(path, *, title="實戰三步驟：區間、方向、再�
     return _save(image, path)
 
 
+def render_thermometer_gauge(path, *, title="MVRV 溫度計",
+                             value="2.1", value_label="目前 MVRV",
+                             zones=None, warning=""):
+    """Code-drawn thermometer gauge (H2): the S1 native fallback visual.
+
+    A vertical thermometer with cold/neutral/hot zones and a mercury level
+    for the current reading, plus a big value number and zone labels on the
+    right. No stock photo is needed and no model image is generated: the
+    shape is drawn from the slide's own numbers every time.
+    """
+    image, draw = _canvas()
+    _title(draw, title, "先分清楚：溫度計量的是全市場平均獲利狀態")
+    zones = zones or [
+        {"label": "低於 1：冷區", "detail": "平均虧損，熊市末段常出現"},
+        {"label": "1 – 3.5：常態區", "detail": "溫和獲利，復甦盤整"},
+        {"label": "高於 3.5：熱區", "detail": "獲利偏高，留意賣壓"},
+    ]
+    # Thermometer tube: x 380..520, y 280..880; bulb circle below.
+    tube_x0, tube_x1, tube_y0, tube_y1 = 380, 520, 280, 880
+    bulb_cx, bulb_cy, bulb_r = 450, 930, 95
+    draw.rounded_rectangle([tube_x0, tube_y0, tube_x1, tube_y1], radius=70,
+                           fill=(226, 232, 240), outline=WHITE, width=4)
+    zone_colors = [(56, 189, 248), (251, 191, 36), (251, 113, 133)]
+    zone_h = (tube_y1 - tube_y0) // 3
+    for index, color in enumerate(zone_colors):
+        y_top = tube_y1 - zone_h * (index + 1)
+        draw.rectangle([tube_x0 + 8, y_top, tube_x1 - 8, tube_y1 - zone_h * index],
+                       fill=color)
+    try:
+        numeric = float(str(value).replace(",", ""))
+    except (TypeError, ValueError):
+        numeric = 2.1
+    fraction = max(0.0, min(1.0, numeric / 4.0))
+    mercury_top = tube_y1 - int((tube_y1 - tube_y0) * fraction)
+    draw.rectangle([tube_x0 + 8, mercury_top, tube_x1 - 8, tube_y1],
+                   fill=(220, 38, 38))
+    draw.ellipse([bulb_cx - bulb_r, bulb_cy - bulb_r, bulb_cx + bulb_r, bulb_cy + bulb_r],
+                 fill=(220, 38, 38), outline=WHITE, width=4)
+    draw.line([(tube_x0 - 30, mercury_top), (tube_x1 + 30, mercury_top)],
+              fill=WHITE, width=6)
+    _text(draw, (tube_x1 + 48, mercury_top - 24), str(value), _font(56), WHITE)
+    # Big value + zone list on the right.
+    _centered(draw, 1150, 330, str(value), _font(220), GOLD)
+    _centered(draw, 1150, 590, str(value_label), _font(44), WHITE)
+    for index, zone in enumerate(zones[:3]):
+        y = 700 + index * 110
+        color = zone_colors[index] if index < len(zone_colors) else BLUE
+        draw.ellipse([700, y + 8, 748, y + 56], fill=color)
+        _text(draw, (770, y), str(zone.get("label") or ""), _font(44), WHITE)
+        _text(draw, (770, y + 56), str(zone.get("detail") or ""), _font(32), MUTED)
+    if warning:
+        _centered(draw, WIDTH // 2, 1010, warning, _font(36), RED)
+    return _save(image, path)
+
+
 _RENDERERS = {
     "mvrv_formula": render_mvrv_formula_chart,
     "zscore_bell_curve": render_zscore_bell_curve,
     "holder_steps": render_holder_steps,
+    "thermometer_gauge": render_thermometer_gauge,
 }
 
 CHART_SPEC_KINDS = frozenset(_RENDERERS)
@@ -292,10 +348,10 @@ CHART_SPEC_KINDS = frozenset(_RENDERERS)
 _SPEC_TEXT_KEYS = {
     "title", "numerator", "numerator_detail", "denominator",
     "denominator_detail", "equivalence", "formula", "low_label",
-    "high_label", "warning",
+    "high_label", "warning", "value", "value_label",
 }
 _SPEC_NUMBER_KEYS = {"low_z", "high_z"}
-_SPEC_LIST_KEYS = {"readings", "markers", "steps", "cohorts", "examples"}
+_SPEC_LIST_KEYS = {"readings", "markers", "steps", "cohorts", "examples", "zones"}
 
 
 def normalize_chart_spec(spec):
