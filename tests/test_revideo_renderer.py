@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from media.revideo_renderer import _chart_payload, _frame_normalization_filter, _layout, _manual_asset_schedule, _media_type, _scene_payload, _select_source_media
+from media.revideo_renderer import _chart_payload, _frame_normalization_filter, _layout, _manual_asset_schedule, _media_type, _resolve_manual_source, _scene_payload, _select_source_media
 from media.story_capture import render_slide_video
 
 
@@ -599,6 +599,24 @@ class RevideoRendererTests(unittest.TestCase):
             self.assertFalse(result["gap_fill"])
             self.assertEqual(len(timeline_commands), 2)
             self.assertNotIn(str(reel), timeline_commands[-1])
+
+    def test_resolve_manual_source_prefers_repo_root_for_relative_paths(self):
+        # 相對路徑的人工素材成敗不應取決於當時 CWD 是否為 repo 根目錄。
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            asset = root / "assets" / "media_library" / "files" / "a.mp4"
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b"x")
+            engine_dir = root / "revideo_engine"
+            engine_dir.mkdir()
+            resolved = _resolve_manual_source(engine_dir, "assets/media_library/files/a.mp4")
+            self.assertEqual(resolved, str(asset))
+            # 絕對路徑與不存在的路徑原樣回傳，不亂改。
+            self.assertEqual(_resolve_manual_source(engine_dir, str(asset)), str(asset))
+            self.assertEqual(
+                _resolve_manual_source(engine_dir, "assets/nope.mp4"), "assets/nope.mp4")
+
 
 
 if __name__ == "__main__":
