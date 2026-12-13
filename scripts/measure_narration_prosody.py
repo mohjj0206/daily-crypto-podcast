@@ -1,7 +1,7 @@
 """量測一段口播音訊的音高起伏（F0 變異），作為播音是否平淡的客觀指標。
 
 用法：
-    python3 scripts/measure_narration_prosody.py <音訊檔或影片檔> [開始秒] [結束秒]
+    python3 scripts/measure_narration_prosody.py <音訊檔或影片檔> [開始秒] [結束秒] [對話邊界 JSON]
 
 方法：ffmpeg 取單聲道 16kHz，逐 50ms 幀做自相關估 F0（70–350 Hz，
 中文口播的典型基頻範圍），只統計有聲幀（RMS 高於底噪），再以半音為單位
@@ -10,6 +10,14 @@
 
 驗收門檻（2026-12-13 新自然度準則）是相鄰句跳變 ≤3.0st：本工具另印出
 「相鄰窗音高跳變（同性別）」的中位數／P90／最大值與超標比例，與驗收同一算法。
+
+對話邊界 JSON（可選）：[[開始秒, 結束秒], ...] 的口播段邊界（絕對秒數，
+例如從 daily_voice_delivery_audit.json 的段長累加）。給了才印「排除混合窗」
+診斷行：一個 3 秒窗若橫跨對話邊界，窗內就混了男女兩把聲音，其中位數
+不是任何一把聲音的音高——run 49108840641 實測 45 個超標對中有 38 個是
+這種混合窗，14 個甚至在單一 SSML 音高內（零 SSML 變化）。診斷行只作
+參考，不改變 headline 驗收數字；要不要把排除混合窗納入驗收標準，由
+parent 決定。
 
 這是驗收工具，不是渲染流程的一部分；迴圈用它比較新舊成品的音訊。
 """
@@ -57,7 +65,7 @@ def estimate_f0_track(samples, rate=16000, frame_s=0.05, hop_s=0.025):
     return np.array(f0_values), np.array(rms_values)
 
 
-def adjacent_window_pitch_jumps(window_median_f0, window_genders):
+def adjacent_window_pitch_jumps(window_median_f0, window_genders, window_mixed=None):
     """相鄰窗中位數音高跳變（半音）：只算同性別相鄰對。
 
     驗收門檻（2026-12-13 新自然度準則）是相鄰句跳變 ≤3.0st；這裡用與
@@ -65,17 +73,40 @@ def adjacent_window_pitch_jumps(window_median_f0, window_genders):
     所以先按窗中位數分群（<160 Hz 男聲、>160 Hz 女聲），只比同群相鄰窗。
     注意：窗中位數還包含 Wavenet 自身的句內起伏，SSML 側的跳變預算要
     留餘量（見 scripts/voice_text.py 的 MAX_ADJACENT_PITCH_JUMP_ST）。
-    回傳同性別相鄰對的 |跳變|（半音）list，順序即時間順序。
+    window_mixed（可選）：與窗等長的布林列，True 表示該窗橫跨對話邊界、
+    窗內混了兩把聲音；給了就跳過涉及混合窗的相鄰對（診斷用，不改變預設
+    驗收行為）。回傳同性別相鄰對的 |跳變|（半音）list，順序即時間順序。
     """
     jumps = []
-    for (f0_prev, gender_prev), (f0_cur, gender_cur) in zip(
+    for index, ((f0_prev, gender_prev), (f0_cur, gender_cur)) in enumerate(zip(
         zip(window_median_f0, window_genders),
         zip(window_median_f0[1:], window_genders[1:]),
-    ):
+    )):
         if gender_prev != gender_cur or f0_prev <= 0 or f0_cur <= 0:
+            continue
+        if window_mixed is not None and (
+            window_mixed[index] or window_mixed[index + 1]
+        ):
             continue
         jumps.append(abs(12 * math.log2(f0_cur / f0_prev)))
     return jumps
+
+
+def windows_straddling_boundaries(window_starts, window_s=3.0, boundaries=None):
+    """標出橫跨對話邊界的窗：窗 [t, t+window_s] 不完全落在單一段內即為混合窗。
+
+    boundaries 是 [[開始秒, 結束秒], ...] 的口播段邊界（絕對秒數）。
+    沒有 boundaries 時回傳全 False（不排除任何窗）。
+    """
+    if not boundaries:
+        return [False] * len(window_starts)
+    segments = [(float(a), float(b)) for a, b in boundaries if float(b) > float(a)]
+    mixed = []
+    for start in window_starts:
+        end = float(start) + window_s
+        inside_one = any(a <= start and end <= b for a, b in segments)
+        mixed.append(not inside_one)
+    return mixed
 
 
 def main(argv):
@@ -123,6 +154,7 @@ def main(argv):
     groups = {"男聲": [], "女聲": []}
     window_median_f0 = []
     window_genders = []
+    window_starts = []
     for begin in range(0, len(f0) - window_frames, window_frames // 2):
         seg = f0[begin:begin + window_frames]
         seg_voiced = seg[(seg > 0)]
@@ -133,6 +165,7 @@ def main(argv):
         groups[key].append(12 * math.log2(seg_med / median))
         window_median_f0.append(seg_med)
         window_genders.append(key)
+        window_starts.append(start + begin * hop_s)
     for key, values in groups.items():
         if len(values) >= 5:
             arr = np.array(values)
@@ -153,6 +186,32 @@ def main(argv):
               f"超過 3.0st：{over}（{100.0 * over / len(jumps):.1f}%）")
     else:
         print("相鄰窗音高跳變：同性別相鄰對不足，無法量測")
+    # 診斷（可選）：給了對話邊界 JSON 才印——排除橫跨對話邊界的混合窗後
+    # 的同一統計。混合窗的中位數混了兩把聲音，不是音高量測，不應計入。
+    if len(argv) > 4:
+        import json
+
+        with open(argv[4], encoding="utf-8") as handle:
+            boundaries_data = json.load(handle)
+        boundaries = (
+            boundaries_data.get("segments")
+            if isinstance(boundaries_data, dict)
+            else boundaries_data
+        )
+        mixed = windows_straddling_boundaries(window_starts, 3.0, boundaries)
+        pure_jumps = adjacent_window_pitch_jumps(
+            window_median_f0, window_genders, window_mixed=mixed
+        )
+        if pure_jumps:
+            arr = np.array(pure_jumps)
+            over = int((arr > 3.0).sum())
+            print(f"相鄰窗音高跳變（排除混合窗，同性別，{len(pure_jumps)} 對，診斷）："
+                  f"中位數 {float(np.median(arr)):.2f} 半音，"
+                  f"P90 {float(np.percentile(arr, 90)):.2f} 半音，"
+                  f"最大 {float(np.max(arr)):.2f} 半音，"
+                  f"超過 3.0st：{over}（{100.0 * over / len(pure_jumps):.1f}%）")
+        else:
+            print("相鄰窗音高跳變（排除混合窗）：同性別相鄰對不足，無法量測")
     print(f"整段 F0 標準差（僅供參考，含男女聲差）：{float(np.std(semitones)):.2f} 半音")
     return 0
 
