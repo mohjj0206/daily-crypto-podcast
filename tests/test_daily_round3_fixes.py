@@ -482,6 +482,44 @@ def test_item10_embed_chapters_real_video(tmp_path):
     assert "比特幣ETF終結六週流出" in titles
 
 
+def test_item10_chapter_embed_revalidates_after_rewrite(tmp_path):
+    """章節內嵌改寫 output.mp4 後重新驗收並更新登記（run 49090080339）。
+
+    內嵌前登記的檔案大小/mtime 在內嵌後失效；若不重新驗收，
+    get_output_validation 會拒絕（Validated output changed after acceptance）。
+    輔助函式內嵌成功後必須重新驗收，讓 get_output_validation 通過。
+    對照組只內嵌、不重新驗收，登記就失效——證明測試能抓到這個 bug。
+    """
+    from media.audio import embed_chapters_into_mp4
+    from media.main_renderer import _embed_chapters_and_revalidate
+    from media.production_core import ProductionCore
+
+    chapters = [(0.0, "主題動畫片頭"), (1.0, "本集主題導讀")]
+
+    # 對照組：只內嵌、不重新驗收，登記失效（重現 run 49090080339 的失敗）。
+    src2 = tmp_path / "output2.mp4"
+    _make_test_video(src2, duration=2, with_audio=True)
+    core2 = ProductionCore(pipeline="daily")
+    core2.validate_output(str(src2), "Daily Main", expected_duration=2.0)
+    assert embed_chapters_into_mp4(str(src2), chapters).get("status") == "ok"
+    with pytest.raises(RuntimeError, match="changed after acceptance"):
+        core2.get_output_validation(str(src2))
+
+    # 輔助函式：內嵌成功後重新驗收，登記更新為含章節的最終成品。
+    src = tmp_path / "output.mp4"
+    _make_test_video(src, duration=2, with_audio=True)
+    core = ProductionCore(pipeline="daily")
+    core.validate_output(str(src), "Daily Main", expected_duration=2.0)
+    assert _embed_chapters_and_revalidate(core, str(src), chapters, 2.0) is True
+    record = core.get_output_validation(str(src))
+    assert abs(record["duration_seconds"] - 2.0) < 0.5, f"重新驗收長度不符：{record}"
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_chapters", "-of", "json", str(src)],
+        check=True, capture_output=True, text=True,
+    )
+    assert len(json.loads(probe.stdout).get("chapters", [])) == 2
+
+
 def test_item10_hook_card_bottom_lines_present(tmp_path):
     """Hook 卡 PNG 底部兩行（免責＋品牌）與底邊金框都在（像素檢查）。
     成片缺失的根因是 avatar_compositor 的底部裁切（見 test_item10_no_bottom_crop），
