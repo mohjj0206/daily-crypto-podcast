@@ -1,6 +1,56 @@
 """共用金融數據顯示格式；避免不同影片流程各自實作報價精度。"""
 
+from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP
+
+# 數字語意標籤（run 49131675876：+52.65% 是「近30日現貨成交量增幅」，
+# 卻被四處模板寫成 BTC 24H 漲幅）。數字進模板前必須帶標籤，模板按語意
+# 選句式；語意不明的數字不得預設為漲幅。
+PCT_KIND_PRICE_CHANGE_24H = "price_change_24h"
+PCT_KIND_SPOT_VOLUME_CHANGE = "spot_volume_change"
+PCT_KIND_UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class TaggedPercent:
+    """帶語意標籤的百分比數字：value 是數值，kind 是語意，
+    label 是上屏顯示的口徑（例如 "24H"、"近30日現貨成交量"）。
+    模板只從這裡拿語意，不得再從裸數字反推它是漲幅還是成交量增幅。"""
+
+    value: float
+    kind: str
+    label: str
+
+    @property
+    def signed_text(self):
+        """帶符號的數值本身，例如 "+52.65%"（不含口徑）。"""
+        return f"{float(self.value):+.2f}%"
+
+    def display_text(self):
+        """上屏完整寫法：口徑＋帶符號數值，例如 "24H +2.82%"、
+        "近30日現貨成交量 +52.65%"。unknown 沒有可信口徑，回空字串，
+        呼叫端不得把它當漲幅印出來。"""
+        if self.kind == PCT_KIND_UNKNOWN or not self.label:
+            return ""
+        return f"{self.label} {self.signed_text}"
+
+
+def normalize_pct_arg(pct):
+    """模板入口的單一歸一化點：TaggedPercent 原樣通過；舊的裸 float
+    視為歷史約定（劇本現價旁括號內的數字＝24H 漲跌，見
+    script_market_numbers 的括號規則）；None／unknown 回 None——
+    語意不明時模板不得預設它是漲幅。"""
+    if pct is None:
+        return None
+    if isinstance(pct, TaggedPercent):
+        if pct.kind == PCT_KIND_UNKNOWN:
+            return None
+        return pct
+    if isinstance(pct, bool):
+        raise TypeError("pct 不得是布林值")
+    if isinstance(pct, (int, float)):
+        return TaggedPercent(float(pct), PCT_KIND_PRICE_CHANGE_24H, "24H")
+    raise TypeError(f"pct 必須是 TaggedPercent、數字或 None，得到 {type(pct).__name__}")
 
 
 def round_usd(value):
