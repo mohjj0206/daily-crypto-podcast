@@ -24,7 +24,14 @@ from media.broll_query import (
     score_editor_keyword_match,
     score_metadata_relevance,
 )
-from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
+from media.broll_visual_relevance import (
+    score_video_relevance, is_video_score_cached, normalise_visual_evidence,
+)
+from media.broll_constants import (
+    BROLL_REJECTED_SEEDS as _BROLL_REJECTED_SEED_VALUES,
+    VISUAL_ACCEPTANCE_THRESHOLD,
+    load_rejected_asset_ids,
+)
 from media import broll_budget
 from media.production_telemetry import record_stage
 from media.broll_learning import rank_queries as _rank_learning_queries
@@ -66,11 +73,13 @@ _MAX_RETRIES = 2
 _MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 16
 
-# 素材接受規則與編輯器一致：關鍵字評分決定接受，CLIP 只排序與極低否決。
-# 過去 CLIP 硬門檻 0.22 擋掉了多數影像素材（實測平均相似度約 0.18）；
-# 0.10 以下才代表與主題完全無關。
+# 素材接受規則（2026-12-13 第五輪，run 49108840641）：關鍵字評分與
+# OpenCLIP 視覺門檻都要過——全 pipeline 只用一套門檻 0.22（平均分，
+# 另需 ≥2 幀 ≥0.20）。過去「關鍵字決定接受、CLIP 只在 0.10 以下否決」
+# 的規則，讓 visual_relevance.accepted=false 的素材照樣上片（本輪
+# 7 支、28 秒）；0.10 否決已廢止，僅保留常數供 book curation 腳本使用。
 CLIP_EDITOR_VETO_FLOOR = 0.10
-CLIP_CLEAR_MATCH_SCORE = 0.22
+CLIP_CLEAR_MATCH_SCORE = VISUAL_ACCEPTANCE_THRESHOLD
 _EDITOR_SHORTLIST_PER_QUERY = 4
 # 原生動態底圖基底色：配合全頻道亮度下限（平均 40），不再用接近全黑的底色。
 NATIVE_FALLBACK_BASE_COLOR = "#1a2c47"
@@ -90,36 +99,13 @@ _query_feedback = {}
 _history_rejected_ids = set()
 _HISTORY_LIMIT = 500
 
-# 被拒素材黑名單種子（2026-12-13）：驗收已拒絕、不得再選用的素材。
-# 326s Ledger 段的喝咖啡片段在 B 輪被拒，49065438435 又被同一支選上——
-# 因為只有「已用」歷史、沒有「已拒」歷史。黑名單比對時同時認 Pixabay
-# 影片 ID、來源 URL 與本地檔名，任一命中就跳過。
-# 持久化說明：種子寫進程式碼、隨 repo 走，是黑名單的底線；執行期
-# record_broll_rejected() 寫入的 assets/broll_history.json 只是執行期
-# 累積（Actions cache 回存，test-mode 不回存），不能只靠它——
-# run 49093969374 證明：該檔在本機根本沒有 rejected_asset_ids，
-# 且 reel 路徑當時完全不查黑名單，被拒場景才會連兩輪重選。
-BROLL_REJECTED_SEEDS = (
-    # Ledger 段喝咖啡片段（run 49065438435 第 8 頁，B 輪已拒又重選）。
-    "1797135822607",
-    "reel_horizontal_1797135822607_5",
-    # run 49093969374 驗收拒絕（VERDICT 項目 4／11）：以下素材在當集被
-    # 選用、人工驗收判無關。Pixabay ID 與本地庫 asset_key 都要列，
-    # 因為同一支影片會以兩種身分出現（新搜到的 Pixabay ID、已收錄的
-    # library:<asset_key>）；只列一種，另一種身分下輪又會被選上。
-    # slide 12 控制室綠幕佔位框（未去背 chroma-key，513–546s 循環兩次）。
-    "99048",
-    "db39a36d46e622e0bb54fb35cffe444b",
-    # slide 13 手寫「ADVERTISING MARKET SALES PROMOTION」黑板。
-    "22134",
-    "d9f2b7d46d6ee0cf4233bf98c74df1f9",
-    # slide 13／14 手寫「PLAN／PLA」黑板。
-    "22130",
-    "e81826e87256db2792fe5e0a5f86f89d",
-    # slide 11 園藝 staking 照片（紅繩綁木頭）：園藝的 staking，不是加密質押。
-    "2448146",
-    "pixabay-image:photo:2448146",
-)
+# 被拒素材黑名單種子：唯一來源在 media/broll_constants.py（隨 repo 走的
+# 耐久層），這裡只留相容別名。326s Ledger 段的喝咖啡片段在 B 輪被拒，
+# 49065438435 又被同一支選上——因為只有「已用」歷史、沒有「已拒」歷史。
+# 黑名單比對時同時認 Pixabay 影片 ID、來源 URL 與本地檔名，任一命中
+# 就跳過；執行期 record_broll_rejected() 寫入的 assets/broll_history.json
+# 只是執行期累積（Actions cache 回存，test-mode 不回存），不能只靠它。
+BROLL_REJECTED_SEEDS = _BROLL_REJECTED_SEED_VALUES
 
 # 明顯無關的素材類別（run 49093969374 VERDICT 項目 4：綠幕佔位框、
 # ADVERTISING／PLA 黑板）。以 title／tags／search_query 子字串比對；
@@ -201,6 +187,86 @@ def _contextual_fallback_queries(specific_queries, limit=2):
                     return selected
     return selected
 
+
+# 主題備料需求（第五輪，run 49108840641／49093969374 連兩輪被拒）：
+# ETF 資金流與 Ledger／硬體錢包資安主題，在本地庫裡沒有能過 0.22
+# 門檻的素材。這些主題不補通用備援查詢——"investment portfolio
+# analysis"、"digital asset custody security" 這類泛用查詢只會再拉回
+# 無關 B-roll 充數；特定查詢找不到過門檻的素材時，直接回 None、由
+# code-drawn 圖表或原生投影片承擔，並在稽核摘要與報告裡列為備料需求。
+TOPIC_PREP_GAP_TERMS = (
+    (("etf", "fund flows", "institutional investment"),
+     "ETF 資金流", "連兩輪相關性被拒（seg11／13）；本地庫無可用素材，需人工備料"),
+    (("hardware wallet", "cybersecurity breach"),
+     "Ledger／硬體錢包資安", "連兩輪相關性被拒（seg15／seg8）；本地庫無可用素材，需人工備料"),
+)
+
+
+def _is_topic_prep_gap(queries):
+    """True when any query belongs to a topic with no usable local material."""
+    text = " ".join(str(query or "").lower() for query in (queries or []))
+    return any(
+        any(term in text for term in terms)
+        for terms, _, _ in TOPIC_PREP_GAP_TERMS
+    )
+
+
+def topic_prep_needs(audit=None, manifest=None):
+    """List topics with no usable local material, from this episode's audit.
+
+    A topic needs manual prep when its queries were visually rejected and
+    nothing was selected for them. Static known gaps (ETF／Ledger, two
+    rounds rejected) are always listed when they appear in the episode;
+    any other query with rejections and zero selections is listed too.
+    Visual evidence is re-judged against the single 0.22 gate, so stale
+    0.205 acceptances do not hide a gap.
+    """
+    audit_items = list(audit or [])
+    rejected_by_query = {}
+    selected_by_query = {}
+    seen_queries = []
+    for item in audit_items:
+        query = str(item.get("query") or "").strip()
+        if not query:
+            continue
+        if query not in seen_queries:
+            seen_queries.append(query)
+        event = str(item.get("event") or "")
+        if event in ("pixabay_visual_screen", "library_visual_screen", "editor_visual_screen"):
+            checked = normalise_visual_evidence(item.get("visual_relevance") or {})
+            if checked.get("available") and not checked.get("accepted"):
+                rejected_by_query[query] = rejected_by_query.get(query, 0) + 1
+        elif event == "selected":
+            selected_by_query[query] = selected_by_query.get(query, 0) + 1
+    needs = []
+    covered = set()
+    for terms, label, note in TOPIC_PREP_GAP_TERMS:
+        matched = [q for q in seen_queries if any(t in q.lower() for t in terms)]
+        if not matched:
+            continue
+        covered.update(matched)
+        needs.append({
+            "topic": label,
+            "queries": matched,
+            "visual_rejected": sum(rejected_by_query.get(q, 0) for q in matched),
+            "selected_assets": sum(selected_by_query.get(q, 0) for q in matched),
+            "needs_manual_prep": True,
+            "note": note,
+        })
+    for query in seen_queries:
+        if query in covered:
+            continue
+        if rejected_by_query.get(query, 0) > 0 and selected_by_query.get(query, 0) == 0:
+            needs.append({
+                "topic": query,
+                "queries": [query],
+                "visual_rejected": rejected_by_query.get(query, 0),
+                "selected_assets": 0,
+                "needs_manual_prep": True,
+                "note": "本集查詢被視覺門檻拒絕且無素材入選，需人工備料",
+            })
+    return needs
+
 # 最近一次 API 查詢失敗原因（供日誌印出）。
 _LAST_QUERY_ERROR = ""
 
@@ -225,15 +291,23 @@ def _load_history():
             payload = json.load(handle)
         ids = payload.get("used_asset_ids", []) if isinstance(payload, dict) else []
         feedback = payload.get("query_feedback", {}) if isinstance(payload, dict) else {}
-        rejected = payload.get("rejected_asset_ids", []) if isinstance(payload, dict) else []
         _history_used_ids = {str(value) for value in ids if str(value).strip()}
         _query_feedback = {
             str(key): dict(value) for key, value in feedback.items()
             if str(key).strip() and isinstance(value, dict)
         } if isinstance(feedback, dict) else {}
-        _history_rejected_ids = {
-            str(value) for value in rejected if str(value).strip()
-        } | {str(value) for value in BROLL_REJECTED_SEEDS}
+        # 黑名單全集由 media/broll_constants.py 讀取（code 種子 ＋ 同檔的
+        # rejected_asset_ids）；這裡不再自己拼一次，避免兩處來源漂移。
+        # 但 _history_file() 可能被呼叫端改向（如測試用 tmp 檔），而
+        # load_rejected_asset_ids() 讀的是固定路徑：該檔自己的
+        # rejected_asset_ids 也要併進來，否則 record 後重載會遺失剛寫入
+        # 的 key（test_daily_round3_fixes::test_item9_record_rejected_persists；
+        # 第五輪 B-roll 集中化之前這裡直接讀本檔，round-trip 是通的）。
+        _history_rejected_ids = set(load_rejected_asset_ids())
+        rejected_here = payload.get("rejected_asset_ids", []) if isinstance(payload, dict) else []
+        _history_rejected_ids.update(
+            str(value) for value in rejected_here if str(value).strip()
+        )
     except (OSError, ValueError, TypeError):
         _history_used_ids = set()
         _query_feedback = {}
@@ -272,8 +346,17 @@ def record_broll_rejected(asset_id, reason=""):
 
 
 def is_broll_rejected(asset_id=None, source_url=None, local_file=None):
-    """任一識別（Pixabay ID、來源 URL、本地檔名）命中黑名單即視為已拒絕。"""
+    """任一識別（Pixabay ID、來源 URL、本地檔名）命中黑名單即視為已拒絕。
+
+    比對來源是 media/broll_constants.py 的全集（code 種子 ＋ 執行期
+    history 檔）；本集內 record_broll_rejected() 新加、尚未落檔的 key
+    也認（_history_rejected_ids 記憶體集合），以免同集內重選。
+    """
     _load_history()
+    from media.broll_constants import is_rejected_asset
+
+    if is_rejected_asset(asset_id, source_url, local_file):
+        return True
     candidates = []
     for value in (asset_id, source_url, local_file):
         text = str(value or "").strip()
@@ -490,7 +573,10 @@ def _pick_local_library_image(queries, orientation="", *, exclude_keys=None, exc
                 evidence = score_image_relevance(item["path"], query)
                 if evidence.get("available"):
                     media_asset_library.set_visual_screening(item, query, evidence, model_id)
-            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
+            # 圖片也用同一套 0.22 門檻（舊 0.10 只是「完全無關」否決，會放
+            # 行 0.10–0.22 的弱相關圖片；persisted 證據先以當下門檻重判）。
+            checked = normalise_visual_evidence(evidence)
+            if not checked.get("available") or not checked.get("accepted"):
                 continue
             print(f"[Asset Library] 命中語意驗證圖片（本地優先）：{query} -> {os.path.basename(item['path'])}")
             return dict(item)
@@ -528,6 +614,7 @@ def fetch_pixabay_image_reel(
     local_only = broll_local_only_enabled()
     image_path = None
     image_record = {}
+    image_from_wiki = False
     # 圖片也要過黑名單與無關類別：上一輪圖片路徑完全不查黑名單，
     # 園藝 staking 照片（2448146）就是這樣進了 slide 11。
     # 本地優先模式下，維基 live 抓取與 Pixabay 圖片搜尋都會對外連線，
@@ -604,6 +691,10 @@ def fetch_pixabay_image_reel(
             continue
         image_path = candidate_path
         image_record = candidate_record
+        # attempt 0 是維基實體圖（人名／書名／建築的對應照片，不走 CLIP）；
+        # 其餘路徑都經過 0.22 圖片門檻。manifest 要誠實區分兩者，不可
+        # 把維基圖也寫成「通過 OpenCLIP 驗證」。
+        image_from_wiki = (_attempt == 0)
         break
     # 迴圈內已驗過檔案存在（每輪一次）；這裡不再重驗，否則呼叫端以
     # side_effect 排序的 isfile 假值會被多吃一次。
@@ -670,7 +761,13 @@ def fetch_pixabay_image_reel(
             "orientation": orientation,
             "local_file": os.path.basename(image_path),
             "segment_seconds": round(duration, 3),
-            "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"},
+            "visual_relevance": (
+                {"accepted": True, "method": "Wikimedia entity match",
+                 "clip_screened": False}
+                if image_from_wiki
+                else {"accepted": True, "method": "OpenCLIP image screening",
+                      "threshold": VISUAL_ACCEPTANCE_THRESHOLD}
+            ),
         })
         learned_query = image_record.get("search_query") or (
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
@@ -757,6 +854,15 @@ def get_episode_audit_summary(audit=None, manifest=None):
     """彙總指定輸出範圍的 metadata 與 CLIP 分數；預設仍回傳整集摘要。"""
     audit_items = list(_episode_audit if audit is None else (audit or []))
     manifest_items = list(_episode_manifest if manifest is None else (manifest or []))
+
+    def _screen_accepted(item):
+        # Stored "accepted" may come from the old 0.205 bar; re-judge the
+        # recorded scores against the single 0.22 gate so the summary can
+        # never report a stale pass as accepted.
+        return bool(
+            normalise_visual_evidence(item.get("visual_relevance") or {}).get("accepted")
+        )
+
     screens = [
         item for item in audit_items
         if item.get("event") in ("pixabay_visual_screen", "library_visual_screen")
@@ -812,7 +918,7 @@ def get_episode_audit_summary(audit=None, manifest=None):
             row["metadata_rejected"] += 1
         elif event in ("pixabay_visual_screen", "library_visual_screen"):
             row["visual_screened"] += 1
-            accepted = bool((item.get("visual_relevance") or {}).get("accepted"))
+            accepted = _screen_accepted(item)
             row["visual_accepted"] += int(accepted)
             row["visual_rejected"] += int(not accepted)
         elif event == "selected":
@@ -850,12 +956,9 @@ def get_episode_audit_summary(audit=None, manifest=None):
         "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
         "visual_screens": len(screens),
         "visual_scores_available": len(scores),
-        "visual_accepted": sum(
-            bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
-        ),
-        "visual_rejected": sum(
-            not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
-        ),
+        "visual_accepted": sum(_screen_accepted(item) for item in screens),
+        "visual_rejected": sum(not _screen_accepted(item) for item in screens),
+        "topic_prep_needs": topic_prep_needs(audit_items, manifest_items),
         "mean_visual_similarity": average(scores),
         "mean_selected_visual_similarity": average(selected),
         "min_visual_similarity": min(scores) if scores else None,
@@ -875,8 +978,8 @@ def get_episode_audit_summary(audit=None, manifest=None):
             "metadata_accepted": sum(1 for item in audit_items if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
             "metadata_rejected": sum(1 for item in audit_items if item.get("event") == "metadata_rejected"),
             "visual_screened": len(screens),
-            "visual_accepted": sum(bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
-            "visual_rejected": sum(not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
+            "visual_accepted": sum(_screen_accepted(item) for item in screens),
+            "visual_rejected": sum(not _screen_accepted(item) for item in screens),
             "selected_assets": len(manifest_items),
             "download_failures": sum(1 for item in audit_items if item.get("event") == "download_failed"),
         },
@@ -925,7 +1028,10 @@ def _score_video_relevance(path, query, asset_record=None):
         if persisted:
             _audit_broll("visual_persistent_cache_hit", media_type="video", query=query,
                          asset_key=asset_record.get("asset_key"))
-            return persisted
+            # Persisted evidence may carry the old 0.205 bar: re-judge its
+            # stored scores against the single 0.22 gate before anyone acts
+            # on its "accepted" flag (run 49108840641: 0.2061 passed).
+            return normalise_visual_evidence(persisted)
     if is_video_score_cached(path, query):
         _audit_broll("visual_cache_hit", media_type="video", query=query,
                      path=os.path.basename(path))
@@ -936,6 +1042,7 @@ def _score_video_relevance(path, query, asset_record=None):
             _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
             return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
         result = score_video_relevance(path, query)
+    result = normalise_visual_evidence(result)
     if asset_record and result.get("available"):
         media_asset_library.set_visual_screening(asset_record, query, result, model_id)
     return result
@@ -1156,14 +1263,17 @@ def _candidate_fields(candidate):
 
 
 def _editor_keyword_decision(fields, query, visual=None):
-    """Accept exactly like the asset editor, with CLIP only as a veto.
+    """Accept only when the editor keyword rule AND the CLIP gate both pass.
 
     fields: candidate metadata (title/tags/search_query/keywords/creator).
     visual: CLIP evidence dict, or None when not screened yet.
-    Accepted when the editor keyword score is >= 2, the bull/bear direction
-    does not mismatch, and no CLIP veto applies (available mean similarity
-    below CLIP_EDITOR_VETO_FLOOR). A missing CLIP result cannot veto: the
-    editor accepts on keywords alone. Returns {"accepted", "score" (editor
+    The visual gate is the single pipeline threshold 0.22 (mean, with
+    >=2 frames >= 0.20), re-judged from stored scores by
+    normalise_visual_evidence() — a persisted "accepted" from the old
+    0.205 bar does not pass. visual=None means "not screened yet" (metadata
+    pre-screen only); a present-but-unavailable result (model missing,
+    budget exhausted, analysis error) fails closed: an unverified clip
+    must not reach the timeline. Returns {"accepted", "score" (editor
     keyword points), "keyword", "clip_score", "direction_mismatch", "reason"}.
     """
     fields = fields or {}
@@ -1172,9 +1282,14 @@ def _editor_keyword_decision(fields, query, visual=None):
     keyword = score_editor_keyword_match(fields, [query])
     irrelevant_term = _irrelevant_stock_reason(fields)
     clip_score = None
-    if isinstance(visual, dict) and visual.get("available"):
+    visual_gate = None
+    visual_reason = None
+    if isinstance(visual, dict):
+        checked = normalise_visual_evidence(visual)
+        visual_gate = bool(checked.get("accepted"))
+        visual_reason = str(checked.get("reason") or "visual_unavailable")
         try:
-            clip_score = float(visual.get("score") or 0.0)
+            clip_score = float(checked.get("score") or 0.0)
         except (TypeError, ValueError):
             clip_score = 0.0
     if irrelevant_term:
@@ -1183,8 +1298,10 @@ def _editor_keyword_decision(fields, query, visual=None):
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
         reason = keyword.get("reason") or "editor_keyword_below_threshold"
-    elif clip_score is not None and clip_score < CLIP_EDITOR_VETO_FLOOR:
-        reason = "clip_unrelated_below_floor"
+    elif visual_gate is False:
+        # visual_reason is "visual_similarity_below_threshold" for a scored
+        # miss, or the underlying failure (model/budget/analysis) otherwise.
+        reason = visual_reason
     else:
         reason = "editor_keyword_match"
     return {
@@ -1205,9 +1322,12 @@ def _pick_best_editor_clip(shortlist, query, screen):
     rule. screen(screen_arg, query) returns the CLIP evidence dict. Stops
     early once a clearly related clip (CLIP >= CLIP_CLEAR_MATCH_SCORE) is
     found, so ranking never costs more than _EDITOR_SHORTLIST_PER_QUERY
-    screenings per query. Returns (key, visual, decision) or (None, None, None).
+    screenings per query. Returns (key, visual, decision, last_reject_reason);
+    the last element is None on success, otherwise the decision reason the
+    shortlist failed on (usually the 0.22 visual gate).
     """
     best = None
+    last_reject_reason = None
     for key, fields, arg in shortlist:
         if broll_budget.exhausted("video_scores"):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
@@ -1220,6 +1340,7 @@ def _pick_best_editor_clip(shortlist, query, screen):
             keyword_score=decision.get("score"), decision=decision.get("reason"),
         )
         if not decision.get("accepted"):
+            last_reject_reason = str(decision.get("reason") or "visual_similarity_below_threshold")
             continue
         clip_score = decision.get("clip_score")
         if best is None or (
@@ -1230,8 +1351,8 @@ def _pick_best_editor_clip(shortlist, query, screen):
         if clip_score is not None and clip_score >= CLIP_CLEAR_MATCH_SCORE:
             break
     if best is None:
-        return None, None, None
-    return best
+        return None, None, None, last_reject_reason
+    return best[0], best[1], best[2], None
 
 
 def _hit_matches_query(hit, query):
@@ -1400,7 +1521,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 reason=candidate_relevance.get("reason"), relevance=candidate_relevance,
             )
         if shortlist:
-            best_key, best_visual, best_decision = _pick_best_editor_clip(
+            best_key, best_visual, best_decision, reject_reason = _pick_best_editor_clip(
                 [(candidate.get("asset_key"), _candidate_fields(candidate), candidate) for candidate, _ in shortlist],
                 query,
                 lambda candidate, query: _score_video_relevance(candidate["path"], query, candidate),
@@ -1416,7 +1537,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     _audit_broll(
                         "library_rejected", query=query,
                         asset_key=candidate.get("asset_key"),
-                        reason="clip_unrelated_below_floor",
+                        reason=reject_reason or "visual_similarity_below_threshold",
                     )
                 continue
         if record:
@@ -1515,9 +1636,21 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     "candidate_rejected", query=query, asset_id=str(video_id),
                     reason=last_reason, visual_relevance=visual,
                 )
-                # 視覺不相關的素材進黑名單：下次同一支再被搜到也不會重選
-                #（2026-12-13：喝咖啡片段 B 輪被拒、重測又被選上）。
-                record_broll_rejected(video_id, last_reason)
+                # 只有「明顯無關」（CLIP < 0.10 或無關類別）才進全域黑名單：
+                # 0.10–0.22 的弱相關素材換個查詢可能合用（例如主機板／CPU
+                # 是合法的電腦硬體素材），全域黑名單會誤殺；它們靠統一
+                # 0.22 門檻在每次選材時擋下即可。
+                clip_score = relevance.get("clip_score")
+                clearly_unrelated = (
+                    last_reason == "irrelevant_stock_category"
+                    or (
+                        last_reason == "visual_similarity_below_threshold"
+                        and clip_score is not None
+                        and clip_score < CLIP_EDITOR_VETO_FLOOR
+                    )
+                )
+                if clearly_unrelated:
+                    record_broll_rejected(video_id, last_reason)
                 continue
             used.append(video_id)
             _episode_used_ids.add(video_id)
@@ -1695,9 +1828,19 @@ def fetch_pixabay_broll_reel(
         specific_queries = _rank_queries_by_history(specific_queries)
     queries = list(specific_queries[:6])
     if not explicit_scenes:
-        for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
-            if fallback_query.lower() not in {item.lower() for item in queries}:
-                queries.append(fallback_query)
+        if _is_topic_prep_gap(specific_queries):
+            # 備料缺口主題（ETF／Ledger）：不補通用備援查詢；特定查詢
+            # 找不到過門檻的素材就回 None、由原生圖表／投影片承擔，
+            # 不拿無關 B-roll 充數。
+            _audit_broll(
+                "topic_prep_gap_no_generic_fallback", orientation=orient,
+                queries=list(specific_queries),
+                reason="topic_needs_manual_prep",
+            )
+        else:
+            for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
+                if fallback_query.lower() not in {item.lower() for item in queries}:
+                    queries.append(fallback_query)
     queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
@@ -1752,7 +1895,7 @@ def fetch_pixabay_broll_reel(
                 break
         if not shortlist:
             continue
-        best_key, best_visual, best_decision = _pick_best_editor_clip(
+        best_key, best_visual, best_decision, reject_reason = _pick_best_editor_clip(
             [(record.get("asset_key"), _candidate_fields(record), record) for record, _ in shortlist],
             query,
             lambda record, query: _score_video_relevance(record["path"], query, record),
@@ -1762,7 +1905,7 @@ def fetch_pixabay_broll_reel(
                 _audit_broll(
                     "library_rejected", query=query,
                     asset_key=str(record.get("asset_key") or ""),
-                    reason="clip_unrelated_below_floor",
+                    reason=reject_reason or "visual_similarity_below_threshold",
                 )
             continue
         record = next(
@@ -1805,7 +1948,8 @@ def fetch_pixabay_broll_reel(
 
     candidate_hits = []
     query_by_id = {}
-    # 關鍵字規則決定接受、CLIP 只否決完全無關者；只取「每個缺口一個候選」
+    # 關鍵字規則與 CLIP 0.22 門檻都要過（下載後以視覺證據再判一次）；
+    # 只取「每個缺口一個候選」
     # 會讓第一組搜尋命中的影片耗盡候選池。最多保留 24 個候選，跨至少兩組
     # 場景查詢分散來源，同時維持既有全片預算。
     remaining_needed = max(0, required - len(selected))
@@ -1944,16 +2088,26 @@ def fetch_pixabay_broll_reel(
         )
         decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual)
         if not decision.get("accepted"):
-            if decision.get("reason") == "clip_unrelated_below_floor":
+            if decision.get("reason") == "visual_similarity_below_threshold":
                 _record_query_feedback(source_query, "visual_rejected")
             _audit_broll(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
                 reason=decision.get("reason"), visual_relevance=visual,
             )
-            # 視覺／類別上確認無關的素材進黑名單：reel 路徑上一輪完全沒做
-            # 這一步（只有單支路徑會記），被拒場景才會下輪又被同一支選上。
-            # 關鍵字未達標不記——那支素材換個查詢可能合用。
-            if decision.get("reason") in ("clip_unrelated_below_floor", "irrelevant_stock_category"):
+            # 只有「明顯無關」（CLIP < 0.10 或無關類別）才進全域黑名單：
+            # 0.10–0.22 的弱相關素材換個查詢可能合用，全域黑名單會誤殺；
+            # 它們靠統一 0.22 門檻在每次選材時擋下即可，不必記進黑名單。
+            # 關鍵字未達標也不記——那支素材換個查詢可能合用。
+            clip_score = decision.get("clip_score")
+            clearly_unrelated = (
+                decision.get("reason") == "irrelevant_stock_category"
+                or (
+                    decision.get("reason") == "visual_similarity_below_threshold"
+                    and clip_score is not None
+                    and clip_score < CLIP_EDITOR_VETO_FLOOR
+                )
+            )
+            if clearly_unrelated:
                 record_broll_rejected(video_id, decision.get("reason") or "")
             continue
         _episode_used[orient].append(video_id)
