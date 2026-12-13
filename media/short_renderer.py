@@ -25,6 +25,34 @@ from media.short_strategy import build_short_beats, ensure_short_channel_stance
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
 
+def crop_broll_to_vertical(source_path, *, width=1080, height=1920):
+    """把橫式 B-roll 中央裁切為直式（9:16），供 Shorts 當全螢幕背景。
+
+    直式 Pixabay 取不到時用（2026-12-13：測試模式 Shorts 全片無 B-roll，
+    只剩靜態深色底）。中央裁切保留畫面主體；輸出為 1080x1920 無聲 mp4。
+    失敗回 None，呼叫端再退回原生動態背景。
+    """
+    if not source_path or not os.path.isfile(source_path):
+        return None
+    output_path = os.path.join(
+        tempfile.gettempdir(), f"short_broll_vertical_{os.getpid()}.mp4"
+    )
+    command = [
+        "ffmpeg", "-y", "-i", str(source_path),
+        "-vf", f"crop=ih*9/16:ih,scale={int(width)}:{int(height)}",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", output_path,
+    ]
+    try:
+        subprocess.run(
+            command, check=True, capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"[Shorts B-Roll] 橫式裁切直式失敗：{error}")
+        return None
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) <= 0:
+        return None
+    return output_path
+
 
 def _build_short_speaker_timeline(short_segments, short_dialogues):
     """依共用旁白時鐘建立 Shorts 雙主持人狀態時間軸。"""
@@ -428,7 +456,21 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         cache_success=False,
     )
     if not short_broll_path:
-        print("[Pixabay B-Roll] Shorts 未取得直式素材，改用既有動態科技背景繼續製作，不中斷成片。")
+        # 直式取不到時，改取橫式 B-roll 再中央裁切為直式（9:16），絕不能只剩
+        # 靜態深色底（2026-12-13：測試模式 Shorts 全片無 B-roll）。橫式優先
+        # 用主片同一集已下載的素材（library／cache），不再多查一次 Pixabay。
+        horizontal_path = production_core.resolve_scene_asset(
+            short_broll_query, short_audio_duration,
+            orientation=broll_engine.HORIZONTAL, clip_seconds=4.0, max_clips=6,
+            context="Daily Shorts (horizontal fallback)", motion=short_scene["motion"],
+            cache_success=False,
+        )
+        if horizontal_path and os.path.exists(horizontal_path):
+            short_broll_path = crop_broll_to_vertical(horizontal_path)
+        if not short_broll_path:
+            print("[Pixabay B-Roll] Shorts 未取得直式素材，橫式裁切也失敗，改用原生動態背景繼續製作，不中斷成片。")
+        else:
+            print(f"[Pixabay B-Roll] Shorts 直式缺貨，改用橫式裁切直式：{os.path.basename(short_broll_path)}")
     short_broll_markup = ""
     if short_broll_path and os.path.exists(short_broll_path):
         try:
@@ -629,7 +671,10 @@ body {{
 .short-stage .points li[data-beat="call_to_action"] .beat-index {{ background:#fbbf24; }}
 .short-stage .points li::before {{ display:none !important; }}
 .short-beat-progress {{
-  position:absolute; left:7%; right:7%; top:31%; height:5px; z-index:4;
+  /* 進度條移到標題區之外：面板從 top:25% 開始，進度條放在 21%（品牌區
+     下方的空白背景／B-roll 處），不再劃穿標題第二行「週流出」
+     （2026-12-13）。 */
+  position:absolute; left:7%; right:7%; top:21%; height:5px; z-index:4;
   overflow:hidden; border-radius:99px; background:rgba(255,255,255,.2);
 }}
 .short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
