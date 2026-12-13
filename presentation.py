@@ -8,6 +8,7 @@ from scripts.formatting import (
     format_usd_price,
     round_usd,
 )
+from scripts.narration_beats import truncate_at_token_boundary as _shared_truncate_at_token_boundary
 from scripts.voice_text import (
     EXCLUDED_PLATFORMS,
     EXCLUDED_TERMS,
@@ -405,7 +406,149 @@ def alternate_daily_layout(slide, current_layout):
     return current_layout
 
 
-_NUMBER_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點|%|％)?")
+# 數字 token 含單位（「5.709億美元」是一組數字，不是「5.709」＋殘字；
+# 「7月」「6週」也是一組 token，不是「7」「6」——日期／期間不是指標，
+# 絕不能被抽成卡片數值或濃縮成孤數字上屏）。單位在前、長的在前，避免
+# 「億元」先被「億」吃掉一半。與 media/card_text_budget.py 的
+# DATE_DURATION_UNITS 同一組單位，改寫時兩邊同步。
+_NUMBER_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|季度|小時|分鐘|萬|億|兆|元|枚|顆|倍|點|年|月|週|周|日|天|秒|季)?")
+_DATE_DURATION_UNIT_RE = re.compile(r"(?:季度|小時|分鐘|年|月|週|周|日|天|秒|季)$")
+
+
+def _is_date_duration_token(token):
+    """「7月」「6週」「3日」這類日期／期間 token：不是可上屏的獨立指標。"""
+    return bool(token) and bool(_DATE_DURATION_UNIT_RE.search(str(token).strip()))
+
+
+def _metric_number_tokens(text):
+    """可當作指標值的數字 token：排除日期／期間（「7月」「6週」不是指標）。"""
+    return [
+        token for token in _NUMBER_TOKEN_RE.findall(str(text or ""))
+        if token.strip() and not _is_date_duration_token(token.strip())
+    ]
+
+# 帶量級單位的數字（投影片核心數據）：%／億／萬／美元／元／枚／顆／倍／點／兆。
+# 日期、時長、筆數的單位（月／週／日／天／秒／筆／次／個）不算量級單位——
+# 「7月」「6週」「1個」裡的數字不是可單獨放大的指標，絕不能只取裸數字
+# 當指標值（run 49108840641 slide 11 續「7」、slide 4 續「6」就是這樣來的）。
+_MAGNITUDE_UNIT_RE = re.compile(
+    r"(?<![A-Za-z0-9])[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|兆美元|兆元|美元|美金|億元|萬元|萬|億|兆|元|枚|顆|倍|點)"
+)
+# 日期／時長／筆數單位：數字＋單位本身有語意（「7月」「6週」「48小時」），
+# 但日期／期間不是指標——plan 層契約（tests/test_plan_text_budget.py）：
+# 「7月」「6週」絕不能被抽成卡片數值或柱子；日期組當指標值是
+# slide_overlay_plan._extract_hero_metric 的另一份契約（hero metric
+# 帶單位呈現），不在這裡。裸數字（「1個」「11筆」）同樣不算核心數據。
+def _magnitude_number_search(text):
+    """回傳 text 裡第一個帶量級單位的數字 match；沒有就回傳 None。
+
+    裸數字（「1個」「11筆」「7月」裡的 7）不算核心數據，呼叫端應跳過、
+    改找後面的量級數字，或整組帶單位使用，絕不把裸數字當指標值。
+    """
+    return _MAGNITUDE_UNIT_RE.search(str(text or ""))
+
+
+def _metric_number_token(fragment):
+    """從一片口播短句抽出可當指標值的數字，回傳 (value, label) 或 None。
+
+    只認帶量級單位的數字（「5.709億美元」「10%」）；日期／期間
+    （「7月」「6週」「48小時」）不是指標，絕不回傳——plan 層契約
+    （tests/test_plan_text_budget.py：metric_spotlight／bar 不得把
+    日期數字抽成卡片數值）。裸數字（「7」「6」「1」）永遠不回傳——
+    孤數字指標語意空洞。label 是去掉該數字後剩下的短語（去頭尾標點）；
+    去完為空時回傳原短句。
+    """
+    text = str(fragment or "").strip()
+    if not text:
+        return None
+    match = _MAGNITUDE_UNIT_RE.search(text)
+    if not match:
+        return None
+    value = re.sub(r"\s+", "", match.group(0))
+    label = (text[:match.start()] + text[match.end():]).strip(" ，、；：, ")
+    return value, (label or text)
+
+
+def slide_title_term_mismatches(slide_titles, chapter_titles):
+    """對照投影片標題與章節標題的用詞是否一致。
+
+    run 49108840641：slide 13 標題「自動化貨幣」與劇本／章節「AI貨幣」
+    不一致——sanitize_text 為了 TTS 發音把 AI 改寫成「自動化」，顯示層
+    卻跟著改了（第五輪已修 display_text，但 plan 層仍需一道對照檢查，
+    免得別的改寫規則再把標題與章節寫成兩種詞）。目前只對照 AI／自動化
+    這組已知衝突詞；回傳每筆不匹配的 {slide_title, chapter_title}。
+    """
+    mismatches = []
+    for slide_title in (slide_titles or []):
+        slide_title = str(slide_title or "")
+        if "自動化" not in slide_title:
+            continue
+        for chapter_title in (chapter_titles or []):
+            chapter_title = str(chapter_title or "")
+            if "AI" in chapter_title:
+                mismatches.append({
+                    "slide_title": slide_title,
+                    "chapter_title": chapter_title,
+                    "slide_term": "自動化",
+                    "chapter_term": "AI",
+                })
+    return mismatches
+
+
+def _metric_number_token_loose(fragment):
+    """metric_cards／bar_comparison 用的寬鬆版數字抽取。
+
+    嚴格版 _metric_number_token 只要帶單位的數字；但卡片／柱狀圖的標籤
+    本身就是單位語境（「RSI 58」：標籤 RSI 就是單位），裸數字也能當值。
+    寬鬆版在嚴格版找不到時退回裸數字，但要同時滿足：
+    - 數字本身至少 2 個字元（含小數點／千分位），單一數字「7」「6」「1」
+      永遠不當指標值（run 49108840641 的孤數字指標就是這麼來的）；
+    - 去掉數字後剩下的標籤至少 2 字，且不是只剩日期／時長單位字
+      （「7月」去掉 7 只剩「月」，不算標籤）。
+    """
+    token = _metric_number_token(fragment)
+    if token:
+        return token
+    text = str(fragment or "").strip()
+    if not text:
+        return None
+    for match in _NUMBER_TOKEN_RE.finditer(text):
+        raw = re.sub(r"\s+", "", match.group(0))
+        if _is_date_duration_token(raw):
+            continue  # 日期／期間（「7月」「48小時」）不是指標，連寬鬆版也不取
+        digits = re.sub(r"[^\d]", "", raw)
+        if len(raw) < 2 or len(digits) < 2:
+            continue
+        label = (text[:match.start()] + text[match.end():]).strip(" ，、；：, ")
+        if len(label) < 2:
+            continue
+        if re.fullmatch(r"[月週周日天小時分鐘秒次筆家檔]+", label):
+            continue
+        return raw, label
+    return None
+    """比對投影片標題與章節標題的關鍵用詞，回傳 [(頁碼, 投影片標題, 章節標題, 說明)]。
+
+    只比「同一詞的不同寫法」（目前是 AI／自動化這組 TTS 發音替換外洩的
+    案例）：投影片寫「自動化貨幣」但章節寫「AI貨幣」，就是顯示層把口播
+    發音規則錯用到標題上。回傳空清單＝用詞一致。
+    """
+    mismatches = []
+    for index, (slide_title, chapter_title) in enumerate(
+        zip(slide_titles or [], chapter_titles or []), 1
+    ):
+        slide = str(slide_title or "")
+        chapter = str(chapter_title or "")
+        if "自動化" in slide and re.search(r"(?<![A-Za-z])AI(?![A-Za-z])", chapter):
+            mismatches.append((
+                index, slide, chapter,
+                "投影片用「自動化」，章節用「AI」：顯示層誤套口播發音規則",
+            ))
+        elif re.search(r"(?<![A-Za-z])AI(?![A-Za-z])", slide) and "自動化" in chapter:
+            mismatches.append((
+                index, slide, chapter,
+                "投影片用「AI」，章節用「自動化」：兩邊用詞不一致",
+            ))
+    return mismatches
 
 
 def synthesize_visual_elements(layout, title, body, visual_elements):
@@ -421,24 +564,46 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
     title_text = str(title or "").strip()
 
     def _numbers_in(text):
-        return [token.strip() for token in _NUMBER_TOKEN_RE.findall(str(text or "")) if token.strip()]
+        return [token.strip() for token in _metric_number_tokens(text) if token.strip()]
+
+    def _data_lines(candidate_lines):
+        """與標題不重疊的內文句，帶數字的優先排前面（空框引言卡要放數據，
+        不是放「拆開來看」「最讓人生氣的部分在這裡」這種無數據開場白）。"""
+        distinct = [
+            line for line in candidate_lines
+            if not _text_covered_by(line, title_text)
+        ]
+        with_number = [line for line in distinct if _metric_number_token(line)]
+        without_number = [line for line in distinct if not _metric_number_token(line)]
+        return with_number + without_number, distinct
 
     if layout in ("metric_spotlight", "metric_cards"):
         if layout == "metric_spotlight":
             if not elements.get("label") or not elements.get("value"):
+                # 孤數字指標禁令（run 49108840641 slide 11 續「7」、slide 4
+                # 續「6」）：指標值必須是帶量級單位的數字（「10%」、
+                # 「5.709億美元」）；日期／期間（「7月」「6週」）不是指標，
+                # 絕不當值。找不到量級數字就不補指標，讓版型誠實退回，
+                # 不硬湊一個空洞大數字上屏。
+                pick = None
                 for line in [title_text] + lines:
-                    found = _numbers_in(line)
-                    if found:
-                        elements.setdefault("label", title_text or line)
-                        elements.setdefault("value", found[0])
-                        elements.setdefault("context", lines[0] if lines else "")
-                        break
+                    token = _metric_number_token(line)
+                    if not token:
+                        continue
+                    value, label = token
+                    pick = (line, value, label)
+                    break
+                if pick:
+                    line, value, label = pick
+                    elements.setdefault("label", label or title_text or line)
+                    elements.setdefault("value", value)
+                    elements.setdefault("context", lines[0] if lines else "")
         else:
             cards = elements.get("cards") if isinstance(elements.get("cards"), list) else []
             if len(cards) < 2:
                 built = []
                 # 一行可能含多個指標（「RSI 58、資金費率0.01%」），按頓號／逗號
-                # 切成片段，每個帶數字的片段一張卡。
+                # 切成片段，每個帶數字的片段一張卡。裸數字不當指標值。
                 fragments = []
                 for line in lines:
                     fragments.extend(
@@ -448,10 +613,10 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
                 if not fragments:
                     fragments = lines
                 for fragment in fragments:
-                    found = _numbers_in(fragment)
-                    if found:
-                        label = re.sub(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點)?", "", fragment).strip(" ，、；：")
-                        built.append({"label": label or fragment, "value": found[0], "detail": fragment})
+                    token = _metric_number_token_loose(fragment)
+                    if token:
+                        value, label = token
+                        built.append({"label": label or fragment, "value": value, "detail": fragment})
                     if len(built) >= 3:
                         break
                 if len(built) >= 2:
@@ -495,14 +660,17 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
             if not fragments:
                 fragments = lines
             for fragment in fragments:
-                found = _numbers_in(fragment)
-                if found:
+                token = _metric_number_token_loose(fragment)
+                if token:
+                    value, label = token
+                    digits = re.sub(r"[^\d.]+", "", value.replace(",", ""))
                     try:
-                        numeric = float(found[0].replace(",", "").rstrip("%％億萬美元枚顆倍點元"))
+                        numeric = float(digits) if digits else float("nan")
                     except ValueError:
                         continue
-                    label = re.sub(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點)?", "", fragment).strip(" ，、；：")
-                    built.append({"label": label or fragment, "value": found[0], "numeric_value": numeric, "unit": "", "detail": fragment})
+                    if numeric != numeric:  # NaN：token 裡沒有可畫成柱狀的數字
+                        continue
+                    built.append({"label": label or fragment, "value": value, "numeric_value": numeric, "unit": "", "detail": fragment})
                 if len(built) >= 4:
                     break
             if len(built) >= 2:
@@ -513,12 +681,12 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
         # （成品仍會重複，由 main_renderer 依 _quote_body_duplicates_title
         # 標記改走其他版型）。否則 episode.tsx 的預設引言卡就是
         # 「標題＋中央重複同一標題的空框」（run 49093969374 slide 5／9）。
+        # 另外：quote 優先選帶數字的數據句（「週二4.181億」），不是無數據
+        # 的開場白（「拆開來看」「最讓人生氣的部分在這裡」）——後者上屏
+        # 後既是空框、又與當句燒錄字幕逐字重複。
         if not elements.get("quote"):
-            distinct_lines = [
-                line for line in lines
-                if not _text_covered_by(line, title_text)
-            ]
-            elements.setdefault("quote", distinct_lines[0] if distinct_lines else title_text)
+            ordered, distinct_lines = _data_lines(lines)
+            elements.setdefault("quote", ordered[0] if ordered else title_text)
         if not elements.get("supporting_points"):
             quote_text = str(elements.get("quote") or "")
             elements.setdefault("supporting_points", [
@@ -681,9 +849,14 @@ def fill_slide_bodies_from_narration(slides, full_script):
             slide.get("layout") in ("impact_quote", "quote_impact")
             or slide.get("layout_type") in ("quote_impact", "impact_quote")
         )
-        # 引言版型只用一句完整子句（2026-12-13 修復 Slide 6 引言框拼貼錯誤）：
-        # 多個濃縮片段拼在一起會讀成不知所云的句子。
-        body_limit = 1 if is_quote else (3 if is_versus else 4)
+        # 引言版型最多用 3 句實質短句（2026-12-13 第五輪修復空框）：
+        # 只用 1 句時，卡片就是「標題＋單行引言」的靜態空框（run
+        # 49108840641 slide 5／9／11／14，179 秒），且那 1 句常是無數據
+        # 的開場白（「拆開來看」「最讓人生氣的部分在這裡」），既空、又與
+        # 當句燒錄字幕逐字重複。多句時以「行」呈現（每行是完整濃縮短句），
+        # 不是拼成一句話，所以不會出現 2026-12-13 修復的那種拼貼斷句；
+        # 選句優先帶數字的數據句，開場白排在後面。
+        body_limit = 3 if is_quote else (3 if is_versus else 4)
         if len(remaining_candidates) <= body_limit:
             body_candidates = remaining_candidates
         elif body_limit == 1:
@@ -704,27 +877,49 @@ def fill_slide_bodies_from_narration(slides, full_script):
         if not body_candidates:
             body_candidates = candidates[:1]
         if is_quote and remaining_candidates:
-            # 引言框的內文不得只是標題重述：選第一個與標題不重疊的口播句；
+            # 引言框的內文不得只是標題重述：選與標題不重疊的口播句；
             # 全部重疊時如實標記（_quote_body_duplicates_title），由渲染層
             # 改走其他版型，不硬湊一句重複標題的空框（run 49093969374
             # slide 5／9：標題＋中央重複同一標題，143 秒近乎靜止）。
+            # 選句優先帶數字的數據句（最多 3 句，分行呈現）：開場白
+            # （「拆開來看」「最讓人生氣的部分在這裡」）沒有數據，放上去
+            # 就是空框；數據句（「週二4.181億」「Hylo開出10%白帽懸賞」）
+            # 才是卡片要補的內容。短開場白（<8 字且無數字）直接跳過，
+            # 除非本頁沒有任何數據句。
             distinct = [
                 item for item in remaining_candidates
                 if not _text_covered_by(item.get("text") or "", slide.get("title") or "")
             ]
             if distinct:
-                body_candidates = [distinct[0]]
+                with_number = [
+                    item for item in distinct if _metric_number_token(item.get("text") or "")
+                ]
+                lead_ins = [
+                    item for item in distinct
+                    if len(str(item.get("text") or "")) < 8
+                    and not _metric_number_token(item.get("text") or "")
+                ]
+                substantive = with_number + [
+                    item for item in distinct
+                    if item not in with_number and item not in lead_ins
+                ]
+                ordered = substantive + [item for item in lead_ins if item not in substantive]
+                body_candidates = ordered[:3]
             else:
                 body_candidates = [remaining_candidates[0]]
                 slide["_quote_body_duplicates_title"] = True
         if is_quote and body_candidates:
             # 引言框用原文短句，不用自動壓縮（2026-12-13）：壓縮會把詞切斷，
             # 引言要的是完整的一句話。原文 ≤40 字就直接用原文；超過才退回
-            # 濃縮版（濃縮版已有詞邊界保護，不會斷詞）。
-            chosen = body_candidates[0]
-            raw_quote = str(chosen.get("raw_text") or "").strip(" ，、；：。！？")
-            if raw_quote and len(raw_quote) <= 40:
-                body_candidates = [{**chosen, "text": raw_quote}]
+            # 濃縮版（濃縮版已有詞邊界保護，不會斷詞）。多行時每行各自判斷。
+            refreshed = []
+            for chosen in body_candidates:
+                raw_quote = str(chosen.get("raw_text") or "").strip(" ，、；：。！？")
+                if raw_quote and len(raw_quote) <= 40:
+                    refreshed.append({**chosen, "text": raw_quote})
+                else:
+                    refreshed.append(chosen)
+            body_candidates = refreshed
         if (
             is_quote and body_candidates
             and _text_covered_by(body_candidates[0].get("text") or "", slide.get("title") or "")
@@ -765,6 +960,11 @@ def fill_slide_bodies_from_narration(slides, full_script):
         # 引言頁 _body_timeline 只有 1 句，拆分需要其餘口播句才能切出新頁。
         slide["_narration_fragments"] = candidates
         slide["_narration_text"] = " ".join(item["text"] for item in candidates)
+        # 標題—章節用詞對照（見 media/card_text_budget.check_title_term_consistency）：
+        # 實測以雙字組覆蓋率比對標題與口播，在真實劇本上誤報 9/14——標題是編輯
+        # 性改寫（「今日結論」「監管動作」「失血」等本來就不逐字出現在口播裡），
+        # 與「自動化貨幣／AI貨幣」這類真正用詞不一致無法以 n-gram 區分，
+        # 因此不接進渲染流程，只留 helper 供人工對照章節標題時使用。
         slide["body_source"] = "narration_anchor_distributed"
         slide["title_source"] = "editorial_title_preserved" if slide.get("title") else "narration_anchor_fallback"
         visual_blob = str(slide.get("visual_elements") or {}) + " " + str(slide.get("title") or "")
@@ -1019,32 +1219,25 @@ SLIDE_SYMBOLS = ("🔥", "📈", "📉", "⚡", "🎯", "🧭", "💰", "🐋", 
 def _truncate_at_token_boundary(text, limit):
     """把 text 截到最多 limit 字，但絕不在一個詞／數字中間切斷。
 
+    實作見 scripts.narration_beats.truncate_at_token_boundary（共用）：
     切點若落在連續 ASCII 字母／數字串（ETF、BTC、V2、47,795）內，或落在
-    數字（千分位逗點／小數點）中間，一律退回該串／該數字的開頭。回傳的
-    字串可能比 limit 短，但永遠是完整詞（2026-12-13 修復「美國比特幣現貨E」
-    「Hylo的V 2」這類斷頭詞）。
+    數字（千分位逗點／小數點）中間，或數字與其單位（「7月」的「月」、
+    「5.71億美元」的「億美元」）之間，一律退回該串／該數字的開頭。
+    回傳的字串可能比 limit 短，但永遠是完整詞（2026-12-13 修復
+    「美國比特幣現貨E」「Hylo的V 2」這類斷頭詞；本輪補上數字—單位切開）。
     """
-    text = str(text or "")
-    if len(text) <= limit or limit <= 0:
-        return text[:max(0, limit)]
-    cut = limit
-    # ASCII 連續串內：退回該串開頭。
-    if (
-        cut < len(text)
-        and text[cut - 1].isascii() and text[cut - 1].isalnum()
-        and text[cut].isascii() and text[cut].isalnum()
-    ):
-        while cut > 0 and text[cut - 1].isascii() and text[cut - 1].isalnum():
-            cut -= 1
-    # 數字中間（千分位／小數點）：退回該數字開頭。
-    if (
-        cut > 0 and cut < len(text)
-        and (text[cut - 1].isdigit() or text[cut - 1] in ",.")
-        and text[cut].isdigit()
-    ):
-        while cut > 0 and (text[cut - 1].isdigit() or text[cut - 1] in ",."):
-            cut -= 1
-    return text[:cut].rstrip(" ，、；：, ")
+    return _shared_truncate_at_token_boundary(text, limit)
+
+
+# 值得當濃縮句核心數字的 token 必須帶單位（%、美元、萬、億…）、小數點
+# 或千分位逗點。沒有這些的裸整數（「1」「11」）只是量詞／序數——常見
+# 於中文數字正規化把「一個」轉成的「1個」——當核心數字只會產出
+# 「Hylo對同 1」「11」這種殘缺 caption（run 49108840641 slide 21）。
+_METRIC_TOKEN_CHARS = frozenset("%％億萬兆美元美金枚顆倍點元,.")
+
+def _is_metric_number_token(token):
+    """數字 token 是否值得當濃縮句的核心數字（帶單位／小數／千分位）。"""
+    return any(char in _METRIC_TOKEN_CHARS for char in str(token or ""))
 
 
 def condense_slide_line(text):
@@ -1056,13 +1249,17 @@ def condense_slide_line(text):
     candidate = clause or cleaned
     if len(candidate) <= MAX_SLIDE_LINE:
         return candidate
-    # 數字 token 含單位（「5.709億美元」是一組數字，不是「5.709」＋殘字）：
-    # 用單位感知的 _NUMBER_TOKEN_RE，絕不在數字或單位中間切斷。
-    number = _NUMBER_TOKEN_RE.search(candidate)
+    # 只有帶「量級單位」（%、億、萬、美元、元、枚、顆、倍、點、兆）的數字
+    # 才是投影片要突出的核心數據。裸數字（尤其數字正規化把「一個」變成
+    # 的「1個」）不是核心數據：run 49108840641 的「Hylo對同 1」就是
+    # 數字分支在裸「1」上觸發，把整句截成「Hylo對同」＋「1」。裸數字
+    # 一律跳過、改找後面帶量級單位的數字；都沒有就走下方自然斷點分支，
+    # 寧可整句略長也不硬切出斷頭句。
+    number = _magnitude_number_search(candidate)
     if number:
-        token = number.group(0)
+        token = number.group(0).strip()
         if len(token) <= MAX_SLIDE_LINE:
-            head = candidate[: candidate.find(token)].strip(" ，、；：")
+            head = candidate[: number.start()].strip(" ，、；：")
             budget = max(0, MAX_SLIDE_LINE - len(token))
             if len(head) > budget:
                 # head 太長時在自然斷點切；沒有自然斷點時退回完整詞邊界，
@@ -1084,7 +1281,9 @@ def condense_slide_line(text):
                     combined = f"{head} {token}".strip() if head else token
                 else:
                     combined = token
-            if combined:
+            # 光禿數字絕不上屏：combined 只剩 token 本身時退回整句，
+            # 寧可略長也不讓一張卡片只剩一個數字（見上方的日期數字說明）。
+            if combined and combined != token:
                 return combined
     # 太長又沒有數字：在容差範圍內找最近的標點或空格當自然斷點，
     # 找不到就保留完整子句，寧可略長也不硬切出斷頭句。
@@ -1137,25 +1336,60 @@ def condensed_line_is_intact(line, source):
     compact_line = re.sub(r"\s+", "", line)
     compact_source = re.sub(r"\s+", "", source)
     if compact_line and compact_source.startswith(compact_line):
-        compact_index = 0
+        # 逐字對照原文（不是去空白後的壓縮版）：line 的空格若在原文同一
+        # 位置也有，就是原文自帶的詞間空格（「gg no re」），不是濃縮插入
+        # 的斷詞——舊版對壓縮版比對，會把這種合法空格誤判為斷詞。
+        source_index = 0
         for char in line:
             if char.isspace():
+                if source_index < len(source) and source[source_index].isspace():
+                    source_index += 1
+                    continue
                 if (
-                    0 < compact_index < len(compact_source)
-                    and compact_source[compact_index - 1].isascii()
-                    and compact_source[compact_index - 1].isalnum()
-                    and compact_source[compact_index].isascii()
-                    and compact_source[compact_index].isalnum()
+                    0 < source_index < len(source)
+                    and source[source_index - 1].isascii()
+                    and source[source_index - 1].isalnum()
+                    and source[source_index].isascii()
+                    and source[source_index].isalnum()
                 ):
                     issues.append(
                         f"詞被空格切斷：{line!r} 在 "
-                        f"{compact_source[compact_index - 1]!r} 與 "
-                        f"{compact_source[compact_index]!r} 之間多了空格"
+                        f"{source[source_index - 1]!r} 與 "
+                        f"{source[source_index]!r} 之間多了空格"
                         f"（原文 {source!r}）"
                     )
                     break
                 continue
-            compact_index += 1
+            while source_index < len(source) and source[source_index].isspace():
+                source_index += 1
+            source_index += 1
+        # 句尾殘缺數字（run 49108840641 slide 21「Hylo對同 1」、舊版
+        # 「11」）：濃縮句以 1–3 位裸整數收尾、原文緊接著還有詞（「1個」、
+        # 「11筆」），等於把量詞／單位切掉只留數字殘字。小數（1.09）、
+        # 千分位（47,795）、年份（2024）不算：其前一位是「.」「,」或
+        # 位數超過 3。完整數字 token（「986萬美元」）以單位收尾，也不算。
+        trailing = re.search(r"(\d+)$", compact_line)
+        if (
+            trailing
+            and len(trailing.group(1)) <= 3
+            and (
+                trailing.start() == 0
+                or (
+                    not (
+                        compact_line[trailing.start() - 1].isascii()
+                        and compact_line[trailing.start() - 1].isalnum()
+                    )
+                    and compact_line[trailing.start() - 1] not in ",."
+                )
+            )
+            and len(compact_line) < len(compact_source)
+            and compact_source[len(compact_line)].isalnum()
+        ):
+            issues.append(
+                f"句尾數字殘缺：{line!r} 以裸數字 {trailing.group(1)!r} 收尾，"
+                f"原文緊接著還有 {compact_source[len(compact_line)]!r}"
+                f"（原文 {source!r}）"
+            )
     return issues
 
 
@@ -1250,6 +1484,35 @@ def episode_branch_for_layout(layout, *, has_chart_points=False):
     return "quote"
 
 
+def split_continuation_layout(original_layout, chunk_items):
+    """為拆分出的（續）頁選一個與原頁不同 episode 分支的版型。
+
+    拆分只切時間軸不改畫面時，（續）頁看起來與原頁一模一樣（同一深色底＋
+    同一卡片，只換一行引言），像素差幾乎為 0、主題持有看起來也沒變——
+    run 49108840641 的 29 場就是這樣：每頁 ≤30 秒達標，但主題持有仍是
+    34–64 秒、近靜止 135 秒。續頁必須換版型，畫面才真的換一張。
+
+    候選順序（只用本 chunk 已有的口播短句，不捏造內容）：
+    - chunk 有 ≥2 個可當指標的數字 → metric_cards（多張數據卡）；
+    - 否則 → news_highlight（雙框證據卡：核心證據＋可核對資料）；
+    - 原頁已經是 news_highlight 且 chunk 沒有數字 → quote_impact。
+    挑第一個分支與原頁不同的；都相同時回傳 news_highlight（渲染迴圈
+    的 resolve_episode_branch 會再依內容調整，不硬湊）。
+    """
+    original_branch = episode_branch_for_layout(original_layout)
+    texts = [str(item.get("text") or "") for item in (chunk_items or []) if isinstance(item, dict)]
+    number_count = sum(1 for text in texts if _metric_number_token_loose(text))
+    candidates = []
+    if number_count >= 2:
+        candidates.append("metric_cards")
+    candidates.append("news_highlight")
+    candidates.append("quote_impact")
+    for candidate in candidates:
+        if episode_branch_for_layout(candidate) != original_branch:
+            return candidate
+    return "news_highlight"
+
+
 def resolve_episode_branch(
     layout, *, prev_branch=None, has_chart_points=False,
     has_metrics=False, has_flow_steps=False, has_temporal=False,
@@ -1314,7 +1577,36 @@ def split_long_slide_pages(
     slide_count，下游的 slide_start_times／slide_durations／reveal
     時間軸／章節都按新頁數重算，不需改時間軸程式。切不開的頁如實列在
     report["unsplittable"]，不硬湊數字。
+
+    預算（Daily 驗收第 9 項）：每頁內文必須符合 Plan 層文案預算
+    （media/card_text_budget.validate_split_page）：續頁標題含「（續）」
+    不得超過 48 字；內文不得超出行數預算；孤數字片段（「7月」只剩「7」）
+    改用口播原文，不得以光禿數字上屏。
     """
+    from media.card_text_budget import (
+        TITLE_MAX_CHARS,
+        is_lone_number_text,
+        validate_split_page,
+    )
+
+    def _fit_page_items(items, limit, *, page_title=""):
+        """選出符合預算的頁面片段：孤數字改用口播原文，超長從後面刪。"""
+        chosen = sample_items(items, limit)
+        fixed = []
+        for item in chosen:
+            text = str(item.get("text") or "")
+            if is_lone_number_text(text):
+                raw = str(item.get("raw_text") or "").strip(" ，、；：。！？")
+                replacement = _truncate_at_token_boundary(raw, 40) or text
+                fixed.append({**item, "text": replacement})
+            else:
+                fixed.append(item)
+        while len(fixed) > 1:
+            body = "\n".join(str(item.get("text") or "") for item in fixed)
+            if not validate_split_page(page_title, body):
+                break
+            fixed.pop()
+        return fixed
     durations = [max(0.0, float(item)) for item in (dialogue_durations or [])]
     starts = []
     cursor = 0.0
@@ -1466,23 +1758,44 @@ def split_long_slide_pages(
             if page_number == 0:
                 page = dict(slide)
                 if chunk_items:
-                    limit = 1 if is_quote else 4
-                    chosen = sample_items(chunk_items, limit)
+                    # 引言頁也取最多 3 行數據句（與 fill 一致）：只取 1 行
+                    # 就是「標題＋單行引言」的空框，拆分也救不了。
+                    # _fit_page_items 會逐項驗證預算、超長從後面刪，預算仍守得住。
+                    limit = 3 if is_quote else 4
+                    chosen = _fit_page_items(chunk_items, limit, page_title=title)
                     page["body"] = "\n".join(str(item.get("text") or "") for item in chosen)
                     page["_body_timeline"] = chosen
             else:
                 page = dict(slide)
-                page["title"] = f"{title}（續）" if title else "（續）"
-                limit = 1 if is_quote else 4
-                chosen = sample_items(chunk_items, limit) if chunk_items else []
+                # 續頁標題含「（續）」不得超過 48 字（原生標題列上限）：
+                # 過長先在詞邊界縮短原標題，絕不讓「（續）」被靜靜切掉。
+                continued_title = f"{title}（續）" if title else "（續）"
+                if len(continued_title) > TITLE_MAX_CHARS:
+                    continued_title = (
+                        _truncate_at_token_boundary(title, TITLE_MAX_CHARS - 3) + "（續）"
+                    )
+                page["title"] = continued_title
+                # 引言續頁取 3 句數據句（第五輪空框修復：引言卡要放數據才不空）；
+                # _fit_page_items 會逐項驗證預算、超長從後面刪，預算仍守得住。
+                limit = 3 if is_quote else 4
+                chosen = _fit_page_items(chunk_items, limit, page_title=continued_title) if chunk_items else []
                 if not chosen and timed:
-                    chosen = [timed[0][1]]
+                    chosen = _fit_page_items([timed[0][1]], 1, page_title=continued_title)
                 page["body"] = "\n".join(str(item.get("text") or "") for item in chosen)
                 page["_body_timeline"] = chosen
                 page["_narration_text"] = " ".join(str(item.get("text") or "") for item in chosen)
-                page["layout"] = ""
-                page["layout_type"] = ""
-                page["_layout_type_explicit"] = False
+                # （續）頁強制換版型（第五輪）：只切時間軸不換畫面時，續頁
+                # 與原頁像素幾乎相同，近靜止時段與主題持有都不會下降。
+                # 版型由本 chunk 的口播短句決定（數字→多卡、否則雙框證據卡），
+                # main_renderer 會尊重 _split_visual_variant，不再依內容
+                # 重新推導回同一版型。
+                continuation = split_continuation_layout(
+                    str(slide.get("layout") or slide.get("layout_type") or ""), chosen
+                )
+                page["layout"] = continuation
+                page["layout_type"] = continuation
+                page["_layout_type_explicit"] = True
+                page["_split_visual_variant"] = continuation
                 page["visual_elements"] = {}
                 page["body_source"] = "split_long_slide_page"
                 page["_split_from"] = index + 1
