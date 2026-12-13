@@ -28,7 +28,7 @@ SECRET_PATTERNS = [
 ERROR_LINE = re.compile(
     r"(?i)(traceback|exception|\berror\b|\bfailed\b|\bfatal\b|timed?\s*out|"
     r"no such file|killed|http\s*50[0-9]|http\s*429|quota|permission denied|"
-    r"out of memory|cannot allocate)"
+    r"out of memory|cannot allocate|[\w.]*error:|超出\s*\d+px\s*預算)"
 )
 
 
@@ -39,24 +39,70 @@ def _redact(line):
     return value[:1200]
 
 
-def _log_evidence(path, max_lines=120, max_chars=12000):
-    if not path or not os.path.isfile(path):
-        return {"available": False, "path": path, "excerpt": [], "matched_error_lines": []}
-    try:
-        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
-        return {"available": False, "path": path, "excerpt": [], "matched_error_lines": []}
-    tail = [_redact(line) for line in lines[-max_lines:]]
-    matched = [_redact(line) for line in lines if ERROR_LINE.search(line)][-40:]
-    excerpt = "\n".join(tail)
+# GitHub Actions log 行前綴：時間戳與 ##[error] 標記會讓 start-of-line 的
+# 例外比對（_terminal_exception_from_log）失效（run 49124385830：
+# "2026-12-13T14:56:50Z media.card_text_budget.CardTextBudgetError: ..."
+# 沒被抓到，error_lines 全空）。比對與分類前先剝掉。
+_ACTIONS_LOG_PREFIX_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\s+"
+)
+_ACTIONS_MARKER_RE = re.compile(r"^##\[(error|warning|notice|debug|group|endgroup)\]\s*")
+
+
+def _strip_actions_log_prefix(line):
+    value = str(line or "")
+    value = _ACTIONS_LOG_PREFIX_RE.sub("", value)
+    value = _ACTIONS_MARKER_RE.sub("", value)
+    return value
+
+
+def _log_evidence(paths, max_lines=120, max_chars=12000):
+    """合併多份 log 的證據（例如 production_render.log＋revideo_smoke_test.log）。
+
+    單一路徑仍可用（字串）；每份檔案各自記錄 available／excerpt／
+    matched_error_lines，頂層再合併 excerpt 與 matched_error_lines。
+    不存在的檔案記為 available=False（smoke 未跑到時 production_render.log
+    本就不存在，run 49124385830 的診斷因此全空）。
+    """
+    if isinstance(paths, (str, os.PathLike)):
+        paths = [paths]
+    files = []
+    merged_excerpt = []
+    merged_matched = []
+    total_lines = 0
+    for path in paths or []:
+        path = str(path or "")
+        if not path or not os.path.isfile(path):
+            files.append({"available": False, "path": path, "excerpt": [], "matched_error_lines": []})
+            continue
+        try:
+            lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            files.append({"available": False, "path": path, "excerpt": [], "matched_error_lines": []})
+            continue
+        stripped = [_strip_actions_log_prefix(line) for line in lines]
+        tail = [_redact(line) for line in stripped[-max_lines:]]
+        matched = [_redact(line) for line in stripped if ERROR_LINE.search(line)][-40:]
+        files.append({
+            "available": True,
+            "path": path,
+            "total_lines": len(lines),
+            "excerpt": tail,
+            "matched_error_lines": matched,
+        })
+        total_lines += len(lines)
+        merged_excerpt.extend(tail)
+        merged_matched.extend(matched)
+    excerpt = "\n".join(merged_excerpt)
     if len(excerpt) > max_chars:
         excerpt = excerpt[-max_chars:]
     return {
-        "available": True,
-        "path": path,
-        "total_lines": len(lines),
+        "available": any(item["available"] for item in files),
+        "path": files[0]["path"] if files else "",
+        "total_lines": total_lines,
         "excerpt": excerpt.splitlines(),
-        "matched_error_lines": matched,
+        "matched_error_lines": merged_matched[-40:],
+        "logs": files,
     }
 
 
@@ -104,6 +150,12 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
             "github_release_publish_failed",
             "影片製作階段已完成，但 GitHub Release 預覽資產發布失敗",
         )
+    # Plan 層文案預算攔截（run 49124385830：smoke test 死在
+    # CardTextBudgetError，第 14 張低對比、0/14 零產出）。過去被誤判為
+    # workflow_stage_failed 且 error_lines 全空——優先分類，讓學習報告
+    # 指向真正的根因。
+    if "cardtextbudgeterror" in text or "超出 42px 預算" in text:
+        return "slide_text_budget_failed", "投影片文案超出 42px 預算（plan-time 攔截），單張修復失敗或 smoke test 攔截"
     # Revideo pixel audits are hard publish gates; classify them as layout failures,
     # not generic Python render errors or unrelated provider/API incidents.
     if "revideo production pixel audit failed" in text or "revideo production pixel audit is unavailable" in text:
@@ -172,6 +224,7 @@ def capture_failure_diagnostics(
     *,
     pipeline,
     log_path="production_render.log",
+    log_paths=None,
     report_path="production_failure_report.json",
     qa_path="production_qa_report.json",
     learning_path="production_learning_report.json",
@@ -197,7 +250,9 @@ def capture_failure_diagnostics(
         except Exception as error:
             print("[Production Learning] B-roll evidence update skipped: " + type(error).__name__)
     attempt = str(env.get("GITHUB_RUN_ATTEMPT") or "1")
-    evidence = _log_evidence(log_path)
+    # 多份 log：render log 只在 build 步驟跑到時才存在；smoke test 失敗時
+    # 只有 revideo_smoke_test.log 有根因（run 49124385830 的教訓）。
+    evidence = _log_evidence(log_paths if log_paths is not None else log_path)
     try:
         step_outcomes = json.loads(env.get("STEP_OUTCOMES_JSON") or "{}")
         if not isinstance(step_outcomes, dict):
@@ -274,7 +329,7 @@ def capture_failure_diagnostics(
         "source": "github_actions_workflow",
         "severity": "critical" if code in (
             "render_stage_failed", "media_render_failed", "required_file_missing",
-            "slide_layout_validation_failed"
+            "slide_layout_validation_failed", "slide_text_budget_failed"
         ) else "warning",
         "details": {
             "failed_steps": failed_steps,
@@ -356,14 +411,16 @@ def capture_failure_diagnostics(
 def main():
     parser = argparse.ArgumentParser(description="Capture a safe production workflow failure snapshot.")
     parser.add_argument("--pipeline", required=True)
-    parser.add_argument("--log", default="production_render.log")
+    parser.add_argument("--log", dest="log", action="append", default=None,
+                        help="Failure log to include; repeatable "
+                             "(e.g. --log production_render.log --log revideo_smoke_test.log).")
     parser.add_argument("--output", default="production_failure_report.json")
     parser.add_argument("--qa-report", default="production_qa_report.json")
     parser.add_argument("--learning-report", default="production_learning_report.json")
     args = parser.parse_args()
     result = capture_failure_diagnostics(
         pipeline=args.pipeline,
-        log_path=args.log,
+        log_paths=args.log if args.log else ["production_render.log"],
         report_path=args.output,
         qa_path=args.qa_report,
         learning_path=args.learning_report,
