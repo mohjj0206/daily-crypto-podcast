@@ -440,6 +440,10 @@ def main():
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
         "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
     )
+    # 首評論的價格／漲跌／恐貪一律取劇本數字（與口播同一組），絕不用渲染時
+    # 重抓的 mdata——否則會寫出 +0.90% 這種與口播 +2.82% 矛盾的數字
+    #（2026-12-13）。劇本缺價時 script_market_numbers 會大聲失敗。
+    _comment_price, _comment_pct, _comment_fng = script_market_numbers(sdata, mdata)
     youtube_uploader.write_publish_bundle(
         pipeline_type="daily",
         main_video_path="daily_main.mp4",
@@ -450,10 +454,6 @@ def main():
         short_title=short_title,
         short_description=short_description,
         tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
-        # 首評論的價格／漲跌／恐貪一律取劇本數字（與口播同一組），絕不用渲染時
-        # 重抓的 mdata——否則會寫出 +0.90% 這種與口播 +2.82% 矛盾的數字
-        #（2026-12-13）。劇本缺價時 script_market_numbers 會大聲失敗。
-        _comment_price, _comment_pct, _comment_fng = script_market_numbers(sdata, mdata)
         first_comment=youtube_uploader._build_engagement_comment(
             _comment_price, _comment_pct, _comment_fng, show_dca
         ),
