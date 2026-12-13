@@ -67,6 +67,26 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
     )
 
 
+# 預算降級狀態集合（run 49124385830 教訓）：repaired／skipped 才算降級。
+# not_checked 是「預算結論沒有量測支撐」（遙測 0 元素），不是降級——不計入
+# 連續降級計數，但它也中斷連續降級鏈（既非 ok 也非降級，連續性無法成立）；
+# 只有 ok 能把計數歸零後重新累計，not_checked 同樣歸零。
+BUDGET_DEGRADED_STATUSES = frozenset({"repaired", "skipped"})
+
+
+def _track_consecutive_budget_degraded(count, budget_status):
+    """預算降級連續計數：回傳 (new_count, should_fail_run)。
+
+    repaired／skipped 計入連續降級，連續 ≥3 張回傳 should_fail_run=True；
+    ok 或 not_checked 把計數歸零。主迴圈與測試共用同一份邏輯，不得各自重寫
+    計數規則（否則演練驗的不是主迴圈跑的規則）。
+    """
+    if str(budget_status or "ok") in BUDGET_DEGRADED_STATUSES:
+        count = int(count or 0) + 1
+        return count, count >= 3
+    return 0, False
+
+
 def _write_slide_budget_placeholder(idx, duration, frame_count, title, audit_path, reason):
     """單張投影片預算修復失敗時的佔位頁：深底靜幀＋skip audit row。
 
@@ -89,6 +109,10 @@ def _write_slide_budget_placeholder(idx, duration, frame_count, title, audit_pat
     skip_row = {
         "slide": int(idx),
         "passed": False,
+        # 佔位影片沒有真實版面幾何可量測：layout_check 明確標 not_checked，
+        # 不得讓「沒量到」在下游被讀成通過（Daily 第五輪驗收 run 49131675876）。
+        "layout_check": "not_checked",
+        "layout_check_reason": "佔位影片無真實版面幾何可量測",
         "renderer": "revideo",
         "renderer_version": "budget-placeholder",
         "layout": "skipped",
@@ -234,6 +258,74 @@ _SCRIPT_FNG_RE = re.compile(
 )
 
 
+# % 數字的語意線索（run 49131675876 根因：_SCRIPT_PCT_RE 只抓數字不看語意，
+# 「近30日現貨成交量激增 52.65%」被當成 24H 漲幅，四處模板跟著錯）。
+# 分類只看 % 前後 40 字內的線索；成交量線索優先於漲跌線索（同一句可同時
+# 提到成交量與價格，例如「成交量激增 52.65%，價格卻下跌了 27.20%」）。
+_VOLUME_CUES = ("成交量", "現貨成交", "交易量", "放量", "換手")
+_PRICE_CUES = ("漲跌", "漲幅", "跌幅", "價格變化", "收漲", "收跌", "上漲", "下跌", "漲", "跌")
+_PERIOD_24H_RE = re.compile(r"24\s*(?:小時|H|hr)")
+_PERIOD_DAYS_RE = re.compile(r"近\s*(\d+)\s*日")
+
+
+def _classify_script_percent(text, match):
+    """給劇本裡抓到的 % 數字貼語意標籤。回傳 TaggedPercent；
+    數字本身解析失敗回 None；線索不足時 kind 為 unknown（呼叫端跳過，
+    絕不預設它是漲幅）。"""
+    from scripts.formatting import (
+        PCT_KIND_PRICE_CHANGE_24H,
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        PCT_KIND_UNKNOWN,
+        TaggedPercent,
+    )
+
+    try:
+        value = float(match.group(1))
+    except ValueError:
+        return None
+    start, end = match.span()
+    window_before = text[max(0, start - 40):start]
+    window_after = text[end:end + 12]
+    window = window_before + match.group(0) + window_after
+    # 1. 成交量語意：% 緊鄰成交量表述。
+    if any(cue in window for cue in _VOLUME_CUES):
+        days = _PERIOD_DAYS_RE.search(window_before)
+        if _PERIOD_24H_RE.search(window_before):
+            label = "24H現貨成交量"
+        elif days:
+            label = f"近{days.group(1)}日現貨成交量"
+        else:
+            label = "現貨成交量"
+        return TaggedPercent(value, PCT_KIND_SPOT_VOLUME_CHANGE, label)
+    # 2. 歷史約定：% 緊貼在現價後的括號內（「47,795美元（+2.82%）」），
+    # 視為 24H 漲跌。只認「美元／USD→左括號→%」之間無其他文字的寫法。
+    if re.search(r"(?:美元|USD)\s*[（(]\s*[+-]?$", window_before):
+        return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, "24H")
+    # 3. 價格漲跌語意：% 緊鄰漲跌表述。
+    if any(cue in window for cue in _PRICE_CUES):
+        if _PERIOD_24H_RE.search(window_before):
+            label = "24H"
+        else:
+            days = _PERIOD_DAYS_RE.search(window_before)
+            label = f"近{days.group(1)}日價格" if days else "24H"
+        return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, label)
+    return TaggedPercent(value, PCT_KIND_UNKNOWN, "")
+
+
+def _find_tagged_percent(text, start, end):
+    """在 text[start:end] 內依序找第一個「可分類」的 % 數字。
+    語意不明（unknown）的 % 直接跳過，不回傳——模板不得預設它是漲幅；
+    全部不明時回 None。"""
+    from scripts.formatting import PCT_KIND_UNKNOWN
+
+    for match in _SCRIPT_PCT_RE.finditer(text, start, end):
+        tagged = _classify_script_percent(text, match)
+        if tagged is None or tagged.kind == PCT_KIND_UNKNOWN:
+            continue
+        return tagged
+    return None
+
+
 def _script_search_texts(sdata):
     """劇本全部可搜文字：每張投影片的標題＋內文，後面接全稿。"""
     sdata = sdata if isinstance(sdata, dict) else {}
@@ -254,18 +346,21 @@ def _script_search_texts(sdata):
     return texts
 
 
-def script_market_numbers(sdata, mdata=None):
+def script_market_numbers_tagged(sdata, mdata=None):
     """單一事實來源（2026-12-13 修復 B 輪開場價格自相矛盾）：
-    Hook 卡、縮圖數據條與首評論的 BTC 現價／24H 漲跌／恐懼貪婪一律取劇本
+    Hook 卡、縮圖數據條與首評論的 BTC 現價／漲跌／恐懼貪婪一律取劇本
     （旁白唸的同一組數字），絕不能用渲染時重抓的 mdata。同一支影片只能有
     一組現價。劇本裡找不到現價時直接 raise（大聲失敗），不再靜默退回
     渲染時市場數據——靜默退回就是 49065438435 出現 $47,912 vs $47,795
     兩個現價的根因。漲跌／恐貪找不到時回 None（呼叫端顯示「資料未取得」，
     不拿渲染時數字湊）。
-    回傳 (price_value, pct_value, fng_num)，找不到的欄位為 None。
+    回傳 (price_value, tagged_pct, fng_num)：tagged_pct 是 TaggedPercent
+    （帶 kind／label 語意標籤），找不到可分類的 % 時為 None。
+    run 49131675876 教訓：舊版只回裸數字，模板一律當成 24H 漲幅，
+    「近30日現貨成交量激增 52.65%」就被四處寫成 BTC 漲幅。
     """
     texts = _script_search_texts(sdata)
-    price_value, pct_value, fng_num = None, None, None
+    price_value, fng_num = None, None
     price_match = None
     price_text = None
     for text in texts:
@@ -286,22 +381,17 @@ def script_market_numbers(sdata, mdata=None):
         )
     # 漲跌必須是「現價附近」的那個 %（同一句，如「47,795美元（+2.82%）」），
     # 不能隨便抓全稿第一個 %（可能是別的指標）。先在現價後 80 字內找，
-    # 找不到再掃全部文字。
-    pct_match = None
+    # 找不到再掃全部文字；語意不明（unknown）的 % 跳過不取，絕不預設漲幅。
+    tagged_pct = None
     if price_match is not None and price_text:
-        pct_match = _SCRIPT_PCT_RE.search(
-            price_text[price_match.end():price_match.end() + 80]
+        tagged_pct = _find_tagged_percent(
+            price_text, price_match.end(), price_match.end() + 80
         )
-    if pct_match is None:
+    if tagged_pct is None:
         for text in texts:
-            pct_match = _SCRIPT_PCT_RE.search(text)
-            if pct_match:
+            tagged_pct = _find_tagged_percent(text, 0, len(text))
+            if tagged_pct is not None:
                 break
-    if pct_match:
-        try:
-            pct_value = float(pct_match.group(1))
-        except ValueError:
-            pct_value = None
     for text in texts:
         fng_match = _SCRIPT_FNG_RE.search(text)
         if fng_match:
@@ -314,7 +404,48 @@ def script_market_numbers(sdata, mdata=None):
             if candidate_fng is not None and 0 <= candidate_fng <= 100:
                 fng_num = candidate_fng
                 break
+    return price_value, tagged_pct, fng_num
+
+
+def script_market_numbers(sdata, mdata=None):
+    """舊 3-tuple 介面（保留給舊測試／舊呼叫端）：
+    pct 只在語意是 24H 價格漲跌時回數值；成交量增幅／語意不明時回 None，
+    呼叫端不得再把它當漲幅用。新程式請用 script_market_numbers_tagged。"""
+    from scripts.formatting import PCT_KIND_PRICE_CHANGE_24H
+
+    price_value, tagged_pct, fng_num = script_market_numbers_tagged(sdata, mdata)
+    pct_value = (
+        tagged_pct.value
+        if tagged_pct is not None and tagged_pct.kind == PCT_KIND_PRICE_CHANGE_24H
+        else None
+    )
     return price_value, pct_value, fng_num
+
+
+def build_hook_stat_line(price_text, pct_value, fng_num):
+    """Hook 卡數據行（價格／漲跌／恐貪），與說明欄數據塊、縮圖數據條、
+    首評論共用同一組帶標籤數字（四處一致的單一出口）。
+    成交量增幅不寫進價格括號，改以「・近30日現貨成交量 +52.65%」並列；
+    語意不明時只寫價格，不斷言漲跌。price_text 是已格式化的現價
+    （例如 "$47,758"），pct_value 是 TaggedPercent／裸 float／None。"""
+    from scripts.formatting import (
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        normalize_pct_arg,
+    )
+
+    tagged = normalize_pct_arg(pct_value)
+    parts = []
+    if price_text:
+        if tagged is not None and tagged.kind == PCT_KIND_SPOT_VOLUME_CHANGE:
+            parts.append(f"BTC {price_text}")
+            parts.append(tagged.display_text())
+        elif tagged is not None:
+            parts.append(f"BTC {price_text}（{tagged.signed_text}）")
+        else:
+            parts.append(f"BTC {price_text}")
+    if isinstance(fng_num, (int, float)):
+        parts.append(f"恐慌貪婪 {int(fng_num)}")
+    return "・".join(parts)
 
 
 def _final_spoken_chars(dialogues):
@@ -339,14 +470,29 @@ def build_daily_description(*, today_str, slide_count, chapter_lines,
     漲跌／恐貪）；劇本沒有 ETH 價格，ETH 數據塊直接刪除，不拿渲染時
     數字湊。DCA／定投／帳本一律不寫（Mo 2026-12-12 決定：ledger 不用）。
     呼叫端傳入的必須已是劇本數字——本函式不讀 mdata。
+    pct_value 是 TaggedPercent／裸 float／None：24H 價格漲跌寫
+    「BTC 現價：$47,795（24H +2.82%）」；成交量增幅寫
+    「BTC 現價：$47,758 • 近30日現貨成交量 +52.65%」，絕不把成交量
+    增幅寫進價格括號、絕不標 24H；語意不明時只寫現價。
     """
-    from scripts.formatting import format_usd
+    from scripts.formatting import (
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        format_usd,
+        normalize_pct_arg,
+    )
 
-    if pct_value is not None:
-        btc_line = (
-            f"BTC 現價：{format_usd(price_value)}"
-            f"（24H {float(pct_value):+.2f}%）"
-        )
+    tagged = normalize_pct_arg(pct_value)
+    if tagged is not None:
+        if tagged.kind == PCT_KIND_SPOT_VOLUME_CHANGE:
+            btc_line = (
+                f"BTC 現價：{format_usd(price_value)}"
+                f" • {tagged.display_text()}"
+            )
+        else:
+            btc_line = (
+                f"BTC 現價：{format_usd(price_value)}"
+                f"（24H {tagged.signed_text}）"
+            )
     else:
         btc_line = f"BTC 現價：{format_usd(price_value)}"
     if fng_num is not None:
@@ -1654,14 +1800,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 if not isinstance(rendered_layout_audit, dict) or int(rendered_layout_audit.get("slide") or 0) != idx:
                     raise RuntimeError(f"Daily 第 {idx} 頁缺少對應的逐頁簡報觀察紀錄，禁止寫入不完整快取。")
                 # 預算降級連續計數：repaired／skipped 都算降級，連續 ≥3 張才失敗。
-                if str(rendered_layout_audit.get("budget_status") or "ok") != "ok":
-                    consecutive_budget_degraded += 1
-                    if consecutive_budget_degraded >= 3:
-                        raise RuntimeError(
-                            "Daily 連續 3 張投影片文案預算降級（第 {}–{} 張），停止本輪渲染".format(
-                                idx - 2, idx))
-                else:
-                    consecutive_budget_degraded = 0
+                # not_checked 不算降級、但中斷連續鏈（見 _track_consecutive_budget_degraded）。
+                consecutive_budget_degraded, _degrade_failed = _track_consecutive_budget_degraded(
+                    consecutive_budget_degraded,
+                    rendered_layout_audit.get("budget_status"))
+                if _degrade_failed:
+                    raise RuntimeError(
+                        "Daily 連續 3 張投影片文案預算降級（第 {}–{} 張），停止本輪渲染".format(
+                            idx - 2, idx))
                 checkpoint.save_scene(
                     idx,
                     scene_cache_key,
@@ -1871,21 +2017,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # 總片頭長度不變，下游音訊與字幕錨點不用改。
         hook_stat = ""
         # Hook 卡價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
-        _script_price, _script_pct, _script_fng = script_market_numbers(sdata, mdata)
+        # _script_pct 是帶語意標籤的 TaggedPercent（run 49131675876：
+        # 成交量增幅不得寫進價格括號）；build_hook_stat_line 按語意選句式，
+        # 與說明欄／縮圖／首評論共用同一組數字。
+        _script_price, _script_pct, _script_fng = script_market_numbers_tagged(sdata, mdata)
         fng_value = _script_fng if _script_fng is not None else mdata.get("fng_num")
-        btc_price = _script_price
-        btc_change = _script_pct
-        if isinstance(fng_value, (int, float)):
-            hook_stat = f"恐慌貪婪 {int(fng_value)}"
-        if btc_price not in (None, ""):
-            btc_part = f"BTC {presentation.format_usd(btc_price)}"
-            if isinstance(btc_change, (int, float)):
-                btc_part += f"（{btc_change:+.2f}%）"
-            hook_stat = f"{btc_part}・{hook_stat}" if hook_stat else btc_part
-        render_intro_with_hook_card(
+        hook_stat = build_hook_stat_line(
+            presentation.format_usd(_script_price) if _script_price not in (None, "") else None,
+            _script_pct,
+            fng_value,
+        )
+        # Hook 卡與導讀卡共用同一改寫後短標題（第六輪）：hook_card_title
+        # 保證不斷句、不把 RSI 值寫成價格；導讀卡不再吃 [:30] 截斷句。
+        hook_title = hook_card_title(intro_topic)
+        _, hook_audit = render_intro_with_hook_card(
             width=MAIN_VIDEO_WIDTH, height=MAIN_VIDEO_HEIGHT,
             get_system_font_path=get_system_font_path,
-            hook_title=hook_card_title(intro_topic),
+            hook_title=hook_title,
             stat_line=hook_stat,
             intro_input_args=[
                 "-loop", "1", "-framerate", str(VIDEO_FPS),
@@ -1894,8 +2042,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             intro_filter=intro_filter,
             duration=intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
+        # Hook 卡納入版型驗收：實測幾何寫進逐頁 layout audit（slide 0，
+        # 不計入投影片完整性檢查）；geometry_ok=False 時
+        # render_intro_with_hook_card 已大聲失敗，不會走到這裡。
+        hook_audit_row = dict(hook_audit)
+        hook_audit_row.update({
+            "kind": "hook_card", "slide": 0,
+            "passed": bool(hook_audit.get("geometry_ok")),
+            "frame": "hook_card.png",
+        })
+        with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
+            audit_file.write(json.dumps(hook_audit_row, ensure_ascii=False) + "\n")
+        print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(hook_audit_row, ensure_ascii=False))
         create_topic_bridge_video(
-            intro_topic,
+            hook_title,
             "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
             get_system_font_path,
             output_path="topic_bridge.mp4",
@@ -2038,8 +2198,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     # 說明欄數據塊取劇本數字（單一事實來源，與口播／標題同一組）：
     # 劇本缺價時在此大聲失敗，不拿渲染時 mdata 數字湊——縮圖稍後同樣
-    # 呼叫 script_market_numbers，兩路數字必然一致。
-    _desc_price, _desc_pct, _desc_fng = script_market_numbers(sdata, mdata)
+    # 呼叫 script_market_numbers_tagged，兩路數字必然一致。
+    # _desc_pct 是帶語意標籤的 TaggedPercent，build_daily_description
+    # 按語意選句式（run 49131675876：成交量增幅不得標成 24H 漲幅）。
+    _desc_price, _desc_pct, _desc_fng = script_market_numbers_tagged(sdata, mdata)
     v_desc = build_daily_description(
         today_str=today_str,
         slide_count=slide_count,
@@ -2052,12 +2214,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
     # 縮圖數據條價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
+    # _thumb_pct 是帶語意標籤的 TaggedPercent：pct_text 取 display_text()
+    # （口徑＋數值，例如「近30日現貨成交量 +52.65%」），不再把裸數字
+    # 一律當 24H（run 49131675876：同一錯誤字串被數據塊、縮圖共用的根源）。
     _thumb_price, _thumb_pct, _thumb_fng = _desc_price, _desc_pct, _desc_fng
     pct_value = _thumb_pct
     price_value = _thumb_price
     thumb_fng_num = _thumb_fng if _thumb_fng is not None else fng_num
     price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
-    pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
+    pct_text = _thumb_pct.display_text() if _thumb_pct is not None else "資料未取得"
     # P0：封面不再用右側三徽章，也不再拿無關的 Pixabay 素材照片當封面底圖。
     # 只留一個最大數字徽章（BTC 現價）放底部橫條，其餘數據跟著進橫條；
     # 右側固定放主持人頭像 avatar.png，建立頻道品牌識別。
