@@ -45,6 +45,17 @@
         "financial cybersecurity data center server racks",
         "venture capital investor startup conference"
       ]
+    },
+    {
+      "name": "daily_entities_real_photos",
+      "queries": [
+        "Michael Saylor keynote",
+        "United States Capitol building",
+        "Federal Reserve Eccles Building",
+        "Goldman Sachs tower New York",
+        "businessman speaking conference podium",
+        "government capitol building dome"
+      ]
     }
   ]
 }
