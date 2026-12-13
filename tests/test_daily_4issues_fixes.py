@@ -67,18 +67,20 @@ class ProsodyTest(unittest.TestCase):
     def test_adjacent_pitch_jump_within_3st_and_table_compressed(self):
         from scripts import voice_text
 
-        # 加寬後的情緒表：跨度 5.5st（excited +3.0st、serious -2.5st；
-        # 2026-12-13 為拉大整體起伏、減少平板感而加寬，仍遠小於舊表 8.5st）。
-        # 相鄰句跳變仍以 ≤3.0st 夾限，聽感自然度由夾限保證，不由跨度保證。
+        # 收緊後的情緒表（2026-12-13 第四輪）：跨度 3.5st（excited +2.0st、
+        # serious -1.5st；第三輪加寬到 5.5st 後實測跳變反而惡化——SSML 夾限
+        # 卡在 3.0st 邊緣，Wavenet 自身起伏再疊 ±1–2st 就超標）。
+        # SSML 側相鄰跳變預算改為 ≤2.0st，留 1.0st 給 Wavenet 自身起伏，
+        # 對應實測 ≤3.0st 驗收；聽感自然度由夾限保證，不由跨度保證。
         pitches = [
             voice_text._parse_pitch_st(value.get("pitch"))
             for value in voice_text._EMOTION.values()
         ]
         self.assertTrue(all(pitch is not None for pitch in pitches))
-        self.assertLessEqual(max(pitches) - min(pitches), 5.5 + 1e-9)
-        self.assertEqual(voice_text.MAX_ADJACENT_PITCH_JUMP_ST, 3.0)
+        self.assertLessEqual(max(pitches) - min(pitches), 3.5 + 1e-9)
+        self.assertEqual(voice_text.MAX_ADJACENT_PITCH_JUMP_ST, 2.0)
 
-        # 嚴肅→興奮相鄰、問句、數據句：相鄰音高跳變一律 <=3.0st。
+        # 嚴肅→興奮相鄰、問句、數據句：SSML 相鄰音高跳變一律 <=2.0st。
         text = (
             "男：這是一個非常嚴重的風險，市場可能面臨大幅回調……"
             "女：太棒了！比特幣現貨ETF終結六週流出，資金回來了！"
@@ -91,10 +93,10 @@ class ProsodyTest(unittest.TestCase):
         values = [float(item) for item in found]
         for prev, current in zip(values, values[1:]):
             self.assertLessEqual(
-                abs(current - prev), 3.0,
-                f"adjacent pitch jump {prev}st -> {current}st exceeds 3.0st",
+                abs(current - prev), 2.0,
+                f"adjacent pitch jump {prev}st -> {current}st exceeds 2.0st",
             )
-        # 設計標準差：新自然度準則下預期 ~1.66st，低於舊 2.8st 門檻是預期的，
+        # 設計標準差：新自然度準則下預期 ~0.82st，低於舊 2.8st 門檻是預期的，
         # 不是失敗（2026-12-13 決策：Mo 的耳朵是準則，不是量測值）。
         mean = sum(values) / len(values)
         std = math.sqrt(sum((value - mean) ** 2 for value in values) / len(values))
@@ -104,9 +106,9 @@ class ProsodyTest(unittest.TestCase):
     def test_clamp_adjacent_pitch(self):
         from scripts.voice_text import clamp_adjacent_pitch
 
-        self.assertEqual(clamp_adjacent_pitch(5.0, 2.0), 5.0)
-        self.assertEqual(clamp_adjacent_pitch(5.0, 0.0), 3.0)
-        self.assertEqual(clamp_adjacent_pitch(-5.0, 0.0), -3.0)
+        self.assertEqual(clamp_adjacent_pitch(5.0, 2.0), 4.0)
+        self.assertEqual(clamp_adjacent_pitch(5.0, 0.0), 2.0)
+        self.assertEqual(clamp_adjacent_pitch(-5.0, 0.0), -2.0)
         self.assertEqual(clamp_adjacent_pitch(1.0, None), 1.0)
 
 
