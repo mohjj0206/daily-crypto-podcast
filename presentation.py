@@ -405,7 +405,7 @@ def alternate_daily_layout(slide, current_layout):
     return current_layout
 
 
-_NUMBER_TOKEN_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點|%|％)?")
+_NUMBER_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點|%|％)?")
 
 
 def synthesize_visual_elements(layout, title, body, visual_elements):
@@ -508,10 +508,23 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
             if len(built) >= 2:
                 elements["bars"] = built
     elif layout in ("quote_impact", "impact_quote"):
+        # 中央引言卡不得重複標題：quote 取第一個與標題不重疊的內文句，
+        # supporting_points 同樣去掉標題重述；全部重疊時 quote 才退回標題
+        # （成品仍會重複，由 main_renderer 依 _quote_body_duplicates_title
+        # 標記改走其他版型）。否則 episode.tsx 的預設引言卡就是
+        # 「標題＋中央重複同一標題的空框」（run 49093969374 slide 5／9）。
         if not elements.get("quote"):
-            elements.setdefault("quote", title_text)
+            distinct_lines = [
+                line for line in lines
+                if not _text_covered_by(line, title_text)
+            ]
+            elements.setdefault("quote", distinct_lines[0] if distinct_lines else title_text)
         if not elements.get("supporting_points"):
-            elements.setdefault("supporting_points", lines)
+            quote_text = str(elements.get("quote") or "")
+            elements.setdefault("supporting_points", [
+                line for line in lines
+                if not _text_covered_by(line, title_text) and line != quote_text
+            ])
     return elements
 
 
@@ -690,6 +703,20 @@ def fill_slide_bodies_from_narration(slides, full_script):
             )
         if not body_candidates:
             body_candidates = candidates[:1]
+        if is_quote and remaining_candidates:
+            # 引言框的內文不得只是標題重述：選第一個與標題不重疊的口播句；
+            # 全部重疊時如實標記（_quote_body_duplicates_title），由渲染層
+            # 改走其他版型，不硬湊一句重複標題的空框（run 49093969374
+            # slide 5／9：標題＋中央重複同一標題，143 秒近乎靜止）。
+            distinct = [
+                item for item in remaining_candidates
+                if not _text_covered_by(item.get("text") or "", slide.get("title") or "")
+            ]
+            if distinct:
+                body_candidates = [distinct[0]]
+            else:
+                body_candidates = [remaining_candidates[0]]
+                slide["_quote_body_duplicates_title"] = True
         if is_quote and body_candidates:
             # 引言框用原文短句，不用自動壓縮（2026-12-13）：壓縮會把詞切斷，
             # 引言要的是完整的一句話。原文 ≤40 字就直接用原文；超過才退回
@@ -698,11 +725,18 @@ def fill_slide_bodies_from_narration(slides, full_script):
             raw_quote = str(chosen.get("raw_text") or "").strip(" ，、；：。！？")
             if raw_quote and len(raw_quote) <= 40:
                 body_candidates = [{**chosen, "text": raw_quote}]
+        if (
+            is_quote and body_candidates
+            and _text_covered_by(body_candidates[0].get("text") or "", slide.get("title") or "")
+        ):
+            # 單句投影片也會走到這裡：內文就是標題本身，成品必定重複。
+            slide["_quote_body_duplicates_title"] = True
         slide["body"] = "\n".join(item["text"] for item in body_candidates)
         slide["_body_timeline"] = body_candidates
         # 每張最多 3 組數字（驗收項目 6）：超量就刪次要數字，從最後一個內文
         # 片段開始刪（標題不動）；標題本身已超量時如實保留，由稽核標示。
-        _number_group_re = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+        # 「V2」裡的 2 不是一組數字：數字前有 ASCII 字母／數字時不計入。
+        _number_group_re = re.compile(r"(?<![A-Za-z0-9])[-+]?\d[\d,]*(?:\.\d+)?")
         while (
             len(_number_group_re.findall(str(slide.get("title") or "")))
             + len(_number_group_re.findall(slide["body"])) > 3
@@ -711,6 +745,25 @@ def fill_slide_bodies_from_narration(slides, full_script):
             body_candidates = body_candidates[:-1]
             slide["body"] = "\n".join(item["text"] for item in body_candidates)
             slide["_body_timeline"] = body_candidates
+        # 逐句對照＋詞完整性強制檢查：濃縮過程漏網的斷詞行在此修掉或丟掉，
+        # 不靠 audit 自報。修完若內文為空，用第一句口播原文（詞邊界截斷）保底。
+        repaired = _repair_condensed_lines(body_candidates)
+        if len(repaired) != len(body_candidates):
+            body_candidates = repaired
+        if not body_candidates:
+            fallback_item = candidates[0]
+            fallback_raw = str(
+                fallback_item.get("raw_text") or fallback_item.get("text") or ""
+            ).strip(" ，、；：。！？")
+            body_candidates = [{
+                **fallback_item,
+                "text": _truncate_at_token_boundary(fallback_raw, 40) or fallback_item.get("text") or "",
+            }]
+        slide["body"] = "\n".join(item["text"] for item in body_candidates)
+        slide["_body_timeline"] = body_candidates
+        # 完整口播片段留給持有拆分（split_long_slide_pages）與逐句重點使用：
+        # 引言頁 _body_timeline 只有 1 句，拆分需要其餘口播句才能切出新頁。
+        slide["_narration_fragments"] = candidates
         slide["_narration_text"] = " ".join(item["text"] for item in candidates)
         slide["body_source"] = "narration_anchor_distributed"
         slide["title_source"] = "editorial_title_preserved" if slide.get("title") else "narration_anchor_fallback"
@@ -951,7 +1004,8 @@ def fit_complete_phrase(text, low, high, fallback):
     if backup and len(backup) <= high:
         return backup
     if backup:
-        return backup[:high]
+        # 備援句也不得硬切：退回完整詞邊界，絕不在 ETF／V2 這類詞中間斷開。
+        return _truncate_at_token_boundary(backup, high)
     return "先看結構"
 
 
@@ -1077,7 +1131,75 @@ def condensed_line_is_intact(line, source):
             issues.append(
                 f"數字被切斷：{line!r} 後面原文還有 {next_char!r}（原文 {source!r}）"
             )
+    # 濃縮時在詞中間插入空格的斷詞（「Hylo的V 2」：原文是連在一起的 V2，
+    # 濃縮句卻在 V 與 2 之間加了空格）。把空白去掉後若濃縮句仍是原文前綴，
+    # 逐一檢查每個空格：空格兩側在原文裡是相鄰的 ASCII 字母／數字，就是斷詞。
+    compact_line = re.sub(r"\s+", "", line)
+    compact_source = re.sub(r"\s+", "", source)
+    if compact_line and compact_source.startswith(compact_line):
+        compact_index = 0
+        for char in line:
+            if char.isspace():
+                if (
+                    0 < compact_index < len(compact_source)
+                    and compact_source[compact_index - 1].isascii()
+                    and compact_source[compact_index - 1].isalnum()
+                    and compact_source[compact_index].isascii()
+                    and compact_source[compact_index].isalnum()
+                ):
+                    issues.append(
+                        f"詞被空格切斷：{line!r} 在 "
+                        f"{compact_source[compact_index - 1]!r} 與 "
+                        f"{compact_source[compact_index]!r} 之間多了空格"
+                        f"（原文 {source!r}）"
+                    )
+                    break
+                continue
+            compact_index += 1
     return issues
+
+
+def _text_covered_by(text, title):
+    """內文句是否只是標題的重述（逐字／高度重疊）：是＝不應再當內文重複上屏。
+
+    與 media/story_slides.py 的 dedupe_slide_lines 同一判定（雙字組重疊
+    ≥0.72 或包含度 ≥0.88 即視為重複），plan 層先擋，避免成品出現
+    「標題＋中央重複同一標題的空框」（run 49093969374 slide 5／9）。
+    """
+    def _key(value):
+        return "".join(ch.casefold() for ch in str(value or "") if ch.isalnum())
+
+    def _bigrams(value):
+        return {value[index:index + 2] for index in range(max(0, len(value) - 1))}
+
+    candidate, headline = _key(text), _key(title)
+    if not candidate or not headline:
+        return False
+    if candidate == headline or candidate in headline or headline in candidate:
+        return True
+    if len(candidate) >= 10 and len(headline) >= 10:
+        candidate_grams, headline_grams = _bigrams(candidate), _bigrams(headline)
+        if candidate_grams and headline_grams:
+            overlap = len(candidate_grams & headline_grams) / len(candidate_grams | headline_grams)
+            containment = len(candidate_grams & headline_grams) / min(len(candidate_grams), len(headline_grams))
+            return overlap >= 0.72 or containment >= 0.88
+    return False
+
+
+def _repair_condensed_lines(body_candidates):
+    """逐句對照濃縮內文與原文：有斷詞／斷數字的行先以修正後的濃縮重算，
+    仍斷就整行丟掉——斷掉的詞絕不上屏（取代過去只靠 audit 自報的假陰性）。"""
+    kept = []
+    for item in body_candidates or []:
+        text = str(item.get("text") or "")
+        raw = str(item.get("raw_text") or "")
+        if raw and condensed_line_is_intact(text, raw):
+            retry = condense_slide_line(raw)
+            if retry and not condensed_line_is_intact(retry, raw):
+                kept.append({**item, "text": retry})
+            continue
+        kept.append(item)
+    return kept
 
 
 def validate_slide_body_integrity(body, source_fragments):
@@ -1101,6 +1223,297 @@ def limit_slide_body(body):
         if piece and piece not in condensed:
             condensed.append(piece)
     return "\n".join(condensed)
+
+
+def episode_branch_for_layout(layout, *, has_chart_points=False):
+    """把 plan 版型對到 Revideo episode.tsx 實際會走的渲染分支。
+
+    episode.tsx 依 layout 子字串分支（bar → metric/data/chart → timeline →
+    process → comparison/versus → evidence/news → 其餘預設引言卡），plan 的
+    8 種版型名稱與它不完全一致；main_renderer 以這個分支（而非 plan 字串）
+    判斷「相鄰是否重複」，否則 plan 寫 5 種、成品只剩同一模板
+    （run 49093969374 項目 14）。
+    """
+    value = str(layout or "").strip().lower()
+    if "bar" in value:
+        return "bar" if has_chart_points else "metric"
+    if "metric" in value or value == "data" or "chart" in value:
+        return "metric"
+    if "timeline" in value:
+        return "timeline"
+    if "process" in value:
+        return "process"
+    if "comparison" in value or "versus" in value:
+        return "comparison"
+    if "evidence" in value or "news" in value:
+        return "evidence"
+    return "quote"
+
+
+def resolve_episode_branch(
+    layout, *, prev_branch=None, has_chart_points=False,
+    has_metrics=False, has_flow_steps=False, has_temporal=False,
+    has_contrast=False, line_count=0,
+):
+    """在相鄰頁之間決定真正要渲染的版型。
+
+    只比 plan 字串不夠：alternate_daily_layout 會把 metric_spotlight
+    換成 metric_cards，字串不同、成品分支卻同是 metric（run 49093969374
+    的「5 種版型、成品同一模板」就包含這類假多樣）。這裡以 episode 分支
+    為準：與上一頁同分支時，依內容證據改選支援的分支（數據→metric、
+    流程→process、時間→timeline、對比→comparison、多行→evidence）；
+    內容不足時如實回傳原版型，不硬湊。
+
+    回傳 (render_layout, branch)。
+    """
+    branch = episode_branch_for_layout(layout, has_chart_points=has_chart_points)
+    if branch != prev_branch:
+        return layout, branch
+    candidates = []
+    if has_metrics:
+        candidates.append("metric_spotlight")
+    if has_flow_steps:
+        candidates.append("process_flow")
+    if has_temporal:
+        candidates.append("timeline")
+    if line_count >= 2 and has_contrast:
+        candidates.append("versus_clash")
+    if line_count >= 2:
+        candidates.append("news_highlight")
+    for candidate in candidates:
+        candidate_branch = episode_branch_for_layout(
+            candidate, has_chart_points=has_chart_points
+        )
+        if candidate_branch != prev_branch:
+            return candidate, candidate_branch
+    return layout, branch
+
+
+# 單張投影片持有上限（驗收項目 14／6）：超過就拆頁，不讓一張靜態投影片
+# 撐 33–64 秒。拆頁只能在口播片段邊界切（_body_timeline／
+# _narration_fragments 的 dialogue_index＋fragment 位置），絕不切斷一句口播。
+MAX_SLIDE_HOLD_SECONDS = 30.0
+MIN_SPLIT_PAGE_SECONDS = 8.0
+
+
+def split_long_slide_pages(
+    slides, *, dialogue_durations, slide_anchors, total_speech_duration,
+    max_hold_seconds=MAX_SLIDE_HOLD_SECONDS,
+    min_page_seconds=MIN_SPLIT_PAGE_SECONDS,
+):
+    """把持有超過上限的投影片在 plan 層拆成多頁。
+
+    輸入 slides 為 fill_slide_bodies_from_narration 後的 visual_slides；
+    dialogue_durations 為每句 TTS 實測秒數（依 dialogue_index 排序）；
+    slide_anchors 為每頁錨點（dialogue_index＋句內比例，與
+    media/timeline.extract_dialogues_and_slide_anchors 同一座標）；
+    total_speech_duration 為全部口播秒數。
+
+    回傳 (new_slides, new_anchors, report)：new_anchors 與 new_slides
+    一一對應（同樣座標），可直接取代舊的 slide_anchor_positions 與
+    slide_count，下游的 slide_start_times／slide_durations／reveal
+    時間軸／章節都按新頁數重算，不需改時間軸程式。切不開的頁如實列在
+    report["unsplittable"]，不硬湊數字。
+    """
+    durations = [max(0.0, float(item)) for item in (dialogue_durations or [])]
+    starts = []
+    cursor = 0.0
+    for duration in durations:
+        starts.append(cursor)
+        cursor += duration
+    total = float(total_speech_duration) if total_speech_duration else cursor
+    anchors = [float(item) for item in (slide_anchors or [])]
+
+    def anchor_time(position):
+        index = int(position)
+        fraction = max(0.0, min(1.0, float(position) - index))
+        if index < 0:
+            return 0.0
+        if index >= len(durations):
+            return total
+        return starts[index] + durations[index] * fraction
+
+    def fragment_time(item):
+        try:
+            dialogue_index = int(item["dialogue_index"])
+            fragment_index = int(item.get("fragment_index", 0))
+            fragment_count = max(1, int(item.get("fragment_count", 1)))
+        except (KeyError, TypeError, ValueError):
+            return None
+        if dialogue_index < 0 or dialogue_index >= len(durations):
+            return None
+        fraction = min(0.95, max(0.0, fragment_index / fragment_count))
+        return starts[dialogue_index] + durations[dialogue_index] * fraction
+
+    def fragment_anchor(item):
+        try:
+            dialogue_index = int(item["dialogue_index"])
+            fragment_index = int(item.get("fragment_index", 0))
+            fragment_count = max(1, int(item.get("fragment_count", 1)))
+        except (KeyError, TypeError, ValueError):
+            return None
+        return dialogue_index + fragment_index / fragment_count
+
+    def sample_items(items, limit):
+        if len(items) <= limit or limit <= 1:
+            return list(items[:max(1, limit)])
+        positions = [
+            round(position * (len(items) - 1) / (limit - 1))
+            for position in range(limit)
+        ]
+        return [items[position] for position in sorted(set(positions))]
+
+    new_slides, new_anchors = [], []
+    per_slide, unsplittable = [], []
+    holds_before, holds_after = [], []
+    pages_added = 0
+    slides = list(slides or [])
+    for index, slide in enumerate(slides):
+        slide = slide if isinstance(slide, dict) else {}
+        start_pos = anchors[index] if index < len(anchors) else 0.0
+        end_pos = anchors[index + 1] if index + 1 < len(anchors) else float(len(durations))
+        start_t, end_t = anchor_time(start_pos), anchor_time(end_pos)
+        if index + 1 >= len(anchors):
+            end_t = total
+        hold = max(0.0, end_t - start_t)
+        holds_before.append(round(hold, 3))
+        title = str(slide.get("title") or "")
+        is_quote = str(slide.get("layout") or slide.get("layout_type") or "") in (
+            "quote_impact", "impact_quote",
+        )
+        pool = list(slide.get("_narration_fragments") or slide.get("_body_timeline") or [])
+        seen, deduped = set(), []
+        for item in pool:
+            if not isinstance(item, dict):
+                continue
+            key = (item.get("dialogue_index"), item.get("fragment_index"))
+            if key in seen:
+                continue
+            seen.add(key)
+            deduped.append(item)
+        timed = []
+        for item in deduped:
+            at = fragment_time(item)
+            if at is None:
+                continue
+            if is_quote and _text_covered_by(item.get("text") or "", title):
+                continue
+            timed.append((at, item))
+        timed.sort(key=lambda row: row[0])
+        # 錨點可能落在對話中間：本頁第一個片段的起始時間可能早於頁首錨點
+        # 時間，下限不卡；只排除明顯屬於下一頁的片段。
+        timed = [(at, item) for at, item in timed if at < end_t + 0.05]
+        reason = ""
+        cuts = []
+        if hold <= max_hold_seconds:
+            reason = ""
+        elif not timed:
+            reason = "沒有口播時間軸（_body_timeline／_narration_fragments）可切"
+        else:
+            chunk_start = start_t
+            while end_t - chunk_start > max_hold_seconds:
+                candidates = [
+                    at for at, _item in timed
+                    if chunk_start + min_page_seconds <= at <= chunk_start + max_hold_seconds
+                    and end_t - at >= min_page_seconds
+                ]
+                if not candidates:
+                    reason = (
+                        "口播片段邊界沒有落在可切區間內"
+                        f"（頁長 {hold:.1f}s，剩餘 {end_t - chunk_start:.1f}s）"
+                    )
+                    break
+                cut = max(candidates)
+                cuts.append(cut)
+                chunk_start = cut
+            if reason:
+                cuts = []
+        if not cuts and hold > max_hold_seconds:
+            unsplittable.append({
+                "slide": index + 1, "hold_seconds": round(hold, 3), "reason": reason,
+            })
+            new_slides.append(slide)
+            new_anchors.append(start_pos)
+            holds_after.append(round(hold, 3))
+            per_slide.append({
+                "slide": index + 1, "hold_seconds": round(hold, 3),
+                "pages": 1, "holds_seconds": [round(hold, 3)],
+                "split": False, "reason": reason,
+            })
+            continue
+        boundaries = [start_t] + cuts + [end_t]
+        page_holds = [
+            round(boundaries[i + 1] - boundaries[i], 3)
+            for i in range(len(boundaries) - 1)
+        ]
+        holds_after.extend(page_holds)
+        pages_added += len(page_holds) - 1
+        # 每個片段依起始時間歸屬到切點決定的 chunk：切點本身就是某個片段的
+        # 起始時間，該片段歸屬下一 chunk；每 chunk 至少含一切點片段，不會空頁。
+        chunked = [[] for _ in page_holds]
+        for at, item in timed:
+            chunk_index = 0
+            for cut in cuts:
+                if at >= cut - 0.001:
+                    chunk_index += 1
+                else:
+                    break
+            chunked[min(chunk_index, len(page_holds) - 1)].append(item)
+        for page_number, (chunk_start, chunk_end) in enumerate(
+            zip(boundaries[:-1], boundaries[1:])
+        ):
+            chunk_items = chunked[page_number]
+            if page_number == 0:
+                page = dict(slide)
+                if chunk_items:
+                    limit = 1 if is_quote else 4
+                    chosen = sample_items(chunk_items, limit)
+                    page["body"] = "\n".join(str(item.get("text") or "") for item in chosen)
+                    page["_body_timeline"] = chosen
+            else:
+                page = dict(slide)
+                page["title"] = f"{title}（續）" if title else "（續）"
+                limit = 1 if is_quote else 4
+                chosen = sample_items(chunk_items, limit) if chunk_items else []
+                if not chosen and timed:
+                    chosen = [timed[0][1]]
+                page["body"] = "\n".join(str(item.get("text") or "") for item in chosen)
+                page["_body_timeline"] = chosen
+                page["_narration_text"] = " ".join(str(item.get("text") or "") for item in chosen)
+                page["layout"] = ""
+                page["layout_type"] = ""
+                page["_layout_type_explicit"] = False
+                page["visual_elements"] = {}
+                page["body_source"] = "split_long_slide_page"
+                page["_split_from"] = index + 1
+                page["_split_page"] = page_number + 1
+                page.pop("_visual_number_alignment", None)
+                page.pop("_quote_body_duplicates_title", None)
+                anchor = fragment_anchor(chosen[0]) if chosen else None
+                new_anchors.append(
+                    anchor if anchor is not None else start_pos
+                )
+            if page_number == 0:
+                new_anchors.append(start_pos)
+            new_slides.append(page)
+        per_slide.append({
+            "slide": index + 1, "hold_seconds": round(hold, 3),
+            "pages": len(page_holds), "holds_seconds": page_holds,
+            "split": len(page_holds) > 1, "reason": "",
+        })
+    report = {
+        "max_hold_seconds": float(max_hold_seconds),
+        "slides_total": len(slides),
+        "slides_split": sum(1 for row in per_slide if row["split"]),
+        "pages_added": pages_added,
+        "max_hold_seconds_before": max(holds_before, default=0.0),
+        "max_hold_seconds_after": max(holds_after, default=0.0),
+        "holds_before": holds_before,
+        "holds_after": holds_after,
+        "per_slide": per_slide,
+        "unsplittable": unsplittable,
+    }
+    return new_slides, new_anchors, report
 
 
 
