@@ -66,6 +66,34 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
     )
 
 
+def _embed_chapters_and_revalidate(production_core, video_path, chapter_entries, expected_duration, label="Daily Main"):
+    """章節內嵌後重新驗收並更新登記。
+
+    章節內嵌（-c copy 重混）會就地改寫 output.mp4，母帶驗收登記的檔案
+    大小/mtime 隨即失效；run 49090080339 因此在上傳前最終驗收被
+    get_output_validation 拒絕（Validated output changed after acceptance）。
+    內嵌成功後重新驗收並更新登記，讓後續驗收比對的是含章節的最終成品；
+    重新驗收失敗就拋錯、讓渲染失敗（成品真的不合時間軸）。內嵌失敗時
+    檔案未變，原登記仍有效，回傳 False。
+    """
+    from media.audio import embed_chapters_into_mp4 as _embed_chapters
+
+    try:
+        chapter_mux = _embed_chapters(video_path, chapter_entries)
+    except Exception as error:
+        print(f"[Chapters] 警告：章節內嵌失敗：{error}，描述欄章節仍有效。")
+        return False
+    print(f"[Chapters] 內嵌章節進 mp4：{chapter_mux}")
+    if chapter_mux.get("status") != "ok":
+        print(f"[Chapters] 警告：章節未寫進 mp4（{chapter_mux.get('reason')}），描述欄章節仍有效。")
+        return False
+    production_core.validate_output(
+        video_path, label, expected_duration=expected_duration
+    )
+    print("[Chapters] 章節內嵌後已重新驗收並更新登記。")
+    return True
+
+
 
 def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
     """Prefer a valid authored visual query; otherwise rebuild it from the full scene narration."""
@@ -1659,14 +1687,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
     # 章節也要寫進 mp4 容器（不只描述欄）：過去 publish_bundle.json 有章節，
     # ffprobe 卻顯示 0 章（2026-12-13）。在母帶完成後以 -c copy 重混寫入。
-    try:
-        from media.audio import embed_chapters_into_mp4 as _embed_chapters
-        chapter_mux = _embed_chapters("output.mp4", chapter_entries)
-        print(f"[Chapters] 內嵌章節進 mp4：{chapter_mux}")
-        if chapter_mux.get("status") != "ok":
-            print(f"[Chapters] 警告：章節未寫進 mp4（{chapter_mux.get('reason')}），描述欄章節仍有效。")
-    except Exception as error:
-        print(f"[Chapters] 警告：章節內嵌失敗：{error}，描述欄章節仍有效。")
+    # 內嵌成功會就地改寫 output.mp4，輔助函式會重新驗收並更新登記。
+    _embed_chapters_and_revalidate(
+        production_core, "output.mp4", chapter_entries, actual_video_duration
+    )
 
     dca_description_section = (
         f"\n\n📊 BTC 長期定投（DCA）實戰帳本：\n{dca_data.get('dca_report', '')}"
