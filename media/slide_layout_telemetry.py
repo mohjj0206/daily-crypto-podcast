@@ -19,6 +19,22 @@ DARK_CARD = "rgba(5,12,23,0.97)"
 # 對比度與亮度估算驗的是舊畫面。
 BRIGHT_CARD = "#3a4f6e"
 WHITE = "#ffffff"
+# 亮底卡片上的 metric 數值文字色：原金／青／紅在 #3a4f6e 亮底對比不足
+# （金 4.46／青 3.91／紅 2.98，低於 4.5），改用同色系較淺版
+# （金 5.62／青 5.34／紅 5.53）；深底卡片維持原色（對比 9–13）。
+# 與 episode.tsx 的 brightCardValueFill 同步修改。
+BRIGHT_CARD_TEXT_ACCENTS = {
+    "#e7b65c": "#f7cf7d",
+    "#39c6b0": "#7fe0d0",
+    "#e77d67": "#fbc7b8",
+}
+
+
+def bright_card_text_color(color, bright_card):
+    """亮底卡片時把 metric 數值 accent 換成亮底安全版；深底／非 accent 色不變。"""
+    if bright_card:
+        return BRIGHT_CARD_TEXT_ACCENTS.get(str(color or "").lower(), color)
+    return color
 TITLE_COLOR = "#fff4d6"
 # 與 episode.tsx 的卡片行數預算一致（42px、行距 1.48）：
 # addCard 標題 ≤2 行、內文 ≤4 行、合計 ≤5 行。
@@ -467,7 +483,9 @@ def build_revideo_text_layout(scene, slide_index):
                 group_top = 35 - (val_height + 22 + sub_height) / 2
                 accent = "#39c6b0" if index % 2 else role_accent
                 add("metric_card_value", hero_value, x, group_top + val_height / 2,
-                    width - 84, val_height, val_font, accent, DARK_CARD, "declared_card_fill", 900)
+                    width - 84, val_height, val_font,
+                    bright_card_text_color(accent, scene.get("brightCard")),
+                    DARK_CARD, "declared_card_fill", 900)
                 add("metric_card_sub", sub_text, x,
                     group_top + val_height + 22 + sub_height / 2,
                     width - 84, sub_height, BODY_FONT_FLOOR_PX,
