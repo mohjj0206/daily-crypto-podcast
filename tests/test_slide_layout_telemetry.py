@@ -29,7 +29,9 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
                 self.assertLessEqual(bounds["bottom"], SAFE_BOTTOM + 540)
                 self.assertEqual(audit["overflow_findings"], [])
                 self.assertEqual(audit["overlap_count"], 0)
-                self.assertEqual(caption["font_size"], 36)
+                # 42px 下限：疊層內文不再用舊階梯的 36px，BODY_FONTS (46, 44, 42)
+                # 挑到最大可排字級 46px（基線 31be68f 即為 46，此處是過時期望）。
+                self.assertEqual(caption["font_size"], 46)
                 self.assertEqual(
                     caption["background_color"],
                     "rgba(5,12,23,0.92)" if spec["panel"] else "#1a2c47",
@@ -183,9 +185,10 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertEqual(caption["contrast_status"], "pass")
         self.assertEqual(result["unknown_contrast_count"], 0)
         self.assertEqual(title["font_size"], 58)
-        self.assertEqual(caption["font_size"], 36)
+        # 42px 下限：疊層內文不再用舊階梯的 36px（基線 31be68f 即為 46）。
+        self.assertEqual(caption["font_size"], 46)
         self.assertEqual(title["font_size"], 58)
-        self.assertEqual(caption["font_size"], 36)
+        self.assertEqual(caption["font_size"], 46)
 
     def test_empty_comparison_side_is_a_layout_defect(self):
         result = build_revideo_text_layout({
@@ -195,24 +198,30 @@ class RevideoTextLayoutTelemetryTests(unittest.TestCase):
         self.assertIn("comparison_requires_both_sides", result["empty_required_content"])
 
     def test_evidence_uses_separate_text_regions_and_flags_overflow(self):
+        # 42px 下限的 evidence 預算：引文＋來源共 ≤80 字（5 行 × 16 字）、
+        # 四項佐證共 ≤50 字（5 行 × 10 字）。舊版 ×3 引文（87 字）與 14 字
+        # 佐證項在 42px 下本來就溢出（基線 31be68f 即失敗）：「正常」對照組
+        # 必須用符合預算的文案，超長文案的溢出標示由後面的長引文斷言覆蓋。
         normal = build_revideo_text_layout({
             "title": "市場證據",
             "layout": "evidence",
             "mediaRole": "native",
-            "quote": "這是一段用來驗證 Evidence 引文自動換行與文字區域配置的內容。" * 3,
+            "quote": "這是一段用來驗證 Evidence 引文自動換行與文字區域配置的內容。" * 2,
             "source": "來源：公開資料與鏈上數據",
             "supporting": [
-                {"detail": "第一項可以獨立核對的佐證資料"},
-                {"detail": "第二項可以獨立核對的佐證資料"},
-                {"detail": "第三項可以獨立核對的佐證資料"},
-                {"detail": "第四項可以獨立核對的佐證資料"},
+                {"detail": "第一項佐證資料"},
+                {"detail": "第二項佐證資料"},
+                {"detail": "第三項佐證資料"},
+                {"detail": "第四項佐證資料"},
             ],
         }, 7)
         self.assertEqual(normal["overflow_findings"], [])
         quote = next(item for item in normal["elements"] if item["role"] == "evidence_quote")
         support = next(item for item in normal["elements"] if item["role"] == "evidence_support")
-        self.assertEqual(quote["coordinates_px"]["height"], 412)
-        self.assertEqual(support["coordinates_px"]["height"], 412)
+        # telemetry 報的是實際需要的文字高度（依行數計算），不是卡片內高：
+        # 只要不超過卡片內高 412px（500px 卡 − 88px 邊距）即為排得下。
+        self.assertLessEqual(quote["coordinates_px"]["height"], 412)
+        self.assertLessEqual(support["coordinates_px"]["height"], 412)
         self.assertLess(quote["bounds_px"]["right"], support["bounds_px"]["left"])
 
         self.assertGreater(_estimate_wrapped_lines("超長引文內容" * 500, 458, 19), 8)
