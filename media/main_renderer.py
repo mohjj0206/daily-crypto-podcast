@@ -17,7 +17,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
+from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -474,6 +474,11 @@ def build_daily_description(*, today_str, slide_count, chapter_lines,
     「BTC 現價：$47,795（24H +2.82%）」；成交量增幅寫
     「BTC 現價：$47,758 • 近30日現貨成交量 +52.65%」，絕不把成交量
     增幅寫進價格括號、絕不標 24H；語意不明時只寫現價。
+    章節宣稱只取 chapter_lines 本身的實際章數（單一來源）：圖卡不保證
+    每張都有章節邊界——與前一章間隔未滿 10 秒的圖卡（含續頁）併入前
+    一章（YouTube 章節最短 10 秒；run 49162120923：28 張圖卡只有
+    20 張建邊界，舊文案卻宣稱「依28張圖卡時間對齊」，與實際不符）。
+    slide_count 僅保留參數相容，不再用來宣稱對齊張數。
     """
     from scripts.formatting import (
         PCT_KIND_SPOT_VOLUME_CHANGE,
@@ -497,10 +502,13 @@ def build_daily_description(*, today_str, slide_count, chapter_lines,
         btc_line = f"BTC 現價：{format_usd(price_value)}"
     if fng_num is not None:
         btc_line += f" • 恐懼貪婪指數 {fng_num}"
+    chapter_count = len([
+        line for line in str(chapter_lines or "").splitlines() if line.strip()
+    ])
     return (
         f"歡迎收聽【幣看深潛｜每日晨報】！本集由「以太喵」與「比特汪」以報導與整理研究新聞的角色，為您彙整 {today_str} 最新市場指標與網路公開重點議題，"
         f"帶你透過多空理性打折視角掌握幣圈脈動！本內容為教育與研究整理，不構成投資建議；數據來自公開來源，請自行查核。頻道以長期持有為核心，不鼓勵盲目短線或高槓桿交易。\n\n"
-        f"⏱️ 本集簡報章節（依{slide_count}張圖卡時間對齊，含12秒動態片尾）：\n{chapter_lines}\n\n"
+        f"⏱️ 本集簡報章節（共{chapter_count}章，依圖卡開頭時間對齊；與前一章間隔未滿10秒的圖卡會併入前一章）：\n{chapter_lines}\n\n"
         f"📊 本集數據（與口播一致）：\n{btc_line}\n\n"
         f"⚠️ 免責聲明：\n本頻道所有內容均為網路公開資訊與市場數據整理分享，不構成任何形式之投資建議或買賣邀約。加密貨幣市場波動劇烈，投資前請務必自行研究並審慎評估風險。\n\n"
         f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛"
@@ -554,6 +562,91 @@ def select_daily_chapter_indexes(slide_start_times, slide_titles, slide_count,
     return chapter_indexes
 
 
+# 章節標題是公開文字（說明欄／bundle／mp4 內嵌三處共用）：內部節目名
+# 不得外露（Mo 2026-12-12：「Mini Story」是內部名稱，公開名「幣圈小
+# 故事」），投影片代號（SLIDE_3／段落 3）也不是觀眾看得懂的標題。
+_PUBLIC_CHAPTER_TITLE_REPLACEMENTS = (
+    (re.compile(r"mini[\s_-]*story", re.IGNORECASE), "幣圈小故事"),
+    (re.compile(r"book[\s_-]*deep[\s_-]*dive", re.IGNORECASE), "好書導讀"),
+    (re.compile(r"special[\s_-]*topic", re.IGNORECASE), "特別企劃"),
+    (re.compile(r"daily[\s_-]*morning[\s_-]*report", re.IGNORECASE), "每日晨報"),
+)
+
+
+def public_chapter_title(title):
+    """把圖卡標題清成可公開的章節標題（內部名稱換公開名、去代號）。"""
+    cleaned = str(title or "").strip()
+    for pattern, public_name in _PUBLIC_CHAPTER_TITLE_REPLACEMENTS:
+        cleaned = pattern.sub(public_name, cleaned)
+    cleaned = re.sub(r"^SLIDE_\d+\s*[:：]?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^段落\s*\d+\s*[:：]?\s*", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ：:｜|-")
+    return cleaned or "本集重點"
+
+
+def build_daily_chapters(slide_start_times, slide_titles, slide_count, *,
+                         has_intro_video, intro_animation_duration,
+                         outro_start_seconds, video_duration_seconds):
+    """章節清單單一來源：回傳 (chapter_entries, chapter_lines)。
+
+    chapter_entries 是 [(start_seconds, title), ...]，供 mp4 ffmetadata
+    內嵌；chapter_lines 是同一份清單的「MM:SS 標題」文字，供說明欄與
+    publish_bundle。兩者在此一次生成、逐條對應，不在下游各算一份。
+
+    邊界規則（YouTube：首章 00:00、至少 3 章、每章至少 10 秒，任一章
+    太短整組不建立）：
+    - 首章固定 00:00（有片頭是「主題動畫片頭」，無片頭是第 1 張圖卡）。
+    - 不再設 15 秒處的「本集主題導讀」章：首卡約 19.56 秒才上屏，
+      導讀章只有約 4.5 秒，本身就違反最短 10 秒，會拖垮整組章節；
+      片頭＋主題銜接併入首章。
+    - 圖卡邊界由 select_daily_chapter_indexes 選：與前一章間隔未滿
+      10 秒的圖卡（含續頁）不建邊界、併入前一章——硬建會讓前一章
+      短於 10 秒（run 49162120923 圖卡持有最短 8.53 秒）。因此章節數
+      不等於圖卡數，說明欄宣稱必須寫實際章數（build_daily_description
+      由 chapter_lines 計數），不得宣稱依全部圖卡對齊。
+    - 片尾章同樣要與前一章間隔 ≥10 秒且本身 ≥10 秒才建，否則併入
+      前一章，不製造不合格章節。
+    """
+    chapter_indexes = select_daily_chapter_indexes(
+        slide_start_times,
+        slide_titles,
+        slide_count,
+        has_intro_video=has_intro_video,
+        intro_animation_duration=intro_animation_duration,
+    )
+
+    def _title(number):
+        try:
+            return public_chapter_title(slide_titles[number - 1])
+        except (IndexError, TypeError):
+            return public_chapter_title("")
+
+    if has_intro_video:
+        chapter_entries = [(0.0, "主題動畫片頭")]
+    else:
+        chapter_entries = [(0.0, _title(1))]
+    for slide_number in chapter_indexes:
+        start = slide_start_times[slide_number]
+        if round(start) - round(chapter_entries[-1][0]) < 10:
+            continue
+        chapter_entries.append((start, _title(slide_number)))
+    outro_start = float(outro_start_seconds)
+    outro_length = float(video_duration_seconds) - outro_start
+    if (round(outro_start) - round(chapter_entries[-1][0]) >= 10
+            and outro_length >= 10):
+        chapter_entries.append((outro_start, "片尾互動與推薦影片"))
+
+    def _fmt_chapter(sec):
+        sec = max(0, min(int(round(sec)), int(round(video_duration_seconds))))
+        minutes, seconds = divmod(sec, 60)
+        return f"{minutes:02d}:{seconds:02d}"
+
+    chapter_lines = "\n".join(
+        f"{_fmt_chapter(start)} {title}" for start, title in chapter_entries
+    )
+    return chapter_entries, chapter_lines
+
+
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     # Lazy import avoids media_engine <-> main_renderer import recursion.
     from media.story_capture import render_slide_video
@@ -605,14 +698,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         full_script, slide_count, visual_slides=sdata.get("visual_slides")
     )
     # Give the final spoken beat a real editorial sign-off before the reusable
-    # outro animation; do not leave the programme ending on an unfinished analysis sentence.
-    if dialogues:
-        final_role, final_text = dialogues[-1]
-        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
-        if not any(token in str(final_text) for token in ("下次見", "感謝收看", "感謝你的收看")):
-            dialogues[-1] = (final_role, str(final_text).rstrip("。！？!? ") + "。" + closing)
-            farewell_role = "男" if final_role in ("女", "F") else "女"
-            dialogues.append((farewell_role, "我們下次見！"))
+    # outro animation; do not leave the programme ending on an unfinished
+    # analysis sentence. 第七輪小修（結尾 CTA 段，僅此處）：收尾口播一律
+    # 含語音訂閱 CTA，不只結尾卡文字（media.branding.ensure_voice_subscribe_cta）。
+    dialogues = ensure_voice_subscribe_cta(dialogues)
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
@@ -1360,13 +1449,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         continue
                 slide_broll_scope = production_core.begin_broll_output(f"daily_main_s{idx}")
                 broll_path = None
+                broll_search_context = broll_query or ""
                 manifest_before = list(production_core.get_broll_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
                     # Only pass validated English visual queries to the shared policy.
                     # Chinese title/body text is already used to derive the query above.
-                    broll_search_context = broll_query
+                    # Round-7 minimal wiring: a named hand-prepared entity
+                    # (塞勒/參議院/聯準會/高盛) prepends its entity phrase so
+                    # the pinned real photo can match; generic queries alone
+                    # lost the entity and real photos never reached the film.
+                    pinned_query = broll_engine.pinned_entity_query_for_text(
+                        title + " " + body
+                    )
+                    broll_search_context = (
+                        f"{pinned_query}, {broll_query}" if pinned_query else broll_query
+                    )
                     broll_path = production_core.resolve_scene_asset(
                         broll_search_context,
                         slide_durations[idx - 1],
@@ -1404,7 +1503,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     # A successful image-motion reel covers the whole slide; a video reel
                     # reports its actual clip seconds and excludes its native-motion tail.
                     pixabay_seconds = slide_duration if broll_path else 0.0
-                native_fallback_seconds = max(0.0, slide_duration - pixabay_seconds)
+                # Round-7 minimal wiring: hand-prepared (pinned) seconds are
+                # counted separately from generic Pixabay seconds so the
+                # audit manual_visual_asset_seconds can be > 0 (it was
+                # structurally 0: Daily never wrote the field).
+                manual_visual_seconds = broll_engine.manual_seconds_from_manifest(
+                    slide_assets, slide_duration
+                )
+                pixabay_seconds = max(0.0, pixabay_seconds - manual_visual_seconds)
+                native_fallback_seconds = max(
+                    0.0, slide_duration - pixabay_seconds - manual_visual_seconds
+                )
                 broll_type_timeline = {}
                 if slide_assets:
                     # The shared manifest marks image records explicitly; video
@@ -1421,6 +1530,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             for asset in slide_assets
                             if asset.get("segment_seconds") is not None
                             and asset.get("asset_type") == "image"
+                            and not asset.get("hand_prepared")
                         ), 3),
                     }
 
@@ -1467,8 +1577,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "end": round(slide_start + slide_duration, 3),
                     "duration_seconds": round(slide_duration, 3),
                     "orientation": "horizontal",
-                    "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
+                    "source": "Pixabay" if pixabay_seconds + manual_visual_seconds > 0 else "native_fallback",
                     "pixabay_seconds": round(pixabay_seconds, 3),
+                    "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
+                    "manual_visual_asset_ids": sorted({
+                        str(item.get("pinned_id") or item.get("asset_id") or "")
+                        for item in slide_assets if item.get("hand_prepared")
+                    }),
+                    "manual_visual_asset_count": sum(
+                        1 for item in slide_assets if item.get("hand_prepared")
+                    ),
                     **broll_type_timeline,
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "asset_count": len(slide_assets),
@@ -1479,7 +1597,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         str(item.get("asset_id") or "")
                         for item in slide_assets if str(item.get("asset_id") or "").strip()
                     }),
-                    "query": broll_query or "",
+                    "query": broll_search_context or broll_query or "",
                     "title": title,
                     "slide_text": title + " " + body,
                     "layout": layout,
@@ -1880,9 +1998,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     }
     # 字級下限觀測（驗收項目 6）：逐頁 audit 已量測的最小內文字級（telemetry
     # 宣告值），低於 42px 的頁數如實列出，不只信 truncated 旗標。注意：
-    # 原生場景（無 B-roll）的內文卡片字級由 episode.tsx 決定（26–34px），
-    # plan 層改不了；overlay（B-roll）場景的字級已由 slide_overlay_plan
-    # 守在 42px 以上。這裡只觀測、不設關卡——設了關卡會讓每一集都失敗。
+    # episode.tsx 內文下限 MIN_BODY_FONT_PX=42、badge 46px，overlay
+    # （B-roll）場景字級由 slide_overlay_plan 守在 42px 以上；此處數字是
+    # renderer 宣告值、非像素實測。這裡只觀測、不設關卡。
     _body_font_sizes = [
         (layout_audit_by_slide[index].get("typography") or {}).get("minimum_body_font_size_px")
         for index in range(1, len(main_visual_timeline) + 1)
@@ -1895,8 +2013,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         1 for size in _body_font_sizes if size < 42
     )
     layout_diversity_report["body_font_floor_note"] = (
-        "原生場景內文卡片字級來自 episode.tsx（26–34px），需改 episode.tsx "
-        "才能達到 42px 下限；overlay 場景已守 42px。"
+        "內文字級為 renderer 宣告值（episode.tsx 下限 42px、badge 46px；"
+        "overlay 場景守 42px），非像素實測；slides_below_42px_body_font "
+        "與 minimum_body_font_size_px 同源計算。"
     )
     with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
         json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
@@ -2159,35 +2278,18 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
     verified_duration = finalized["verified_duration"]
 
-    # 8. 計算章節時間軸
-    def fmt_chapter(sec):
-        sec = max(0, min(int(round(sec)), int(round(actual_video_duration))))
-        minutes, seconds = divmod(sec, 60)
-        return f"{minutes:02d}:{seconds:02d}"
-
-    # YouTube 章節第一章必須從 00:00 開始，否則整組章節不會建立。沒有片頭
-    # 影片時，第一章就是第一張投影片，起點同樣固定在 00:00。
-    chapter_indexes = select_daily_chapter_indexes(
+    # 8. 計算章節時間軸：單一來源 build_daily_chapters 一次生成
+    # chapter_entries（mp4 內嵌）與 chapter_lines（說明欄／bundle），
+    # 三處逐條一致；邊界規則與宣稱口徑見該函式（首章 00:00、每章
+    # ≥10 秒、未滿 10 秒的圖卡併入前一章）。
+    chapter_entries, chapter_lines = build_daily_chapters(
         slide_start_times,
         [title for title, _, _, _ in slides_cfg],
         slide_count,
         has_intro_video=has_intro_video,
         intro_animation_duration=intro_animation_duration,
-    )
-    chapter_entries = [(0.0, "主題動畫片頭")] if has_intro_video else [(0.0, slides_cfg[0][0])]
-    if has_intro_video:
-        chapter_entries.append((intro_animation_duration, "本集主題導讀"))
-    for slide_number in chapter_indexes:
-        chapter_entries.append(
-            (slide_start_times[slide_number], slides_cfg[slide_number - 1][0])
-        )
-    chapter_entries.append(
-        (intro_video_duration + speech_elapsed + outro_pause, "片尾互動與推薦影片")
-    )
-    chapter_times = [fmt_chapter(start) for start, _ in chapter_entries]
-    chapter_lines = "\n".join(
-        f"{chapter_times[position]} {title}"
-        for position, (_, title) in enumerate(chapter_entries)
+        outro_start_seconds=intro_video_duration + speech_elapsed + outro_pause,
+        video_duration_seconds=actual_video_duration,
     )
     # 章節也要寫進 mp4 容器（不只描述欄）：過去 publish_bundle.json 有章節，
     # ffprobe 卻顯示 0 章（2026-12-13）。在母帶完成後以 -c copy 重混寫入。
