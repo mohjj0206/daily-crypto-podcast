@@ -11,8 +11,16 @@ def finalize_short_output(
     outro_path, concat_manifest_path, combined_path, narration_duration, label,
     get_system_font_path, width, height, fps, crf, outro_duration=3.0,
     narration_tolerance=0.5, final_tolerance=1.25,
+    subtitle_events=None, subtitle_time_offset=0.0,
 ):
-    """Validate narration, append the shared silent brand outro, and validate portrait output."""
+    """Validate narration, append the shared silent brand outro, and validate portrait output.
+
+    After the concat, the finished Shorts audio is mastered to −14 LUFS
+    (loudnorm + alimiter) and a mov_text subtitle track is muxed in when
+    subtitle_events are given — BEFORE the final validation, so the verified
+    file is the file that ships (2026-12-13 修復 Shorts 響度 −19.74 LUFS、
+    無內嵌字幕）。
+    """
     narration_duration = float(narration_duration)
     outro_duration = float(outro_duration)
     if narration_duration <= 0 or outro_duration <= 0:
@@ -34,6 +42,22 @@ def finalize_short_output(
     concat_media(concat_manifest_path, combined_path)
     os.replace(combined_path, output_path)
     expected_duration = narration_duration + outro_duration
+    final_audio_report = None
+    try:
+        from media.audio import master_final_video_audio as _master_final_video_audio
+        final_audio_report = _master_final_video_audio(
+            output_path,
+            subtitle_events=subtitle_events,
+            subtitle_time_offset=float(subtitle_time_offset or 0.0),
+        )
+    except Exception as error:
+        final_audio_report = {
+            "status": "failed",
+            "reason": f"final_audio_master_error:{type(error).__name__}",
+            "subtitle_track": False,
+            "outro_bed_tail_dbfs": None,
+        }
+        print(f"[{label}] Shorts 成片母帶／字幕處理失敗：{error}")
     verified_duration = production_core.validate_output(
         output_path, label, expected_duration=expected_duration,
         tolerance=float(final_tolerance), expected_dimensions=(int(width), int(height)),
@@ -42,4 +66,5 @@ def finalize_short_output(
         "output_path": output_path, "narration_duration": narration_duration,
         "outro_duration": outro_duration, "expected_duration": expected_duration,
         "verified_duration": float(verified_duration), "outro_path": outro,
+        "final_audio_mastering": final_audio_report,
     }
