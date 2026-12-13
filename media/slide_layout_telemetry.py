@@ -737,6 +737,23 @@ def append_stage_layout_summary():
                     rows.append(event.get("details") or {})
     except OSError:
         rows = []
+    # Smoke test 場景與正片共用同一份 stage timings，slide 編號重複出現
+    # （第六輪：36 條目含 8 筆 smoke、非純 28 張正片）。同一
+    # (renderer, slide) 只保留最後一筆——smoke 在正片 render 之前跑，
+    # 最後一筆即正片量測；被排除的筆數如實記錄，不默默丟棄。
+    deduped = {}
+    ordered_keys = []
+    for index, row in enumerate(rows):
+        renderer = row.get("renderer") or (
+            "playwright" if row.get("text_elements") is not None else "revideo"
+        )
+        slide = row.get("slide")
+        key = (renderer, slide) if slide is not None else ("row", index)
+        if key not in deduped:
+            ordered_keys.append(key)
+        deduped[key] = row
+    excluded_duplicate_rows = len(rows) - len(deduped)
+    rows = [deduped[key] for key in ordered_keys]
     all_elements = []
     slide_rows = []
     for row in rows:
@@ -763,6 +780,7 @@ def append_stage_layout_summary():
         "unknown_contrast_count": sum(item["unknown_contrast_count"] for item in slide_rows),
         "overlap_count": sum(item["overlap_count"] for item in slide_rows),
         "empty_content_slide_count": sum(bool(item["empty_required_content"]) for item in slide_rows),
+        "excluded_duplicate_row_count": excluded_duplicate_rows,
         "slides": slide_rows,
         "source": timings_path,
     }
