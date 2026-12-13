@@ -404,12 +404,16 @@ def plan_episode_sfx_cues(
 
 
 def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None,
-                            speech_duration=None, outro_tail_seconds=3.0, outro_tail_gain=1.41):
+                            speech_duration=None, outro_tail_seconds=3.0, outro_tail_gain=1.41,
+                            audio_codec=None):
     """建立人聲、環境墊音與多層次分類音效的 FFmpeg 混音指令。
 
     片尾墊音（2026-12-13 修復結尾 8 個視窗 <−35 dBFS）：口播結束後墊音
     續播 outro_tail_seconds 秒（+3 dB），讓片尾卡有清楚可聞的音樂收尾，
     而非音樂一到片尾就消失；混音長度以口播＋片尾為準。
+    audio_codec：預設 None 走舊行為（MP3 192k）；傳 "pcm_s16le" 時輸出
+    無損 WAV（Shorts 混音後要再進 mux，避開 MP3 編碼延遲／padding 造成
+    的字幕時鐘偏移；2026-12-13 Daily Shorts 靜音修復）。
     """
     bank = ensure_sfx_bank(folder=audio_folder)
     legacy_custom = os.path.exists(os.path.join(audio_folder or os.path.join("assets", "audio"), "custom_sfx.mp3"))
@@ -506,22 +510,38 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
             "".join(labels)
             + f"amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0[mix]"
         )
-    command.extend([
-        "-filter_complex", ";".join(filters),
-        "-map", "[mix]",
-        "-c:a", "libmp3lame", "-b:a", "192k",
-        output_path,
-    ])
+    if audio_codec == "pcm_s16le":
+        command.extend([
+            "-filter_complex", ";".join(filters),
+            "-map", "[mix]",
+            "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2",
+            output_path,
+        ])
+    else:
+        command.extend([
+            "-filter_complex", ";".join(filters),
+            "-map", "[mix]",
+            "-c:a", "libmp3lame", "-b:a", "192k",
+            output_path,
+        ])
     return command, cues
 
 
-def mix_voice_with_bed(speech_path, output_path, transition_times):
+def mix_voice_with_bed(speech_path, output_path, transition_times, *, outro_tail_seconds=3.0,
+                       audio_codec=None, audio_folder=None):
     """人聲維持原音量；墊音以 -12 dB 混入並用人聲側鏈 ducking：
     停頓處約 -35 dBFS、清楚可聞，口播時自動壓低不搶人聲；
     再依節拍混入多層次轉場／重點／衝擊音效。
-    口播結束後墊音續播 3 秒收尾（+3 dB）。回傳解析後的音效時間軸，
-    供 integrity 報告記錄（2026-12-13 修復項目 8／10）。"""
-    command, cues = build_mix_voice_command(speech_path, output_path, transition_times)
+    口播結束後墊音續播 outro_tail_seconds 秒收尾（+3 dB，預設 3 秒）；
+    傳 0 則混音長度等於口播長度（Shorts：片尾音樂由品牌片尾另外承接）。
+    audio_codec 傳 "pcm_s16le" 時輸出無損 WAV（Shorts mux 前置）。
+    回傳解析後的音效時間軸，供 integrity 報告記錄
+    （2026-12-13 修復項目 8／10）。"""
+    command, cues = build_mix_voice_command(
+        speech_path, output_path, transition_times,
+        outro_tail_seconds=outro_tail_seconds, audio_codec=audio_codec,
+        audio_folder=audio_folder,
+    )
     subprocess.run(command, check=True)
     kind_counts = {}
     for cue in cues:
@@ -538,6 +558,14 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
 TARGET_LOUDNESS_LUFS = -14.0
 LOUDNESS_TOLERANCE_LUFS = 1.0
 TRUE_PEAK_CEILING_DBFS = -1.0
+# 母帶 limiter 的實際目標：比驗收上限再低 1.0 dB，留給 AAC 編碼與
+# inter-sample peak 的上衝餘量。run 49093969374：limiter 設在 −1.0 時，
+# 編碼後實測 true peak −0.39 dBTP（上衝 0.61 dB），唯一 hard failure。
+# 實測：目標 −1.5 時 realistic 訊號輸出 TP −1.40（餘量僅 0.40 dB，
+# 以 production 的 0.61 dB 上衝推算會落在 −0.89，仍超限）；目標 −2.0
+# 時輸出 TP −1.84、響度 −14.85（仍在 −14±1 內），以 0.61 dB 上衝推算
+# 約 −1.39，安全。驗收上限仍是 −1.0（TRUE_PEAK_CEILING_DBFS），不放寬。
+MASTERING_TRUE_PEAK_TARGET_DBFS = -2.0
 MIN_SILENCE_SECONDS = 2.0
 EXPECTED_VIDEO_WIDTH = 1920
 EXPECTED_VIDEO_HEIGHT = 1080
@@ -682,11 +710,17 @@ def _loudnorm_measure_full(path):
 
 
 def master_final_audio(input_path, output_path, *, target_lufs=TARGET_LOUDNESS_LUFS,
-                       true_peak_ceiling=TRUE_PEAK_CEILING_DBFS):
+                       true_peak_ceiling=TRUE_PEAK_CEILING_DBFS,
+                       mastering_peak_target=MASTERING_TRUE_PEAK_TARGET_DBFS):
     """Two-pass EBU R128 mastering of a finished audio (or video's audio) track.
 
     Pass 1 measures the input; pass 2 applies linear loudnorm with the measured
-    values and an alimiter last (true peak ceiling). The returned dict is the
+    values and an alimiter last (true peak ceiling). The limiter aims at
+    ``mastering_peak_target`` (−2.0 dBTP), 1.0 dB below the acceptance ceiling,
+    because AAC encoding and inter-sample peaks push the measured true peak
+    up after the limiter (run 49093969374: target −1.0 → measured −0.39).
+    ``within_target`` is still judged against the acceptance ceiling
+    (``true_peak_ceiling``, −1.0 dBTP). The returned dict is the
     verification measurement of the mastered file (via measure_audio_loudness);
     it never claims a pass it did not measure.
     """
@@ -699,9 +733,9 @@ def master_final_audio(input_path, output_path, *, target_lufs=TARGET_LOUDNESS_L
     measured = _loudnorm_measure_full(input_path)
     if not measured:
         return {**empty, "reason": "loudnorm_measure_failed"}
-    limiter_limit = 10 ** (float(true_peak_ceiling) / 20.0)
+    limiter_limit = 10 ** (float(mastering_peak_target) / 20.0)
     audio_filter = (
-        f"loudnorm=I={target_lufs}:TP={true_peak_ceiling}:LRA=11:"
+        f"loudnorm=I={target_lufs}:TP={mastering_peak_target}:LRA=11:"
         f"measured_I={measured['input_i']}:measured_TP={measured['input_tp']}:"
         f"measured_LRA={measured['input_lra']}:measured_thresh={measured['input_thresh']}:"
         f"offset={measured['target_offset']}:linear=true,"
@@ -754,8 +788,10 @@ def _format_srt_timestamp(seconds):
 def write_subtitle_srt(subtitle_events, srt_path, *, time_offset=0.0):
     """Write subtitle_events (start_seconds/end_seconds/text) as an SRT file.
 
-    ``time_offset`` shifts every event (the events are relative to the speech
-    start; the final video's subtitles must be offset by the intro duration).
+    ``time_offset`` shifts every event. It is ONLY for events on the
+    speech-relative timeline (starting at 0 when speech starts); events
+    already on the final-video timeline (NarrationTimeline from the intro)
+    must pass 0.0, or the track is shifted twice (run 49093969374: +19.56s).
     """
     events = []
     for event in subtitle_events or []:
@@ -781,6 +817,79 @@ def write_subtitle_srt(subtitle_events, srt_path, *, time_offset=0.0):
     with open(srt_path, "w", encoding="utf-8") as handle:
         handle.write("\n".join(lines))
     return {"status": "ok", "event_count": len(events), "path": str(srt_path)}
+
+
+def extract_embedded_subtitle_events(path):
+    """Extract the embedded mov_text track's events from a finished mp4.
+
+    Returns a list of {start_seconds, end_seconds} (possibly empty) or None
+    when the file has no subtitle stream / extraction fails. Used to verify
+    the muxed track really matches the intended timeline (run 49093969374:
+    the track existed but was shifted +19.56s, and no check caught it).
+    """
+    if not path or not os.path.isfile(path):
+        return None
+    if not has_embedded_subtitle_track(path):
+        return []
+    with tempfile.TemporaryDirectory(prefix="subs_extract_") as work:
+        srt_path = os.path.join(work, "embedded.srt")
+        try:
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", str(path),
+                 "-map", "0:s:0", "-f", "srt", srt_path],
+                check=True, capture_output=True, text=True, timeout=120,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return _parse_subtitle_events(srt_path)
+
+
+def _verify_embedded_subtitle_alignment(video_path, subtitle_events, expected_event_count):
+    """Compare the muxed mov_text track against the intended subtitle events.
+
+    Returns {"status": "ok", ...} when the embedded track's first start,
+    last end and event count match the intended events within 1.0s;
+    otherwise {"status": "failed", "reason": ...}. The 1.0s tolerance covers
+    mov_text millisecond rounding, not a real offset (the run 49093969374
+    bug was +19.56s).
+    """
+    embedded = extract_embedded_subtitle_events(video_path)
+    if embedded is None:
+        return {"status": "failed", "reason": "embedded_subtitle_unreadable"}
+    if not embedded:
+        return {"status": "failed", "reason": "embedded_subtitle_missing"}
+    intended = [
+        (float(event.get("start_seconds")), float(event.get("end_seconds")))
+        for event in (subtitle_events or [])
+        if str((event or {}).get("text") or "").strip()
+        and event.get("start_seconds") is not None
+        and event.get("end_seconds") is not None
+    ]
+    if not intended:
+        return {"status": "failed", "reason": "no_intended_subtitle_events"}
+    intended_first = min(start for start, _ in intended)
+    intended_last = max(end for _, end in intended)
+    embedded_first = min(event["start_seconds"] for event in embedded)
+    embedded_last = max(event["end_seconds"] for event in embedded)
+    detail = {
+        "intended_first_seconds": round(intended_first, 3),
+        "embedded_first_seconds": round(embedded_first, 3),
+        "intended_last_seconds": round(intended_last, 3),
+        "embedded_last_seconds": round(embedded_last, 3),
+        "intended_event_count": len(intended),
+        "embedded_event_count": len(embedded),
+        "expected_event_count": int(expected_event_count or 0),
+    }
+    if abs(embedded_first - intended_first) > 1.0:
+        return {**detail, "status": "failed",
+                "reason": f"embedded_subtitle_first_event_off_by_{embedded_first - intended_first:.2f}s"}
+    if abs(embedded_last - intended_last) > 1.0:
+        return {**detail, "status": "failed",
+                "reason": f"embedded_subtitle_last_event_off_by_{embedded_last - intended_last:.2f}s"}
+    if len(embedded) != int(expected_event_count or len(intended)):
+        return {**detail, "status": "failed",
+                "reason": "embedded_subtitle_event_count_mismatch"}
+    return {**detail, "status": "ok", "reason": None}
 
 
 def mux_subtitle_track(video_path, srt_path, output_path, *, language="zho"):
@@ -904,6 +1013,23 @@ def master_final_video_audio(video_path, *, subtitle_events=None, subtitle_time_
             # 不同分割區，os.replace 拋 Errno 18，主片與 Shorts 皆在母帶收尾失敗。
             # shutil.move 跨裝置時自動改用複製＋刪除，同裝置時與 os.replace 等價。
             shutil.move(remux_target, video_path)
+        # 內嵌字幕軌對位驗證（run 49093969374：軌存在卻整體偏移 +19.56s，
+        # 燒錄字幕同步、mux 軌錯位，沒有任何檢查抓到）。從成片抽出 mov_text
+        # 軌，比對首末事件與預期事件；錯位就是硬性失敗，不讓錯的成片出廠。
+        subtitle_alignment = None
+        if subtitle_written and subtitle_written.get("event_count", 0) > 0:
+            subtitle_alignment = _verify_embedded_subtitle_alignment(
+                final_path, subtitle_events, subtitle_written.get("event_count", 0)
+            )
+            if subtitle_alignment.get("status") != "ok":
+                return {
+                    "status": "failed",
+                    "reason": f"subtitle_track_misaligned:{subtitle_alignment.get('reason')}",
+                    "subtitle_track": False,
+                    "outro_bed_tail_dbfs": None,
+                    "subtitle_alignment": subtitle_alignment,
+                    **{key: mastered.get(key) for key in ("integrated_loudness_lufs", "true_peak_dbfs")},
+                }
         # 片尾墊音驗證：成片最後 3 秒（口播結束後的墊音收尾）平均音量須 ≥−35 dBFS。
         duration = _probe_duration_seconds(final_path)
         outro_bed = None
@@ -919,6 +1045,7 @@ def master_final_video_audio(video_path, *, subtitle_events=None, subtitle_time_
             "within_target": mastered.get("within_target"),
             "subtitle_track": bool(subtitle_written and subtitle_written.get("event_count", 0) > 0),
             "subtitle_event_count": subtitle_written.get("event_count", 0) if subtitle_written else 0,
+            "subtitle_alignment": subtitle_alignment,
             "outro_bed_tail_dbfs": outro_bed,
             "outro_bed_floor_dbfs": outro_bed_floor_dbfs,
             "outro_bed_audible": bool(outro_bed is not None and outro_bed >= outro_bed_floor_dbfs),
@@ -1160,14 +1287,24 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
     if loudness["status"] == "ok":
         integrated = loudness["integrated_loudness_lufs"]
         true_peak = loudness["true_peak_dbfs"]
-        loudness_ok = (
+        loudness_in_range = (
             abs(integrated - TARGET_LOUDNESS_LUFS) <= LOUDNESS_TOLERANCE_LUFS
-            and true_peak <= TRUE_PEAK_CEILING_DBFS
         )
-        if not loudness_ok:
+        peak_in_range = true_peak <= TRUE_PEAK_CEILING_DBFS
+        loudness_ok = bool(loudness_in_range and peak_in_range)
+        # 響度與 true peak 分開報：run 49093969374 響度 −14.15 合格、true peak
+        # −0.39 超限，舊訊息把兩者寫在一起會誤導成響度也壞了。
+        if not loudness_in_range:
             findings.append({
                 "code": "loudness_out_of_range",
-                "message": f"響度 {integrated} LUFS（目標 -14±1）或 true peak {true_peak} dBTP（上限 -1）超出範圍",
+                "message": f"響度 {integrated} LUFS 超出目標 -14±1 LUFS",
+                "integrated_loudness_lufs": integrated,
+                "true_peak_dbfs": true_peak,
+            })
+        if not peak_in_range:
+            findings.append({
+                "code": "true_peak_out_of_range",
+                "message": f"true peak {true_peak} dBTP 超出上限 -1.0 dBTP（響度 {integrated} LUFS 合格）",
                 "integrated_loudness_lufs": integrated,
                 "true_peak_dbfs": true_peak,
             })
@@ -1201,6 +1338,42 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
             "code": "subtitle_track_empty",
             "message": "字幕檔存在但沒有任何字幕事件",
         })
+    # 內嵌字幕軌要直接檢查成片裡的 mov_text 軌，不能只看 sidecar 字幕檔：
+    # run 49093969374 的軌存在卻整體偏移 +19.56s，sidecar 檢查完全沒抓到。
+    embedded_subtitles = {"present": False, "event_count": 0,
+                          "first_start_seconds": None, "last_end_seconds": None}
+    if os.path.isfile(path):
+        embedded_subtitles["present"] = has_embedded_subtitle_track(path)
+        if embedded_subtitles["present"]:
+            embedded_events = extract_embedded_subtitle_events(path)
+            if embedded_events:
+                embedded_subtitles["event_count"] = len(embedded_events)
+                embedded_subtitles["first_start_seconds"] = min(
+                    event["start_seconds"] for event in embedded_events)
+                embedded_subtitles["last_end_seconds"] = max(
+                    event["end_seconds"] for event in embedded_events)
+                if (duration is not None
+                        and embedded_subtitles["last_end_seconds"] > duration + 1.0):
+                    findings.append({
+                        "code": "embedded_subtitle_track_overruns",
+                        "message": (
+                            "內嵌字幕軌末條結束於 "
+                            f"{embedded_subtitles['last_end_seconds']:.2f}s，超出片長 "
+                            f"{duration:.2f}s（疑似整體偏移）"
+                        ),
+                        "last_end_seconds": embedded_subtitles["last_end_seconds"],
+                        "duration_seconds": duration,
+                    })
+            else:
+                findings.append({
+                    "code": "embedded_subtitle_track_empty",
+                    "message": "成片有字幕軌但抽不出任何字幕事件",
+                })
+        else:
+            findings.append({
+                "code": "embedded_subtitle_track_missing",
+                "message": "成片沒有內嵌字幕軌（mov_text）",
+            })
 
     measured = [
         loudness["status"] == "ok",
@@ -1231,6 +1404,7 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
             ),
         },
         "subtitle_track": subtitles,
+        "embedded_subtitle_track": embedded_subtitles,
         "findings": findings,
         "manual_review_required": list(MANUAL_AUDIO_REVIEW),
     }
