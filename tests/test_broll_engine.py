@@ -285,6 +285,10 @@ class BrollDurationProbeTests(unittest.TestCase):
         self.assertEqual(broll_engine.get_episode_manifest(), [])
 
     def test_motion_fallback_failure_never_returns_short_broll(self):
+        # 2026-12-13：格子動態底片已移除，不再有「motion fallback」。
+        # 新契約：有 ≥3 秒真實素材時回傳部分成品（剩餘由投影片承擔），
+        # 少於 3 秒真實素材才回傳 None。以下 lavfi 一律失敗，模擬圖片與
+        # 舊格子補尾都不可用：4 秒真實影片段仍應回傳，不該整段丟棄。
         from types import SimpleNamespace
         from unittest.mock import patch
 
@@ -304,6 +308,57 @@ class BrollDurationProbeTests(unittest.TestCase):
         def fake_run(command, **kwargs):
             if command[0] == "ffprobe":
                 return SimpleNamespace(stdout="12.0")
+            if "lavfi" in command:
+                raise broll_engine.subprocess.CalledProcessError(1, command)
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNotNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        manifest = broll_engine.get_episode_manifest()
+        # 單一來源優先續取：同一來源（mock 的 ffprobe 一律回 12 秒）連取
+        # 兩段 4 秒，湊滿 8 秒目標；成功數以實際段數計。
+        self.assertGreaterEqual(len(manifest), 1)
+        self.assertEqual(stats["success"], len(manifest))
+        self.assertTrue(all(
+            item["segment_seconds"] == 4.0 for item in manifest
+        ))
+        self.assertAlmostEqual(
+            sum(item["segment_seconds"] for item in manifest), 8.0
+        )
+
+    def test_partial_reel_below_three_seconds_returns_none(self):
+        # 真實素材少於 3 秒時回傳 None（不回傳幾乎沒有畫面的短成品）。
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222003,
+                "tags": "bitcoin mining rig",
+                "duration": 2,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                return SimpleNamespace(stdout="2.0")
             if "lavfi" in command:
                 raise broll_engine.subprocess.CalledProcessError(1, command)
             with open(command[-1], "wb") as handle:
