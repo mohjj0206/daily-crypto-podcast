@@ -589,8 +589,8 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
              "videos": {"large": {"url": "https://example.test/third.mp4"}}},
         ]
         visual_results = [
-            # First candidate is vetoed only when CLIP falls below the 0.10
-            # unrelatedness floor; a merely mediocre 0.18 would now be kept.
+            # First candidate fails the unified 0.22 gate (0.05); the reel
+            # must refill from the next candidate instead of keeping it.
             {"available": True, "accepted": False, "score": 0.05,
              "frame_scores": [0.04, 0.05, 0.06], "reason": "visual_similarity_below_threshold"},
             {"available": True, "accepted": True, "score": 0.28,
@@ -1271,18 +1271,20 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         )
         return broll_engine._editor_keyword_decision(fields, query, visual)
 
-    def test_mediocre_clip_with_strong_keywords_is_accepted(self):
+    def test_mediocre_clip_with_strong_keywords_is_rejected_by_unified_gate(self):
+        # 第五輪（run 49108840641）：關鍵字再強也不能救 0.22 以下的 CLIP——
+        # 0.18 分的素材過去會被選上片（7 支低於門檻素材、28 秒），現在拒絕。
         fields = {"title": "financial market chart", "tags": "stock market trading", "creator": ""}
         decision = self._decision(fields, "financial market chart", 0.18)
-        self.assertTrue(decision["accepted"])
-        self.assertEqual(decision["reason"], "editor_keyword_match")
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "visual_similarity_below_threshold")
         self.assertEqual(decision["score"], 7)
 
-    def test_unrelated_clip_below_veto_floor_is_rejected(self):
+    def test_unrelated_clip_below_unified_gate_is_rejected(self):
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining rig", "creator": ""}
         decision = self._decision(fields, "bitcoin mining rigs", 0.05)
         self.assertFalse(decision["accepted"])
-        self.assertEqual(decision["reason"], "clip_unrelated_below_floor")
+        self.assertEqual(decision["reason"], "visual_similarity_below_threshold")
 
     def test_no_keywords_and_low_clip_is_rejected(self):
         fields = {"title": "tropical beach sunset", "tags": "ocean waves", "creator": ""}
@@ -1296,10 +1298,17 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         self.assertFalse(decision["accepted"])
         self.assertEqual(decision["reason"], "direction_mismatch")
 
-    def test_missing_clip_evidence_cannot_veto(self):
+    def test_unavailable_clip_evidence_fails_closed(self):
+        # 第五輪：沒有可用的 CLIP 證據（模型缺失／額度用完／分析失敗）
+        # 不能靠關鍵字放行——未驗證的素材不得上片（fail closed）。
+        # visual=None（尚未篩查，metadata 預篩階段）才不受此限。
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining", "creator": ""}
         decision = self._decision(fields, "bitcoin mining", None)
-        self.assertTrue(decision["accepted"])
+        self.assertFalse(decision["accepted"])
+        decision_unscreened = broll_engine._editor_keyword_decision(
+            fields, "bitcoin mining", None
+        )
+        self.assertTrue(decision_unscreened["accepted"])
 
 
 class EditorKeywordSelectionTests(unittest.TestCase):
@@ -1320,7 +1329,10 @@ class EditorKeywordSelectionTests(unittest.TestCase):
             "duration_seconds": 4,
         }
 
-    def test_low_clip_score_with_keyword_match_is_selected(self):
+    def test_low_clip_score_with_keyword_match_is_rejected_by_unified_gate(self):
+        # 第五輪（run 49108840641）：0.18 分、關鍵字滿分的素材過去會被選上
+        # 片（manifest 仍記 visual_relevance.accepted=false）；現在 gate
+        # 拒絕＝真正排除，不進 manifest、不上片。
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1344,8 +1356,8 @@ class EditorKeywordSelectionTests(unittest.TestCase):
                 result = broll_engine.fetch_pixabay_broll(
                     "financial market chart", cache_dir=directory
                 )
-            self.assertEqual(result, record["path"])
-            self.assertEqual(len(broll_engine.get_episode_manifest()), 1)
+            self.assertIsNone(result)
+            self.assertEqual(broll_engine.get_episode_manifest(), [])
 
     def test_keyword_match_but_clip_below_veto_is_rejected(self):
         from unittest.mock import patch
