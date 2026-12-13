@@ -20,6 +20,7 @@ from scripts.narration_beats import (
     clean_spoken,
     extract_narration_beats,
     normalize_segments,
+    truncate_at_token_boundary,
 )
 
 CANVAS_WIDTH = 1920
@@ -466,20 +467,78 @@ _BROLL_SPECS = {
 }
 
 
+def _truncate_at_token_boundary(text, limit):
+    """在詞邊界截斷標題：硬切 [:limit] 可能把詞切一半（例如「自動化貨幣」
+    切成「自動化貨」），焦點卡標題是全片最顯眼的文字，不能出現斷詞。
+    優先在標點／空白處切；沒有可用邊界時退回硬切（避免超長標題溢出）。
+    """
+    text = str(text or "").strip()
+    if len(text) <= limit:
+        return text
+    head = text[:limit]
+    for boundary in ("，", "、", "：", "；", " ", "（", "(", "—", "…", "。"):
+        cut = head.rfind(boundary)
+        if cut >= limit // 2:
+            return head[:cut].rstrip(" ，、：；")
+    return head
+
+
 _HERO_METRIC_RE = re.compile(
     r"(?:US\$|NT\$|\$)\s*\d[\d,，]*(?:\.\d+)?(?:\s*(?:億|萬|兆|B|M|K))?"
     r"|[+-]?\d[\d,，]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|兆美元|兆元|倍)"
+    r"|[+-]?\d[\d,，]*(?:\.\d+)?\s*(?:月|週|周|日|天|小時|分鐘|秒)"
 )
 
 
+def _trailing_context(prefix, limit):
+    """取 prefix 末尾最多 limit 字的完整詞上下文，絕不在詞／數字中間切斷。
+
+    以中文標點／空白分詞、從後往前湊整詞；若整段是一個超過 limit 的長詞，
+    改取末尾 limit 字，再把起點往後推到詞邊界（例如「47,795」不得剩「795」）。
+    注意分詞只用中文標點與空白：ASCII 逗點是千分位的一部分（47,795），
+    絕不能當分隔符——舊版以 [,;:] 分詞會把「47,795」切成「47」與「795」。
+    """
+    pieces = [piece for piece in re.split(r"[，、；：\s]+", prefix) if piece]
+    context = ""
+    for piece in reversed(pieces):
+        if len(piece + context) > limit:
+            break
+        context = piece + context
+    if context:
+        return context
+    tail = prefix[-limit:]
+    start = len(prefix) - len(tail)
+    # 起點落在數字／ASCII 連續串中間（前一字與本字同屬一串）時往後推。
+    while (
+        start < len(prefix) - 1
+        and (
+            (prefix[start - 1].isdigit() or prefix[start - 1] in ",.")
+            and prefix[start].isdigit()
+            or (
+                prefix[start - 1].isascii() and prefix[start - 1].isalnum()
+                and prefix[start].isascii() and prefix[start].isalnum()
+            )
+        )
+    ):
+        start += 1
+        tail = prefix[start:]
+    return tail
+
+
 def _extract_hero_metric(title, points, body):
-    """從投影片文案抽取最具視覺衝擊力的關鍵數字，供全幅或空檔焦點卡放大呈現。"""
+    """從投影片文案抽取最具視覺衝擊力的關鍵數字，供全幅或空檔焦點卡放大呈現。
+
+    孤數字禁令（run 49108840641 slide 11 續「7」、slide 4 續「6」）：
+    指標值必須帶單位——量級單位（「10%」「5.709億美元」）或日期／時長
+    單位（「7月」「6週」），絕不只取裸數字。裸數字當指標是語意空洞的
+    大字卡，看不出它在量什麼。
+    """
     candidates = [title] + [
         (item.get("text") if isinstance(item, dict) else item)
         for item in (points or [])
     ] + [body]
     for raw in candidates:
-        cleaned = clean_spoken(raw)[:120]
+        cleaned = truncate_at_token_boundary(clean_spoken(raw), 120)
         if not cleaned:
             continue
         match = _HERO_METRIC_RE.search(cleaned)
@@ -490,8 +549,14 @@ def _extract_hero_metric(title, points, body):
             continue
         prefix = cleaned[:match.start()].strip(" ：:，,。-—")
         suffix = cleaned[match.end():].strip(" ：:，,。-—")
-        context = prefix[-12:] if len(prefix) >= 2 else suffix[:12]
-        label = clean_spoken(context or title)[:14]
+        # 標籤取數字前面最近的完整詞（不超過 12 字）：直接取末 12 字可能從
+        # 詞／數字中間切開（例如「47,795」剩「7,795」）；改以標點／空白分詞，
+        # 從後往前湊整詞，絕不切斷。
+        if len(prefix) >= 2:
+            context = _trailing_context(prefix, 12)
+        else:
+            context = truncate_at_token_boundary(suffix, 12)
+        label = truncate_at_token_boundary(clean_spoken(context or title), 14)
         return {"value": value, "label": label}
     return None
 
@@ -872,7 +937,7 @@ def build_overlay_plan(
     if manual and not manual["full"]:
         ambient_focal = {
             "badge": palette["badge"],
-            "headline": clean_spoken(title)[:26],
+            "headline": truncate_at_token_boundary(clean_spoken(title), 26),
             "metricValue": hero_metric["value"] if hero_metric else "",
             "metricLabel": hero_metric["label"] if hero_metric else "",
             "accent": accent,
