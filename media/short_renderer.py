@@ -78,6 +78,76 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
 
 _SHORTS_CTA = "完整證據與反方分析，請看今天的正片。"
 
+# 品牌片尾長度（第七輪，run 49162120923）：舊值 3.0 秒讓口播結束後
+# CTA 卡靜止約 3.05 秒無口播，測試模式更佔全片近三分之一。1.8 秒足夠
+# 讀完「完整分析看主片／追蹤訂閱」兩行，也讓結尾音樂塌陷段同步縮短。
+SHORT_OUTRO_DURATION_SECONDS = 1.8
+# 片尾卡實際文案（media/branding.create_short_outro_video 繪製的兩行）。
+SHORT_OUTRO_CTA_TEXT = "完整分析看主片｜追蹤訂閱《幣看深潛》"
+
+
+def _short_visual_timeline_entry(*, duration_seconds, broll_path, query, title,
+                                 slide_text, motion):
+    """Shorts 視覺時間軸單場景紀錄（QA 證據，第七輪）。
+
+    asset_ids／transition／layout_type 是實際渲染事實：背景素材檔名
+    （無 B-roll 時為原生淺底舞台）、beat 卡淡入轉場（CSS opacity
+    transition）、short_news 版型。補上後 visual_asset_diversity 與
+    visual_effect_coverage 不再是 not_checked；需要多場景才能評分的
+    維度（版型多樣性、素材來源比例）維持誠實 not_checked，不拆假場景。
+    """
+    return {
+        "segment": 1,
+        "start": 0.0,
+        "end": round(float(duration_seconds), 3),
+        "duration_seconds": round(float(duration_seconds), 3),
+        "orientation": "vertical",
+        "source": "Pixabay" if broll_path else "native_fallback",
+        "asset_ids": [
+            os.path.basename(str(broll_path)) if broll_path
+            else "native_light_stage"
+        ],
+        "query": query,
+        "title": title,
+        "slide_text": slide_text,
+        "visual_type": "broll",
+        "layout_type": "short_news",
+        "motion": motion,
+        "transition": "fade",
+    }
+
+
+def _short_manifest_extra(*, outro_path, outro_duration, subtitle_timeline,
+                          narration_segments, narration_duration, frame_height):
+    """Shorts manifest extra 證據（第七輪：接上 ending_cta 檢查）。
+
+    extra.ending 是 production_quality_audit.check_ending_cta 的證據來源
+    （主片早已提供、Shorts 一直缺，9/18 not_checked 含此項）。文案與
+    片尾卡實際繪製文字一致，不是宣稱。
+    """
+    return {
+        "brand_outro": {
+            "path": outro_path,
+            "duration_seconds": float(outro_duration),
+            "music": True,
+        },
+        "ending": {
+            "outro_duration_seconds": float(outro_duration),
+            "closing_chapter": "品牌片尾",
+            "outro_cta": SHORT_OUTRO_CTA_TEXT,
+        },
+        "subtitle_timeline": subtitle_timeline,
+        "narration_segments": narration_segments,
+        "subtitle_window": {
+            "start_seconds": 0.0,
+            "end_seconds": round(float(narration_duration), 3),
+        },
+        "subtitle_safe_area": {
+            "baseline_y": shorts_subtitle_baseline_y(frame_height),
+            "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
+        },
+    }
+
 
 def _build_reuse_short_script(headline, core_conflict, target_chars):
     """Build the reuse-path (cached-headline) Shorts script within a char budget.
@@ -520,17 +590,17 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 html, body {{ width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px; margin:0; overflow:hidden; }}
 body {{
   position:relative; width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px;
-  color:#f8fafc; background:#090d16;
+  color:#f8fafc; background:#2A3D55;
   font-family:'Noto Sans CJK TC',sans-serif;
 }}
 .short-stage {{
   position:relative; width:{SHORT_DESIGN_WIDTH}px; height:{SHORT_DESIGN_HEIGHT}px;
-  overflow:hidden; background:#090d16;
+  overflow:hidden; background:#2A3D55;
   transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
 }}
 .short-stage::after {{
   content:""; position:absolute; left:0; right:0; bottom:0; height:20%;
-  z-index:2; background:#090d16; border-top:2px solid rgba(148,163,184,.35);
+  z-index:2; background:#22334A; border-top:2px solid rgba(251,191,36,.45);
 }}
 .broll-bg {{
   /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
@@ -560,7 +630,7 @@ body {{
 .avatar-placeholder {{
   position:absolute; bottom:24px; left:24px; width:198px; height:198px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
-  color:#fbbf24; background:#111827; font-size:78px;
+  color:#fbbf24; background:#2A3D55; font-size:78px;
 }}
 .avatar.cat {{ left:24px; }}
 .avatar.dog {{ right:24px; }}
@@ -630,8 +700,18 @@ body {{
 @keyframes highlight {{ to {{ transform:scaleX(1); }} }}
 @keyframes fadeInUp {{ from {{ opacity:0; transform:translateY(20px); }} to {{ opacity:1; transform:translateY(0); }} }}
 
-/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。 */
-.short-stage {{ background:transparent !important; }}
+/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。
+   第七輪淺底同步（run 49162120923：Shorts 平均亮度 24.47 <40 下限，
+   主片第六輪已淺底化、Shorts 舞台仍 #090d16 深色）：舞台改藍灰漸層
+   （比照主片淺底高對比方向），B-roll 在時覆蓋上 80%、舞台只露底部
+   帶；無 B-roll 時整面提亮。白字標題在漸層上對比仍 >7:1。 */
+.short-stage {{
+  background:linear-gradient(180deg,#364C66 0%,#2A3D55 55%,#22334A 100%) !important;
+}}
+.short-stage::after {{
+  background:#22334A !important;
+  border-top:2px solid rgba(251,191,36,.45) !important;
+}}
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
@@ -664,18 +744,23 @@ body {{
 .short-stage .points li {{
   position:absolute !important; inset:0 !important; display:flex !important;
   align-items:center !important; justify-content:center !important; gap:18px !important;
-  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(125,211,252,.55) !important;
-  border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
+  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(180,120,20,.55) !important;
+  /* 第七輪淺底卡（比照 chart_maker LIGHT_CHART_FIG_BG #F2F5F9 方向）：
+     深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
+     對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
+  border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
   font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
-  text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
+  text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
   animation:none !important;
 }}
 .short-stage .points li.is-active {{
   opacity:1 !important; visibility:visible !important; transform:scale(1) !important;
-  border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
+  border-color:#B45309 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
 }}
+/* 淺卡上的數字高亮：深橘字（舊 #fff2b3 淺黃在淺卡上不可讀）。 */
+.short-stage .points .hl {{ color:#9A3412 !important; }}
 .short-stage .beat-index {{
   flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
@@ -692,7 +777,10 @@ body {{
      下方的空白背景／B-roll 處），不再劃穿標題第二行「週流出」
      （2026-12-13）。 */
   position:absolute; left:7%; right:7%; top:21%; height:5px; z-index:4;
-  overflow:hidden; border-radius:99px; background:rgba(255,255,255,.2);
+  /* 軌道改實心灰（第七輪）：舊 rgba(255,255,255,.2) 疊在提亮後的藍灰
+     舞台上會變藍灰、通不過 shorts_frame_check 的灰軌特徵（低飽和）；
+     實心 #707880 在任何背景下都是可量測的灰軌，位置不變。 */
+  overflow:hidden; border-radius:99px; background:#707880;
 }}
 .short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
 
@@ -1040,7 +1128,8 @@ window.fitShortLayout = () => {{
     subprocess.run(mux_command, check=True)
     expected_short_duration = short_audio_duration
     # Daily 與 Mini Story 共用同一個直式輸出驗收、靜音品牌片尾及最終尺寸檢查。
-    short_outro_duration = 3.0
+    # 第七輪：3.0 秒靜止 CTA 縮短為 1.8 秒（見 SHORT_OUTRO_DURATION_SECONDS）。
+    short_outro_duration = SHORT_OUTRO_DURATION_SECONDS
     short_finalization = finalize_short_output(
         production_core,
         narration_video_path="short.mp4",
@@ -1077,36 +1166,26 @@ window.fitShortLayout = () => {{
         "short_broll_manifest.json",
         scope=short_broll_scope,
         report_pipeline="daily_shorts",
-        timeline=[{
-            "segment": 1,
-            "start": 0.0,
-            "end": round(float(short_audio_duration), 3),
-            "duration_seconds": round(float(short_audio_duration), 3),
-            "orientation": "vertical",
-            "source": "Pixabay" if short_broll_markup else "native_fallback",
-            "query": short_broll_query,
-            "title": str(sdata.get("yt_title") or "每日市場重點"),
-            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
-            "visual_type": short_scene["visual_type"],
-            "motion": short_scene["motion"],
-        }],
+        timeline=[_short_visual_timeline_entry(
+            duration_seconds=short_audio_duration,
+            broll_path=short_broll_path if short_broll_markup else None,
+            query=short_broll_query,
+            title=str(sdata.get("yt_title") or "每日市場重點"),
+            slide_text=" ".join(
+                str(item.get("text") or "") for item in narration_segments
+            ),
+            motion=short_scene["motion"],
+        )],
         extra={
             "applied_segments": int(bool(short_broll_markup)),
-            "brand_outro": {
-                "path": short_outro_path,
-                "duration_seconds": short_outro_duration,
-                "music": True,
-            },
-            "subtitle_timeline": short_subtitle_timeline,
-            "narration_segments": narration_segments,
-            "subtitle_window": {
-                "start_seconds": 0.0,
-                "end_seconds": round(float(short_audio_duration), 3),
-            },
-            "subtitle_safe_area": {
-                "baseline_y": shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT),
-                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
-            },
+            **_short_manifest_extra(
+                outro_path=short_outro_path,
+                outro_duration=short_outro_duration,
+                subtitle_timeline=short_subtitle_timeline,
+                narration_segments=narration_segments,
+                narration_duration=short_audio_duration,
+                frame_height=SHORT_VIDEO_HEIGHT,
+            ),
         },
     )
     return "short.mp4"
