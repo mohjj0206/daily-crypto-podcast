@@ -11,6 +11,7 @@ import time
 from contextlib import nullcontext
 
 from media.production_telemetry import record_stage
+from media.card_text_budget import SlideBudgetSkipped
 from scripts.notebooklm_studio import write_visual_usage_report
 from media.tts import DAILY_TTS_PROFILE
 
@@ -64,6 +65,55 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
     return verify_media_output(
         video_path, expected_duration=expected_duration, tolerance=tolerance
     )
+
+
+def _write_slide_budget_placeholder(idx, duration, frame_count, title, audit_path, reason):
+    """單張投影片預算修復失敗時的佔位頁：深底靜幀＋skip audit row。
+
+    佔位影片維持正確解析度／幀數／時長（無聲），讓後續組裝與逐頁 audit 完整性
+    檢查繼續通過；該頁內容缺失以 budget_status=skipped 如實記錄，不靜默。
+    回傳佔位影片路徑（與正常頁同名 p{idx}.mp4）。
+    """
+    output_path = "p{}.mp4".format(int(idx))
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-f", "lavfi", "-i",
+            "color=c=0x1a2c47:s=1920x1080:r=30:d={:.3f}".format(max(0.1, float(duration))),
+            "-frames:v", str(max(1, int(frame_count))),
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path,
+        ],
+        check=True, capture_output=True, timeout=120,
+    )
+    skip_row = {
+        "slide": int(idx),
+        "passed": False,
+        "renderer": "revideo",
+        "renderer_version": "budget-placeholder",
+        "layout": "skipped",
+        "title": str(title or ""),
+        "media_role": "native",
+        "budget_status": "skipped",
+        "budget_actions": [str(reason or "")],
+        "slide_metadata": {
+            "effective_layout": "skipped", "renderer": "revideo",
+            "title": str(title or ""),
+        },
+        "text_layout": {
+            "layout": "skipped", "elements": [], "element_count": 0,
+            "overlap_count": 0,
+            "empty_required_content": ["slide_skipped_budget_repair_failed"],
+            "overflow_findings": [], "small_text_count": 0,
+            "low_contrast_count": 0, "unknown_contrast_count": 0,
+        },
+        "resolution": "1920x1080",
+        "duration_seconds": round(float(duration), 3),
+        "frame_count": max(1, int(frame_count)),
+    }
+    with open(audit_path, "a", encoding="utf-8") as audit_file:
+        audit_file.write(json.dumps(skip_row, ensure_ascii=False) + "\n")
+    return output_path
 
 
 def _embed_chapters_and_revalidate(production_core, video_path, chapter_entries, expected_duration, label="Daily Main"):
@@ -974,6 +1024,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             prev_resolved_layout = None
             prev_render_layout = None
             prev_episode_branch = None
+            # 預算降級連續計數（run 49124385830 教訓）：repaired／skipped 都算降級，
+            # 連續 ≥3 張才讓 run 失敗；單張絕對不能終止整輪。
+            consecutive_budget_degraded = 0
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
                 # output may bypass earlier editorial normalization on this path.
@@ -1560,24 +1613,35 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     f"Pixabay={'已套用' if broll_path else '無素材'}｜"
                     f"重點揭示 {slide_reveal_map.get(idx, [])}"
                 )
-                production_core.render_scene(
-                    f"daily-{idx:03d}",
-                    lambda: render_slide_video(
-                        idx,
-                        slide_data,
-                        slide_durations[idx - 1],
-                        slide_reveal_map.get(idx) or [],
-                        broll_path,
-                        browser,
-                        f"Daily｜{today_str}｜第 {idx} 頁",
-                        coin_context=_daily_coin_context(title, body),
-                        frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                try:
+                    production_core.render_scene(
+                        f"daily-{idx:03d}",
+                        lambda: render_slide_video(
+                            idx,
+                            slide_data,
+                            slide_durations[idx - 1],
+                            slide_reveal_map.get(idx) or [],
+                            broll_path,
+                            browser,
+                            f"Daily｜{today_str}｜第 {idx} 頁",
+                            coin_context=_daily_coin_context(title, body),
+                            frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                            output_path=f"p{idx}.mp4",
+                            audit_path="daily_slide_layout_audit.jsonl",
+                        ),
                         output_path=f"p{idx}.mp4",
-                        audit_path="daily_slide_layout_audit.jsonl",
-                    ),
-                    output_path=f"p{idx}.mp4",
-                    context="Daily Main",
-                )
+                        context="Daily Main",
+                    )
+                except SlideBudgetSkipped as skipped:
+                    # 單張投影片預算修復失敗：以佔位影片＋skip audit row 繼續，
+                    # 不終止整輪；後續流程（audit 讀取、checkpoint）與正常頁相同。
+                    _write_slide_budget_placeholder(
+                        idx, slide_durations[idx - 1],
+                        max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                        title, "daily_slide_layout_audit.jsonl", str(skipped))
+                    print(
+                        "[Daily Slide Budget Skip] 第 {} 張文案預算修復失敗，"
+                        "改用佔位影片繼續：{}".format(idx, skipped))
                 # Count a Studio page only after this scene has rendered successfully.
                 write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
@@ -1589,6 +1653,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     rendered_layout_audit = None
                 if not isinstance(rendered_layout_audit, dict) or int(rendered_layout_audit.get("slide") or 0) != idx:
                     raise RuntimeError(f"Daily 第 {idx} 頁缺少對應的逐頁簡報觀察紀錄，禁止寫入不完整快取。")
+                # 預算降級連續計數：repaired／skipped 都算降級，連續 ≥3 張才失敗。
+                if str(rendered_layout_audit.get("budget_status") or "ok") != "ok":
+                    consecutive_budget_degraded += 1
+                    if consecutive_budget_degraded >= 3:
+                        raise RuntimeError(
+                            "Daily 連續 3 張投影片文案預算降級（第 {}–{} 張），停止本輪渲染".format(
+                                idx - 2, idx))
+                else:
+                    consecutive_budget_degraded = 0
                 checkpoint.save_scene(
                     idx,
                     scene_cache_key,
