@@ -1,9 +1,9 @@
 """Narration-aware B-roll search planning and metadata relevance.
 
 The search provider needs short, concrete visual phrases.  The asset editor's
-keyword rule (score_editor_keyword_match) decides acceptance; OpenCLIP is only
-a ranking signal and an unrelatedness veto below 0.10, because its typical
-score on stock footage (~0.18) sits below the old 0.22 hard gate.
+keyword rule (score_editor_keyword_match) decides metadata acceptance, and
+OpenCLIP is the visual gate at the single pipeline threshold 0.22 (see
+media/broll_visual_relevance.py): a clip must pass both to reach the film.
 """
 import re
 
@@ -30,9 +30,17 @@ _SCENE_ALIASES = {
     "people": {"person", "people", "crowd", "office", "professional", "analyst", "investor", "advisor"},
     "security": {"security", "cybersecurity", "cyber", "hacker", "hacking", "phishing", "malware", "breach"},
     "server": {"server", "servers", "datacenter", "datacentre", "rack", "racks", "infrastructure"},
-    "mining": {"mining", "miner", "miners", "rig", "hardware", "hashrate"},
+    # "hardware" is deliberately NOT a mining alias: bare "hardware" matches
+    # any computer hardware (CPU / motherboard / keyboard), so a "hardware
+    # wallet" query used to accept mining-adjacent hardware footage through
+    # the mining concept alone (run 49093969374 seg8: 32443 / 1048 / 47219).
+    "mining": {"mining", "miner", "miners", "rig", "hashrate"},
     "blockchain": {"blockchain", "ledger", "network", "node", "nodes", "decentralized", "distributed"},
-    "wallet": {"wallet", "address", "custody", "key", "keys", "vault"},
+    # "key" / "keys" are deliberately NOT wallet aliases: a keyboard clip's
+    # "key, keycap" tags used to match the wallet concept, so "hardware wallet
+    # close up" accepted a computer keyboard (run 49093969374 seg8: 1048).
+    # Genuine key footage is tagged "wallet" / "crypto" / "security" as well.
+    "wallet": {"wallet", "address", "custody", "vault"},
     "payment": {"payment", "payments", "fintech", "transfer", "transaction", "transactions", "checkout"},
     "stablecoin": {"stablecoin", "stablecoins", "usdt", "usdc", "usde", "usds", "dai", "tether"},
     "portfolio": {"portfolio", "allocation", "investment", "investments", "planning", "wealth"},
@@ -272,6 +280,9 @@ def score_metadata_relevance(hit, query):
     # as "business", "documents", "cash" or "office" rather than our taxonomy.
     # Accept either a scene-concept match or at least two meaningful topic words;
     # the sampled-frame OpenCLIP check remains the final visual relevance gate.
+    # "hardware" / "close" / "up" are framing or modifier words, not topics:
+    # an overlap made only of them (e.g. "hardware wallet close up" against
+    # "computer hardware, close-up") must not count as a topic match.
     token_threshold = 2 if len(meaningful) >= 2 else 1
     if direction_mismatch:
         accepted = False
@@ -285,9 +296,13 @@ def score_metadata_relevance(hit, query):
         )
         reason = "scene_concept_match"
     elif len(overlap) >= token_threshold:
-        accepted = True
         coverage = len(overlap) / max(1, len(meaningful))
-        reason = "multi_keyword_match"
+        if overlap - _GENERIC_MATCH_WORDS:
+            accepted = True
+            reason = "multi_keyword_match"
+        else:
+            accepted = False
+            reason = "generic_word_overlap_only"
     else:
         accepted = False
         coverage = len(overlap) / max(1, len(meaningful))
@@ -320,15 +335,31 @@ def score_metadata_relevance(hit, query):
     }
 
 
+# 只由修飾／取景詞組成的重疊不算主題匹配（見 score_metadata_relevance）。
+_GENERIC_MATCH_WORDS = frozenset({"hardware", "close", "up"})
+
+
 # ── 素材編輯器同款關鍵字評分 ───────────────────────────────
 # 規則逐字對齊 docs/book-deep-dive-editor/index.html 的 dispatchAutoCuration
 # （Mini Story 自動補齊）：候選池是整個共用素材庫；haystack 為
 # title + tags + search_query + keywords + creator；每個建議詞完整命中 +4、
 # 每個 ≥4 字元單詞命中 +1；最高分 ≥2 接受；授權檢查由呼叫端負責。
-# 完全不用 CLIP。程式端過去用 OpenCLIP 硬門檻 0.22 當接受條件，但實測
-# 影像素材的 CLIP 相似度分佈多半落在門檻之下（MVRV 一集 42 個候選被擋
-# 33 個、平均 0.1788），導致半支影片只剩原生底圖；編輯器手動使用時卻
-# 能匹配大量素材。改為：關鍵字評分決定接受，CLIP 只排序與極低否決。
+# 關鍵字評分只決定 metadata 接受與否；CLIP 0.22 視覺門檻由呼叫端
+# （broll_engine._editor_keyword_decision）另外把關，兩道都要過。
+#
+# 複合詞的修飾詞不能單獨計分：例如 "hardware wallet" 裡的 "hardware"
+# 沒有 "wallet" 就是一般的電腦硬體（"computer hardware"），不是錢包。
+# 修飾詞只有在其中心詞（head）也出現在素材標籤裡時才計分（見
+# _COMPOUND_HEAD_WORDS）；整句命中（+4）不受影響，因為整句出現時
+# 中心詞必然也在場。
+_COMPOUND_HEAD_WORDS = {
+    "hardware wallet": "wallet",
+    "cold wallet": "wallet",
+    "paper wallet": "wallet",
+    "digital wallet": "wallet",
+    "smart contract": "contract",
+    "central bank": "bank",
+}
 EDITOR_GENERIC_TERMS = frozenset({
     "cryptocurrency industry",
     "digital finance",
@@ -390,8 +421,15 @@ def score_editor_keyword_match(asset, terms):
         if len(term) > 2 and term in haystack:
             score += EDITOR_KEYWORD_TERM_POINTS
             matched_terms.append(term)
+        # 複合詞修飾詞：中心詞不在場時，修飾詞不計分（"hardware wallet"
+        # 對上 "computer hardware, close-up"：hardware 被擋，只剩 close
+        # 的 +1，未達門檻；真正的硬體錢包素材不受影響）。
+        blocked_words = set()
+        for phrase, head in _COMPOUND_HEAD_WORDS.items():
+            if phrase in term and head not in haystack:
+                blocked_words.add(phrase.split()[0])
         for word in _EDITOR_WORD_SPLIT.split(term):
-            if len(word) >= 4 and word in haystack:
+            if len(word) >= 4 and word in haystack and word not in blocked_words:
                 score += EDITOR_KEYWORD_WORD_POINTS
                 if word not in matched_words:
                     matched_words.append(word)
