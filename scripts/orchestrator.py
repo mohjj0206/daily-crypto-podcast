@@ -84,6 +84,17 @@ def _content_integrity_summary(integrity):
         "slide_spoken_chars": slide_chars,
         "metadata": integrity.get("metadata") or {},
     }
+    # 成片母帶是硬性指標：mastering 失敗（例如 NameError）時，響度與字幕軌
+    # 一定是壞的，絕不能只看口播字數就放行。把它的狀態帶進摘要，讓自評
+    # 與 publish_ready 讀到它（2026-12-13 重測：mastering failed 卻自評 passed）。
+    mastering = stages.get("final_audio_mastering") if isinstance(stages, dict) else None
+    if isinstance(mastering, dict):
+        result["final_audio_mastering"] = {
+            "status": mastering.get("status"),
+            "reason": mastering.get("reason"),
+            "subtitle_track": mastering.get("subtitle_track"),
+            "integrated_loudness_lufs": mastering.get("integrated_loudness_lufs"),
+        }
     if script_chars > 0 and slide_chars > 0:
         ratio = slide_chars / float(script_chars)
         result["slide_dialogue_coverage_ratio"] = round(ratio, 4)
@@ -363,10 +374,50 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         )
         previous["stages"] = stages
 
+    # 硬性指標：任一失敗即 technical_status failed、publish_ready False。
+    # 過去只看主輸出驗證狀態，母帶失敗／響度超標／無字幕軌都被當成 advisory
+    # 放行（2026-12-13 重測：mastering NameError 卻自評 passed）。publish_ready
+    # 的最終決定權仍在獨立驗收（14 項），這裡只是不再把壞掉的成片報成 passed。
+    hard_failures = []
+    mastering_summary = (integrity_summary or {}).get("final_audio_mastering") or {}
+    if isinstance(mastering_summary, dict) and mastering_summary.get("status") not in (None, "ok"):
+        hard_failures.append({
+            "code": "final_audio_mastering_failed",
+            "message": "成片母帶失敗：" + str(mastering_summary.get("reason") or mastering_summary.get("status")),
+            "details": mastering_summary,
+        })
+    audio_qa_summary = previous.get("audio_qa") or {}
+    for finding in audio_qa_summary.get("findings") or []:
+        if not isinstance(finding, dict):
+            continue
+        if finding.get("code") in ("loudness_out_of_range", "loudness_not_measured", "silence_gap"):
+            hard_failures.append({
+                "code": finding.get("code"),
+                "message": finding.get("message"),
+                "start_seconds": finding.get("start_seconds"),
+            })
+    main_media_path = main_output.get("path")
+    if main_media_path:
+        try:
+            from media.audio import has_embedded_subtitle_track
+            if not has_embedded_subtitle_track(main_media_path):
+                hard_failures.append({
+                    "code": "subtitle_track_missing",
+                    "message": "成片 mp4 內沒有內嵌字幕軌（mov_text）",
+                })
+        except Exception:
+            pass
+    previous["hard_failures"] = hard_failures
+
     main_visual_blockers = _main_visual_publish_blockers(main_output, pipeline=pipeline)
     previous["main_visual_publish_blockers"] = main_visual_blockers
-    previous["technical_status"] = "passed" if main_passed and not failed_required else "incomplete"
-    previous["publish_ready"] = bool(main_passed and not failed_required and not main_visual_blockers)
+    previous["technical_status"] = (
+        "failed" if hard_failures
+        else "passed" if main_passed and not failed_required else "incomplete"
+    )
+    previous["publish_ready"] = bool(
+        main_passed and not failed_required and not main_visual_blockers and not hard_failures
+    )
     previous["advisory_warning_count"] = warning_count
     previous["warnings"] = warnings
     previous["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
