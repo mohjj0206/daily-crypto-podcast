@@ -229,6 +229,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  // 亮底卡片（brightCard）上的 metric 數值文字色：原金／青／紅在 #3a4f6e
+  // 亮底對比不足（金 4.46／青 3.91／紅 2.98，低於 4.5），改用同色系較淺版
+  // （金 5.62／青 5.34／紅 5.53）；卡片描邊／頂條仍用原 accent（裝飾，不驗對比）。
+  // 與 media/slide_layout_telemetry.py 的 BRIGHT_CARD_TEXT_ACCENTS 同步修改。
+  const brightCardValueFill = (accent: string): string =>
+    accent === '#e7b65c' ? '#f7cf7d' : accent === '#39c6b0' ? '#7fe0d0' : accent === '#e77d67' ? '#fbc7b8' : accent;
   const isHighImpactBeat = role === 'hook' || role === 'tension' || role === 'counterpoint'
     || visualBeat === 'cinematic_hook' || visualBeat === 'visual_conflict';
   const isManualMedia = scene.mediaRole === 'book_manual';
@@ -1137,7 +1143,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         view.add(
           <Txt ref={valRef} x={x} y={valY + 26} width={innerW} height={valHeight}
             textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-            fontSize={valFont} fontWeight={900} lineHeight={'124%'} fill={accent} opacity={0}>
+            fontSize={valFont} fontWeight={900} lineHeight={'124%'}
+            fill={scene.brightCard ? brightCardValueFill(accent) : accent} opacity={0}>
             {heroVal}
           </Txt>,
         );
