@@ -24,8 +24,70 @@ _video_score_keys = OrderedDict()
 # Stricter bar (raised from 0.205/0.18): a prior production sample at 0.2182
 # is now rejected. Prefer a chart close-up or native fallback over admitting
 # a weakly related clip; keep a two-frame floor to avoid one-frame false matches.
+# This is the ONLY relevance threshold in the pipeline (0.22 mean / 0.20 per
+# frame). Older persisted screenings were stored with threshold 0.205 /
+# frame 0.18, so every consumer must re-judge stored evidence through
+# normalise_visual_evidence() instead of trusting its "accepted" flag —
+# that is how 0.2061 passed while 0.214 was rejected in run 49108840641.
 MIN_MEAN_SIMILARITY = 0.22
 MIN_FRAME_SIMILARITY = 0.20
+
+
+def normalise_visual_evidence(evidence):
+    """Re-judge one CLIP evidence dict against the single 0.22 / 0.20 gate.
+
+    Stored evidence may carry a stale threshold (0.205/0.18) and a stale
+    "accepted" flag from before the bar was raised; the raw frame scores
+    are model output and stay valid, so acceptance is recomputed from
+    them here. Evidence without a score (e.g. an image row that only
+    records a method) is returned unchanged — the caller must not treat
+    "no score" as a pass. Unavailable evidence (model missing, budget
+    exhausted, analysis error) keeps accepted=False: fail closed.
+    """
+    if not isinstance(evidence, dict):
+        # No evidence at all: fail closed, never treat as a pass.
+        return {"available": False, "accepted": False, "score": 0.0,
+                "reason": "visual_evidence_missing", "model": MODEL_ID}
+    if not evidence.get("available"):
+        result = dict(evidence)
+        result["accepted"] = False
+        return result
+    try:
+        score = float(evidence.get("score") or 0.0)
+    except (TypeError, ValueError):
+        result = dict(evidence)
+        result["accepted"] = False
+        result["reason"] = "visual_score_unreadable"
+        return result
+    frame_scores = evidence.get("frame_scores")
+    if isinstance(frame_scores, (list, tuple)) and frame_scores:
+        try:
+            frames = [float(value) for value in frame_scores]
+        except (TypeError, ValueError):
+            frames = []
+        matching = sum(value >= MIN_FRAME_SIMILARITY for value in frames)
+        accepted = (
+            score >= MIN_MEAN_SIMILARITY
+            and frames
+            and matching >= 2
+        )
+        # The stored matching_frames count was computed under the old 0.18
+        # frame floor; recompute it under 0.20 so the record stays coherent.
+        result_matching = matching
+    else:
+        result_matching = None
+        # Single-image evidence has no frame list: mean score alone decides.
+        accepted = score >= MIN_MEAN_SIMILARITY
+    result = dict(evidence)
+    result["accepted"] = bool(accepted)
+    if result_matching is not None:
+        result["matching_frames"] = result_matching
+    result["threshold"] = MIN_MEAN_SIMILARITY
+    result["frame_threshold"] = MIN_FRAME_SIMILARITY
+    result["reason"] = (
+        "visual_match" if accepted else "visual_similarity_below_threshold"
+    )
+    return result
 
 
 @functools.lru_cache(maxsize=1)
