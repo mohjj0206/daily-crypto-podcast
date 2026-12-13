@@ -64,7 +64,7 @@ def verify_media_output(
         result = subprocess.run(
             [
                 "ffprobe", "-v", "error",
-                "-show_entries", "format=duration:stream=codec_type,width,height",
+                "-show_entries", "format=duration:stream=codec_type,width,height,duration",
                 "-of", "json", path,
             ],
             check=True,
@@ -73,7 +73,7 @@ def verify_media_output(
             timeout=30,
         )
         metadata = json.loads(result.stdout or "{}")
-        duration = float((metadata.get("format") or {}).get("duration") or 0)
+        format_duration = float((metadata.get("format") or {}).get("duration") or 0)
         streams = metadata.get("streams") or []
         stream_types = {
             str(stream.get("codec_type") or "")
@@ -86,6 +86,20 @@ def verify_media_output(
         video_dimensions = (
             int(video_stream.get("width") or 0),
             int(video_stream.get("height") or 0),
+        )
+        # 長度以「影片軌」為準，而非容器長度：容器長度取所有軌的最大值，會被
+        # 較長的音軌尾巴（結尾墊音／靜音）拉長。run 49085360322：容器 680.74s、
+        # 影片軌約 675.58s、預期（口播時間軸）675.68s——用容器長度比對會差
+        # 5.06s 超過 1.25s 容差而誤判失敗，影片軌本身是對的。影片軌無 duration
+        # 時退回容器長度（舊行為）。
+        try:
+            video_duration = float(video_stream.get("duration") or 0)
+        except (TypeError, ValueError):
+            video_duration = 0.0
+        duration = (
+            video_duration
+            if (math.isfinite(video_duration) and video_duration > 0)
+            else format_duration
         )
     except (OSError, subprocess.SubprocessError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise RuntimeError(f"Unable to inspect rendered media {path}: {exc}") from exc
