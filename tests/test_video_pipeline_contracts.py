@@ -648,7 +648,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
         self.assertNotIn("chapters_block", entry)
         self.assertNotIn('sdata.get("yt_chapters")', entry)
-        self.assertIn("main_render['v_desc']", entry)
+        # 第五輪：入口改經 assemble_daily_description 組裝（署名移到
+        # v_desc 之後），仍須取用 renderer 的 v_desc（實際 TTS 時間軸
+        # 章節），不得改用劇本估算的章節。
+        self.assertIn('v_desc=main_render["v_desc"]', entry)
         self.assertIn("slide_start_times[slide_number]", renderer)
         self.assertIn("chapter_lines", renderer)
         self.assertIn("⏱️ 本集簡報章節", renderer)
