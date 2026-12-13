@@ -279,18 +279,23 @@ def build_youtube_client(*, default=False):
 
 
 def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
-    """根據當日行情產生一則互動二選一留言文字。"""
+    """根據當日行情產生一則互動二選一留言文字。
+
+    數字一律是劇本數字（呼叫端傳劇本價，見 build_and_upload）；二選一不得
+    提 DCA／定投／定期定額（Mo 2026-12-12 決定：DCA 帳本不需要，影片與
+    留言都不提）。show_dca 分支保留介面相容，但同樣不提定投。
+    """
     if show_dca:
         return (
             f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}！\n\n"
-            "你這個月選擇「繼續定期定額、不管短線波動」還是「暫停一個月先觀望」？\n"
+            "你現在的選擇是「逢低分批進場」還是「空手觀望、等待更明確訊號」？\n"
             "留言告訴比特汪與以太喵，讓我們一起追蹤你的策略！👇"
         )
     direction = "強勢上漲" if btc_pct >= 1.5 else ("明顯回落" if btc_pct <= -1.5 else "橫盤震盪")
     fear_clause = f"，恐慌貪婪指數 {fng_num}" if fng_num is not None else ""
     return (
         f"🐾 今天 BTC {direction}（{btc_pct:+.2f}%）{fear_clause}！\n"
-        "你現在的策略是「繼續紀律定投、逢低加碼」還是「空手觀望、等待更明確訊號」？\n"
+        "你現在的策略是「逢低分批買進」還是「空手觀望、等待更明確訊號」？\n"
         "留言告訴比特汪與以太喵！👇 #幣看深潛"
     )
 
