@@ -651,6 +651,12 @@ def build_revideo_text_layout(scene, slide_index):
         "schema_version": 1, "slide": int(slide_index), "renderer": "revideo",
         "layout": layout, "media_role": media_role, "elements": elements,
         "element_count": len(elements),
+        # 量測空殼守衛（Daily 第五輪驗收 run 49131675876）：chart／notebooklm
+        # 等 media_role 在遙測裡不建模任何文字元素，element_count 會是 0——
+        # 此時「通過」只是無反證，不是已驗證。呼叫端必須以
+        # measurement_status 區分 checked／not_checked，不得把 0 元素
+        # 解讀成通過（audit 列與 budget_status 都以此欄為準）。
+        "measurement_status": "checked" if elements else "not_checked",
         "overlap_count": len(overlap_pairs),
         "overlap_pairs": overlap_pairs,
         "empty_required_content": empty_required,
