@@ -67,13 +67,15 @@ class ProsodyTest(unittest.TestCase):
     def test_adjacent_pitch_jump_within_3st_and_table_compressed(self):
         from scripts import voice_text
 
-        # 壓縮後的情緒表：跨度 4.5st（舊表 8.5st）。
+        # 加寬後的情緒表：跨度 5.5st（excited +3.0st、serious -2.5st；
+        # 2026-12-13 為拉大整體起伏、減少平板感而加寬，仍遠小於舊表 8.5st）。
+        # 相鄰句跳變仍以 ≤3.0st 夾限，聽感自然度由夾限保證，不由跨度保證。
         pitches = [
             voice_text._parse_pitch_st(value.get("pitch"))
             for value in voice_text._EMOTION.values()
         ]
         self.assertTrue(all(pitch is not None for pitch in pitches))
-        self.assertLessEqual(max(pitches) - min(pitches), 4.5 + 1e-9)
+        self.assertLessEqual(max(pitches) - min(pitches), 5.5 + 1e-9)
         self.assertEqual(voice_text.MAX_ADJACENT_PITCH_JUMP_ST, 3.0)
 
         # 嚴肅→興奮相鄰、問句、數據句：相鄰音高跳變一律 <=3.0st。
