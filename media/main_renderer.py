@@ -423,6 +423,35 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"逐句音檔={len(results)}｜字幕／簡報將使用實測音檔秒數。"
     )
 
+    # 持有拆分（驗收項目 14／6，2026-12-13）：單張投影片口播超過 30 秒就
+    # 在 plan 層拆成多頁（只在口播片段邊界切，不切斷一句話）。拆分後
+    # sdata["visual_slides"]、slide_anchor_positions、slide_count 一起換新，
+    # 下游的 slide_start_times／slide_durations／reveal 時間軸／章節都按
+    # 新頁數重算；口播本身（dialogues／字幕）完全不動。切不開的頁如實
+    # 列在報告裡，不硬湊。注意：production_plan 在拆分前已按舊頁數建立，
+    # 其 scenes 僅供驗證與摘要（production_core 沒有任何讀取
+    # _production_plan 的地方），不影響渲染。
+    planned_visual_slides = sdata.get("visual_slides") or []
+    if planned_visual_slides:
+        dialogue_durations = [
+            float(dur) for _idx, _fn, _line, dur in sorted(results, key=lambda row: row[0])
+        ]
+        split_slides, split_anchors, split_report = presentation.split_long_slide_pages(
+            planned_visual_slides,
+            dialogue_durations=dialogue_durations,
+            slide_anchors=[
+                slide_anchor_positions[number] for number in range(1, slide_count + 1)
+            ],
+            total_speech_duration=expected_speech_duration,
+        )
+        if split_report["pages_added"]:
+            sdata["visual_slides"] = split_slides
+            slide_anchor_positions = {
+                number + 1: position for number, position in enumerate(split_anchors)
+            }
+            slide_count = len(split_slides)
+        print("[Slide Hold Split] " + json.dumps(split_report, ensure_ascii=False))
+
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
     has_intro_video = os.path.exists("info.mp4") and os.path.exists("info.mp3")
@@ -819,6 +848,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         try:
             # 同一集不得連續多幕同一版型（2026-12-13 修復 14 張全 impact_quote）。
             prev_resolved_layout = None
+            prev_episode_branch = None
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
                 # output may bypass earlier editorial normalization on this path.
@@ -962,6 +992,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             cached_entry.get("broll_record") or {}
                         )
                         main_visual_timeline.append(dict(cached_timeline))
+                        # 快取頁不重算版型，但相鄰分支判斷仍要計入，否則下一頁
+                        # 的去重會漏算快取頁而連續重複。
+                        cached_render_layout = str(
+                            (cached_timeline.get("layout_type")
+                             or cached_timeline.get("layout") or "")
+                        )
+                        main_visual_timeline[-1]["render_layout"] = cached_render_layout
+                        main_visual_timeline[-1]["episode_branch"] = (
+                            presentation.episode_branch_for_layout(cached_render_layout)
+                        )
+                        prev_episode_branch = main_visual_timeline[-1]["episode_branch"]
                         print(
                             f"[Daily Checkpoint] 重用第 {idx}/{slide_count} 頁："
                             f"{os.path.basename(cached_entry['path'])}；略過 B-Roll 搜尋與投影片渲染。"
@@ -1135,10 +1176,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "process_flow": "process_flow",
                     "timeline_steps": "timeline",
                     "timeline_visual": "timeline",
-                    "versus_clash": "versus_split",
-                    "versus_split": "versus_split",
-                    "impact_quote": "quote_impact",
-                    "quote_impact": "quote_impact",
+                    "versus_clash": "versus_clash",
+                    "versus_split": "versus_clash",
+                    "impact_quote": "impact_quote",
+                    "quote_impact": "impact_quote",
                     "chart_spotlight": "chart_spotlight",
                     "bar_comparison": "bar_comparison",
                     "metric_spotlight": "metric_spotlight",
@@ -1287,7 +1328,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_beat": planned_item.get("visual_beat") or "",
-                    "layout": layout,
                     "visual_type": visual_type,
                     "composition": slide_composition,
                     "visual_query": broll_query,
@@ -1300,6 +1340,68 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     ),
                     "reveal_timestamps": slide_reveal_map.get(idx),
                 }
+                # 內文只剩標題本身的引言頁（_quote_body_duplicates_title）：
+                # 改走 episode.tsx 的 quote 分支，它會隱藏重複的標題列
+                # （duplicateQuoteTitle），畫面只留一次標題，不再「標題＋
+                # 中央重複同一標題的空框」。內容層已無 distinct 句可補，
+                # 這是殘留情形的最後防線。
+                if planned_item.get("_quote_body_duplicates_title") and str(
+                    slide_data.get("layout") or ""
+                ) in {"quote_impact", "impact_quote"}:
+                    slide_data["layout"] = "quote"
+                # 以 Revideo 實際分支驗收相鄰多樣性：plan 字串不同不代表成品
+                # 不同（quote_impact 與 impact_quote 在 episode.tsx 走同一條
+                # 預設引言分支；metric_spotlight 換 metric_cards 也同分支）。
+                # 與上一頁同分支時，依內容改用支援的分支；內容不足時如實保留。
+                _temporal_words = ("時間線", "歷程", "演進", "此前", "隨後", "之後", "同日", "階段")
+                _branch_context = title + " " + body
+                _has_temporal = any(
+                    word in _branch_context for word in _temporal_words
+                ) or bool(re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日", _branch_context))
+                _contrast_words = ("然而", "但是", "相反", "另一方面", "差異", "比較", "對比", "多空", "利多", "風險")
+                _has_contrast = any(word in _branch_context for word in _contrast_words)
+                render_layout, render_branch = presentation.resolve_episode_branch(
+                    str(slide_data.get("layout") or ""),
+                    prev_branch=prev_episode_branch,
+                    has_chart_points=bool(story_chart and (story_chart.get("points") or [])),
+                    has_metrics=bool(story_metrics),
+                    has_flow_steps=len(story_flow_steps) >= 2,
+                    has_temporal=_has_temporal,
+                    has_contrast=_has_contrast,
+                    line_count=len(story_lines),
+                )
+                if render_layout != slide_data.get("layout"):
+                    print(
+                        f"[Slide Layout] 第 {idx} 張與上一頁同分支，"
+                        f"依內容改用 {render_layout}（{render_branch}）。"
+                    )
+                    slide_data["layout"] = render_layout
+                    slide_data["layout_type"] = daily_layout_type_aliases.get(
+                        render_layout, render_layout
+                    )
+                    slide_data["_layout_type_explicit"] = True
+                # 逐句口播時間軸交給 Revideo 疊層計畫：長頁（>45 秒／重點）在
+                # B-roll 場景改走 beats 逐句重點輪播，而非一張靜態重點撐全頁。
+                # 時間為頁內相對秒數；沒有 B-roll 的原生場景不會使用。
+                slide_data["_narration_segments"] = [
+                    segment for segment in (
+                        {
+                            "text": str(item.get("text") or ""),
+                            "start": round(max(0.0, float(item.get("start_seconds") or 0.0) - slide_start), 3),
+                            "duration": round(
+                                min(float(item.get("end_seconds") or 0.0), slide_start + slide_duration)
+                                - max(float(item.get("start_seconds") or 0.0), slide_start), 3,
+                            ),
+                        }
+                        for item in (narration_segments or [])
+                        if float(item.get("end_seconds") or 0.0) > slide_start
+                        and float(item.get("start_seconds") or 0.0) < slide_start + slide_duration
+                    )
+                    if segment["duration"] > 0 and segment["text"].strip()
+                ]
+                main_visual_timeline[-1]["render_layout"] = render_layout
+                main_visual_timeline[-1]["episode_branch"] = render_branch
+                prev_episode_branch = render_branch
                 print(
                     f"[Slide Render] {idx}/{slide_count}｜"
                     f"口播對齊時長 {slide_durations[idx - 1]:.2f}s｜"
@@ -1405,6 +1507,26 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "layout_sequence": layout_labels,
         "note": "內容語意優先；不要求每集使用全部版型。",
     }
+    # 字級下限觀測（驗收項目 6）：逐頁 audit 已量測的最小內文字級（telemetry
+    # 宣告值），低於 42px 的頁數如實列出，不只信 truncated 旗標。注意：
+    # 原生場景（無 B-roll）的內文卡片字級由 episode.tsx 決定（26–34px），
+    # plan 層改不了；overlay（B-roll）場景的字級已由 slide_overlay_plan
+    # 守在 42px 以上。這裡只觀測、不設關卡——設了關卡會讓每一集都失敗。
+    _body_font_sizes = [
+        (layout_audit_by_slide[index].get("typography") or {}).get("minimum_body_font_size_px")
+        for index in range(1, len(main_visual_timeline) + 1)
+    ]
+    _body_font_sizes = [size for size in _body_font_sizes if isinstance(size, (int, float))]
+    layout_diversity_report["minimum_body_font_size_px"] = (
+        min(_body_font_sizes) if _body_font_sizes else None
+    )
+    layout_diversity_report["slides_below_42px_body_font"] = sum(
+        1 for size in _body_font_sizes if size < 42
+    )
+    layout_diversity_report["body_font_floor_note"] = (
+        "原生場景內文卡片字級來自 episode.tsx（26–34px），需改 episode.tsx "
+        "才能達到 42px 下限；overlay 場景已守 42px。"
+    )
     with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
         json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
         layout_file.write("\n")
