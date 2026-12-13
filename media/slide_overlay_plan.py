@@ -35,7 +35,10 @@ BODY_COLOR = "#ffffff"
 FONT_FAMILY = "Noto Sans CJK TC"
 TITLE_FONTS = (58, 52, 46, 40, 36)
 COLUMN_TITLE_FONTS = (50, 46, 42, 38, 36)
-BODY_FONTS = (36, 34, 32, 30, 28)
+# 內文字體下限 42px（驗收項目 6）：寧可截斷／刪項（稽核誠實標示 truncated），
+# 也不把字縮到 42px 以下上屏。字級階梯只在 42px 以上找能排下的最大字級。
+BODY_FONT_FLOOR_PX = 42
+BODY_FONTS = (46, 44, 42)
 BEAT_FONTS = (34, 32, 30, 28)
 TITLE_LINE_HEIGHT = 1.3
 BODY_LINE_HEIGHT = 1.38
@@ -454,7 +457,7 @@ _BROLL_SPECS = {
     "top_band": {"media": (0, -90, 1920, 1080), "mask": (-960, 960, 60, 540),
                  "area": (-880, 880, 84, CONTENT_BOTTOM),
                  "orient": "columns", "panel": False, "backdrop": "canvas"},
-    "lower_band": {"media": (0, 167, 1920, 1080), "mask": (-960, 960, -540, 10),
+    "lower_band": {"media": (0, 0, 1920, 1080), "mask": (-960, 960, -540, 10),
                    "area": (-880, 880, -205, -14),
                    "orient": "columns", "panel": False, "backdrop": "canvas"},
 }
@@ -814,15 +817,8 @@ def build_overlay_plan(
                 fill=accent, radius=3, keys=_marker_keys(keys),
             ))
 
-    # 安全區底緣進度光軌：讓整幕持續推進，消滅靜止投影片的呆板感。
-    rects.append(_rect(
-        "scene_progress_track", -900, SAFE_BOTTOM - 5, 900, SAFE_BOTTOM - 1,
-        fill="rgba(255,255,255,0.12)", radius=2, keys=[],
-    ))
-    rects.append(_rect(
-        "scene_progress_fill", -900, SAFE_BOTTOM - 5, 900, SAFE_BOTTOM - 1,
-        fill=accent, radius=2, keys=[], extra={"progressSweep": True},
-    ))
+    # （2026-12-13 修復：安全區底緣進度光軌已刪除。觀眾在純文字投影片上
+    # 看到它在跑覺得怪，且它沒有任何功能；episode.tsx 的原生進度條亦同刪。）
 
     for item in texts:
         bottom = item["y"] + item["height"] / 2.0
