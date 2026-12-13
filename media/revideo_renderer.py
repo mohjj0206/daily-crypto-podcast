@@ -13,6 +13,9 @@ from pathlib import Path
 from media.card_text_budget import (
     TITLE_MAX_CHARS,
     CardTextBudgetError,
+    SlideBudgetSkipped,
+    _shorten_at_clause,
+    repair_scene_payload,
     validate_scene_payload,
 )
 
@@ -115,6 +118,27 @@ def _checked_title(scene):
             ).format(n=len(collapsed), limit=TITLE_MAX_CHARS, text=collapsed[:60]),
         )
     return collapsed
+
+
+def _validate_or_repair_payload(scene_payload, slide_index):
+    """Plan 層文案預算預檢（Daily 驗收第 9 項）：先以 telemetry 的同一套幾何模型
+    驗證 scene_payload；超預算時先自動修復（縮短文案／換版型）後重試，修不好
+    才 raising SlideBudgetSkipped（由呼叫端跳過單張、繼續渲染其餘投影片）。
+    回傳 (payload, budget_status, budget_actions)；budget_status 為 ok／repaired。
+    單張投影片絕對不能讓整支影片人間蒸發（run 49124385830：slide 14 低對比
+    就終止整個 workflow、0/14 零產出）。"""
+    try:
+        validate_scene_payload(scene_payload, slide_index)
+        return scene_payload, "ok", []
+    except CardTextBudgetError:
+        repaired, actions = repair_scene_payload(scene_payload, slide_index)
+        if repaired is not None:
+            print("[REVIDEO_BUDGET_REPAIR] slide {} repaired: {}".format(
+                int(slide_index) + 1, "; ".join(actions)))
+            return repaired, "repaired", actions
+        raise SlideBudgetSkipped(
+            "第 {} 張投影片文案超出 42px 預算，自動修復失敗，跳過該張：{}".format(
+                int(slide_index) + 1, "; ".join(actions)))
 
 
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
@@ -683,12 +707,27 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    try:
+        scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    except CardTextBudgetError:
+        # _checked_title：標題 >48 字會在 payload 階段 raising。截短標題後重試
+        # 一次（不再讓標題問題終止整輪）；截不掉才跳過單張。
+        raw_title = str(scene_data.get("title") or scene_data.get("big") or "")
+        shortened = _shorten_at_clause(raw_title, TITLE_MAX_CHARS)
+        if not shortened or shortened == raw_title:
+            raise SlideBudgetSkipped(
+                "第 {} 張投影片標題超出 42px 預算且無法截短，跳過該張：{!r}".format(
+                    int(slide_index) + 1, raw_title[:60]))
+        scene_data["title"] = shortened
+        scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
     # Plan 層文案預算預檢（Daily 驗收第 9 項）：在呼叫 node render 之前，
-    # 先以 telemetry 的同一套幾何模型驗證 scene_payload——溢出／小字／缺內容／
-    # 重疊／截斷／孤數字任一項成立即 raising CardTextBudgetError，絕不放行到
-    # render 才由 episode.tsx throw。render 後仍保留同一組幾何檢查作第二道防線。
-    validate_scene_payload(scene_payload, slide_index)
+    # 先以 telemetry 的同一套幾何模型驗證 scene_payload——超預算時先自動修復
+    # （縮短文案／換版型），修不好才跳過單張（SlideBudgetSkipped），絕不放行
+    # 到 render 才由 episode.tsx throw，也絕不因單張失敗終止整輪。
+    # render 後仍保留同一組幾何檢查作第二道防線（同一份 payload、同一函式，
+    # plan 層通過即不會觸發）。
+    scene_payload, budget_status, budget_actions = _validate_or_repair_payload(
+        scene_payload, slide_index)
     payload = {
         "scene": scene_payload, "duration": target_duration,
         "output": output_path, "chromium": _chromium_path(),
@@ -870,6 +909,11 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         "slide_metadata": {
             "effective_layout": layout, "renderer": "revideo", "title": title_text,
         },
+        # 預算降級紀錄（run 49124385830 教訓）：ok＝原 payload 通過；
+        # repaired＝自動修復（縮短／換版型）後通過；skipped＝修復失敗跳過單張
+        # （由主迴圈寫佔位影片＋skip audit row，本函式不產出此狀態）。
+        "budget_status": budget_status,
+        "budget_actions": budget_actions,
         "typography": {
             "title_font_size": title_font_size,
             "text_engine": "revideo",
@@ -943,7 +987,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     print("[REVIDEO] " + json.dumps({
         "slide": slide_index, "layout": layout, "frames": actual_frames,
-        "media": audit["media"]["source"],
+        "media": audit["media"]["source"], "budget_status": budget_status,
         "elapsed_seconds": round(elapsed, 2),
         "output": str(output_path),
     }, ensure_ascii=False))
