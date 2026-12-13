@@ -27,6 +27,264 @@ def _read_json(path):
         return {}
 
 
+# ── Hard-failure gates（run 49108840641 教訓） ─────────────────────────
+# pipeline 自評報 passed／publish_ready=true，但警告清單比上輪更長：
+# 警告只算 advisory 就會放行——同樣的成品，上輪被 QA gate 擋下，本輪
+# 卻被放行。以下任一發生即 hard failure（technical_status failed、
+# publish_ready False、run 失敗），不再只列警告：
+#   亮度平均 <40（驗收下限；production_rules luma_average_floor 預設值）
+#   相關性被拒 >2 次（rendered_scene_relevance_qa.rejected）
+#   Shorts 無產出（shorts_produced=false，或 short 輸出驗收未通過）
+#   人工試聽待辦未完成（audio_qa 的 manual_review_required 仍待辦）
+# 測試模式不上傳是「模式」，不是「品質未達標」：這四項擋的是品質，
+# 測試模式的合法產出（主片本身合格）不會因此被誤擋。
+BRIGHTNESS_FLOOR = 40.0
+RELEVANCE_REJECTION_LIMIT = 2
+
+# audio_qa findings 中屬於 hard failure 的代碼。響度／靜音是第四輪已有的；
+# 字幕軌相關是第五輪補的：無軌／空軌／抽不出／超長／錯位都必須擋下，
+# 不能只列警告（run 49108840641：字幕偏移已修好，但檢查本身仍是假陰性）。
+HARD_FAILURE_AUDIO_QA_CODES = frozenset({
+    "loudness_out_of_range",
+    "true_peak_out_of_range",
+    "loudness_not_measured",
+    "silence_gap",
+    "subtitle_track_missing",
+    "subtitle_track_empty",
+    "embedded_subtitle_track_missing",
+    "embedded_subtitle_track_empty",
+    "embedded_subtitle_track_overruns",
+    "embedded_subtitle_track_misaligned",
+    "embedded_subtitle_track_unreadable",
+})
+
+
+def _manual_review_completed(manifest):
+    """人工試聽完成訊號：環境變數或 manifest 欄位。預設未完成——
+    測試模式的成片本來就是要給人看的，沒聽過不得自評可發佈；正式模式
+    由派發者在 Mo 看過測試成片後帶入（MANUAL_AUDIO_REVIEW_COMPLETED=1
+    或 manifest 的 manual_audio_review_completed=true）。"""
+    env = str(os.environ.get("MANUAL_AUDIO_REVIEW_COMPLETED") or "").strip().lower()
+    if env in {"1", "true", "yes", "on"}:
+        return True
+    manifest = manifest if isinstance(manifest, dict) else {}
+    if manifest.get("manual_audio_review_completed") is True:
+        return True
+    review = manifest.get("manual_audio_review")
+    if isinstance(review, dict) and str(review.get("status") or "").strip().lower() == "completed":
+        return True
+    return False
+
+
+def _manual_listen_pending(audio_qa):
+    """True when the pipeline's own manual-listen checklist is still open."""
+    if not isinstance(audio_qa, dict) or not audio_qa:
+        return False
+    if audio_qa.get("manual_listen_status") == "completed":
+        return False
+    if audio_qa.get("manual_listen_status") == "pending":
+        return True
+    # 舊形狀（無 manual_listen_status 欄位）：待辦清單非空即為待辦。
+    return bool(audio_qa.get("manual_review_required"))
+
+
+def _shorts_status_from_manifest(manifest):
+    """Normalize the Shorts outcome declared by a manifest.
+
+    Returns None when the manifest says nothing about Shorts at all —
+    absence is not evidence of failure (other pipelines may not produce
+    Shorts). An explicit negative (shorts_produced=false) is.
+    """
+    manifest = manifest if isinstance(manifest, dict) else {}
+    for key in ("shorts", "short_output", "short_render"):
+        block = manifest.get(key)
+        if isinstance(block, dict) and block:
+            return block
+    return None
+
+
+def _shorts_produced(block):
+    """True/False when the Shorts block states an outcome, else None."""
+    if not isinstance(block, dict):
+        return None
+    for key in ("shorts_produced", "produced", "has_output", "publishable"):
+        if key in block:
+            return bool(block.get(key))
+    status = str(block.get("status") or "").strip().lower()
+    if status in ("passed", "ok", "completed"):
+        return True
+    if status in ("failed", "failed_or_no_output", "no_output"):
+        return False
+    return None
+
+
+def _shorts_safety_failed(block):
+    """True when the Shorts safety check explicitly failed, else None."""
+    safety = block.get("safety_check") if isinstance(block, dict) else None
+    if not isinstance(safety, dict) or not safety:
+        return None
+    if "passed" in safety:
+        return not bool(safety.get("passed"))
+    status = str(safety.get("status") or "").strip().lower()
+    if status in ("passed", "ok"):
+        return False
+    if status in ("failed", "rejected", "blocked"):
+        return True
+    return None
+
+
+def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa, mastering_summary):
+    """Collect every hard failure from already-normalized QA evidence.
+
+    update_production_qa_report（建報告時）與 require_publish_ready
+    （讀舊報告把關時）共用同一份判定：舊報告就算寫著 publish_ready=true，
+    只要內容本身有硬傷，gate 也必須擋下。
+    """
+    main_output = main_output if isinstance(main_output, dict) else {}
+    outputs = outputs if isinstance(outputs, dict) else {}
+    hard_failures = []
+
+    # 成片母帶（第四輪既有）：母帶失敗時響度與字幕軌一定是壞的。
+    if isinstance(mastering_summary, dict) and mastering_summary.get("status") not in (None, "ok"):
+        hard_failures.append({
+            "code": "final_audio_mastering_failed",
+            "message": "成片母帶失敗：" + str(mastering_summary.get("reason") or mastering_summary.get("status")),
+            "details": mastering_summary,
+        })
+
+    # 音訊 QA findings：響度／靜音（第四輪既有）＋字幕軌（第五輪補）。
+    audio_qa = audio_qa if isinstance(audio_qa, dict) else {}
+    for finding in audio_qa.get("findings") or []:
+        if not isinstance(finding, dict):
+            continue
+        if finding.get("code") in HARD_FAILURE_AUDIO_QA_CODES:
+            hard_failures.append({
+                "code": finding.get("code"),
+                "message": finding.get("message"),
+                "start_seconds": finding.get("start_seconds"),
+            })
+
+    # 無內嵌字幕軌（audio_qa 未跑或量不到時的獨立防線；第四輪既有）。
+    main_media_path = main_output.get("path")
+    if main_media_path:
+        try:
+            from media.audio import has_embedded_subtitle_track
+            if not has_embedded_subtitle_track(main_media_path):
+                hard_failures.append({
+                    "code": "subtitle_track_missing",
+                    "message": "成片 mp4 內沒有內嵌字幕軌（mov_text）",
+                })
+        except Exception:
+            pass
+
+    # 亮度平均 <40（run 49108840641：36.98，卻只列警告就放行）。
+    # visual QA 自己的 low_average_luma 警告為準（它已套用設定的下限）；
+    # 沒有該警告但數字仍在時，以驗收下限 40.0 再擋一次。
+    frame_qa = main_output.get("rendered_visual_qa") or {}
+    average_luma = frame_qa.get("average_luma")
+    low_luma_warnings = [
+        item for item in (frame_qa.get("warnings") or [])
+        if isinstance(item, dict) and str(item.get("code") or "") == "low_average_luma"
+    ]
+    if low_luma_warnings:
+        warning = low_luma_warnings[0]
+        hard_failures.append({
+            "code": "low_average_luma",
+            "message": (
+                "成片平均亮度 "
+                f"{warning.get('average_luma')} 低於下限 "
+                f"{warning.get('floor', BRIGHTNESS_FLOOR)}，畫面偏暗"
+            ),
+            "details": {
+                "average_luma": warning.get("average_luma"),
+                "floor": warning.get("floor", BRIGHTNESS_FLOOR),
+            },
+        })
+    elif isinstance(average_luma, (int, float)) and average_luma < BRIGHTNESS_FLOOR:
+        hard_failures.append({
+            "code": "low_average_luma",
+            "message": f"成片平均亮度 {average_luma} 低於下限 {BRIGHTNESS_FLOOR}，畫面偏暗",
+            "details": {"average_luma": average_luma, "floor": BRIGHTNESS_FLOOR},
+        })
+
+    # 相關性被拒 >2 次（run 49108840641：5 拒，被拒素材照樣上片）。
+    # 2 次（含）以下仍是 advisory，與既有 Mini Story 測試一致。
+    scene_qa = main_output.get("rendered_scene_relevance_qa") or {}
+    rejected = scene_qa.get("rejected")
+    if rejected is None:
+        rejected = (main_output.get("visual_quality_summary") or {}).get("scene_rejected_count")
+    try:
+        rejected_count = int(rejected) if rejected is not None else 0
+    except (TypeError, ValueError):
+        rejected_count = 0
+    if rejected_count > RELEVANCE_REJECTION_LIMIT:
+        hard_failures.append({
+            "code": "scene_relevance_rejected",
+            "message": (
+                "成片抽樣相關性被拒 "
+                f"{rejected_count} 處（上限 {RELEVANCE_REJECTION_LIMIT}），"
+                "被拒素材不得上片"
+            ),
+            "details": {
+                "rejected": rejected_count,
+                "accepted": scene_qa.get("accepted"),
+                "unavailable": scene_qa.get("unavailable"),
+                "limit": RELEVANCE_REJECTION_LIMIT,
+            },
+        })
+
+    # Shorts 無產出（run 49108840641：short_visual 僅 6.43s 無音軌，
+    # publishable_short_file=false，但 run 結論仍是 success）。
+    shorts_block = shorts if isinstance(shorts, dict) else None
+    if _shorts_produced(shorts_block) is False:
+        hard_failures.append({
+            "code": "shorts_not_produced",
+            "message": "Shorts 無產出（short 渲染未交出成片），run 不可報 success",
+            "details": {
+                "render_status": (shorts_block or {}).get("status"),
+                "reason": (shorts_block or {}).get("reason"),
+            },
+        })
+    if _shorts_safety_failed(shorts_block):
+        hard_failures.append({
+            "code": "shorts_safety_check_failed",
+            "message": "Shorts 安全區驗收未通過，拒絕出片",
+            "details": (shorts_block or {}).get("safety_check"),
+        })
+    short_output = outputs.get("short")
+    if isinstance(short_output, dict) and short_output.get("status") not in (None, "passed"):
+        hard_failures.append({
+            "code": "short_output_failed",
+            "message": "Shorts 輸出驗收未通過：" + str(short_output.get("status")),
+            "details": {"status": short_output.get("status")},
+        })
+
+    # 人工試聽待辦未完成（run 49108840641：警告清單列著待辦，照樣放行）。
+    # 只在 audio_qa 真的跑過時判定；主片無路徑、audio_qa 沒跑的舊夾具不擋。
+    if _manual_listen_pending(audio_qa):
+        hard_failures.append({
+            "code": "manual_audio_review_pending",
+            "message": "人工試聽待辦未完成（開頭／靜止段／結尾試聽），不得自評 publish_ready",
+            "details": {
+                "manual_review_required": audio_qa.get("manual_review_required") or [],
+            },
+        })
+    return hard_failures
+
+
+def _report_hard_failures(report):
+    """Re-derive hard failures from a stored QA report's own contents."""
+    report = report if isinstance(report, dict) else {}
+    outputs = report.get("outputs") or {}
+    return _collect_hard_failures(
+        main_output=outputs.get("main") or {},
+        outputs=outputs,
+        shorts=report.get("shorts"),
+        audio_qa=report.get("audio_qa"),
+        mastering_summary=(report.get("content_integrity") or {}).get("final_audio_mastering"),
+    )
+
+
 def _atomic_json(path, payload):
     directory = os.path.dirname(os.path.abspath(path))
     os.makedirs(directory, exist_ok=True)
@@ -333,16 +591,29 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     )
 
     # P2 item 12: loudness / silence / fps / subtitle QA for the main output.
-    # Advisory only: it never flips publish_ready, but its findings join the
-    # warnings and the manual listening list is recorded on the report.
-    # When the manifest carries no media path (offline fixtures), skip it.
+    # 音訊 QA 屬於主片：只有含 main 輸出的 manifest 才（重）算它。
+    # Shorts manifest 沒有 main 的字幕時間軸，拿它的時間軸去比主片會誤判
+    # 錯位；且重算會蓋掉主 manifest 那次較嚴格的對位檢查。
+    # 字幕對位用 manifest 自己的 subtitle_timeline（預期事件）比首／末事件；
+    # 沒有預期事件時退回口播窗口起點。人工試聽完成訊號見 _manual_review_completed。
+    manifest_has_main = "main" in (manifest.get("output_validation") or {})
     main_media_path = main_output.get("path")
-    if main_media_path:
+    manual_completed = _manual_review_completed(manifest)
+    # 完成訊號在一次 run 內只會從 False 變 True（主 manifest 帶入後，
+    # Shorts manifest 沒帶也不應把它清掉）；audio_qa 內的狀態為準。
+    previous["manual_audio_review_completed"] = bool(
+        previous.get("manual_audio_review_completed") or manual_completed
+    )
+    if main_media_path and manifest_has_main:
         try:
             from media.audio import audit_audio_qa
+            subtitle_summary = manifest.get("subtitle_timeline_summary") or {}
             audio_qa = audit_audio_qa(
                 main_media_path,
                 duration_seconds=main_output.get("duration_seconds"),
+                expected_subtitle_events=manifest.get("subtitle_timeline"),
+                narration_start_seconds=subtitle_summary.get("narration_start_seconds"),
+                manual_review_completed=manual_completed,
             )
         except Exception as error:
             audio_qa = {
@@ -374,39 +645,24 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         )
         previous["stages"] = stages
 
+    # Shorts 產出狀態：manifest 明確宣告時才記（沒有宣告＝不判定）。
+    manifest_shorts = _shorts_status_from_manifest(manifest)
+    if manifest_shorts is not None:
+        previous["shorts"] = manifest_shorts
+
     # 硬性指標：任一失敗即 technical_status failed、publish_ready False。
     # 過去只看主輸出驗證狀態，母帶失敗／響度超標／無字幕軌都被當成 advisory
     # 放行（2026-12-13 重測：mastering NameError 卻自評 passed）。publish_ready
     # 的最終決定權仍在獨立驗收（14 項），這裡只是不再把壞掉的成片報成 passed。
-    hard_failures = []
-    mastering_summary = (integrity_summary or {}).get("final_audio_mastering") or {}
-    if isinstance(mastering_summary, dict) and mastering_summary.get("status") not in (None, "ok"):
-        hard_failures.append({
-            "code": "final_audio_mastering_failed",
-            "message": "成片母帶失敗：" + str(mastering_summary.get("reason") or mastering_summary.get("status")),
-            "details": mastering_summary,
-        })
-    audio_qa_summary = previous.get("audio_qa") or {}
-    for finding in audio_qa_summary.get("findings") or []:
-        if not isinstance(finding, dict):
-            continue
-        if finding.get("code") in ("loudness_out_of_range", "loudness_not_measured", "silence_gap"):
-            hard_failures.append({
-                "code": finding.get("code"),
-                "message": finding.get("message"),
-                "start_seconds": finding.get("start_seconds"),
-            })
-    main_media_path = main_output.get("path")
-    if main_media_path:
-        try:
-            from media.audio import has_embedded_subtitle_track
-            if not has_embedded_subtitle_track(main_media_path):
-                hard_failures.append({
-                    "code": "subtitle_track_missing",
-                    "message": "成片 mp4 內沒有內嵌字幕軌（mov_text）",
-                })
-        except Exception:
-            pass
+    # 第五輪（run 49108840641）：亮度、相關性被拒、Shorts 無產出、人工試聽
+    # 待辦四項同樣列為 hard failure——見 _collect_hard_failures。
+    hard_failures = _collect_hard_failures(
+        main_output=main_output,
+        outputs=outputs,
+        shorts=previous.get("shorts"),
+        audio_qa=previous.get("audio_qa"),
+        mastering_summary=(integrity_summary or {}).get("final_audio_mastering"),
+    )
     previous["hard_failures"] = hard_failures
 
     main_visual_blockers = _main_visual_publish_blockers(main_output, pipeline=pipeline)
@@ -484,10 +740,23 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
     if not report or (expected and actual != expected):
         raise RuntimeError("Production QA report is missing or belongs to another programme.")
     main = (report.get("outputs") or {}).get("main") or {}
+    # 舊報告也可能寫著 technical_status passed／publish_ready true（run
+    # 49108840641 的自評就是這樣放行的）。只信當下狀態不夠：按同一套硬性
+    # 指標從報告內容重算一次，有硬傷就擋下，不讓舊版自評背書。
+    # 錯誤訊息帶上 hard failure 代碼，否則 job log 只看到「沒通過」，
+    # 查不到是哪一項擋下的。
+    stored_failures = _report_hard_failures(report)
+    failure_codes = ", ".join(item["code"] for item in stored_failures)
     if report.get("technical_status") != "passed" or main.get("status") != "passed":
         raise RuntimeError(
-            "Publishing blocked: the main video has not passed the shared production QA gate. "
+            "Publishing blocked: the main video has not passed the shared production QA gate"
+            + (" (" + failure_codes + "). " if failure_codes else ". ")
             + str(report_path)
+        )
+    if stored_failures:
+        raise RuntimeError(
+            "Publishing blocked: the main video failed the shared production QA gate "
+            + "(" + failure_codes + "). " + str(report_path)
         )
     visual_blockers = _main_visual_publish_blockers(main, pipeline=actual)
     if visual_blockers:
