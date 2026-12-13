@@ -896,6 +896,8 @@ window.fitShortLayout = () => {{
         outro_duration=short_outro_duration,
         narration_tolerance=0.35,
         final_tolerance=0.5,
+        # Shorts 成片母帶＋內嵌字幕（2026-12-13 修復項目 8）。
+        subtitle_events=short_subtitle_timeline,
     )
     short_outro_path = short_finalization["outro_path"]
     final_short_duration = short_finalization["expected_duration"]
