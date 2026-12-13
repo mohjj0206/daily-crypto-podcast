@@ -139,60 +139,103 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
     return ""
 
 
-_SCRIPT_PRICE_RE = re.compile(r"BTC[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)", re.IGNORECASE)
+# 現價必須認中文寫法（劇本常寫「比特幣站回47,795美元」而非「BTC 47,795美元」），
+# 且要搜全部投影片（價格不一定在第 1 頁），不能只看 slides[0]。
+_SCRIPT_PRICE_RE = re.compile(
+    r"(?:BTC|比特幣|現價|站回|收回|報價|報收|來到)[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)",
+    re.IGNORECASE,
+)
 _SCRIPT_PCT_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*%")
-_SCRIPT_FNG_RE = re.compile(r"恐懼貪婪\s*(\d{1,3})|FNG\s*(\d{1,3})", re.IGNORECASE)
+# 恐貪寫法多變：「恐懼貪婪指數7」「恐懼貪婪指數 7」「恐懼與貪婪指數今天只有7」、
+# 「恐慌貪婪指數7」（恐慌／恐懼兩種寫法都常見）。標籤與數字之間可能隔著
+# 「指數」「今天只有」等詞（2026-12-13：舊正則要求數字緊貼「恐懼貪婪」，
+# 「恐懼貪婪指數7」抓不到，回 None）。
+_SCRIPT_FNG_RE = re.compile(
+    r"恐[懼慌][與]?貪婪(?:指數)?[^0-9]{0,8}(\d{1,3})|FNG[^0-9]{0,8}(\d{1,3})",
+    re.IGNORECASE,
+)
 
 
-def script_market_numbers(sdata, mdata):
+def _script_search_texts(sdata):
+    """劇本全部可搜文字：每張投影片的標題＋內文，後面接全稿。"""
+    sdata = sdata if isinstance(sdata, dict) else {}
+    texts = []
+    slides = sdata.get("visual_slides")
+    if not isinstance(slides, list):
+        slides = sdata.get("slides")
+    if isinstance(slides, list):
+        for slide in slides:
+            if not isinstance(slide, dict):
+                continue
+            texts.append(" ".join(
+                str(slide.get(key) or "") for key in ("title", "body")
+            ))
+    full_script = str(sdata.get("full_script") or "")
+    if full_script:
+        texts.append(full_script)
+    return texts
+
+
+def script_market_numbers(sdata, mdata=None):
     """單一事實來源（2026-12-13 修復 B 輪開場價格自相矛盾）：
-    Hook 卡與縮圖數據條的 BTC 現價／24H 漲跌／恐懼貪婪一律取劇本快取
-    （旁白唸的同一組數字），不再用渲染時重抓的 mdata。劇本裡找不到時才
-    退回 mdata，並記錄警告——絕不能讓同一支影片出現兩個現價。
+    Hook 卡、縮圖數據條與首評論的 BTC 現價／24H 漲跌／恐懼貪婪一律取劇本
+    （旁白唸的同一組數字），絕不能用渲染時重抓的 mdata。同一支影片只能有
+    一組現價。劇本裡找不到現價時直接 raise（大聲失敗），不再靜默退回
+    渲染時市場數據——靜默退回就是 49065438435 出現 $47,912 vs $47,795
+    兩個現價的根因。漲跌／恐貪找不到時回 None（呼叫端顯示「資料未取得」，
+    不拿渲染時數字湊）。
     回傳 (price_value, pct_value, fng_num)，找不到的欄位為 None。
     """
-    mdata = mdata if isinstance(mdata, dict) else {}
-    slides = (sdata or {}).get("visual_slides") if isinstance(sdata, dict) else None
-    first_slide = slides[0] if isinstance(slides, list) and slides and isinstance(slides[0], dict) else {}
-    script_text = " ".join(
-        str(first_slide.get(key) or "") for key in ("title", "body")
-    )
-    full_script = str((sdata or {}).get("full_script") or "")
+    texts = _script_search_texts(sdata)
     price_value, pct_value, fng_num = None, None, None
-    price_match = _SCRIPT_PRICE_RE.search(script_text) or _SCRIPT_PRICE_RE.search(full_script)
-    if price_match:
+    price_match = None
+    price_text = None
+    for text in texts:
+        match = _SCRIPT_PRICE_RE.search(text)
+        if not match:
+            continue
         try:
-            price_value = float(price_match.group(1).replace(",", ""))
+            candidate = float(match.group(1).replace(",", ""))
         except ValueError:
-            price_value = None
+            continue
+        price_value, price_match, price_text = candidate, match, text
+        break
+    if price_value is None:
+        raise RuntimeError(
+            "劇本未提供 BTC 現價（Hook／縮圖／首評論無法與口播同步）："
+            "請確認劇本標題或內文含有「比特幣站回47,795美元」這類寫法，"
+            "不要用渲染時市場數據代替。"
+        )
     # 漲跌必須是「現價附近」的那個 %（同一句，如「47,795美元（+2.82%）」），
-    # 不能隨便抓全稿第一個 %（可能是別的指標）。
-    if price_match and price_match.string is script_text:
-        pct_match = _SCRIPT_PCT_RE.search(script_text[price_match.end():price_match.end() + 40])
-    else:
-        pct_match = None
+    # 不能隨便抓全稿第一個 %（可能是別的指標）。先在現價後 80 字內找，
+    # 找不到再掃全部文字。
+    pct_match = None
+    if price_match is not None and price_text:
+        pct_match = _SCRIPT_PCT_RE.search(
+            price_text[price_match.end():price_match.end() + 80]
+        )
     if pct_match is None:
-        pct_match = _SCRIPT_PCT_RE.search(script_text) or _SCRIPT_PCT_RE.search(full_script)
+        for text in texts:
+            pct_match = _SCRIPT_PCT_RE.search(text)
+            if pct_match:
+                break
     if pct_match:
         try:
             pct_value = float(pct_match.group(1))
         except ValueError:
             pct_value = None
-    fng_match = _SCRIPT_FNG_RE.search(full_script) or _SCRIPT_FNG_RE.search(script_text)
-    if fng_match:
-        matched = fng_match.group(1) or fng_match.group(2)
-        try:
-            fng_num = int(matched)
-        except (TypeError, ValueError):
-            fng_num = None
-    if price_value is None:
-        price_value = mdata.get("cur_p")
-        print("[Price Source] 劇本未提供 BTC 現價，退回渲染時市場數據。")
-    if pct_value is None:
-        pct_value = mdata.get("btc_pct")
-        print("[Price Source] 劇本未提供 24H 漲跌，退回渲染時市場數據。")
-    if fng_num is None:
-        fng_num = mdata.get("fng_num")
+    for text in texts:
+        fng_match = _SCRIPT_FNG_RE.search(text)
+        if fng_match:
+            matched = fng_match.group(1) or fng_match.group(2)
+            try:
+                candidate_fng = int(matched)
+            except (TypeError, ValueError):
+                candidate_fng = None
+            # 恐貪指數合理範圍 0–100；超出就當成誤抓（例如年份），繼續往下找。
+            if candidate_fng is not None and 0 <= candidate_fng <= 100:
+                fng_num = candidate_fng
+                break
     return price_value, pct_value, fng_num
 
 
@@ -274,10 +317,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
 
     # 1. 配音合成：每句 TTS 以內容雜湊保存；失敗時先提交已完成語音再中止。
+    # 跨對話音高夾限：先依對話順序算好每句的起始音高，平行合成時每句帶入
+    # 自己的起始音高，相鄰句跳變不再超過 3.0st（2026-12-13 重測：8.41st）。
+    dialogue_pitch_plan = presentation.plan_dialogue_pitches(dialogues)
     try:
         results = production_core.synthesize_segments(
             enumerate(dialogues),
-            lambda item: synth_audio_segment(item, "seg", voice_profile=DAILY_TTS_PROFILE),
+            lambda item: synth_audio_segment(
+                item, "seg", voice_profile=DAILY_TTS_PROFILE,
+                prev_pitch_st=dialogue_pitch_plan[item[0]] if item[0] < len(dialogue_pitch_plan) else None,
+            ),
             max_workers=5,
             context="Daily Main",
         )
@@ -772,9 +821,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     layout = semantic_layout
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
-                # 同一集不得連續多幕同一版型：若本頁解析版型與上一頁相同且是引言版，
-                # 依內容改選下一個支援的版型；內容不足時維持原版型（寧可重複，不硬湊）。
-                if layout in {"impact_quote", "quote_impact"} and layout == prev_resolved_layout:
+                # 同一集不得連續多幕同一版型：若本頁解析版型與上一頁相同，
+                # 依內容改選下一個支援的版型；內容不足時維持原版型（寧可重複，
+                # 不硬湊）。不只引言版型才守（2026-12-13：兩張 news_highlight
+                # 連續也曾重複）。
+                if layout == prev_resolved_layout:
                     layout = presentation.alternate_daily_layout(
                         {"title": title, "body": body, "chart": ctype}, layout
                     )
@@ -1606,6 +1657,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"{chapter_times[position]} {title}"
         for position, (_, title) in enumerate(chapter_entries)
     )
+    # 章節也要寫進 mp4 容器（不只描述欄）：過去 publish_bundle.json 有章節，
+    # ffprobe 卻顯示 0 章（2026-12-13）。在母帶完成後以 -c copy 重混寫入。
+    try:
+        from media.audio import embed_chapters_into_mp4 as _embed_chapters
+        chapter_mux = _embed_chapters("output.mp4", chapter_entries)
+        print(f"[Chapters] 內嵌章節進 mp4：{chapter_mux}")
+        if chapter_mux.get("status") != "ok":
+            print(f"[Chapters] 警告：章節未寫進 mp4（{chapter_mux.get('reason')}），描述欄章節仍有效。")
+    except Exception as error:
+        print(f"[Chapters] 警告：章節內嵌失敗：{error}，描述欄章節仍有效。")
 
     dca_description_section = (
         f"\n\n📊 BTC 長期定投（DCA）實戰帳本：\n{dca_data.get('dca_report', '')}"
