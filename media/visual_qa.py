@@ -38,12 +38,17 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
                           black_mean_threshold=None, black_std_threshold=None,
                           duplicate_difference_threshold=None, stall_ratio_threshold=None,
                           luma_average_floor=None, luma_minimum_floor=None,
+                          near_static_difference_threshold=None,
+                          near_static_min_seconds=None,
+                          empty_box_luma_threshold=None,
                           sample_interval_seconds=6.0):
     """Analyze concatenated RGB24 frames using validated operator-configurable thresholds."""
     if any(value is None for value in (
         black_mean_threshold, black_std_threshold,
         duplicate_difference_threshold, stall_ratio_threshold,
         luma_average_floor, luma_minimum_floor,
+        near_static_difference_threshold, near_static_min_seconds,
+        empty_box_luma_threshold,
     )):
         from scripts.production_rules import visual_qa_rules
         rules = visual_qa_rules()
@@ -53,6 +58,9 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         stall_ratio_threshold = rules["stall_ratio_threshold"] if stall_ratio_threshold is None else stall_ratio_threshold
         luma_average_floor = rules["luma_average_floor"] if luma_average_floor is None else luma_average_floor
         luma_minimum_floor = rules["luma_minimum_floor"] if luma_minimum_floor is None else luma_minimum_floor
+        near_static_difference_threshold = rules["near_static_difference_threshold"] if near_static_difference_threshold is None else near_static_difference_threshold
+        near_static_min_seconds = rules["near_static_min_seconds"] if near_static_min_seconds is None else near_static_min_seconds
+        empty_box_luma_threshold = rules["empty_box_luma_threshold"] if empty_box_luma_threshold is None else empty_box_luma_threshold
     frame_size = int(width) * int(height) * 3
     if frame_size <= 0:
         raise ValueError("Frame dimensions must be positive.")
@@ -63,6 +71,9 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "near_duplicate_pair_count": 0, "near_duplicate_ratio": 0.0,
             "average_luma": None, "minimum_luma": None,
             "average_frame_difference": None, "longest_still_run_samples": 0,
+            "near_static_segments": [], "near_static_seconds_total": 0.0,
+            "longest_near_static_seconds": 0.0,
+            "empty_box_like_segments": [], "empty_box_like_seconds_total": 0.0,
             "warning_count": 1,
             "warnings": [{"code": "no_frames_sampled", "message": "沒有取得可分析的影格"}],
             "status": "warning",
@@ -116,6 +127,56 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         }
         for start, run in still_runs
     ]
+    # 近靜止時段（第五輪驗收方法）：以實際幀像素差計算，取代 audit 自報。
+    # 連續相鄰幀差 < near_static_difference_threshold（預設 2.0）且持續
+    # ≥ near_static_min_seconds（預設 9 秒）才算一段；run 49108840641
+    # 的驗收就是用這個定義量出 135 秒近靜止、最長 18 秒。門檻比
+    # duplicate（1.0）寬，因為字幕逐字換行也會產生微小像素差——只量
+    # 「畫面幾乎不動」，不量「逐字字幕」。
+    near_static_runs = []
+    current_run = 0
+    current_start = None
+    for pair_index, difference in enumerate(differences):
+        if difference <= near_static_difference_threshold:
+            if current_start is None:
+                current_start = pair_index
+            current_run += 1
+        else:
+            if current_run and current_run * interval >= near_static_min_seconds:
+                near_static_runs.append((current_start, current_run))
+            current_run = 0
+            current_start = None
+    if current_run and current_run * interval >= near_static_min_seconds:
+        near_static_runs.append((current_start, current_run))
+    near_static_segments = [
+        {
+            "start_seconds": round(start * interval, 3),
+            "end_seconds": round((start + run) * interval, 3),
+            "duration_seconds": round(run * interval, 3),
+        }
+        for start, run in near_static_runs
+    ]
+    near_static_seconds_total = round(
+        sum(segment["duration_seconds"] for segment in near_static_segments), 3)
+    longest_near_static_seconds = round(
+        max((segment["duration_seconds"] for segment in near_static_segments), default=0.0), 3)
+    # 空框疑似段（近靜止＋暗）：靜態空卡的幀亮度只有約 20–22（run
+    # 49108840641：48–90s、159–207s、321–402s、462–510s、573–663s）。
+    # 取該段內抽樣幀的平均亮度，低於 empty_box_luma_threshold（預設 30）
+    # 才列入——亮色靜態卡片（例如亮底數據卡）不算空框。
+    empty_box_like_segments = []
+    for start, run in near_static_runs:
+        span_luma = luma_means[start:start + run + 1]
+        mean_luma = sum(span_luma) / len(span_luma) if span_luma else 0.0
+        if mean_luma < empty_box_luma_threshold:
+            empty_box_like_segments.append({
+                "start_seconds": round(start * interval, 3),
+                "end_seconds": round((start + run) * interval, 3),
+                "duration_seconds": round(run * interval, 3),
+                "mean_luma": round(mean_luma, 3),
+            })
+    empty_box_like_seconds_total = round(
+        sum(segment["duration_seconds"] for segment in empty_box_like_segments), 3)
     longest_still_start_seconds = (
         round(longest_still_start * interval, 3)
         if longest_still_start is not None else None
@@ -161,6 +222,25 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "ratio": round(duplicate_ratio, 4),
             "message": "整體相鄰影格相似度偏高；需搭配連續靜止時長判斷，不單獨視為停格缺陷",
         })
+    if near_static_segments:
+        observations.append({
+            "code": "near_static_segments_detected",
+            "count": len(near_static_segments),
+            "total_seconds": near_static_seconds_total,
+            "longest_seconds": longest_near_static_seconds,
+            "segments": near_static_segments,
+            "message": "實際幀像素差量出的近靜止時段（相鄰幀差 <2.0、持續 ≥9 秒）；"
+                       "投影片持有過長或畫面不動時會出現，需搭配持有拆分檢查",
+        })
+    if empty_box_like_segments:
+        observations.append({
+            "code": "empty_box_like_segments_detected",
+            "count": len(empty_box_like_segments),
+            "total_seconds": empty_box_like_seconds_total,
+            "segments": empty_box_like_segments,
+            "message": "近靜止且平均亮度 <30 的疑似空框時段；靜態深色空卡是亮度與"
+                       "靜止問題的共同來源，需補內容或換版型",
+        })
     average_luma = round(sum(luma_means) / len(luma_means), 3)
     minimum_luma = round(min(luma_means), 3)
     if average_luma < luma_average_floor:
@@ -199,6 +279,11 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         "longest_still_run_start_seconds": longest_still_start_seconds,
         "longest_still_run_end_seconds": longest_still_end_seconds,
         "still_runs": still_run_list,
+        "near_static_segments": near_static_segments,
+        "near_static_seconds_total": near_static_seconds_total,
+        "longest_near_static_seconds": longest_near_static_seconds,
+        "empty_box_like_segments": empty_box_like_segments,
+        "empty_box_like_seconds_total": empty_box_like_seconds_total,
         "dark_frame_timestamps_seconds": [round(index * interval, 3) for index in black_indices],
         "observations": observations,
         "average_luma": average_luma,
