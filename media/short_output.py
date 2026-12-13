@@ -1,6 +1,7 @@
 """Shared finalization path for portrait Shorts across programme renderers."""
 
 import os
+import shutil
 
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.ffmpeg_utils import concat_media, write_concat_manifest
@@ -40,7 +41,10 @@ def finalize_short_output(
         concat_manifest_path,
     )
     concat_media(concat_manifest_path, combined_path)
-    os.replace(combined_path, output_path)
+    # 與 media/audio.py 同一類問題（run 49078296790）：os.replace 跨分割區拋
+    # Errno 18。combined_path 目前在工作目錄所以沒爆，但改用 shutil.move
+    # 後同裝置等價、跨裝置自動改用複製＋刪除，杜絕同一類失敗。
+    shutil.move(combined_path, output_path)
     expected_duration = narration_duration + outro_duration
     final_audio_report = None
     try:
