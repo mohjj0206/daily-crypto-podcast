@@ -94,7 +94,11 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
     )
     if use_fixed_cta:
         minimum_body = 4.0 * (len(beats) - 1)
-        cta_len = min(float(cta_seconds), max(4.0, duration - minimum_body))
+        # CTA 不得吃掉整支 Shorts：上限為總長的 30%（且至少 4 秒、至多
+        # cta_seconds）。固定 10 秒在 18 秒測試片會讓 CTA 佔 55%、靜止
+        # 持有約 10 秒（2026-12-13）；60 秒正片仍可用滿 10 秒。
+        cta_cap = max(4.0, min(float(cta_seconds), duration * 0.30))
+        cta_len = min(float(cta_seconds), max(4.0, duration - minimum_body), cta_cap)
         body = duration - cta_len
         slot = body / (len(beats) - 1)
         for index, beat in enumerate(beats[:-1]):
