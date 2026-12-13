@@ -50,6 +50,31 @@ def test_item1_master_final_video_audio_real_video(tmp_path):
     assert abs(loudness - (-14.0)) <= 1.5, f"響度 {loudness} LUFS 未達 -14 ±1.5"
 
 
+def test_item1_master_inplace_cross_device(tmp_path, monkeypatch):
+    """就地覆蓋模式（output_path=None，產線實際路徑）遇跨裝置時不拋 Errno 18。
+    run 49078296790：/tmp 與工作目錄不同分割區，os.replace 拋 Errno 18，
+    主片與 Shorts 皆在母帶收尾失敗。修法：改用 shutil.move。
+    測試把 os.replace 釘成拋 EXDEV——舊程式碼會直接炸掉，新程式碼走
+    shutil.move，完全不經過 os.replace。"""
+    import errno
+
+    from media.audio import has_embedded_subtitle_track, master_final_video_audio
+
+    src = tmp_path / "src.mp4"
+    _make_test_video(src, duration=2, with_audio=True)
+    events = [{"start_seconds": 0.2, "end_seconds": 1.8, "text": "測試字幕"}]
+
+    def _raise_exdev(*args, **kwargs):
+        raise OSError(errno.EXDEV, "Invalid cross-device link")
+
+    monkeypatch.setattr("media.audio.os.replace", _raise_exdev)
+    report = master_final_video_audio(str(src), subtitle_events=events)
+    assert report.get("status") == "ok", f"母帶就地覆蓋失敗：{report}"
+    assert has_embedded_subtitle_track(str(src)) is True, "字幕軌未嵌進 mp4"
+    loudness = report.get("integrated_loudness_lufs")
+    assert loudness is not None and abs(loudness - (-14.0)) <= 1.5, f"響度 {loudness} LUFS 未達 -14 ±1.5"
+
+
 def _write_json(path, data):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=False)
