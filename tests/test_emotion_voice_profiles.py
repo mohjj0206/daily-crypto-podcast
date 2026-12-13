@@ -7,15 +7,16 @@ import presentation
 
 class EmotionVoiceProfileTests(unittest.TestCase):
     def test_emotion_profiles_use_distinct_rate_pitch_and_pause(self):
-        # C scheme (2026-12-12)，2026-12-13 壓縮：per-clause SSML 同時控制
-        # rate 與 pitch；語速跨度 8pt、音高跨度 4.5st（舊表 8.5st）。
-        # ≥2.8st 量測門檻已由自然度準則取代（相鄰句跳變 ≤3.0st、聽感自然）。
+        # C scheme (2026-12-12)，2026-12-13 第四輪收緊：per-clause SSML 同時控制
+        # rate 與 pitch；語速跨度 8pt、音高跨度 3.5st（第三輪 5.5st、舊表 8.5st）。
+        # ≥2.8st 量測門檻已由自然度準則取代（實測相鄰句跳變 ≤3.0st、聽感自然；
+        # SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏）。
         expected = {
-            "excited": ('rate="100%"', 'pitch="+2.5st"'),
-            "serious": ('rate="92%"', 'pitch="-2.0st"'),
+            "excited": ('rate="100%"', 'pitch="+2.0st"'),
+            "serious": ('rate="92%"', 'pitch="-1.5st"'),
             "data": ('rate="94%"', 'pitch="-0.5st"'),
-            "analytical": ('rate="98%"', 'pitch="+1.0st"'),
-            "debate": ('rate="97%"', 'pitch="+2.0st"'),
+            "analytical": ('rate="98%"', 'pitch="+0.5st"'),
+            "debate": ('rate="97%"', 'pitch="+1.5st"'),
         }
         samples = {
             "excited": "[excited]市場出現超出預期的突破！",
