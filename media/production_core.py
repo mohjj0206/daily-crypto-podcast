@@ -404,6 +404,14 @@ class ProductionCore:
                     return cached
                 self._scene_cache.pop(cache_key, None)
 
+        manifest_before = 0
+        manifest_getter = getattr(self.broll_engine, "get_episode_manifest", None)
+        if callable(manifest_getter):
+            try:
+                manifest_before = len(manifest_getter())
+            except Exception:
+                manifest_before = 0
+
         path = fetch_broll_reel(
             self.broll_engine,
             query,
@@ -418,6 +426,31 @@ class ProductionCore:
         )
         if not path:
             return None
+        # 防禦縱深（2026-12-13，run 49093969374）：引擎層的黑名單／類別過濾
+        # 是第一道防線；共用解析層再核對一次本次新入帳的素材——黑名單資產
+        # 即使被引擎漏放，也不進成片，改用原生動態畫面。快取重用路徑不走
+        # 這裡（舊 reel 入帳時已核對過一次，manifest 無 reel 對應列可再查）。
+        rejected_check = getattr(self.broll_engine, "is_broll_rejected", None)
+        if callable(rejected_check) and callable(manifest_getter):
+            try:
+                new_rows = list(manifest_getter())[manifest_before:]
+            except Exception:
+                new_rows = []
+            for row in new_rows:
+                if not isinstance(row, dict):
+                    continue
+                try:
+                    rejected = rejected_check(
+                        row.get("asset_id"), row.get("source_url"), row.get("local_file")
+                    )
+                except Exception:
+                    continue
+                if rejected:
+                    print(
+                        f"[{context or self.pipeline}] 場景素材在解析層被黑名單攔下："
+                        f"{row.get('asset_id')}，改用原生動態畫面。"
+                    )
+                    return None
         if not self._validate_video_asset(path):
             print(
                 f"[{context or self.pipeline}] 素材通過下載但未通過 ffprobe 影像串流驗證，"
@@ -543,10 +576,16 @@ class ProductionCore:
         with StageTimer("final_audio_master", pipeline=self.pipeline, output=output_label):
             try:
                 from media.audio import master_final_video_audio as _master_final_video_audio
+                # 字幕事件不要再加片頭偏移：四個管線（Daily／Mini Story／
+                # Special Topic／Tutorial）的 subtitle_events 都是成片時間軸
+                # （NarrationTimeline 從 intro 起算，第一個事件就在
+                # speech_start）。run 49093969374 在此又加一次 speech_start，
+                # 字幕軌整體偏移 +19.56s（首條 39.12s 才開始）。
+                # subtitle_time_offset 只留給口播相對時間軸的事件，現為 0。
                 final_audio_report = _master_final_video_audio(
                     output_video_path,
                     subtitle_events=subtitle_events,
-                    subtitle_time_offset=float(speech_start),
+                    subtitle_time_offset=0.0,
                 )
             except Exception as error:
                 import traceback
