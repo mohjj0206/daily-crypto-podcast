@@ -75,7 +75,17 @@ def _chart_payload(value):
 
 
 def _layout(scene):
+    # 內容決議的版型優先：main_renderer 已依每頁實際標題／內文（assign_daily_layout
+    # ＋ alternate_daily_layout ＋ synthesize_visual_elements）算出版型，Visual
+    # Director 的 direction["layout"] 只是計畫階段的提示（計畫常全寫 quote，
+    # 會蓋掉內容版型，14 張全變 impact_quote——2026-12-13 重測）。只有在
+    # scene 沒有內容版型（空或 "auto" 佔位符）時，才退回 Visual Director 的提示。
     direction = scene.get("visual_direction") or {}
+    resolved = str(
+        scene.get("layout") or scene.get("layout_type") or ""
+    ).strip().lower()
+    if resolved and resolved != "auto":
+        return resolved
     return str(
         direction.get("layout") or scene.get("layout") or scene.get("layout_type")
         or scene.get("slide_type") or "evidence"
