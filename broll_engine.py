@@ -94,11 +94,68 @@ _HISTORY_LIMIT = 500
 # 326s Ledger 段的喝咖啡片段在 B 輪被拒，49065438435 又被同一支選上——
 # 因為只有「已用」歷史、沒有「已拒」歷史。黑名單比對時同時認 Pixabay
 # 影片 ID、來源 URL 與本地檔名，任一命中就跳過。
+# 持久化說明：種子寫進程式碼、隨 repo 走，是黑名單的底線；執行期
+# record_broll_rejected() 寫入的 assets/broll_history.json 只是執行期
+# 累積（Actions cache 回存，test-mode 不回存），不能只靠它——
+# run 49093969374 證明：該檔在本機根本沒有 rejected_asset_ids，
+# 且 reel 路徑當時完全不查黑名單，被拒場景才會連兩輪重選。
 BROLL_REJECTED_SEEDS = (
     # Ledger 段喝咖啡片段（run 49065438435 第 8 頁，B 輪已拒又重選）。
     "1797135822607",
     "reel_horizontal_1797135822607_5",
+    # run 49093969374 驗收拒絕（VERDICT 項目 4／11）：以下素材在當集被
+    # 選用、人工驗收判無關。Pixabay ID 與本地庫 asset_key 都要列，
+    # 因為同一支影片會以兩種身分出現（新搜到的 Pixabay ID、已收錄的
+    # library:<asset_key>）；只列一種，另一種身分下輪又會被選上。
+    # slide 12 控制室綠幕佔位框（未去背 chroma-key，513–546s 循環兩次）。
+    "99048",
+    "db39a36d46e622e0bb54fb35cffe444b",
+    # slide 13 手寫「ADVERTISING MARKET SALES PROMOTION」黑板。
+    "22134",
+    "d9f2b7d46d6ee0cf4233bf98c74df1f9",
+    # slide 13／14 手寫「PLAN／PLA」黑板。
+    "22130",
+    "e81826e87256db2792fe5e0a5f86f89d",
+    # slide 11 園藝 staking 照片（紅繩綁木頭）：園藝的 staking，不是加密質押。
+    "2448146",
+    "pixabay-image:photo:2448146",
 )
+
+# 明顯無關的素材類別（run 49093969374 VERDICT 項目 4：綠幕佔位框、
+# ADVERTISING／PLA 黑板）。以 title／tags／search_query 子字串比對；
+# 這類素材的標籤常含 finance／security 等話題詞，關鍵字評分會放行，
+# 所以要在關鍵字評分之外再加一道類別否決。
+# 取捨：blackboard／chalkboard 會擋掉黑板手寫類素材（本頻道極少需要）、
+# promotion／template 會擋掉廣告與模板類素材；誤擋時以黑名單移除單一
+# 資產為準，不放寬類別。
+_IRRELEVANT_STOCK_TERMS = (
+    "green screen", "greenscreen", "green-screen",
+    "chroma key", "chroma-key", "chroma keying",
+    "advertising", "advertisement", "advertisements",
+    "sales promotion", "promotion", "promotional",
+    "placeholder", "mockup", "mock-up",
+    "template", "alpha channel",
+    "blackboard", "chalkboard",
+)
+
+
+def _irrelevant_stock_reason(fields):
+    """Return the matched irrelevant-stock term, or None.
+
+    fields: candidate metadata (title/tags/search_query/keywords/creator).
+    """
+    text_parts = []
+    for key in ("title", "tags", "search_query", "keywords"):
+        value = (fields or {}).get(key)
+        if value:
+            text_parts.append(str(value))
+    text = " ".join(text_parts).lower()
+    if not text:
+        return None
+    for term in _IRRELEVANT_STOCK_TERMS:
+        if term in text:
+            return term
+    return None
 
 # 本地素材優先模式：設為 1／true／yes 時，渲染只用本地素材庫，不對外
 # 查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。Daily
@@ -233,6 +290,19 @@ def is_broll_rejected(asset_id=None, source_url=None, local_file=None):
     return False
 
 
+def _is_record_rejected(record, path=None):
+    """Check a library/Pixabay record against the blacklist by every identity it carries.
+
+    asset_key covers the library copy, source_id covers the Pixabay
+    ``pixabay:<id>:<orientation>`` / ``pixabay-image:photo:<id>`` form.
+    """
+    record = record or {}
+    return bool(
+        is_broll_rejected(record.get("asset_key"), record.get("source_url"), path)
+        or is_broll_rejected(record.get("source_id"), record.get("source_url"), path)
+    )
+
+
 def _record_query_feedback(query, outcome):
     """Persist query outcomes so later episodes can prioritize proven searches."""
     key = re.sub(r"\s+", " ", str(query or "")).strip().lower()
@@ -335,6 +405,98 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
     )
 
 
+def _image_record_for_path(image_path):
+    """Find the library record for a resolved image path ({} when unregistered)."""
+    if not image_path:
+        return {}
+    for item in media_asset_library._read_records():
+        if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path:
+            return dict(item)
+    return {}
+
+
+def _exclude_rejected_image(record, path, excluded_keys, excluded_sources):
+    """Keep a rejected image out of the next lookup attempt."""
+    record = record or {}
+    if record.get("asset_key"):
+        excluded_keys.add(str(record["asset_key"]))
+    if record.get("source_id"):
+        excluded_sources.add(str(record["source_id"]))
+    if path:
+        excluded_sources.add(os.path.basename(path))
+
+
+def _pick_local_library_image(queries, orientation="", *, exclude_keys=None, exclude_source_ids=None):
+    """本地圖片庫查詢（本地優先模式專用）：只讀已收錄的圖片，絕不對外搜尋。
+
+    與 media_asset_library.fetch_pixabay_image 的本地分支相同的接受規則
+    （編輯器關鍵字＋CLIP 否決），但不走其後的 Pixabay API 搜尋——
+    該函式不在本次檔案範圍內、無法在內部加關卡，所以本地優先模式下
+    由這裡取代它。回傳整筆 library record（含 path），無命中回傳 None。
+    """
+    from media.broll_query import score_editor_keyword_match
+    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+
+    excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
+    excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
+    queries = [str(queries)] if isinstance(queries, str) else list(queries or [])
+    for query in queries[:2]:
+        cached = [
+            item for item in media_asset_library.pick_assets(
+                query, media_type="image", orientation=orientation, count=12,
+                exclude_keys=excluded_keys,
+            )
+            if (
+                str(item.get("media_type") or "") == "image"
+                and str(item.get("source_id") or "") not in excluded_sources
+                and (
+                    (
+                        str(item.get("provider") or "").lower() == "pixabay"
+                        and str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+                    )
+                    or (
+                        str(item.get("provider") or "").lower() == "wikimedia commons"
+                        and str(item.get("source_id") or "").startswith("commons:")
+                    )
+                )
+            )
+        ]
+        for item in cached:
+            if _is_record_rejected(item, item.get("path")):
+                _audit_broll(
+                    "image_rejected", provider="asset_library", query=query,
+                    asset_id=str(item.get("source_id") or ""),
+                    reason="blacklisted_rejected_before",
+                )
+                continue
+            if _irrelevant_stock_reason(_candidate_fields(item)):
+                _audit_broll(
+                    "image_rejected", provider="asset_library", query=query,
+                    asset_id=str(item.get("source_id") or ""),
+                    reason="irrelevant_stock_category",
+                )
+                continue
+            keyword = score_editor_keyword_match(item, [query])
+            if not keyword.get("accepted"):
+                continue
+            model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+            evidence = media_asset_library.get_visual_screening(item, query, model_id)
+            if evidence is None:
+                if not is_image_score_cached(item["path"], query):
+                    allowed, reason, snapshot = broll_budget.reserve("image_scores")
+                    if not allowed:
+                        print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                        return None
+                evidence = score_image_relevance(item["path"], query)
+                if evidence.get("available"):
+                    media_asset_library.set_visual_screening(item, query, evidence, model_id)
+            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
+                continue
+            print(f"[Asset Library] 命中語意驗證圖片（本地優先）：{query} -> {os.path.basename(item['path'])}")
+            return dict(item)
+    return None
+
+
 @broll_budget.track_operation
 def fetch_pixabay_image_reel(
     keywords, duration_seconds, orientation=HORIZONTAL, image_types=None,
@@ -363,38 +525,95 @@ def fetch_pixabay_image_reel(
         for item in episode_image_records if item.get("asset_id")
     }
     image_search_keywords = image_queries if explicit_scenes else keywords
+    local_only = broll_local_only_enabled()
     image_path = None
-    # 若關鍵字或旁白明確提及人名、書名或特定建築物，優先查詢維基百科／Wikimedia Commons 對應實景或肖像，
-    # 未命中時再回退至 Pixabay 通用實景素材庫。
-    try:
-        from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
-        raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
-        image_path = fetch_wiki_entity_image_for_text(
-            raw_text,
-            orientation=orientation,
-            exclude_keys=excluded_image_keys,
-            exclude_source_ids=excluded_image_sources,
+    image_record = {}
+    # 圖片也要過黑名單與無關類別：上一輪圖片路徑完全不查黑名單，
+    # 園藝 staking 照片（2448146）就是這樣進了 slide 11。
+    # 本地優先模式下，維基 live 抓取與 Pixabay 圖片搜尋都會對外連線，
+    # 一律改走本地庫（allow_live_fetch=False、_pick_local_library_image）；
+    # media_asset_library.fetch_pixabay_image 本身不在本次檔案範圍內、
+    # 無法在內部加關卡，所以本地優先時根本不呼叫它。
+    for _attempt in range(3):
+        candidate_path = None
+        candidate_record = {}
+        if _attempt == 0:
+            # 若關鍵字或旁白明確提及人名、書名或特定建築物，優先查詢維基百科／Wikimedia Commons 對應實景或肖像，
+            # 未命中時再回退至 Pixabay 通用實景素材庫。
+            try:
+                from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
+                raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
+                candidate_path = fetch_wiki_entity_image_for_text(
+                    raw_text,
+                    orientation=orientation,
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                    allow_live_fetch=not local_only,
+                )
+            except Exception:
+                candidate_path = None
+        if not candidate_path:
+            if local_only:
+                candidate_record = _pick_local_library_image(
+                    image_search_keywords, orientation=orientation,
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                ) or {}
+                candidate_path = candidate_record.get("path") if candidate_record else None
+            else:
+                candidate_path = media_asset_library.fetch_pixabay_image(
+                    image_search_keywords, orientation=orientation, image_types=("photo",),
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                )
+        # 每輪只驗一次檔案存在（與原流程相同的呼叫次數；多驗一次會吃掉
+        # 呼叫端以 side_effect 排序的 isfile 假值）。
+        if not candidate_path or not os.path.isfile(candidate_path):
+            image_path = None
+            image_record = {}
+            break
+        if not candidate_record:
+            candidate_record = _image_record_for_path(candidate_path)
+        if _is_record_rejected(candidate_record, candidate_path):
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason="blacklisted_rejected_before",
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            continue
+        irrelevant_term = (
+            _irrelevant_stock_reason(_candidate_fields(candidate_record))
+            if candidate_record else None
         )
-    except Exception:
-        image_path = None
-    if not image_path or not os.path.isfile(image_path):
-        image_path = media_asset_library.fetch_pixabay_image(
-            image_search_keywords, orientation=orientation, image_types=("photo",),
-            exclude_keys=excluded_image_keys,
-            exclude_source_ids=excluded_image_sources,
-        )
-    if not image_path or not os.path.isfile(image_path):
+        if irrelevant_term:
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason="irrelevant_stock_category", irrelevant_term=irrelevant_term,
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            continue
+        image_path = candidate_path
+        image_record = candidate_record
+        break
+    # 迴圈內已驗過檔案存在（每輪一次）；這裡不再重驗，否則呼叫端以
+    # side_effect 排序的 isfile 假值會被多吃一次。
+    if not image_path:
         for image_query in image_queries:
             _audit_broll(
                 "image_search", provider="Pixabay", query=image_query,
                 orientation=orientation, candidate_count=0,
             )
         return None
-    image_record = next(
-        (item for item in media_asset_library._read_records()
-         if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path),
-        {},
-    )
     selected_image_query = str(image_record.get("search_query") or (
         image_queries[0] if image_queries else keywords
     )).strip()
@@ -500,7 +719,14 @@ def restore_episode_records(records):
             _episode_used_ids.add(asset_id)
             if asset_id not in _episode_used[orientation]:
                 _episode_used[orientation].append(asset_id)
-    _episode_audit.extend(dict(item) for item in audit if isinstance(item, dict))
+    # 快取場景帶回來的稽核列是「上一輪」的紀錄，不是本輪的搜尋；標記起來，
+    # 渲染期搜尋合規統計才不會把歷史搜尋算成本輪又對外搜了一次。
+    for item in audit:
+        if not isinstance(item, dict):
+            continue
+        row = dict(item)
+        row["restored_from_cache"] = True
+        _episode_audit.append(row)
     for orientation, values in stats.items():
         normalized = _orientation(orientation)
         if not isinstance(values, dict):
@@ -679,6 +905,8 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
         asset_id = str(hit.get("id") or "")
         if not asset_id or asset_id in seen or asset_id in _episode_used_ids or asset_id in _history_used_ids:
             continue
+        if is_broll_rejected(asset_id, hit.get("pageURL")):
+            continue
         relevance = _editor_keyword_decision(_candidate_fields(hit), query)
         if not relevance.get("accepted"):
             continue
@@ -789,8 +1017,20 @@ def _pick_video_url(hit):
 
 @_timed_broll_stage("broll_pixabay_search")
 def _query_pixabay(keyword, orientation):
-    """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
+    """Episode-scoped provider cache and cooldown prevent repeated identical network calls.
+
+    硬性關卡（2026-12-13，run 49093969374）：本地優先模式下任何呼叫點
+    都不得對外搜尋。上一輪只在 fetch_pixabay_broll（單支路徑）設了
+    關卡，Daily 實際走的 fetch_pixabay_broll_reel 完全沒檢查，導致
+    BROLL_LOCAL_ONLY=1 形同虛設、渲染時仍有 24 次對外搜尋。備料流程
+    不設此旗標，不受影響。
+    """
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
+    if broll_local_only_enabled():
+        _LAST_QUERY_ERROR = "local_only_mode"
+        _LAST_QUERY_SOURCE = "local_only"
+        _audit_broll("search_blocked_local_only", provider="Pixabay", query=keyword, orientation=orientation)
+        return []
     normalized_query = re.sub(r"\s+", " ", str(keyword or "")).strip().lower()
     cache_key = (orientation, normalized_query)
     if cache_key in _episode_query_cache:
@@ -930,13 +1170,16 @@ def _editor_keyword_decision(fields, query, visual=None):
     metadata = score_metadata_relevance(fields, query)
     direction_mismatch = metadata.get("reason") == "direction_mismatch"
     keyword = score_editor_keyword_match(fields, [query])
+    irrelevant_term = _irrelevant_stock_reason(fields)
     clip_score = None
     if isinstance(visual, dict) and visual.get("available"):
         try:
             clip_score = float(visual.get("score") or 0.0)
         except (TypeError, ValueError):
             clip_score = 0.0
-    if direction_mismatch:
+    if irrelevant_term:
+        reason = "irrelevant_stock_category"
+    elif direction_mismatch:
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
         reason = keyword.get("reason") or "editor_keyword_below_threshold"
@@ -951,6 +1194,7 @@ def _editor_keyword_decision(fields, query, visual=None):
         "clip_score": clip_score,
         "direction_mismatch": direction_mismatch,
         "reason": reason,
+        "irrelevant_term": irrelevant_term,
     }
 
 
@@ -1491,6 +1735,12 @@ def fetch_pixabay_broll_reel(
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
+            if _is_record_rejected(record, record.get("path")):
+                _audit_broll(
+                    "candidate_skipped", provider="asset_library", query=query,
+                    asset_key=key, reason="blacklisted_rejected_before",
+                )
+                continue
             relevance = _editor_keyword_decision(_candidate_fields(record), query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
@@ -1577,7 +1827,16 @@ def fetch_pixabay_broll_reel(
         _episode_stats[orient]["missing_key"] += required - len(selected)
         for query in queries:
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
-    if len(selected) < required and _api_key():
+    # 本地優先模式（BROLL_LOCAL_ONLY=1）：本地庫沒命中就直接停在這裡，
+    # 渲染時不對外查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。
+    # 上一輪只在 fetch_pixabay_broll（單支路徑）設了這道關卡，Daily 實際
+    # 走的 reel 路徑完全沒檢查——run 49093969374 在旗標已設的情況下仍有
+    # 24 次對外搜尋，就是從這裡漏出去的。_query_pixabay 另有硬性關卡兜底。
+    if len(selected) < required and broll_local_only_enabled():
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="local_only_mode")
+        print("[Pixabay B-Roll] 本地優先模式：本地素材庫沒有命中，不對外搜尋，改用原生動態簡報。")
+    if len(selected) < required and _api_key() and not broll_local_only_enabled():
         for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
             if (
                 len(candidate_hits) >= candidate_target
@@ -1627,6 +1886,11 @@ def fetch_pixabay_broll_reel(
                         _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
                                      asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
+                        continue
+                    if is_broll_rejected(video_id, hit.get("pageURL")):
+                        _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
+                                     asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
+                                     tags=str(hit.get("tags") or ""), reason="blacklisted_rejected_before")
                         continue
                     relevance = _editor_keyword_decision(_candidate_fields(hit), query)
                     _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
@@ -1686,6 +1950,11 @@ def fetch_pixabay_broll_reel(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
                 reason=decision.get("reason"), visual_relevance=visual,
             )
+            # 視覺／類別上確認無關的素材進黑名單：reel 路徑上一輪完全沒做
+            # 這一步（只有單支路徑會記），被拒場景才會下輪又被同一支選上。
+            # 關鍵字未達標不記——那支素材換個查詢可能合用。
+            if decision.get("reason") in ("clip_unrelated_below_floor", "irrelevant_stock_category"):
+                record_broll_rejected(video_id, decision.get("reason") or "")
             continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
