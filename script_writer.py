@@ -575,6 +575,22 @@ def _merge_slide_expansions(full_script, additions, expected_anchors):
 def generate_script(mdata, dca_data, config):
     cached = load_cached_script()
     if cached is not None:
+        # B-R1：重用路徑也要補 _body_timeline。Gemini 路徑產稿時一定會跑
+        # fill_slide_bodies_from_narration（:1223），渲染器硬性要求每張投影片
+        # 帶非空 _body_timeline 且與揭示時間戳一一對應（media/main_renderer.py）。
+        # Muse 寫的快取只有 title/body；不補這一步，主片在第一張投影片就拒絕輸出。
+        # 補不上去的快取視為不可用，改走正常產稿（Gemini 路線不動），不讓整集死掉。
+        try:
+            fill_slide_bodies_from_narration(
+                cached.get("visual_slides") or [], cached.get("full_script") or ""
+            )
+        except (RuntimeError, ValueError) as error:
+            print(
+                "[REUSE_SCRIPT] 快取補 _body_timeline 失敗，改走正常產稿："
+                f"{error}"
+            )
+            cached = None
+    if cached is not None:
         if not config["is_test"]:
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)

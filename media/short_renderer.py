@@ -579,6 +579,10 @@ body {{
   min-height:210px !important; margin:10px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
+/* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
+   下移 24px 會讓卡片底部伸出面板內容框，算進 panel.scrollHeight；面板高度是 auto，
+   clientHeight 永遠等於內容高度，所以自適應縮字、截短文案都消不掉這段溢出。
+   只留 scale(.97) 做淡入＋微縮進場，進場效果不變。 */
 .short-stage .points li {{
   position:absolute !important; inset:0 !important; display:flex !important;
   align-items:center !important; justify-content:center !important; gap:18px !important;
@@ -586,12 +590,12 @@ body {{
   border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
   font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
   text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
-  opacity:0 !important; visibility:hidden !important; transform:translateY(24px) scale(.97) !important;
+  opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
   animation:none !important;
 }}
 .short-stage .points li.is-active {{
-  opacity:1 !important; visibility:visible !important; transform:translateY(0) scale(1) !important;
+  opacity:1 !important; visibility:visible !important; transform:scale(1) !important;
   border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
 }}
 .short-stage .beat-index {{
@@ -763,9 +767,9 @@ window.fitShortLayout = () => {{
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
-      // Reclaim vertical space for residual 5–10px overflows without shrinking
-      // below the 28px minimum copy size or removing any editorial beat.
-      point.style.setProperty("margin", "5px 0", "important");
+      // B-R2：重點卡是絕對定位、全部疊在同一個 .points 框內，margin 在視覺上
+      // 擠不出任何空隙，只會算進 panel.scrollHeight、製造溢出。設為 0 才是回收空間。
+      point.style.setProperty("margin", "0", "important");
       point.style.setProperty("padding", "4px 8px", "important");
       point.style.setProperty("line-height", "1.10", "important");
       copy.style.setProperty("line-height", "1.10", "important");
