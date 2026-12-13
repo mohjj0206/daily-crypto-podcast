@@ -1244,6 +1244,99 @@ def _candidate_search_plan(remaining_needed, query_count):
     }
 
 
+# Shorts 取景一致性（2026-12-13 修復投影片突然變大）：同一支 Shorts 的連續段
+# 優先取同一來源的連續片段；換來源時以前一段的主體尺度 gate，尺度差過大拒用。
+# 主體尺度 = 畫面中最大高對比區塊佔畫面的比例（緊湊特寫高、遠景低）。
+_REEL_FRAMING_RATIO_LIMIT = 1.3
+_REEL_MIN_TAIL_SECONDS = 1.0
+
+
+def _estimate_subject_scale(image):
+    """估算一幀的主體尺度（0..1）：最大高對比連通區塊佔畫面比例。
+
+    image 可為 PIL.Image 或圖片路徑。緊湊特寫（人臉佔滿畫面）尺度大、
+    遠景（主體只佔一小塊）尺度小；用於 Shorts 串接時判斷前後段取景是否跳變。
+    """
+    try:
+        from PIL import Image
+        import numpy as np
+    except Exception:
+        return None
+    try:
+        if isinstance(image, (str, os.PathLike)):
+            frame = Image.open(image).convert("L")
+        else:
+            frame = image.convert("L")
+    except Exception:
+        return None
+    frame = frame.resize((160, 90))
+    pixels = np.asarray(frame, dtype=np.float32)
+    gx = np.abs(np.diff(pixels, axis=1))
+    gy = np.abs(np.diff(pixels, axis=0))
+    grad = np.zeros_like(pixels)
+    grad[:, :-1] += gx
+    grad[:-1, :] += gy
+    # 強邊緣門檻取最大梯度的 30%：以全圖百分位取門檻時，平坦畫面（如大面積
+    # 純色背景）會讓 70% 的像素梯度為 0，門檻變 0、全部判成 0.0。
+    peak = float(grad.max()) if grad.size else 0.0
+    if peak <= 0:
+        return 0.0
+    mask = grad > 0.3 * peak
+    visited = np.zeros(mask.shape, dtype=bool)
+    height, width = mask.shape
+    largest = 0
+    for y in range(height):
+        for x in range(width):
+            if not mask[y, x] or visited[y, x]:
+                continue
+            stack = [(y, x)]
+            visited[y, x] = True
+            size = 0
+            while stack:
+                cy, cx = stack.pop()
+                size += 1
+                for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                    if 0 <= ny < height and 0 <= nx < width and mask[ny, nx] and not visited[ny, nx]:
+                        visited[ny, nx] = True
+                        stack.append((ny, nx))
+            largest = max(largest, size)
+    return largest / float(height * width)
+
+
+def _reel_framing_compatible(prev_scale, next_scale, ratio_limit=_REEL_FRAMING_RATIO_LIMIT):
+    """判斷兩段取景是否一致：主體尺度比超過 ratio_limit 視為跳變（拒用）。
+
+    兩幀都近乎空白（最大尺度 <0.02）時無法判斷，視為相容；只有一幀近乎
+    空白、另一幀有明確主體時，視為取景跳變（遠景→特寫正是要擋的情況）。
+    """
+    if prev_scale is None or next_scale is None:
+        return True
+    largest = max(prev_scale, next_scale)
+    if largest < 0.02:
+        return True
+    smallest = max(min(prev_scale, next_scale), 0.001)
+    return largest / smallest <= ratio_limit
+
+
+def _segment_subject_scale(segment_path):
+    """抽取一段影片的中間幀，估算其主體尺度；抽不到幀時回傳 None（不 gate）。"""
+    try:
+        duration = _probe_media_duration(segment_path)
+        mid = max(0.0, (duration or 0.0) / 2.0)
+        with tempfile.TemporaryDirectory(prefix="broll_scale_") as work:
+            frame_path = os.path.join(work, "mid.jpg")
+            subprocess.run(
+                ["ffmpeg", "-y", "-ss", f"{mid:.3f}", "-i", segment_path,
+                 "-frames:v", "1", "-q:v", "5", frame_path],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30,
+            )
+            if not os.path.isfile(frame_path):
+                return None
+            return _estimate_subject_scale(frame_path)
+    except Exception:
+        return None
+
+
 @broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
@@ -1254,7 +1347,8 @@ def fetch_pixabay_broll_reel(
     max_clips=4,
     explicit_scenes=False,
 ):
-    """建立不循環的動態背景串接：每個來源只取約 4 秒，素材不夠時接原生動態底片。"""
+    """建立不循環的動態背景串接：每個來源只取約 4 秒；素材不夠時回傳部分成品，
+    剩餘時間由投影片停留承擔（2026-12-13 起不再以格子動態底片補尾）。"""
     orient = _orientation(orientation)
     target_duration = max(0.1, float(duration_seconds or 0.1))
     clip_seconds = max(3.0, min(5.0, float(clip_seconds)))
@@ -1547,50 +1641,25 @@ def fetch_pixabay_broll_reel(
                     print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
                     return image_reel
 
-                # 照片先補足最多 180 秒；長段剩餘部分以原生動態簡報背景補齊，避免提前黑屏。
+                # 照片未覆蓋完整段長時不再以格子動態底片補尾（2026-12-13 修復
+                # 111 秒裸格子）：直接回傳部分真實素材，剩餘時間由投影片
+                # 停留承擔；素材少於 3 秒則視為無素材。
                 remainder = max(0.0, target_duration - image_duration)
-                width, height = _ORIENTATION_WH[orient]
-                reel_path = os.path.join(
-                    cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
-                )
-                try:
-                    with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
-                        fallback_path = os.path.join(work, "native_motion.mp4")
-                        concat_path = os.path.join(work, "concat.txt")
-                        subprocess.run(
-                            [
-                                "ffmpeg", "-y", "-f", "lavfi", "-i",
-                                f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                                "-vf",
-                                f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                                "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                                f"s={width}x{height}:fps=24,format=yuv420p",
-                                "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                                "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                            ],
-                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                        )
-                        _write_concat_list(concat_path, [image_reel, fallback_path])
-                        _concat_reencode(
-                            concat_path, reel_path, width, height, timeout=90,
-                        )
-                    final_duration = _probe_media_duration(reel_path)
-                    if final_duration is not None and final_duration + 0.15 >= target_duration:
-                        _episode_stats[orient]["success"] += 1
-                        _audit_broll(
-                            "image_only_fallback_selected",
-                            query=(queries[0] if queries else ""),
-                            duration_seconds=round(image_duration, 3),
-                            native_fallback_seconds=round(remainder, 3),
-                            query_count=len(queries),
-                            path=os.path.basename(reel_path),
-                        )
-                        return reel_path
-                except (OSError, subprocess.SubprocessError) as error:
+                if image_duration >= 3.0:
+                    _episode_stats[orient]["success"] += 1
                     _audit_broll(
-                        "image_fallback_concat_error", error=type(error).__name__,
-                        detail=str(getattr(error, "stderr", ""))[:500],
+                        "image_only_fallback_selected",
+                        query=(queries[0] if queries else ""),
+                        duration_seconds=round(image_duration, 3),
+                        uncovered_seconds=round(remainder, 3),
+                        query_count=len(queries),
+                        path=os.path.basename(image_reel),
                     )
+                    print(
+                        "[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片"
+                        f"（{image_duration:.1f}s / 目標 {target_duration:.1f}s，剩餘由投影片承擔）。"
+                    )
+                    return image_reel
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
@@ -1605,25 +1674,49 @@ def fetch_pixabay_broll_reel(
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
         elapsed = 0.0
-        for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
+        # 串接規則（2026-12-13 修復 Shorts 取景跳變＋尾段遺失）：
+        # 1) 連續段優先取同一來源的連續片段（-ss 切分），避免換來源跳變；
+        # 2) 換來源時以主體尺度 gate，尺度比 >1.3× 拒用該候選；
+        # 3) 尾段不足 3 秒不再丟棄，≥1 秒就保留（B 輪 1.7 秒尾段被丟棄）。
+        candidate_queue = list(selected)
+        source_offsets = {}
+        prev_source_path = None
+        prev_scale = None
+        slot = 0
+        while elapsed < target_duration and candidate_queue:
             if broll_budget.exhausted("elapsed_seconds"):
                 _audit_broll("render_stopped", reason="episode_time_budget_exhausted", budget=broll_budget.snapshot())
                 break
-            remaining = target_duration - elapsed
-            if remaining <= 0:
-                break
+            # 優先：上一段同一來源還有剩餘長度時，取它的下一段連續片段。
+            chosen_index = None
+            if prev_source_path is not None:
+                for candidate_index, candidate in enumerate(candidate_queue):
+                    if candidate[0] != prev_source_path:
+                        continue
+                    offset = source_offsets.get(candidate[0], 0.0)
+                    duration = _probe_media_duration(candidate[0])
+                    if duration is not None and duration - offset >= _REEL_MIN_TAIL_SECONDS:
+                        chosen_index = candidate_index
+                        break
+            if chosen_index is None:
+                chosen_index = 0
+            source_path, hit, video_id, source_query, from_library, visual = candidate_queue.pop(chosen_index)
+            offset = source_offsets.get(source_path, 0.0)
             # Pixabay API 的 duration 可能是舊資料或四捨五入值；以下載檔案實測長度為準。
             source_duration = _probe_media_duration(source_path)
             if source_duration is None:
                 print(f"[Pixabay B-Roll] 無法確認素材實際長度，略過：{os.path.basename(source_path)}")
                 continue
-            segment_duration = min(clip_seconds, remaining, source_duration)
-            # 只採用至少 3 秒的完整片段；尾端不足 3 秒改由原生動態背景補齊。
-            if segment_duration < 3.0:
+            remaining_in_source = source_duration - offset
+            if remaining_in_source < _REEL_MIN_TAIL_SECONDS:
                 continue
-            segment_path = os.path.join(work, f"segment_{index:02d}.mp4")
+            remaining = target_duration - elapsed
+            segment_duration = min(clip_seconds, remaining, remaining_in_source)
+            if segment_duration < _REEL_MIN_TAIL_SECONDS:
+                continue
+            segment_path = os.path.join(work, f"segment_{slot:02d}.mp4")
             command = [
-                "ffmpeg", "-y", "-i", source_path,
+                "ffmpeg", "-y", "-ss", f"{offset:.3f}", "-i", source_path,
                 "-t", f"{segment_duration:.3f}",
                 "-vf",
                 f"scale={width}:{height}:force_original_aspect_ratio=increase,"
@@ -1635,61 +1728,84 @@ def fetch_pixabay_broll_reel(
                 subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
             except (OSError, subprocess.SubprocessError):
                 continue
-            if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
-                segment_paths.append(segment_path)
-                elapsed += segment_duration
-                successful_segments += 1
-                if not from_library:
-                    library_record = media_asset_library.register_asset_file(
-                        segment_path,
-                        media_type="video",
-                        provider="Pixabay",
-                        source_id=f"pixabay:{video_id}:{orient}",
-                        title=str(hit.get("tags") or source_query or ""),
-                        creator=str(hit.get("user") or ""),
-                        source_url=str(hit.get("pageURL") or ""),
-                        search_query=str(source_query or ""),
-                        tags=str(hit.get("tags") or ""),
-                        orientation=orient,
-                        duration_seconds=round(segment_duration, 3),
-                        license_name="Pixabay Content License",
-                        license_url="https://pixabay.com/service/license/",
-                        license_status="commercial_allowed_with_restrictions",
-                        attribution_required=False,
-                        auto_reuse=True,
+            if not (os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0):
+                continue
+            # 換來源時取景 gate：主體尺度跳變 >1.3× 就拒用本段（不接、不記帳）。
+            segment_scale = _segment_subject_scale(segment_path)
+            if prev_source_path is not None and source_path != prev_source_path:
+                if not _reel_framing_compatible(prev_scale, segment_scale):
+                    _audit_broll(
+                        "reel_framing_rejected", query=source_query,
+                        asset_id=str(video_id), reason="subject_scale_jump",
+                        prev_scale=prev_scale, next_scale=segment_scale,
                     )
-                    library_key = (library_record or {}).get("asset_key", "")
-                    if library_record:
-                        media_asset_library.set_visual_screening(
-                            library_record, source_query, visual,
-                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
-                        )
-                        media_asset_library.mark_asset_used(library_record)
-                else:
-                    library_key = str(hit.get("library_asset_key") or "")
-                relevance = _score_hit_relevance(hit, source_query)
-                segment_manifest.append({
-                    "provider": hit.get("provider", "Pixabay"),
-                    "asset_id": str(video_id),
-                    "title": str(hit.get("tags") or source_query or "").strip(),
-                    "creator": str(hit.get("user") or "").strip(),
-                    "source_url": str(hit.get("pageURL") or "").strip(),
-                    "search_query": str(source_query or ""),
-                    "orientation": orient,
-                    "duration_seconds": hit.get("duration"),
-                    "tags": str(hit.get("tags") or "").strip(),
-                    "local_file": os.path.basename(source_path),
-                    "license": hit.get("license") or "Pixabay Content License",
-                    "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
-                    "attribution_required_by_provider": False,
-                    "segment_seconds": round(segment_duration, 3),
-                    "library_asset_key": library_key,
-                    "reused_from_library": bool(from_library),
-                    "relevance_score": relevance["score"],
-                    "relevance_reason": relevance["reason"],
-                    "visual_relevance": visual,
-                })
-                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
+                    try:
+                        os.remove(segment_path)
+                    except OSError:
+                        pass
+                    continue
+            segment_paths.append(segment_path)
+            elapsed += segment_duration
+            successful_segments += 1
+            prev_source_path = source_path
+            prev_scale = segment_scale
+            source_offsets[source_path] = offset + segment_duration
+            slot += 1
+            # 同一來源還有剩餘長度時，下一段優先續取（放回佇列前端）。
+            remaining_after = source_duration - source_offsets[source_path]
+            if remaining_after >= _REEL_MIN_TAIL_SECONDS and elapsed < target_duration:
+                candidate_queue.insert(0, (source_path, hit, video_id, source_query, from_library, visual))
+            if not from_library:
+                library_record = media_asset_library.register_asset_file(
+                    segment_path,
+                    media_type="video",
+                    provider="Pixabay",
+                    source_id=f"pixabay:{video_id}:{orient}",
+                    title=str(hit.get("tags") or source_query or ""),
+                    creator=str(hit.get("user") or ""),
+                    source_url=str(hit.get("pageURL") or ""),
+                    search_query=str(source_query or ""),
+                    tags=str(hit.get("tags") or ""),
+                    orientation=orient,
+                    duration_seconds=round(segment_duration, 3),
+                    license_name="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license/",
+                    license_status="commercial_allowed_with_restrictions",
+                    attribution_required=False,
+                    auto_reuse=True,
+                )
+                library_key = (library_record or {}).get("asset_key", "")
+                if library_record:
+                    media_asset_library.set_visual_screening(
+                        library_record, source_query, visual,
+                        "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                    )
+                    media_asset_library.mark_asset_used(library_record)
+            else:
+                library_key = str(hit.get("library_asset_key") or "")
+            relevance = _score_hit_relevance(hit, source_query)
+            segment_manifest.append({
+                "provider": hit.get("provider", "Pixabay"),
+                "asset_id": str(video_id),
+                "title": str(hit.get("tags") or source_query or "").strip(),
+                "creator": str(hit.get("user") or "").strip(),
+                "source_url": str(hit.get("pageURL") or "").strip(),
+                "search_query": str(source_query or ""),
+                "orientation": orient,
+                "duration_seconds": hit.get("duration"),
+                "tags": str(hit.get("tags") or "").strip(),
+                "local_file": os.path.basename(source_path),
+                "license": hit.get("license") or "Pixabay Content License",
+                "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
+                "attribution_required_by_provider": False,
+                "segment_seconds": round(segment_duration, 3),
+                "library_asset_key": library_key,
+                "reused_from_library": bool(from_library),
+                "relevance_score": relevance["score"],
+                "relevance_reason": relevance["reason"],
+                "visual_relevance": visual,
+            })
+            _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
 
         if not segment_paths:
             _episode_stats[orient]["failed"] += required
@@ -1734,27 +1850,15 @@ def fetch_pixabay_broll_reel(
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
                 )
+        # 剩餘時間不再以格子動態底片補尾（2026-12-13 修復 111 秒裸格子）：
+        # 真實素材到哪就停在哪，剩餘由投影片停留承擔；回傳部分成品。
         if remainder > 0.5:
-            fallback_path = os.path.join(work, "motion_fallback.mp4")
-            try:
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y", "-f", "lavfi", "-i",
-                        f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                        "-vf",
-                        f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                        "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                        f"s={width}x{height}:fps=24,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                        "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                    ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                )
-                timeline_paths.append(fallback_path)
-            except (OSError, subprocess.SubprocessError) as error:
-                _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
-                return None
+            _audit_broll(
+                "reel_partial_no_grid_fallback",
+                query=(queries[0] if queries else ""),
+                uncovered_seconds=round(remainder, 3),
+                covered_seconds=round(elapsed, 3),
+            )
         if len(timeline_paths) == 1:
             os.replace(concat_path, reel_path)
         else:
@@ -1768,9 +1872,12 @@ def fetch_pixabay_broll_reel(
                 print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
                 return None
 
-    # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
+    # 最後再次量測成品。部分成品可以接受（2026-12-13 修復：不再為了湊滿
+    # 目標長度而生格子底片）：只要有 ≥3 秒真實素材就回傳，剩餘由投影片
+    # 停留承擔；少於 3 秒才視為無素材。
     final_duration = _probe_media_duration(reel_path)
-    if final_duration is None or final_duration + 0.15 < target_duration:
+    min_acceptable = min(3.0, target_duration)
+    if final_duration is None or final_duration + 0.15 < min_acceptable:
         _episode_stats[orient]["failed"] += required
         try:
             if os.path.isfile(reel_path):
@@ -1779,7 +1886,8 @@ def fetch_pixabay_broll_reel(
             pass
         print(
             f"[Pixabay B-Roll] 成品長度不足或無法驗證 "
-            f"({final_duration!r}s / 目標 {target_duration:.2f}s)，退回原生動態背景。"
+            f"({final_duration!r}s / 目標 {target_duration:.2f}s，至少需要 {min_acceptable:.1f}s 真實素材)，"
+            "退回原生動態背景。"
         )
         return None
 
