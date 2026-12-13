@@ -561,6 +561,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     design_rows = []
     small_text_total = 0
     failed_layout_count = 0
+    not_checked_layout_count = 0
+    not_checked_layout_slides = []
     reveal_state_failure_count = 0
     occupancy_ratios = []
     topic_review_count = 0
@@ -587,7 +589,13 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         state_audit = item.get("reveal_state_audit") or {}
         state_failed = int(state_audit.get("failed_state_count") or 0)
         reveal_state_failure_count += state_failed
-        if item.get("passed") is False or state_failed:
+        # 量測空殼守衛（Daily 第五輪驗收 run 49131675876）：layout_check 標
+        # not_checked 的列是「沒量到」，不是「失敗」——不計入 failed_layout_count，
+        # 但也不得被讀成通過；缺少 layout_check 欄位的舊列維持原行為（向後相容）。
+        if item.get("layout_check") == "not_checked":
+            not_checked_layout_count += 1
+            not_checked_layout_slides.append(item.get("slide"))
+        elif item.get("passed") is False or state_failed:
             failed_layout_count += 1
         ratio = occupancy.get("text_occupied_bbox_ratio")
         try:
@@ -602,6 +610,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "title": str(metadata.get("title") or ""),
             "layout": str(metadata.get("effective_layout") or ""),
             "passed": item.get("passed"),
+            "layout_check": item.get("layout_check"),
             "text_element_count": int(typography.get("text_element_count") or 0),
             "small_text_count": small_text,
             "minimum_body_font_size_px": typography.get("minimum_body_font_size_px"),
@@ -622,6 +631,10 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         design_status = "not_checked"
     elif failed_layout_count or small_text_total or missing_slide_audits:
         design_status = "warning"
+    elif not_checked_layout_count:
+        # 有投影片的版面完全沒被量到（layout_check=not_checked）：不得判 passed，
+        # 「沒量到」不是「通過」——列為 warning，待補量測或補建模。
+        design_status = "warning"
     elif contract_only_audit_count:
         # Geometry, typography thresholds and contrast panels are authoritative; OCR is disabled.
         design_status = "passed"
@@ -633,6 +646,8 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "audited_slide_count": len(slide_layout_audits),
         "missing_slide_audit_count": missing_slide_audits,
         "failed_layout_count": failed_layout_count,
+        "not_checked_layout_count": not_checked_layout_count,
+        "not_checked_layout_slides": not_checked_layout_slides,
         "contract_only_audit_count": contract_only_audit_count,
         "pixel_measured_audit_count": pixel_measured_audit_count,
         "reveal_state_failure_count": reveal_state_failure_count,
@@ -645,6 +660,16 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         finding(
             "visual_design_readability_warning",
             "逐頁簡報的字級、版面溢出或觀察紀錄有需要複核的項目",
+            dimensions["visual_design_readability"],
+        )
+    if not_checked_layout_count:
+        finding(
+            "visual_design_readability_not_checked",
+            "有 {} 張投影片的版面完全沒被量到（layout_check=not_checked，"
+            "text_element_count=0），不得判為通過；需為該 media_role 補建模"
+            "或以其他方式驗證：投影片 {}".format(
+                not_checked_layout_count,
+                ", ".join(str(slide) for slide in not_checked_layout_slides)),
             dimensions["visual_design_readability"],
         )
     dimensions["visual_occupancy"] = {
