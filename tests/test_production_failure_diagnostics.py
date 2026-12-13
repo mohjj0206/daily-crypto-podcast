@@ -59,6 +59,63 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "slide_layout_validation_failed")
         self.assertIn("安全區", message)
 
+    def test_card_text_budget_error_is_classified_not_generic_workflow_failure(self):
+        """run 49124385830：CardTextBudgetError 應分類為 slide_text_budget_failed，
+        而不是 workflow_stage_failed。"""
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            "media.card_text_budget.CardTextBudgetError: 第 14 張投影片文案超出 42px 預算"
+            "（plan-time 攔截，未送 render）：low_contrast_count:3",
+            failed_steps=[{"id": "smoke_test_revideo", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "slide_text_budget_failed")
+        self.assertIn("42px", message)
+
+    def test_log_evidence_merges_smoke_log_when_render_log_missing(self):
+        """run 49124385830：production_render.log 不存在時，smoke log 的證據
+        仍要收錄（舊版只讀單一 log，available=False、error_lines 全空）。"""
+        import tempfile
+        from pathlib import Path
+        from scripts.production_failure_diagnostics import _log_evidence
+
+        with tempfile.TemporaryDirectory() as directory:
+            smoke = Path(directory) / "revideo_smoke_test.log"
+            smoke.write_text(
+                "2026-12-13T14:56:50.8772755Z Traceback (most recent call last):\n"
+                "2026-12-13T14:56:50.8772755Z media.card_text_budget.CardTextBudgetError: "
+                "第 14 張投影片文案超出 42px 預算：low_contrast_count:3\n"
+                "2026-12-13T14:56:50.8772755Z ##[error]Process completed with exit code 1.\n",
+                encoding="utf-8",
+            )
+            evidence = _log_evidence([
+                str(Path(directory) / "production_render.log"), str(smoke)])
+            self.assertTrue(evidence["available"])
+            self.assertTrue(any(
+                item["available"] for item in evidence["logs"]))
+            self.assertTrue(any(
+                "CardTextBudgetError" in line
+                for line in evidence["matched_error_lines"]))
+            # 時間戳與 ##[error] 前綴已剝掉（終端例外比對才 match 得到）。
+            self.assertFalse(any(
+                line.startswith("2026-12-13T")
+                for line in evidence["matched_error_lines"]))
+
+    def test_terminal_exception_matches_timestamped_actions_log_line(self):
+        """Actions log 的時間戳前綴剝掉後，終端例外才能被 _terminal_exception_from_log 抓到。"""
+        from scripts.production_failure_diagnostics import _terminal_exception_from_log
+
+        log_text = (
+            "2026-12-13T14:56:50.8772755Z Traceback (most recent call last):\n"
+            "2026-12-13T14:56:50.8772755Z media.card_text_budget.CardTextBudgetError: "
+            "第 14 張投影片文案超出 42px 預算：low_contrast_count:3\n"
+        )
+        from scripts.production_failure_diagnostics import _strip_actions_log_prefix
+
+        stripped = "\n".join(
+            _strip_actions_log_prefix(line) for line in log_text.splitlines())
+        self.assertIn("CardTextBudgetError", _terminal_exception_from_log(stripped))
+
     def test_terminal_duration_failure_beats_earlier_broll_timeout_warning(self):
         code, message = _classify_failure(
             "failure", "failure",
