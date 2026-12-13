@@ -1,8 +1,92 @@
 """共用品牌片尾畫面與影片輸出。"""
 
+import json
 import os
+import re
 import subprocess
+import unicodedata
 
+
+# Hook 卡標題顯示寬度預算（第六輪）：中文字 1 單位、英數字約 0.55、
+# 空格 0.3；12.6 單位在 130px 標題字下約 1560px（粗體實測），低於
+# Hook 卡可用寬（1920 - 2*inset - 40 ≈ 1766px）。
+HOOK_TITLE_MAX_DISPLAY_UNITS = 12.6
+
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:[,.%][A-Za-z0-9]+)*|[^\x00-\x7f]|.")
+
+_RSI_CONTEXT_WORDS = ("超賣", "超買", "極端值", "乖離")
+_HOOK_TITLE_LEADING_FILLERS = ("在", "當", "隨著", "目前", "今天", "今日", "最新")
+_HOOK_TITLE_TAIL_BOUNDARIES = ("並於", "並在", "並且", "以及", "之後", "同時", "而且")
+_HOOK_TITLE_DROPPABLE_MODIFIERS = ("極端值", "歷史")
+_HOOK_TITLE_DROPPABLE_VERBS = ("下探", "跌至", "漲至", "來到", "逼近", "衝上", "失守", "跌破", "站上")
+_HOOK_TITLE_DROPPABLE_SUBJECTS = ("比特幣", "以太幣", "以太坊", "BTC", "ETH")
+_HOOK_TITLE_TRAILING_PARTICLES = ("之際", "之時", "的", "了", "並", "且")
+_RSI_NUMBER_RE = re.compile(r"(?<![\d,])(\d+\.\d+)(?![\d,])")
+
+
+def _display_width_units(text):
+    """以中文字寬為單位估算標題顯示寬度（英數字約 0.55、空格 0.3）。"""
+    units = 0.0
+    for char in str(text):
+        if char == " ":
+            units += 0.3
+        elif unicodedata.east_asian_width(char) in ("W", "F"):
+            units += 1.0
+        elif char.isascii() and char.isalnum():
+            units += 0.55
+        else:
+            units += 0.5
+    return units
+
+
+def _wrap_text_tokens(text):
+    """切成不可拆的 token：連續英數字（含千分位逗號、小數點）與英文詞
+    各為一個 token，中文逐字——換行絕不把「47,758」拆成「47,7／58」。"""
+    return [token for token in _TOKEN_RE.findall(str(text or "")) if token]
+
+
+def _wrap_text_balanced(draw, text, font, max_width, *, min_last_line_units=2):
+    """按實測寬度換行；數字／英文詞不拆散；末行不留孤字。
+
+    換行後若末行只剩不到 min_last_line_units 個內容 token（例如數字
+    被拆剩「758」獨佔一行），從上一行拉 token 下來補滿。不丟字：
+    各行接起來等於原文。
+    """
+    text = str(text or "")
+    if not text:
+        return []
+    tokens = _wrap_text_tokens(text)
+    max_width = max(1, int(max_width))
+    lines, current, current_width = [], [], 0
+    for token in tokens:
+        try:
+            width = draw.textbbox((0, 0), token, font=font)[2]
+        except (AttributeError, TypeError, ValueError):
+            return [text]
+        if current and current_width + width > max_width:
+            lines.append(current)
+            current, current_width = [token], width
+        else:
+            current.append(token)
+            current_width += width
+    if current:
+        lines.append(current)
+    # 末行孤字回填：末行內容 token 不足時，從上一行尾端拉 token 下來。
+    while len(lines) >= 2:
+        last_content = [token for token in lines[-1] if token.strip()]
+        if len(last_content) >= min_last_line_units:
+            break
+        prev = lines[-2]
+        content_idx = [i for i, token in enumerate(prev) if token.strip()]
+        if not content_idx:
+            break
+        take = content_idx[-1]
+        moved = prev[take:]
+        lines[-2] = prev[:take]
+        lines[-1] = moved + lines[-1]
+        if not [token for token in lines[-2] if token.strip()]:
+            lines.pop(-2)
+    return ["".join(line) for line in lines if line]
 
 
 def _wrap_title_lines(draw, title, font, max_width):
@@ -15,35 +99,125 @@ def _wrap_title_lines(draw, title, font, max_width):
             return [text]
     except (AttributeError, TypeError, ValueError):
         return [text]
-    lines, current = [], ""
-    for char in text:
-        candidate = current + char
+    try:
+        return _wrap_text_balanced(draw, text, font, max_width)
+    except (AttributeError, TypeError, ValueError):
+        return [text]
+
+
+def _label_rsi_numbers(text):
+    """裸小數若是 RSI 值，在數字前補「RSI」，避免被誤讀成價格。
+
+    判定：數字帶小數、值在 0–100 內、前後 8 字內有超賣／超買／極端值
+    等語境，且前面不是 RSI／$／價格詞；千分位數字（含逗號，如 47,758）
+    不是 RSI 值，絕不標示。
+    """
+    pieces, cursor, changed = [], 0, False
+    for match in _RSI_NUMBER_RE.finditer(text):
+        start, end = match.span()
         try:
-            width = draw.textbbox((0, 0), candidate, font=font)[2]
-        except (AttributeError, TypeError, ValueError):
-            return [text]
-        if current and width > max_width:
-            lines.append(current)
-            current = char
-        else:
-            current = candidate
-    if current:
-        lines.append(current)
-    return lines or [text]
+            value = float(match.group(1))
+        except ValueError:
+            continue
+        before = text[max(0, start - 10):start]
+        after = text[end:end + 8]
+        already_labelled = (
+            "rsi" in before.lower()
+            or before.rstrip().endswith(("$", "美元", "價格", "現價"))
+        )
+        in_rsi_context = any(word in after for word in _RSI_CONTEXT_WORDS) or any(
+            word in before for word in _RSI_CONTEXT_WORDS
+        )
+        if already_labelled or not in_rsi_context or not 0 < value < 100:
+            continue
+        pieces.append(text[cursor:start])
+        pieces.append("RSI ")
+        cursor = start
+        changed = True
+    if not changed:
+        return text
+    pieces.append(text[cursor:])
+    return "".join(pieces)
+
+
+def _strip_trailing_particles(text):
+    """刪掉改寫後句尾懸空的助詞（之際／的／了…），保持短句完整。"""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    changed = True
+    while changed and text:
+        changed = False
+        for particle in _HOOK_TITLE_TRAILING_PARTICLES:
+            if text.endswith(particle):
+                text = text[: -len(particle)].rstrip()
+                changed = True
+                break
+    return text
+
+
+def _shorten_hook_title(clause, max_chars=14):
+    """超長標題改寫而非截斷：整詞刪減、保留主詞與關鍵數字。
+
+    刪減順序：開頭填充詞 → 並於之後的次要子句 → 極端值／歷史等修飾詞 →
+    方向動詞 → 主詞（最後手段）。每步只刪完整詞語，絕不句中切字；
+    刪完仍超寬時由繪製端按實測寬度縮小字級（見 create_hook_card_frame）。
+    """
+    text = _label_rsi_numbers(str(clause or "").strip())
+    budget = max(6.0, HOOK_TITLE_MAX_DISPLAY_UNITS * (float(max_chars) / 14.0))
+    if _display_width_units(text) <= budget:
+        return text
+    changed = True
+    while changed and _display_width_units(text) > budget:
+        changed = False
+        for filler in _HOOK_TITLE_LEADING_FILLERS:
+            if text.startswith(filler):
+                text = text[len(filler):].lstrip()
+                changed = True
+                break
+    if _display_width_units(text) <= budget:
+        return text
+    cut = len(text)
+    for boundary in _HOOK_TITLE_TAIL_BOUNDARIES:
+        index = text.find(boundary)
+        if 4 <= index < cut:
+            cut = index
+    if cut < len(text):
+        text = _strip_trailing_particles(text[:cut])
+        if _display_width_units(text) <= budget:
+            return text
+    for modifier in _HOOK_TITLE_DROPPABLE_MODIFIERS:
+        if modifier in text:
+            text = _strip_trailing_particles(text.replace(modifier, "", 1))
+            if _display_width_units(text) <= budget:
+                return text
+    for verb in _HOOK_TITLE_DROPPABLE_VERBS:
+        if verb in text:
+            text = _strip_trailing_particles(text.replace(verb, "", 1))
+            if _display_width_units(text) <= budget:
+                return text
+    for subject in _HOOK_TITLE_DROPPABLE_SUBJECTS:
+        if text.startswith(subject):
+            text = text[len(subject):].lstrip()
+            if _display_width_units(text) <= budget:
+                return text
+    return _strip_trailing_particles(text)
 
 
 def hook_card_title(topic, max_chars=14):
-    """從本集主題取第一個完整子句做 Hook 卡標題；沒有子句就取前 14 字。"""
-    import re
+    """從本集主題取第一個完整子句做 Hook 卡標題；超長時整詞改寫、不句中截斷。
 
+    舊行為是取前 14 字硬切（run 49131675876：「在比特幣下探 11.35 歷」），
+    改寫規則見 _shorten_hook_title：優先縮短、保留主詞與關鍵數字；
+    裸 RSI 值補「RSI」標示，避免被誤讀成價格。max_chars 為字元預算，
+    換算為顯示寬度單位（見 HOOK_TITLE_MAX_DISPLAY_UNITS 說明）。
+    """
     raw = re.sub(r"\s+", " ", str(topic or "")).strip()
     if not raw:
         return "今日加密貨幣市場深度解析"
     for clause in re.split(r"[，。！？、；：]", raw):
         clause = clause.strip()
         if len(clause) >= 4:
-            return clause[:max_chars]
-    return raw[:max_chars]
+            return _shorten_hook_title(clause, max_chars=max_chars)
+    return _shorten_hook_title(raw, max_chars=max_chars)
 
 
 def create_intro_frame(
@@ -185,17 +359,8 @@ def create_topic_bridge_video(
     max_width = int(width * 0.43)
 
     def wrap_text(text, font, limit):
-        lines, current = [], ""
-        for char in text:
-            candidate = current + char
-            if current and draw.textbbox((0, 0), candidate, font=font)[2] > limit:
-                lines.append(current)
-                current = char
-            else:
-                current = candidate
-        if current:
-            lines.append(current)
-        return lines
+        # 第六輪：數字／英文詞不拆散、末行不留孤字（見 _wrap_text_balanced）。
+        return _wrap_text_balanced(draw, text, font, limit)
 
     title_lines = wrap_text(title_text, title_font, max_width)
     while (len(title_lines) > 5 or any(draw.textbbox((0, 0), line, font=title_font)[2] > max_width for line in title_lines)) and title_font_size > 32:
@@ -525,7 +690,14 @@ def create_hook_card_frame(
     output_path="hook_card.png",
 ):
     """P0：前 3 秒全幅主標題卡。標題字高至少佔畫面高 12%，兩位主持人合併寬度
-    超過畫面寬度三分之一，數據行直接放本集最強數字；品牌名只留小字在底部。"""
+    超過畫面寬度三分之一，數據行直接放本集最強數字；品牌名只留小字在底部。
+
+    第六輪：標題按實測寬度縮字級（下限 96px）保住單行，仍超寬才換兩行並
+    壓縮間距；免責／品牌兩行移到金框內側實測留白處（舊值 reporting 0.885／
+    brand 0.93 讓品牌行下緣壓到金框底線，見 run 49131675876 hook_card.png）；
+    回傳的 audit 含實測幾何，任一重疊／溢出即 geometry_ok=False
+    （render_intro_with_hook_card 會大聲失敗，不再靜默產出切字的卡）。
+    """
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 
     width, height = int(width), int(height)
@@ -534,26 +706,107 @@ def create_hook_card_frame(
     image = Image.new("RGB", (width, height), background)
     draw = ImageDraw.Draw(image)
     inset = max(12, int(width * 0.03))
+    border_width = max(2, int(height * 0.006))
     draw.rectangle(
         (inset, inset, width - inset, height - inset),
-        outline=border, width=max(2, int(height * 0.006)),
+        outline=border, width=border_width,
     )
+    # 金框底線內側：PIL 矩形描邊向內畫，底線佔據
+    # [height - inset - border_width, height - inset]。
+    frame_inner_bottom = height - inset - border_width
     font_path = get_system_font_path()
+    title_max_width = max(1, width - 2 * inset - 40)
+    title_text = str(title)
+    # 標題先求單行：按實測寬度縮字級（下限 96px）；仍超寬才接受換行。
     title_font = ImageFont.truetype(font_path, title_font_size)
-    title_lines = _wrap_title_lines(
-        draw, str(title), title_font, max(1, width - 2 * inset - 40)
+    title_lines = _wrap_title_lines(draw, title_text, title_font, title_max_width)
+    title_font_shrunk = False
+    while (
+        len(title_lines) == 1
+        and title_lines
+        and draw.textbbox((0, 0), title_lines[0], font=title_font)[2] > title_max_width
+        and title_font_size > 96
+    ):
+        title_font_size = max(96, title_font_size - 2)
+        title_font = ImageFont.truetype(font_path, title_font_size)
+        title_lines = _wrap_title_lines(draw, title_text, title_font, title_max_width)
+        title_font_shrunk = True
+    title_measured_width = max(
+        (draw.textbbox((0, 0), line, font=title_font)[2] for line in title_lines),
+        default=0,
     )
     title_gap = int(title_font_size * 1.18)
     title_y = int(height * 0.16)
+    title_bboxes = []
     for line_index, line in enumerate(title_lines):
         draw.text(
             (width // 2, title_y + line_index * title_gap),
             line, fill="#f8fafc", font=title_font, anchor="mm",
         )
+        title_bboxes.append(draw.textbbox(
+            (width // 2, title_y + line_index * title_gap),
+            line, font=title_font, anchor="mm",
+        ))
+    # 底部兩行固定在金框內側實測留白處（舊值 reporting 0.885／brand 0.93
+    # 讓品牌行下緣壓到金框底線）：reporting 底 951、brand 底 994，
+    # 金框內側底 1017，兩行間 13px、品牌行與金框間 23px。
+    reporting_y = int(height * 0.865)
+    brand_y = int(height * 0.905)
+    reporting_font = ImageFont.truetype(font_path, max(18, int(height * 0.026)))
+    brand_font = ImageFont.truetype(font_path, max(20, int(height * 0.028)))
+    stat_font = ImageFont.truetype(font_path, stat_font_size)
     avatar_size = max(1, int(min(height * 0.34, width * 0.18)))
     avatar_gap = max(1, int(width * 0.02))
+    # 主持人合併寬度下限：兩頭像＋間距仍超過畫面寬三分之一。
+    min_avatar_size = max(1, int((width / 3.0 - avatar_gap) / 2) + 1)
+    gap_title_avatar = int(height * 0.05)
+    gap_avatar_stat = int(height * 0.06)
+
+    def _layout_positions():
+        avatar_y = title_y + len(title_lines) * title_gap + gap_title_avatar
+        stat_y = avatar_y + avatar_size + gap_avatar_stat
+        return avatar_y, stat_y
+
+    def _measure_bottom_boxes(avatar_y, stat_y):
+        boxes = {}
+        if stat_line:
+            boxes["stat"] = draw.textbbox(
+                (width // 2, stat_y), str(stat_line), font=stat_font, anchor="mm",
+            )
+        if reporting_line:
+            boxes["reporting"] = draw.textbbox(
+                (width // 2, reporting_y), str(reporting_line),
+                font=reporting_font, anchor="mm",
+            )
+        boxes["brand"] = draw.textbbox(
+            (width // 2, brand_y), "《幣看深潛》｜以太喵 × 比特汪",
+            font=brand_font, anchor="mm",
+        )
+        return boxes
+
+    avatar_y, stat_y = _layout_positions()
+    bottom_boxes = _measure_bottom_boxes(avatar_y, stat_y)
+    # 多行標題把 stat 行往下推、撞上免責行時，依序壓間距、縮頭像
+    # （頭像不低於三分之一寬下限）；壓到底仍撞就由 geometry 驗收擋下。
+    while (
+        "stat" in bottom_boxes
+        and "reporting" in bottom_boxes
+        and bottom_boxes["stat"][3] > bottom_boxes["reporting"][1] - 8
+        and (
+            gap_title_avatar > int(height * 0.02)
+            or gap_avatar_stat > int(height * 0.03)
+            or avatar_size > min_avatar_size
+        )
+    ):
+        if gap_title_avatar > int(height * 0.02):
+            gap_title_avatar = max(int(height * 0.02), gap_title_avatar - 4)
+        elif gap_avatar_stat > int(height * 0.03):
+            gap_avatar_stat = max(int(height * 0.03), gap_avatar_stat - 4)
+        elif avatar_size > min_avatar_size:
+            avatar_size = max(min_avatar_size, avatar_size - 4)
+        avatar_y, stat_y = _layout_positions()
+        bottom_boxes = _measure_bottom_boxes(avatar_y, stat_y)
     group_width = avatar_size * 2 + avatar_gap
-    avatar_y = title_y + len(title_lines) * title_gap + int(height * 0.05)
     avatar_xs = (
         (width - group_width) // 2,
         (width - group_width) // 2 + avatar_size + avatar_gap,
@@ -575,31 +828,84 @@ def create_hook_card_frame(
             outline=border, width=max(3, int(height * 0.004)),
         )
     if stat_line:
-        stat_font = ImageFont.truetype(font_path, stat_font_size)
-        stat_y = avatar_y + avatar_size + int(height * 0.06)
         draw.text(
             (width // 2, stat_y), str(stat_line),
             fill="#fbbf24", font=stat_font, anchor="mm",
         )
-    brand_font = ImageFont.truetype(font_path, max(20, int(height * 0.028)))
     if reporting_line:
-        reporting_font = ImageFont.truetype(font_path, max(18, int(height * 0.026)))
         draw.text(
-            (width // 2, int(height * 0.885)), str(reporting_line),
+            (width // 2, reporting_y), str(reporting_line),
             fill="#cbd5e1", font=reporting_font, anchor="mm",
         )
     draw.text(
-        (width // 2, int(height * 0.93)), "《幣看深潛》｜以太喵 × 比特汪",
+        (width // 2, brand_y), "《幣看深潛》｜以太喵 × 比特汪",
         fill="#94a3b8", font=brand_font, anchor="mm",
     )
     image.save(output_path)
+    # 實測幾何驗收：任一文字行溢出畫框、重疊或被金框切到即不通過。
+    issues = []
+    if "".join(title_lines) != title_text:
+        issues.append("title_truncated_by_wrap")
+    if title_measured_width > title_max_width:
+        issues.append("title_overflows_frame")
+    for name, box in bottom_boxes.items():
+        if box[0] < inset or box[2] > width - inset:
+            issues.append(f"{name}_line_overflows_frame")
+    if "stat" in bottom_boxes and "reporting" in bottom_boxes:
+        if bottom_boxes["stat"][3] > bottom_boxes["reporting"][1] - 8:
+            issues.append("stat_line_overlaps_reporting_line")
+    if "reporting" in bottom_boxes:
+        if bottom_boxes["reporting"][3] > bottom_boxes["brand"][1] - 8:
+            issues.append("reporting_line_overlaps_brand_line")
+    if bottom_boxes["brand"][3] > frame_inner_bottom - 8:
+        issues.append("brand_line_cut_by_frame")
+    named_boxes = [("title", box) for box in title_bboxes] + [
+        (name, box) for name, box in bottom_boxes.items()
+    ]
+    for first in range(len(named_boxes)):
+        for second in range(first + 1, len(named_boxes)):
+            first_box = named_boxes[first][1]
+            second_box = named_boxes[second][1]
+            if (
+                first_box[0] < second_box[2] - 4
+                and second_box[0] < first_box[2] - 4
+                and first_box[1] < second_box[3] - 4
+                and second_box[1] < first_box[3] - 4
+            ):
+                issues.append(
+                    f"text_overlap:{named_boxes[first][0]}:{named_boxes[second][0]}"
+                )
     return output_path, {
         "title": str(title),
+        "title_lines": list(title_lines),
         "title_font_size": title_font_size,
+        "title_font_shrunk": title_font_shrunk,
+        "title_measured_width_px": int(title_measured_width),
+        "title_max_width_px": int(title_max_width),
+        "title_fits_one_line": len(title_lines) == 1,
         "title_height_ratio": round(title_font_size / float(height), 3),
         "avatar_group_width_ratio": round(group_width / float(width), 3),
+        "avatar_size_px": int(avatar_size),
         "stat_line": str(stat_line),
+        "stat_line_bbox": (
+            [int(value) for value in bottom_boxes["stat"]]
+            if "stat" in bottom_boxes else None
+        ),
         "reporting_line": str(reporting_line or ""),
+        "reporting_line_bbox": (
+            [int(value) for value in bottom_boxes["reporting"]]
+            if "reporting" in bottom_boxes else None
+        ),
+        "brand_line_bbox": [int(value) for value in bottom_boxes["brand"]],
+        "frame_inner_bottom_y": int(frame_inner_bottom),
+        "brand_line_clear_of_frame": bool(
+            bottom_boxes["brand"][3] <= frame_inner_bottom - 8
+        ),
+        "no_text_overlap": not any(
+            issue.startswith("text_overlap") for issue in issues
+        ),
+        "geometry_ok": not issues,
+        "geometry_issues": issues,
         "duration_seconds": HOOK_CARD_SECONDS,
     }
 
@@ -692,6 +998,13 @@ def render_intro_with_hook_card(
         reporting_line=reporting_line,
         output_path="hook_card.png",
     )
+    # Hook 卡版型驗收關卡（第六輪）：標題截斷／文字重疊／被金框切到時
+    # 大聲失敗，不再靜默產出切字的卡；audit 寫進例外訊息供除錯。
+    if not hook_audit.get("geometry_ok"):
+        raise RuntimeError(
+            "Hook 卡版型驗收失敗，拒絕渲染："
+            + json.dumps(hook_audit, ensure_ascii=False)
+        )
     subprocess.run(
         [
             ffmpeg, "-y", "-loop", "1", "-framerate", str(fps),
@@ -720,6 +1033,50 @@ def render_intro_with_hook_card(
         import shutil
         shutil.copy2(output_path, "assets/branding/main_intro.mp4")
     return output_path, dict(hook_audit, intro_duration_seconds=duration)
+
+
+def _bed_leading_silence_seconds(bed_audio_path, *, ffmpeg="ffmpeg",
+                                 noise_db=-40.0, max_offset=5.0):
+    """量床音樂開頭淡入靜音長度（秒）。
+
+    custom_bgm.mp3 前約 0.75 秒近靜音（0–0.5s 約 −61 dBFS），片尾若從
+    0 秒取音，開頭 0.75 秒就是近靜音空隙（run 49131675876：Shorts
+    7.87–8.6s 達 −66.5 dBFS，空隙 baked 在 short_outro.mp4 本身）。
+    回傳第一段非靜音起點；量不到、無前導靜音或檔案缺失時回 0.0（舊行為）。
+    """
+    if not bed_audio_path or not os.path.isfile(bed_audio_path):
+        return 0.0
+    try:
+        result = subprocess.run(
+            [ffmpeg, "-nostdin", "-i", str(bed_audio_path),
+             "-af", f"silencedetect=noise={float(noise_db):.1f}dB:d=0.05",
+             "-f", "null", "-"],
+            capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return 0.0
+    output = (result.stderr or "") + (result.stdout or "")
+    first_start = None
+    first_end = None
+    for line in output.splitlines():
+        if "silence_start:" in line:
+            try:
+                first_start = float(line.rsplit("silence_start:", 1)[1].strip())
+            except ValueError:
+                first_start = None
+        elif "silence_end:" in line and first_start is not None:
+            try:
+                first_end = float(
+                    line.split("silence_end:", 1)[1].split("|")[0].strip()
+                )
+            except ValueError:
+                first_end = None
+            break
+    if first_start is None or first_end is None:
+        return 0.0
+    if first_start > 0.05:
+        return 0.0
+    return max(0.0, min(float(first_end), float(max_offset)))
 
 
 def create_short_outro_video(
@@ -805,8 +1162,21 @@ def create_short_outro_video(
 
     image.save(frame_path)
     if bed_audio_path and os.path.isfile(bed_audio_path):
+        # 床音樂開頭若有淡入靜音，片尾改從第一個可聞點取音（run
+        # 49131675876：custom_bgm 前 0.75s 近靜音，結尾音樂須緊接口播，
+        # 不得留近靜音空隙）。量不到時維持從 0 秒取音（舊行為）。
+        bed_offset = _bed_leading_silence_seconds(bed_audio_path, ffmpeg=ffmpeg)
+        if bed_offset > 0:
+            print(
+                f"[Shorts Outro] 床音樂開頭 {bed_offset:.2f}s 近靜音，"
+                "片尾改從該處取音，避免結尾空隙。"
+            )
         # 循環讀取再截到片尾長：即使傳入的音樂比片尾短也不會把片尾截短。
-        audio_inputs = ["-stream_loop", "-1", "-i", str(bed_audio_path)]
+        # -ss 放在 -i 之前：每個循環都從可聞點起播，不是只跳過第一輪。
+        audio_inputs = [
+            "-stream_loop", "-1", "-ss", f"{bed_offset:.3f}",
+            "-i", str(bed_audio_path),
+        ]
         audio_filters = [
             f"[1:a]volume={float(bed_volume):.4f},atrim=0:{float(duration):.3f},"
             "aformat=sample_rates=48000:channel_layouts=stereo[a]"
