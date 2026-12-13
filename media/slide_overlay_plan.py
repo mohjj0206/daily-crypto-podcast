@@ -39,7 +39,10 @@ COLUMN_TITLE_FONTS = (50, 46, 42, 38, 36)
 # 也不把字縮到 42px 以下上屏。字級階梯只在 42px 以上找能排下的最大字級。
 BODY_FONT_FLOOR_PX = 42
 BODY_FONTS = (46, 44, 42)
-BEAT_FONTS = (34, 32, 30, 28)
+# 逐句重點（beats）同樣不得低於 42px：舊階梯 (34, 32, 30, 28) 是 run
+# 49093969374 驗收量到 30px 小字的來源之一（beats 模式只在長頁／B-roll
+# 場景啟用，字縮到 28px 仍照常上屏，audit 卻只看 truncated 旗標）。
+BEAT_FONTS = (46, 44, 42)
 TITLE_LINE_HEIGHT = 1.3
 BODY_LINE_HEIGHT = 1.38
 FADE_SECONDS = 0.3
@@ -523,6 +526,29 @@ def manual_media_size(position):
     return int(panel["mediaWidth"]), int(panel["mediaHeight"])
 
 
+def validate_overlay_plan_fonts(plan):
+    """像素級驗收：檢查一份 overlay plan 的每個非標題文字字級。
+
+    回傳問題字串清單（空＝全部 ≥42px）。不只信 audit 自報的 truncated
+    旗標：字級本身就是計畫裡的宣告值，低於 42px 即為不合格，不論有無截斷。
+    標題另有 36–58px 階梯（長標題換行用），不在此限。
+    """
+    plan = plan if isinstance(plan, dict) else {}
+    issues = []
+    for item in plan.get("texts") or []:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "")
+        size = item.get("fontSize")
+        if kind == "title" or not isinstance(size, (int, float)):
+            continue
+        if float(size) < BODY_FONT_FLOOR_PX:
+            issues.append(
+                f"small_text:{item.get('id')}:{int(size)}px_below_{BODY_FONT_FLOOR_PX}_floor"
+            )
+    return issues
+
+
 def build_overlay_plan(
     *, title="", points=None, body="", duration=12.0, media_role="broll",
     composition="full_bleed", manual_position="right", narration_segments=None,
@@ -826,6 +852,8 @@ def build_overlay_plan(
             findings.append("overlay_text_below_safe_area:" + item["id"])
         if abs(item["x"]) + item["width"] / 2.0 > CANVAS_WIDTH / 2.0 + 0.5:
             findings.append("overlay_text_outside_canvas:" + item["id"])
+    # 字級下限是計畫自己的宣告值，直接量測，不只信 truncated 旗標。
+    findings.extend(validate_overlay_plan_fonts({"texts": texts}))
 
     # 極短場景的保護：任何出現／變暗時間都不得晚於本幕結束。
     latest_key = max(0.0, duration - 0.05)
