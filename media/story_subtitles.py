@@ -37,11 +37,21 @@ def fmt_ass(seconds):
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
+def _display_text(presentation, value):
+    """顯示用文字：優先 presentation.display_text（不套 AI→自動化等純發音
+    規則）；不存在時退回 sanitize_text（舊版 stub 相容）。"""
+    display = getattr(presentation, "display_text", None) or presentation.sanitize_text
+    return display(str(value or ""))
+
+
 def clean_subtitle_text(text, presentation):
-    """Remove subtitle punctuation after preserving spoken semantic boundaries."""
-    source = presentation.strip_bracket_tags(
-        presentation.sanitize_text(str(text or ""))
-    )
+    """Remove subtitle punctuation after preserving spoken semantic boundaries.
+
+    字幕是顯示文字：用 display_text，不套 AI→自動化等純發音規則，
+    字幕用詞與劇本／投影片保持一致。display_text 不存在時（如舊版
+    呼叫端只帶 sanitize_text 的 stub）退回 sanitize_text，不拋錯。
+    """
+    source = presentation.strip_bracket_tags(_display_text(presentation, text))
     return clean_caption_text(source)
 
 
@@ -159,7 +169,7 @@ def build_ass(events, out_path, *, main_width, main_height, media_engine, presen
         if not clean:
             continue
         spoken_source = presentation.strip_bracket_tags(
-            presentation.sanitize_text(str(spoken or ""))
+            _display_text(presentation, spoken)
         )
         chunks = build_caption_lines(
             spoken_source,
