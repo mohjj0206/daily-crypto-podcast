@@ -380,6 +380,9 @@ def alternate_daily_layout(slide, current_layout):
     數字含千分位逗號與億／萬／枚單位（3,170萬美元、1,211枚）。
     """
     slide = slide or {}
+    if current_layout == "chart_spotlight":
+        # 圖表頁相鄰時畫面是不同數據圖（續頁輪替），不改成文字版型。
+        return current_layout
     title = str(slide.get("title") or "")
     body = str(slide.get("body") or slide.get("content") or "")
     context = title + " " + body
@@ -597,7 +600,25 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
                     line, value, label = pick
                     elements.setdefault("label", label or title_text or line)
                     elements.setdefault("value", value)
-                    elements.setdefault("context", lines[0] if lines else "")
+            # 小框不得只有一個大數字（第六輪 metric 小框 83.0s）：context
+            # 取與標題不重疊的數據句，第二個量級數字補成對照卡，讓
+            # episode.tsx 的 metric 分支畫出兩張有內容的卡。
+            ordered, _distinct = _data_lines(lines)
+            if not elements.get("context"):
+                context_line = next(
+                    (item for item in ordered
+                     if str(elements.get("value") or "") not in item),
+                    ordered[0] if ordered else "",
+                )
+                if context_line:
+                    elements["context"] = context_line
+            if elements.get("value") and not elements.get("comparison_value"):
+                for item in ordered:
+                    token = _metric_number_token(item)
+                    if token and token[0] != str(elements.get("value")):
+                        elements.setdefault("comparison_label", token[1] or item)
+                        elements.setdefault("comparison_value", token[0])
+                        break
         else:
             cards = elements.get("cards") if isinstance(elements.get("cards"), list) else []
             if len(cards) < 2:
@@ -622,11 +643,23 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
                 if len(built) >= 2:
                     elements["cards"] = built
     elif layout == "news_highlight":
-        if not elements.get("headline") or not elements.get("excerpt"):
-            elements.setdefault("source", "幣看深潛")
-            elements.setdefault("headline", title_text)
-            elements.setdefault("excerpt", lines[0] if lines else "")
-            elements.setdefault("takeaway", lines[-1] if len(lines) > 1 else "")
+        # 「核心證據」框不得是標題重播＋自引來源（第六輪 89.0s 空框）：
+        # headline 取與標題不重疊的數據句，excerpt／takeaway 取其餘不同
+        # 口播短句，source 沒有真實外部來源就留空，不寫「幣看深潛」自引。
+        ordered, distinct = _data_lines(lines)
+        headline = str(elements.get("headline") or "").strip()
+        if not headline or _text_covered_by(headline, title_text):
+            headline = ordered[0] if ordered else headline or title_text
+            elements["headline"] = headline
+        rest = [line for line in distinct if line != headline]
+        if not elements.get("excerpt"):
+            elements["excerpt"] = "；".join(rest[:2])
+        if not elements.get("takeaway"):
+            tail = [line for line in rest[2:] if line not in elements["excerpt"]]
+            elements["takeaway"] = tail[-1] if tail else (rest[-1] if len(rest) > 2 else "")
+        if str(elements.get("source") or "").strip() in ("幣看深潛", "幣圈報報"):
+            elements["source"] = ""
+        elements.setdefault("supporting_points", rest[:3])
     elif layout in ("timeline", "timeline_steps", "timeline_visual"):
         events = elements.get("events") if isinstance(elements.get("events"), list) else []
         if len(events) < 2:
@@ -694,6 +727,157 @@ def synthesize_visual_elements(layout, title, body, visual_elements):
                 if not _text_covered_by(line, title_text) and line != quote_text
             ])
     return elements
+
+
+# 每日已生成的數據圖表（build_and_upload 無條件生成 chart_bars／chart_dual
+# 與技術圖 price／rsi，main_renderer 依 slide["chart"] 對應 chart_paths）。
+# 第六輪根因：Muse 快取劇本的 visual_slides 只有 title／body，沒有 chart／
+# chart_spec／visual_type，chart_path 全為 None，圖表 PNG 生成了卻 0 張上屏；
+# Gemini 路徑也只有編輯模型主動給 chart_spec 時才有圖。這裡在規劃層依內容
+# 相關性確定性指派：chart（ctype 保底 PNG）＋chart_spec（editorial 圖優先）
+# ＋visual_type="chart"（否則 B-roll 會在 _select_source_media 蓋掉圖表）。
+_DATA_CHART_TYPES = ("btc_structure", "bars", "dual", "btc_rsi")
+_DATA_CHART_SPECS = {
+    "btc_structure": {"dataset": "btc_price", "chart_type": "line",
+                      "title": "BTC 價格走勢", "y_label": "USD", "period": "最近日線"},
+    "bars": {"dataset": "major_coin_24h", "chart_type": "bar",
+             "title": "六大主流幣 24H 漲跌幅", "y_label": "%", "period": "24H"},
+    "dual": {"dataset": "btc_eth_relative", "chart_type": "line",
+             "title": "BTC 與 ETH 相對強弱", "y_label": "指數化", "period": "最近日線"},
+    "btc_rsi": {"dataset": "btc_rsi", "chart_type": "line",
+                "title": "BTC 14 日 RSI", "y_label": "RSI", "period": "最近日線"},
+    "stablecoin": {"dataset": "stablecoin_mcap", "chart_type": "line",
+                   "title": "穩定幣總市值走勢", "y_label": "USD", "period": "最近日線"},
+    "volume": {"dataset": "btc_spot_volume", "chart_type": "area",
+               "title": "BTC 現貨成交額走勢", "y_label": "USD", "period": "最近日線"},
+}
+
+
+def _data_chart_candidate(slide):
+    """依標題＋內文＋口播判斷最相關的數據圖表，回傳 (score, chart_type)。"""
+    text = " ".join(str(slide.get(key) or "") for key in
+                    ("title", "body", "_narration_text"))
+    title = str(slide.get("title") or "")
+    scores = {}
+
+    def add(chart_type, points):
+        scores[chart_type] = scores.get(chart_type, 0) + points
+
+    if re.search(r"RSI|超賣|超買|相對強弱指標", text, flags=re.I):
+        add("btc_rsi", 5)
+    if "穩定幣" in text:
+        add("stablecoin", 5)
+    coin_symbols = {symbol for symbol in ("BTC", "ETH", "SOL", "XRP", "ADA", "ZEC")
+                    if symbol in text}
+    if re.search(r"六大|主流幣|資金輪動|幣種比較|山寨幣|漲跌幅比較", text):
+        add("bars", 5)
+    elif len(coin_symbols) >= 3:
+        add("bars", 4)
+    if ("以太" in text or "ETH" in text) and ("比特幣" in text or "BTC" in text):
+        add("dual", 4)
+    elif re.search(r"以太幣|ETH", text):
+        add("dual", 2)
+    if re.search(r"成交量|成交額|量能|現貨量", text):
+        add("volume", 3)
+    btc_context = bool(re.search(r"比特幣|BTC", text))
+    price_context = bool(re.search(
+        r"美元|價格|爆倉|槓桿|支撐|壓力|均線|回撤|跌破|站回|反彈|走勢|"
+        r"清算|多單|空單|資金費率|恐懼|貪婪|情緒", text))
+    if btc_context and price_context:
+        add("btc_structure", 4)
+    if re.search(r"\d[\d,]*\s*(?:美元|USD)", title):
+        add("btc_structure", 3)
+    if not scores:
+        return 0, ""
+    chart_type = max(scores, key=lambda key: scores[key])
+    return scores[chart_type], chart_type
+
+
+def _apply_data_chart(slide, chart_type):
+    slide["chart"] = chart_type
+    slide.setdefault("chart_spec", dict(_DATA_CHART_SPECS[chart_type]))
+    slide["layout"] = "chart_spotlight"
+    slide["layout_type"] = "chart_spotlight"
+    slide["_layout_type_explicit"] = True
+    slide["composition"] = "chart_support"
+    # ctype 保底 PNG 無條件存在，可直接鎖 visual_type；spec-only 圖
+    # （stablecoin／volume）等 build_and_upload 生成成功才鎖，避免生成
+    # 失敗時連 B-roll 都被擋掉、只剩空框。
+    if chart_type in _DATA_CHART_TYPES:
+        slide["visual_type"] = "chart"
+    slide["_data_chart_assigned"] = chart_type
+
+
+def assign_daily_data_charts(slides, *, max_charts=5):
+    """保證 Daily 有數據圖表上屏（第七輪）：依相關性指派至多 max_charts 張。
+
+    已有 chart_path／chart_spec／真數據 chart 的頁先計入；相關性不足時
+    仍保底 2 張（開場市場頁 BTC 價格圖＋一張帶數字的頁），因為 Daily 是
+    市場日報、價格圖與當日口播必然相關——第六輪 0 張圖表、空框 54.1%
+    就是沒有這道保底。相鄰頁盡量不連續放圖（持有拆分的續頁另行輪替）。
+    回傳指派紀錄清單（供 audit／測試），原地修改 slides。
+    """
+    slides = [slide for slide in (slides or []) if isinstance(slide, dict)]
+    if not slides:
+        return []
+    assigned = []
+    chosen_indexes = set()
+    for index, slide in enumerate(slides):
+        existing = str(slide.get("chart") or "")
+        if slide.get("chart_path") or slide.get("chart_spec") or existing in _DATA_CHART_TYPES:
+            chart_type = existing if existing in _DATA_CHART_SPECS else "btc_structure"
+            _apply_data_chart(slide, chart_type)
+            chosen_indexes.add(index)
+            assigned.append({"slide": index + 1, "chart": chart_type, "reason": "existing"})
+    limit = max(1, min(int(max_charts or 4), len(slides)))
+    ranked = sorted(
+        ((score, -index, index, chart_type)
+         for index, slide in enumerate(slides)
+         if index not in chosen_indexes
+         and (slide.get("_visual_number_alignment") or {}).get("status") != "fallback"
+         for score, chart_type in [_data_chart_candidate(slide)]
+         if score >= 3),
+        reverse=True,
+    )
+    for score, _neg, index, chart_type in ranked:
+        if len(chosen_indexes) >= limit:
+            break
+        # 相鄰同型圖表不連派（兩張 BTC 價格圖連放）；高相關（≥5，專屬
+        # 數據集如 RSI／穩定幣／六幣）且不同型時不因相鄰被擋。
+        adjacent_types = {
+            str(slides[chosen].get("chart") or "")
+            for chosen in chosen_indexes if abs(index - chosen) == 1
+        }
+        if chart_type in adjacent_types:
+            continue
+        if score < 5 and adjacent_types:
+            continue
+        _apply_data_chart(slides[index], chart_type)
+        chosen_indexes.add(index)
+        assigned.append({"slide": index + 1, "chart": chart_type,
+                         "reason": f"relevance:{score}"})
+    # 保底：至少 2 張（頁數不足時 1 張）。先補開場頁，再補帶數字的後段頁。
+    floor = min(2, len(slides)) if len(slides) >= 4 else 0
+    if len(chosen_indexes) < floor and 0 not in chosen_indexes:
+        _apply_data_chart(slides[0], "btc_structure")
+        chosen_indexes.add(0)
+        assigned.append({"slide": 1, "chart": "btc_structure", "reason": "floor_opening"})
+    if len(chosen_indexes) < floor:
+        fallback = next(
+            (index for index in range(len(slides) - 1, 0, -1)
+             if index not in chosen_indexes
+             and _metric_number_token(
+                 str(slides[index].get("title") or "") + str(slides[index].get("body") or ""))),
+            next((index for index in range(len(slides) - 1, 0, -1)
+                  if index not in chosen_indexes), None),
+        )
+        if fallback is not None:
+            chart_type = "bars" if fallback % 2 else "dual"
+            _apply_data_chart(slides[fallback], chart_type)
+            chosen_indexes.add(fallback)
+            assigned.append({"slide": fallback + 1, "chart": chart_type,
+                             "reason": "floor_fallback"})
+    return sorted(assigned, key=lambda row: row["slide"])
 
 
 def plan_daily_slides(mdata, show_dca, show_format, dca_body=""):
@@ -1079,6 +1263,14 @@ def fill_slide_bodies_from_narration(slides, full_script):
                         f"[Slide Evidence Sync] 第 {index} 張移除未經口播支持的視覺數值 "
                         f"{missing_numbers}；保留 {layout or '原'} 版型。"
                     )
+    # 數據圖表指派（第七輪）：fill 是 Muse 快取與 Gemini 兩條路徑都會走、
+    # 且在 build_and_upload 的 editorial chart 生成之前執行的規劃點；
+    # 在這裡指派 chart／chart_spec／visual_type，圖表才真的進時間軸。
+    chart_assignments = assign_daily_data_charts(slides)
+    if chart_assignments:
+        print("[Data Chart] 指派數據圖表上屏：" + "；".join(
+            f"S{row['slide']}={row['chart']}({row['reason']})"
+            for row in chart_assignments))
     return slides
 
 
@@ -1469,6 +1661,8 @@ def episode_branch_for_layout(layout, *, has_chart_points=False):
     （run 49093969374 項目 14）。
     """
     value = str(layout or "").strip().lower()
+    if "chart_spotlight" in value:
+        return "chart"
     if "bar" in value:
         return "bar" if has_chart_points else "metric"
     if "metric" in value or value == "data" or "chart" in value:
@@ -1503,10 +1697,23 @@ def split_continuation_layout(original_layout, chunk_items):
     texts = [str(item.get("text") or "") for item in (chunk_items or []) if isinstance(item, dict)]
     number_count = sum(1 for text in texts if _metric_number_token_loose(text))
     candidates = []
+    if original_branch == "chart":
+        # 圖表頁續頁先引言卡（數據句要點）：metric 續頁常與下一原頁的
+        # metric 版型連鎖同分支（第七輪實測 row8→9→10 evidence 連續）。
+        candidates.append("quote_impact")
     if number_count >= 2:
         candidates.append("metric_cards")
-    candidates.append("news_highlight")
+    elif number_count == 1:
+        candidates.append("metric_spotlight")
+    joined = " ".join(texts)
+    if re.search(r"時間線|歷程|演進|此前|隨後", joined):
+        candidates.append("timeline")
+    if re.search(r"流程|第一步|第二步|如何運作", joined):
+        candidates.append("process_flow")
+    # quote 在 news 之前：證據卡已是第六輪空框大宗，續頁優先引言卡
+    # （已補數據句要點），news 只作最後備選。
     candidates.append("quote_impact")
+    candidates.append("news_highlight")
     for candidate in candidates:
         if episode_branch_for_layout(candidate) != original_branch:
             return candidate
@@ -1530,6 +1737,10 @@ def resolve_episode_branch(
     回傳 (render_layout, branch)。
     """
     branch = episode_branch_for_layout(layout, has_chart_points=has_chart_points)
+    if branch == "chart":
+        # 圖表頁的畫面是數據圖本身（續頁已輪替不同圖），不因相鄰同分支
+        # 改成文字版型——改了 layout 圖表仍上屏，只會讓 audit 說謊。
+        return layout, branch
     if branch != prev_branch:
         return layout, branch
     candidates = []
@@ -1660,6 +1871,9 @@ def split_long_slide_pages(
     holds_before, holds_after = [], []
     pages_added = 0
     slides = list(slides or [])
+    # 安全網：沒走 fill_slide_bodies_from_narration 的 slides 也要有圖表
+    # 指派（冪等；已有 chart 的頁只會被重新確認）。
+    assign_daily_data_charts(slides)
     for index, slide in enumerate(slides):
         slide = slide if isinstance(slide, dict) else {}
         start_pos = anchors[index] if index < len(anchors) else 0.0
@@ -1796,6 +2010,16 @@ def split_long_slide_pages(
                 page["layout_type"] = continuation
                 page["_layout_type_explicit"] = True
                 page["_split_visual_variant"] = continuation
+                # 圖表頁的續頁不連放同一張圖（第七輪）：清掉繼承的
+                # chart／chart_path／visual_type，續頁走內容版型
+                # （數據卡／證據卡已補真內容），原頁圖表已上屏。
+                if slide.get("chart") or slide.get("chart_path"):
+                    page.pop("chart_path", None)
+                    page.pop("chart_spec", None)
+                    page["chart"] = None
+                    if page.get("visual_type") == "chart":
+                        page["visual_type"] = "broll"
+                    page.pop("_data_chart_assigned", None)
                 page["visual_elements"] = {}
                 page["body_source"] = "split_long_slide_page"
                 page["_split_from"] = index + 1
