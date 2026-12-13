@@ -418,8 +418,11 @@ def fetch_pixabay_image(
     valid_types = ("photo",)
     if not queries or not valid_types:
         return None
-    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+    from media.broll_visual_relevance import (
+        score_image_relevance, is_image_score_cached, normalise_visual_evidence,
+    )
     from media.broll_query import score_editor_keyword_match
+    from media.broll_constants import is_rejected_asset
 
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
@@ -446,8 +449,17 @@ def fetch_pixabay_image(
             )
         ]
         for item in cached:
-            # Editor rule first: keyword score decides acceptance; CLIP only
-            # vetoes a clearly unrelated image (mean similarity < 0.10).
+            # 黑名單優先：驗收已拒的圖片不得再進片（第五輪：本函式是
+            # Special Topic／topic-art 路徑的直接入口，不經 broll_engine
+            # 的攔截，所以這裡自己查；本地優先的 Daily 路徑不走這裡）。
+            if is_rejected_asset(
+                item.get("source_id"), item.get("source_url"), item.get("path")
+            ):
+                print(f"[Asset Library] 圖片已在黑名單，跳過：{os.path.basename(item['path'])}")
+                continue
+            # Editor rule first, then the single 0.22 CLIP gate (persisted
+            # evidence is re-judged; the old 0.10 "wholly unrelated" veto
+            # admitted 0.10–0.22 weak matches).
             keyword = score_editor_keyword_match(item, [query])
             if not keyword.get("accepted"):
                 continue
@@ -460,10 +472,12 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                 evidence = score_image_relevance(item["path"], query)
-                if evidence.get("available"):
-                    set_visual_screening(item, query, evidence, model_id)
-            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
-                print(f"[Asset Library] 圖片與主題完全無關（CLIP {evidence.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
+            checked = normalise_visual_evidence(evidence)
+            if evidence is not None and evidence.get("available"):
+                # 存正規化後的證據（0.22 門檻），不讓舊門檻分數繼續流傳。
+                set_visual_screening(item, query, checked, model_id)
+            if not checked.get("available") or not checked.get("accepted"):
+                print(f"[Asset Library] 圖片未過 0.22 視覺門檻（CLIP {checked.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
                 continue
             print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
             return item["path"]
@@ -503,6 +517,11 @@ def fetch_pixabay_image(
                 candidate_source_id = f"pixabay-image:{image_type}:{hit.get('id')}"
                 if candidate_source_id in excluded_sources:
                     continue
+                if is_rejected_asset(
+                    candidate_source_id, hit.get("pageURL"), None
+                ):
+                    print(f"[Asset Library] Pixabay 圖片已在黑名單，跳過：{candidate_source_id}")
+                    continue
                 hit_tags = str(hit.get("tags") or "")
                 keyword = score_editor_keyword_match(
                     {"title": hit_tags, "tags": hit_tags, "creator": hit.get("user")},
@@ -534,8 +553,9 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                     evidence = score_image_relevance(temporary, query)
-                    if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
-                        print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
+                    checked = normalise_visual_evidence(evidence)
+                    if not checked.get("available") or not checked.get("accepted"):
+                        print(f"[Asset Library] 拒絕未過 0.22 視覺門檻的 {image_type}（CLIP {checked.get('score')}）：{hit.get('tags', '')}")
                         continue
                     record = register_asset_file(
                         temporary, media_type="image", provider="Pixabay",
@@ -550,11 +570,11 @@ def fetch_pixabay_image(
                     )
                     if record:
                         set_visual_screening(
-                            record, query, evidence,
+                            record, query, checked,
                             "open_clip:ViT-B-32:laion2b_s34b_b79k",
                         )
                         mark_asset_used(record)
-                        print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {evidence.get('score')})")
+                        print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {checked.get('score')})")
                         return os.path.join(ROOT, record["relative_path"])
                 except Exception as error:
                     print(f"[Asset Library] Pixabay 圖片下載／驗證失敗：{type(error).__name__}")
