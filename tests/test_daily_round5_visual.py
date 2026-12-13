@@ -394,7 +394,8 @@ class VisualQaNearStaticTest(unittest.TestCase):
 
     def test_static_dark_segment_measured_with_correct_seconds(self):
         """合成靜態暗段必須被量出：10 幀相同暗色（亮度 20）以 3 秒間隔
-        抽樣，相鄰差 0、持續 27 秒 → 近靜止 27 秒、疑似空框 27 秒。
+        抽樣，相鄰差 0、持續 27 秒 → 近靜止 27 秒；疑似空框以每幀
+        覆蓋一個 interval 計（第七輪像素分類），10 幀 × 3 秒 = 30 秒。
         舊程式：沒有 near_static／empty_box 欄位（KeyError）。"""
         from media.visual_qa import analyze_frame_samples
 
@@ -404,7 +405,7 @@ class VisualQaNearStaticTest(unittest.TestCase):
         )
         self.assertEqual(result["near_static_seconds_total"], 27.0, result)
         self.assertEqual(result["longest_near_static_seconds"], 27.0, result)
-        self.assertEqual(result["empty_box_like_seconds_total"], 27.0, result)
+        self.assertEqual(result["empty_box_like_seconds_total"], 30.0, result)
         self.assertEqual(len(result["near_static_segments"]), 1, result)
         segment = result["near_static_segments"][0]
         self.assertEqual(segment["start_seconds"], 0.0, result)
