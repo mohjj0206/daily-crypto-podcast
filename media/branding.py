@@ -322,8 +322,11 @@ def create_outro_frame(
     draw.rectangle((inset, inset, width - inset, height - inset), outline=border, width=max(2, int(6 * scale)))
 
     avatar_size = avatar_size or int(440 * scale)
+    # 2026-12-13：logo 預設 y 從 28 改為金框下方。舊值 28 與頂部金框
+    # （inset=30、線寬 6，約 y=27–33）重疊，logo 的不透明黑底把頂部金框
+    # 中央 440px（x=740–1179）壓出缺口。改為 inset 下方留 18px 空隙。
     if avatar_position is None:
-        avatar_position = ((width - avatar_size) // 2, int(28 * scale))
+        avatar_position = ((width - avatar_size) // 2, inset + max(8, int(18 * scale)))
     if avatar_path and os.path.exists(avatar_path):
         with Image.open(avatar_path) as avatar:
             image.paste(
