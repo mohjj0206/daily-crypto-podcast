@@ -49,11 +49,61 @@ def truncate_thumb_main_title(text, max_chars=THUMB_MAIN_TITLE_MAX_CHARS):
     return truncated, True
 
 
+_SYSTEM_CJK_FONT_PATHS = (
+    r"C:\Windows\Fonts\msjh.ttc",
+    r"C:\Windows\Fonts\mingliu.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+)
+
+
+def _find_system_cjk_font():
+    """Locate a system CJK font (same search order as media_engine.get_system_font_path)."""
+    for path in _SYSTEM_CJK_FONT_PATHS:
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def thumb_title_fits(hook, font_path, max_width, max_lines=2, min_size=30, height=720):
+    """Adaptive-fit check for a thumbnail title: full text, no truncation.
+
+    Tries font sizes from 112 down to min_size and returns (fits, size, lines).
+    A title fits when it wraps into at most max_lines lines, every line fits
+    max_width, and the total height fits 48% of the thumbnail height. This is
+    the single source of truth for both drawing and mobile validation, so the
+    drawn title and the checked title can never disagree again.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+    raw = re.sub(r"\s+", " ", str(hook or "")).strip()
+    if not raw:
+        return False, min_size, []
+    image = Image.new("RGB", (1280, 720))
+    draw = ImageDraw.Draw(image)
+    for size in range(min(112, int(height * 0.19)), min_size - 1, -2):
+        candidate = ImageFont.truetype(font_path, size)
+        stroke = max(3, candidate.size // 13)
+        lines = split_thumb_title(raw, candidate, draw, max_width, max_lines=max_lines)
+        line_height = int(candidate.size * 1.22)
+        total_height = line_height * max(1, len(lines))
+        fits_width = all(
+            draw.textbbox((0, 0), line, font=candidate, stroke_width=stroke)[2] <= max_width
+            for line in lines
+        )
+        if lines and len(lines) <= max_lines and fits_width and total_height <= int(height * 0.48):
+            return True, size, lines
+    return False, min_size, split_thumb_title(raw, ImageFont.truetype(font_path, min_size), draw, max_width, max_lines=max_lines)
+
+
 def validate_thumb_mobile_readability(image, hook=None):
     """用 mobile_thumb_preview（360px）做手機預覽可讀檢查。
 
     不通過就回傳 ok=False 與原因，不靜默通過。檢查項目：360px 預覽可產出、
-    封面尺寸不小於 1280x720、縮圖主標不超過 5 字且不為空。
+    封面尺寸不小於 1280x720、縮圖主標非空且完整標題（不截斷）能以 ≥30px
+    字體在兩行內塞進標題區。舊的「主標 ≤5 字」規則已廢除——它就是標題
+    第三次被截斷的根因（2026-12-13）。
     """
     reasons = []
     try:
@@ -72,13 +122,23 @@ def validate_thumb_mobile_readability(image, hook=None):
         if not hook_text:
             reasons.append("縮圖主標為空")
         else:
-            # 截斷函式是字數上限的唯一事實來源：以截斷後的 hook 為準，且允許
-            # 因「補完整個拉丁／數字字串」而多出的字元（例如正確的「比特幣ETF」
-            # 是 6 字，不得誤報）。檢查不得另立一套字元數標準。
-            truncated_hook, _ = truncate_thumb_main_title(hook_text)
-            hook_chars = len(truncated_hook)
-            if not truncated_hook:
-                reasons.append("縮圖主標為空")
+            hook_chars = len(hook_text)
+            font_path = _find_system_cjk_font()
+            if font_path is None:
+                reasons.append("找不到系統中文字體，無法做像素級標題檢查")
+            else:
+                # 標題區保守寬度：背景圖佔 46% 時最窄（約 49% 寬），以此為準。
+                max_text_width = max(1, int(width * 0.49) - int(width * 0.07))
+                fits, _size, lines = thumb_title_fits(
+                    hook_text, font_path, max_text_width, max_lines=2, height=height,
+                )
+                if not fits:
+                    reasons.append(
+                        f"縮圖主標「{hook_text}」在 30px 字體下仍超過兩行或超出標題區，"
+                        "請改用更短的完整子句"
+                    )
+                elif len(lines) > 2:
+                    reasons.append(f"縮圖主標超過兩行（{len(lines)} 行）")
     return {
         "ok": not reasons,
         "preview_width": preview.size[0],
@@ -235,8 +295,11 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     import subprocess
 
-    # 縮圖主標強制最多 5 個大字：超過就截斷並記錄，不讓長標題上線。
-    hook, _thumb_truncated = truncate_thumb_main_title(hook)
+    # 縮圖主標不再截斷：完整標題用字數自適應字體＋最多兩行塞進標題區。
+    # 舊的 5 字截斷（truncate_thumb_main_title）就是標題第三次只剩「比特幣ETF」
+    # 的根因（2026-12-13）。若完整標題在 30px 下仍塞不進兩行，改用第一個
+    # 8-16 字的完整子句（不斷詞），絕不把詞切一半。
+    hook = re.sub(r"\s+", " ", str(hook or "")).strip()
 
     draw = ImageDraw.Draw(image)
     width, height = image.size
@@ -283,25 +346,26 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
         max_text_width = max(1, width - text_x - int(width * 0.06))
     # Reserve the right-side badge column so long headlines cannot be covered by badges.
     max_text_width = min(max_text_width, badge_x - text_x - max(24, int(width * 0.018)))
-    max_lines = 3
-    hook_font = ImageFont.truetype(font_path, 72)
-    hook_lines, chosen = [str(hook or "").strip()], False
-    for size in range(min(112, int(height * 0.19)), 29, -2):
-        candidate = ImageFont.truetype(font_path, size)
-        stroke = max(3, candidate.size // 13)
-        lines = split_thumb_title(hook, candidate, draw, max_text_width, max_lines=max_lines)
-        line_height = int(candidate.size * 1.22)
-        total_height = line_height * max(1, len(lines))
-        fits_width = all(
-            draw.textbbox((0, 0), line, font=candidate, stroke_width=stroke)[2] <= max_text_width
-            for line in lines
-        )
-        if lines and len(lines) <= max_lines and fits_width and total_height <= int(height * 0.48):
-            hook_font, hook_lines, chosen = candidate, lines, True
-            break
-    if not chosen:
+    max_lines = 2
+    fits, chosen_size, hook_lines = thumb_title_fits(
+        hook, font_path, max_text_width, max_lines=max_lines, height=height,
+    )
+    if not fits:
+        # 完整標題塞不進兩行：改用第一個 8-16 字的完整子句，絕不斷詞。
+        short_hook = _clause_thumb_hook(hook) or _fit_cjk_hook(hook, hook)
+        if short_hook and short_hook != hook:
+            print(f"[Thumbnail] 縮圖主標過長，改用完整子句「{short_hook}」")
+            hook = short_hook
+            fits, chosen_size, hook_lines = thumb_title_fits(
+                hook, font_path, max_text_width, max_lines=max_lines, height=height,
+            )
+    if fits:
+        hook_font = ImageFont.truetype(font_path, chosen_size)
+        chosen = True
+    else:
         hook_font = ImageFont.truetype(font_path, 30)
         hook_lines = split_thumb_title(hook, hook_font, draw, max_text_width, max_lines=max_lines)
+        chosen = False
     stroke_width = max(3, hook_font.size // 13)
     line_height = int(hook_font.size * 1.22)
     total_height = line_height * len(hook_lines)
@@ -366,15 +430,25 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
                 and font.size > 18
             ):
                 font = ImageFont.truetype(font_path, font.size - 2)
-            ink_w = _text_ink_width(draw, text, font)
+            ink_box = draw.textbbox((0, 0), text, font=font)
+            ink_w = ink_box[2] - ink_box[0]
+            ink_h = ink_box[3] - ink_box[1]
             text_x0 = cursor_x + (8 if prominent else 0)
             if prominent:
+                # Pill 高度跟著墨水高走：Noto CJK 的墨水高約為 font.size 的
+                # 1.3 倍，舊的固定 pill（bar_y+10 ~ bar_y+bar_height-10）配
+                # font.size 置中，數字下緣會溢出 pill（2026-12-13）。
+                pill_pad_y = 10
+                pill_h = min(bar_height - 4, ink_h + 2 * pill_pad_y)
+                pill_y0 = bar_y + max(0, (bar_height - pill_h) // 2)
                 draw.rounded_rectangle(
-                    (text_x0 - 12, bar_y + 10, text_x0 + ink_w + 12, bar_y + bar_height - 10),
+                    (text_x0 - 12, pill_y0, text_x0 + ink_w + 12, pill_y0 + pill_h),
                     radius=14, fill=fill,
                 )
+            # 以墨水框置中（減去 textbbox 的 top 偏移），不用 font.size 置中。
+            text_y = bar_y + (bar_height - ink_h) // 2 - ink_box[1]
             draw.text(
-                (text_x0, bar_y + (bar_height - font.size) // 2),
+                (text_x0, text_y),
                 text, font=font, fill="#ffffff" if prominent else "#e2e8f0",
             )
             cursor_x = text_x0 + ink_w + (12 + 20 if prominent else 12)
