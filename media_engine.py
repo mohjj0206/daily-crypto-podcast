@@ -73,11 +73,12 @@ def get_system_font_path():
 # ── 投影片時間與對話提取（相容介面） ──────────────────────────────
 
 
-def extract_dialogues_and_slide_anchors(script, slide_count):
+def extract_dialogues_and_slide_anchors(script, slide_count, visual_slides=None):
     return _extract_dialogues_and_slide_anchors(
         script,
         slide_count,
         normalize_dialogue=script_writer.normalize_long_term_terms,
+        visual_slides=visual_slides,
     )
 
 
