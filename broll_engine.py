@@ -26,6 +26,7 @@ from media.broll_query import (
 )
 from media.broll_visual_relevance import (
     score_video_relevance, is_video_score_cached, normalise_visual_evidence,
+    PRESCREEN_MEAN_SIMILARITY,
 )
 from media.broll_constants import (
     BROLL_REJECTED_SEEDS as _BROLL_REJECTED_SEED_VALUES,
@@ -79,7 +80,10 @@ _MAX_CANDIDATES_PER_REEL = 16
 # 的規則，讓 visual_relevance.accepted=false 的素材照樣上片（本輪
 # 7 支、28 秒）；0.10 否決已廢止，僅保留常數供 book curation 腳本使用。
 CLIP_EDITOR_VETO_FLOOR = 0.10
-CLIP_CLEAR_MATCH_SCORE = VISUAL_ACCEPTANCE_THRESHOLD
+# Selection is judged at the prescreen margin (0.235), not the finished
+# 0.22 gate: round 6 prescreen passed 37/37 while finished sampling
+# rejected 3 borderline scenes (0.215–0.2178). See broll_visual_relevance.
+CLIP_CLEAR_MATCH_SCORE = PRESCREEN_MEAN_SIMILARITY
 _EDITOR_SHORTLIST_PER_QUERY = 4
 # 原生動態底圖基底色：配合全頻道亮度下限（平均 40），不再用接近全黑的底色。
 NATIVE_FALLBACK_BASE_COLOR = "#1a2c47"
@@ -233,7 +237,7 @@ def topic_prep_needs(audit=None, manifest=None):
             seen_queries.append(query)
         event = str(item.get("event") or "")
         if event in ("pixabay_visual_screen", "library_visual_screen", "editor_visual_screen"):
-            checked = normalise_visual_evidence(item.get("visual_relevance") or {})
+            checked = normalise_visual_evidence(item.get("visual_relevance") or {}, prescreen=True)
             if checked.get("available") and not checked.get("accepted"):
                 rejected_by_query[query] = rejected_by_query.get(query, 0) + 1
         elif event == "selected":
@@ -573,22 +577,93 @@ def _pick_local_library_image(queries, orientation="", *, exclude_keys=None, exc
                 evidence = score_image_relevance(item["path"], query)
                 if evidence.get("available"):
                     media_asset_library.set_visual_screening(item, query, evidence, model_id)
-            # 圖片也用同一套 0.22 門檻（舊 0.10 只是「完全無關」否決，會放
-            # 行 0.10–0.22 的弱相關圖片；persisted 證據先以當下門檻重判）。
-            checked = normalise_visual_evidence(evidence)
+            # 圖片與影片同一把尺：預篩安全邊際 0.235（成片門檻 0.22 不變；
+            # 舊 0.10 只是「完全無關」否決，會放行弱相關圖片）。
+            checked = normalise_visual_evidence(evidence, prescreen=True)
+            _audit_broll(
+                "image_visual_screen", provider="asset_library", query=query,
+                asset_id=str(item.get("source_id") or ""),
+                visual_relevance=checked,
+            )
             if not checked.get("available") or not checked.get("accepted"):
                 continue
             print(f"[Asset Library] 命中語意驗證圖片（本地優先）：{query} -> {os.path.basename(item['path'])}")
-            return dict(item)
+            record = dict(item)
+            record["_visual_evidence"] = checked
+            return record
     return None
+
+
+def _score_image_candidate(image_path, query, record=None):
+    """CLIP-score one image candidate at the prescreen gate (same ruler as video).
+
+    Persisted evidence is re-judged, never trusted; budget is reserved only
+    for a fresh scoring. Returns the normalised evidence dict.
+    """
+    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+
+    model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+    evidence = None
+    if record:
+        evidence = media_asset_library.get_visual_screening(record, query, model_id)
+    if evidence is None:
+        if not is_image_score_cached(image_path, query):
+            allowed, reason, _snapshot = broll_budget.reserve("image_scores")
+            if not allowed:
+                evidence = {"available": False, "accepted": False, "score": 0.0,
+                            "reason": reason, "model": model_id}
+        if evidence is None:
+            evidence = score_image_relevance(image_path, query)
+            if record and evidence.get("available"):
+                media_asset_library.set_visual_screening(record, query, evidence, model_id)
+    checked = normalise_visual_evidence(evidence, prescreen=True)
+    _audit_broll(
+        "image_visual_screen", provider=(record or {}).get("provider") or "unknown",
+        query=query, asset_id=str((record or {}).get("source_id") or os.path.basename(image_path)),
+        visual_relevance=checked,
+    )
+    return checked
+
+
+def pinned_entity_query_for_text(text):
+    """Entity search phrase for a hand-prepared photo named in the text, or ''.
+
+    Daily scene queries are generic English phrases that lose the named
+    entity (塞勒/參議院/聯準會/高盛); the renderer prepends this phrase so
+    the pinned real photo can be matched and CLIP-scored for that scene.
+    """
+    entry = media_asset_library.match_pinned_photo(text)
+    return str(entry.get("entity_query") or "") if entry else ""
+
+
+def manual_seconds_from_manifest(slide_assets, slide_duration):
+    """Hand-prepared seconds among one slide's selected assets (audit accounting)."""
+    try:
+        cap = max(0.0, float(slide_duration or 0.0))
+    except (TypeError, ValueError):
+        cap = 0.0
+    total = 0.0
+    for item in slide_assets or []:
+        if isinstance(item, dict) and item.get("hand_prepared"):
+            try:
+                total += max(0.0, float(item.get("segment_seconds") or 0.0))
+            except (TypeError, ValueError):
+                continue
+    return round(min(cap, total), 3)
 
 
 @broll_budget.track_operation
 def fetch_pixabay_image_reel(
     keywords, duration_seconds, orientation=HORIZONTAL, image_types=None,
-    motion='slow_zoom_in', explicit_scenes=False,
+    motion='slow_zoom_in', explicit_scenes=False, pinned_only=False,
 ):
-    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
+    """將通過 OpenCLIP 預篩的照片（手動備料真實照片優先）製成慢速推鏡影片。
+
+    圖片與影片同一把 CLIP 尺：手動備料 pinned 照片、維基實體圖、本地庫與
+    Pixabay 圖片全部以預篩安全邊際 0.235 計分，未計分或未過門檻的圖片
+    不上片（第六輪 13 張圖片以 entity match 免計分上片、73.31s）。每張
+    上片圖片的 manifest 都帶實際分數，audit 可逐張核對。
+    """
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
@@ -612,24 +687,42 @@ def fetch_pixabay_image_reel(
     }
     image_search_keywords = image_queries if explicit_scenes else keywords
     local_only = broll_local_only_enabled()
+    raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
     image_path = None
     image_record = {}
-    image_from_wiki = False
+    image_evidence = None
+    image_source = ""
+    tried_sources = set()
     # 圖片也要過黑名單與無關類別：上一輪圖片路徑完全不查黑名單，
     # 園藝 staking 照片（2448146）就是這樣進了 slide 11。
     # 本地優先模式下，維基 live 抓取與 Pixabay 圖片搜尋都會對外連線，
-    # 一律改走本地庫（allow_live_fetch=False、_pick_local_library_image）；
-    # media_asset_library.fetch_pixabay_image 本身不在本次檔案範圍內、
-    # 無法在內部加關卡，所以本地優先時根本不呼叫它。
-    for _attempt in range(3):
+    # 一律改走本地庫（allow_live_fetch=False、_pick_local_library_image）。
+    for _attempt in range(4):
         candidate_path = None
         candidate_record = {}
-        if _attempt == 0:
-            # 若關鍵字或旁白明確提及人名、書名或特定建築物，優先查詢維基百科／Wikimedia Commons 對應實景或肖像，
-            # 未命中時再回退至 Pixabay 通用實景素材庫。
+        candidate_source = ""
+        if "pinned" not in tried_sources:
+            tried_sources.add("pinned")
+            # 手動備料真實照片優先：場景點名的人物／建築先用事前備好的
+            # 真實照片，不用通用素材冒充（塞勒段陌生男子臉的根因）。
+            pinned = media_asset_library.find_pinned_photo(
+                [raw_text] + list(image_queries),
+                exclude_keys=excluded_image_keys,
+                exclude_source_ids=excluded_image_sources,
+            )
+            if pinned:
+                candidate_record = pinned
+                candidate_path = pinned.get("path")
+                candidate_source = "pinned_hand_prepared"
+        if not candidate_path and pinned_only:
+            break
+        if not candidate_path and "wiki" not in tried_sources:
+            tried_sources.add("wiki")
+            # 若關鍵字或旁白明確提及人名、書名或特定建築物，查詢維基百科／
+            # Wikimedia Commons 對應實景或肖像；未命中再回退通用素材庫。
+            # 實體圖不再免計分：下方與所有圖片同一把 CLIP 尺。
             try:
                 from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
-                raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
                 candidate_path = fetch_wiki_entity_image_for_text(
                     raw_text,
                     orientation=orientation,
@@ -637,6 +730,8 @@ def fetch_pixabay_image_reel(
                     exclude_source_ids=excluded_image_sources,
                     allow_live_fetch=not local_only,
                 )
+                if candidate_path:
+                    candidate_source = "wikimedia_entity"
             except Exception:
                 candidate_path = None
         if not candidate_path:
@@ -647,18 +742,18 @@ def fetch_pixabay_image_reel(
                     exclude_source_ids=excluded_image_sources,
                 ) or {}
                 candidate_path = candidate_record.get("path") if candidate_record else None
+                candidate_source = "asset_library"
             else:
                 candidate_path = media_asset_library.fetch_pixabay_image(
                     image_search_keywords, orientation=orientation, image_types=("photo",),
                     exclude_keys=excluded_image_keys,
                     exclude_source_ids=excluded_image_sources,
                 )
-        # 每輪只驗一次檔案存在（與原流程相同的呼叫次數；多驗一次會吃掉
-        # 呼叫端以 side_effect 排序的 isfile 假值）。
+                candidate_source = "pixabay_image"
         if not candidate_path or not os.path.isfile(candidate_path):
-            image_path = None
-            image_record = {}
-            break
+            if candidate_source in ("asset_library", "pixabay_image"):
+                break
+            continue
         if not candidate_record:
             candidate_record = _image_record_for_path(candidate_path)
         if _is_record_rejected(candidate_record, candidate_path):
@@ -672,6 +767,8 @@ def fetch_pixabay_image_reel(
                 candidate_record, candidate_path,
                 excluded_image_keys, excluded_image_sources,
             )
+            if pinned_only:
+                break
             continue
         irrelevant_term = (
             _irrelevant_stock_reason(_candidate_fields(candidate_record))
@@ -688,16 +785,45 @@ def fetch_pixabay_image_reel(
                 candidate_record, candidate_path,
                 excluded_image_keys, excluded_image_sources,
             )
+            if pinned_only:
+                break
+            continue
+        # 同一把 CLIP 尺：pinned／維基實體圖也不免計分。pinned 照片以
+        # manifest 的描述性 clip_queries 計分（CLIP 認不得人臉身分，
+        # 「businessman speaking at a conference podium」才是可量測的
+        # 畫面內容；身分由事前人工核對 manifest 保證）。
+        evidence = candidate_record.get("_visual_evidence")
+        if evidence is None:
+            pinned_entry = candidate_record.get("_pinned_entry") or {}
+            clip_queries = [
+                str(q) for q in pinned_entry.get("clip_queries") or [] if str(q).strip()
+            ]
+            score_query = (
+                " ; ".join(clip_queries) if clip_queries
+                else (image_queries[0] if image_queries else raw_text)
+            )
+            evidence = _score_image_candidate(candidate_path, score_query, candidate_record)
+        checked = normalise_visual_evidence(evidence, prescreen=True)
+        if not checked.get("available") or not checked.get("accepted"):
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason=str(checked.get("reason") or "visual_unavailable"),
+                visual_relevance=checked,
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            if pinned_only:
+                break
             continue
         image_path = candidate_path
         image_record = candidate_record
-        # attempt 0 是維基實體圖（人名／書名／建築的對應照片，不走 CLIP）；
-        # 其餘路徑都經過 0.22 圖片門檻。manifest 要誠實區分兩者，不可
-        # 把維基圖也寫成「通過 OpenCLIP 驗證」。
-        image_from_wiki = (_attempt == 0)
+        image_evidence = checked
+        image_source = candidate_source
         break
-    # 迴圈內已驗過檔案存在（每輪一次）；這裡不再重驗，否則呼叫端以
-    # side_effect 排序的 isfile 假值會被多吃一次。
     if not image_path:
         for image_query in image_queries:
             _audit_broll(
@@ -745,6 +871,9 @@ def fetch_pixabay_image_reel(
         str(item.get("asset_id") or "") == image_id and item.get("asset_type") == "image"
         for item in _episode_manifest
     ):
+        hand_prepared = bool(
+            image_record.get("hand_prepared") or image_source == "pinned_hand_prepared"
+        )
         _episode_manifest.append({
             "provider": image_record.get("provider") or "unknown",
             "asset_id": image_id,
@@ -761,13 +890,16 @@ def fetch_pixabay_image_reel(
             "orientation": orientation,
             "local_file": os.path.basename(image_path),
             "segment_seconds": round(duration, 3),
-            "visual_relevance": (
-                {"accepted": True, "method": "Wikimedia entity match",
-                 "clip_screened": False}
-                if image_from_wiki
-                else {"accepted": True, "method": "OpenCLIP image screening",
-                      "threshold": VISUAL_ACCEPTANCE_THRESHOLD}
-            ),
+            "hand_prepared": hand_prepared,
+            "pinned_id": str(image_record.get("pinned_id") or ""),
+            "image_source": image_source,
+            # 每張上片圖片都帶實際 CLIP 分數（同一把尺、預篩邊際），
+            # audit 可逐張核對，不再有 entity match 免計分列。
+            "visual_relevance": {
+                **(image_evidence or {}),
+                "method": "OpenCLIP image screening",
+                "clip_screened": True,
+            },
         })
         learned_query = image_record.get("search_query") or (
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
@@ -779,6 +911,9 @@ def fetch_pixabay_image_reel(
         _audit_broll(
             "image_selected", provider=image_record.get("provider") or "unknown", query=learned_query,
             asset_id=image_id, path=os.path.basename(image_path),
+            hand_prepared=hand_prepared,
+            pinned_id=str(image_record.get("pinned_id") or ""),
+            visual_relevance=image_evidence,
         )
     return output
 
@@ -857,15 +992,25 @@ def get_episode_audit_summary(audit=None, manifest=None):
 
     def _screen_accepted(item):
         # Stored "accepted" may come from the old 0.205 bar; re-judge the
-        # recorded scores against the single 0.22 gate so the summary can
-        # never report a stale pass as accepted.
+        # recorded scores at the prescreen gate (0.235 margin) so the
+        # summary can never report a stale or borderline pass as accepted.
         return bool(
-            normalise_visual_evidence(item.get("visual_relevance") or {}).get("accepted")
+            normalise_visual_evidence(
+                item.get("visual_relevance") or {}, prescreen=True
+            ).get("accepted")
         )
 
+    # Every CLIP screening counts — editor shortlist screens and image
+    # screens included. Counting only selected-asset screens is how round
+    # 6 reported prescreen 37/37 while 128 visual rejections sat in the
+    # same audit under editor_visual_screen.
+    screen_events = (
+        "pixabay_visual_screen", "library_visual_screen",
+        "editor_visual_screen", "image_visual_screen",
+    )
     screens = [
         item for item in audit_items
-        if item.get("event") in ("pixabay_visual_screen", "library_visual_screen")
+        if item.get("event") in screen_events
     ]
     scores = [
         float(item["visual_relevance"]["score"])
@@ -916,7 +1061,7 @@ def get_episode_audit_summary(audit=None, manifest=None):
             row["metadata_accepted"] += int(bool((item.get("relevance") or {}).get("accepted")))
         elif event == "metadata_rejected":
             row["metadata_rejected"] += 1
-        elif event in ("pixabay_visual_screen", "library_visual_screen"):
+        elif event in screen_events:
             row["visual_screened"] += 1
             accepted = _screen_accepted(item)
             row["visual_accepted"] += int(accepted)
@@ -952,8 +1097,32 @@ def get_episode_audit_summary(audit=None, manifest=None):
     def average(values):
         return round(sum(values) / len(values), 4) if values else None
 
+    hand_prepared_items = [
+        item for item in manifest_items if item.get("hand_prepared")
+    ]
+    image_score_rows = [
+        {
+            "asset_id": str(item.get("asset_id") or ""),
+            "pinned_id": str(item.get("pinned_id") or ""),
+            "hand_prepared": bool(item.get("hand_prepared")),
+            "segment_seconds": item.get("segment_seconds"),
+            "score": (item.get("visual_relevance") or {}).get("score"),
+            "clip_screened": bool(
+                (item.get("visual_relevance") or {}).get("clip_screened")
+            ),
+        }
+        for item in manifest_items if item.get("asset_type") == "image"
+    ]
     return {
         "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
+        "finished_threshold": VISUAL_ACCEPTANCE_THRESHOLD,
+        "prescreen_threshold": PRESCREEN_MEAN_SIMILARITY,
+        "hand_prepared_seconds": round(sum(
+            max(0.0, float(item.get("segment_seconds") or 0.0))
+            for item in hand_prepared_items
+        ), 3),
+        "hand_prepared_assets": len(hand_prepared_items),
+        "selected_image_visual_scores": image_score_rows,
         "visual_screens": len(screens),
         "visual_scores_available": len(scores),
         "visual_accepted": sum(_screen_accepted(item) for item in screens),
@@ -1031,7 +1200,7 @@ def _score_video_relevance(path, query, asset_record=None):
             # Persisted evidence may carry the old 0.205 bar: re-judge its
             # stored scores against the single 0.22 gate before anyone acts
             # on its "accepted" flag (run 49108840641: 0.2061 passed).
-            return normalise_visual_evidence(persisted)
+            return normalise_visual_evidence(persisted, prescreen=True)
     if is_video_score_cached(path, query):
         _audit_broll("visual_cache_hit", media_type="video", query=query,
                      path=os.path.basename(path))
@@ -1042,7 +1211,7 @@ def _score_video_relevance(path, query, asset_record=None):
             _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
             return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
         result = score_video_relevance(path, query)
-    result = normalise_visual_evidence(result)
+    result = normalise_visual_evidence(result, prescreen=True)
     if asset_record and result.get("available"):
         media_asset_library.set_visual_screening(asset_record, query, result, model_id)
     return result
@@ -1285,7 +1454,7 @@ def _editor_keyword_decision(fields, query, visual=None):
     visual_gate = None
     visual_reason = None
     if isinstance(visual, dict):
-        checked = normalise_visual_evidence(visual)
+        checked = normalise_visual_evidence(visual, prescreen=True)
         visual_gate = bool(checked.get("accepted"))
         visual_reason = str(checked.get("reason") or "visual_unavailable")
         try:
@@ -1849,6 +2018,40 @@ def fetch_pixabay_broll_reel(
         _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords", required_clips=required)
         print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
         return None
+    # 手動備料真實照片優先：場景點名已備料的人物／建築（塞勒、參議院、
+    # 聯準會、高盛）時，先用 pinned 真實照片承擔最多 8 秒，不讓通用
+    # 交易 B-roll 把實體場景吃掉（第六輪真實照片 0 張、手動備料 0 秒）。
+    # pinned 照片仍走同一把 CLIP 預篩尺；未過門檻就落回一般流程。
+    pinned_entry = media_asset_library.match_pinned_photo(queries)
+    if pinned_entry and not any(
+        str(item.get("pinned_id") or "") == str(pinned_entry.get("pinned_id") or "")
+        for item in _episode_manifest
+    ):
+        pinned_duration = min(target_duration, 8.0)
+        try:
+            pinned_reel = fetch_pixabay_image_reel(
+                queries, pinned_duration, orientation=orient,
+                explicit_scenes=explicit_scenes, pinned_only=True,
+            )
+        except Exception as error:
+            pinned_reel = None
+            _audit_broll("pinned_photo_error", error=type(error).__name__,
+                         pinned_id=str(pinned_entry.get("pinned_id") or ""))
+        if pinned_reel and os.path.isfile(pinned_reel) and os.path.getsize(pinned_reel) > 0:
+            _episode_stats[orient]["requested"] += required
+            _episode_stats[orient]["success"] += 1
+            _audit_broll(
+                "pinned_photo_selected", query=queries[0] if queries else "",
+                pinned_id=str(pinned_entry.get("pinned_id") or ""),
+                duration_seconds=round(pinned_duration, 3),
+                uncovered_seconds=round(max(0.0, target_duration - pinned_duration), 3),
+                path=os.path.basename(pinned_reel),
+            )
+            print(
+                f"[Pinned] 手動備料真實照片上片：{pinned_entry.get('entity')} "
+                f"({pinned_duration:.1f}s / 目標 {target_duration:.1f}s，剩餘由投影片承擔）。"
+            )
+            return pinned_reel
     # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
     selected = []
     selected_library_keys = set()
