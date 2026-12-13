@@ -52,9 +52,12 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 再加 slew-rate 夾限（相鄰句音高差 ≤3.0st）。≥2.8st 的句間標準差門檻已
 # 由自然度判準取代（相鄰跳變 ≤3.0st＋人耳聽感）；壓縮後設計標準差約 1.66st
 # 是預期結果，不再追 2.8st。
+# 2026-12-13 第三輪（重測男 1.81／女 2.02st，比 B 輪更差）：把 excited
+# 拉到 +3.0st、serious 拉到 −2.5st，跨度 5.5st，讓情緒對比聽得出來，
+# 但仍在 ±3.0st 相鄰夾限內，不會跳得陰陽怪氣。
 _EMOTION = {
-    "excited": {"rate": "100%", "pitch": "+2.5st", "break": "90ms"},
-    "serious": {"rate": "92%", "pitch": "-2.0st", "break": "360ms"},
+    "excited": {"rate": "100%", "pitch": "+3.0st", "break": "90ms"},
+    "serious": {"rate": "92%", "pitch": "-2.5st", "break": "360ms"},
     "data": {"rate": "94%", "pitch": "-0.5st", "break": "310ms"},
     "analytical": {"rate": "98%", "pitch": "+1.0st", "break": "190ms"},
     "debate": {"rate": "97%", "pitch": "+2.0st", "break": "100ms"},
@@ -148,8 +151,11 @@ def normalize_chinese_numerals(text):
 
     value = decimal_pattern.sub(decimal_replacement, value)
 
+    # 星期名稱裡的數字不轉換：「週四」「週五」的四／五是星期幾，不是數量。
+    # 沒有這個 lookbehind，「週四週五出」會被轉成「週4週五出」（2026-12-13）。
+    # 「四週」（四個星期）的四前面不是週／周，仍會正常轉成 4。
     unit_pattern = re.compile(
-        rf"([{_CN_NUMBER_CHARS}]+)(?=(?:年|月|日|枚|顆|美元|倍|週|周|天|小時|分鐘|秒|個|次|位|項|家|筆|%))"
+        rf"(?<![週周])([{_CN_NUMBER_CHARS}]+)(?=(?:年|月|日|枚|顆|美元|倍|週|周|天|小時|分鐘|秒|個|次|位|項|家|筆|%))"
     )
 
     def unit_replacement(match):
@@ -317,7 +323,66 @@ def pronounce_for_tts(text):
     return s
 
 
-def build_ssml_inner(text, uniform_audio_rate=False):
+def _iter_ssml_clauses(text):
+    """依 SSML 的切分規則，把一段口播拆成 (子句, 明確情緒) 序列。
+
+    與 build_ssml_inner 用同一套切分（段落 → 情緒標籤 → 子句），讓
+    plan_dialogue_pitches 的預先夾限與實際 SSML 用同一份子句序列，
+    不會因切分不同而算錯音高。
+    """
+    raw = str(text or "")
+    for paragraph in raw.splitlines() or [raw]:
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        active_emotion = None
+        segments = _EMOTION_TAG.split(paragraph)
+        for index, segment in enumerate(segments):
+            if not segment:
+                continue
+            if index % 2 == 1:
+                active_emotion = segment
+                continue
+            clauses = [
+                part for part in re.split(r"(?<=[。！？!?；;])", segment)
+                if part.strip()
+            ]
+            if not clauses and segment.strip():
+                clauses = [segment]
+            for clause in clauses:
+                yield clause, active_emotion
+
+
+def _clause_target_pitch_st(clause, explicit_emotion):
+    """一句子句的目標音高（未夾限）：情緒表音高，問句再抬 +1.0st。"""
+    emotion = explicit_emotion or infer_emotion(clause)
+    is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
+    style = _EMOTION[emotion]
+    return _parse_pitch_st(
+        "+1.0st" if is_question and emotion != "debate" else style["pitch"]
+    )
+
+
+def plan_dialogue_pitches(dialogues):
+    """依對話順序預先計算每句對話的起始音高（跨對話夾限）。
+
+    回傳與 dialogues 等長的 list，每項是該對話第一句子句套用夾限前應繼承
+    的上一句音高（首句為 None）。平行合成時每句對話帶入自己的起始音高，
+    相鄰句（即使分屬不同對話）跳變就不再超過 3.0st。舊寫法只在每次
+    build_ssml_inner 呼叫內夾限，對話邊界一到就重置，才會出現 8.41st
+    的跳變（2026-12-13 重測）。
+    """
+    starting_pitches = []
+    prev_pitch_st = None
+    for _role, text in (dialogues or []):
+        starting_pitches.append(prev_pitch_st)
+        for clause, explicit_emotion in _iter_ssml_clauses(text):
+            target = _clause_target_pitch_st(clause, explicit_emotion)
+            prev_pitch_st = clamp_adjacent_pitch(target, prev_pitch_st)
+    return starting_pitches
+
+
+def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
     """Build emotion-aware SSML；逐句 prosody 同時控制語速與音高。
 
     uniform_audio_rate=True 時只保留音高（舊版 B 方案，現已無產線使用，
@@ -326,7 +391,9 @@ def build_ssml_inner(text, uniform_audio_rate=False):
     raw = str(text or "")
     rendered = []
     # Slew-rate 狀態：上一句實際採用的音高（半音），跨段落連續夾限。
-    prev_pitch_st = [None]
+    # prev_pitch_st 由呼叫端帶入上一句對話的結尾音高（plan_dialogue_pitches
+    # 預先算好），讓夾限跨越對話邊界；不帶時首句不夾限（舊行為）。
+    prev_pitch_st = [None if prev_pitch_st is None else float(prev_pitch_st)]
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
@@ -357,13 +424,12 @@ def build_ssml_inner(text, uniform_audio_rate=False):
         )
         # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
         # 問句抬升已由 +2.0st 壓到 +1.0st（Mo：聽感優先，抬太高更怪）。
-        is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
+        # 目標音高由 _clause_target_pitch_st 統一算（與 plan_dialogue_pitches 共用）。
         style = _EMOTION[emotion]
-        pitch_st = _parse_pitch_st(
-            "+1.0st" if is_question and emotion != "debate" else style["pitch"]
-        )
         # Slew-rate 夾限：本句音高不得超出上一句 ±3.0st，聲音用滑的、不跳。
-        pitch_st = clamp_adjacent_pitch(pitch_st, prev_pitch_st[0])
+        pitch_st = clamp_adjacent_pitch(
+            _clause_target_pitch_st(clause, explicit_emotion), prev_pitch_st[0]
+        )
         prev_pitch_st[0] = pitch_st
         pitch = _format_pitch_st(pitch_st)
         prosody = (
@@ -382,28 +448,8 @@ def build_ssml_inner(text, uniform_audio_rate=False):
             prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
         )
 
-    for paragraph in raw.splitlines() or [raw]:
-        paragraph = paragraph.strip()
-        if not paragraph:
-            continue
-        active_emotion = None
-        # Split at every explicit marker, not only at the beginning of a line.
-        # The active marker remains in force until another marker appears.
-        segments = _EMOTION_TAG.split(paragraph)
-        for index, segment in enumerate(segments):
-            if not segment:
-                continue
-            if index % 2 == 1:
-                active_emotion = segment
-                continue
-            clauses = [
-                part for part in re.split(r"(?<=[。！？!?；;])", segment)
-                if part.strip()
-            ]
-            if not clauses and segment.strip():
-                clauses = [segment]
-            for clause in clauses:
-                render_clause(clause, active_emotion)
+    for clause, active_emotion in _iter_ssml_clauses(raw):
+        render_clause(clause, active_emotion)
     return "".join(rendered)
 
 
