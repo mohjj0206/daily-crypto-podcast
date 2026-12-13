@@ -189,7 +189,18 @@ def _slide_narration_metrics(script, slide_count):
 
 
 def _spoken_chars(text):
-    return len(re.sub(r"\s+", "", text or ""))
+    """口播字數唯一口徑：spoken_char_count（見 scripts/content_integrity）。
+
+    run 49108840641 教訓：pipeline 稱 3,438、驗收自算 3,477，差 39 字——
+    原因有二：(1) 劇本階段只計劇本檔，渲染器補的結尾致意句（30 字）沒
+    計入；(2) 驗收用 raw len 計入段落內空白（9 字），pipeline 計數去空
+    白。從此全線只用 spoken_char_count：去 [SLIDE_n]／情緒標記／角色
+    前綴／全部空白；最終口播字數以渲染後對話清單重算（見
+    media/main_renderer._final_spoken_chars）。
+    """
+    from scripts.content_integrity import spoken_char_count
+
+    return spoken_char_count(text)
 
 
 def _log_length_gate(count, label):
