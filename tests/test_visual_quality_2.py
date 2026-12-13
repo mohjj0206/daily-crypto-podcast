@@ -94,7 +94,9 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn("EDITORIAL_CHART_TITLE_FONT_SIZE = 26", source)
         self.assertIn("AutoDateLocator(minticks=4, maxticks=6)", source)
         self.assertIn("成交額峰值", source)
-        self.assertIn("#FB7185", source)
+        # 下跌趨勢色：第六輪淺底主題把深底霓虹 #FB7185 換成白底可讀的深紅。
+        self.assertIn("#DC2626", source)
+        self.assertIn("LIGHT_CHART_DOWN = \"#DC2626\"", source)
 
     def test_brand_intro_animation_leaves_room_for_title_and_outro_hosts_are_larger(self):
         source = Path("media/branding.py").read_text(encoding="utf-8")
