@@ -411,6 +411,18 @@ def build_broll_report(
         # 不以此判定，搜尋本身在該階段是合法的。
         "compliant": (not local_only) or len(network_searches) == 0,
     }
+    # 主題備料需求（第五輪）：本集查詢被視覺門檻拒絕、無素材入選的主題，
+    # 以及連兩輪被拒的已知缺口（ETF／Ledger）。摘要已帶時直接沿用，
+    # 否則就地從稽核列推導，報告頂層就能看到、不用逐列翻。
+    needs = (summary or {}).get("topic_prep_needs")
+    if needs is None:
+        try:
+            from broll_engine import topic_prep_needs as _derive_topic_prep_needs
+
+            needs = _derive_topic_prep_needs(audit, sources)
+        except Exception:
+            needs = []
+    report["render_search_compliance"]["topic_prep_needs"] = needs
     if timeline is not None:
         report["asset_lifecycle"] = _build_asset_lifecycle(sources, audit, timeline)
         report["timeline"] = timeline
@@ -545,7 +557,8 @@ def _build_visual_quality_summary(validated):
     }
 
 
-def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
+def attach_output_validation(report_path, outputs, *, default_tolerance=1.25,
+                             shorts_status=None):
     """將實際成片的 ffprobe 驗收結果回寫至共用視覺素材報告。
 
     outputs 格式：
@@ -553,6 +566,10 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
       或 {"main": {"path": "main.mp4", "expected_duration": 120, "tolerance": 1.0}}
     視覺時間軸可能只涵蓋內容段而不含片頭／片尾，因此時間軸與成片長度
     的差值只記錄為診斷資訊，不擅自判定為錯誤。
+    shorts_status：Shorts 渲染的真實結果（shorts_produced、safety_check），
+    由呼叫端在 short 渲染後傳入；沒有 Shorts 成片時也要傳（shorts_produced
+    False），否則 QA 報告看不到 Shorts 缺席，run 會照常報 success
+    （run 49108840641：short_visual 僅 6.43s 無音軌，卻仍 success）。
     """
     from media.ffmpeg_utils import verify_media_output
 
@@ -653,6 +670,8 @@ def attach_output_validation(report_path, outputs, *, default_tolerance=1.25):
     report["output_validation"] = validated
     report["visual_quality_summary_schema_version"] = 1
     report["visual_quality_summary"] = _build_visual_quality_summary(validated)
+    if shorts_status is not None:
+        report["shorts"] = dict(shorts_status)
 
     visual_timeline = report.get("visual_timeline") or []
     if visual_timeline:
