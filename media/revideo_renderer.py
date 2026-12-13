@@ -10,6 +10,12 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
+from media.card_text_budget import (
+    TITLE_MAX_CHARS,
+    CardTextBudgetError,
+    validate_scene_payload,
+)
+
 
 REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v3"
 
@@ -92,6 +98,25 @@ def _layout(scene):
     ).strip().lower()
 
 
+def _checked_title(scene):
+    """原生標題列的預算上限是 48 字（episode.tsx clean 上限）：超過會被 TSX
+    靜靜切掉，所以在 payload 階段就 raising CardTextBudgetError，絕不讓
+    切掉的標題走到 render。"""
+    raw = str(
+        scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點"
+    ).strip()
+    collapsed = " ".join(raw.split())
+    if len(collapsed) > TITLE_MAX_CHARS:
+        raise CardTextBudgetError(
+            "title", "title", collapsed, 0, 2, max_chars=TITLE_MAX_CHARS,
+            message=(
+                "投影片標題超出 42px 預算：title（{n} 字／{limit} 字上限；"
+                "超過會被 render 靜靜切掉）：{text!r}"
+            ).format(n=len(collapsed), limit=TITLE_MAX_CHARS, text=collapsed[:60]),
+        )
+    return collapsed
+
+
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
@@ -168,7 +193,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             for row in (manual_media.get("windows") or []) if isinstance(row, dict)
         ],
         "manualGapFill": bool(manual_media.get("gap_fill")),
-        "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
+        "title": _checked_title(scene),
         "body": _text(body, 220),
         "layout": layout,
         "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
@@ -176,6 +201,12 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
         "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
+        # 亮底卡片（第五輪亮度修復）：原生文字場景沒有 B-roll 遮蓋，卡片與
+        # 畫布都用深底時全片平均亮度掉到 40 以下（run 49108840641：36.98）。
+        # media_role == "native" 的場景在 episode.tsx 用較亮的卡片底色
+        # #3a4f6e（亮度約 77）取代深色卡片，把亮度拉回 40 以上；有 B-roll
+        # 的場景不走這條（B-roll 本身決定亮度）。
+        "brightCard": media_role == "native",
         "mediaComposition": _text(direction.get("media_composition") or scene.get("media_composition") or "full_bleed", 24),
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(
@@ -349,9 +380,21 @@ def _chromium_path():
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as playwright:
-            return playwright.chromium.executable_path
+            path = playwright.chromium.executable_path
+            if path and os.path.isfile(path):
+                return path
     except Exception:
-        return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
+        pass
+    # Playwright 下載的 Chromium 在本環境被政策擋下（不下載、無安全更新）：
+    # 改用沙盒映像的 Chromium（持續更新），走 hatch-chromium-sandbox。
+    # render.mjs 另以 pipe: true 啟動它（--remote-debugging-port 在此無網路）。
+    candidate = os.getenv("CHROMIUM_EXECUTABLE_PATH") or os.getenv("PUPPETEER_EXECUTABLE_PATH")
+    if candidate and os.path.isfile(candidate):
+        return candidate
+    sandbox = "/opt/hatch/bin/hatch-chromium-sandbox"
+    if os.path.isfile(sandbox):
+        return sandbox
+    return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
 
 
 def _ensure_node_modules(repo_root):
@@ -641,6 +684,11 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    # Plan 層文案預算預檢（Daily 驗收第 9 項）：在呼叫 node render 之前，
+    # 先以 telemetry 的同一套幾何模型驗證 scene_payload——溢出／小字／缺內容／
+    # 重疊／截斷／孤數字任一項成立即 raising CardTextBudgetError，絕不放行到
+    # render 才由 episode.tsx throw。render 後仍保留同一組幾何檢查作第二道防線。
+    validate_scene_payload(scene_payload, slide_index)
     payload = {
         "scene": scene_payload, "duration": target_duration,
         "output": output_path, "chromium": _chromium_path(),
