@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import time
 
+from media.audio import ensure_sfx_bank, mix_voice_with_bed
 from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
@@ -702,7 +703,37 @@ const shortStage = document.querySelector(".short-stage");
 const speakerCue = document.querySelector(".speaker-cue");
 const shortBeats = [...document.querySelectorAll(".short-beat")];
 const beatProgress = document.querySelector(".short-beat-progress i");
-const speakerClockStart = performance.now();
+let speakerClockStart = performance.now();
+// 錄影啟動初期 screencast 尺度不穩（2026-12-13：run 49093969374 Shorts
+// beat 01 期間整個舞台被放大約 2 倍、標題被推出右緣；截圖是乾淨的，
+// HTML/CSS/JS 沒有任何舞台縮放）。擷取流程先等錄影穩定再呼叫此函數，
+// 把 beat 時鐘、B-roll 與頭像影片全部歸零重來，讓不穩定的前幾秒錄影
+// 落在成片時間軸之外。
+window.__resetShortCapture = () => {{
+  speakerClockStart = performance.now();
+  activeCatNodIndex = -1;
+  const restartVideo = (video) => {{
+    if (!video || video.currentTime === undefined) return;
+    try {{
+      video.pause();
+      video.currentTime = 0;
+      const playback = video.play();
+      if (playback && playback.catch) playback.catch(() => {{}});
+    }} catch (error) {{}}
+  }};
+  restartVideo(document.querySelector(".broll-bg"));
+  document.querySelectorAll(".avatar").forEach(restartVideo);
+  if (catNodVideo) {{
+    try {{
+      catNodVideo.pause();
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.remove("active");
+    }} catch (error) {{}}
+  }}
+  if (beatProgress) beatProgress.style.width = "0%";
+  updateSpeakerCue();
+  return true;
+}};
 function updateSpeakerCue() {{
   const elapsed = (performance.now() - speakerClockStart) / 1000;
   shortBeats.forEach((beat, index) => {{
@@ -864,7 +895,11 @@ window.fitShortLayout = () => {{
 </script>
 </body></html>"""
 
-    render_duration = 15.0 if is_test else short_audio_duration
+    # 測試模式片長與口播對齊（2026-12-13 修復 run 49093969374 的 11 秒靜音）：
+    # 舊行為測試模式固定 15 秒視覺、口播只有約 6.4 秒，apad 補靜音到 15 秒
+    # 再加 3 秒靜音片尾，後 11 秒全是數位零音訊；beat 也只在前 6.4 秒跑完，
+    # CTA 卡靜止約 9 秒。正式與測試一律以實測口播長度為準。
+    render_duration = short_audio_duration
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -889,6 +924,19 @@ window.fitShortLayout = () => {{
                         + str(diagnostics)
                     )
                 capture_preroll = 0.75
+                # 等錄影穩定再開始擷取（2026-12-13：run 49093969374 的
+                # Shorts 在錄影前約 2.6 秒呈現約 2 倍舞台縮放，beat 01
+                # 標題被推出右緣；截圖是乾淨的，問題在錄影啟動初期，
+                # 不在頁面本身）。等到錄影年齡超過穩定門檻後，才重置
+                # beat 時鐘並擷取 poster／tail，讓不穩定窗口落在成片外。
+                # 重置後 beat 01 從擷取起點開始，時鐘與成片時間軸對齊。
+                capture_settle_seconds = 3.0
+                settle_remaining = capture_settle_seconds - (
+                    time.monotonic() - recording_started_at
+                )
+                if settle_remaining > 0:
+                    page.wait_for_timeout(round(settle_remaining * 1000))
+                page.evaluate("() => window.__resetShortCapture()")
                 page.wait_for_timeout(round(capture_preroll * 1000))
                 capture_offset = time.monotonic() - recording_started_at
                 poster_path = os.path.join(capture.record_dir, "short_poster.png")
@@ -922,15 +970,40 @@ window.fitShortLayout = () => {{
         finally:
             browser.close()
 
-    _scale_ass_font_sizes("subs_short.ass", 0.88)
-    mux_command = [
-        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
-        "-vf", "ass=subs_short.ass",
-    ]
-    if is_test:
-        mux_command.extend(["-af", "apad=whole_dur=15", "-t", "15"])
+    # 逐格標題安全區驗收（2026-12-13：run 49093969374 beat 01 舞台 2 倍
+    # 縮放、標題出框）。進度條 Y 位置是舞台縮放的探針；量到 2 倍特徵
+    # 即拋錯讓 run 失敗。量不到進度條時只警告、不擋片。
+    from media.shorts_frame_check import verify_shorts_title_safe_area
+    frame_check = verify_shorts_title_safe_area(
+        "short_visual.mp4", width=SHORT_VIDEO_WIDTH, height=SHORT_VIDEO_HEIGHT,
+    )
+    if frame_check.get("status") != "ok":
+        print(f"[Daily Shorts] 標題安全區逐格驗收未完成：{frame_check}")
     else:
-        mux_command.extend(["-t", f"{short_audio_duration:.6f}"])
+        print(
+            "[Daily Shorts] 標題安全區逐格驗收通過："
+            f"{frame_check.get('frames_measured')} 格量到進度條、無縮放違規。"
+        )
+
+    _scale_ass_font_sizes("subs_short.ass", 0.88)
+    # Shorts 口播混入墊音（2026-12-13 修復 run 49093969374：Shorts 全程
+    # 沒有 bed，停頓與片尾都是數位靜音）。與主片同一顆 BGM、同一組
+    # sidechain ducking；混音輸出無損 WAV、長度等於口播（片尾音樂由品牌
+    # 片尾另外承接），避開 MP3 編碼延遲造成字幕時鐘偏移。
+    # 音效 cue 取 beat 起點（hook／轉場／CTA），與主片轉場音效同一機制。
+    short_bed_path = ensure_sfx_bank()["bgm"]
+    short_sfx_times = [
+        float(beat.get("start_seconds") or 0.0) for beat in (short_beats or [])
+    ]
+    mix_voice_with_bed(
+        "short_audio.wav", "short_audio_bed.wav", short_sfx_times,
+        outro_tail_seconds=0.0, audio_codec="pcm_s16le",
+    )
+    mux_command = [
+        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio_bed.wav",
+        "-vf", "ass=subs_short.ass",
+        "-t", f"{short_audio_duration:.6f}",
+    ]
     mux_command.extend(
         [
             "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
@@ -939,7 +1012,7 @@ window.fitShortLayout = () => {{
         ]
     )
     subprocess.run(mux_command, check=True)
-    expected_short_duration = 15.0 if is_test else short_audio_duration
+    expected_short_duration = short_audio_duration
     # Daily 與 Mini Story 共用同一個直式輸出驗收、靜音品牌片尾及最終尺寸檢查。
     short_outro_duration = 3.0
     short_finalization = finalize_short_output(
@@ -962,13 +1035,17 @@ window.fitShortLayout = () => {{
         final_tolerance=0.5,
         # Shorts 成片母帶＋內嵌字幕（2026-12-13 修復項目 8）。
         subtitle_events=short_subtitle_timeline,
+        # 品牌片尾帶同一顆 BGM、不再靜音；成片跑靜音驗收，後段無聲即失敗
+        #（2026-12-13 修復 run 49093969374 後 11 秒靜音）。
+        outro_bed_path=short_bed_path,
+        require_audible_audio=True,
     )
     short_outro_path = short_finalization["outro_path"]
     final_short_duration = short_finalization["expected_duration"]
     verified_duration = short_finalization["verified_duration"]
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
-        f"(narration {expected_short_duration:.2f}s + silent brand outro {short_outro_duration:.1f}s)"
+        f"(narration {expected_short_duration:.2f}s + brand outro {short_outro_duration:.1f}s, with bed)"
     )
     production_core.write_broll_output_report(
         "short_broll_manifest.json",
@@ -992,7 +1069,7 @@ window.fitShortLayout = () => {{
             "brand_outro": {
                 "path": short_outro_path,
                 "duration_seconds": short_outro_duration,
-                "music": False,
+                "music": True,
             },
             "subtitle_timeline": short_subtitle_timeline,
             "narration_segments": narration_segments,
