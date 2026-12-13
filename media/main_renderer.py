@@ -138,6 +138,64 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
             return ", ".join(queries[:4])
     return ""
 
+
+_SCRIPT_PRICE_RE = re.compile(r"BTC[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)", re.IGNORECASE)
+_SCRIPT_PCT_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*%")
+_SCRIPT_FNG_RE = re.compile(r"恐懼貪婪\s*(\d{1,3})|FNG\s*(\d{1,3})", re.IGNORECASE)
+
+
+def script_market_numbers(sdata, mdata):
+    """單一事實來源（2026-12-13 修復 B 輪開場價格自相矛盾）：
+    Hook 卡與縮圖數據條的 BTC 現價／24H 漲跌／恐懼貪婪一律取劇本快取
+    （旁白唸的同一組數字），不再用渲染時重抓的 mdata。劇本裡找不到時才
+    退回 mdata，並記錄警告——絕不能讓同一支影片出現兩個現價。
+    回傳 (price_value, pct_value, fng_num)，找不到的欄位為 None。
+    """
+    mdata = mdata if isinstance(mdata, dict) else {}
+    slides = (sdata or {}).get("visual_slides") if isinstance(sdata, dict) else None
+    first_slide = slides[0] if isinstance(slides, list) and slides and isinstance(slides[0], dict) else {}
+    script_text = " ".join(
+        str(first_slide.get(key) or "") for key in ("title", "body")
+    )
+    full_script = str((sdata or {}).get("full_script") or "")
+    price_value, pct_value, fng_num = None, None, None
+    price_match = _SCRIPT_PRICE_RE.search(script_text) or _SCRIPT_PRICE_RE.search(full_script)
+    if price_match:
+        try:
+            price_value = float(price_match.group(1).replace(",", ""))
+        except ValueError:
+            price_value = None
+    # 漲跌必須是「現價附近」的那個 %（同一句，如「47,795美元（+2.82%）」），
+    # 不能隨便抓全稿第一個 %（可能是別的指標）。
+    if price_match and price_match.string is script_text:
+        pct_match = _SCRIPT_PCT_RE.search(script_text[price_match.end():price_match.end() + 40])
+    else:
+        pct_match = None
+    if pct_match is None:
+        pct_match = _SCRIPT_PCT_RE.search(script_text) or _SCRIPT_PCT_RE.search(full_script)
+    if pct_match:
+        try:
+            pct_value = float(pct_match.group(1))
+        except ValueError:
+            pct_value = None
+    fng_match = _SCRIPT_FNG_RE.search(full_script) or _SCRIPT_FNG_RE.search(script_text)
+    if fng_match:
+        matched = fng_match.group(1) or fng_match.group(2)
+        try:
+            fng_num = int(matched)
+        except (TypeError, ValueError):
+            fng_num = None
+    if price_value is None:
+        price_value = mdata.get("cur_p")
+        print("[Price Source] 劇本未提供 BTC 現價，退回渲染時市場數據。")
+    if pct_value is None:
+        pct_value = mdata.get("btc_pct")
+        print("[Price Source] 劇本未提供 24H 漲跌，退回渲染時市場數據。")
+    if fng_num is None:
+        fng_num = mdata.get("fng_num")
+    return price_value, pct_value, fng_num
+
+
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     # Lazy import avoids media_engine <-> main_renderer import recursion.
     from media.story_capture import render_slide_video
@@ -185,7 +243,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     outro_pause = config["OUTRO_PAUSE"]
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
     full_script = sdata["full_script"]
-    dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
+    dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(
+        full_script, slide_count, visual_slides=sdata.get("visual_slides")
+    )
     # Give the final spoken beat a real editorial sign-off before the reusable
     # outro animation; do not leave the programme ending on an unfinished analysis sentence.
     if dialogues:
@@ -680,6 +740,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     with playwright_context as playwright:
         browser = None if revideo_enabled else playwright.chromium.launch()
         try:
+            # 同一集不得連續多幕同一版型（2026-12-13 修復 14 張全 impact_quote）。
+            prev_resolved_layout = None
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
                 # output may bypass earlier editorial normalization on this path.
@@ -710,6 +772,21 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     layout = semantic_layout
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
+                # 同一集不得連續多幕同一版型：若本頁解析版型與上一頁相同且是引言版，
+                # 依內容改選下一個支援的版型；內容不足時維持原版型（寧可重複，不硬湊）。
+                if layout in {"impact_quote", "quote_impact"} and layout == prev_resolved_layout:
+                    layout = presentation.alternate_daily_layout(
+                        {"title": title, "body": body, "chart": ctype}, layout
+                    )
+                prev_resolved_layout = layout
+                # 為解析出的版型補齊結構化內容：劇本的 visual_elements 經常是空的，
+                # 版型 builder 拿不到 cards／bars／events／label+value 就全部退回
+                # impact_quote（B 輪 14 張全同一版型）。補齊內容只取自本頁標題與
+                # 口播短句，不捏造新數字、新主張；已有欄位絕不覆蓋。此處合成後，
+                # 時間軸項目與投影片渲染共用同一份 visual_elements。
+                visual_elements = presentation.synthesize_visual_elements(
+                    layout, title, body, planned_item.get("visual_elements") or {}
+                )
 
                 # The resolved Daily layout is a renderer decision, not a model-only
                 # hint. Forward it as an explicit canonical layout so distinct
@@ -939,7 +1016,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "layout_type": resolved_layout_type,
                     "_layout_type_explicit": resolved_layout_explicit,
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
-                    "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_elements": visual_elements,
                     "visual_type": visual_type,
                     "composition": slide_composition,
                     "visual_asset_source": visual_asset_source,
@@ -957,7 +1034,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 story_flow_steps = []
                 story_metrics = []
                 story_chart = None
-                visual_elements = planned_item.get("visual_elements") or {}
                 visual_elements = visual_elements if isinstance(visual_elements, dict) else {}
                 if isinstance(visual_elements, dict):
                     for step in (visual_elements.get("steps") or []):
@@ -1104,10 +1180,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
                     "accent": color,
                     "compact": ctype == "dca",
-                    "layout_type": planned_item.get("layout_type") or "",
+                    # 投影片渲染用解析出的版型（非劇本 plan 的 layout_type）：plan
+                    # 常常全寫 quote_impact，解析版型才是內容決定的真實版型。
+                    "layout_type": resolved_layout_type or planned_item.get("layout_type") or "",
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
-                    "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_elements": visual_elements,
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
@@ -1366,9 +1444,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # P0：片頭前 3 秒是全幅 Hook 卡（本集最強數字做大標），之後才接品牌動畫；
         # 總片頭長度不變，下游音訊與字幕錨點不用改。
         hook_stat = ""
-        fng_value = mdata.get("fng_num")
-        btc_price = mdata.get("cur_p")
-        btc_change = mdata.get("btc_pct")
+        # Hook 卡價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
+        _script_price, _script_pct, _script_fng = script_market_numbers(sdata, mdata)
+        fng_value = _script_fng if _script_fng is not None else mdata.get("fng_num")
+        btc_price = _script_price
+        btc_change = _script_pct
         if isinstance(fng_value, (int, float)):
             hook_stat = f"恐慌貪婪 {int(fng_value)}"
         if btc_price not in (None, ""):
@@ -1484,6 +1564,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         subtitle_events=subtitle_timeline,
         reaction_report_path="main_host_reactions.json",
         output_label="Daily Main",
+        # 音效時間軸進 integrity 報告（2026-12-13 修復項目 8）。
+        sfx_cues=sfx_cue_times,
         integrity_extra={
             "intro_duration_seconds": round(intro_video_duration, 3),
             "outro_duration_seconds": round(outro_duration, 3),
@@ -1542,8 +1624,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
-    pct_value = mdata.get("btc_pct")
-    price_value = mdata.get("cur_p")
+    # 縮圖數據條價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
+    _thumb_price, _thumb_pct, _thumb_fng = script_market_numbers(sdata, mdata)
+    pct_value = _thumb_pct
+    price_value = _thumb_price
+    thumb_fng_num = _thumb_fng if _thumb_fng is not None else fng_num
     price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
     pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
     # P0：封面不再用右側三徽章，也不再拿無關的 Pixabay 素材照片當封面底圖。
@@ -1551,7 +1636,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 右側固定放主持人頭像 avatar.png，建立頻道品牌識別。
     from media.thumbnails import build_daily_thumb_bottom_stats, mobile_thumb_preview
 
-    bottom_stats = build_daily_thumb_bottom_stats(price_text, pct_text, fng_num)
+    bottom_stats = build_daily_thumb_bottom_stats(price_text, pct_text, thumb_fng_num)
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
         t_img, hook, [],
