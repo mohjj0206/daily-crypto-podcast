@@ -612,8 +612,10 @@ class AvatarModuleTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
-        self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
-        self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
+        # 2026-12-13：底部 20% 裁切＋補底色已移除（它毀掉 Hook 卡免責行、
+        # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
+        self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
+        self.assertNotIn("pad=iw:ih*1.25", graph)
         self.assertIn("short.ass", graph)
         self.assertIn("overlay=x=27:y=1573", graph)
         self.assertIn("overlay=x=743:y=1573", graph)
@@ -645,8 +647,10 @@ class AvatarModuleTests(unittest.TestCase):
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
         self.assertIn("custom.ass", graph)
-        self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
-        self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
+        # 2026-12-13：底部 20% 裁切＋補底色已移除（它毀掉 Hook 卡免責行、
+        # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
+        self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
+        self.assertNotIn("pad=iw:ih*1.25", graph)
         self.assertIn("overlay=x=48:y=885", graph)
         self.assertIn("overlay=x=1698:y=885", graph)
         self.assertIn("scale=174:174,format=rgba[cat_idle_scaled]", graph)
@@ -1029,24 +1033,24 @@ class TTSModuleTests(unittest.TestCase):
 
     def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
         ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
-        # 2026-12-13 壓縮後 _EMOTION：serious 92%/-2.0st；excited 由 +2.5st
-        # 經相鄰句 ≤3.0st 變化率限制壓到 +1.0st（-2.0 → +2.5 為 4.5st 跳變）。
-        self.assertIn('rate="92%" pitch="-2.0st"', ssml)
-        self.assertIn('rate="100%" pitch="+1.0st"', ssml)
+        # 2026-12-13 加寬後 _EMOTION：serious 92%/-2.5st；excited 由 +3.0st
+        # 經相鄰句 ≤3.0st 變化率限制壓到 +0.5st（-2.5 → +3.0 為 5.5st 跳變）。
+        self.assertIn('rate="92%" pitch="-2.5st"', ssml)
+        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
     def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
         ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
-        self.assertIn('rate="92%" pitch="-2.0st"', ssml)
-        self.assertIn('rate="100%" pitch="+1.0st"', ssml)
+        self.assertIn('rate="92%" pitch="-2.5st"', ssml)
+        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
 
     def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
         ssml = build_ssml_inner(
             "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
         )
-        serious = 'rate="92%" pitch="-2.0st"'
-        excited = 'rate="100%" pitch="+1.0st"'
+        serious = 'rate="92%" pitch="-2.5st"'
+        excited = 'rate="100%" pitch="+0.5st"'
         self.assertEqual(ssml.count(serious), 1)
         self.assertEqual(ssml.count(excited), 1)
         self.assertLess(ssml.index(serious), ssml.index(excited))
@@ -1058,9 +1062,9 @@ class TTSModuleTests(unittest.TestCase):
             "[serious]第一句說明風險。第二句補充風險。"
             "[debate]第三句提出質疑？"
         )
-        # debate 由 +2.0st 經 ≤3.0st 變化率限制壓到 +1.0st（-2.0 → +2.0 為 4.0st 跳變）。
-        self.assertEqual(ssml.count('rate="92%" pitch="-2.0st"'), 2)
-        self.assertEqual(ssml.count('rate="97%" pitch="+1.0st"'), 1)
+        # debate 由 +2.0st 經 ≤3.0st 變化率限制壓到 +0.5st（-2.5 → +2.0 為 4.5st 跳變）。
+        self.assertEqual(ssml.count('rate="92%" pitch="-2.5st"'), 2)
+        self.assertEqual(ssml.count('rate="97%" pitch="+0.5st"'), 1)
 
     def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
         ssml = build_ssml_inner(
