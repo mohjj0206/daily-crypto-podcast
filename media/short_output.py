@@ -13,14 +13,19 @@ def finalize_short_output(
     get_system_font_path, width, height, fps, crf, outro_duration=3.0,
     narration_tolerance=0.5, final_tolerance=1.25,
     subtitle_events=None, subtitle_time_offset=0.0,
+    outro_bed_path=None, require_audible_audio=False,
 ):
-    """Validate narration, append the shared silent brand outro, and validate portrait output.
+    """Validate narration, append the shared brand outro, and validate portrait output.
 
     After the concat, the finished Shorts audio is mastered to −14 LUFS
     (loudnorm + alimiter) and a mov_text subtitle track is muxed in when
     subtitle_events are given — BEFORE the final validation, so the verified
     file is the file that ships (2026-12-13 修復 Shorts 響度 −19.74 LUFS、
     無內嵌字幕）。
+    outro_bed_path：傳入時品牌片尾帶該音樂，不再是 3 秒數位靜音
+    （Daily Shorts run 49093969374 的 11 秒靜音含這 3 秒）。
+    require_audible_audio：為真時以 silencedetect（−40 dB、≥1.0 秒）
+    驗收成片音訊，任何靜音段都讓 run 失敗——後段無聲不再悄悄出片。
     """
     narration_duration = float(narration_duration)
     outro_duration = float(outro_duration)
@@ -35,6 +40,7 @@ def finalize_short_output(
         output_path=outro_path or "assets/branding/short_outro.mp4",
         get_system_font_path=get_system_font_path, width=int(width), height=int(height),
         duration=outro_duration, fps=int(fps), crf=str(crf),
+        bed_audio_path=outro_bed_path,
     )
     write_concat_manifest(
         [(normalized_path, narration_duration), (outro, outro_duration)],
@@ -83,6 +89,27 @@ def finalize_short_output(
         output_path, label, expected_duration=expected_duration,
         tolerance=float(final_tolerance), expected_dimensions=(int(width), int(height)),
     )
+    if require_audible_audio:
+        # Shorts 成片靜音驗收（Daily run 49093969374：後 11 秒數位零音訊
+        # 卻照常出片）。與 VERDICT 同方法：silencedetect −40 dB、≥1.0 秒
+        # 即為靜音段；墊音在停頓處約 −35 dBFS，高於門檻，不會誤判。
+        # 測不到（工具失效）時只警告、不擋片——沿用 audit_audio_qa
+        #「量不到就報 not_checked、不假裝通過」的慣例。
+        from media.audio import detect_silence_gaps as _detect_silence_gaps
+        silence_report = _detect_silence_gaps(
+            output_path, min_silence_seconds=1.0, noise_db=-40,
+        )
+        gaps = silence_report.get("gaps") or []
+        if gaps:
+            raise RuntimeError(
+                f"{label} 成片含 {len(gaps)} 段靜音（silencedetect −40 dB、≥1.0 秒），"
+                f"拒絕出片：{gaps[:3]}"
+            )
+        if silence_report.get("status") != "ok":
+            print(
+                f"[{label}] 靜音驗收無法執行（{silence_report.get('reason') or silence_report.get('status')}），"
+                "成片未經靜音驗收，請人工確認後段有聲。"
+            )
     return {
         "output_path": output_path, "narration_duration": narration_duration,
         "outro_duration": outro_duration, "expected_duration": expected_duration,
