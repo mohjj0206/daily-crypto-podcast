@@ -567,6 +567,9 @@ TRUE_PEAK_CEILING_DBFS = -1.0
 # 約 −1.39，安全。驗收上限仍是 −1.0（TRUE_PEAK_CEILING_DBFS），不放寬。
 MASTERING_TRUE_PEAK_TARGET_DBFS = -2.0
 MIN_SILENCE_SECONDS = 2.0
+# 內嵌字幕軌對位容許值：與 _verify_embedded_subtitle_alignment 同一標準。
+# mov_text 毫秒四捨五入在此之內；run 49093969374 的 +19.56s 整體偏移遠超此值。
+SUBTITLE_ALIGNMENT_TOLERANCE_SECONDS = 1.0
 EXPECTED_VIDEO_WIDTH = 1920
 EXPECTED_VIDEO_HEIGHT = 1080
 EXPECTED_VIDEO_FPS = 30.0
@@ -1267,20 +1270,114 @@ def has_embedded_subtitle_track(path):
     )
 
 
-def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
+def _embedded_subtitle_alignment(embedded_events, *, expected_subtitle_events=None,
+                                 narration_start_seconds=None):
+    """Return misalignment detail when the muxed mov_text track does not match
+    the intended timeline, else None.
+
+    預期事件（manifest 的 subtitle_timeline）最精確：首／末事件與件數都比，
+    容許 1.0s（與 _verify_embedded_subtitle_alignment 同一標準）。只有口播
+    窗口時，只比首條對 narration_start——整體偏移（run 49093969374 的
+    +19.56s）一定會動到首條；末條不比 narration_end，因為口播尾端可能留
+    白，誤擋的代價比少抓一種漂移更大，末端另有 overrun 檢查把關。
+    """
+    if not embedded_events:
+        return None
+    embedded_first = min(event["start_seconds"] for event in embedded_events)
+    embedded_last = max(event["end_seconds"] for event in embedded_events)
+    intended = []
+    for event in (expected_subtitle_events or []):
+        start = _event_seconds(event, "start")
+        end = _event_seconds(event, "end")
+        if start is None or end is None or end <= start:
+            continue
+        intended.append((start, end))
+    if intended:
+        intended_first = min(start for start, _ in intended)
+        intended_last = max(end for _, end in intended)
+        detail = {
+            "embedded_first_seconds": round(embedded_first, 3),
+            "embedded_last_seconds": round(embedded_last, 3),
+            "intended_first_seconds": round(intended_first, 3),
+            "intended_last_seconds": round(intended_last, 3),
+            "embedded_event_count": len(embedded_events),
+            "intended_event_count": len(intended),
+        }
+        if abs(embedded_first - intended_first) > SUBTITLE_ALIGNMENT_TOLERANCE_SECONDS:
+            return {
+                **detail, "reason": "embedded_subtitle_first_event_offset",
+                "offset_seconds": round(embedded_first - intended_first, 3),
+                "message": (
+                    "內嵌字幕首條在 "
+                    f"{embedded_first:.2f}s，預期 {intended_first:.2f}s"
+                    f"（偏移 {embedded_first - intended_first:+.2f}s，疑似整體錯位）"
+                ),
+            }
+        if abs(embedded_last - intended_last) > SUBTITLE_ALIGNMENT_TOLERANCE_SECONDS:
+            return {
+                **detail, "reason": "embedded_subtitle_last_event_offset",
+                "offset_seconds": round(embedded_last - intended_last, 3),
+                "message": (
+                    "內嵌字幕末條在 "
+                    f"{embedded_last:.2f}s，預期 {intended_last:.2f}s"
+                    f"（偏移 {embedded_last - intended_last:+.2f}s，疑似整體錯位）"
+                ),
+            }
+        if len(embedded_events) != len(intended):
+            return {
+                **detail, "reason": "embedded_subtitle_event_count_mismatch",
+                "message": (
+                    "內嵌字幕事件數 "
+                    f"{len(embedded_events)} 與預期 {len(intended)} 不符"
+                ),
+            }
+        return None
+    if narration_start_seconds is not None:
+        try:
+            expected_first = float(narration_start_seconds)
+        except (TypeError, ValueError):
+            return None
+        if abs(embedded_first - expected_first) > SUBTITLE_ALIGNMENT_TOLERANCE_SECONDS:
+            return {
+                "embedded_first_seconds": round(embedded_first, 3),
+                "embedded_last_seconds": round(embedded_last, 3),
+                "intended_first_seconds": round(expected_first, 3),
+                "intended_last_seconds": None,
+                "embedded_event_count": len(embedded_events),
+                "intended_event_count": None,
+                "reason": "embedded_subtitle_first_event_offset",
+                "offset_seconds": round(embedded_first - expected_first, 3),
+                "message": (
+                    "內嵌字幕首條在 "
+                    f"{embedded_first:.2f}s，口播自 {expected_first:.2f}s 開始"
+                    f"（偏移 {embedded_first - expected_first:+.2f}s，疑似整體錯位）"
+                ),
+            }
+    return None
+
+
+def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None,
+                   expected_subtitle_events=None, narration_start_seconds=None,
+                   manual_review_completed=False):
     """Loudness, silence, fps/resolution and subtitle-track QA for one render.
 
     Status is "passed" only when every measured check passes; any failed or
     missing check makes it "warning" (advisory, never a publish blocker) or
     "not_checked" when nothing could be measured. The manual listening list
     is always included: automated checks cannot replace hearing the episode.
+
+    subtitle_track：有 sidecar 字幕檔時檢查該檔；沒有時直接讀成片 mp4
+    內的 mov_text 軌（ffprobe 找軌、匯出事件、與預期時間軸比對首／末事件
+    偏移）——run 49108840641 的假陰性：沒傳字幕檔就寫 not_checked，與同檔
+    正確的 embedded_subtitle_track 並存，下輪字幕再偏移一樣抓不到。
+    只有工具本身失敗（抽不出軌）時才回 not_checked，絕不假裝通過。
+    manual_review_completed：人工試聽已完成時才清空待辦清單；預設 False。
     """
     probe = _probe_media(path)
     duration = duration_seconds or _probe_duration_seconds(path, probe)
     loudness = measure_audio_loudness(path)
     silence = detect_silence_gaps(path)
     video = _probe_video_stream(path, probe)
-    subtitles = check_subtitle_track(subtitle_path, duration_seconds=duration)
     findings = []
 
     loudness_ok = False
@@ -1328,51 +1425,121 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
             "end_seconds": gap["end_seconds"],
             "duration_seconds": gap["duration_seconds"],
         })
-    if subtitles["status"] == "missing":
-        findings.append({
-            "code": "subtitle_track_missing",
-            "message": "找不到字幕檔；請確認字幕軌已隨成片產出",
-        })
-    elif subtitles["status"] == "warning":
-        findings.append({
-            "code": "subtitle_track_empty",
-            "message": "字幕檔存在但沒有任何字幕事件",
-        })
     # 內嵌字幕軌要直接檢查成片裡的 mov_text 軌，不能只看 sidecar 字幕檔：
     # run 49093969374 的軌存在卻整體偏移 +19.56s，sidecar 檢查完全沒抓到。
-    embedded_subtitles = {"present": False, "event_count": 0,
-                          "first_start_seconds": None, "last_end_seconds": None}
+    # 抽取一次，subtitle_track 與 embedded_subtitle_track 共用同一份實測。
+    embedded_present = False
+    embedded_events = None
     if os.path.isfile(path):
-        embedded_subtitles["present"] = has_embedded_subtitle_track(path)
-        if embedded_subtitles["present"]:
+        embedded_present = has_embedded_subtitle_track(path)
+        if embedded_present:
             embedded_events = extract_embedded_subtitle_events(path)
-            if embedded_events:
-                embedded_subtitles["event_count"] = len(embedded_events)
-                embedded_subtitles["first_start_seconds"] = min(
-                    event["start_seconds"] for event in embedded_events)
-                embedded_subtitles["last_end_seconds"] = max(
-                    event["end_seconds"] for event in embedded_events)
-                if (duration is not None
-                        and embedded_subtitles["last_end_seconds"] > duration + 1.0):
-                    findings.append({
-                        "code": "embedded_subtitle_track_overruns",
-                        "message": (
-                            "內嵌字幕軌末條結束於 "
-                            f"{embedded_subtitles['last_end_seconds']:.2f}s，超出片長 "
-                            f"{duration:.2f}s（疑似整體偏移）"
-                        ),
-                        "last_end_seconds": embedded_subtitles["last_end_seconds"],
-                        "duration_seconds": duration,
-                    })
-            else:
-                findings.append({
-                    "code": "embedded_subtitle_track_empty",
-                    "message": "成片有字幕軌但抽不出任何字幕事件",
-                })
-        else:
+    embedded_subtitles = {
+        "present": embedded_present,
+        "event_count": len(embedded_events) if embedded_events else 0,
+        "first_start_seconds": (
+            min(event["start_seconds"] for event in embedded_events)
+            if embedded_events else None
+        ),
+        "last_end_seconds": (
+            max(event["end_seconds"] for event in embedded_events)
+            if embedded_events else None
+        ),
+    }
+    if subtitle_path:
+        subtitles = check_subtitle_track(subtitle_path, duration_seconds=duration)
+        if subtitles["status"] == "missing":
             findings.append({
-                "code": "embedded_subtitle_track_missing",
-                "message": "成片沒有內嵌字幕軌（mov_text）",
+                "code": "subtitle_track_missing",
+                "message": "找不到字幕檔；請確認字幕軌已隨成片產出",
+            })
+        elif subtitles["status"] == "warning":
+            findings.append({
+                "code": "subtitle_track_empty",
+                "message": "字幕檔存在但沒有任何字幕事件",
+            })
+    elif not os.path.isfile(path):
+        subtitles = check_subtitle_track(None, duration_seconds=duration)
+    elif not embedded_present:
+        subtitles = {
+            "status": "missing", "exists": False, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "source": "embedded", "reason": "no_embedded_subtitle_track",
+        }
+        findings.append({
+            "code": "embedded_subtitle_track_missing",
+            "message": "成片沒有內嵌字幕軌（mov_text）",
+        })
+    elif embedded_events is None:
+        subtitles = {
+            "status": "not_checked", "exists": True, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "source": "embedded", "reason": "embedded_subtitle_unreadable",
+        }
+        findings.append({
+            "code": "embedded_subtitle_track_unreadable",
+            "message": "成片有字幕軌但無法抽出字幕事件（ffmpeg 抽取失敗），未能驗證對位",
+        })
+    elif not embedded_events:
+        subtitles = {
+            "status": "warning", "exists": True, "event_count": 0,
+            "coverage_seconds": 0.0, "coverage_ratio": None,
+            "source": "embedded", "reason": "embedded_subtitle_track_empty",
+        }
+        findings.append({
+            "code": "embedded_subtitle_track_empty",
+            "message": "成片有字幕軌但抽不出任何字幕事件",
+        })
+    else:
+        first_start = embedded_subtitles["first_start_seconds"]
+        last_end = embedded_subtitles["last_end_seconds"]
+        coverage = round(sum(
+            event["end_seconds"] - event["start_seconds"]
+            for event in embedded_events
+        ), 3)
+        ratio = round(coverage / duration, 4) if duration else None
+        alignment = _embedded_subtitle_alignment(
+            embedded_events,
+            expected_subtitle_events=expected_subtitle_events,
+            narration_start_seconds=narration_start_seconds,
+        )
+        overruns = duration is not None and last_end > duration + 1.0
+        if alignment is None and not overruns:
+            reason = None
+        elif alignment is not None:
+            reason = alignment["reason"]
+        else:
+            reason = "embedded_subtitle_track_overruns"
+        subtitles = {
+            "status": "ok" if alignment is None and not overruns else "warning",
+            "exists": True, "event_count": len(embedded_events),
+            "coverage_seconds": coverage, "coverage_ratio": ratio,
+            "first_start_seconds": round(first_start, 3),
+            "last_end_seconds": round(last_end, 3),
+            "source": "embedded", "reason": reason,
+            "alignment": alignment,
+        }
+        if overruns:
+            findings.append({
+                "code": "embedded_subtitle_track_overruns",
+                "message": (
+                    "內嵌字幕軌末條結束於 "
+                    f"{last_end:.2f}s，超出片長 "
+                    f"{duration:.2f}s（疑似整體偏移）"
+                ),
+                "last_end_seconds": last_end,
+                "duration_seconds": duration,
+            })
+        if alignment is not None:
+            findings.append({
+                "code": "embedded_subtitle_track_misaligned",
+                "message": alignment["message"],
+                "reason": alignment["reason"],
+                "offset_seconds": alignment.get("offset_seconds"),
+                "embedded_first_seconds": alignment.get("embedded_first_seconds"),
+                "embedded_last_seconds": alignment.get("embedded_last_seconds"),
+                "intended_first_seconds": alignment.get("intended_first_seconds"),
+                "intended_last_seconds": alignment.get("intended_last_seconds"),
             })
 
     measured = [
@@ -1406,5 +1573,6 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
         "subtitle_track": subtitles,
         "embedded_subtitle_track": embedded_subtitles,
         "findings": findings,
-        "manual_review_required": list(MANUAL_AUDIO_REVIEW),
+        "manual_review_required": [] if manual_review_completed else list(MANUAL_AUDIO_REVIEW),
+        "manual_listen_status": "completed" if manual_review_completed else "pending",
     }
