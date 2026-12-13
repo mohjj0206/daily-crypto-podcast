@@ -163,6 +163,9 @@ const cleanLines = (values: unknown[], max = 90): string =>
 //   media/card_text_budget.py——超長文案要在生成／切分／驗證時被攔下，
 //   不要走到 render 才在這裡 throw。
 const MIN_BODY_FONT_PX = 42;
+// Badge 字級（第七輪小修）：42px 名義字級的 CJK 墨高實測約 38–39px，
+// 低於 42px 驗收下限；badge 拉到 46px（墨高約 42–43px），框同步放大。
+const BADGE_FONT_PX = 46;
 const CARD_HEADING_MAX_LINES = 2;
 const CARD_DETAIL_MAX_LINES = 4;
 const CARD_TOTAL_MAX_LINES = 5;
@@ -553,9 +556,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ref={badgeBgRef}
         x={manualPanelX}
         y={manualPanelY - 78}
-        width={300}
-        height={64}
-        radius={32}
+        width={340}
+        height={72}
+        radius={36}
         fill={focal.accentSoft || 'rgba(245,197,107,0.16)'}
         stroke={focal.accent || roleAccent}
         lineWidth={1.5}
@@ -567,11 +570,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ref={badgeTxtRef}
         x={manualPanelX}
         y={manualPanelY - 78}
-        width={280}
-        height={52}
+        width={320}
+        height={60}
         textAlign={'center'}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={MIN_BODY_FONT_PX}
+        fontSize={BADGE_FONT_PX}
         fontWeight={800}
         fill={focal.accent || roleAccent}
         opacity={manualIdleInitialOpacity}
@@ -625,15 +628,15 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   }
 
   // 右上安全邊距角色標籤徽章：不干擾主標題與媒體區，提升節目識別度與段落轉場感。
-  const editorialBadgeText = clean(overlay.theme?.badge || '', 12);
+  const editorialBadgeText = clean(overlay.theme?.badge || '', 6);
   if (editorialBadgeText && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
     view.add(
       <Rect
-        x={785}
+        x={765}
         y={-474}
-        width={300}
-        height={64}
-        radius={32}
+        width={340}
+        height={72}
+        radius={36}
         fill={'rgba(6,13,24,0.82)'}
         stroke={roleAccent}
         lineWidth={1.5}
@@ -641,13 +644,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
     view.add(
       <Txt
-        x={785}
+        x={765}
         y={-474}
-        width={280}
-        height={52}
+        width={320}
+        height={60}
         textAlign={'center'}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={MIN_BODY_FONT_PX}
+        fontSize={BADGE_FONT_PX}
         fontWeight={800}
         fill={roleAccent}
       >
@@ -878,7 +881,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     detailRefs.push(detailRef);
     cardTargetX.push(x);
     cardTargetY.push(y);
-    const barY = y - h / 2 + 8;
+    let barY = y - h / 2 + 8;
     cardAccentTargetX.push(x);
     cardAccentTargetY.push(barY);
     textTargetX.push(x);
@@ -915,6 +918,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         + totalTextHeight + 'px > ' + innerHeight + 'px）',
       );
     }
+    // 卡片高度依內容收縮（第七輪空框密度）：固定 470px 大框只裝 2–3 行
+    // 字就是近空框（第六輪 impact 82.1s）；框高 = 文字高＋留白，下限
+    // 340px 保版面重量，上限不超過呼叫端給的 h。
+    const effectiveHeight = Math.min(h, Math.max(340, totalTextHeight + 150));
+    barY = y - effectiveHeight / 2 + 8;
+    cardAccentTargetY[cardAccentTargetY.length - 1] = barY;
     // Keep the complete heading/body group centered and non-intersecting.
     const groupTop = y - totalTextHeight / 2;
     const headingY = fittedDetail
@@ -932,7 +941,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         x={x + entranceX}
         y={y + entranceY}
         width={w}
-        height={h}
+        height={effectiveHeight}
         radius={24}
         fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'}
         stroke={accent}
@@ -1034,6 +1043,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         (headingHeight + textGap + detailHeight) + 'px > ' + innerHeight + 'px)',
       );
     }
+    const effectiveHeight = Math.min(
+      h, Math.max(320, headingHeight + textGap + detailHeight + 150));
+    const effectiveBarY = y - effectiveHeight / 2 + 8;
+    cardAccentTargetY[cardAccentTargetY.length - 1] = effectiveBarY;
     const groupTop = y - (headingHeight + textGap + detailHeight) / 2;
     const headingY = groupTop + headingHeight / 2;
     const detailY = groupTop + headingHeight + textGap + detailHeight / 2;
@@ -1041,11 +1054,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     detailTargetY.push(detailY);
     const entranceY = 24;
     view.add(
-      <Rect ref={card} x={x} y={y + entranceY} width={w} height={h}
+      <Rect ref={card} x={x} y={y + entranceY} width={w} height={effectiveHeight}
         radius={24} fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
     );
     view.add(
-      <Rect ref={topBar} x={x} y={barY + entranceY} width={Math.max(120, w - 56)} height={6}
+      <Rect ref={topBar} x={x} y={effectiveBarY + entranceY} width={Math.max(120, w - 56)} height={6}
         radius={3} fill={accent} opacity={0} />,
     );
     view.add(
@@ -1171,12 +1184,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const subY = groupTop + valHeight + 22 + subHeight / 2;
         textTargetY.push(valY);
         detailTargetY.push(subY);
+        const metricCardHeight = Math.min(
+          400, Math.max(320, valHeight + 22 + subHeight + 140));
+        cardAccentTargetY[cardAccentTargetY.length - 1] =
+          35 - metricCardHeight / 2 + 8;
         view.add(
-          <Rect ref={card} x={x} y={35 + 26} width={width} height={400} radius={24}
+          <Rect ref={card} x={x} y={35 + 26} width={width} height={metricCardHeight} radius={24}
             fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
         );
         view.add(
-          <Rect ref={topBar} x={x} y={35 - 200 + 8 + 26} width={Math.max(120, width - 56)} height={6}
+          <Rect ref={topBar} x={x} y={35 - metricCardHeight / 2 + 8 + 26} width={Math.max(120, width - 56)} height={6}
             radius={3} fill={accent} opacity={0} />,
         );
         view.add(
@@ -1320,7 +1337,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     const quoteSupporting = (scene.supporting || [])
       .map(item => clean(item.detail || item.value || item.label, 1000))
       .filter(Boolean)
-      .slice(0, 2);
+      .slice(0, 3);
     const quoteDetail = quoteSupporting.length
       ? quoteSupporting.join('\n')
       : clean(scene.source || '', 1000);
