@@ -6,3 +6,18 @@ opencc-python-reimplemented
 google-api-python-client
 google-auth-oauthlib
 playwright
+
+# Optional tools-5-free dependencies (NOT installed by default: they are
+# heavy / CPU-only and every module works without them via fail-safe
+# fallback). Install only where the tool is actually used:
+#   rembg            -- media/background_removal.py (needs onnxruntime)
+#   faster-whisper   -- scripts/verify_subtitles_whisper.py (tiny/base)
+#     Known pitfall: faster-whisper 1.2.1 decodes via
+#     av.open(..., metadata_errors="ignore"), which PyAV >= 15 removed
+#     (pip installs av 19 by default because faster-whisper only pins
+#     av>=11). The script works around it by decoding with ffmpeg and
+#     passing PCM samples, so any av version works. If av is ever pinned,
+#     use av<15.
+#   realesrgan + torch (CPU) -- media/upscale.py (needs torch; slow on
+#     CPU-only runners, prep-time only, max 3 images per video)
+# Openverse needs nothing beyond requests (already via google-api deps).
