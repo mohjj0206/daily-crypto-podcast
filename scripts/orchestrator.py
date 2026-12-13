@@ -536,27 +536,48 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         label == "main" and item.get("status") != "passed"
         for label, item in outputs.items()
     )
-    warning_count = 0
+    # advisory 計數單一來源（第七輪小修）：過去 warning_count 從各 summary
+    # 的 warning_count 累加、warnings 清單卻只收部分來源，出現
+    # advisory_warning_count=7 但清單只有 5 條。現在每個計數都必須有
+    # 對應 warnings 條目（彙總條目帶 count），總數由清單加總得出。
     warnings = []
+
+    def add_warning(entry, count=1):
+        count = int(count or 0)
+        if count <= 0:
+            return
+        entry = dict(entry)
+        entry["count"] = count
+        warnings.append(entry)
+
     for visual in previous.get("visual_reports", {}).values():
         for summary_key in ("visual_timeline_summary", "subtitle_timeline_summary"):
             summary = visual.get(summary_key) or {}
-            warning_count += int(summary.get("warning_count") or 0)
+            add_warning({
+                "code": summary_key + "_warning",
+                "message": summary_key + " 有 advisory 警告（詳見 visual_reports）",
+            }, summary.get("warning_count") or 0)
         visual_quality = visual.get("visual_quality_summary") or {}
         if visual_quality.get("status") == "warning":
-            warning_count += 1
+            add_warning({
+                "code": "visual_quality_warning",
+                "message": "visual_quality_summary 狀態為 warning",
+            })
         alignment = visual.get("narration_visual_alignment") or {}
-        warning_count += int(alignment.get("warning_count") or 0)
-        for warning in alignment.get("warnings") or []:
-            warnings.append({
+        alignment_warnings = alignment.get("warnings") or []
+        for warning in alignment_warnings:
+            add_warning({
                 "code": warning.get("code", "narration_alignment"),
                 "message": warning.get("message", "旁白、畫面或字幕對應需檢查"),
                 "segment": warning.get("segment"),
                 "coverage_ratio": warning.get("coverage_ratio"),
             })
+        add_warning({
+            "code": "narration_alignment_warning",
+            "message": "narration_visual_alignment 另有未逐條列出的警告",
+        }, int(alignment.get("warning_count") or 0) - len(alignment_warnings))
     if integrity_summary.get("status") == "warning":
-        warning_count += 1
-        warnings.append({
+        add_warning({
             "code": "slide_dialogue_coverage",
             "message": integrity_summary.get("warning"),
             "coverage_ratio": integrity_summary.get("slide_dialogue_coverage_ratio"),
@@ -574,7 +595,7 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
             if not isinstance(finding, dict):
                 continue
             detail = finding.get("details") or {}
-            warnings.append({
+            add_warning({
                 "code": finding.get("code", "production_quality_warning"),
                 "message": finding.get("message", "成片後品質核對需要檢查"),
                 "output": output_name,
@@ -582,7 +603,6 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
                 "start_seconds": detail.get("start_seconds"),
                 "coverage_ratio": detail.get("ratio", detail.get("relevance_ratio")),
             })
-            warning_count += 1
     previous["post_render_quality_audits"] = quality_audits
     previous["post_render_quality_status"] = (
         "warning" if any(item.get("status") == "warning" for item in quality_audits.values())
@@ -625,13 +645,12 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         previous["audio_qa"] = audio_qa
         previous["manual_review_required"] = audio_qa.get("manual_review_required") or []
         for item in audio_qa.get("findings") or []:
-            warnings.append({
+            add_warning({
                 "code": item.get("code", "audio_qa"),
                 "message": item.get("message", "音訊檢查需要人工核對"),
                 "output": "main",
                 "start_seconds": item.get("start_seconds"),
             })
-            warning_count += 1
         stages = _upsert_stage(
             stages,
             "manual_audio_review",
@@ -674,7 +693,9 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     previous["publish_ready"] = bool(
         main_passed and not failed_required and not main_visual_blockers and not hard_failures
     )
-    previous["advisory_warning_count"] = warning_count
+    previous["advisory_warning_count"] = sum(
+        int(item.get("count") or 1) for item in warnings
+    )
     previous["warnings"] = warnings
     previous["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     _atomic_json(output_path, previous)
@@ -727,7 +748,8 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     print(
         "[Production QA] " + str(pipeline) + "｜technical=" + previous["technical_status"]
         + "｜outputs=" + str(len(outputs)) + "｜stages=" + str(len(previous.get("stages") or []))
-        + "｜advisory_warnings=" + str(warning_count) + "｜report=" + output_path
+        + "｜advisory_warnings=" + str(previous.get("advisory_warning_count", 0))
+        + "｜report=" + output_path
     )
     return previous
 
