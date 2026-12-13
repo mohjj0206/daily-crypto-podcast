@@ -22,7 +22,7 @@ from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
-from media.short_strategy import build_short_beats, ensure_short_channel_stance
+from media.short_strategy import build_short_beats, ensure_short_channel_stance, short_topic_headline
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
 
@@ -150,14 +150,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_target_chars = 45 if is_test else 250
     short_duration_limit = 15.0 if is_test else 63.0
 
-    headline_for_short = script_writer.clean_slide_title(
-        sdata.get("editorial_lead")
-        or sdata.get("core_conflict")
-        or (
-            sdata["slide_news_details"][0]["slide_title"]
-            if sdata.get("slide_news_details")
-            else "今日市場焦點"
-        )
+    # Shorts 主題與標題共用 short_topic_headline（見 media/short_strategy）：
+    # editorial_lead → core_conflict → 第一張投影片標題。run 49131675876
+    # 的文不對題就是口播取前者、標題取後者；改成同一來源後標題與口播
+    # 結構上同一主題（選項 b：標題跟口播走）。
+    headline_for_short = (
+        short_topic_headline(sdata, script_writer.clean_slide_title)
+        or "今日市場焦點"
     )[:22]
     today_fng = mdata.get("today_fng")
     fng_num = mdata.get("fng_num")
