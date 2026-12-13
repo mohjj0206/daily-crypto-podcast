@@ -47,7 +47,10 @@ class SharedShortFinalizerTests(unittest.TestCase):
             with patch("media.short_output.normalize_short_audio_for_concat", side_effect=normalize), \
                  patch("media.short_output.create_short_outro_video", side_effect=create_outro), \
                  patch("media.short_output.write_concat_manifest", side_effect=write_manifest), \
-                 patch("media.short_output.concat_media", side_effect=concat):
+                 patch("media.short_output.concat_media", side_effect=concat), \
+                 patch("media.audio.master_final_video_audio",
+                       return_value={"status": "ok", "subtitle_track": False,
+                                     "outro_bed_tail_dbfs": None}):
                 result = finalize_short_output(
                     core,
                     narration_video_path=narration,
