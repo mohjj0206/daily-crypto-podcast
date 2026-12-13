@@ -735,8 +735,16 @@ def create_short_outro_video(
     fps=30,
     crf="22",
     ffmpeg="ffmpeg",
+    bed_audio_path=None,
+    bed_volume=0.25,
 ):
-    """Build the reusable silent vertical Shorts end card from tracked mascot art."""
+    """Build the reusable vertical Shorts end card from tracked mascot art.
+
+    預設仍是靜音片尾（其他管線的舊行為不變）。傳 bed_audio_path 時，
+    片尾改帶該音樂（截到 duration 秒、音量 bed_volume，預設 0.25 與
+    主片墊音一致），不再是數位靜音——Daily Shorts run 49093969374 的
+    11 秒靜音有一半來自這 3 秒靜音品牌片尾（2026-12-13 修復）。
+    """
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
@@ -796,12 +804,29 @@ def create_short_outro_video(
         draw.text(((int(width) - (bounds[2] - bounds[0])) // 2, y), text, fill=fill, font=font)
 
     image.save(frame_path)
+    if bed_audio_path and os.path.isfile(bed_audio_path):
+        # 循環讀取再截到片尾長：即使傳入的音樂比片尾短也不會把片尾截短。
+        audio_inputs = ["-stream_loop", "-1", "-i", str(bed_audio_path)]
+        audio_filters = [
+            f"[1:a]volume={float(bed_volume):.4f},atrim=0:{float(duration):.3f},"
+            "aformat=sample_rates=48000:channel_layouts=stereo[a]"
+        ]
+        audio_map = ["-map", "[a]"]
+    else:
+        audio_inputs = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+        audio_filters = []
+        audio_map = ["-map", "1:a"]
     subprocess.run(
         [
             ffmpeg, "-y", "-loop", "1", "-framerate", str(fps), "-i", frame_path,
-            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+            *audio_inputs,
             "-t", f"{float(duration):.3f}",
-            "-vf", f"scale={int(width)}:{int(height)}:flags=lanczos,zoompan=z='min(zoom+0.0005,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(width)}x{int(height)}:fps={fps},drawbox=x='-iw*0.2+(iw*1.2)*t/{float(duration):.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.09:t=fill,fps={fps},format=yuv420p",
+            "-filter_complex",
+            ";".join([
+                f"[0:v]scale={int(width)}:{int(height)}:flags=lanczos,zoompan=z='min(zoom+0.0005,1.02)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={int(width)}x{int(height)}:fps={fps},drawbox=x='-iw*0.2+(iw*1.2)*t/{float(duration):.4f}':y=0:w='iw*0.16':h=ih:color=0x38bdf8@0.09:t=fill,fps={fps},format=yuv420p[v]",
+                *audio_filters,
+            ]),
+            "-map", "[v]", *audio_map,
             "-r", str(fps), "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
             "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
             output_path,
