@@ -1,24 +1,25 @@
 {
   "episode_id": "book-4c76b6c24fee",
   "mode": "missing_only",
-  "paragraph_count": 97,
-  "assigned_count": 95,
-  "approved_count": 95,
-  "new_count": 95,
-  "missing_count": 2,
+  "paragraph_count": 117,
+  "assigned_count": 114,
+  "approved_count": 114,
+  "new_count": 32,
+  "missing_count": 3,
   "missing_paragraph_ids": [
-    "book-4c76b6c24fee_c1_p06",
-    "book-4c76b6c24fee_c1_p09"
+    "book-4c76b6c24fee_c0_p02",
+    "book-4c76b6c24fee_c0_p05",
+    "book-4c76b6c24fee_c8_p06"
   ],
   "manifest": "assets/book_deep_dive/book-4c76b6c24fee/assets.json",
   "visual_plan": "assets/book_deep_dive/book-4c76b6c24fee/paragraph_visual_plan.json",
   "library": {
-    "assets": 288,
-    "videos": 194,
-    "images": 94,
-    "bytes": 262066479
+    "assets": 284,
+    "videos": 165,
+    "images": 119,
+    "bytes": 259600366
   },
-  "pixabay_videos_collected": 3,
+  "pixabay_videos_collected": 2,
   "wikimedia_commons_collected": 0,
-  "wiki_entities_collected": 2
+  "wiki_entities_collected": 0
 }
