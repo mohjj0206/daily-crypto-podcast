@@ -50,6 +50,64 @@ def _broll_attribution(manifest):
     return format_broll_attribution(manifest)
 
 
+def build_daily_first_comment(sdata, mdata, show_dca):
+    """本集首評論（唯一事實來源）：價格／漲跌／恐貪一律取劇本數字。
+
+    與口播同一組數字；mdata 只傳給 script_market_numbers 作介面相容，
+    絕不用渲染時重抓的數字——否則會寫出 +0.90% 這種與口播 +2.82%
+    矛盾的數字（2026-12-13）。二選一不得提 DCA／定投／定期定額
+    （Mo 2026-12-12 決定；模板見 youtube_uploader._build_engagement_comment）。
+    劇本缺價或缺漲跌時大聲失敗，不拿渲染時數字湊。
+    """
+    comment_price, comment_pct, comment_fng = script_market_numbers(sdata, mdata)
+    if comment_pct is None:
+        raise RuntimeError(
+            "劇本未提供 BTC 24H 漲跌（首評論無法與口播同步）："
+            "請確認劇本現價附近含有「（+2.82%）」這類寫法，"
+            "不要用渲染時市場數據代替。"
+        )
+    return youtube_uploader._build_engagement_comment(
+        comment_price, comment_pct, comment_fng, show_dca
+    )
+
+
+def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
+                               yt_description, short_title, first_comment,
+                               main_video_id, today_str, broll_credits):
+    """組裝並寫出本集 publish_bundle.json（測試／正式模式同一份內容）。
+
+    只寫檔案，不連 YouTube、不上傳、不發首評論：測試模式呼叫它不會
+    產生任何真實發佈副作用；正式模式在上傳完成後再以真實影片 ID
+    覆寫一次（Shorts 說明欄的主片連結才會是真的）。
+    章節沿用 renderer 的 chapter_lines（validate_chapters 會驗第一章
+    00:00、遞增、至少 3 章）；首評論由呼叫端傳入
+    build_daily_first_comment 的結果，直接上傳、bundle、雲端一鍵發佈
+    三路共用同一則。
+    回傳 write_publish_bundle 寫出的 bundle dict。
+    """
+    main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
+    short_description = with_reporting_disclaimer(
+        f"{today_str} 幣圈市場 50 秒快訊。\n\n"
+        f"▶️ 完整市場解析：{main_video_url}\n\n"
+        + broll_credits
+        + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
+        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
+    )
+    return youtube_uploader.write_publish_bundle(
+        pipeline_type="daily",
+        main_video_path="daily_main.mp4",
+        short_video_path="daily_short.mp4" if short_video_path else None,
+        thumb_path="daily_thumb.jpg",
+        main_title=yt_title,
+        main_description=yt_description,
+        short_title=short_title,
+        short_description=short_description,
+        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
+        first_comment=first_comment,
+        chapters=main_render["chapter_lines"].splitlines(),
+    )
+
+
 
 def main():
     # ── 基本時間與模式設定 ──────────────────────────────────────
@@ -350,13 +408,10 @@ def main():
     # The aggregate daily asset inventory has no single visual/narration timeline.
     # Main and Shorts have already been audited independently above; do not overwrite
     # their richer per-output QA records with a partial aggregate-manifest audit.
-    require_publish_ready("production_qa_report.json", pipeline="daily")
-    audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
-    # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
-    audit["render_status"] = "passed"
-    audit["rendered_assets"] = render_validation
-
     # ── 5. 上傳 YouTube、發布留言與播放清單歸類 ───────────────
+    # 標題／說明欄／Shorts 標題先在 QA 閘門前組好：測試模式要在閘門前
+    # 預寫 publish_bundle.json（見下方），需要這些欄位。
+    # audit_episode 只讀 sdata（見 daily_learner），移到閘門前後不影響內容。
     yt_title = sdata.get("yt_title") or main_render["video_title"]
     yt_highlights = sdata.get("yt_highlights") or []
     highlights_block = "\n".join(yt_highlights) if yt_highlights else ""
@@ -369,6 +424,48 @@ def main():
         + f"{main_render['v_desc']}"
     )
     short_title = youtube_uploader.build_daily_short_title(sdata)
+    if is_test:
+        # 測試模式預寫 publish_bundle.json（run 49093969374 教訓）：
+        # QA 閘門失敗時流程在 require_publish_ready 中斷，根本走不到
+        # 步驟 5 尾巴的 bundle，artifact 因此缺 publish_bundle.json，
+        # 首評論模板無從驗收。預寫只產檔案、不觸發任何上傳／發佈
+        #（build_daily_publish_bundle 只寫 publish_bundle.json），
+        # 內容與正式模式同一份（差別只在主片連結是 PREVIEW_NO_UPLOAD）。
+        # 只限測試模式：正式模式 QA 未過時不留 bundle，publish_youtube
+        # 的「無 bundle＝禁止上傳」fail-closed 保護必須保留。
+        # 預寫失敗只警告、不掩蓋 QA 閘門本身的裁決。
+        try:
+            _preview_comment = build_daily_first_comment(sdata, mdata, show_dca)
+            build_daily_publish_bundle(
+                main_render=main_render,
+                short_video_path=short_video_path,
+                yt_title=yt_title,
+                yt_description=yt_description,
+                short_title=short_title,
+                first_comment=_preview_comment,
+                main_video_id="PREVIEW_NO_UPLOAD",
+                today_str=today_str,
+                broll_credits=broll_credits,
+            )
+            # youtube_metadata.txt 同樣在 QA 閘門後的 else 分支才寫，QA 未過的
+            # 測試 run artifact 也缺它（與 publish_bundle 同一問題）。
+            # 與閘門後 else 分支同一寫法（主片、覆寫），內容與閘門通過的
+            # 測試 run 完全相同；正式模式仍在閘門後覆寫。
+            youtube_uploader._write_metadata("主片", yt_title, yt_description, "w")
+        except Exception as bundle_error:
+            print(
+                "::warning::測試模式預寫 publish_bundle.json 失敗，"
+                f"artifact 將缺首評論驗收檔：{type(bundle_error).__name__}: {bundle_error}"
+            )
+    require_publish_ready("production_qa_report.json", pipeline="daily")
+    audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
+    # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
+    audit["render_status"] = "passed"
+    audit["rendered_assets"] = render_validation
+
+    # 首評論先算好：直接上傳與 bundle 共用同一則劇本數字首評論，
+    # 不再讓上傳路徑各自用渲染時 mdata 重算（那正是上輪 +0.90% 的來源）。
+    first_comment = build_daily_first_comment(sdata, mdata, show_dca)
     # 正式製片預設上傳；TEST_MODE 永遠只產生預覽，不觸發 YouTube OAuth 或上傳。
     # 發布閘門已阻擋（preview_only 或包裝／差異化檢查未通過）時同樣不上傳。
     enable_yt = youtube_upload_enabled(default=True, test_mode=is_test) and not publish_blocked
@@ -393,6 +490,7 @@ def main():
             today_str=today_str,
             short_description_suffix=broll_credits,
             short_asset="Daily Shorts",
+            engagement_comment=first_comment,
         )
         main_video_id = upload_result["main_video_id"]
     else:
@@ -432,32 +530,18 @@ def main():
     print("[Daily Shorts Upload Status] " + json.dumps(short_upload_status, ensure_ascii=False))
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
-    main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
-    short_description = with_reporting_disclaimer(
-        f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-        f"▶️ 完整市場解析：{main_video_url}\n\n"
-        + broll_credits
-        + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
-        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
-    )
-    # 首評論的價格／漲跌／恐貪一律取劇本數字（與口播同一組），絕不用渲染時
-    # 重抓的 mdata——否則會寫出 +0.90% 這種與口播 +2.82% 矛盾的數字
-    #（2026-12-13）。劇本缺價時 script_market_numbers 會大聲失敗。
-    _comment_price, _comment_pct, _comment_fng = script_market_numbers(sdata, mdata)
-    youtube_uploader.write_publish_bundle(
-        pipeline_type="daily",
-        main_video_path="daily_main.mp4",
-        short_video_path="daily_short.mp4" if short_video_path else None,
-        thumb_path="daily_thumb.jpg",
-        main_title=yt_title,
-        main_description=yt_description,
+    # 測試模式已在 QA 閘門前預寫過一次（內容相同，主片連結同為
+    # PREVIEW_NO_UPLOAD）；正式模式在此以真實影片 ID 覆寫。
+    build_daily_publish_bundle(
+        main_render=main_render,
+        short_video_path=short_video_path,
+        yt_title=yt_title,
+        yt_description=yt_description,
         short_title=short_title,
-        short_description=short_description,
-        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
-        first_comment=youtube_uploader._build_engagement_comment(
-            _comment_price, _comment_pct, _comment_fng, show_dca
-        ),
-        chapters=main_render["chapter_lines"].splitlines(),
+        first_comment=first_comment,
+        main_video_id=main_video_id,
+        today_str=today_str,
+        broll_credits=broll_credits,
     )
 
     # 確保產出標準預覽檔名供 GitHub Releases 發布
