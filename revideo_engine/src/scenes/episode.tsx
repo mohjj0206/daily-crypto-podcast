@@ -212,16 +212,15 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
-  // Full-bleed B-roll must be composited after every slide node. A scene only
-  // counts as full-bleed when the composition says so AND its media frame
-  // genuinely covers the whole canvas. A large-but-offset frame (e.g. the
-  // lower_band frame shifted down 167px) is NOT full-bleed: treating it as
-  // one used to paint B-roll over the title panel while the top 167px of the
-  // underlying layer leaked through as a stray band (Daily B, scenes 3/7/11).
+  // 全幅 B-roll 的判定：composition 為 full_bleed 且 media frame 真正蓋滿
+  // 整塊畫布才算全幅。偏移的 frame（如 lower_band 下移 167px）不是全幅。
+  // （2026-12-13：全幅 B-roll 不再延後到尾端蓋住文字，改在場景開頭先渲染，
+  // 文字疊在素材之上；此常數保留供日誌／除錯參考。）
   const isFullBleedBroll = scene.mediaRole === 'broll' && Boolean(scene.media && scene.mediaType)
     && (overlay.composition || scene.mediaComposition) === 'full_bleed'
     && brollFrame.x === 0 && brollFrame.y === 0
     && brollFrame.width >= 1920 && brollFrame.height >= 1080;
+  void isFullBleedBroll;
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -356,8 +355,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         );
       }
     }
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'video') {
-    // 非全螢幕 B-roll 維持原本裁切框與圖層位置，避免蓋住旁邊的簡報欄位。
+  } else if (scene.media && scene.mediaType === 'video') {
+    // B-roll（含全幅）一律在這裡先渲染，讓投影片標題／要點／資訊卡疊在
+    // 素材之上。舊寫法把全幅 B-roll 延後到場景尾端加入，蓋住整張投影片
+    // 的文字（2026-12-13：slide 2、14 在片中完全沒出現，只剩 B-roll）。
+    // 全幅的 brollFrame 本就是整塊畫布（0,0,1920,1080），不會漏出底層。
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Video
@@ -372,7 +374,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         />
       </Rect>,
     );
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'image') {
+  } else if (scene.media && scene.mediaType === 'image') {
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Img ref={mediaImageRef} src={scene.media}
@@ -1276,45 +1278,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
-  // 全螢幕 B-roll 最後加入 scene graph，確保影片／圖片位於所有簡報遮罩、
-  // 標題、數據卡、時間軸及 slide text 前方。分割／局部 B-roll 不走此分支。
-  // 防呆：後合成的 clip 一律夾到全畫布，偏移的 mediaFrame 再也不能只蓋
-  // 一部分畫面、在邊緣漏出底層。
-  const fullBleedClip = {
-    x: Math.max(0, Math.min(brollFrame.x, 1920)),
-    y: Math.max(0, Math.min(brollFrame.y, 1080)),
-    width: Math.min(Math.max(0, brollFrame.width), 1920),
-    height: Math.min(Math.max(0, brollFrame.height), 1080),
-  };
-  if (isFullBleedBroll) {
-    if (scene.mediaType === 'video') {
-      yield view.add(
-        <Rect x={fullBleedClip.x} y={fullBleedClip.y} width={fullBleedClip.width} height={fullBleedClip.height} clip={true}>
-          <Video
-            ref={mediaVideoRef}
-            src={scene.media}
-            decoder={'web'}
-            play={true}
-            loop={true}
-            volume={0}
-            scale={mediaInitialScale}
-            size={[fullBleedClip.width, fullBleedClip.height]}
-          />
-        </Rect>,
-      );
-    } else {
-      yield view.add(
-        <Rect x={fullBleedClip.x} y={fullBleedClip.y} width={fullBleedClip.width} height={fullBleedClip.height} clip={true}>
-          <Img
-            ref={mediaImageRef}
-            src={scene.media}
-            scale={mediaInitialScale}
-            size={[fullBleedClip.width, fullBleedClip.height]}
-          />
-        </Rect>,
-      );
-    }
-  }
+  // 全幅 B-roll 已在場景開頭先渲染（見前方 B-roll 分支），投影片標題／
+  // 要點疊在素材之上，不再延後到尾端蓋住文字（2026-12-13：slide 2、14
+  // 的文字被全幅 B-roll 蓋掉，片中完全沒出現）。
   // 全螢幕人工素材延後建立，確保 Revideo 的繪製順序將影片／圖片放在所有簡報底板、
   // 文字、資訊卡與圖表之上。字幕與主持人由後續外層合成，仍會保持在素材前景。
   if (hasManualMedia && isFullBleedManual) {
