@@ -363,6 +363,144 @@ def assign_daily_layout(slide, index=0):
     return "quote_impact"
 
 
+def alternate_daily_layout(slide, current_layout):
+    """同一集連續兩幕同一版型時，依內容改選下一個支援的版型。
+
+    只在當前版型是引言（quote_impact／impact_quote）且與上一幕重複時呼叫；
+    依內容證據排優先序：多組數字 → metric_cards，新聞關鍵詞 → news_highlight，
+    日期／事件 → timeline，流程詞 → process_flow，單一關鍵數字 → metric_spotlight。
+    內容不足以支撐任何其他版型時回傳原版型（寧可重複，不硬湊）。
+    """
+    slide = slide or {}
+    title = str(slide.get("title") or "")
+    body = str(slide.get("body") or slide.get("content") or "")
+    context = title + " " + body
+    numbers = re.findall(r"\d+(?:\.\d+)?\s*(?:%|美元|USD|億|萬|倍|點)", context)
+    if len(numbers) >= 2:
+        return "metric_cards"
+    if any(word in context for word in ("新聞", "報導", "消息", "宣布", "監管", "機構", "協議")):
+        return "news_highlight"
+    if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|時間線|歷程|演進", context):
+        return "timeline"
+    if any(word in context for word in ("流程", "傳導", "第一步", "第二步", "如何運作", "生命週期")):
+        return "process_flow"
+    if numbers:
+        return "metric_spotlight"
+    if any(word in context for word in ("對比", "分歧", "多空", "相較", "反方")):
+        return "versus_split"
+    return current_layout
+
+
+_NUMBER_TOKEN_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點|%|％)?")
+
+
+def synthesize_visual_elements(layout, title, body, visual_elements):
+    """為解析出的版型補齊結構化內容（2026-12-13 修復 14 張全 impact_quote）。
+
+    劇本的 visual_elements 經常是空的，版型 builder 拿不到 cards／bars／
+    events／label+value 就全部退回 impact_quote。補齊的內容只取自本頁已有的
+    標題與口播短句（數字、句子皆來自旁白，不捏造新數字、新主張）；已有欄位
+    絕不覆蓋；versus_split 沒有明確正反論點時不硬湊，留空讓它誠實退回。
+    """
+    elements = dict(visual_elements) if isinstance(visual_elements, dict) else {}
+    lines = [line.strip() for line in str(body or "").splitlines() if line.strip()]
+    title_text = str(title or "").strip()
+
+    def _numbers_in(text):
+        return [token.strip() for token in _NUMBER_TOKEN_RE.findall(str(text or "")) if token.strip()]
+
+    if layout in ("metric_spotlight", "metric_cards"):
+        if layout == "metric_spotlight":
+            if not elements.get("label") or not elements.get("value"):
+                for line in [title_text] + lines:
+                    found = _numbers_in(line)
+                    if found:
+                        elements.setdefault("label", title_text or line)
+                        elements.setdefault("value", found[0])
+                        elements.setdefault("context", lines[0] if lines else "")
+                        break
+        else:
+            cards = elements.get("cards") if isinstance(elements.get("cards"), list) else []
+            if len(cards) < 2:
+                built = []
+                # 一行可能含多個指標（「RSI 58、資金費率0.01%」），按頓號／逗號
+                # 切成片段，每個帶數字的片段一張卡。
+                fragments = []
+                for line in lines:
+                    fragments.extend(
+                        piece.strip() for piece in re.split(r"[、，；;]", line)
+                        if piece.strip()
+                    )
+                if not fragments:
+                    fragments = lines
+                for fragment in fragments:
+                    found = _numbers_in(fragment)
+                    if found:
+                        label = re.sub(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點)?", "", fragment).strip(" ，、；：")
+                        built.append({"label": label or fragment, "value": found[0], "detail": fragment})
+                    if len(built) >= 3:
+                        break
+                if len(built) >= 2:
+                    elements["cards"] = built
+    elif layout == "news_highlight":
+        if not elements.get("headline") or not elements.get("excerpt"):
+            elements.setdefault("source", "幣看深潛")
+            elements.setdefault("headline", title_text)
+            elements.setdefault("excerpt", lines[0] if lines else "")
+            elements.setdefault("takeaway", lines[-1] if len(lines) > 1 else "")
+    elif layout in ("timeline", "timeline_steps", "timeline_visual"):
+        events = elements.get("events") if isinstance(elements.get("events"), list) else []
+        if len(events) < 2:
+            built = [
+                {"time": "", "title": line, "detail": ""}
+                for line in lines[:4]
+            ]
+            if len(built) >= 2:
+                elements["events"] = built
+    elif layout == "process_flow":
+        steps = elements.get("steps") if isinstance(elements.get("steps"), list) else []
+        if len(steps) < 2:
+            built = [
+                {"label": f"步驟 {index + 1}", "detail": line}
+                for index, line in enumerate(lines[:4])
+            ]
+            if len(built) >= 2:
+                elements["steps"] = built
+    elif layout in ("bar_comparison",):
+        bars = elements.get("bars") if isinstance(elements.get("bars"), list) else []
+        if len(bars) < 2:
+            built = []
+            # 一行可能含多組比較（「比特幣漲2.82%，以太幣漲1.5%」），按頓號／
+            # 逗號切成片段，每個帶數字的片段一根柱。
+            fragments = []
+            for line in lines:
+                fragments.extend(
+                    piece.strip() for piece in re.split(r"[、，；;]", line)
+                    if piece.strip()
+                )
+            if not fragments:
+                fragments = lines
+            for fragment in fragments:
+                found = _numbers_in(fragment)
+                if found:
+                    try:
+                        numeric = float(found[0].replace(",", "").rstrip("%％億萬美元枚顆倍點元"))
+                    except ValueError:
+                        continue
+                    label = re.sub(r"[-+]?\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|萬枚|億枚|美元|美金|萬|億|兆|元|枚|顆|倍|點)?", "", fragment).strip(" ，、；：")
+                    built.append({"label": label or fragment, "value": found[0], "numeric_value": numeric, "unit": "", "detail": fragment})
+                if len(built) >= 4:
+                    break
+            if len(built) >= 2:
+                elements["bars"] = built
+    elif layout in ("quote_impact", "impact_quote"):
+        if not elements.get("quote"):
+            elements.setdefault("quote", title_text)
+        if not elements.get("supporting_points"):
+            elements.setdefault("supporting_points", lines)
+    return elements
+
+
 def plan_daily_slides(mdata, show_dca, show_format, dca_body=""):
     """依當日節目模式重排市場快篩，並套用不同敘事分鏡，避免每日固定同一順序。"""
     mdata = mdata or {}
@@ -511,11 +649,17 @@ def fill_slide_bodies_from_narration(slides, full_script):
             slide.get("layout") == "versus_clash"
             or slide.get("layout_type") == "versus_split"
         )
-        body_limit = 3 if is_versus else 4
+        is_quote = (
+            slide.get("layout") in ("impact_quote", "quote_impact")
+            or slide.get("layout_type") in ("quote_impact", "impact_quote")
+        )
+        # 引言版型只用一句完整子句（2026-12-13 修復 Slide 6 引言框拼貼錯誤）：
+        # 多個濃縮片段拼在一起會讀成不知所云的句子。
+        body_limit = 1 if is_quote else (3 if is_versus else 4)
         if len(remaining_candidates) <= body_limit:
             body_candidates = remaining_candidates
         elif body_limit == 1:
-            body_candidates = [remaining_candidates[len(remaining_candidates) // 2]]
+            body_candidates = [remaining_candidates[0]]
         else:
             sample_indexes = [
                 round(position * (len(remaining_candidates) - 1) / (body_limit - 1))
@@ -533,6 +677,17 @@ def fill_slide_bodies_from_narration(slides, full_script):
             body_candidates = candidates[:1]
         slide["body"] = "\n".join(item["text"] for item in body_candidates)
         slide["_body_timeline"] = body_candidates
+        # 每張最多 3 組數字（驗收項目 6）：超量就刪次要數字，從最後一個內文
+        # 片段開始刪（標題不動）；標題本身已超量時如實保留，由稽核標示。
+        _number_group_re = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+        while (
+            len(_number_group_re.findall(str(slide.get("title") or "")))
+            + len(_number_group_re.findall(slide["body"])) > 3
+            and len(body_candidates) > 1
+        ):
+            body_candidates = body_candidates[:-1]
+            slide["body"] = "\n".join(item["text"] for item in body_candidates)
+            slide["_body_timeline"] = body_candidates
         slide["_narration_text"] = " ".join(item["text"] for item in candidates)
         slide["body_source"] = "narration_anchor_distributed"
         slide["title_source"] = "editorial_title_preserved" if slide.get("title") else "narration_anchor_fallback"
@@ -793,7 +948,9 @@ def condense_slide_line(text):
     candidate = clause or cleaned
     if len(candidate) <= MAX_SLIDE_LINE:
         return candidate
-    number = _NUMBER.search(candidate)
+    # 數字 token 含單位（「5.709億美元」是一組數字，不是「5.709」＋殘字）：
+    # 用單位感知的 _NUMBER_TOKEN_RE，絕不在數字或單位中間切斷。
+    number = _NUMBER_TOKEN_RE.search(candidate)
     if number:
         token = number.group(0)
         if len(token) <= MAX_SLIDE_LINE:
@@ -806,12 +963,32 @@ def condense_slide_line(text):
                 head = window[:cut] if cut >= 4 else window
             head = head.strip(" ，、；：, ")
             combined = f"{head} {token}".strip()
+            # 絕不在數字中間切（2026-12-13 修復「淨流 5.」）：combined 仍超長時
+            # 只縮 head，token 永遠完整；head 縮無可縮時只留完整 token。
+            if len(combined) > MAX_SLIDE_LINE + 2:
+                room = MAX_SLIDE_LINE + 2 - len(token) - 1
+                if room >= 4 and head:
+                    window = head[:room]
+                    cut = max(window.rfind(ch) for ch in "，、；：, ")
+                    head = window[:cut] if cut >= 4 else window[:room]
+                    head = head.strip(" ，、；：, ")
+                    combined = f"{head} {token}".strip() if head else token
+                else:
+                    combined = token
             if combined:
-                return combined[: MAX_SLIDE_LINE + 2].strip()
+                return combined
     # 太長又沒有數字：在容差範圍內找最近的標點或空格當自然斷點，
     # 找不到就保留完整子句，寧可略長也不硬切出斷頭句。
     window = candidate[: MAX_SLIDE_LINE + 4]
     cut = max(window.rfind(ch) for ch in "，、；：, ")
+    # 斷點若落在數字中間（千分位逗點／小數點後仍是數字），往前退到上一個斷點，
+    # 絕不留下「47」這種半截數字（2026-12-13 修復）。
+    while (
+        cut >= 6 and cut < len(candidate)
+        and candidate[cut] in ",."
+        and cut + 1 < len(candidate) and candidate[cut + 1].isdigit()
+    ):
+        cut = max(window[:cut].rfind(ch) for ch in "，、；：, ")
     if cut >= 6:
         return window[:cut].strip(" ，、；：, ")
     return candidate.strip(" ，、；：")
