@@ -493,10 +493,28 @@ class ProductionCore:
         integrity_extra=None,
         tolerance=1.25,
         reaction_report_pipeline=None,
+        sfx_cues=None,
     ):
-        """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity."""
+        """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity.
+
+        After the composite, the finished video's audio is mastered to −14 LUFS
+        (loudnorm + alimiter) and a mov_text subtitle track is muxed in, BEFORE
+        the final verification — so the verified file is the file that ships
+        (2026-12-13 修復響度 −20.69／−19.74 LUFS、無內嵌字幕、片尾墊音消失）。
+        """
         with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
-            mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
+            mix_result = mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
+        # 音效時間軸進 integrity 報告：優先用呼叫方傳入的 sfx_cues，其次用
+        # 混音回傳的解析結果，最後用 transition_times 現場解析。
+        resolved_sfx_cues = sfx_cues
+        if resolved_sfx_cues is None and isinstance(mix_result, list):
+            resolved_sfx_cues = mix_result
+        if resolved_sfx_cues is None:
+            try:
+                from media.audio import normalize_sfx_cues as _normalize_sfx_cues
+                resolved_sfx_cues = _normalize_sfx_cues(transition_times or [])
+            except Exception:
+                resolved_sfx_cues = []
 
         reactions = self.schedule_reactions(
             subtitle_events,
@@ -516,6 +534,25 @@ class ProductionCore:
                 subtitle_path=subtitle_path,
                 reaction_intervals=reactions,
             )
+
+        # 成片母帶＋內嵌字幕（在驗收之前完成，驗收量的是最終成品）。
+        final_audio_report = None
+        with StageTimer("final_audio_master", pipeline=self.pipeline, output=output_label):
+            try:
+                from media.audio import master_final_video_audio as _master_final_video_audio
+                final_audio_report = _master_final_video_audio(
+                    output_video_path,
+                    subtitle_events=subtitle_events,
+                    subtitle_time_offset=float(speech_start),
+                )
+            except Exception as error:
+                final_audio_report = {
+                    "status": "failed",
+                    "reason": f"final_audio_master_error:{type(error).__name__}",
+                    "subtitle_track": False,
+                    "outro_bed_tail_dbfs": None,
+                }
+                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{error}")
 
         with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
             verified_duration = verify_media_output(
@@ -538,6 +575,13 @@ class ProductionCore:
             ),
             "tts_timeline_verified": True,
             "final_video_verified": True,
+            "final_audio_mastering": final_audio_report,
+            "sfx_cues": [
+                {"kind": str(cue.get("kind") or ""), "time_seconds": float(cue.get("time")),
+                 "gain": float(cue.get("gain"))}
+                for cue in (resolved_sfx_cues or [])
+                if isinstance(cue, dict) and cue.get("time") is not None
+            ],
         }
         integrity.update(dict(integrity_extra or {}))
         update_integrity_report(integrity, {"render_output": output_video_path})
@@ -550,6 +594,7 @@ class ProductionCore:
             "verified_duration": float(verified_duration),
             "expected_duration": float(expected_duration),
             "reaction_intervals": reactions,
+            "final_audio_mastering": final_audio_report,
         }
 
     def _record_output_validation(
