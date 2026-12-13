@@ -90,7 +90,10 @@ class EditorialBriefTests(unittest.TestCase):
         self.assertEqual(metrics[2]["spoken_chars"], 0)
 
     def test_spoken_character_count_ignores_whitespace(self):
-        self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("男：BTC上漲女：風險仍在"))
+        # 唯一口徑 spoken_char_count：去空白，也去角色前綴與標記
+        # （第五輪統一計數；舊版只去空白，會把「男：」「女：」算進字數）。
+        self.assertEqual(_spoken_chars("男：BTC 上漲\n女：風險仍在"), len("BTC上漲風險仍在"))
+        self.assertEqual(_spoken_chars("[SLIDE_1]男：BTC 上漲"), len("BTC上漲"))
 
 
 if __name__ == "__main__":
