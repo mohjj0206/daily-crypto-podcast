@@ -96,6 +96,26 @@ def _build_reuse_short_script(headline, core_conflict, target_chars):
     return f"男：{headline}\n女：{_SHORTS_CTA}"
 
 
+def _synthesize_short_segments(production_core, short_dialogues, synth_audio_segment, presentation):
+    """Shorts 旁白合成：跨對話音高夾限＋動量煞車（第五輪）。
+
+    先依對話順序算好每句的起始音高狀態，平行合成時每句帶入自己的起始
+    狀態；不帶種子時每句對話的夾限都從 None 重置，對話邊界跳變可達整個
+    情緒表跨度 3.5st（主片在第四輪已修，Shorts 這裡一直沒傳）。與
+    media/main_renderer.py 的主片路徑相同（plan → 每句帶種子）。
+    """
+    short_pitch_plan = presentation.plan_dialogue_pitches(short_dialogues)
+    return production_core.synthesize_segments(
+        enumerate(short_dialogues),
+        lambda item: synth_audio_segment(
+            item, "short_seg", voice_profile=DAILY_TTS_PROFILE,
+            prev_pitch_st=short_pitch_plan[item[0]] if item[0] < len(short_pitch_plan) else None,
+        ),
+        max_workers=5,
+        context="Daily Shorts",
+    )
+
+
 def render_short_video(sdata, mdata, config, *, dependencies):
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
@@ -202,11 +222,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
         raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
 
-    short_segments = production_core.synthesize_segments(
-        enumerate(short_dialogues),
-        lambda item: synth_audio_segment(item, "short_seg", voice_profile=DAILY_TTS_PROFILE),
-        max_workers=5,
-        context="Daily Shorts",
+    short_segments = _synthesize_short_segments(
+        production_core, short_dialogues, synth_audio_segment, presentation
     )
     invalid_short_segments = [
         (int(segment[0]), float(segment[3])) for segment in short_segments
@@ -704,11 +721,13 @@ const speakerCue = document.querySelector(".speaker-cue");
 const shortBeats = [...document.querySelectorAll(".short-beat")];
 const beatProgress = document.querySelector(".short-beat-progress i");
 let speakerClockStart = performance.now();
-// 錄影啟動初期 screencast 尺度不穩（2026-12-13：run 49093969374 Shorts
-// beat 01 期間整個舞台被放大約 2 倍、標題被推出右緣；截圖是乾淨的，
-// HTML/CSS/JS 沒有任何舞台縮放）。擷取流程先等錄影穩定再呼叫此函數，
-// 把 beat 時鐘、B-roll 與頭像影片全部歸零重來，讓不穩定的前幾秒錄影
-// 落在成片時間軸之外。
+// 錄影啟動初期 screencast 尺度可能不穩（2026-12-13：run 49093969374
+// Shorts beat 01 期間整個舞台被放大約 2 倍、標題被推出右緣；截圖是
+// 乾淨的，HTML/CSS/JS 沒有任何舞台縮放）。此假設未經瀏覽器證實，
+// 第五輪亦確認 run 49108840641 的「放大」是探針誤判、舞台並未放大；
+// 擷取流程仍先等錄影穩定再呼叫此函數，把 beat 時鐘、B-roll 與頭像
+// 影片全部歸零重來，讓不穩定的前幾秒錄影落在成片時間軸之外。
+// 預防成本每支 Shorts 僅 3 秒；若 CI 實測證明早期幀全程穩定可刪。
 window.__resetShortCapture = () => {{
   speakerClockStart = performance.now();
   activeCatNodIndex = -1;
@@ -930,6 +949,12 @@ window.fitShortLayout = () => {{
                 # 不在頁面本身）。等到錄影年齡超過穩定門檻後，才重置
                 # beat 時鐘並擷取 poster／tail，讓不穩定窗口落在成片外。
                 # 重置後 beat 01 從擷取起點開始，時鐘與成片時間軸對齊。
+                # 第五輪更正（run 49108840641）：該輪成片經逐格複核並無
+                # 放大——誤判來自舊探針把重點卡框線（y=656）當成進度條，
+                # 不是舞台真的被放大；「錄影前 2.6 秒不穩定」始終未經瀏覽
+                # 器證實，本機亦無可用瀏覽器可驗。此等待保留為低成本預防
+                # （每支 Shorts 僅多 3 秒），不宣稱為已證實的修復；若日後
+                # 在 CI 瀏覽器實測證明早期幀全程穩定，可直接刪掉。
                 capture_settle_seconds = 3.0
                 settle_remaining = capture_settle_seconds - (
                     time.monotonic() - recording_started_at
@@ -971,8 +996,10 @@ window.fitShortLayout = () => {{
             browser.close()
 
     # 逐格標題安全區驗收（2026-12-13：run 49093969374 beat 01 舞台 2 倍
-    # 縮放、標題出框）。進度條 Y 位置是舞台縮放的探針；量到 2 倍特徵
-    # 即拋錯讓 run 失敗。量不到進度條時只警告、不擋片。
+    # 縮放、標題出框）。進度條 Y 位置是舞台縮放的探針（厚度＋起點＋灰軌
+    # 三特徵認定，見 media/shorts_frame_check.py；第五輪修正：舊探針曾
+    # 把重點卡框線 y=656 誤認成進度條、把正常成片擋到零產出）。進度條
+    # 偏離設計位置即拋錯讓 run 失敗。量不到進度條時只警告、不擋片。
     from media.shorts_frame_check import verify_shorts_title_safe_area
     frame_check = verify_shorts_title_safe_area(
         "short_visual.mp4", width=SHORT_VIDEO_WIDTH, height=SHORT_VIDEO_HEIGHT,
