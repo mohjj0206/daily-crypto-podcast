@@ -419,25 +419,49 @@ def test_scene_payload_rejects_overlong_title_before_render():
 
 
 # ---------------------------------------------------------------- 預檢閘門
-def test_render_preflight_blocks_overflow_before_node(monkeypatch, tmp_path):
-    """render_revideo_slide 在呼叫 node 之前就擋下超長文案（不浪費一次 render）。"""
-    import media.revideo_renderer as renderer
-    from media.card_text_budget import CardTextBudgetError
+def test_render_preflight_repairs_overflow_before_node(monkeypatch, tmp_path):
+    """render_revideo_slide 在呼叫 node 之前先修復超長文案（不浪費一次 render
+    在已知會 throw 的 payload 上）；修復後才走到 node。
 
-    calls = []
-    monkeypatch.setattr(renderer, "_ensure_node_modules", lambda _root: None)
-    monkeypatch.setattr(
-        renderer.subprocess, "run",
-        lambda *args, **kwargs: calls.append(args[0]) or (_ for _ in ()).throw(
-            AssertionError("node render must not run for over-budget copy: %r" % (args,))),
-    )
-    monkeypatch.chdir(tmp_path)
+    run 49124385830 教訓：單張超預算不應終止整輪，舊版「預檢攔截即拋錯」
+    已由降級（修復／跳過單張）取代。直接呼叫 validate_scene_payload 仍會
+    raising（舊入口行為不變）；render 入口則修復後繼續。
+    """
+    import subprocess as stdlib_subprocess
+
+    import media.revideo_renderer as renderer
+    from media.card_text_budget import CardTextBudgetError, validate_scene_payload
+
+    # 舊入口：同一份超長文案仍被攔下（fail-loud 的 plan 層檢查還在）。
     scene = _fitting_scene(
         quote="這是一段用來驗證 Evidence 引文自動換行與文字區域配置的內容。" * 3)
     with pytest.raises(CardTextBudgetError):
+        validate_scene_payload(
+            renderer._scene_payload(scene, 2.0, None, None, "native"), 0)
+
+    calls = []
+    monkeypatch.setattr(renderer, "_ensure_node_modules", lambda _root: None)
+
+    def fake_run(*args, **kwargs):
+        calls.append(args[0])
+        if args[0][0] == "npm":
+            # render_revideo_slide 在 node 之前先取全域 npm root（設 NODE_PATH）。
+            return stdlib_subprocess.CompletedProcess(args[0], 0, "/usr/lib/node_modules\n", "")
+        if args[0][0] == "node":
+            # 送進 node 的必須是修復後、符合預算的 payload。
+            with open(args[0][2], encoding="utf-8") as payload_file:
+                payload = json.load(payload_file)
+            validate_scene_payload(payload["scene"], 0)
+            raise stdlib_subprocess.CalledProcessError(1, args[0], "simulated node failure")
+        raise AssertionError("unexpected subprocess call: %r" % (args,))
+
+    monkeypatch.setattr(renderer.subprocess, "run", fake_run)
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(stdlib_subprocess.CalledProcessError):
         renderer.render_revideo_slide(scene, 2.0, None, str(tmp_path / "p1.mp4"), 0,
                                       frame_count=60)
-    assert calls == [], f"預檢應在 node 之前擋下，實際卻呼叫了：{calls}"
+    assert any(call[0] == "node" for call in calls), (
+        "修復後的 payload 應走到 node render，實際呼叫：{}".format(calls))
 
 
 def test_render_preflight_passes_fitting_copy_to_node(monkeypatch, tmp_path):
