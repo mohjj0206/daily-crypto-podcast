@@ -51,13 +51,30 @@ def finalize_short_output(
             subtitle_time_offset=float(subtitle_time_offset or 0.0),
         )
     except Exception as error:
+        import traceback
+        last_frame = traceback.extract_tb(error.__traceback__)[-1] if error.__traceback__ else None
+        location = (
+            f"{last_frame.filename}:{last_frame.lineno}"
+            if last_frame is not None else "unknown"
+        )
         final_audio_report = {
             "status": "failed",
-            "reason": f"final_audio_master_error:{type(error).__name__}",
+            "reason": (
+                f"final_audio_master_error:{type(error).__name__}:"
+                f"{error} ({location})"
+            ),
             "subtitle_track": False,
             "outro_bed_tail_dbfs": None,
         }
-        print(f"[{label}] Shorts 成片母帶／字幕處理失敗：{error}")
+        print(f"[{label}] Shorts 成片母帶／字幕處理失敗：{final_audio_report['reason']}")
+        raise RuntimeError(
+            "Shorts 成片母帶處理失敗，停止渲染："
+            + str(final_audio_report["reason"])
+        ) from error
+    if not isinstance(final_audio_report, dict) or final_audio_report.get("status") != "ok":
+        reason = str((final_audio_report or {}).get("reason") or "unknown")
+        print(f"[{label}] Shorts 成片母帶／字幕處理失敗：{reason}")
+        raise RuntimeError("Shorts 成片母帶處理失敗，停止渲染：" + reason)
     verified_duration = production_core.validate_output(
         output_path, label, expected_duration=expected_duration,
         tolerance=float(final_tolerance), expected_dimensions=(int(width), int(height)),
