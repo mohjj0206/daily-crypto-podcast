@@ -120,10 +120,14 @@ jobs:
           python scripts/production_runtime_check.py --revideo
 
       - name: Smoke-test Revideo before full production render
+        id: smoke_test_revideo
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          python scripts/revideo_smoke_test.py
+          # tee 到 revideo_smoke_test.log：smoke 失敗時 build 步驟不會跑、
+          # production_render.log 不存在，診斷必須有這份 log 才抓得到根因
+          #（run 49124385830：error_lines 全空）；pipefail 保留 python 的失敗碼。
+          python scripts/revideo_smoke_test.py 2>&1 | tee revideo_smoke_test.log
 
       - name: Configure Git safe directory for container workspace
         run: |
@@ -294,7 +298,7 @@ jobs:
           STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
         run: |
-          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
       - name: Save cross-run production learning history
         id: save_learning_history
@@ -319,7 +323,7 @@ jobs:
           STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
         run: |
-          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log
+          python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
       - name: Summarize production timing and AI provider telemetry
         if: ${{ always() }}
