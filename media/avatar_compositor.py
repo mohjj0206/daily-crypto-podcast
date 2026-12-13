@@ -221,10 +221,16 @@ def mux_speaker_avatars(
         if talk_videos[speaker]:
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
-    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
+    # 2026-12-13：移除底部 20% 裁切＋底色補回。舊寫法
+    # crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0 把 base 影片底部
+    # 20%（y=864–1080）切掉再用 #090d16 補回，毀掉所有在底部 20% 的內容：
+    # Hook 卡免責行／品牌行、底邊金框、投影片底部——成片 f_1.jpg 底部兩行
+    # 與底框完全消失就是它造成的（intro.mp4／base.mp4 本來都有）。
+    # 頭像直接疊在影片角落即可（圓形頭像只佔角落，不遮中央內容），
+    # 不需要為了頭像把整條底部 20% 的畫面都毀掉。
     _scale_ass_font_sizes(subtitle_path, 0.80)
     subtitle = escape_filter_path(subtitle_path)
-    filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
+    filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
     avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.135))) * 1.2))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     # Center enlarged hosts inside the physical lower 20% footer.
@@ -533,11 +539,14 @@ def mux_vertical_speaker_avatars(
             + len(fallback_indexes)
         )
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
-    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
-    base_filter = f"[0:v]{safe_video}"
+    # 2026-12-13：移除底部 20% 裁切＋底色補回（與主片 mux_speaker_avatars
+    # 同一根因）。舊寫法把 Shorts 底部 20% 切掉再補底色，毀掉底部內容。
+    # 注意：base_filter 從 "[0:v]" 起，接字幕濾鏡時直接寫 ass=...（不加逗號；
+    # "[0:v],ass=..." 是無效語法，ffmpeg 會報 No such filter: ''）。
+    base_filter = "[0:v]"
     if subtitle_path:
         _scale_ass_font_sizes(subtitle_path, 0.88)
-        base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
+        base_filter += f"ass='{escape_filter_path(subtitle_path)}'"
     filters = [
         f"{base_filter}[v_base]",
         f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",
