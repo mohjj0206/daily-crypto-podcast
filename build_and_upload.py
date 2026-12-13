@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -22,7 +23,7 @@ from scripts.youtube_metadata import with_reporting_disclaimer
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
-from media.main_renderer import script_market_numbers
+from media.main_renderer import script_market_numbers_tagged
 from media.production_core import ProductionCore
 
 
@@ -96,13 +97,16 @@ def _broll_attribution(manifest):
 def build_daily_first_comment(sdata, mdata, show_dca):
     """本集首評論（唯一事實來源）：價格／漲跌／恐貪一律取劇本數字。
 
-    與口播同一組數字；mdata 只傳給 script_market_numbers 作介面相容，
+    與口播同一組數字；mdata 只傳給 script_market_numbers_tagged 作介面相容，
     絕不用渲染時重抓的數字——否則會寫出 +0.90% 這種與口播 +2.82%
     矛盾的數字（2026-12-13）。二選一不得提 DCA／定投／定期定額
     （Mo 2026-12-12 決定；模板見 youtube_uploader._build_engagement_comment）。
-    劇本缺價或缺漲跌時大聲失敗，不拿渲染時數字湊。
+    劇本缺價或缺可分類的 % 時大聲失敗，不拿渲染時數字湊。
+    抽取到的 % 帶語意標籤（TaggedPercent）：成交量增幅進首評論時寫
+    「近30日現貨成交量 +52.65%」的中性句，不寫「強勢上漲」
+    （run 49131675876）。
     """
-    comment_price, comment_pct, comment_fng = script_market_numbers(sdata, mdata)
+    comment_price, comment_pct, comment_fng = script_market_numbers_tagged(sdata, mdata)
     if comment_pct is None:
         raise RuntimeError(
             "劇本未提供 BTC 24H 漲跌（首評論無法與口播同步）："
@@ -144,8 +148,14 @@ def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
     回傳 write_publish_bundle 寫出的 bundle dict。
     """
     main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
+    # 說明首句取 Shorts 成片實際長度（run 49131675876：寫「50 秒快訊」
+    # 實際僅 10.872s）。量不到時不寫秒數，絕不寫推測數字。
+    short_duration = (
+        youtube_uploader.probe_media_duration_seconds(short_video_path)
+        if short_video_path else None
+    )
     short_description = with_reporting_disclaimer(
-        f"{today_str} 幣圈市場 50 秒快訊。\n\n"
+        f"{youtube_uploader.build_short_description_intro(today_str, short_duration)}\n\n"
         f"▶️ 完整市場解析：{main_video_url}\n\n"
         + broll_credits
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
@@ -313,14 +323,20 @@ def main():
         json.dumps(visual_direction_report.get("diagnostics") or {}, ensure_ascii=False)
     ))
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
+    # 相鄰投影片不得用同一張圖（Daily 第六輪，項目 2；見
+    # generate_editorial_chart_deduped）：非圖表頁會中斷相鄰關係（上一張圖
+    # 不再被連續持有），故一併重設 prev_chart_sha256。
+    prev_chart_sha256 = None
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
         if not isinstance(chart_spec, dict) or not chart_spec.get("dataset"):
+            prev_chart_sha256 = None
             continue
         try:
-            chart_path = chart_maker.generate_editorial_chart(
+            chart_path, chart_sha256 = chart_maker.generate_editorial_chart_deduped(
                 chart_spec, slide, mdata,
                 os.path.join(editorial_chart_dir.name, f"editorial_{slide_index:02d}.png"),
+                prev_sha256=prev_chart_sha256,
             )
             if chart_path:
                 slide["chart_path"] = chart_path
@@ -330,8 +346,10 @@ def main():
                     f"[Editorial Chart] S{slide_index}｜"
                     f"{chart_spec.get('dataset')} / {chart_spec.get('chart_type')}｜{chart_path}"
                 )
+            prev_chart_sha256 = chart_sha256
         except Exception as error:
             print(f"[Editorial Chart] S{slide_index} 略過：{type(error).__name__}: {error}")
+            prev_chart_sha256 = None
     if sdata.get("slide_count"):
         config["SLIDE_COUNT"] = int(sdata["slide_count"])
 
