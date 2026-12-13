@@ -34,6 +34,10 @@ def _write_smoke_placeholder(output_path, audit_path, slide_index, layout_name, 
     skip_row = {
         "slide": int(slide_index),
         "passed": False,
+        # 佔位輸出沒有真實版面幾何可量測：layout_check 明確標 not_checked，
+        # 不得讓「沒量到」在下游被讀成通過（Daily 第五輪驗收 run 49131675876）。
+        "layout_check": "not_checked",
+        "layout_check_reason": "佔位輸出無真實版面幾何可量測",
         "renderer": "revideo",
         "renderer_version": "budget-placeholder",
         "layout": "skipped",
@@ -288,6 +292,10 @@ def main():
     for row in rows:
         # 跳過的 fixture 沒有真實幾何（佔位列），不做幾何檢查；降級已計數。
         if row.get("budget_status") == "skipped":
+            continue
+        # 無量測元素的列（layout_check=not_checked）沒有幾何可驗：不得把
+        # 「沒量到」當成幾何通過，也不得對空量測做幾何斷言。
+        if row.get("layout_check") == "not_checked":
             continue
         geometry = row.get("text_layout") or {}
         label = "slide " + str(row.get("slide")) + " (" + str(row.get("slide_metadata", {}).get("effective_layout")) + ")"
