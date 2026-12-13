@@ -263,6 +263,28 @@ class MainRendererModuleTests(unittest.TestCase):
                     12.0,
                 )
 
+    def test_duration_uses_video_stream_not_container_when_audio_tail_longer(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "output.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"680.74"},"streams":[{"codec_type":"video","duration":"675.58"},{"codec_type":"audio","duration":"680.74"}]}'
+                ),
+            ):
+                # run 49085360322：容器 680.74s、影片軌 675.58s、預期 675.68s。
+                # 舊程式用容器長度比對，差 5.06s 超過 1.25s 容差而誤判失敗；
+                # 修正後以影片軌長度比對，差 0.10s，應通過並回傳影片軌長度。
+                self.assertAlmostEqual(
+                    verify_media_output(path, expected_duration=675.68),
+                    675.58,
+                    places=2,
+                )
+
 
 class ShortRendererModuleTests(unittest.TestCase):
     def test_short_renderer_is_exposed_without_starting_pipeline(self):
