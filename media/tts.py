@@ -197,16 +197,27 @@ _SSML_PITCH_RE = re.compile(r'pitch="([+-]?\d+(?:\.\d+)?)st"')
 
 
 def plan_chunk_seeds(chunks, build_ssml_inner, prev_pitch_st, uniform_audio_rate=False):
-    """預先算好每個 TTS chunk 的起始音高（跨 chunk 接續）。
+    """預先算好每個 TTS chunk 的起始音高狀態（跨 chunk 接續）。
 
     長對話切成多段 chunk 後，每段都是獨立的 TTS 請求；若每段都帶同一顆
     對話起始種子，第二段會從對話開頭的音高重算，chunk 邊界的跳變就不再
-    受夾限。這個函數用 build_ssml_inner 本身做純探測（只讀最後一個 pitch
-    標記，不發請求），把上一段的結尾音高當下一段的種子串起來；單段對話
+    受夾限。這個函數用 build_ssml_inner 本身做純探測（只讀 pitch 標記，
+    不發請求），把上一段的結尾音高當下一段的種子串起來；單段對話
     只回傳 [prev_pitch_st]，行為與舊版完全一致。
+
+    種子是 (prev, prev2) 二元組（第五輪：動量煞車需要連續三句狀態）；
+    傳入單一浮點數時沿用舊語義（prev2 預設等於 prev）。回傳的種子與傳入
+    的種子同形：二元組進、二元組出；浮點數進、浮點數出。
     """
     seeds = []
-    running = None if prev_pitch_st is None else float(prev_pitch_st)
+    if isinstance(prev_pitch_st, (tuple, list)):
+        running = (None if prev_pitch_st[0] is None else float(prev_pitch_st[0]),
+                   None if len(prev_pitch_st) < 2 or prev_pitch_st[1] is None
+                   else float(prev_pitch_st[1]))
+        tuple_seed = True
+    else:
+        running = None if prev_pitch_st is None else float(prev_pitch_st)
+        tuple_seed = False
     for chunk in chunks or []:
         seeds.append(running)
         probe_ssml = build_ssml_inner(
@@ -214,7 +225,14 @@ def plan_chunk_seeds(chunks, build_ssml_inner, prev_pitch_st, uniform_audio_rate
         )
         found = _SSML_PITCH_RE.findall(probe_ssml or "")
         if found:
-            running = float(found[-1])
+            if tuple_seed:
+                last = float(found[-1])
+                second_last = float(found[-2]) if len(found) >= 2 else (
+                    running[0] if running[0] is not None else last
+                )
+                running = (last, second_last)
+            else:
+                running = float(found[-1])
     return seeds
 
 
