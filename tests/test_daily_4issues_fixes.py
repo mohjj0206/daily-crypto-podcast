@@ -266,8 +266,14 @@ class SlidesTest(unittest.TestCase):
             ))
             self.assertLessEqual(groups, 3, f"too many number groups: {slide}")
         quote = filled[1]
-        self.assertEqual(len(quote["body"].splitlines()), 1,
-                         f"quote slide must be one complete clause: {quote['body']!r}")
+        # 第五輪（run 49108840641 空框 179 秒）：引言頁改為最多 3 行實質短句
+        # 補內容，不再鎖死 1 行——1 行就是「標題＋單行引言」的靜態空框。
+        # 契約改為：每行都是完整短句（不拼接、不斷詞），且行數 1–3 行。
+        quote_lines = [line for line in quote["body"].splitlines() if line.strip()]
+        self.assertGreaterEqual(len(quote_lines), 1, f"quote body empty: {quote['body']!r}")
+        self.assertLessEqual(len(quote_lines), 3, f"quote body too many lines: {quote['body']!r}")
+        for line in quote_lines:
+            self.assertGreaterEqual(len(line), 4, f"quote line too short: {line!r}")
 
 
 class AudioMasteringTest(unittest.TestCase):
