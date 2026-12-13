@@ -45,16 +45,41 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # C 方案（2026-12-12，取代 B 方案的統一語速）：全頻道基準語速維持 1.2x，
 # 情緒的語速起伏改由逐句 SSML prosody 承擔。SSML rate 是相對於 audioConfig
 # 1.2x 基準的相對倍率（有效語速 = 1.2 × rate），不是絕對語速；audioConfig
-# 不再依情緒另外加乘，否則興奮句會衝到 1.4x 以上。音高拉開到 8.5 個半音，
-# 讓每句的平均音高真的聽得出段落對比（舊版多半落在 analytical／data，
-# 句間平均音高標準差只有約 2 個半音，聽起來平淡）。
+# 不再依情緒另外加乘，否則興奮句會衝到 1.4x 以上。
+# 2026-12-13 壓縮（Mo 09:46 觀眾意見：逐句變調聽起來陰陽怪氣）：
+# 舊表音高跨度 8.5st（serious −3.5 → excited +5.0），相鄰句可跳 8.5st、
+# 語速 84%→105% 一起跳，人耳聽起來不協調。新表跨度 4.5st、語速跨度 8pt，
+# 再加 slew-rate 夾限（相鄰句音高差 ≤3.0st）。≥2.8st 的句間標準差門檻已
+# 由自然度判準取代（相鄰跳變 ≤3.0st＋人耳聽感）；壓縮後設計標準差約 1.66st
+# 是預期結果，不再追 2.8st。
 _EMOTION = {
-    "excited": {"rate": "105%", "pitch": "+5.0st", "break": "90ms"},
-    "serious": {"rate": "84%", "pitch": "-3.5st", "break": "360ms"},
-    "data": {"rate": "84%", "pitch": "-1.0st", "break": "310ms"},
-    "analytical": {"rate": "98%", "pitch": "+1.5st", "break": "190ms"},
-    "debate": {"rate": "96%", "pitch": "+4.0st", "break": "100ms"},
+    "excited": {"rate": "100%", "pitch": "+2.5st", "break": "90ms"},
+    "serious": {"rate": "92%", "pitch": "-2.0st", "break": "360ms"},
+    "data": {"rate": "94%", "pitch": "-0.5st", "break": "310ms"},
+    "analytical": {"rate": "98%", "pitch": "+1.0st", "break": "190ms"},
+    "debate": {"rate": "97%", "pitch": "+2.0st", "break": "100ms"},
 }
+# 相鄰句音高最大跳變（半音）：超過就夾限，讓聲音用滑的、不會用跳的。
+MAX_ADJACENT_PITCH_JUMP_ST = 3.0
+
+
+def _parse_pitch_st(pitch_text):
+    """把 "+2.5st" / "-2.0st" 轉成浮點半音數；解析失敗回 0.0。"""
+    try:
+        return float(str(pitch_text or "").strip().removesuffix("st"))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _format_pitch_st(value):
+    return f"{float(value):+.1f}st"
+
+
+def clamp_adjacent_pitch(pitch_st, prev_pitch_st, limit=MAX_ADJACENT_PITCH_JUMP_ST):
+    """Slew-rate 夾限：本句音高不得超出上一句 ±limit；首句不夾限。"""
+    if prev_pitch_st is None:
+        return float(pitch_st)
+    return max(prev_pitch_st - limit, min(prev_pitch_st + limit, float(pitch_st)))
 _EMOTION_TAG = re.compile(r"\[(excited|serious|data|analytical|debate)\]")
 _NUMBER = re.compile(r"\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\$?\d+(?:\.\d+)?%?")
 
@@ -300,6 +325,8 @@ def build_ssml_inner(text, uniform_audio_rate=False):
     audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
+    # Slew-rate 狀態：上一句實際採用的音高（半音），跨段落連續夾限。
+    prev_pitch_st = [None]
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
@@ -329,9 +356,16 @@ def build_ssml_inner(text, uniform_audio_rate=False):
             spoken,
         )
         # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
+        # 問句抬升已由 +2.0st 壓到 +1.0st（Mo：聽感優先，抬太高更怪）。
         is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
         style = _EMOTION[emotion]
-        pitch = "+2.0st" if is_question and emotion != "debate" else style["pitch"]
+        pitch_st = _parse_pitch_st(
+            "+1.0st" if is_question and emotion != "debate" else style["pitch"]
+        )
+        # Slew-rate 夾限：本句音高不得超出上一句 ±3.0st，聲音用滑的、不跳。
+        pitch_st = clamp_adjacent_pitch(pitch_st, prev_pitch_st[0])
+        prev_pitch_st[0] = pitch_st
+        pitch = _format_pitch_st(pitch_st)
         prosody = (
             f'<prosody pitch="{pitch}">'
             if uniform_audio_rate else
