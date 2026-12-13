@@ -126,7 +126,14 @@ def speaker_interval_expression(intervals):
 
 # ── 投影片時間與對話提取 ──────────────────────────────────────────
 
-def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=None):
+def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=None, visual_slides=None):
+    """Extract dialogues and per-slide anchor positions (float dialogue indexes).
+
+    visual_slides（可選）：已帶 _body_timeline 的投影片清單。_body_timeline
+    第一個節點的 dialogue_index 就是該頁口播真正開始的對話位置（TTS 時間軸），
+    比線性內插準確——2026-12-13 修復投影片比口播慢一整個場景（B 輪 261s／
+    450s／500s 處）。有 _body_timeline 的頁面以它為準，缺失時才線性內插。
+    """
     dialogues = []
     first_anchor_dialogue_indexes = {}
     slide_anchor_pattern = re.compile(r"\[SLIDE_(\d+)\]")
@@ -197,6 +204,21 @@ def extract_dialogues_and_slide_anchors(script, slide_count, normalize_dialogue=
         positions[slide_number] = previous_index + fraction * (
             next_index - previous_index
         )
+
+    # TTS 時間軸優先：_body_timeline 第一個節點的 dialogue_index 是該頁
+    # 口播真正開始的位置，覆蓋線性內插（內插假設每頁對話數平均分配，實際
+    # 各頁口播量不均，累積漂移可達一整個場景）。
+    if visual_slides:
+        for slide_number in range(1, slide_count + 1):
+            if slide_number - 1 >= len(visual_slides):
+                continue
+            slide = visual_slides[slide_number - 1] or {}
+            timeline = slide.get("_body_timeline") or []
+            if timeline and isinstance(timeline[0], dict):
+                try:
+                    positions[slide_number] = float(timeline[0]["dialogue_index"])
+                except (KeyError, TypeError, ValueError):
+                    continue
 
     min_gap = len(dialogues) / (slide_count * 1000)
     ordered_positions = [
