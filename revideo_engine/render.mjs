@@ -14,7 +14,9 @@ async function main() {
   // so its own cleanup and final mux target the same directory.
   const outputDir = path.relative(process.cwd(), path.dirname(output)) || '.';
   const outputFile = path.basename(output);
-  const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage']};
+  // Hatch 沙盒 Chromium 沒有對外網路，Puppeteer 預設的 --remote-debugging-port
+  // 連不上，必須走 pipe（Playwright 預設就是 pipe，Puppeteer 不是）。
+  const puppeteer = {args: ['--no-sandbox', '--disable-dev-shm-usage'], pipe: true};
   if (payload.chromium) puppeteer.executablePath = payload.chromium;
   const result = await renderVideo({
     projectFile: './src/project.ts',
