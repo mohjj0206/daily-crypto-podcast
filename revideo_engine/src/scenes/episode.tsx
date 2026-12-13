@@ -250,14 +250,41 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ? 'rgba(57,198,176,0.16)'
         : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
-  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  // 圖表／NotebookLM 圖片場景也需要鏡頭運動（Daily 第六輪動態修復，項目 2）：
+  // 舊版 cameraMotion 只對 B-roll 取 scene.motion，圖表場景永遠 'static'，
+  // 加上圖表場景標題隱藏、又沒有疊層動畫，整幕 100% 靜止——近靜止 180 秒、
+  // 最長 27 秒的主因。chartMotion 取 scene.motion（main_renderer 已用
+  // resolve_slide_motion 排掉 static），仍為 static 或未知值時退回
+  // slow_zoom_in，絕不讓圖表場景靜止。
+  const chartMotionRaw = clean(scene.motion || 'slow_zoom_in', 32);
+  const chartMotion = ['slow_zoom_in', 'slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'pan_down', 'parallax'].includes(chartMotionRaw)
+    ? chartMotionRaw : 'slow_zoom_in';
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32)
+    : (scene.mediaRole === 'chart' || scene.mediaRole === 'notebooklm') ? chartMotion : 'static';
+  const isChartMedia = scene.mediaRole === 'chart' || scene.mediaRole === 'notebooklm';
+  // 圖表推鏡上限 1.05（B-roll 是 1.06–1.08）：全幅圖表的座標軸標籤貼近
+  // 畫面邊緣（左約 4%），放大再多會把標籤推出框外。
+  const chartZoomInScale = 1.05;
+  const chartPunchScale = 1.05;
+  // 圖表場景恆速來回漂移（第六輪動態修復）：實測純推鏡 1→1.05／15 秒的
+  // 相鄰 3 秒像素差只有 1.62（近靜止門檻 2.0）；單向 pan 的總位移固定，
+  // 場景越長速度越慢，長場景一樣會被判近靜止。改為恆速 ping-pong 漂移：
+  // 振幅 18px、速度 3.5px/s，任何場景長度下相鄰 3 秒位移都約 10.5px。
+  // 圖表起始縮放至少 1.02（水平溢出約 19px），漂移不露出框外底色。
+  const chartDriftAmp = 18;
+  const chartDriftSpeed = 3.5; // px per second
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
   const brollFrame = scene.mediaRole === 'broll' && overlay.mediaFrame
     ? overlay.mediaFrame
     : {x: 0, y: 0, width: 1920, height: 1080, framed: false};
-  const mediaInitialScale = scene.mediaRole === 'broll'
-    && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
-    ? 1.05 : 1;
+  const mediaInitialScale = isChartMedia
+    ? cameraMotion === 'slow_zoom_in' ? 1.02
+      : cameraMotion === 'slow_zoom_out' ? 1.05 : 1.035
+    : scene.mediaRole === 'broll'
+      && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
+      ? 1.05 : 1;
+  // 圖表漂移從左極端出發（與文末 drift job 的起點一致）。
+  const mediaInitialX = isChartMedia ? -chartDriftAmp : 0;
   // 全幅 B-roll 的判定：composition 為 full_bleed 且 media frame 真正蓋滿
   // 整塊畫布才算全幅。偏移的 frame（如 lower_band 下移 167px）不是全幅。
   // （2026-12-13：全幅 B-roll 不再延後到尾端蓋住文字，改在場景開頭先渲染，
@@ -425,17 +452,29 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (scene.media && scene.mediaType === 'image') {
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-        <Img ref={mediaImageRef} src={scene.media}
+        <Img ref={mediaImageRef} src={scene.media} x={mediaInitialX}
           scale={mediaInitialScale} size={[brollFrame.width, brollFrame.height]} />
       </Rect>,
     );
   }
   // 側欄人工素材是觀眾要看的主體，不再蓋上整片暗化層。
+  // 圖表場景不加暗化層（第六輪亮度修復）：淺底圖表本身已是亮面，0.08 暗化
+  // 會直接吃掉約 8% 亮度；關鍵數據強調改走下方的強調閃光脈衝。
   const mediaDimmer = isManualMedia ? (isFullBleedManual ? 0.14 : 0)
     : scene.mediaRole === 'broll' ? 0.14
-      : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
+      : scene.mediaRole === 'notebooklm' ? 0.08
+        : scene.mediaRole === 'chart' ? 0 : 0.18;
   if (mediaDimmer > 0) {
     view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
+  }
+  // 圖表關鍵數據強調閃光層（第六輪動態修復，Mo 12-13 要求：關鍵數據突然
+  // 變亮／強調）：平時完全透明，在口播重點時間短暫閃動（見文末
+  // chartPulseJob），與持續漂移並行——閃光走自己的 opacity 屬性，不搶
+  // 圖像的 scale／x，不衝突。圖表已改淺底，白閃在近白底上幾乎看不見，
+  // 改用圖表主色深青色閃光，淺底上才有可見的強調感。
+  const chartFlashRef = createRef<Rect>();
+  if (scene.mediaRole === 'chart') {
+    view.add(<Rect ref={chartFlashRef} width={1920} height={1080} fill={'#0E7490'} opacity={0} />);
   }
   // 全幅實景電影級暗角氛圍遮罩：拉開實景畫面與前景資訊層次的景深，左側文字區再疊柔和導視暗層。
   if (overlay.cinematicScrim && scene.media && scene.mediaType) {
@@ -1291,14 +1330,50 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.44, duration * 0.14);
   const cameraJobs = [];
-  const cameraTarget = scene.mediaRole === 'broll'
+  const cameraTarget = (scene.mediaRole === 'broll' || isChartMedia)
     ? scene.mediaType === 'video' ? mediaVideoRef()
       : scene.mediaType === 'image' ? mediaImageRef() : null
     : null;
   // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
   const panX = Math.round(brollFrame.width * 0.016);
   const panY = Math.round(brollFrame.height * 0.02);
-  if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
+  if (cameraTarget && isChartMedia) {
+    // 圖表／NotebookLM 圖片：恆速來回漂移（x ping-pong）＋依 motion 的緩慢
+    // 縮放，兩者並行（不同屬性，不衝突）。漂移速度恆定，長場景也不會慢到
+    // 被判近靜止；pan 方向感由漂移承擔，縮放上限 1.05 保護座標軸標籤。
+    cameraJobs.push((function* () {
+      let remaining = duration;
+      let from = -chartDriftAmp;
+      let dir = 1;
+      while (remaining > 0.001) {
+        const to = dir > 0 ? chartDriftAmp : -chartDriftAmp;
+        const segTime = Math.abs(to - from) / chartDriftSpeed;
+        if (segTime <= remaining) {
+          yield* cameraTarget.x(to, segTime, linear);
+          remaining -= segTime;
+          from = to;
+          dir = -dir;
+        } else {
+          yield* cameraTarget.x(from + dir * chartDriftSpeed * remaining, remaining, linear);
+          remaining = 0;
+        }
+      }
+    })());
+    if (isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
+      // 破題與張力鏡頭：開場微衝擊推近（1.02→1.035→1.05），漂移照常並行。
+      cameraJobs.push((function* () {
+        const punch = Math.min(0.45, duration * 0.16);
+        yield* cameraTarget.scale(1.035, punch, easeOutCubic);
+        if (duration > punch) {
+          yield* cameraTarget.scale(chartPunchScale, duration - punch, linear);
+        }
+      })());
+    } else if (cameraMotion === 'slow_zoom_out') {
+      cameraJobs.push(cameraTarget.scale(1.02, duration, linear));
+    } else {
+      cameraJobs.push(cameraTarget.scale(chartZoomInScale, duration, linear));
+    }
+  } else if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
     // 破題與張力鏡頭採用開場微衝擊推近，強化畫面第一秒吸睛力。
     cameraJobs.push((function* () {
       const punch = Math.min(0.45, duration * 0.16);
@@ -1324,6 +1399,29 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cameraJobs.push(cameraTarget.scale(1.08, duration, linear));
     cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration, linear));
   }
+  // 圖表關鍵數據強調脈衝（第六輪動態修復，Mo 12-13 要求：關鍵數據突然
+  // 變亮／縮放強調）：在口播重點時間（revealTimestamps；沒有時每 6 秒）
+  // 閃動一次，深青色閃光 0→0.16→0 約 0.9 秒；與持續漂移並行（不同
+  // 節點、不同屬性，不衝突）。
+  const chartPulseJob = (scene.mediaRole === 'chart' && cameraTarget)
+    ? (function* () {
+        const supplied = (scene.revealTimestamps || [])
+          .map(Number).filter(t => Number.isFinite(t) && t > 0.5 && t < duration - 1);
+        const times = supplied.length ? supplied.slice(0, 4)
+          : Array.from({length: Math.max(0, Math.floor(duration / 6))}, (_, i) => 3 + i * 6)
+            .filter(t => t < duration - 1).slice(0, 4);
+        let now = 0;
+        for (const at of times) {
+          if (at > now) {
+            yield* waitFor(at - now);
+            now = at;
+          }
+          yield* chartFlashRef().opacity(0.16, 0.3, easeOutCubic);
+          yield* chartFlashRef().opacity(0, 0.6, easeOutCubic);
+          now += 0.9;
+        }
+      })()
+    : waitFor(0.001);
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
   const revealStarts = cardRefs.map((_, index) => {
@@ -1466,6 +1564,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     ...revealJobs,
     ...extraMotionJobs,
     ...cameraJobs,
+    chartPulseJob,
     waitFor(duration + 0.05),
   );
 });
