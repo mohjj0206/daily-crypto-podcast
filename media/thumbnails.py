@@ -270,9 +270,15 @@ def _daily_thumb_hook(mdata, sdata):
 
 def build_daily_thumb_bottom_stats(price_text, pct_text, fng_num):
     """P0：封面底部橫條的數據。只留一個最大數字徽章（BTC 現價），其餘兩項
-    （24H 漲跌、恐慌貪婪）改為橫條裡的一般文字，不再各占一個右側徽章。"""
+    （24H 漲跌、恐慌貪婪）改為橫條裡的一般文字，不再各占一個右側徽章。
+    pct_text 是變化數字：裸數字（例如 "+2.82%"）走舊約定＝24H 漲跌；
+    已帶語意口徑的字串（例如 "近30日現貨成交量 +52.65%"，run 49131675876
+    修復）直接採用，不再一律加 24H；「資料未取得」維持舊寫法。"""
     stats = [(f"BTC {price_text}", "#0f766e", True)]
-    stats.append((f"24H {pct_text}", "#475569", False))
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?%", str(pct_text).strip()) or str(pct_text).strip() == "資料未取得":
+        stats.append((f"24H {pct_text}", "#475569", False))
+    else:
+        stats.append((str(pct_text), "#475569", False))
     if isinstance(fng_num, (int, float)):
         stats.append((f"恐慌貪婪 {int(fng_num)}", "#0369a1", False))
     else:
