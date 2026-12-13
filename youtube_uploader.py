@@ -51,10 +51,30 @@ def write_publish_bundle(
 
 
 def _write_metadata(section, title, description, mode):
-    description = _safe_description(description)
+    """寫 youtube_metadata.txt：本地驗收／手動取用檔，寫完整說明欄。
+
+    run 49108840641 教訓：這裡曾套用 _safe_description 的 5000 位元組
+    上限，檔案只剩 4,701／17,422 字（27%），在署名條目中間斷掉，無
+    章節／數據／hashtag，無法直接取用。檔案不是上傳 payload（上傳另
+    走 _insert_video 的 _safe_description 字數上限），必須寫全文；寫
+    完讀回驗證，缺失即大聲失敗。
+    """
+    description = _clean_description_text(description)
+    section_text = f"{section}標題：\n{title}\n\n{section}說明欄與章節時間軸：\n{description}\n\n"
     with open("youtube_metadata.txt", mode, encoding="utf-8") as metadata_file:
-        metadata_file.write(f"{section}標題：\n{title}\n\n")
-        metadata_file.write(f"{section}說明欄與章節時間軸：\n{description}\n\n")
+        metadata_file.write(section_text)
+    with open("youtube_metadata.txt", encoding="utf-8") as metadata_file:
+        written = metadata_file.read()
+    missing = []
+    if f"{section}標題：" not in written:
+        missing.append("標題")
+    if description and description not in written:
+        missing.append("說明欄全文")
+    if missing:
+        raise RuntimeError(
+            f"youtube_metadata.txt 寫入不完整（缺少：{'、'.join(missing)}）:"
+            "該檔不可直接取用，請檢查寫入路徑。"
+        )
 
 
 def _print_studio_links(video_id):
@@ -98,13 +118,25 @@ def _safe_tags(tags):
     return kept
 
 
-def _safe_description(description):
-    """清理 YouTube 說明欄：移除禁用字元並限制 UTF-8 長度不超過 5000 bytes。"""
+def _clean_description_text(description):
+    """清理說明欄禁用字元（不截斷）：本地檔案用，全文保留。"""
     text = str(description or "").replace("<", "").replace(">", "")
     text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
-    encoded = text.encode("utf-8", errors="replace")
-    if len(encoded) > 5000:
-        text = encoded[:5000].decode("utf-8", errors="ignore").rstrip()
+    return text.strip()
+
+
+def _safe_description(description):
+    """清理 YouTube 說明欄：移除禁用字元並限制長度不超過 5000 字元。
+
+    YouTube 上限是 5000 個字元，不是 5000 位元組：舊版以 UTF-8 位元組
+    截斷，中文說明欄只剩約 1,600 字就被切斷（run 49108840641 的
+    youtube_metadata.txt 只剩 27% 正是同一行程式造成）。上傳 payload
+    仍以此函式截斷；本地 youtube_metadata.txt 另走 _write_metadata
+    的全文寫入，不受此限。
+    """
+    text = _clean_description_text(description)
+    if len(text) > 5000:
+        text = text[:5000].rstrip()
     return text.strip()
 
 
