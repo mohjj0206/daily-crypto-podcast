@@ -99,9 +99,28 @@ def test_plan_matches_pronounced_build_end_pitch():
         spoken = pronounce_for_tts(text)
         pitches = _pitches(build_ssml_inner(spoken, prev_pitch_st=seed))
         assert pitches, f"對話 {index} 沒有產生音高"
-        assert abs(plan[index + 1] - pitches[-1]) <= 0.05, (
-            f"對話 {index} plan 結尾 {plan[index + 1]:+.1f}st ≠ "
+        next_prev, next_prev2 = plan[index + 1]
+        assert abs(next_prev - pitches[-1]) <= 0.05, (
+            f"對話 {index} plan 結尾 {next_prev:+.1f}st ≠ "
             f"實際 build 結尾 {pitches[-1]:+.1f}st：{text[:40]!r}"
+        )
+        # 第五輪：種子是 (prev, prev2) 二元組，prev2 必須等於該對話倒數第二個音高；
+        # 單子句對話則等於上一句對話的結尾音高（狀態機跨對話連續）。
+        # 全片第一句若只有一個子句，prev2 仍是 None（狀態機只走過一個音高）。
+        if next_prev2 is None:
+            assert len(pitches) == 1 and seed[0] is None, (
+                f"對話 {index} prev2 不應為 None：{pitches}"
+            )
+            continue
+        if len(pitches) >= 2:
+            expected_prev2 = pitches[-2]
+        elif seed[0] is not None:
+            expected_prev2 = seed[0]
+        else:
+            expected_prev2 = pitches[-1]
+        assert abs(next_prev2 - expected_prev2) <= 0.05, (
+            f"對話 {index} plan prev2 {next_prev2:+.1f}st ≠ "
+            f"實際 build 倒數第二音高 {expected_prev2:+.1f}st：{text[:40]!r}"
         )
 
 
