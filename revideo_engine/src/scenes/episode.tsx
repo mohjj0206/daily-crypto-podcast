@@ -212,13 +212,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const mediaInitialScale = scene.mediaRole === 'broll'
     && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
     ? 1.05 : 1;
-  // Full-bleed B-roll must be composited after every slide node. Detect both the
-  // explicit visual-director composition and a genuinely canvas-sized media frame.
+  // Full-bleed B-roll must be composited after every slide node. A scene only
+  // counts as full-bleed when the composition says so AND its media frame
+  // genuinely covers the whole canvas. A large-but-offset frame (e.g. the
+  // lower_band frame shifted down 167px) is NOT full-bleed: treating it as
+  // one used to paint B-roll over the title panel while the top 167px of the
+  // underlying layer leaked through as a stray band (Daily B, scenes 3/7/11).
   const isFullBleedBroll = scene.mediaRole === 'broll' && Boolean(scene.media && scene.mediaType)
-    && (
-      (overlay.composition || scene.mediaComposition) === 'full_bleed'
-      || (!brollFrame.framed && brollFrame.width >= 1800 && brollFrame.height >= 1000)
-    );
+    && (overlay.composition || scene.mediaComposition) === 'full_bleed'
+    && brollFrame.x === 0 && brollFrame.y === 0
+    && brollFrame.width >= 1920 && brollFrame.height >= 1080;
   const titleRef = createRef<Txt>();
 
   view.fill('#080b12');
@@ -571,7 +574,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleEnabled = !isOverlayScene
     && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
   const nativeAccentRef = createRef<Rect>();
-  const nativeProgressRef = createRef<Rect>();
   if (!isOverlayScene) {
     view.add(
       <Txt
@@ -595,11 +597,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       </Txt>,
     );
     view.add(<Rect ref={nativeAccentRef} x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} scale={[0.05, 1]} />);
-    if (scene.mediaRole === 'native') {
-      // 原生簡報安全區底緣進度光軌，提供持續的視覺節奏感。
-      view.add(<Rect x={0} y={321} width={1800} height={4} radius={2} fill={'rgba(255,255,255,0.12)'} />);
-      view.add(<Rect ref={nativeProgressRef} x={-900} y={321} width={0} height={4} radius={2} fill={roleAccent} />);
-    }
   }
 
   // 疊層文字與底板：每個節點依 keys（[秒數, 不透明度]）以緩動曲線滑入、點亮、變暗或換頁。
@@ -1281,10 +1278,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   })());
   // 全螢幕 B-roll 最後加入 scene graph，確保影片／圖片位於所有簡報遮罩、
   // 標題、數據卡、時間軸及 slide text 前方。分割／局部 B-roll 不走此分支。
+  // 防呆：後合成的 clip 一律夾到全畫布，偏移的 mediaFrame 再也不能只蓋
+  // 一部分畫面、在邊緣漏出底層。
+  const fullBleedClip = {
+    x: Math.max(0, Math.min(brollFrame.x, 1920)),
+    y: Math.max(0, Math.min(brollFrame.y, 1080)),
+    width: Math.min(Math.max(0, brollFrame.width), 1920),
+    height: Math.min(Math.max(0, brollFrame.height), 1080),
+  };
   if (isFullBleedBroll) {
     if (scene.mediaType === 'video') {
       yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+        <Rect x={fullBleedClip.x} y={fullBleedClip.y} width={fullBleedClip.width} height={fullBleedClip.height} clip={true}>
           <Video
             ref={mediaVideoRef}
             src={scene.media}
@@ -1293,18 +1298,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
             loop={true}
             volume={0}
             scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
+            size={[fullBleedClip.width, fullBleedClip.height]}
           />
         </Rect>,
       );
     } else {
       yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
+        <Rect x={fullBleedClip.x} y={fullBleedClip.y} width={fullBleedClip.width} height={fullBleedClip.height} clip={true}>
           <Img
             ref={mediaImageRef}
             src={scene.media}
             scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
+            size={[fullBleedClip.width, fullBleedClip.height]}
           />
         </Rect>,
       );
@@ -1411,10 +1416,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     titleRef().y(-330, titleDuration, easeOutCubic),
     titleRef().scale(1, titleDuration, easeOutBack),
     nativeAccentRef().scale([1, 1], Math.min(0.6, duration * 0.28), easeOutCubic),
-    ...(scene.mediaRole === 'native' ? [
-      nativeProgressRef().width(1800, duration, linear),
-      nativeProgressRef().x(0, duration, linear),
-    ] : []),
   ];
   // 所有動畫與整幕時間並行；render.mjs 以 range [0, duration] 決定實際輸出長度。
   yield* all(
