@@ -401,26 +401,64 @@ def plan_episode_sfx_cues(
     return normalize_sfx_cues(cues, default_kind="whoosh", max_cues=max_cues)
 
 
-def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None):
-    """建立人聲、環境墊音與多層次分類音效的 FFmpeg 混音指令。"""
+def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None,
+                            speech_duration=None, outro_tail_seconds=3.0, outro_tail_gain=1.41):
+    """建立人聲、環境墊音與多層次分類音效的 FFmpeg 混音指令。
+
+    片尾墊音（2026-12-13 修復結尾 8 個視窗 <−35 dBFS）：口播結束後墊音
+    續播 outro_tail_seconds 秒（+3 dB），讓片尾卡有清楚可聞的音樂收尾，
+    而非音樂一到片尾就消失；混音長度以口播＋片尾為準。
+    """
     bank = ensure_sfx_bank(folder=audio_folder)
     legacy_custom = os.path.exists(os.path.join(audio_folder or os.path.join("assets", "audio"), "custom_sfx.mp3"))
     default_kind = "transition" if legacy_custom else "whoosh"
     cues = normalize_sfx_cues(transition_times, default_kind=default_kind)
+    if speech_duration is None:
+        speech_duration = _probe_duration_seconds(speech_path)
+    outro_tail = None
+    if speech_duration is not None and outro_tail_seconds > 0:
+        outro_tail = {
+            "speech_seconds": float(speech_duration),
+            "tail_seconds": float(outro_tail_seconds),
+            "total_seconds": float(speech_duration) + float(outro_tail_seconds),
+        }
 
     command = ["ffmpeg", "-y", "-i", speech_path, "-stream_loop", "-1", "-i", bank["bgm"]]
     # 墊音先以人聲做 sidechain ducking：人聲出現時壓低、停頓時浮現，
     # 既聽得到音樂又不搶口播。[speech] 需 asplit 才能同時進 amix 與側鏈。
+    # 有片尾時把墊音截到「口播＋片尾」長（否則無限循環的墊音讓 amix 無法收尾）。
+    bgm_trim = f",atrim=0:{outro_tail['total_seconds']:.3f}" if outro_tail else ""
     filters = [
         "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[speech_raw]",
         "[speech_raw]asplit=2[speech][speech_sc]",
-        f"[1:a]volume={BGM_MIX_GAIN:.4f},aformat=sample_rates=44100:channel_layouts=stereo[bgm_raw]",
-        "[bgm_raw][speech_sc]sidechaincompress="
-        f"threshold={BGM_DUCK_THRESHOLD}:ratio={BGM_DUCK_RATIO}:"
-        f"attack={BGM_DUCK_ATTACK_MS}:release={BGM_DUCK_RELEASE_MS}:"
-        "makeup=1:detection=rms[bgm]",
+        f"[1:a]volume={BGM_MIX_GAIN:.4f}{bgm_trim},aformat=sample_rates=44100:channel_layouts=stereo[bgm_raw]",
     ]
-    labels = ["[speech]", "[bgm]"]
+    if outro_tail:
+        # 片尾分支取自未經 ducking 的墊音原流：側鏈壓縮器的輸出會隨側鏈
+        # （口播）結束而收尾，拿它當片尾會直接斷在口播結束點；原流截到
+        # 總長後一定存在。取最後一段、延遲到同一位置、+3 dB，與主墊音
+        # 疊加，確保片尾墊音 ≥−35 dBFS 可聞。
+        filters.append("[bgm_raw]asplit=2[bgm_raw_sc][bgm_tail_src]")
+        filters.append(
+            "[bgm_raw_sc][speech_sc]sidechaincompress="
+            f"threshold={BGM_DUCK_THRESHOLD}:ratio={BGM_DUCK_RATIO}:"
+            f"attack={BGM_DUCK_ATTACK_MS}:release={BGM_DUCK_RELEASE_MS}:"
+            "makeup=1:detection=rms[bgm]"
+        )
+        speech_ms = int(round(outro_tail["speech_seconds"] * 1000))
+        filters.append(
+            f"[bgm_tail_src]atrim={outro_tail['speech_seconds']:.3f}:{outro_tail['total_seconds']:.3f},"
+            f"adelay={speech_ms}|{speech_ms},volume={outro_tail_gain:.4f}[bgm_tail_d]"
+        )
+        labels = ["[speech]", "[bgm]", "[bgm_tail_d]"]
+    else:
+        filters.append(
+            "[bgm_raw][speech_sc]sidechaincompress="
+            f"threshold={BGM_DUCK_THRESHOLD}:ratio={BGM_DUCK_RATIO}:"
+            f"attack={BGM_DUCK_ATTACK_MS}:release={BGM_DUCK_RELEASE_MS}:"
+            "makeup=1:detection=rms[bgm]"
+        )
+        labels = ["[speech]", "[bgm]"]
 
     # 每種音效只掛載一次 FFmpeg 輸入，再用 asplit 分流到各時間點，大幅降低開檔數與記憶體消耗。
     cues_by_kind = {}
@@ -453,10 +491,19 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
             sfx_counter += 1
         input_index += 1
 
-    filters.append(
-        "".join(labels)
-        + f"amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0[mix]"
-    )
+    # 有片尾時 amix 取最長輸入（口播＋片尾），再截到精確總長；無片尾時維持
+    # 舊行為（以口播為準），避免改動其他管線的混音長度。
+    if outro_tail:
+        filters.append(
+            "".join(labels)
+            + f"amix=inputs={len(labels)}:duration=longest:normalize=0:dropout_transition=0[mix_raw]"
+        )
+        filters.append(f"[mix_raw]atrim=0:{outro_tail['total_seconds']:.3f}[mix]")
+    else:
+        filters.append(
+            "".join(labels)
+            + f"amix=inputs={len(labels)}:duration=first:normalize=0:dropout_transition=0[mix]"
+        )
     command.extend([
         "-filter_complex", ";".join(filters),
         "-map", "[mix]",
@@ -469,7 +516,9 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
 def mix_voice_with_bed(speech_path, output_path, transition_times):
     """人聲維持原音量；墊音以 -12 dB 混入並用人聲側鏈 ducking：
     停頓處約 -35 dBFS、清楚可聞，口播時自動壓低不搶人聲；
-    再依節拍混入多層次轉場／重點／衝擊音效。"""
+    再依節拍混入多層次轉場／重點／衝擊音效。
+    口播結束後墊音續播 3 秒收尾（+3 dB）。回傳解析後的音效時間軸，
+    供 integrity 報告記錄（2026-12-13 修復項目 8／10）。"""
     command, cues = build_mix_voice_command(speech_path, output_path, transition_times)
     subprocess.run(command, check=True)
     kind_counts = {}
@@ -477,6 +526,7 @@ def mix_voice_with_bed(speech_path, output_path, transition_times):
         kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
     summary = "、".join(f"{kind}×{count}" for kind, count in sorted(kind_counts.items())) or "0"
     print(f"已混入墊音（ducking）與 {len(cues)} 個分層音效（{summary}）：{output_path}")
+    return cues
 
 
 # ── 成片音訊／字幕 QA（項目 12） ──────────────────────────────────────
@@ -595,6 +645,281 @@ def measure_audio_loudness(path):
         "true_peak_ceiling_dbfs": TRUE_PEAK_CEILING_DBFS,
         "reason": None,
     }
+
+
+def _loudnorm_measure_full(path):
+    """Run loudnorm in measure mode; return the full parsed JSON dict or {}."""
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", str(path), "-vn", "-af",
+                "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=180,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    if result.returncode != 0:
+        return {}
+    start = result.stderr.find("{")
+    end = result.stderr.rfind("}")
+    if start < 0 or end <= start:
+        return {}
+    try:
+        parsed = json.loads(result.stderr[start:end + 1])
+        return {
+            "input_i": float(parsed["input_i"]),
+            "input_tp": float(parsed["input_tp"]),
+            "input_lra": float(parsed["input_lra"]),
+            "input_thresh": float(parsed["input_thresh"]),
+            "target_offset": float(parsed["target_offset"]),
+        }
+    except (ValueError, KeyError, TypeError):
+        return {}
+
+
+def master_final_audio(input_path, output_path, *, target_lufs=TARGET_LOUDNESS_LUFS,
+                       true_peak_ceiling=TRUE_PEAK_CEILING_DBFS):
+    """Two-pass EBU R128 mastering of a finished audio (or video's audio) track.
+
+    Pass 1 measures the input; pass 2 applies linear loudnorm with the measured
+    values and an alimiter last (true peak ceiling). The returned dict is the
+    verification measurement of the mastered file (via measure_audio_loudness);
+    it never claims a pass it did not measure.
+    """
+    empty = {
+        "status": "not_checked", "integrated_loudness_lufs": None,
+        "true_peak_dbfs": None, "reason": None,
+    }
+    if not input_path or not os.path.isfile(input_path):
+        return {**empty, "reason": "missing_media"}
+    measured = _loudnorm_measure_full(input_path)
+    if not measured:
+        return {**empty, "reason": "loudnorm_measure_failed"}
+    limiter_limit = 10 ** (float(true_peak_ceiling) / 20.0)
+    audio_filter = (
+        f"loudnorm=I={target_lufs}:TP={true_peak_ceiling}:LRA=11:"
+        f"measured_I={measured['input_i']}:measured_TP={measured['input_tp']}:"
+        f"measured_LRA={measured['input_lra']}:measured_thresh={measured['input_thresh']}:"
+        f"offset={measured['target_offset']}:linear=true,"
+        f"alimiter=limit={limiter_limit:.4f}:level=false"
+    )
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(input_path), "-vn", "-af", audio_filter,
+             "-c:a", "aac", "-b:a", "192k", str(output_path)],
+            check=True, capture_output=True, text=True, timeout=300,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {**empty, "reason": f"mastering_failed:{type(error).__name__}"}
+    verification = measure_audio_loudness(output_path)
+    verification["mastering"] = "loudnorm_two_pass_alimiter"
+    verification["input_measured_lufs"] = measured["input_i"]
+    verification["input_measured_true_peak_dbfs"] = measured["input_tp"]
+    if verification.get("status") == "ok":
+        within_loudness = (
+            abs(verification["integrated_loudness_lufs"] - target_lufs)
+            <= LOUDNESS_TOLERANCE_LUFS
+        )
+        within_peak = verification["true_peak_dbfs"] <= true_peak_ceiling
+        verification["within_target"] = bool(within_loudness and within_peak)
+    return verification
+
+
+def _event_seconds(event, kind):
+    """Read a start/end time (seconds) from a subtitle event dict."""
+    keys = ("start_seconds", "start", "start_time") if kind == "start" else ("end_seconds", "end", "end_time")
+    for key in keys:
+        try:
+            return float((event or {}).get(key))
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _format_srt_timestamp(seconds):
+    seconds = max(0.0, float(seconds))
+    hours, remainder = divmod(seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+    millis = int(round((secs - int(secs)) * 1000))
+    if millis == 1000:
+        secs += 1
+        millis = 0
+    return f"{int(hours):02d}:{int(minutes):02d}:{int(secs):02d},{millis:03d}"
+
+
+def write_subtitle_srt(subtitle_events, srt_path, *, time_offset=0.0):
+    """Write subtitle_events (start_seconds/end_seconds/text) as an SRT file.
+
+    ``time_offset`` shifts every event (the events are relative to the speech
+    start; the final video's subtitles must be offset by the intro duration).
+    """
+    events = []
+    for event in subtitle_events or []:
+        text = str((event or {}).get("text") or "").strip()
+        if not text:
+            continue
+        start = _event_seconds(event, "start")
+        end = _event_seconds(event, "end")
+        if start is None or end is None:
+            continue
+        start += float(time_offset or 0.0)
+        end += float(time_offset or 0.0)
+        if end <= start:
+            continue
+        events.append((start, end, text))
+    events.sort(key=lambda item: item[0])
+    lines = []
+    for index, (start, end, text) in enumerate(events, 1):
+        lines.append(str(index))
+        lines.append(f"{_format_srt_timestamp(start)} --> {_format_srt_timestamp(end)}")
+        lines.append(text)
+        lines.append("")
+    with open(srt_path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+    return {"status": "ok", "event_count": len(events), "path": str(srt_path)}
+
+
+def mux_subtitle_track(video_path, srt_path, output_path, *, language="zho"):
+    """Remux a video adding a mov_text subtitle track (video/audio copied)."""
+    if not video_path or not os.path.isfile(video_path):
+        return {"status": "not_checked", "reason": "missing_video"}
+    if not srt_path or not os.path.isfile(srt_path):
+        return {"status": "not_checked", "reason": "missing_subtitle"}
+    try:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", str(video_path), "-i", str(srt_path),
+                "-map", "0", "-map", "1:0",
+                "-c", "copy", "-c:s", "mov_text",
+                "-metadata:s:s:0", f"language={language}", str(output_path),
+            ],
+            check=True, capture_output=True, text=True, timeout=180,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {"status": "failed", "reason": f"subtitle_mux_failed:{type(error).__name__}"}
+    return {"status": "ok", "path": str(output_path)}
+
+
+def measure_segment_volume(path, start_seconds, end_seconds):
+    """Mean/max volume (dBFS) of one audio window via volumedetect."""
+    empty = {
+        "status": "not_checked", "mean_volume_dbfs": None,
+        "max_volume_dbfs": None, "reason": None,
+    }
+    if not path or not os.path.isfile(path):
+        return {**empty, "reason": "missing_media"}
+    try:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", str(path),
+                "-ss", f"{max(0.0, float(start_seconds)):.3f}",
+                "-to", f"{max(0.0, float(end_seconds)):.3f}",
+                "-vn", "-af", "volumedetect", "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        return {**empty, "reason": f"ffmpeg_unavailable:{type(error).__name__}"}
+    if result.returncode != 0:
+        return {**empty, "reason": "volumedetect_failed"}
+    mean_volume = None
+    max_volume = None
+    for line in (result.stderr or "").splitlines():
+        stripped = line.strip()
+        # volumedetect 的輸出帶 filter 前綴：
+        # "[Parsed_volumedetect_0 @ 0x...] mean_volume: -32.1 dB"
+        if "mean_volume:" in stripped:
+            try:
+                mean_volume = float(stripped.split("mean_volume:", 1)[1].strip().split()[0])
+            except (ValueError, IndexError):
+                pass
+        elif "max_volume:" in stripped:
+            try:
+                max_volume = float(stripped.split("max_volume:", 1)[1].strip().split()[0])
+            except (ValueError, IndexError):
+                pass
+    if mean_volume is None:
+        return {**empty, "reason": "volumedetect_output_unparseable"}
+    return {
+        "status": "ok", "mean_volume_dbfs": round(mean_volume, 2),
+        "max_volume_dbfs": round(max_volume, 2) if max_volume is not None else None,
+        "start_seconds": round(float(start_seconds), 3),
+        "end_seconds": round(float(end_seconds), 3),
+        "reason": None,
+    }
+
+
+def master_final_video_audio(video_path, *, subtitle_events=None, subtitle_time_offset=0.0,
+                             output_path=None, outro_bed_floor_dbfs=-35.0):
+    """Master a finished video's audio to −14 LUFS + limiter and add a mov_text track.
+
+    Extracts the video's audio, two-pass masters it, then remuxes (video copied,
+    audio replaced, mov_text subtitle track added when events are given).
+    When ``output_path`` is None the input file is replaced atomically.
+    Returns a report dict with the verified loudness, the subtitle-track flag
+    and the outro bed-tail level (last 3 s mean volume, floor −35 dBFS).
+    """
+    if not video_path or not os.path.isfile(video_path):
+        return {"status": "not_checked", "reason": "missing_video"}
+    final_path = output_path or str(video_path)
+    with tempfile.TemporaryDirectory(prefix="final_audio_master_") as work:
+        mastered_audio = os.path.join(work, "mastered.m4a")
+        mastered = master_final_audio(video_path, mastered_audio)
+        if mastered.get("status") != "ok":
+            return {**mastered, "subtitle_track": False, "outro_bed_tail_dbfs": None}
+        srt_path = None
+        subtitle_written = None
+        if subtitle_events:
+            srt_path = os.path.join(work, "subtitles.srt")
+            subtitle_written = write_subtitle_srt(
+                subtitle_events, srt_path, time_offset=subtitle_time_offset
+            )
+        remux_target = final_path if output_path else os.path.join(work, "final.mp4")
+        command = [
+            "ffmpeg", "-y", "-i", str(video_path), "-i", mastered_audio,
+        ]
+        if srt_path:
+            command.extend(["-i", srt_path])
+        command.extend(["-map", "0:v", "-map", "1:a"])
+        if srt_path:
+            command.extend(["-map", "2:0"])
+        command.extend(["-c:v", "copy", "-c:a", "copy"])
+        if srt_path:
+            command.extend(["-c:s", "mov_text", "-metadata:s:s:0", "language=zho"])
+        command.append(remux_target)
+        try:
+            subprocess.run(command, check=True, capture_output=True, text=True, timeout=300)
+        except (OSError, subprocess.SubprocessError) as error:
+            return {
+                "status": "failed", "reason": f"final_remux_failed:{type(error).__name__}",
+                "subtitle_track": False, "outro_bed_tail_dbfs": None,
+                **{key: mastered.get(key) for key in ("integrated_loudness_lufs", "true_peak_dbfs")},
+            }
+        if output_path is None:
+            os.replace(remux_target, video_path)
+        # 片尾墊音驗證：成片最後 3 秒（口播結束後的墊音收尾）平均音量須 ≥−35 dBFS。
+        duration = _probe_duration_seconds(final_path)
+        outro_bed = None
+        if duration is not None and duration > 0:
+            tail = measure_segment_volume(final_path, max(0.0, duration - 3.0), duration)
+            if tail.get("status") == "ok":
+                outro_bed = tail["mean_volume_dbfs"]
+        report = {
+            "status": "ok",
+            "mastering": mastered.get("mastering"),
+            "integrated_loudness_lufs": mastered.get("integrated_loudness_lufs"),
+            "true_peak_dbfs": mastered.get("true_peak_dbfs"),
+            "within_target": mastered.get("within_target"),
+            "subtitle_track": bool(subtitle_written and subtitle_written.get("event_count", 0) > 0),
+            "subtitle_event_count": subtitle_written.get("event_count", 0) if subtitle_written else 0,
+            "outro_bed_tail_dbfs": outro_bed,
+            "outro_bed_floor_dbfs": outro_bed_floor_dbfs,
+            "outro_bed_audible": bool(outro_bed is not None and outro_bed >= outro_bed_floor_dbfs),
+            "reason": None,
+        }
+        return report
 
 
 def detect_silence_gaps(path, *, min_silence_seconds=MIN_SILENCE_SECONDS, noise_db=-50):
