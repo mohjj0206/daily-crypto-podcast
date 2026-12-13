@@ -8,6 +8,9 @@
 計算 F0 的標準差與 P10–P90 區間。平淡的播音 F0 標準差小（約 1.5–2.5 st），
 有抑揚頓挫的播音明顯較大（約 3–5 st）。
 
+驗收門檻（2026-12-13 新自然度準則）是相鄰句跳變 ≤3.0st：本工具另印出
+「相鄰窗音高跳變（同性別）」的中位數／P90／最大值與超標比例，與驗收同一算法。
+
 這是驗收工具，不是渲染流程的一部分；迴圈用它比較新舊成品的音訊。
 """
 import math
@@ -54,6 +57,27 @@ def estimate_f0_track(samples, rate=16000, frame_s=0.05, hop_s=0.025):
     return np.array(f0_values), np.array(rms_values)
 
 
+def adjacent_window_pitch_jumps(window_median_f0, window_genders):
+    """相鄰窗中位數音高跳變（半音）：只算同性別相鄰對。
+
+    驗收門檻（2026-12-13 新自然度準則）是相鄰句跳變 ≤3.0st；這裡用與
+    驗收相同的 3 秒窗中位數 F0 估算——男女聲混算會把換人誤算成情緒起伏，
+    所以先按窗中位數分群（<160 Hz 男聲、>160 Hz 女聲），只比同群相鄰窗。
+    注意：窗中位數還包含 Wavenet 自身的句內起伏，SSML 側的跳變預算要
+    留餘量（見 scripts/voice_text.py 的 MAX_ADJACENT_PITCH_JUMP_ST）。
+    回傳同性別相鄰對的 |跳變|（半音）list，順序即時間順序。
+    """
+    jumps = []
+    for (f0_prev, gender_prev), (f0_cur, gender_cur) in zip(
+        zip(window_median_f0, window_genders),
+        zip(window_median_f0[1:], window_genders[1:]),
+    ):
+        if gender_prev != gender_cur or f0_prev <= 0 or f0_cur <= 0:
+            continue
+        jumps.append(abs(12 * math.log2(f0_cur / f0_prev)))
+    return jumps
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -97,6 +121,8 @@ def main(argv):
     # 先按音高分群（<160 Hz 男聲、>160 Hz 女聲），再在群內算對比，
     # 否則男女切換會被誤算成情緒起伏。
     groups = {"男聲": [], "女聲": []}
+    window_median_f0 = []
+    window_genders = []
     for begin in range(0, len(f0) - window_frames, window_frames // 2):
         seg = f0[begin:begin + window_frames]
         seg_voiced = seg[(seg > 0)]
@@ -105,6 +131,8 @@ def main(argv):
         seg_med = float(np.median(seg_voiced))
         key = "男聲" if seg_med < 160 else "女聲"
         groups[key].append(12 * math.log2(seg_med / median))
+        window_median_f0.append(seg_med)
+        window_genders.append(key)
     for key, values in groups.items():
         if len(values) >= 5:
             arr = np.array(values)
@@ -112,6 +140,19 @@ def main(argv):
                   f"{float(np.std(arr)):.2f} 半音，"
                   f"P10–P90：{float(np.percentile(arr, 10)):.2f} ～ "
                   f"{float(np.percentile(arr, 90)):.2f} 半音")
+    # 驗收門檻（2026-12-13）：相鄰句跳變 ≤3.0st 且聽感自然；句間標準差
+    # 只作參考。與上輪驗收同一算法：3 秒窗中位數、同性別相鄰對。
+    jumps = adjacent_window_pitch_jumps(window_median_f0, window_genders)
+    if jumps:
+        arr = np.array(jumps)
+        over = int((arr > 3.0).sum())
+        print(f"相鄰窗音高跳變（同性別，{len(jumps)} 對）："
+              f"中位數 {float(np.median(arr)):.2f} 半音，"
+              f"P90 {float(np.percentile(arr, 90)):.2f} 半音，"
+              f"最大 {float(np.max(arr)):.2f} 半音，"
+              f"超過 3.0st：{over}（{100.0 * over / len(jumps):.1f}%）")
+    else:
+        print("相鄰窗音高跳變：同性別相鄰對不足，無法量測")
     print(f"整段 F0 標準差（僅供參考，含男女聲差）：{float(np.std(semitones)):.2f} 半音")
     return 0
 
