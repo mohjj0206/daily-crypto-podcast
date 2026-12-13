@@ -360,8 +360,9 @@ def test_item6_cta_capped_by_duration():
 # ---------------------------------------------------------------- 項目 7：語調
 def test_item7_pitch_plan_clamps_adjacent_jumps():
     """plan_dialogue_pitches＋build_ssml_inner（帶種子）：
-    excited→serious 交錯的對話，相鄰句跳變全部 ≤3.0st。
-    這是真正的呼叫路徑（plan → 每句帶入起始音高 → SSML 逐句夾限）。"""
+    excited→serious 交錯的對話，SSML 相鄰句跳變全部 ≤2.0st。
+    這是真正的呼叫路徑（plan → 每句帶入起始音高 → SSML 逐句夾限）。
+    SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏，對應實測 ≤3.0st 驗收。"""
     from scripts.voice_text import build_ssml_inner, plan_dialogue_pitches
 
     dialogues = [
@@ -381,15 +382,15 @@ def test_item7_pitch_plan_clamps_adjacent_jumps():
         assert pitches, f"SSML 未含音高：{ssml[:200]}"
         all_pitches.extend(pitches)
     for prev, cur in zip(all_pitches, all_pitches[1:]):
-        assert abs(cur - prev) <= 3.0 + 1e-9, f"相鄰跳變 {abs(cur-prev):.2f}st 超過 3.0st"
+        assert abs(cur - prev) <= 2.0 + 1e-9, f"相鄰跳變 {abs(cur-prev):.2f}st 超過 2.0st"
 
 
 def test_item7_ssml_seed_applies_first_sentence_pitch():
-    """build_ssml_inner 帶 prev_pitch_st 種子時，excited 第一句為 +3.0st。"""
+    """build_ssml_inner 帶 prev_pitch_st 種子時，excited 第一句為 +2.0st。"""
     from scripts.voice_text import build_ssml_inner
 
     ssml = build_ssml_inner("[excited]比特幣ETF終結六週流出！", prev_pitch_st=2.5)
-    assert 'pitch="+3.0st"' in ssml, f"excited 應為 +3.0st：{ssml[:300]}"
+    assert 'pitch="+2.0st"' in ssml, f"excited 應為 +2.0st：{ssml[:300]}"
 
 
 # ---------------------------------------------------------------- 項目 8：版型多樣
