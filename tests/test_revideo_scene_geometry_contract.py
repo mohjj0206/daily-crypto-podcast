@@ -52,19 +52,35 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("const chartAxisLabel", source)
         self.assertIn("chartAxisLabel(point.label", source)
-        self.assertIn("fontSize={26}", source)
+        # 42px 下限：軸標籤不再是 26px（Daily 驗收 item 6）。
+        self.assertIn("fontSize={MIN_BODY_FONT_PX}", source)
+        self.assertNotIn("fontSize={26}", source)
 
-    def test_cards_use_high_contrast_and_length_aware_font_sizing(self):
+    def test_cards_use_42px_floor_not_length_shrinking(self):
         source = (
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
-        self.assertIn("let fittedFontSize", source)
+        # 42px 下限（Daily 驗收 item 6）：舊的「字越長字越小」擬合已移除，
+        # 卡片標題與內文固定 42px，超長文案拋錯而非縮小。
+        self.assertIn("MIN_BODY_FONT_PX = 42", source)
+        self.assertIn("const fittedFontSize = MIN_BODY_FONT_PX", source)
+        self.assertIn("const detailFontSize = MIN_BODY_FONT_PX", source)
+        self.assertNotIn("safeHeading.length > 42 ? 26", source)
+        self.assertNotIn("detailFontSize > 26", source)
         self.assertIn("fittedHeading = wrapForBox", source)
         self.assertIn("fittedDetail = safeDetail", source)
-        self.assertIn("clean(heading, 52)", source)
-        self.assertIn("clean(detail, 120)", source)
-        self.assertIn("fill={'rgba(5,12,23,0.97)'}", source)
+        # clean() 的 1000 只是防呆上限，不是內容預算（舊版 52／120 會無聲截斷）；
+        # 真正的上限是 42px 行數預算，超長文案拋錯。
+        self.assertIn("clean(heading, 1000)", source)
+        self.assertIn("clean(detail, 1000)", source)
+        self.assertNotIn("clean(heading, 52)", source)
+        self.assertNotIn("clean(detail, 120)", source)
+        # 卡片底色：非亮底場景仍用深色卡 rgba(5,12,23,0.97)；亮底場景
+        # （第五輪亮度修復）改用 #3a4f6e，由 scene.brightCard 三元選擇，
+        # 因此這裡只斷言深色填色值仍存在，不鎖死 fill={...} 字面形式。
+        self.assertIn("rgba(5,12,23,0.97)", source)
+        self.assertIn("fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'}", source)
         self.assertIn("fill={'#ffffff'}", source)
         # 高對比來自深色底板與純白字，不再依賴會蓋住筆畫的黑色描邊。
         self.assertNotIn("stroke={'rgba(0,0,0,0.92)'}", source)
