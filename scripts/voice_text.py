@@ -66,6 +66,13 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 3.5st、相鄰夾限 3.0→2.0st，給自然起伏留出餘量；情緒對比改由語速
 # （92%–100%）與停頓（90–360ms）承擔，音高只做小幅點綴。句間標準差
 # 會再下降，這是新自然度準則下的預期結果（std 只作參考，不作 pass/fail）。
+# 2026-12-13 第五輪（run 49108840641 驗收：11.8% 相鄰句跳變 >3.0st、
+# 最大 7.77st）：用真實音訊＋真實劇本定位落差來源後，SSML 側只修兩件
+# 它真正失控的事——連續同向爬升的三句樓梯（結尾兩處跨度 3.5st）與
+# Shorts 未傳種子。實測超標的主因是量測窗混音（38/45 超標對橫跨對話
+# 邊界、窗內混了男女兩把聲音）與中文聲調起伏（單一 SSML 音高內漂移可達
+# 4.03st），SSML 夾限改 1.0st 的反事實量測只降到 42/382、最大 7.75st，
+# 所以不全域收緊、不動夾限值；夾限值與情緒表跨度維持第四輪的 2.0st／3.5st。
 _EMOTION = {
     "excited": {"rate": "100%", "pitch": "+2.0st", "break": "90ms"},
     "serious": {"rate": "92%", "pitch": "-1.5st", "break": "360ms"},
@@ -77,6 +84,76 @@ _EMOTION = {
 # 2.0st 是 SSML 側的預算，不是驗收門檻——驗收門檻仍是實測相鄰句 ≤3.0st；
 # 留 1.0st 給 Wavenet 自身起伏，否則 SSML 步步卡在 3.0st 邊緣時實測必超標。
 MAX_ADJACENT_PITCH_JUMP_ST = 2.0
+# 三句動量煞車（2026-12-13 第五輪）：任連續三句子句的音高跨度不得超過
+# 2.5st。逐句夾限只擋單步，擋不住連續同向爬升——真實 2026-12-13 劇本的
+# 結尾連走 −1.5→+0.5→+2.0、+2.0→0.0→−1.5，兩處三句跨度都是 3.5st，
+# 等於幾秒內走完整個情緒音高表，正是 Mo 說的陰陽怪氣式大起大落。
+# 煞車只在連續同向爬升時收住第三句，單步對比與情緒表跨度（3.5st）不變，
+# 也不碰全域夾限（見下）：全域收緊 2.0→1.0st 的反事實量測只把實測超標
+# 從 45/382 降到 42/382（最大 7.77→7.75st），代價是聲音更平——因為
+# 實測跳變的主因不在 SSML：45 個超標對中 38 個是 3 秒窗橫跨對話邊界
+# （窗內混了男女兩把聲音，中位數無意義）、14 個在單一 SSML 音高內
+# （零 SSML 變化，純 Wavenet 聲調起伏，句內漂移可達 4.03st）。
+# 所以本輪不動夾限值，只修 SSML 側真正失控的樓梯式爬升＋Shorts 未傳種子。
+MAX_PITCH_DRIFT_3_CLAUSES_ST = 2.5
+
+
+class PitchSlewLimiter:
+    """逐句音高 slew-rate 限制器：單步夾限＋三句動量煞車，共用狀態機。
+
+    plan_dialogue_pitches 與 build_ssml_inner 必須用同一台狀態機走同一
+    串子句，否則 plan 算的種子與 build 實際用的音高會分叉（第三輪的教訓）。
+    種子是 (prev, prev2) 二元組：上一句的結尾音高＋再上一句的結尾音高，
+    煞車需要連續三句才能判斷；只帶一顆浮點數時 prev2 預設等於 prev（該
+    對話首句的煞車窗口退化為單步夾限，不影響後續子句）。
+    """
+
+    def __init__(self, limit=None, max_drift=None):
+        self.limit = (
+            MAX_ADJACENT_PITCH_JUMP_ST if limit is None else float(limit)
+        )
+        self.max_drift = (
+            MAX_PITCH_DRIFT_3_CLAUSES_ST if max_drift is None else float(max_drift)
+        )
+        self.prev = None
+        self.prev2 = None
+
+    def seed(self, prev_pitch_st):
+        """設定起始狀態：None 為全新、浮點數為單一前值、(prev, prev2) 為完整狀態。"""
+        if prev_pitch_st is None:
+            self.prev = None
+            self.prev2 = None
+            return
+        if isinstance(prev_pitch_st, (tuple, list)):
+            prev, prev2 = (list(prev_pitch_st) + [None, None])[:2]
+            self.prev = None if prev is None else float(prev)
+            self.prev2 = None if prev2 is None else float(prev2)
+            if self.prev is not None and self.prev2 is None:
+                self.prev2 = self.prev
+            return
+        self.prev = float(prev_pitch_st)
+        self.prev2 = self.prev
+
+    def state(self):
+        """目前狀態（可直接當下一段 build_ssml_inner 的種子）。"""
+        return (self.prev, self.prev2)
+
+    def clamp(self, target):
+        """回傳夾限後的音高並推進狀態。單步不超過 limit；連續三句跨度不超過 max_drift。"""
+        target = float(target)
+        if self.prev is None:
+            pitch = target
+        else:
+            pitch = max(self.prev - self.limit, min(self.prev + self.limit, target))
+            if self.prev2 is not None:
+                if max(self.prev2, self.prev, pitch) - min(self.prev2, self.prev, pitch) > self.max_drift:
+                    if pitch >= self.prev:
+                        pitch = min(pitch, min(self.prev2, self.prev) + self.max_drift)
+                    else:
+                        pitch = max(pitch, max(self.prev2, self.prev) - self.max_drift)
+                    pitch = max(self.prev - self.limit, min(self.prev + self.limit, pitch))
+        self.prev2, self.prev = self.prev, pitch
+        return pitch
 
 
 def _parse_pitch_st(pitch_text):
@@ -184,8 +261,15 @@ def normalize_chinese_numerals(text):
     return unit_pattern.sub(unit_replacement, value)
 
 
-def sanitize_text(text, normalize_numerals=True):
-    """腳本、字幕、簡報共用的後處理：角色名、禁忌詞、台幣字樣。"""
+def sanitize_text(text, normalize_numerals=True, for_display=False):
+    """腳本、字幕、簡報共用的後處理：角色名、禁忌詞、台幣字樣。
+
+    for_display=True 時是顯示用文字（投影片標題／內文、字幕）：不套用
+    AI→自動化這條純發音規則——TTS 把 "AI" 念成「自動化」比較順口，
+    但顯示文字必須與劇本／章節用詞一致（run 49108840641：劇本寫
+    「AI貨幣」，投影片卻顯示「自動化貨幣」）。口播（for_display=False）
+    維持原樣，仍把 AI 轉成自動化給 TTS 念。
+    """
     cleaned = strip_bracket_tags(text)
     for wrong, right in (
         ("比特王", "比特汪"),
@@ -204,7 +288,9 @@ def sanitize_text(text, normalize_numerals=True):
         if term.lower() in {"hodl", "hodler", "ai"}:
             continue
         cleaned = re.sub(re.escape(term), "公開資訊", cleaned, flags=re.I)
-    cleaned = re.sub(r"(?<![A-Za-z])AI(?![A-Za-z])", "自動化", cleaned)
+    if not for_display:
+        # 純發音規則：只在口播文字套用，顯示文字（display_text）跳過。
+        cleaned = re.sub(r"(?<![A-Za-z])AI(?![A-Za-z])", "自動化", cleaned)
     cleaned = re.sub(r"(?:新台幣|台幣)", "美元", cleaned)
     cleaned = re.sub(r"NT\$\s*", "$", cleaned)
     cleaned = re.sub(r"\bTWD\b", "USD", cleaned, flags=re.I)
@@ -218,7 +304,9 @@ def sanitize_text(text, normalize_numerals=True):
 
 
 def display_text(text):
-    return sanitize_text(text)
+    """顯示用文字（投影片、字幕）：與 sanitize_text 相同，但不套用
+    AI→自動化等純發音規則，顯示用詞與劇本／章節保持一致。"""
+    return sanitize_text(text, for_display=True)
 
 
 def infer_emotion(raw):
@@ -383,18 +471,21 @@ def _clause_target_pitch_st(clause, explicit_emotion):
 
 
 def plan_dialogue_pitches(dialogues):
-    """依對話順序預先計算每句對話的起始音高（跨對話夾限）。
+    """依對話順序預先計算每句對話的起始音高狀態（跨對話夾限＋動量煞車）。
 
-    回傳與 dialogues 等長的 list，每項是該對話第一句子句套用夾限前應繼承
-    的上一句音高（首句為 None）。平行合成時每句對話帶入自己的起始音高，
-    相鄰句（即使分屬不同對話）跳變就不再超過 3.0st。舊寫法只在每次
-    build_ssml_inner 呼叫內夾限，對話邊界一到就重置，才會出現 8.41st
-    的跳變（2026-12-13 重測）。
+    回傳與 dialogues 等長的 list，每項是 (prev_pitch_st, prev2_pitch_st)
+    二元組：該對話第一句子句應繼承的上一句結尾音高與再上一句結尾音高
+    （首句為 (None, None)）。平行合成時每句對話帶入自己的起始狀態，
+    相鄰句（即使分屬不同對話）跳變就不再超過 2.0st、連續三句跨度不超過
+    2.5st。舊寫法只在每次 build_ssml_inner 呼叫內夾限，對話邊界一到就
+    重置，才會出現 8.41st 的跳變（2026-12-13 重測）；第五輪起種子改為
+    二元組，因為動量煞車需要連續三句的狀態，只帶一顆浮點數會在對話首句
+    漏掉跨邊界的樓梯（真實劇本 +2.0→0.0→−1.5 即為一例）。
     """
-    starting_pitches = []
-    prev_pitch_st = None
+    limiter = PitchSlewLimiter()
+    starting_states = []
     for _role, text in (dialogues or []):
-        starting_pitches.append(prev_pitch_st)
+        starting_states.append(limiter.state())
         for clause, explicit_emotion in _iter_ssml_clauses(text):
             # 與真實 TTS 路徑一致：synth_audio_segment 先對全文做
             # pronounce_for_tts（數字轉中文讀法）再產生 SSML；數字轉讀法後
@@ -404,8 +495,8 @@ def plan_dialogue_pitches(dialogues):
             # 讀法後的子句上模擬，與 build_ssml_inner 收到的輸入完全一致。
             spoken_clause = pronounce_for_tts(clause)
             target = _clause_target_pitch_st(spoken_clause, explicit_emotion)
-            prev_pitch_st = clamp_adjacent_pitch(target, prev_pitch_st)
-    return starting_pitches
+            limiter.clamp(target)
+    return starting_states
 
 
 def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
@@ -416,10 +507,13 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
     audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
-    # Slew-rate 狀態：上一句實際採用的音高（半音），跨段落連續夾限。
-    # prev_pitch_st 由呼叫端帶入上一句對話的結尾音高（plan_dialogue_pitches
-    # 預先算好），讓夾限跨越對話邊界；不帶時首句不夾限（舊行為）。
-    prev_pitch_st = [None if prev_pitch_st is None else float(prev_pitch_st)]
+    # Slew-rate 狀態：PitchSlewLimiter（單步夾限＋三句動量煞車），跨段落連續。
+    # prev_pitch_st 由呼叫端帶入上一句對話的結尾狀態（plan_dialogue_pitches
+    # 預先算好的 (prev, prev2) 二元組），讓夾限與煞車跨越對話邊界；帶單一
+    # 浮點數時 prev2 預設等於該值；不帶時首句不夾限（舊行為）。
+    limiter = PitchSlewLimiter()
+    limiter.seed(prev_pitch_st)
+    limiter_cell = [limiter]  # 閉包用：render_clause 與外層共用同一台狀態機
 
     def render_clause(clause, explicit_emotion):
         emotion = explicit_emotion or infer_emotion(clause)
@@ -452,11 +546,12 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         # 問句抬升已由 +2.0st 壓到 +1.0st（Mo：聽感優先，抬太高更怪）。
         # 目標音高由 _clause_target_pitch_st 統一算（與 plan_dialogue_pitches 共用）。
         style = _EMOTION[emotion]
-        # Slew-rate 夾限：本句音高不得超出上一句 ±MAX_ADJACENT_PITCH_JUMP_ST，聲音用滑的、不跳。
-        pitch_st = clamp_adjacent_pitch(
-            _clause_target_pitch_st(clause, explicit_emotion), prev_pitch_st[0]
+        # Slew-rate 夾限＋動量煞車：本句音高不得超出上一句 ±MAX_ADJACENT_PITCH_JUMP_ST，
+        # 且連續三句跨度不得超過 MAX_PITCH_DRIFT_3_CLAUSES_ST，聲音用滑的、不跳。
+        # 與 plan_dialogue_pitches 共用 PitchSlewLimiter，兩邊永遠一致。
+        pitch_st = limiter_cell[0].clamp(
+            _clause_target_pitch_st(clause, explicit_emotion)
         )
-        prev_pitch_st[0] = pitch_st
         pitch = _format_pitch_st(pitch_st)
         prosody = (
             f'<prosody pitch="{pitch}">'
