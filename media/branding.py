@@ -449,6 +449,56 @@ def create_topic_bridge_video(
 ENDING_CTA_TITLE = "感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！"
 ENDING_CTA_SUBTITLE = "留言告訴以太喵與比特汪，下一集你想看哪一顆幣？"
 
+# 結尾語音訂閱 CTA（第七輪小修，驗收項目 8）：過去結尾口播只有
+# 「感謝收看＋我們下次見」，訂閱 CTA 只出現在結尾卡文字。語音 CTA 約
+# 15 字、口播約 3 秒，由 TTS 段落自然帶入字幕與時間軸（字幕事件由
+# dialogues 生成，同步不需另外對齊）；貓狗輪流收尾的人設不變。
+VOICE_SUBSCRIBE_CTA = "喜歡的話，記得按讚、訂閱，再開啟小鈴鐺喔！"
+_SIGN_OFF_TOKENS = ("下次見", "下集見", "感謝收看", "感謝你的收看", "感謝收聽")
+_CTA_TOKENS = ("訂閱", "小鈴鐺")
+
+
+def ensure_voice_subscribe_cta(dialogues):
+    """確保結尾口播含語音訂閱 CTA；回傳新的 dialogues list（不改原 list）。
+
+    - 已有訂閱 CTA：原樣回傳。
+    - 無收尾句：最後一句後補「感謝收看＋CTA」，另一位主持人說下次見。
+    - 已有收尾但無 CTA：在最後一句的「我們下次見」前插入 CTA，
+      或直接接在最後一句之後再補下次見。
+    """
+    result = [(role, str(text)) for role, text in (dialogues or [])]
+    if not result:
+        return result
+    tail_text = "".join(text for _, text in result[-3:])
+    if any(token in tail_text for token in _CTA_TOKENS):
+        return result
+    final_role, final_text = result[-1]
+    other_role = "男" if final_role in ("女", "F") else "女"
+    if not any(token in final_text for token in _SIGN_OFF_TOKENS):
+        closing = (
+            "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
+            + VOICE_SUBSCRIBE_CTA
+        )
+        result[-1] = (
+            final_role,
+            final_text.rstrip("。！？!? ") + "。" + closing,
+        )
+        result.append((other_role, "我們下次見！"))
+        return result
+    for farewell in ("我們下次見", "我們下集見", "下次見", "下集見"):
+        if farewell in final_text:
+            result[-1] = (
+                final_role,
+                final_text.replace(farewell, VOICE_SUBSCRIBE_CTA + farewell, 1),
+            )
+            return result
+    result[-1] = (
+        final_role,
+        final_text.rstrip("。！？!? ") + "。" + VOICE_SUBSCRIBE_CTA,
+    )
+    result.append((other_role, "我們下次見！"))
+    return result
+
 
 def create_outro_frame(
     main_video_width,
