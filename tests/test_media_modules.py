@@ -127,7 +127,9 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
             _scale_ass_font_sizes(path, 0.88)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
-            self.assertIn("Style: Default,Arial,35,", second)
+            # 第七輪小修：縮放後墊高到燒錄字幕下限名義 72（墨高 ≥42px），
+            # 不再是 40×0.88=35（墨高約 22px）。
+            self.assertIn("Style: Default,Arial,72,", second)
 
 
 class MainRendererModuleTests(unittest.TestCase):
