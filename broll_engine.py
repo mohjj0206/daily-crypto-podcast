@@ -87,7 +87,30 @@ _episode_candidate_pool = []
 _LAST_QUERY_SOURCE = "network"
 _history_used_ids = set()
 _query_feedback = {}
+_history_rejected_ids = set()
 _HISTORY_LIMIT = 500
+
+# 被拒素材黑名單種子（2026-12-13）：驗收已拒絕、不得再選用的素材。
+# 326s Ledger 段的喝咖啡片段在 B 輪被拒，49065438435 又被同一支選上——
+# 因為只有「已用」歷史、沒有「已拒」歷史。黑名單比對時同時認 Pixabay
+# 影片 ID、來源 URL 與本地檔名，任一命中就跳過。
+BROLL_REJECTED_SEEDS = (
+    # Ledger 段喝咖啡片段（run 49065438435 第 8 頁，B 輪已拒又重選）。
+    "1797135822607",
+    "reel_horizontal_1797135822607_5",
+)
+
+# 本地素材優先模式：設為 1／true／yes 時，渲染只用本地素材庫，不對外
+# 查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。Daily
+# 排程渲染應設此旗標；備料階段（另外的流程）不設，才能繼續累積素材庫。
+BROLL_LOCAL_ONLY_ENV = "BROLL_LOCAL_ONLY"
+
+
+def broll_local_only_enabled():
+    """是否只用本地素材庫（不對外搜尋 Pixabay）。"""
+    return str(os.environ.get(BROLL_LOCAL_ONLY_ENV, "")).strip().lower() in {
+        "1", "true", "yes", "on",
+    }
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
@@ -139,20 +162,25 @@ def _history_file():
 
 
 def _load_history():
-    global _history_used_ids, _query_feedback
+    global _history_used_ids, _query_feedback, _history_rejected_ids
     try:
         with open(_history_file(), "r", encoding="utf-8") as handle:
             payload = json.load(handle)
         ids = payload.get("used_asset_ids", []) if isinstance(payload, dict) else []
         feedback = payload.get("query_feedback", {}) if isinstance(payload, dict) else {}
+        rejected = payload.get("rejected_asset_ids", []) if isinstance(payload, dict) else []
         _history_used_ids = {str(value) for value in ids if str(value).strip()}
         _query_feedback = {
             str(key): dict(value) for key, value in feedback.items()
             if str(key).strip() and isinstance(value, dict)
         } if isinstance(feedback, dict) else {}
+        _history_rejected_ids = {
+            str(value) for value in rejected if str(value).strip()
+        } | {str(value) for value in BROLL_REJECTED_SEEDS}
     except (OSError, ValueError, TypeError):
         _history_used_ids = set()
         _query_feedback = {}
+        _history_rejected_ids = {str(value) for value in BROLL_REJECTED_SEEDS}
     return set(_history_used_ids)
 
 
@@ -163,11 +191,46 @@ def _save_history():
         "version": 2,
         "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:],
         "query_feedback": _query_feedback,
+        "rejected_asset_ids": sorted(_history_rejected_ids),
     }
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
     os.replace(temporary, path)
+
+
+def record_broll_rejected(asset_id, reason=""):
+    """把一支素材加入跨集黑名單（驗收拒絕／視覺不相關），以後不再選用。"""
+    global _history_rejected_ids
+    key = str(asset_id or "").strip()
+    if not key:
+        return False
+    _load_history()
+    if key in _history_rejected_ids:
+        return False
+    _history_rejected_ids.add(key)
+    _save_history()
+    print(f"[B-Roll Blacklist] 已拒絕素材加入黑名單：{key}（{reason}）")
+    return True
+
+
+def is_broll_rejected(asset_id=None, source_url=None, local_file=None):
+    """任一識別（Pixabay ID、來源 URL、本地檔名）命中黑名單即視為已拒絕。"""
+    _load_history()
+    candidates = []
+    for value in (asset_id, source_url, local_file):
+        text = str(value or "").strip()
+        if text:
+            candidates.append(text)
+            candidates.append(os.path.basename(text))
+            candidates.append(os.path.splitext(os.path.basename(text))[0])
+    for candidate in candidates:
+        if candidate in _history_rejected_ids:
+            return True
+        for rejected in _history_rejected_ids:
+            if rejected and rejected in candidate:
+                return True
+    return False
 
 
 def _record_query_feedback(query, outcome):
@@ -1069,6 +1132,15 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 break
             if candidate.get("asset_key") in excluded_library:
                 continue
+            if is_broll_rejected(
+                candidate.get("asset_key"), candidate.get("source_url"), candidate.get("path"),
+            ):
+                _audit_broll(
+                    "candidate_skipped", provider="asset_library", query=query,
+                    asset_key=str(candidate.get("asset_key") or ""),
+                    reason="blacklisted_rejected_before",
+                )
+                continue
             candidate_relevance = _editor_keyword_decision(
                 _candidate_fields(candidate), query
             )
@@ -1124,6 +1196,15 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             print(f"[Asset Library] 命中既有素材：{query} -> {os.path.basename(local)}")
             return local
 
+    # 本地素材優先模式（BROLL_LOCAL_ONLY=1）：本地庫沒命中就直接回 None，
+    # 渲染時不對外查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。
+    if broll_local_only_enabled():
+        _episode_stats[orient]["failed"] += 1
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="local_only_mode")
+        print("[Pixabay B-Roll] 本地優先模式：本地素材庫沒有命中，不對外搜尋，改用原生動態簡報。")
+        return None
+
     if not _api_key():
         _episode_stats[orient]["missing_key"] += 1
         for query in queries:
@@ -1153,6 +1234,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 continue
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
+                continue
+            if is_broll_rejected(video_id, hit.get("pageURL")):
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="blacklisted_rejected_before")
                 continue
             relevance = _editor_keyword_decision(_candidate_fields(hit), query)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
@@ -1187,6 +1271,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     "candidate_rejected", query=query, asset_id=str(video_id),
                     reason=last_reason, visual_relevance=visual,
                 )
+                # 視覺不相關的素材進黑名單：下次同一支再被搜到也不會重選
+                #（2026-12-13：喝咖啡片段 B 輪被拒、重測又被選上）。
+                record_broll_rejected(video_id, last_reason)
                 continue
             used.append(video_id)
             _episode_used_ids.add(video_id)
