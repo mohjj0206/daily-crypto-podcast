@@ -8,12 +8,40 @@ BRAND_NAME = "幣看深潛"
 THUMB_MAIN_TITLE_MAX_CHARS = 5
 
 
+_ASCII_RUN = re.compile(r"[A-Za-z0-9]+")
+
+
+def _text_ink_width(draw, text, font):
+    """文字墨水寬（bbox 右緣 − 左緣）；textbbox 的 [2] 單獨不是寬度。"""
+    box = draw.textbbox((0, 0), text, font=font)
+    return box[2] - box[0]
+
+
+def _ascii_run_end(text, cut):
+    """切點落在連續 ASCII 字母／數字串內時，回傳該字串的結尾位置；否則回 cut。"""
+    if cut <= 0 or cut >= len(text):
+        return cut
+    if not (text[cut - 1].isascii() and text[cut - 1].isalnum()):
+        return cut
+    if not (text[cut].isascii() and text[cut].isalnum()):
+        return cut
+    match = _ASCII_RUN.match(text, cut)
+    return match.end() if match else cut
+
+
 def truncate_thumb_main_title(text, max_chars=THUMB_MAIN_TITLE_MAX_CHARS):
-    """強制縮圖主標最多 max_chars 個大字；超過就截斷並記錄（不靜默通過）。"""
+    """縮圖主標最多 max_chars 個大字；超過就截斷並記錄（不靜默通過）。
+
+    邊界感知截斷（2026-12-13 修復「比特幣ET」）：絕不在連續的 ASCII
+    字母／數字串（縮寫、代碼、數字，如 ETF、BTC、47795）中間切斷。若切點
+    落在這種字串內，向後延伸到該字串結尾（「比特幣ETF終結六週流出」→
+    「比特幣ETF」）。延伸優先於回退——關鍵詞必須完整留著。
+    """
     raw = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(raw) <= max_chars:
         return raw, False
-    truncated = raw[:max_chars]
+    cut = _ascii_run_end(raw, max_chars)
+    truncated = raw[:cut]
     print(
         f"[Thumbnail] 縮圖主標 {len(raw)} 字超過 {max_chars} 字上限，"
         f"已截斷為「{truncated}」；請改用更短的主標。"
@@ -41,13 +69,16 @@ def validate_thumb_mobile_readability(image, hook=None):
     hook_chars = None
     if hook is not None:
         hook_text = re.sub(r"\s+", " ", str(hook or "")).strip()
-        hook_chars = len(hook_text)
         if not hook_text:
             reasons.append("縮圖主標為空")
-        elif hook_chars > THUMB_MAIN_TITLE_MAX_CHARS:
-            reasons.append(
-                f"縮圖主標 {hook_chars} 字，超過 {THUMB_MAIN_TITLE_MAX_CHARS} 字上限"
-            )
+        else:
+            # 截斷函式是字數上限的唯一事實來源：以截斷後的 hook 為準，且允許
+            # 因「補完整個拉丁／數字字串」而多出的字元（例如正確的「比特幣ETF」
+            # 是 6 字，不得誤報）。檢查不得另立一套字元數標準。
+            truncated_hook, _ = truncate_thumb_main_title(hook_text)
+            hook_chars = len(truncated_hook)
+            if not truncated_hook:
+                reasons.append("縮圖主標為空")
     return {
         "ok": not reasons,
         "preview_width": preview.size[0],
@@ -58,16 +89,32 @@ def validate_thumb_mobile_readability(image, hook=None):
 
 
 def split_thumb_title(text, font, draw, max_width, max_lines=3):
-    """Wrap the complete title by measured pixel width; never discard trailing text."""
+    """Wrap the complete title by measured pixel width; never discard trailing text.
+
+    換行時把一段連續 [A-Za-z0-9]+ 當成不可拆的原子單位：裝不下就整段移到
+    下一行，絕不把 ETF 拆成行尾 ET、行首 F（2026-12-13 修復）。
+    """
     raw = re.sub(r"\s+", " ", str(text or "")).strip()
     if not raw:
         return []
+    # Tokenize: each ASCII alphanumeric run is one atomic token; every other
+    # character (CJK, punctuation, spaces) is its own token.
+    tokens = []
+    index = 0
+    while index < len(raw):
+        match = _ASCII_RUN.match(raw, index)
+        if match:
+            tokens.append(match.group(0))
+            index = match.end()
+        else:
+            tokens.append(raw[index])
+            index += 1
     lines, current = [], ""
-    for char in raw:
-        candidate = current + char
+    for token in tokens:
+        candidate = current + token
         if current and draw.textbbox((0, 0), candidate, font=font)[2] > max_width:
             lines.append(current)
-            current = char
+            current = token
         else:
             current = candidate
     if current:
@@ -310,23 +357,27 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
             font_size = max(30, int(height * 0.05)) if prominent else max(24, int(height * 0.038))
             font = ImageFont.truetype(font_path, font_size)
             text = str(label or "")
+            # Pill 必須以「最終字體量出的文字墨水寬」＋兩側留白來畫：先量最終字、
+            # 再畫 pill、再寫字（2026-12-13 修復「BTC $47,712」溢出綠色 pill）。
+            # textbbox 的 [2] 是右緣座標不是墨水寬，必須用 [2]-[0]。
             while (
                 text
-                and draw.textbbox((0, 0), text, font=font)[2] > max(40, bar_right - cursor_x - 24)
+                and _text_ink_width(draw, text, font) > max(40, bar_right - cursor_x - 24)
                 and font.size > 18
             ):
                 font = ImageFont.truetype(font_path, font.size - 2)
-            text_width = draw.textbbox((0, 0), text, font=font)[2]
+            ink_w = _text_ink_width(draw, text, font)
+            text_x0 = cursor_x + (8 if prominent else 0)
             if prominent:
                 draw.rounded_rectangle(
-                    (cursor_x - 8, bar_y + 10, cursor_x + text_width + 24, bar_y + bar_height - 10),
+                    (text_x0 - 12, bar_y + 10, text_x0 + ink_w + 12, bar_y + bar_height - 10),
                     radius=14, fill=fill,
                 )
             draw.text(
-                (cursor_x + (8 if prominent else 0), bar_y + (bar_height - font.size) // 2),
+                (text_x0, bar_y + (bar_height - font.size) // 2),
                 text, font=font, fill="#ffffff" if prominent else "#e2e8f0",
             )
-            cursor_x += text_width + (32 if prominent else 12)
+            cursor_x = text_x0 + ink_w + (12 + 20 if prominent else 12)
     if avatar_box and not background_applied and os.path.exists("avatar.png"):
         left, top, box_w, box_h = avatar_box
         with Image.open("avatar.png") as avatar:
