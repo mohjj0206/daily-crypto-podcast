@@ -7,14 +7,15 @@ import presentation
 
 class EmotionVoiceProfileTests(unittest.TestCase):
     def test_emotion_profiles_use_distinct_rate_pitch_and_pause(self):
-        # C scheme (2026-12-12): per-clause SSML controls BOTH rate and pitch.
-        # Effective speech rate 1.01-1.26x, pitch span 8.5st.
+        # C scheme (2026-12-12)，2026-12-13 壓縮：per-clause SSML 同時控制
+        # rate 與 pitch；語速跨度 8pt、音高跨度 4.5st（舊表 8.5st）。
+        # ≥2.8st 量測門檻已由自然度準則取代（相鄰句跳變 ≤3.0st、聽感自然）。
         expected = {
-            "excited": ('rate="105%"', 'pitch="+5.0st"'),
-            "serious": ('rate="84%"', 'pitch="-3.5st"'),
-            "data": ('rate="84%"', 'pitch="-1.0st"'),
-            "analytical": ('rate="98%"', 'pitch="+1.5st"'),
-            "debate": ('rate="96%"', 'pitch="+4.0st"'),
+            "excited": ('rate="100%"', 'pitch="+2.5st"'),
+            "serious": ('rate="92%"', 'pitch="-2.0st"'),
+            "data": ('rate="94%"', 'pitch="-0.5st"'),
+            "analytical": ('rate="98%"', 'pitch="+1.0st"'),
+            "debate": ('rate="97%"', 'pitch="+2.0st"'),
         }
         samples = {
             "excited": "[excited]市場出現超出預期的突破！",
@@ -33,7 +34,7 @@ class EmotionVoiceProfileTests(unittest.TestCase):
     def test_important_numeric_and_metric_clauses_are_slower_than_general_analysis(self):
         data = presentation.build_ssml_inner("BTC 的 30 日 MVRV 指標是 1.2。")
         analysis = presentation.build_ssml_inner("我們接著分析市場背後的資金流動。")
-        self.assertIn('rate="84%"', data)
+        self.assertIn('rate="94%"', data)
         self.assertIn('rate="98%"', analysis)
 
 
