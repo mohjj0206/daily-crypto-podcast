@@ -230,9 +230,15 @@ def remember_catchphrases(phrases, is_test=False):
 
 
 def _plain_length(script):
-    text = re.sub(r"\[(?:SLIDE_\d+|excited|serious|analytical|debate)\]", "", script or "")
-    text = re.sub(r"^(?:男|女)[：:]\s*", "", text, flags=re.M)
-    return len(re.sub(r"\s+", "", text))
+    """口播字數唯一口徑：spoken_char_count（見 scripts/content_integrity）。
+
+    舊版是手寫複本（只去 [SLIDE_n]／四種情緒標記／男女前綴），與
+    spoken_char_count 在 [data] 等其他標記上結果不同；run 49108840641
+    的 39 字差正是多套計數並存造成。從此只用同一函式。
+    """
+    from scripts.content_integrity import spoken_char_count
+
+    return spoken_char_count(script)
 
 
 def _subtitle_lines(path):
