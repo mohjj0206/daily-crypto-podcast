@@ -71,7 +71,7 @@ class DailyEditorialQualityTests(unittest.TestCase):
         renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
         thumbnails = Path("media/thumbnails.py").read_text(encoding="utf-8")
         self.assertIn('price_text = presentation.format_usd(price_value)', renderer)
-        self.assertIn("build_daily_thumb_bottom_stats(price_text, pct_text, fng_num)", renderer)
+        self.assertIn("build_daily_thumb_bottom_stats(price_text, pct_text, thumb_fng_num)", renderer)
         self.assertIn('bottom_stats=bottom_stats', renderer)
         self.assertIn('(f"24H {pct_text}", "#475569", False)', thumbnails)
         self.assertIn('f"恐慌貪婪 {int(fng_num)}"', thumbnails)
@@ -117,10 +117,12 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertLess(primary["age_minutes"], 181)
 
     def test_daily_voice_emotions_have_distinct_pitch_and_pause_profiles(self):
+        # 第四輪收緊後情緒表（2026-12-13）：excited +2.0st、serious -1.5st
+        #（舊表 +5.0/-3.5st；第三輪 +3.0/-2.5st 實測跳變反而惡化而收回）。
         excited = presentation.build_ssml_inner("[excited]突破新高", uniform_audio_rate=True)
         serious = presentation.build_ssml_inner("[serious]風險仍然存在", uniform_audio_rate=True)
-        self.assertIn('pitch="+5.0st"', excited)
-        self.assertIn('pitch="-3.5st"', serious)
+        self.assertIn('pitch="+2.0st"', excited)
+        self.assertIn('pitch="-1.5st"', serious)
 
     def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
         from media.main_renderer import _daily_coin_context
@@ -140,12 +142,13 @@ class DailyEditorialQualityTests(unittest.TestCase):
 
     def test_daily_tts_uses_ssml_clause_rate_for_emotion(self):
         # C 方案：audioConfig 只給統一 1.2x 基準，情緒的語速起伏由逐句 SSML 承擔。
+        # 第四輪收緊後 serious 為 92%/-1.5st（舊表 84%/-3.5st）。
         from presentation import build_ssml_inner
         self.assertEqual(DAILY_TTS_PROFILE["speaking_rate"], 1.2)
         self.assertNotIn("uniform_audio_rate", DAILY_TTS_PROFILE)
         ssml = build_ssml_inner("[serious]BTC 目前下跌 3.5%")
-        self.assertIn('rate="84%"', ssml)
-        self.assertIn('pitch="-3.5st"', ssml)
+        self.assertIn('rate="92%"', ssml)
+        self.assertIn('pitch="-1.5st"', ssml)
 
     def test_psychology_daily_format_uses_ten_visual_scenes(self):
         slides = presentation.plan_daily_slides(
@@ -154,14 +157,20 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertEqual(len(slides), 10)
 
     def test_daily_slide_can_reveal_four_evidence_beats(self):
-        slides = [{"title": "市場結構的變化", "layout": "impact_quote"}]
+        # 證據型投影片（非引言版型）可逐句揭示四個證據 beat。
+        # 引言版型（impact_quote / quote_impact）依 2026-12-13 規則只用一句
+        # 完整子句（多片段拼貼會讀成不知所云的句子），故此測試不用引言版型。
+        slides = [{"title": "市場結構的變化"}]
+        # 句中不用數字序詞：condense 會把「第二個」寫成「第 2 個」，四句
+        # 各帶一組數字會觸發驗收項目 6 的每張最多 3 組數字上限而被刪到 3 句；
+        # 本測試測的是四 beat 揭示能力，不是數字上限。
         script = (
             "[SLIDE_1]\n"
-            "男：[serious] 第一個市場證據正在出現。\n"
-            "女：[data] 第二個觀察訊號值得留意。\n"
-            "男：[serious] 第三個變化正在擴大。\n"
-            "女：[data] 第四個風險需要持續確認。\n"
-            "男：[serious] 第五個結果仍然未知。"
+            "男：[serious] 市場證據正在出現。\n"
+            "女：[data] 觀察訊號值得留意。\n"
+            "男：[serious] 變化正在擴大。\n"
+            "女：[data] 風險需要持續確認。\n"
+            "男：[serious] 結果仍然未知。"
         )
         presentation.fill_slide_bodies_from_narration(slides, script)
         self.assertEqual(len(slides[0]["_body_timeline"]), 4)
