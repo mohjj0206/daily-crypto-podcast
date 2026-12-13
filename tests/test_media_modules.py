@@ -1055,23 +1055,24 @@ class TTSModuleTests(unittest.TestCase):
 
     def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
         ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
-        # 2026-12-13 加寬後 _EMOTION：serious 92%/-2.5st；excited 由 +3.0st
-        # 經相鄰句 ≤3.0st 變化率限制壓到 +0.5st（-2.5 → +3.0 為 5.5st 跳變）。
-        self.assertIn('rate="92%" pitch="-2.5st"', ssml)
+        # 2026-12-13 第四輪收緊後 _EMOTION：serious 92%/-1.5st；excited 由 +2.0st
+        # 經相鄰句 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +2.0 為 3.5st 跳變）。
+        # SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏，對應實測 ≤3.0st 驗收。
+        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
         self.assertIn('rate="100%" pitch="+0.5st"', ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
     def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
         ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
-        self.assertIn('rate="92%" pitch="-2.5st"', ssml)
+        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
         self.assertIn('rate="100%" pitch="+0.5st"', ssml)
 
     def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
         ssml = build_ssml_inner(
             "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
         )
-        serious = 'rate="92%" pitch="-2.5st"'
+        serious = 'rate="92%" pitch="-1.5st"'
         excited = 'rate="100%" pitch="+0.5st"'
         self.assertEqual(ssml.count(serious), 1)
         self.assertEqual(ssml.count(excited), 1)
@@ -1084,8 +1085,8 @@ class TTSModuleTests(unittest.TestCase):
             "[serious]第一句說明風險。第二句補充風險。"
             "[debate]第三句提出質疑？"
         )
-        # debate 由 +2.0st 經 ≤3.0st 變化率限制壓到 +0.5st（-2.5 → +2.0 為 4.5st 跳變）。
-        self.assertEqual(ssml.count('rate="92%" pitch="-2.5st"'), 2)
+        # debate 由 +1.5st 經 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +1.5 為 3.0st 跳變）。
+        self.assertEqual(ssml.count('rate="92%" pitch="-1.5st"'), 2)
         self.assertEqual(ssml.count('rate="97%" pitch="+0.5st"'), 1)
 
     def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
