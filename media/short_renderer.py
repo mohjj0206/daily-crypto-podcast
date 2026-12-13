@@ -47,6 +47,26 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
     return timeline
 
 
+_SHORTS_CTA = "完整證據與反方分析，請看今天的正片。"
+
+
+def _build_reuse_short_script(headline, core_conflict, target_chars):
+    """Build the reuse-path (cached-headline) Shorts script within a char budget.
+
+    Test mode targets ~45 chars / 15s speech; formal mode ~250 chars / 63s.
+    The full version (headline hook + conflict excerpt + CTA) is used when it
+    fits; otherwise fall back to the condensed version (headline hook + CTA
+    only) so the TTS duration stays under the limit without cutting speech.
+    """
+    full = (
+        f"男：{headline}，這是本集最值得追查的核心問題。\n"
+        f"女：{core_conflict[:70]}。{_SHORTS_CTA}"
+    )
+    if len(full) <= target_chars:
+        return full
+    return f"男：{headline}\n女：{_SHORTS_CTA}"
+
+
 def render_short_video(sdata, mdata, config, *, dependencies):
     Image = dependencies["Image"]
     ImageDraw = dependencies["ImageDraw"]
@@ -134,9 +154,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 7. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
 
     if script_writer.reuse_script_enabled():
-        raw_short_script = (
-            f"男：{headline_for_short}，這是本集最值得追查的核心問題。\n"
-            f"女：{short_core_conflict[:70]}。完整證據與反方分析，請看今天的正片。"
+        raw_short_script = _build_reuse_short_script(
+            headline_for_short, short_core_conflict, short_target_chars
         )
         print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
     else:
