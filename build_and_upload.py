@@ -22,6 +22,7 @@ from scripts.youtube_metadata import with_reporting_disclaimer
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
+from media.main_renderer import script_market_numbers
 from media.production_core import ProductionCore
 
 
@@ -52,6 +53,11 @@ def _broll_attribution(manifest):
 
 def main():
     # ── 基本時間與模式設定 ──────────────────────────────────────
+    # 素材事前備好、渲染只組裝（Mo 的 standing rule）：Daily 渲染一律只用
+    # 本地素材庫（每週 collector 工作流累積，Actions cache 還原），不在渲染
+    # 時對外查 Pixabay——即時配素材就是 49065438435 喝咖啡片段重選的根因。
+    # 可用 BROLL_LOCAL_ONLY=0 明確關閉（例如備料流程）；預設為本地優先。
+    os.environ.setdefault("BROLL_LOCAL_ONLY", "1")
     tw_tz = ZoneInfo("Asia/Taipei")
     now_tw = datetime.now(tw_tz)
     today_str = now_tw.strftime("%Y年%m月%d日")
@@ -444,8 +450,12 @@ def main():
         short_title=short_title,
         short_description=short_description,
         tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
+        # 首評論的價格／漲跌／恐貪一律取劇本數字（與口播同一組），絕不用渲染時
+        # 重抓的 mdata——否則會寫出 +0.90% 這種與口播 +2.82% 矛盾的數字
+        #（2026-12-13）。劇本缺價時 script_market_numbers 會大聲失敗。
+        _comment_price, _comment_pct, _comment_fng = script_market_numbers(sdata, mdata)
         first_comment=youtube_uploader._build_engagement_comment(
-            mdata["cur_p"], mdata["btc_pct"], mdata["fng_num"], show_dca
+            _comment_price, _comment_pct, _comment_fng, show_dca
         ),
         chapters=main_render["chapter_lines"].splitlines(),
     )
