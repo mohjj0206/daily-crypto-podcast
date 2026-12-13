@@ -266,7 +266,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
     }, ensure_ascii=False))
     return report
 
-def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None):
+def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None, prev_pitch_st=None):
     tts_host = "".join(["https", "://", "texttospeech.", "googleapis.", "com"])
     tts_url = f"{tts_host}/v1/text:synthesize?key={os.environ['GOOGLE_TTS_KEY'].strip()}"
 
@@ -276,9 +276,16 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     # 雙軌分離：字幕／簡報保留原始格式，僅 TTS 發音用臨時副本做數字轉換。
     tts_speak_text = pronounce_for_tts(txt)
     profile = voice_profile if isinstance(voice_profile, dict) else {}
+    # 跨對話夾限：本句對話的第一個子句繼承上一句對話的結尾音高（由呼叫端
+    # 用 plan_dialogue_pitches 預先算好），否則平行合成時每句對話的夾限
+    # 都從 None 重置，相鄰句跳變可達 8.41st（2026-12-13 重測）。
+    def _seeded_ssml_builder(value, uniform_audio_rate=False):
+        return build_ssml_inner(
+            value, uniform_audio_rate=uniform_audio_rate, prev_pitch_st=prev_pitch_st,
+        )
     ssml_builder = (
-        (lambda value: build_ssml_inner(value, uniform_audio_rate=True))
-        if profile.get("uniform_audio_rate") else build_ssml_inner
+        (lambda value: _seeded_ssml_builder(value, uniform_audio_rate=True))
+        if profile.get("uniform_audio_rate") else _seeded_ssml_builder
     )
     settings = _resolve_voice_settings(role, profile)
     v_name = settings["primary_voice"]
