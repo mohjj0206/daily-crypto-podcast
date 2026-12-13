@@ -16,6 +16,7 @@ import os
 import re
 import struct
 import subprocess
+import tempfile
 import wave
 
 
@@ -1035,6 +1036,102 @@ def check_subtitle_track(subtitle_path, *, duration_seconds=None):
         "coverage_seconds": coverage, "coverage_ratio": ratio,
         "reason": None if events else "subtitle_file_empty",
     }
+
+
+def embed_chapters_into_mp4(video_path, chapters):
+    """把章節寫進 mp4 容器（ffmetadata），讓播放器與 YouTube 讀得到章節。
+
+    chapters 是 [(start_seconds, title), ...]，起點必須含 0.0（YouTube
+    章節第一章須從 00:00 開始）。用 -c copy 重混，不重編碼。回傳
+    {"status": "ok", "chapter_count": n}；失敗回傳 failed 與原因，不拋出
+    （章節是加分項，描述欄已有章節文字；但呼叫端應記錄警告）。
+    2026-12-13：publish_bundle.json 有 17 章，ffprobe 卻顯示 0 章——
+    過去只把章節寫進描述欄，從未寫進 mp4。
+    """
+    if not video_path or not os.path.isfile(video_path):
+        return {"status": "not_checked", "reason": "missing_video", "chapter_count": 0}
+    entries = []
+    for start, title in (chapters or []):
+        try:
+            start_seconds = max(0.0, float(start))
+        except (TypeError, ValueError):
+            continue
+        title = str(title or "").strip()
+        if title:
+            entries.append((start_seconds, title))
+    if not entries:
+        return {"status": "not_checked", "reason": "no_chapters", "chapter_count": 0}
+    entries.sort(key=lambda item: item[0])
+    if entries[0][0] > 0.5:
+        entries.insert(0, (0.0, entries[0][1]))
+    duration = _probe_duration_seconds(video_path)
+    if duration is None or duration <= 0:
+        duration = entries[-1][0] + 30.0
+    lines = [";FFMETADATA1"]
+    for index, (start, title) in enumerate(entries):
+        end = entries[index + 1][0] if index + 1 < len(entries) else duration
+        if end <= start:
+            end = start + 1.0
+        safe_title = str(title).replace("=", "\\=").replace(";", "\\;").replace("#", "\\#").replace("\n", " ")
+        lines.append("[CHAPTER]")
+        lines.append("TIMEBASE=1/1000")
+        lines.append(f"START={int(round(start * 1000))}")
+        lines.append(f"END={int(round(end * 1000))}")
+        lines.append(f"title={safe_title}")
+    metadata_text = "\n".join(lines) + "\n"
+    try:
+        with tempfile.TemporaryDirectory(prefix="chapters_") as work:
+            metadata_path = os.path.join(work, "chapters.txt")
+            with open(metadata_path, "w", encoding="utf-8") as handle:
+                handle.write(metadata_text)
+            remux_target = os.path.join(work, "chapters.mp4")
+            command = [
+                "ffmpeg", "-y", "-i", str(video_path), "-i", metadata_path,
+                "-map_metadata", "1", "-map", "0",
+                "-c", "copy", remux_target,
+            ]
+            subprocess.run(command, check=True, capture_output=True, text=True, timeout=300)
+            os.replace(remux_target, video_path)
+    except (OSError, subprocess.SubprocessError) as error:
+        return {
+            "status": "failed",
+            "reason": f"chapter_mux_failed:{type(error).__name__}:{error}",
+            "chapter_count": 0,
+        }
+    return {"status": "ok", "chapter_count": len(entries)}
+
+
+def has_embedded_subtitle_track(path):
+    """Check whether an mp4/mov file carries an embedded subtitle stream.
+
+    Uses ffprobe directly on the finished file (not a sidecar .srt), so a
+    missing mov_text track is a hard, measurable fact — not an advisory
+    "not_checked" like check_subtitle_track(None). Returns True only when
+    at least one stream has codec_type "subtitle".
+    """
+    if not path or not os.path.isfile(path):
+        return False
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error",
+                "-show_entries", "stream=codec_type,codec_name",
+                "-of", "json", str(path),
+            ],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if result.returncode != 0:
+        return False
+    try:
+        probe = json.loads(result.stdout or "{}")
+    except ValueError:
+        return False
+    return any(
+        isinstance(stream, dict) and stream.get("codec_type") == "subtitle"
+        for stream in probe.get("streams") or []
+    )
 
 
 def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None):
