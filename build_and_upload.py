@@ -26,6 +26,49 @@ from media.main_renderer import script_market_numbers
 from media.production_core import ProductionCore
 
 
+def _short_safety_check(short_render_status):
+    """Shorts 渲染狀態的真實摘要，供 daily_shorts_status.json 與 QA gate 判讀。
+
+    shorts_produced=false 時 run 必須明確失敗（第五輪，run 49108840641：
+    安全區驗收其實有擋下出片，但 render_optional_output 把失敗吞成
+    None、主流程繼續走完，run 報 success）。此 dict 只轉述狀態，不
+    掩蓋失敗原因；QA 組據此把「Shorts 無產出」列為 hard failure。
+    """
+    status = dict(short_render_status or {})
+    render_status = str(status.get("status") or "unknown")
+    return {
+        "status": render_status,
+        "produced": render_status == "passed",
+        "reason": status.get("reason"),
+        "error_type": status.get("error_type"),
+    }
+
+
+def require_shorts_produced(short_report):
+    """Shorts 無產出時 run 明確失敗（第五輪，run 49108840641）。
+
+    short_report 須含 shorts_produced（bool）與 safety_check（含失敗
+    原因）；產出為真時靜默通過，否則拋 RuntimeError 中斷 run。呼叫端
+    在拋錯前先把 short_report 寫進 daily_shorts_status.json，讓 QA
+    gate 也能據此把「Shorts 無產出」列為 hard failure。
+    """
+    report = dict(short_report or {})
+    if report.get("shorts_produced"):
+        return True
+    safety = dict(report.get("safety_check") or {})
+    render = report.get("short_render")
+    render_reason = render.get("reason") if isinstance(render, dict) else None
+    reason = safety.get("reason") or render_reason or "未知原因"
+    print(
+        "::error::Daily Shorts 未產出成片，本次執行不可視為成功："
+        f"{reason}"
+    )
+    raise RuntimeError(
+        "Daily Shorts 未產出成片（shorts_produced=false）,"
+        f"run 明確失敗；Shorts 渲染／驗收原因：{reason}"
+    )
+
+
 def _validate_video_output(path, label, production_core=None):
     """相容入口：統一使用共用 ffprobe 影音驗收。"""
     duration = (
@@ -68,6 +111,21 @@ def build_daily_first_comment(sdata, mdata, show_dca):
         )
     return youtube_uploader._build_engagement_comment(
         comment_price, comment_pct, comment_fng, show_dca
+    )
+
+
+def assemble_daily_description(*, highlights_block, broll_credits, v_desc):
+    """組裝每日主片說明欄：重點→說明欄本文（章節／數據／hashtag）→素材署名。
+
+    署名（B-roll 授權清單）動輒上萬字，放最前面會把章節／數據／hashtag
+    擠出 YouTube 5,000 字上限之外（run 49108840641：說明欄 17,422 字，
+    章節在第 16,336 字才出現，上傳截斷後全部遺失）。要點在前、署名在後，
+    截斷也只會吃掉署名尾巴。
+    """
+    return with_reporting_disclaimer(
+        (f"{highlights_block}\n\n" if highlights_block else "")
+        + f"{v_desc}"
+        + (f"{broll_credits}" if broll_credits else "")
     )
 
 
@@ -311,6 +369,10 @@ def main():
         "short_render": short_render_status,
         "short_validation": short_render_validation.get("result"),
         "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        # 第五輪：狀態必須真實、可供 QA gate 判讀。shorts_produced=false
+        # 時 run 在下方明確失敗，不再報 success。
+        "shorts_produced": bool(short_video_path and os.path.isfile(short_video_path)),
+        "safety_check": _short_safety_check(short_render_status),
         "short_upload": {"status": "pending_main_render", "video_id": None},
     }
     def _write_short_report():
@@ -388,17 +450,37 @@ def main():
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
-    # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗時以 ::error:: 醒目標記，
-    # 不再靜默略過後仍顯示 Success，狀態寫入 daily_shorts_status.json。
+    # 主片驗收為必要條件；Shorts 無產出時 run 在此明確失敗（第五輪，
+    # run 49108840641：安全區驗收擋下出片後主流程仍走完、run 報 success），
+    # 不再靜默略過後仍顯示 Success；狀態寫入 daily_shorts_status.json。
     render_validation = {
         "main": _validate_video_output(main_render.get("output_path"), "每日主片", production_core),
     }
     if short_video_path:
         render_validation["short"] = short_render_validation["result"]
+    # Shorts 產出狀態要寫進主 manifest，讓 QA gate 看得到 Shorts 缺席：
+    # 沒有成片時 shorts_produced=false，run 必須失敗，不能報 success
+    # （run 49108840641：short_visual 僅 6.43s 無音軌，卻仍 success）。
+    # short 渲染回傳的 shorts_produced／safety_check（Shorts 組保證真實狀態）
+    # 優先採用；沒有時以實際檔案是否存在判定。
+    if "shorts_produced" in short_render_status:
+        shorts_produced = bool(short_render_status.get("shorts_produced"))
+    else:
+        shorts_produced = bool(short_video_path and os.path.isfile(short_video_path))
+    shorts_status = {
+        "shorts_produced": shorts_produced,
+        "safety_check": short_render_status.get("safety_check"),
+        "render_status": short_render_status.get("status"),
+        "reason": short_render_status.get("reason"),
+        "output_path": short_video_path,
+    }
+    short_report["shorts_produced"] = shorts_produced
+    _write_short_report()
     # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
     production_core.audit_outputs(
         "main_broll_manifest.json",
         {"main": {"path": main_render.get("output_path"), "tolerance": 1.25}},
+        shorts_status=shorts_status,
     )
     if short_video_path and os.path.exists("short_broll_manifest.json"):
         production_core.audit_outputs(
@@ -418,10 +500,10 @@ def main():
     # 章節只採用 renderer 依實際 TTS 時長算出的時間軸。
     # script_writer 的字數／固定字速估算會與動態語速後的真實音訊偏移，
     # 並可能讓說明欄第一個時間戳不是 00:00，導致 YouTube 不建立章節。
-    yt_description = with_reporting_disclaimer(
-        (f"{highlights_block}\n\n" if highlights_block else "")
-        + broll_credits
-        + f"{main_render['v_desc']}"
+    yt_description = assemble_daily_description(
+        highlights_block=highlights_block,
+        broll_credits=broll_credits,
+        v_desc=main_render["v_desc"],
     )
     short_title = youtube_uploader.build_daily_short_title(sdata)
     if is_test:
@@ -458,6 +540,14 @@ def main():
                 f"artifact 將缺首評論驗收檔：{type(bundle_error).__name__}: {bundle_error}"
             )
     require_publish_ready("production_qa_report.json", pipeline="daily")
+    # Shorts 無產出＝run 明確失敗（第五輪，run 49108840641）：安全區驗收
+    # 失敗已被 render_optional_output 記進 short_render_status，這裡不再
+    # 讓流程帶著 publishable_short_file=false 繼續上傳主片、最後報
+    # success。先寫狀態檔（shorts_produced=false＋失敗原因），QA 組據此
+    # 列為 hard failure；再拋錯中斷 run。主片成品仍在工作目錄，可供驗收。
+    if not short_report.get("shorts_produced"):
+        _write_short_report()
+    require_shorts_produced(short_report)
     audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
     # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
     audit["render_status"] = "passed"
