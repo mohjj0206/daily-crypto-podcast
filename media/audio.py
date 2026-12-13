@@ -14,6 +14,7 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -899,7 +900,10 @@ def master_final_video_audio(video_path, *, subtitle_events=None, subtitle_time_
                 **{key: mastered.get(key) for key in ("integrated_loudness_lufs", "true_peak_dbfs")},
             }
         if output_path is None:
-            os.replace(remux_target, video_path)
+            # 2026-12-13 run 49078296790：remux 寫在 /tmp 暫存目錄，與工作目錄
+            # 不同分割區，os.replace 拋 Errno 18，主片與 Shorts 皆在母帶收尾失敗。
+            # shutil.move 跨裝置時自動改用複製＋刪除，同裝置時與 os.replace 等價。
+            shutil.move(remux_target, video_path)
         # 片尾墊音驗證：成片最後 3 秒（口播結束後的墊音收尾）平均音量須 ≥−35 dBFS。
         duration = _probe_duration_seconds(final_path)
         outro_bed = None
@@ -1091,7 +1095,9 @@ def embed_chapters_into_mp4(video_path, chapters):
                 "-c", "copy", remux_target,
             ]
             subprocess.run(command, check=True, capture_output=True, text=True, timeout=300)
-            os.replace(remux_target, video_path)
+            # 與 master_final_video_audio 同一類問題（run 49078296790）：remux 寫在
+            # /tmp 暫存目錄，os.replace 跨分割區拋 Errno 18。改用 shutil.move。
+            shutil.move(remux_target, video_path)
     except (OSError, subprocess.SubprocessError) as error:
         return {
             "status": "failed",
