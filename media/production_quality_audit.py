@@ -672,11 +672,31 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
                 ", ".join(str(slide) for slide in not_checked_layout_slides)),
             dimensions["visual_design_readability"],
         )
+    # 像素 occupancy（第七輪）：bbox 自報常為 None（第六輪 visual_occupancy
+    # 全程 not_checked），改以 visual_qa 的實幀 grid occupancy／空框分類
+    # 為準；兩者都沒有才誠實標 not_checked，絕不假裝通過。
+    pixel_occupancy = (
+        (output.get("rendered_visual_qa") or {}).get("visual_occupancy") or {}
+    )
+    pixel_measured = pixel_occupancy.get("status") == "measured"
+    empty_box_ratio = pixel_occupancy.get("empty_box_frame_ratio")
     dimensions["visual_occupancy"] = {
         "status": (
-            "not_checked" if not occupancy_ratios
+            "review" if pixel_measured and isinstance(empty_box_ratio, (int, float))
+            and empty_box_ratio > 0.15
+            else "passed" if pixel_measured
+            else "not_checked" if not occupancy_ratios
             else "review" if any(value < 0.08 or value > 0.88 for value in occupancy_ratios)
             else "passed"
+        ),
+        "measurement": (
+            "pixel_grid_occupancy" if pixel_measured
+            else "text_bbox_contract" if occupancy_ratios else "none"
+        ),
+        "pixel": pixel_occupancy if pixel_measured else None,
+        "empty_box_like_seconds_total": (
+            (output.get("rendered_visual_qa") or {}).get("empty_box_like_seconds_total")
+            if pixel_measured else None
         ),
         "slide_count": len(occupancy_ratios),
         "average_text_occupied_bbox_ratio": (
@@ -687,6 +707,9 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         "maximum_text_occupied_bbox_ratio": max(occupancy_ratios) if occupancy_ratios else None,
         "interpretation": "低覆蓋或高覆蓋僅列為版面複核訊號；不自動把刻意留白判定為缺陷",
     }
+    if not pixel_measured and not occupancy_ratios:
+        dimensions["visual_occupancy"]["reason"] = (
+            "無像素 occupancy 量測且無 bbox 覆蓋率，標 not_checked 不當通過")
     actual_layouts = [
         str((item.get("slide_metadata") or {}).get("effective_layout") or "").strip()
         for item in slide_layout_audits
