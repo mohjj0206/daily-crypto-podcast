@@ -23,6 +23,7 @@ from scripts.voice_text import (
     display_text,
     infer_emotion,
     normalize_chinese_numerals,
+    plan_dialogue_pitches,
     pronounce_for_tts,
     sanitize_text,
     split_keeping_numbers,
@@ -355,7 +356,11 @@ def assign_daily_layout(slide, index=0):
     if chart in ("dual", "dca") or any(word in context for word in ("多項指標", "數據總表", "指標一覽")):
         return "metric_cards"
     if chart in ("btc_structure", "btc_rsi", "gauge") or re.search(
-        r"\d+(?:\.\d+)?\s*(?:%|美元|USD|RSI|倍|點)", context, flags=re.I
+        # 數字含千分位逗號（47,795／3,170／1,211）與億／萬／枚單位
+        # （5.709億美元、1,211枚）：舊正則認不得逗號與億／萬／枚，
+        # 數據頁被誤判成引言（2026-12-13）。
+        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|RSI|倍|點|枚)",
+        context, flags=re.I,
     ):
         return "metric_spotlight"
     if chart:
@@ -366,28 +371,37 @@ def assign_daily_layout(slide, index=0):
 def alternate_daily_layout(slide, current_layout):
     """同一集連續兩幕同一版型時，依內容改選下一個支援的版型。
 
-    只在當前版型是引言（quote_impact／impact_quote）且與上一幕重複時呼叫；
     依內容證據排優先序：多組數字 → metric_cards，新聞關鍵詞 → news_highlight，
     日期／事件 → timeline，流程詞 → process_flow，單一關鍵數字 → metric_spotlight。
+    候選版型與當前版型相同時跳過（改選的目的就是換版型，回到同一版等於沒改；
+    2026-12-13：結論頁因「協議」一詞又選回 news_highlight，重複未解）。
     內容不足以支撐任何其他版型時回傳原版型（寧可重複，不硬湊）。
+    數字含千分位逗號與億／萬／枚單位（3,170萬美元、1,211枚）。
     """
     slide = slide or {}
     title = str(slide.get("title") or "")
     body = str(slide.get("body") or slide.get("content") or "")
     context = title + " " + body
-    numbers = re.findall(r"\d+(?:\.\d+)?\s*(?:%|美元|USD|億|萬|倍|點)", context)
+    numbers = re.findall(
+        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|倍|點|枚)",
+        context,
+    )
+    candidates = []
     if len(numbers) >= 2:
-        return "metric_cards"
+        candidates.append("metric_cards")
     if any(word in context for word in ("新聞", "報導", "消息", "宣布", "監管", "機構", "協議")):
-        return "news_highlight"
+        candidates.append("news_highlight")
     if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|時間線|歷程|演進", context):
-        return "timeline"
+        candidates.append("timeline")
     if any(word in context for word in ("流程", "傳導", "第一步", "第二步", "如何運作", "生命週期")):
-        return "process_flow"
+        candidates.append("process_flow")
     if numbers:
-        return "metric_spotlight"
+        candidates.append("metric_spotlight")
     if any(word in context for word in ("對比", "分歧", "多空", "相較", "反方")):
-        return "versus_split"
+        candidates.append("versus_split")
+    for candidate in candidates:
+        if candidate != current_layout:
+            return candidate
     return current_layout
 
 
@@ -630,6 +644,7 @@ def fill_slide_bodies_from_narration(slides, full_script):
             if condensed and not any(item["text"] == condensed for item in bucket):
                 bucket.append({
                     "text": condensed,
+                    "raw_text": fragment,
                     "dialogue_index": this_dialogue_index,
                     "fragment_index": fragment_index,
                     "fragment_count": fragment_count,
@@ -675,6 +690,14 @@ def fill_slide_bodies_from_narration(slides, full_script):
             )
         if not body_candidates:
             body_candidates = candidates[:1]
+        if is_quote and body_candidates:
+            # 引言框用原文短句，不用自動壓縮（2026-12-13）：壓縮會把詞切斷，
+            # 引言要的是完整的一句話。原文 ≤40 字就直接用原文；超過才退回
+            # 濃縮版（濃縮版已有詞邊界保護，不會斷詞）。
+            chosen = body_candidates[0]
+            raw_quote = str(chosen.get("raw_text") or "").strip(" ，、；：。！？")
+            if raw_quote and len(raw_quote) <= 40:
+                body_candidates = [{**chosen, "text": raw_quote}]
         slide["body"] = "\n".join(item["text"] for item in body_candidates)
         slide["_body_timeline"] = body_candidates
         # 每張最多 3 組數字（驗收項目 6）：超量就刪次要數字，從最後一個內文
@@ -939,6 +962,37 @@ _SLIDE_CLAUSE_SPLIT = re.compile(r"[。！？\n]")
 SLIDE_SYMBOLS = ("🔥", "📈", "📉", "⚡", "🎯", "🧭", "💰", "🐋", "⚖️", "🔍", "⏳", "🚀", "⚠️", "✅", "❓")
 
 
+def _truncate_at_token_boundary(text, limit):
+    """把 text 截到最多 limit 字，但絕不在一個詞／數字中間切斷。
+
+    切點若落在連續 ASCII 字母／數字串（ETF、BTC、V2、47,795）內，或落在
+    數字（千分位逗點／小數點）中間，一律退回該串／該數字的開頭。回傳的
+    字串可能比 limit 短，但永遠是完整詞（2026-12-13 修復「美國比特幣現貨E」
+    「Hylo的V 2」這類斷頭詞）。
+    """
+    text = str(text or "")
+    if len(text) <= limit or limit <= 0:
+        return text[:max(0, limit)]
+    cut = limit
+    # ASCII 連續串內：退回該串開頭。
+    if (
+        cut < len(text)
+        and text[cut - 1].isascii() and text[cut - 1].isalnum()
+        and text[cut].isascii() and text[cut].isalnum()
+    ):
+        while cut > 0 and text[cut - 1].isascii() and text[cut - 1].isalnum():
+            cut -= 1
+    # 數字中間（千分位／小數點）：退回該數字開頭。
+    if (
+        cut > 0 and cut < len(text)
+        and (text[cut - 1].isdigit() or text[cut - 1] in ",.")
+        and text[cut].isdigit()
+    ):
+        while cut > 0 and (text[cut - 1].isdigit() or text[cut - 1] in ",."):
+            cut -= 1
+    return text[:cut].rstrip(" ，、；：, ")
+
+
 def condense_slide_line(text):
     """把一句投影片內文濃縮成 ≤15 字短詞：優先「短詞＋核心數字／對比箭頭」。"""
     cleaned = strip_bracket_tags(sanitize_text(text)).strip(" ，、；：。！？")
@@ -957,10 +1011,11 @@ def condense_slide_line(text):
             head = candidate[: candidate.find(token)].strip(" ，、；：")
             budget = max(0, MAX_SLIDE_LINE - len(token))
             if len(head) > budget:
-                # head 太長時在自然斷點切，不硬切出半截詞。
+                # head 太長時在自然斷點切；沒有自然斷點時退回完整詞邊界，
+                # 絕不硬切出半截詞（2026-12-13 修復「美國比特幣現貨E」）。
                 window = head[: budget + 4]
                 cut = max(window.rfind(ch) for ch in "，、；：, ")
-                head = window[:cut] if cut >= 4 else window
+                head = window[:cut] if cut >= 4 else _truncate_at_token_boundary(head, budget)
             head = head.strip(" ，、；：, ")
             combined = f"{head} {token}".strip()
             # 絕不在數字中間切（2026-12-13 修復「淨流 5.」）：combined 仍超長時
@@ -970,7 +1025,7 @@ def condense_slide_line(text):
                 if room >= 4 and head:
                     window = head[:room]
                     cut = max(window.rfind(ch) for ch in "，、；：, ")
-                    head = window[:cut] if cut >= 4 else window[:room]
+                    head = window[:cut] if cut >= 4 else _truncate_at_token_boundary(head, room)
                     head = head.strip(" ，、；：, ")
                     combined = f"{head} {token}".strip() if head else token
                 else:
@@ -992,6 +1047,50 @@ def condense_slide_line(text):
     if cut >= 6:
         return window[:cut].strip(" ，、；：, ")
     return candidate.strip(" ，、；：")
+
+
+def condensed_line_is_intact(line, source):
+    """檢查一句濃縮投影片內文對照原文有沒有被切斷（逐句對照＋詞完整性檢查）。
+
+    回傳問題字串清單（空＝完整）。判定：濃縮句是原文的前綴、且原文緊接著
+    的下一個字仍是同一個 ASCII 字母／數字串的一部分（例如濃縮句停在
+    「美國比特幣現貨E」，原文接著是「TF」），就是斷詞；數字同理。
+    這是像素／OCR 驗收之外的程式內檢查，取代過去 audit 自報 truncated: false
+    的假陰性（2026-12-13）。
+    """
+    line = str(line or "").strip()
+    source = str(source or "").strip()
+    if not line or not source:
+        return []
+    issues = []
+    if source.startswith(line) and len(line) < len(source):
+        next_char = source[len(line)]
+        prev_char = line[-1]
+        if (
+            prev_char.isascii() and prev_char.isalnum()
+            and next_char.isascii() and next_char.isalnum()
+        ):
+            issues.append(
+                f"詞被切斷：{line!r} 後面原文還有 {next_char!r}（原文 {source!r}）"
+            )
+        elif prev_char.isdigit() and next_char.isdigit():
+            issues.append(
+                f"數字被切斷：{line!r} 後面原文還有 {next_char!r}（原文 {source!r}）"
+            )
+    return issues
+
+
+def validate_slide_body_integrity(body, source_fragments):
+    """逐句對照整頁投影片內文與原文片段，回傳所有斷詞／斷數字問題。"""
+    issues = []
+    sources = [str(item or "").strip() for item in (source_fragments or [])]
+    for line in str(body or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        for source in sources:
+            issues.extend(condensed_line_is_intact(line, source))
+    return issues
 
 
 def limit_slide_body(body):
