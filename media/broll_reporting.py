@@ -360,6 +360,57 @@ def build_broll_report(
             "視覺分數為抽樣影格語意相似度，不代表人工逐格審片。"
         ),
     }
+    # 渲染期對外搜尋合規（run 49093969374：daily_broll_audit.json 2,116 列
+    # 稽核紀錄中藏了 24 次對外搜尋，驗收得逐列翻才找得到）。把結論寫在
+    # 報告頂層：本地優先是否開啟、本輪新增的對外影片搜尋幾次、黑名單與
+    # 無關類別各擋下幾次。快取場景帶回來的歷史稽核列（restored_from_cache）
+    # 不算本輪搜尋，否則重用場景越多、數字越虛胖。
+    local_only = False
+    local_only_flag = getattr(engine, "broll_local_only_enabled", None)
+    if callable(local_only_flag):
+        try:
+            local_only = bool(local_only_flag())
+        except Exception:
+            local_only = False
+    network_searches = [
+        item for item in audit
+        if item.get("event") == "search"
+        and item.get("request_source", "network") == "network"
+        and not item.get("restored_from_cache")
+    ]
+    report["render_search_compliance"] = {
+        "local_only_mode": local_only,
+        "network_video_searches": len(network_searches),
+        "network_video_search_queries": sorted({
+            str(item.get("query") or "") for item in network_searches
+        }),
+        "image_lookups": sum(
+            1 for item in audit if item.get("event") == "image_search"
+        ),
+        "local_only_skips": sum(
+            1 for item in audit
+            if item.get("event") == "search_skipped"
+            and item.get("reason") == "local_only_mode"
+        ),
+        "search_blocked_local_only": sum(
+            1 for item in audit
+            if item.get("event") == "search_blocked_local_only"
+        ),
+        "blacklisted_skips": sum(
+            1 for item in audit
+            if item.get("event") in ("candidate_skipped", "image_rejected")
+            and item.get("reason") == "blacklisted_rejected_before"
+        ),
+        "irrelevant_category_rejections": sum(
+            1 for item in audit
+            if item.get("event")
+            in ("metadata_rejected", "candidate_rejected", "library_rejected", "image_rejected")
+            and item.get("reason") == "irrelevant_stock_category"
+        ),
+        # 本地優先模式下本輪對外影片搜尋必須為零；非本地優先模式（如備料）
+        # 不以此判定，搜尋本身在該階段是合法的。
+        "compliant": (not local_only) or len(network_searches) == 0,
+    }
     if timeline is not None:
         report["asset_lifecycle"] = _build_asset_lifecycle(sources, audit, timeline)
         report["timeline"] = timeline
