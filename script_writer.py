@@ -304,14 +304,67 @@ def check_title_overpromise(title):
     }
 
 
+# 數量／程度修飾詞：口播常說「洗掉超過一百億」、標題寫「槓桿洗掉一百億」，
+# 差的只是修飾詞，不是文不對題（第六輪 run 49162120923 正式模式會誤擋）。
+_TITLE_MODIFIER_WORDS = (
+    "超過了", "超過", "逾", "高達", "至少", "將近", "接近", "不到",
+    "突破", "跌破", "約", "近", "達", "共", "總共", "合計",
+)
+
+
+def _strip_title_modifiers(text):
+    value = str(text or "")
+    for word in _TITLE_MODIFIER_WORDS:
+        value = value.replace(word, "")
+    return value
+
+
+# 方向反義詞：標題說漲、口播說跌是文不對題，詞幹再像也不得放行。
+_TITLE_DIRECTION_PAIRS = (
+    ("暴漲", "暴跌"), ("上漲", "下跌"), ("漲", "跌"), ("創新高", "創新低"),
+    ("流入", "流出"), ("買入", "賣出"), ("做多", "做空"),
+)
+
+
+def _title_keyword_matches_opening(keyword, opening):
+    """語意／關鍵詞幹比對：容忍修飾詞差異與標題主詞前綴，文不對題仍擋。
+
+    通過條件（任一）：原文命中；剝除修飾詞後命中；或關鍵詞去掉至多
+    3 字主詞前綴後的詞幹（至少 4 字）出現在剝除修飾詞的開頭口播。
+    例如標題關鍵詞「槓桿洗掉一百」vs 口播「洗掉超過一百億」：去前綴
+    「槓桿」得詞幹「洗掉一百」，命中。反例「比特幣暴漲創」vs 口播
+    「比特幣暴跌創新低」：方向反義（暴漲／暴跌）直接不通過。
+    """
+    if keyword in opening:
+        return True
+    for word, opposite in _TITLE_DIRECTION_PAIRS:
+        if word in keyword and opposite in opening and word not in opening:
+            return False
+        if opposite in keyword and word in opening and opposite not in opening:
+            return False
+    stripped_keyword = _strip_title_modifiers(keyword)
+    stripped_opening = _strip_title_modifiers(opening)
+    if stripped_keyword and stripped_keyword in stripped_opening:
+        return True
+    for drop in range(1, 4):
+        stem = stripped_keyword[drop:]
+        if len(stem) >= 4 and stem in stripped_opening:
+            return True
+    return False
+
+
 def check_title_content_consistency(title, full_script):
     """標題與內容一致性檢查：標題前 30 字的實詞是否出現在開頭 30 秒口播裡。
 
-    任一關鍵詞沒出現就阻擋發布（publish_blocked=True），由上游決定是否放行。
+    比對為語意／關鍵詞幹比對（容忍「超過」等修飾詞與主詞前綴差異），
+    真正文不對題仍阻擋發布（publish_blocked=True），由上游決定是否放行。
     """
     keywords = _extract_title_keywords(title)
     opening = _opening_spoken_text(full_script)
-    missing = [keyword for keyword in keywords if keyword not in opening]
+    missing = [
+        keyword for keyword in keywords
+        if not _title_keyword_matches_opening(keyword, opening)
+    ]
     blocked = bool(missing)
     return {
         "ok": not blocked,
