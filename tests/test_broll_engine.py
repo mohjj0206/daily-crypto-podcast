@@ -743,7 +743,10 @@ class PixabayImageMotionTests(unittest.TestCase):
                 with open(image, "wb") as handle:
                     handle.write(b"image")
                 with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
-                    with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
+                    with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]), patch(
+                        "media.broll_visual_relevance.score_image_relevance",
+                        return_value={"available": True, "accepted": True, "score": 0.29},
+                    ):
                         def fake_ffmpeg(command, **kwargs):
                             with open(command[-1], "wb") as handle:
                                 handle.write(b"rendered-video")
@@ -785,6 +788,9 @@ class StoryboardCameraMotionTests(unittest.TestCase):
         engine = broll_engine
         with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
             engine.media_asset_library, "_read_records", return_value=[]
+        ), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            return_value={"available": True, "accepted": True, "score": 0.29},
         ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
             engine.os.path, "getsize", return_value=1
         ), patch.object(
