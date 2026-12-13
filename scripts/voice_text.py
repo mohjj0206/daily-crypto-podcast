@@ -55,15 +55,28 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 2026-12-13 第三輪（重測男 1.81／女 2.02st，比 B 輪更差）：把 excited
 # 拉到 +3.0st、serious 拉到 −2.5st，跨度 5.5st，讓情緒對比聽得出來，
 # 但仍在 ±3.0st 相鄰夾限內，不會跳得陰陽怪氣。
+# 2026-12-13 第四輪（run 49093969374 驗收：13.6% 相鄰句跳變 >3.0st、
+# 最大 8.03st，比第三輪的 10.2% 更差）：第三輪的夾限其實有走到真實
+# TTS 路徑——同一份 2026-12-13 劇本走完整路徑（normalize→pronounce→
+# 切段→帶種子 SSML）實測 SSML 跳變最大正好 3.00st、0 句超標。問題不在
+# 夾限沒生效，而在夾限值本身：SSML pitch 只是基頻偏移，Wavenet 自身
+# 的句內起伏（句首句尾升降、強調）還會再疊 ±1–2st；17% 的 SSML 跳變
+# 正好卡在 3.0st 邊緣，量測到的窗中位數跳變就衝破 3.0st。跨度越寬、
+# 卡在邊緣的句越多，實測超標比例越高。所以本輪反向收緊：跨度 5.5→
+# 3.5st、相鄰夾限 3.0→2.0st，給自然起伏留出餘量；情緒對比改由語速
+# （92%–100%）與停頓（90–360ms）承擔，音高只做小幅點綴。句間標準差
+# 會再下降，這是新自然度準則下的預期結果（std 只作參考，不作 pass/fail）。
 _EMOTION = {
-    "excited": {"rate": "100%", "pitch": "+3.0st", "break": "90ms"},
-    "serious": {"rate": "92%", "pitch": "-2.5st", "break": "360ms"},
+    "excited": {"rate": "100%", "pitch": "+2.0st", "break": "90ms"},
+    "serious": {"rate": "92%", "pitch": "-1.5st", "break": "360ms"},
     "data": {"rate": "94%", "pitch": "-0.5st", "break": "310ms"},
-    "analytical": {"rate": "98%", "pitch": "+1.0st", "break": "190ms"},
-    "debate": {"rate": "97%", "pitch": "+2.0st", "break": "100ms"},
+    "analytical": {"rate": "98%", "pitch": "+0.5st", "break": "190ms"},
+    "debate": {"rate": "97%", "pitch": "+1.5st", "break": "100ms"},
 }
 # 相鄰句音高最大跳變（半音）：超過就夾限，讓聲音用滑的、不會用跳的。
-MAX_ADJACENT_PITCH_JUMP_ST = 3.0
+# 2.0st 是 SSML 側的預算，不是驗收門檻——驗收門檻仍是實測相鄰句 ≤3.0st；
+# 留 1.0st 給 Wavenet 自身起伏，否則 SSML 步步卡在 3.0st 邊緣時實測必超標。
+MAX_ADJACENT_PITCH_JUMP_ST = 2.0
 
 
 def _parse_pitch_st(pitch_text):
@@ -78,8 +91,14 @@ def _format_pitch_st(value):
     return f"{float(value):+.1f}st"
 
 
-def clamp_adjacent_pitch(pitch_st, prev_pitch_st, limit=MAX_ADJACENT_PITCH_JUMP_ST):
-    """Slew-rate 夾限：本句音高不得超出上一句 ±limit；首句不夾限。"""
+def clamp_adjacent_pitch(pitch_st, prev_pitch_st, limit=None):
+    """Slew-rate 夾限：本句音高不得超出上一句 ±limit；首句不夾限。
+
+    limit 預設在呼叫時才讀 MAX_ADJACENT_PITCH_JUMP_ST——舊寫法把常數
+    綁在預設參數上（定義時求值），改常數不會改行為，round 4 修掉這個陷阱。
+    """
+    if limit is None:
+        limit = MAX_ADJACENT_PITCH_JUMP_ST
     if prev_pitch_st is None:
         return float(pitch_st)
     return max(prev_pitch_st - limit, min(prev_pitch_st + limit, float(pitch_st)))
@@ -377,7 +396,14 @@ def plan_dialogue_pitches(dialogues):
     for _role, text in (dialogues or []):
         starting_pitches.append(prev_pitch_st)
         for clause, explicit_emotion in _iter_ssml_clauses(text):
-            target = _clause_target_pitch_st(clause, explicit_emotion)
+            # 與真實 TTS 路徑一致：synth_audio_segment 先對全文做
+            # pronounce_for_tts（數字轉中文讀法）再產生 SSML；數字轉讀法後
+            # data 句會改判 analytical（2026-12-13 劇本實測 8 句翻轉）。
+            # 直接用原文模擬會算錯種子音高（最大 1.5st 誤差），下一句對話
+            # 的第一句就可能從錯誤的夾限窗口起跳——round 4 起 plan 也在
+            # 讀法後的子句上模擬，與 build_ssml_inner 收到的輸入完全一致。
+            spoken_clause = pronounce_for_tts(clause)
+            target = _clause_target_pitch_st(spoken_clause, explicit_emotion)
             prev_pitch_st = clamp_adjacent_pitch(target, prev_pitch_st)
     return starting_pitches
 
@@ -426,7 +452,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         # 問句抬升已由 +2.0st 壓到 +1.0st（Mo：聽感優先，抬太高更怪）。
         # 目標音高由 _clause_target_pitch_st 統一算（與 plan_dialogue_pitches 共用）。
         style = _EMOTION[emotion]
-        # Slew-rate 夾限：本句音高不得超出上一句 ±3.0st，聲音用滑的、不跳。
+        # Slew-rate 夾限：本句音高不得超出上一句 ±MAX_ADJACENT_PITCH_JUMP_ST，聲音用滑的、不跳。
         pitch_st = clamp_adjacent_pitch(
             _clause_target_pitch_st(clause, explicit_emotion), prev_pitch_st[0]
         )
