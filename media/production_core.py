@@ -536,6 +536,9 @@ class ProductionCore:
             )
 
         # 成片母帶＋內嵌字幕（在驗收之前完成，驗收量的是最終成品）。
+        # 母帶失敗是硬性失敗：必須讓 run 失敗，不能再把壞掉的響度／缺字幕
+        # 成片當成成功繼續跑（2026-12-13 重測：NameError 被吞掉，pipeline
+        # 卻自評 passed）。錯誤原因要帶訊息與行號，否則 job log 查不到根因。
         final_audio_report = None
         with StageTimer("final_audio_master", pipeline=self.pipeline, output=output_label):
             try:
@@ -546,13 +549,30 @@ class ProductionCore:
                     subtitle_time_offset=float(speech_start),
                 )
             except Exception as error:
+                import traceback
+                last_frame = traceback.extract_tb(error.__traceback__)[-1] if error.__traceback__ else None
+                location = (
+                    f"{last_frame.filename}:{last_frame.lineno}"
+                    if last_frame is not None else "unknown"
+                )
                 final_audio_report = {
                     "status": "failed",
-                    "reason": f"final_audio_master_error:{type(error).__name__}",
+                    "reason": (
+                        f"final_audio_master_error:{type(error).__name__}:"
+                        f"{error} ({location})"
+                    ),
                     "subtitle_track": False,
                     "outro_bed_tail_dbfs": None,
                 }
-                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{error}")
+                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{final_audio_report['reason']}")
+                raise RuntimeError(
+                    "成片母帶處理失敗，停止渲染："
+                    + str(final_audio_report["reason"])
+                ) from error
+            if not isinstance(final_audio_report, dict) or final_audio_report.get("status") != "ok":
+                reason = str((final_audio_report or {}).get("reason") or "unknown")
+                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{reason}")
+                raise RuntimeError("成片母帶處理失敗，停止渲染：" + reason)
 
         with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
             verified_duration = verify_media_output(
