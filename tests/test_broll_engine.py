@@ -10,8 +10,19 @@ import broll_engine
 
 class BrollQueryFallbackTests(unittest.TestCase):
     def setUp(self):
+        import os
+        import tempfile
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        # 歷史檔隔離：reel 會把選用素材 id 寫回 assets/broll_history.json，
+        # 本測試的假素材 id（987654）一旦寫入，下次跑就會被
+        # already_used_or_duplicate 擋掉、測試自毒（2026-12-13 第四輪）。
+        # 全部歷史讀寫改走每測獨立的暫存檔，不碰 repo 檔案。
+        self._history_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._history_dir.cleanup)
+        history_path = os.path.join(self._history_dir.name, "broll_history.json")
+        patcher = patch.object(broll_engine, "_history_file", return_value=history_path)
+        patcher.start()
         visual_patcher = patch.object(
             broll_engine, "score_video_relevance",
             return_value={
@@ -22,6 +33,11 @@ class BrollQueryFallbackTests(unittest.TestCase):
         )
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        # reel 路徑查本地庫用的是 find_assets_many（非 find_assets）：不補這道
+        # 假值，提交版素材庫裡的 bitcoin mining 素材會先命中、外部搜尋迴圈
+        # 根本不跑，本測試的 fallback 順序就測不到（2026-12-13 第四輪）。
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
@@ -174,8 +190,19 @@ class BrollConcatNormalizationTests(unittest.TestCase):
 
 class BrollDurationProbeTests(unittest.TestCase):
     def setUp(self):
+        import os
+        import tempfile
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        # 歷史檔隔離：reel 會把選用素材 id 寫回 assets/broll_history.json，
+        # 本測試的假素材 id 一旦寫入，下次跑就會被 already_used_or_duplicate
+        # 擋掉、測試自毒（2026-12-13 第四輪）。全部歷史讀寫改走每測獨立的
+        # 暫存檔，不碰 repo 檔案。
+        self._history_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._history_dir.cleanup)
+        history_path = os.path.join(self._history_dir.name, "broll_history.json")
+        patcher = patch.object(broll_engine, "_history_file", return_value=history_path)
+        patcher.start()
         visual_patcher = patch.object(
             broll_engine, "score_video_relevance",
             return_value={
@@ -186,6 +213,11 @@ class BrollDurationProbeTests(unittest.TestCase):
         )
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        # reel 路徑查本地庫用的是 find_assets_many（非 find_assets）：不補這道
+        # 假值，提交版素材庫裡的 bitcoin mining 素材會先命中、外部搜尋迴圈
+        # 根本不跑，本測試的探測邏輯就測不到（2026-12-13 第四輪）。
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
@@ -696,17 +728,30 @@ class PixabayImageMotionTests(unittest.TestCase):
     def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
         import broll_engine
         from unittest.mock import patch
-        with tempfile.TemporaryDirectory() as directory:
-            image = os.path.join(directory, "topic.png")
-            with open(image, "wb") as handle:
-                handle.write(b"image")
-            with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
-                with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
-                    def fake_ffmpeg(command, **kwargs):
-                        with open(command[-1], "wb") as handle:
-                            handle.write(b"rendered-video")
-                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
-                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        # 動態圖片有磁碟快取（assets/broll_cache/pixabay_image_motion_v2_topic_…）：
+        # 前次跑留下的快取會讓本次直接回傳、不跑 ffmpeg，測不到渲染。
+        # 先清掉該快取、測完再清掉，不留測試污染。
+        cache_path = os.path.join(
+            "assets", "broll_cache",
+            "pixabay_image_motion_v2_topic_horizontal_slow_zoom_in_8000ms.mp4",
+        )
+        if os.path.isfile(cache_path):
+            os.remove(cache_path)
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                image = os.path.join(directory, "topic.png")
+                with open(image, "wb") as handle:
+                    handle.write(b"image")
+                with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
+                    with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
+                        def fake_ffmpeg(command, **kwargs):
+                            with open(command[-1], "wb") as handle:
+                                handle.write(b"rendered-video")
+                        with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                            result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        finally:
+            if os.path.isfile(cache_path):
+                os.remove(cache_path)
         self.assertTrue(result.endswith(".mp4"))
         command = run.call_args.args[0]
         self.assertIn("zoompan", " ".join(command))
