@@ -277,18 +277,33 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # workflow 以 actions/cache 跨 run 保存；正式 render 才寫入本集，
     # test render 只讀不寫，避免測試污染輪替。
     from media.scene_engine import presentation as _pres
+    from media.scene_engine import asset_history as _asset_hist
     _hist_path = os.environ.get(
         "PRESENTATION_HISTORY_PATH", "assets/presentation_history.json")
     _history = _pres.load_history(_hist_path)
-    scenes = plan_scenes(groups, library, presentation_history=_history)
+    # 素材跨集歷史（Mo 2026-12-15）：同一素材一集只用一次由 planner
+    # 保證；近幾集用過的降權輪替。正式 render 才寫入，test 只讀。
+    _asset_hist_path = os.environ.get(
+        "ASSET_HISTORY_PATH", "assets/asset_usage_history.json")
+    _asset_history = _asset_hist.load_history(_asset_hist_path)
+    scenes = plan_scenes(groups, library, presentation_history=_history,
+                         asset_history=_asset_history)
     _combos = [sc["presentation"]["combo"] for sc in scenes
                if sc.get("presentation")]
     print(f"[SceneEngine] 呈現輪替：{_combos}（歷史 {len(_history)} 集）")
+    _used_assets = [sc["asset_id"] for sc in scenes if sc.get("asset_id")]
+    print(f"[SceneEngine] 素材使用（每項應只出現一次）：{_used_assets}")
     if not is_test and _combos:
         try:
             _pres.record_history(_hist_path, today_str, _combos)
         except OSError as _e:
             print(f"[SceneEngine] 呈現歷史寫入失敗（不擋片）：{_e}")
+    if not is_test and _used_assets:
+        try:
+            _asset_hist.record_history(_asset_hist_path, today_str,
+                                       _used_assets)
+        except OSError as _e:
+            print(f"[SceneEngine] 素材歷史寫入失敗（不擋片）：{_e}")
     for scene, group in zip(scenes, groups):
         scene["slide"] = group["slide"]
         slide_title = slide_titles[group["slide"] - 1] \
