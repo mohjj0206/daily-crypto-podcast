@@ -24,6 +24,16 @@ SCORE_PINNED_BONUS = 2
 SCORE_PREFER_TYPE_BONUS = 2
 MIN_MATCH_SCORE = 6
 # 泛用幣種/資產名：旁白幾乎每集都提，不算特定實體命中。
+# 泛用關鍵字：幾乎每集旁白都會出現，單獨或互相疊加都不構成相關性。
+# 2026-12-14 Mo 否決硬湊素材：伺服器/代碼類畫面靠「區塊鏈＋網路＋
+# 科技」疊分上片。泛用詞只給 1 分，且匹配必須至少有一個具體命中。
+GENERIC_KEYWORDS = {
+    "市場", "資金", "機構", "金融", "價格", "行情", "盤面", "區塊鏈",
+    "網路", "科技", "資產", "投資人", "交易所", "美元", "流動性",
+    "情緒", "城市", "安全", "持有", "買入", "長期", "數字",
+    "基礎設施", "政府", "政策", "監管", "銀行", "股市", "美股",
+    "crypto", "market", "price", "network", "technology",
+}
 GENERIC_ENTITIES = {
     "比特幣", "以太幣", "以太坊", "bitcoin", "ethereum", "btc", "eth",
     "sol", "索拉納", "solana", "瑞波幣", "xrp", "狗狗幣", "doge",
@@ -33,10 +43,25 @@ GENERIC_ENTITIES = {
 
 def _keyword_score(keyword: str) -> int:
     """越長越具體的關鍵字分數越高（比特幣=3、比特幣挖礦機房=5）。"""
-    length = len(keyword.strip())
+    kw = keyword.strip()
+    if kw.lower() in GENERIC_KEYWORDS:
+        return 1
+    length = len(kw)
     if length < 2:
         return 1
     return 2 + min(length, 8) // 2
+
+
+def _contains(haystack: str, needle: str) -> bool:
+    """英文縮寫用字界比對，避免 AI 命中 available、App 命中 apple。"""
+    import re as _re
+    n = needle.strip().lower()
+    if not n:
+        return False
+    if n.isascii() and n.replace(" ", "").isalpha() and len(n) <= 4:
+        return _re.search(r"(?<![a-z])" + _re.escape(n) + r"(?![a-z])",
+                          haystack) is not None
+    return n in haystack
 
 
 @dataclass
@@ -129,7 +154,7 @@ def _match_items(items, text, *, prefer_type, exclude_ids, limit, min_score):
         reasons: list[str] = []
         entity_hits: set[str] = set()
         for entity in item.entities:
-            if entity and len(entity.strip()) >= 2 and entity.lower() in haystack:
+            if entity and len(entity.strip()) >= 2 and _contains(haystack, entity):
                 if entity.lower() in entity_hits:
                     continue
                 entity_hits.add(entity.lower())
@@ -138,9 +163,10 @@ def _match_items(items, text, *, prefer_type, exclude_ids, limit, min_score):
                 # 真實劇本實測）。泛用名只給關鍵字分，特定人名/機構才給
                 # 實體分，且越長越具體分數越高。
                 if entity.strip().lower() in GENERIC_ENTITIES:
+                    entity_hits.discard(entity.lower())
                     gained = _keyword_score(entity.strip())
                     score += gained
-                    reasons.append(f"keyword:{entity}(+{gained})")
+                    reasons.append(f"generic_entity:{entity}(+{gained})")
                 else:
                     gained = SCORE_ENTITY_EXACT + min(len(entity.strip()), 6)
                     score += gained
@@ -151,11 +177,21 @@ def _match_items(items, text, *, prefer_type, exclude_ids, limit, min_score):
             if not kw or kw.lower() in seen_kw or kw.lower() in entity_hits:
                 continue  # 與實體命中同字串不重複計分
             seen_kw.add(kw.lower())
-            if kw.lower() in haystack:
+            if _contains(haystack, kw):
                 gained = _keyword_score(kw)
                 score += gained
                 reasons.append(f"keyword:{kw}(+{gained})")
         if score <= 0:
+            continue
+        # 寧缺勿濫：沒有實體命中、也沒有具體關鍵字（泛用詞以外）就不算
+        # 相關，泛用詞疊再多也不上片。
+        has_specific = any(
+            r.startswith("entity_exact:")
+            or (r.startswith("keyword:")
+                and r.split("keyword:", 1)[1].split("(+")[0].strip().lower()
+                not in GENERIC_KEYWORDS)
+            for r in reasons)
+        if not has_specific:
             continue
         if item.pinned:
             score += SCORE_PINNED_BONUS
