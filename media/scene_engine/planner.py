@@ -96,7 +96,9 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
                 "series": series, "source_note": source_note}
     if "amount" in groups:
         series = [{"label": (n.context_zh or n.subject
-                             or ASSET_ZH.get(n.asset, n.asset or "金額")),
+                             or ("淨流入" if "流入" in segment.get("text", "")
+                                 else "淨流出" if "流出" in segment.get("text", "")
+                                 else ASSET_ZH.get(n.asset, n.asset or "金額"))),
                    "value": n.value, "display": n.label_zh,
                    "highlight": i == 0}
                   for i, n in enumerate(groups["amount"][:3])]
