@@ -182,6 +182,8 @@ jobs:
           ASR_SAMPLE_COUNT: '3'
           REVIDEO_ENABLED: 'true'
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           NOTEBOOKLM_CLIENT_ID: ${{ secrets.NOTEBOOKLM_CLIENT_ID }}
           NOTEBOOKLM_CLIENT_SECRET: ${{ secrets.NOTEBOOKLM_CLIENT_SECRET }}
