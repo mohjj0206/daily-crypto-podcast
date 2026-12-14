@@ -105,7 +105,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         validate_caption_timeline, validate_caption_widths,
     )
     from media.timeline import NarrationTimeline, extract_dialogues_and_slide_anchors
-    from media.tts import create_outro_audio
+    from media.tts import DAILY_TTS_PROFILE, create_outro_audio
 
     is_test = config["is_test"]
     today_str = config["today_str"]
@@ -141,11 +141,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             enumerate(dialogues),
             lambda item: media_engine.synth_audio_segment(
                 item, "seg",
+                # 漏傳 voice_profile 曾讓整集落到預設 1.0x（Mo 否決太慢
+                # 的根因，2026-12-14）；明確傳入頻道基準語速。
+                voice_profile=DAILY_TTS_PROFILE,
                 prev_pitch_st=pitch_plan[item[0]]
                 if item[0] < len(pitch_plan) else None),
             max_workers=5, context="Daily SceneEngine")
         results = sorted(results, key=lambda r: r[0])
         durations = [float(r[3]) for r in results]
+        from media.tts import write_voice_delivery_audit
+        write_voice_delivery_audit(
+            "voice_delivery_audit.json", "daily_scene_engine",
+            dialogues, results, DAILY_TTS_PROFILE,
+            presentation.infer_emotion)
         body_audio_path = None
         seg_files = [r[1] for r in results]
     speech_duration = sum(durations)
@@ -319,13 +327,28 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         scene.setdefault("subject_box", asset.get("subject_box"))
         scene.setdefault("text_safe_side", asset.get("text_safe_side"))
         scene.setdefault("usable_range_sec", asset.get("usable_range_sec"))
+        if scene.get("emphasis_at_sec") is None:
+            # 強調時刻跟著旁白走：第一個關鍵數字在幕文中的位置比例，
+            # 沒有數字就用幕長 45%（Mo：聚焦要跟旁白同步，不是亂推）。
+            text = str(scene.get("text") or "")
+            dur_s = float(scene["duration_sec"])
+            frac = 0.45
+            for n in scene.get("numbers") or []:
+                label = str(n.get("label_zh") or "")
+                digits = "".join(ch for ch in label if ch.isdigit())
+                pos = text.find(digits[:4]) if len(digits) >= 3 else -1
+                if pos >= 0 and text:
+                    frac = min(max(pos / len(text), 0.18), 0.8)
+                    break
+            scene["emphasis_at_sec"] = round(
+                min(max(dur_s * frac, 0.8), max(0.8, dur_s - 1.2)), 3)
         return compose.render_scene_clip(
             scene, asset_path, clip_path, scene_dir, chart_png=chart_png)
 
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=3) as pool:
-        list(pool.map(lambda pair: _prepare_clip(*pair),
-                      list(enumerate(scenes))))
+        clip_metas = list(pool.map(lambda pair: _prepare_clip(*pair),
+                                   list(enumerate(scenes))))
     clips, timeline_rows, used_assets = [], [], {}
     cursor = intro_dur
     for i, scene in enumerate(scenes):
@@ -347,8 +370,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         scene.setdefault("subject_box", asset.get("subject_box"))
         scene.setdefault("text_safe_side", asset.get("text_safe_side"))
         scene.setdefault("usable_range_sec", asset.get("usable_range_sec"))
-        meta = compose.render_scene_clip(
-            scene, asset_path, clip_path, scene_dir, chart_png=chart_png)
+        meta = clip_metas[i]
         scene["compose_meta"] = meta
         clips.append(clip_path)
         dur = float(scene["duration_sec"])
@@ -480,8 +502,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     scene_starts = [row["start_seconds"] for row in timeline_rows]
     reactions = build_reaction_intervals(
         subtitle_timeline, timeline.speaker_intervals)
+    reveal_cues = [
+        row["start_seconds"] + float(scene.get("emphasis_at_sec") or 0)
+        for row, scene in zip(timeline_rows, scenes)
+        if scene.get("numbers") or scene["scene_type"] in ("chart", "bignum")]
     sfx_cues = plan_episode_sfx_cues(
-        scene_starts, reveal_cues=[], scene_roles=[],
+        scene_starts, reveal_cues=reveal_cues, scene_roles=[],
         reaction_intervals=reactions)
     # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
     actual_duration = intro_dur + speech_duration + outro_duration
