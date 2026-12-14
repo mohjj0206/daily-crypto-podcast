@@ -1,4 +1,4 @@
-"""Google Cloud TTS 合成、SSML 分段與片尾音訊準備。"""
+"""TTS 合成（Azure 台灣腔為主、Google 備援）、SSML 分段與片尾音訊準備。"""
 
 import base64
 import hashlib
@@ -18,9 +18,22 @@ TTS_SSML_BYTE_LIMIT = 4500
 # 再加停頓瘦身與情緒表拉開，目標 275–290 字/分鐘）。
 # C 方案（2026-12-12）：情緒的語速起伏由逐句 SSML prosody 承擔，
 # audioConfig 只給統一基準，不再依情緒加乘（見 EMOTION_SPEAKING_RATE_FACTOR）。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.16}
-# All channel programmes share the same host voices and native Google TTS rate.
+DAILY_TTS_PROFILE = {"speaking_rate": 1.16, "azure_rate_percent": 18}
+# All channel programmes share the same host voices; Special Topic/Mini Story
+# follow the Daily pace. Book Deep Dive overrides via TTS_RATE_PROFILE=book
+# (set by scripts/book_deep_dive.py) for a slower listening pace.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
+BOOK_TTS_PROFILE = {"speaking_rate": 1.0, "azure_rate_percent": 5}
+
+# Azure 台灣腔定版（Mo 2026-12-14 22:45 聽小樣定版「聲音 ok」）：
+# 以太喵 HsiaoChen、比特汪 YunJhe。金鑰只在 GitHub Secrets
+# AZURE_SPEECH_KEY / AZURE_SPEECH_REGION，絕不寫入 code。
+# Azure 失敗/額度用完（429）自動切回 Google cmn-TW-Wavenet-A/B。
+AZURE_VOICE_PROFILE = {
+    "female": "zh-TW-HsiaoChenNeural",
+    "male": "zh-TW-YunJheNeural",
+}
+_azure_disabled_reason = None
 
 # 主持人語音設定：要換台灣語音只改這一個常數（再由 _resolve_voice_settings
 # 讀取）。現行：女聲 cmn-TW-Wavenet-A（以太喵）、男聲 cmn-TW-Wavenet-B（比特汪），
@@ -179,9 +192,13 @@ def _resolve_voice_settings(role, voice_profile=None):
     input_format = str(profile.get("input_format") or "ssml").strip().lower()
     if input_format not in {"ssml", "text"}:
         raise ValueError(f"不支援的 Google TTS input_format：{input_format!r}")
+    if os.environ.get("TTS_RATE_PROFILE", "").strip().lower() == "book":
+        profile = {**profile, **BOOK_TTS_PROFILE}
     return {
         "primary_voice": primary.get(role) or HOST_VOICE_PROFILE["male" if role == "男" else "female"],
         "fallback_voice": fallback.get(role) or HOST_VOICE_PROFILE["fallback_male" if role == "男" else "fallback_female"],
+        "azure_voice": AZURE_VOICE_PROFILE["male" if role == "男" else "female"],
+        "azure_rate_percent": int(profile.get("azure_rate_percent", 18)),
         "pitch": float(pitch_by_role.get(role, -1.5 if role == "男" else 1.5)),
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "input_format": input_format,
@@ -297,7 +314,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
     report = {
         "schema_version": 1,
         "pipeline": str(pipeline),
-        "tts_engine": "Google Cloud Text-to-Speech",
+        "tts_engine": "Azure AI Speech zh-TW (HsiaoChen/YunJhe), Google cmn-TW fallback" if os.environ.get("AZURE_SPEECH_KEY", "").strip() else "Google Cloud Text-to-Speech",
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "uniform_audio_rate": bool(profile.get("uniform_audio_rate", False)),
         "input_format": str(profile.get("input_format") or "ssml"),
@@ -328,7 +345,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
 
 def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None, prev_pitch_st=None):
     tts_host = "".join(["https", "://", "texttospeech.", "googleapis.", "com"])
-    tts_url = f"{tts_host}/v1/text:synthesize?key={os.environ['GOOGLE_TTS_KEY'].strip()}"
+    tts_url = f"{tts_host}/v1/text:synthesize?key={os.environ.get('GOOGLE_TTS_KEY', '').strip()}"
 
     idx, (role, txt) = item
     txt = normalize_long_term_terms(txt)
@@ -383,7 +400,51 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         )
         return json.loads(urllib.request.urlopen(req, timeout=timeout_seconds).read().decode("utf-8"))
 
+    def request_azure(spoken_text):
+        global _azure_disabled_reason
+        key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
+        region = os.environ.get("AZURE_SPEECH_REGION", "eastasia").strip() or "eastasia"
+        if not key or _azure_disabled_reason:
+            return None
+        rate = settings["azure_rate_percent"]
+        inner = ssml_builder(spoken_text) if input_format == "ssml" else None
+        if inner is None:
+            import html as _html
+            inner = _html.escape(spoken_text, quote=False)
+        ssml = (
+            "<speak version='1.0' xml:lang='zh-TW'>"
+            f"<voice name='{settings['azure_voice']}'>"
+            f"<prosody rate='{rate:+d}%'>{inner}</prosody>"
+            "</voice></speak>"
+        )
+        req = urllib.request.Request(
+            f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
+            data=ssml.encode("utf-8"), method="POST",
+            headers={
+                "Ocp-Apim-Subscription-Key": key,
+                "Content-Type": "application/ssml+xml",
+                "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
+                "User-Agent": "daily-crypto-podcast",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
+                audio = response.read()
+            if not audio:
+                raise RuntimeError("Azure TTS returned empty audio")
+            print(f"[TTS provider] azure voice={settings['azure_voice']} rate={rate:+d}% segment={idx + 1}")
+            return {"audioContent": base64.b64encode(audio).decode("ascii")}
+        except Exception as error:
+            code = getattr(error, "code", None)
+            _azure_disabled_reason = f"HTTP {code}" if code else type(error).__name__
+            print(f"[TTS provider] azure failed ({_azure_disabled_reason}); falling back to Google for this and remaining segments")
+            return None
+
     def synthesize_chunk(spoken_text):
+        azure_result = request_azure(spoken_text)
+        if azure_result is not None:
+            return azure_result
+        print(f"[TTS provider] google voice={v_name} segment={idx + 1}")
         try:
             return request_tts(v_name, spoken_text)
         except urllib.error.HTTPError as e:
