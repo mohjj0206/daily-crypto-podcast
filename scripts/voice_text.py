@@ -73,12 +73,16 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 邊界、窗內混了男女兩把聲音）與中文聲調起伏（單一 SSML 音高內漂移可達
 # 4.03st），SSML 夾限改 1.0st 的反事實量測只降到 42/382、最大 7.75st，
 # 所以不全域收緊、不動夾限值；夾限值與情緒表跨度維持第四輪的 2.0st／3.5st。
+# 2026-12-14 Mo 否決語速太慢、語音平淡：舊表 rate 全部 <=100%（情緒只
+# 放慢不加速）、pitch 標準差僅 0.64st。新表重新置中拉開，興奮/辯論加速
+# 抬高、嚴肅/數據放慢壓低；相鄰夾限（<=2.0st）與三句煞車不動，
+# 實測相鄰 <=3.0st 預算完整保留。
 _EMOTION = {
-    "excited": {"rate": "100%", "pitch": "+2.0st", "break": "90ms"},
-    "serious": {"rate": "92%", "pitch": "-1.5st", "break": "360ms"},
-    "data": {"rate": "94%", "pitch": "-0.5st", "break": "310ms"},
-    "analytical": {"rate": "98%", "pitch": "+0.5st", "break": "190ms"},
-    "debate": {"rate": "97%", "pitch": "+1.5st", "break": "100ms"},
+    "excited": {"rate": "106%", "pitch": "+2.5st", "break": "70ms"},
+    "serious": {"rate": "94%", "pitch": "-2.0st", "break": "220ms"},
+    "data": {"rate": "96%", "pitch": "-1.0st", "break": "190ms"},
+    "analytical": {"rate": "101%", "pitch": "+0.5st", "break": "110ms"},
+    "debate": {"rate": "104%", "pitch": "+1.8st", "break": "80ms"},
 }
 # 相鄰句音高最大跳變（半音）：超過就夾限，讓聲音用滑的、不會用跳的。
 # 2.0st 是 SSML 側的預算，不是驗收門檻——驗收門檻仍是實測相鄰句 ≤3.0st；
@@ -504,7 +508,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
 
     uniform_audio_rate=True 時只保留音高（舊版 B 方案，現已無產線使用，
     僅供測試與相容）。預設逐句都帶 rate，情緒的語速起伏由此承擔；
-    audioConfig 只給統一的 1.2x 基準，不再依情緒加乘。"""
+    audioConfig 只給統一的 1.25x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
     # Slew-rate 狀態：PitchSlewLimiter（單步夾限＋三句動量煞車），跨段落連續。
@@ -531,7 +535,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         # 避免 Google Cloud TTS（cmn-TW）在相鄰小數或中文單位時靜默略過數字。
         spoken = re.sub(
             r"(?<![.\d])(\d{3,})(?![.\d])",
-            r'<break time="160ms"/><emphasis level="moderate">\1</emphasis>',
+            r'<break time="100ms"/><emphasis level="moderate">\1</emphasis>',
             spoken,
         )
         spoken = re.sub(
@@ -558,8 +562,8 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
             if uniform_audio_rate else
             f'<prosody rate="{style["rate"]}" pitch="{pitch}">'
         )
-        spoken = re.sub(r"([，、])", r'\1<break time="110ms"/>', spoken)
-        spoken = re.sub(r"([。！？!?])", r'\1<break time="240ms"/>', spoken)
+        spoken = re.sub(r"([，、])", r'\1<break time="70ms"/>', spoken)
+        spoken = re.sub(r"([。！？!?])", r'\1<break time="170ms"/>', spoken)
         # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
         # [pause] 不是支援的標記（sanitize_text 會直接 strip 掉，不產生停頓），
         # 不要發明新的 SSML 標籤；停頓只用「……」。
