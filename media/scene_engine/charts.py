@@ -324,7 +324,7 @@ def render_chart_frames(spec: dict, out_dir, emphasis_at_sec: float = 0.0,
             progress = 0.0
         else:
             progress = min(1.0, (t - emphasis_at_sec) / ramp_sec)
-            progress = 1 - (1 - progress) ** 2  # ease-out
+            progress = progress * progress * (3 - 2 * progress)  # smoothstep  # ease-out
         frame_path = out / f"frame_{i:03d}.png"
         _render_chart_image(spec, emphasis=progress).save(frame_path)
         frames.append(str(frame_path))
