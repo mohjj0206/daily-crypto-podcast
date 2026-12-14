@@ -95,7 +95,14 @@ def _split_tts_text(text):
 
 
 def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=None, display_text_fn=None, pronounce_text=None, prev_pitch_st=None):
-    """Shared TTS compatibility entry with per-program voice profiles."""
+    """Shared TTS compatibility entry with per-program voice profiles.
+
+    voice_profile 未傳時預設頻道基準（DAILY_TTS_PROFILE），不再落到
+    speaking_rate=1.0——scene_engine 漏傳曾讓整集慢 17%（2026-12-14）。
+    """
+    if voice_profile is None:
+        from media.tts import DAILY_TTS_PROFILE
+        voice_profile = DAILY_TTS_PROFILE
     return _tts_synth_audio_segment(
         item,
         file_prefix,
