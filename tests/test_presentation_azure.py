@@ -1,0 +1,137 @@
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from media.scene_engine import presentation as P
+from media import azure_budget as A
+
+def test_rotation_avoids_recent_and_same_episode():
+    spec = {"chart_type": "amount_compare", "series": [
+        {"label": "淨流入", "value": 5.71, "display": "5.71億"},
+        {"label": "前週", "value": -2.1, "display": "-2.1億"}]}
+    hist = [{"date": "2026-12-14", "combos": ["bar_compare/full"]},
+            {"date": "2026-12-13", "combos": ["bar_compare/full"]}]
+    first = P.choose_presentation(spec, hist)
+    assert first["combo"] != "bar_compare/full", first
+    second = P.choose_presentation(spec, hist, [first["combo"]])
+    assert second["chart_type"] != first["chart_type"], (first, second)
+    # 決定性：同輸入同輸出
+    assert P.choose_presentation(spec, hist) == first
+
+def test_classify():
+    assert P.classify_data({"chart_type": "index_gauge", "series": []}) == "index"
+    assert P.classify_data({"series": [{"value": 60}, {"value": 40}]}) == "share"
+    assert P.classify_data({"events": [1, 2]}) == "events"
+
+def test_safe_area():
+    assert P.check_safe_area([[150, 90, 1770, 800]])["ok"]
+    assert not P.check_safe_area([[80, 64, 1840, 900]])["ok"]  # 舊貼邊版式
+    # zoom 1.10 裁切量 < SAFE 內縮量
+    assert (1 - 1 / P.MAX_ZOOM) / 2 * 1920 < P.SAFE_RECT[0]
+    assert (1 - 1 / P.MAX_ZOOM) / 2 * 1080 < P.SAFE_RECT[1]
+
+def test_render_all_types_in_safe_canvas():
+    specs = {
+        "line_trend": {"title_zh": "走勢", "series": [
+            {"label": str(i), "value": i * 10, "display": str(i * 10),
+             "time_label": f"週{i}"} for i in range(1, 6)]},
+        "column_compare": {"title_zh": "比較", "series": [
+            {"label": "BTC", "value": -1.62, "display": "-1.62%"},
+            {"label": "ETH", "value": -0.87, "display": "-0.87%"}]},
+        "share_bar": {"title_zh": "佔比", "series": [
+            {"label": "USDT", "value": 62, "display": "62%"},
+            {"label": "USDC", "value": 38, "display": "38%"}]},
+        "ranking_list": {"title_zh": "排行", "series": [
+            {"label": "A", "value": 9, "display": "9"},
+            {"label": "B", "value": 5, "display": "5"}]},
+        "timeline_events": {"title_zh": "事件", "events": [
+            {"time_label": "週一", "display": "事件一"},
+            {"time_label": "週三", "display": "事件二", "highlight": True}]},
+        "bignum_cards": {"title_zh": "對比", "series": [
+            {"label": "價格", "value": 46930, "display": "46,930",
+             "highlight": True},
+            {"label": "流入", "value": 5.71, "display": "5.71億"}]},
+    }
+    for ct, spec in specs.items():
+        img = P.render_presentation(
+            spec, {"chart_type": ct, "layout": "full"}, emphasis=1.0)
+        assert img.size == (1920, 1080), ct
+
+def test_azure_discipline_no_calls():
+    assert A.decide_engine(test_mode=True)["engine"] == "google"
+    assert A.decide_engine(test_mode=True, dispatch_azure=True)["engine"] == "azure"
+    assert A.decide_engine(test_mode=False)["engine"] == "azure"
+    assert A.decide_engine(test_mode=False, cache_hit=True)["engine"] == "cache"
+    assert A.decide_engine(test_mode=False, monthly_used=480_000)["engine"] == "google"
+    assert A.decide_engine(test_mode=False, monthly_used=410_000)["warn"]
+    k1 = A.segment_cache_key("同一句", "HsiaoChen", 22)
+    assert k1 == A.segment_cache_key("同一句", "HsiaoChen", 22)
+    assert k1 != A.segment_cache_key("改過的句", "HsiaoChen", 22)
+    rp = A.RetryPolicy()
+    assert not rp.record_failure("429")
+    assert rp.record_failure("429") and not rp.azure_allowed
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn(); print("PASS", name)
+
+def test_new_formats_render_and_rotate():
+    # 新增格式（Mo 2026-12-15 00:16/00:17）：全部 PIL 程式繪製，
+    # GitHub runner 可重現；先驗證繪製正確才入輪替清單。
+    series3 = [{"label": "BTC", "value": -1.62, "display": "-1.62%",
+                "highlight": True},
+               {"label": "ETH", "value": -0.87, "display": "-0.87%"},
+               {"label": "SOL", "value": 2.4, "display": "+2.4%"}]
+    specs = {
+        "heatmap_tiles": {"title_zh": "板塊漲跌", "series": series3},
+        "vs_cards": {"title_zh": "雙幣對比", "series": [
+            {"label": "比特幣", "value": 46930, "display": "46,930美元",
+             "pct": -1.62, "pct_display": "-1.62%"},
+            {"label": "以太幣", "value": 1472, "display": "1,472美元",
+             "pct": -0.87, "pct_display": "-0.87%"}]},
+        "progress_ring": {"title_zh": "佔比", "series": [
+            {"label": "USDT 佔比", "value": 62, "display": "62%",
+             "highlight": True},
+            {"label": "USDC", "value": 38, "display": "38%"}]},
+        "milestone_steps": {"title_zh": "里程碑", "series": [
+            {"label": f"週{i}", "value": i * 10, "display": str(i * 10),
+             "time_label": f"週{i}"} for i in range(1, 6)]},
+        "flow_arrows": {"title_zh": "資金流向", "series": [
+            {"label": "ETF 淨流入", "value": 5.71, "display": "5.71億",
+             "highlight": True},
+            {"label": "交易所流出", "value": -2.1, "display": "-2.1億"}]},
+        "mini_bars_array": {"title_zh": "多期比較", "series": [
+            {"label": f"週{i}", "value": i * 7, "display": str(i * 7),
+             "time_label": f"週{i}"} for i in range(1, 7)]},
+        "news_card": {"title_zh": "事件", "events": [
+            {"time_label": "週一", "display": "ETF 轉正",
+             "text": "結束連續流出", "highlight": True},
+            {"time_label": "週三", "display": "CFTC 截止"}]},
+        "gauge_arc": {"title_zh": "恐懼貪婪", "series": [
+            {"label": "恐懼貪婪指數", "value": 7, "display": "7",
+             "highlight": True}]},
+    }
+    for ct, spec in specs.items():
+        for emph in (0.0, 0.5, 1.0):
+            img = P.render_presentation(
+                spec, {"chart_type": ct, "layout": "full"}, emphasis=emph)
+            assert img.size == (1920, 1080), (ct, emph)
+    # price_change 左圖右列真正分欄可繪製
+    img = P.render_presentation(
+        {"title_zh": "價格", "series": [
+            {"label": "比特幣", "value": 46930, "display": "46,930美元",
+             "pct": -1.62, "pct_display": "-1.62%", "highlight": True},
+            {"label": "以太幣", "value": 1472, "display": "1,472美元",
+             "pct": -0.87, "pct_display": "-0.87%"}]},
+        {"chart_type": "price_change", "layout": "left_chart_right_list"},
+        emphasis=1.0)
+    assert img.size == (1920, 1080)
+    # 輪替清單含新格式且不硬套（vs_cards 需恰 2 項、heatmap 需 >=3）
+    all_types = {t for v in P.KIND_PRESENTATIONS.values() for t in v}
+    assert {"heatmap_tiles", "vs_cards", "progress_ring",
+            "milestone_steps", "flow_arrows", "mini_bars_array",
+            "news_card", "gauge_arc"} <= all_types
+    two = {"chart_type": "amount_compare", "series": series3[:2]}
+    hist = [{"date": "2026-12-14", "combos": [
+        "bar_compare/full", "column_compare/full", "ranking_list/full",
+        "flow_arrows/full", "bignum_cards/full"]}]
+    assert P.choose_presentation(two, hist)["chart_type"] != "heatmap_tiles"
