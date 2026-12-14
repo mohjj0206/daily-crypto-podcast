@@ -44,7 +44,8 @@ class AzureProviderTest(unittest.TestCase):
 
         with mock.patch.dict(os.environ, env, clear=False), \
                 mock.patch("media.tts.urllib.request.urlopen", fake_urlopen), \
-                mock.patch("media.tts.subprocess.check_output", return_value=b"3.5\n"):
+                mock.patch("media.tts.subprocess.check_output", return_value=b"3.5\n"), \
+                mock.patch("media.tts.time.sleep", lambda *_: None):
             result = synth_audio_segment(
                 (0, ("女", "[excited]比特幣突破十萬美元，真的嗎？")),
                 "/tmp/azure_test_seg",
@@ -91,8 +92,9 @@ class AzureProviderTest(unittest.TestCase):
             return _FakeResponse(google_payload)
 
         result, calls = self._synth(env, side_effect)
-        self.assertEqual(len(calls), 2)
-        self.assertIn("googleapis.com", calls[1].full_url)
+        # 429 retries Azure 4 attempts total, then falls back to Google once.
+        self.assertEqual(len(calls), 5)
+        self.assertIn("googleapis.com", calls[-1].full_url)
         self.assertEqual(result[3], 3.5)
 
     def test_no_azure_key_uses_google(self):
