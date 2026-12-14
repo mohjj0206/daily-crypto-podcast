@@ -80,8 +80,14 @@ def measure_video(video_path, *, body_start=0.0, body_end=None):
 def check_scene_plan(scenes):
     """幕計畫約束檢查（占比/不連續/第一幕/文字不遮主體/數字一致）。"""
     total = sum(float(s["duration_sec"]) for s in scenes) or 1.0
+    # 真實素材只算真的有素材的幕（needs_material 降級幕不算，誠實占比）
     real = sum(float(s["duration_sec"]) for s in scenes
-               if s["scene_type"] in ("video", "photo"))
+               if s["scene_type"] in ("video", "photo") and s.get("asset_id"))
+    asset_usage: dict[str, int] = {}
+    for s in scenes:
+        if s.get("asset_id"):
+            asset_usage[s["asset_id"]] = asset_usage.get(s["asset_id"], 0) + 1
+    duplicate_assets = sorted(a for a, c in asset_usage.items() if c > 1)
     chart = sum(float(s["duration_sec"]) for s in scenes
                 if s["scene_type"] in ("chart", "bignum"))
     consecutive_chart = any(
@@ -102,6 +108,8 @@ def check_scene_plan(scenes):
         "body_seconds": round(total, 2),
         "real_material_ratio": round(real / total, 4),
         "chart_ratio": round(chart / total, 4),
+        "asset_usage": asset_usage,
+        "duplicate_assets": duplicate_assets,
         "checks": {
             "real_material_ge_60pct": real / total >= 0.60,
             "no_consecutive_charts": not consecutive_chart,
@@ -109,6 +117,8 @@ def check_scene_plan(scenes):
             and scenes[0]["scene_type"] in ("video", "photo"),
             "no_text_over_subject": not overlaps,
             "numbers_subset_of_narration": not number_violations,
+            # Mo 2026-12-15：同一素材一集只用一次
+            "no_duplicate_assets": not duplicate_assets,
         },
         "text_overlap_scenes": overlaps,
         "number_violations": number_violations,
