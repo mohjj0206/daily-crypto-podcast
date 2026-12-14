@@ -19,7 +19,9 @@ LINES = [
     ("+7%", "+22%", "跟著喵查帳，幣圈就不怕霧裡看花。完整版，我們正式集見！"),
 ]
 
-BREAK_AFTER = {"，": 180, "、": 180, "：": 250, "。": 380, "？": 450, "！": 450}
+# Sentence-final punctuation already pauses ~0.7s naturally in Azure;
+# adding a break stacks to >1.1s, so only comma-class breaks are explicit.
+BREAK_AFTER = {"，": 180, "、": 180, "：": 250}
 
 def ssml_inner(text, idx):
     parts = []
