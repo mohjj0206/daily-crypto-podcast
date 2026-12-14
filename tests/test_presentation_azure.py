@@ -135,3 +135,18 @@ def test_new_formats_render_and_rotate():
         "bar_compare/full", "column_compare/full", "ranking_list/full",
         "flow_arrows/full", "bignum_cards/full"]}]
     assert P.choose_presentation(two, hist)["chart_type"] != "heatmap_tiles"
+
+def test_count_up_keeps_unit_and_preview_not_blank():
+    assert P._count_up("70 億美元", 7e9, 0.5).endswith("億美元")
+    assert "3,500,000,000" not in P._count_up("70 億美元", 7e9, 0.5)
+    assert P._count_up("+49.3%", 49.3, 0.5).endswith("%")
+    # 強調前幀（progress 下限）ranking 不空白：像素與背景不同
+    spec = {"title_zh": "漲跌幅比較", "series": [
+        {"label": "近30日", "value": -1.68, "display": "-1.68%",
+         "highlight": True},
+        {"label": "近7日", "value": 0.25, "display": "+0.25%"}]}
+    img = P.render_presentation(
+        spec, {"chart_type": "ranking_list", "layout": "full"},
+        emphasis=0.3)
+    colors = img.getcolors(maxcolors=100000)
+    assert colors and len(colors) > 5
