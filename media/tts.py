@@ -7,6 +7,8 @@ import os
 import re
 import shutil
 import subprocess
+import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -34,6 +36,10 @@ AZURE_VOICE_PROFILE = {
     "male": "zh-TW-YunJheNeural",
 }
 _azure_disabled_reason = None
+# Azure Free F0 上限 20 requests/60s；併發合成會打爆配額觸發 429。
+# 全域節流：請求起始間隔至少 3.2 秒，429 時退避重試，仍失敗才切 Google。
+_azure_request_lock = threading.Lock()
+_azure_last_request_at = 0.0
 
 # 主持人語音設定：要換台灣語音只改這一個常數（再由 _resolve_voice_settings
 # 讀取）。現行：女聲 cmn-TW-Wavenet-A（以太喵）、男聲 cmn-TW-Wavenet-B（比特汪），
@@ -427,14 +433,34 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
                 "User-Agent": "daily-crypto-podcast",
             },
         )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
-                audio = response.read()
-            if not audio:
-                raise RuntimeError("Azure TTS returned empty audio")
-            print(f"[TTS provider] azure voice={settings['azure_voice']} rate={rate:+d}% segment={idx + 1}")
-            return {"audioContent": base64.b64encode(audio).decode("ascii")}
-        except Exception as error:
+        global _azure_last_request_at
+        last_error = None
+        for attempt in range(4):
+            try:
+                with _azure_request_lock:
+                    wait = 3.2 - (time.monotonic() - _azure_last_request_at)
+                    if wait > 0:
+                        time.sleep(wait)
+                    _azure_last_request_at = time.monotonic()
+                with urllib.request.urlopen(req, timeout=timeout_seconds) as response:
+                    audio = response.read()
+                if not audio:
+                    raise RuntimeError("Azure TTS returned empty audio")
+                print(f"[TTS provider] azure voice={settings['azure_voice']} rate={rate:+d}% segment={idx + 1}")
+                return {"audioContent": base64.b64encode(audio).decode("ascii")}
+            except urllib.error.HTTPError as error:
+                last_error = error
+                if error.code == 429 and attempt < 3:
+                    backoff = 15 * (attempt + 1)
+                    print(f"[TTS provider] azure 429 rate limit; retry {attempt + 1}/3 after {backoff}s segment={idx + 1}")
+                    time.sleep(backoff)
+                    continue
+                break
+            except Exception as error:
+                last_error = error
+                break
+        error = last_error
+        if True:
             code = getattr(error, "code", None)
             _azure_disabled_reason = f"HTTP {code}" if code else type(error).__name__
             print(f"[TTS provider] azure failed ({_azure_disabled_reason}); falling back to Google for this and remaining segments")
