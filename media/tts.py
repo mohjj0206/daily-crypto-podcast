@@ -20,12 +20,12 @@ TTS_SSML_BYTE_LIMIT = 4500
 # 再加停頓瘦身與情緒表拉開，目標 275–290 字/分鐘）。
 # C 方案（2026-12-12）：情緒的語速起伏由逐句 SSML prosody 承擔，
 # audioConfig 只給統一基準，不再依情緒加乘（見 EMOTION_SPEAKING_RATE_FACTOR）。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.16, "azure_rate_percent": 18}
+DAILY_TTS_PROFILE = {"speaking_rate": 1.16, "azure_rate_percent": 22}
 # All channel programmes share the same host voices; Special Topic/Mini Story
 # follow the Daily pace. Book Deep Dive overrides via TTS_RATE_PROFILE=book
 # (set by scripts/book_deep_dive.py) for a slower listening pace.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
-BOOK_TTS_PROFILE = {"speaking_rate": 1.0, "azure_rate_percent": 5}
+BOOK_TTS_PROFILE = {"speaking_rate": 1.0, "azure_rate_percent": 8}
 
 # Azure 台灣腔定版（Mo 2026-12-14 22:45 聽小樣定版「聲音 ok」）：
 # 以太喵 HsiaoChen、比特汪 YunJhe。金鑰只在 GitHub Secrets
