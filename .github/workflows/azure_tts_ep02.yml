@@ -1,0 +1,41 @@
+name: Azure TTS EP02 Sample
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: azure-tts-ep02
+  cancel-in-progress: false
+
+jobs:
+  synth:
+    name: Synthesize EP02 sample v3 lines with Azure HsiaoChen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/azure-tts-ep02-sample
+
+      - name: Synthesize 11 lines
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 azure_tts_ep02/synth.py
+
+      - name: Commit mp3s back to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f azure_tts_ep02/out/
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Azure TTS EP02 sample v3 audio (run ${{ github.run_id }})"
+            git push origin HEAD:feat/azure-tts-ep02-sample
+          fi
