@@ -523,11 +523,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         has_intro_video=has_intro, intro_animation_duration=INTRO_ANIM,
         outro_start_seconds=intro_dur + speech_duration,
         video_duration_seconds=actual_duration)
-    from media.audio import embed_chapters_into_mp4
-    chapter_mux = embed_chapters_into_mp4("output.mp4", chapter_entries)
-    if chapter_mux.get("status") == "ok":
-        production_core.get_output_validation("output.mp4")
+    # 章節內嵌會改寫 output.mp4，必須重新驗收登記（既有 helper，
+    # 2026-12-14 GitHub render「Validated output changed」實測）。
+    from media.main_renderer import _embed_chapters_and_revalidate
+    _embed_chapters_and_revalidate(
+        production_core, "output.mp4", chapter_entries, actual_duration)
     _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
+    from media.scene_engine.numbers import extract_numbers as _extract2
+    for _n in _extract2(dialogues[0][1] if dialogues else ""):
+        if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+            _pct = _n.value
+            break
     v_desc = build_daily_description(
         today_str=today_str, slide_count=slide_count,
         chapter_lines=chapter_lines, price_value=_price, pct_value=_pct,
@@ -538,7 +544,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     hook = media_engine._daily_thumb_hook(mdata, sdata)
     price_text = presentation.format_usd(_price) \
         if _price not in (None, "") else "資料未取得"
-    pct_text = _pct.display_text() if _pct is not None else "資料未取得"
+    pct_text = (_pct.display_text() if hasattr(_pct, "display_text")
+                else f"{_pct:+.2f}%" if isinstance(_pct, (int, float))
+                else "資料未取得")
     bottom_stats = build_daily_thumb_bottom_stats(
         price_text, pct_text,
         _fng if _fng is not None else mdata.get("fng_num"))
