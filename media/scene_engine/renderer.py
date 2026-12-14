@@ -502,12 +502,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     scene_starts = [row["start_seconds"] for row in timeline_rows]
     reactions = build_reaction_intervals(
         subtitle_timeline, timeline.speaker_intervals)
+    # Mo 16:03/16:05：SFX 只在自製圖表/統計表強調時刻柔和提示，
+    # 不再每幕切換 whoosh（難聽且吵）；照片/影片幕自然播放無音效。
     reveal_cues = [
         row["start_seconds"] + float(scene.get("emphasis_at_sec") or 0)
         for row, scene in zip(timeline_rows, scenes)
-        if scene.get("numbers") or scene["scene_type"] in ("chart", "bignum")]
+        if scene["scene_type"] in ("chart", "bignum")]
     sfx_cues = plan_episode_sfx_cues(
-        scene_starts, reveal_cues=reveal_cues, scene_roles=[],
+        [], reveal_cues=reveal_cues, scene_roles=[],
         reaction_intervals=reactions)
     # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
     actual_duration = intro_dur + speech_duration + outro_duration
