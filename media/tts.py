@@ -13,12 +13,12 @@ import urllib.request
 
 TTS_SSML_BYTE_LIMIT = 4500
 
-# Daily 主影片與 Shorts 統一使用 1.25 倍 Google Cloud TTS 基準語速
+# Daily 主影片與 Shorts 統一使用 1.16 倍 Google Cloud TTS 基準語速
 #（2026-12-14 Mo 否決太慢：232 字/分鐘；修漏傳 profile 後 1.2 約 273，
 # 再加停頓瘦身與情緒表拉開，目標 275–290 字/分鐘）。
 # C 方案（2026-12-12）：情緒的語速起伏由逐句 SSML prosody 承擔，
 # audioConfig 只給統一基準，不再依情緒加乘（見 EMOTION_SPEAKING_RATE_FACTOR）。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.25}
+DAILY_TTS_PROFILE = {"speaking_rate": 1.16}
 # All channel programmes share the same host voices and native Google TTS rate.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
 
@@ -46,7 +46,7 @@ HOST_VOICE_PROFILE = {
 # 全部由 scripts/voice_text.py 的 _EMOTION SSML rate 承擔；
 # 興奮稍快、嚴肅與重大數據放慢；重大數據前後的短停頓由 SSML <break> 執行，
 # 見 scripts/voice_text.py 的 _EMOTION break（data 190ms、serious 220ms）與
-# 數字前 100ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.25x）。
+# 數字前 100ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.16x）。
 EMOTION_SPEAKING_RATE_FACTOR = {
     "excited": 1.0, "serious": 1.0, "data": 1.0, "analytical": 1.0, "debate": 1.0,
 }
