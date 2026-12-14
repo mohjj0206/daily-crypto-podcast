@@ -208,6 +208,17 @@ from media.main_renderer import render_main_video as _render_main_video_impl
 
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, production_core=None):
+    # Daily 視覺組裝層重構（Mo 2026-12-14 批准）：預設走新 scene_engine
+    # （一幕全幅真實素材、素材事前備好、品牌/播報形式與 Mini Story 一致）。
+    # DAILY_SCENE_ENGINE=0 僅供對照舊投影片引擎，不是正式路徑。
+    if os.environ.get("DAILY_SCENE_ENGINE", "1").strip().lower() not in (
+            "0", "false", "no", "off"):
+        from media.scene_engine.renderer import (
+            render_main_video as _scene_engine_render,
+        )
+        return _scene_engine_render(
+            sdata, mdata, dca_data, chart_paths, config,
+            production_core=production_core)
     return _render_main_video_impl(
         sdata, mdata, dca_data, chart_paths, config,
         dependencies={
