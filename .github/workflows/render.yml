@@ -36,6 +36,20 @@ on:
         required: false
         default: false
         type: boolean
+      privacy_status:
+        description: 'YouTube 上傳隱私狀態（預設 unlisted，Mo 驗收後再決定公開；排程觸發維持 unlisted）'
+        required: false
+        default: unlisted
+        type: choice
+        options:
+          - unlisted
+          - public
+          - private
+      manual_audio_review_completed:
+        description: 'Mo 已親自看／聽過測試成片並同意正式上傳（人工音訊審核閘門）'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -168,6 +182,10 @@ jobs:
           ASR_WINDOW_SECONDS: '24'
           # 正式渲染預設自動上傳；手動可明確關閉。測試模式由 Python 端強制跳過上傳。
           ENABLE_YOUTUBE_UPLOAD: ${{ github.event_name == 'workflow_dispatch' && (inputs.enable_youtube_upload && 'true' || 'false') || 'true' }}
+          # 上傳隱私狀態：手動派送可選，排程觸發無輸入時維持 unlisted。
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status || 'unlisted' }}
+          # 人工音訊審核：Mo 看過測試成片同意後，派送時勾選帶入。
+          MANUAL_AUDIO_REVIEW_COMPLETED: ${{ inputs.manual_audio_review_completed && '1' || '0' }}
           # Daily 分幕檢查點使用同一個 workflow token 寫入專屬 GitHub Release。
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
