@@ -16,6 +16,20 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
 
+VALID_PRIVACY_STATUSES = ("public", "unlisted", "private")
+
+
+def env_privacy_status():
+    """上傳隱私狀態：YT_PRIVACY_STATUS 環境變數，預設 unlisted。
+
+    正式派送由 workflow_dispatch 的 privacy_status 輸入帶入；排程觸發
+    無輸入時維持既有預設 unlisted（Mo 驗收後再決定公開）。非法值
+    一律退回 unlisted，絕不誤公開。
+    """
+    value = str(os.environ.get("YT_PRIVACY_STATUS") or "unlisted").strip().lower()
+    return value if value in VALID_PRIVACY_STATUSES else "unlisted"
+
+
 def probe_media_duration_seconds(path):
     """ffprobe 讀實際媒體長度（秒）；讀不到回 None，呼叫端不得代填數字。"""
     if not path or not os.path.isfile(path):
