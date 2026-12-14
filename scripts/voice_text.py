@@ -508,7 +508,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
 
     uniform_audio_rate=True 時只保留音高（舊版 B 方案，現已無產線使用，
     僅供測試與相容）。預設逐句都帶 rate，情緒的語速起伏由此承擔；
-    audioConfig 只給統一的 1.25x 基準，不再依情緒加乘。"""
+    audioConfig 只給統一的 1.16x 基準，不再依情緒加乘。"""
     raw = str(text or "")
     rendered = []
     # Slew-rate 狀態：PitchSlewLimiter（單步夾限＋三句動量煞車），跨段落連續。
