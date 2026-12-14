@@ -178,7 +178,7 @@ def _long_description():
         "本集數據（與口播一致）：\nBTC 現價：$47,795（24H +2.82%） • 恐懼貪婪指數 7\n\n"
         "免責聲明：\n本內容不構成投資建議。\n\n"
         "#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛\n\n"
-        "背景音樂：At Rest — Kevin MacLeod（incompetech.com），CC BY 4.0"
+        "背景音樂：Wallpaper — Kevin MacLeod（incompetech.com），CC BY 4.0"
     )
     return "【幣看深潛｜報導與研究整理】本內容為教育與研究整理。\n\n" + v_desc + credits
 
@@ -196,7 +196,7 @@ def test_write_metadata_keeps_full_description(isolated_cwd):
         "00:00 主題動畫片頭", "01:32 恐懼貪婪指數7：極度恐懼",
         "BTC 現價：$47,795（24H +2.82%）", "恐懼貪婪指數 7",
         "#比特幣", "#幣看深潛", "動態影像素材來源與授權",
-        "背景音樂：At Rest",
+        "背景音樂：Wallpaper",
     ):
         assert marker in written, f"missing from metadata file: {marker!r}"
 
