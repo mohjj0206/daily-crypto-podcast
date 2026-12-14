@@ -45,6 +45,11 @@ on:
           - unlisted
           - public
           - private
+      use_azure:
+        description: '測試模式明確指定用 Azure 台灣腔（預設不用，省額度；正式 render 自動用）'
+        required: false
+        default: false
+        type: boolean
       manual_audio_review_completed:
         description: 'Mo 已親自看／聽過測試成片並同意正式上傳（人工音訊審核閘門）'
         required: false
@@ -124,6 +129,9 @@ jobs:
             cache/research_source_health.json
             assets/production_learning_history.json
             assets/broll_learning_policy.json
+            assets/presentation_history.json
+            azure_usage.jsonl
+            .tts_cache
           key: production-learning-v1-${{ runner.os }}-seed
           restore-keys: |
             production-learning-v1-${{ runner.os }}-
@@ -172,6 +180,12 @@ jobs:
         id: build_video
         env:
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          # Azure 額度紀律：test_mode 預設不用 Azure（快取/Google），
+          # 正式 render 自動用；dispatch 勾 use_azure 才在測試時用。
+          USE_AZURE_TTS: ${{ inputs.use_azure && 'true' || 'false' }}
+          TTS_CACHE_DIR: .tts_cache
+          AZURE_USAGE_LEDGER: azure_usage.jsonl
+          PRESENTATION_HISTORY_PATH: assets/presentation_history.json
           # 重用 Muse 寫好的當日劇本快取時，script_writer 會跳過 Gemini 產稿；
           # 沒快取或快取過期時，load_cached_script 會拒絕並走原來路線。
           REUSE_SCRIPT: ${{ steps.reuse_script_decision.outputs.reuse }}
@@ -276,6 +290,9 @@ jobs:
             production_stage_timings.jsonl
             slide_layout_cross_scene_summary.json
             ai_provider_usage.jsonl
+            azure_usage.jsonl
+            assets/presentation_history.json
+            scene_plan.json
             production_telemetry_summary.json
             main_host_reactions.json
             daily_short_host_reactions.json
@@ -317,12 +334,20 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
           STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          # Azure 額度紀律：test_mode 預設不用 Azure（快取/Google），
+          # 正式 render 自動用；dispatch 勾 use_azure 才在測試時用。
+          USE_AZURE_TTS: ${{ inputs.use_azure && 'true' || 'false' }}
+          TTS_CACHE_DIR: .tts_cache
+          AZURE_USAGE_LEDGER: azure_usage.jsonl
+          PRESENTATION_HISTORY_PATH: assets/presentation_history.json
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
       - name: Save cross-run production learning history
         id: save_learning_history
-        if: ${{ always() && inputs.test_mode != true }}
+        # always：TTS 快取/Azure 用量/呈現歷史跨 run 保存（額度紀律+
+        # 輪替）；呈現歷史只在正式 render 寫入，test 不污染輪替。
+        if: ${{ always() }}
         uses: actions/cache/save@v4
         with:
           path: |
@@ -331,6 +356,9 @@ jobs:
             cache/research_source_health.json
             assets/production_learning_history.json
             assets/broll_learning_policy.json
+            assets/presentation_history.json
+            azure_usage.jsonl
+            .tts_cache
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Capture cache-save failure if any
@@ -342,6 +370,12 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build_video.outcome || 'skipped' }}
           STEP_OUTCOMES_JSON: ${{ toJSON(steps) }}
           TEST_MODE: ${{ inputs.test_mode || 'false' }}
+          # Azure 額度紀律：test_mode 預設不用 Azure（快取/Google），
+          # 正式 render 自動用；dispatch 勾 use_azure 才在測試時用。
+          USE_AZURE_TTS: ${{ inputs.use_azure && 'true' || 'false' }}
+          TTS_CACHE_DIR: .tts_cache
+          AZURE_USAGE_LEDGER: azure_usage.jsonl
+          PRESENTATION_HISTORY_PATH: assets/presentation_history.json
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
