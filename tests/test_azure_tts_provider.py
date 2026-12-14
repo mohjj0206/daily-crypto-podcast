@@ -77,6 +77,7 @@ class AzureProviderTest(unittest.TestCase):
         self.assertIn("zh-TW-HsiaoChenNeural", body)
         self.assertIn("rate='+18%'", body)
         self.assertIn("<break", body)  # emotion/pauses preserved
+        self.assertNotIn('rate="1', body)  # no Google-style bare percent rates
         self.assertEqual(result[3], 3.5)
 
     def test_azure_429_falls_back_to_google(self):
