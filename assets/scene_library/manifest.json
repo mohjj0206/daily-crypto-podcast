@@ -13,15 +13,9 @@
     "紐約",
     "金融區",
     "華爾街",
-    "市場",
-    "股市",
-    "美股",
-    "機構",
-    "資金",
     "城市",
     "空拍",
     "金融中心",
-    "盤面",
     "開盤",
     "收盤",
     "manhattan",
@@ -30,8 +24,7 @@
     "wall street",
     "skyline",
     "aerial",
-    "金融",
-    "流動性"
+    "總市值"
    ],
    "entities": [
     "紐約",
@@ -100,7 +93,22 @@
     "s&p 500",
     "虧損",
     "帳面",
-    "清算"
+    "清算",
+    "成交量",
+    "量能",
+    "賣壓",
+    "買盤",
+    "普漲",
+    "反彈",
+    "軋空",
+    "空頭",
+    "多頭",
+    "費率",
+    "資金費率",
+    "總市值",
+    "止血",
+    "過熱",
+    "恐慌"
    ],
    "entities": [
     "那斯達克",
@@ -173,7 +181,8 @@
     "費率",
     "空頭",
     "多頭",
-    "軋空"
+    "軋空",
+    "反彈"
    ],
    "entities": [],
    "source_url": "https://www.pexels.com/video/financial-market-7579577/",
@@ -222,7 +231,10 @@
     "congress",
     "senate",
     "legislation",
-    "washington dc"
+    "washington dc",
+    "穩定幣",
+    "框架",
+    "撥款"
    ],
    "entities": [
     "美國國會",
@@ -282,7 +294,9 @@
     "聯邦公開市場委員會",
     "federal reserve",
     "central bank",
-    "interest rate"
+    "interest rate",
+    "生產者物價",
+    "升息預期"
    ],
    "entities": [
     "聯準會",
@@ -336,7 +350,6 @@
     "減半",
     "區塊獎勵",
     "手續費",
-    "網路",
     "mining",
     "miner",
     "hashrate",
@@ -382,15 +395,12 @@
    "keywords": [
     "手機",
     "交易App",
-    "App",
     "K線",
     "比特幣價格",
-    "價格",
     "買入",
     "賣出",
     "散戶",
     "投資人",
-    "交易",
     "看盤",
     "下單",
     "定投",
@@ -401,7 +411,13 @@
     "bitcoin chart",
     "行情",
     "現貨",
-    "長期持有"
+    "長期持有",
+    "比特幣現價",
+    "反彈",
+    "分批",
+    "不追",
+    "帳面虧損",
+    "比特幣"
    ],
    "entities": [
     "比特幣",
@@ -444,12 +460,7 @@
     "華爾街",
     "紐約",
     "金融區",
-    "機構",
-    "銀行",
     "投行",
-    "資金",
-    "市場",
-    "股市",
     "wall street",
     "new york",
     "financial district"
@@ -506,7 +517,10 @@
     "人潮",
     "wall street",
     "nyse",
-    "new york stock exchange"
+    "new york stock exchange",
+    "ETF資金流",
+    "流入",
+    "流出"
    ],
    "entities": [
     "紐約證券交易所",
@@ -561,7 +575,11 @@
     "市場",
     "nyse",
     "new york stock exchange",
-    "stock exchange"
+    "stock exchange",
+    "ETF資金流",
+    "現貨ETF",
+    "流入",
+    "流出"
    ],
    "entities": [
     "紐約證券交易所",
@@ -705,14 +723,7 @@
     "伺服器",
     "機房",
     "數據中心",
-    "區塊鏈",
     "節點",
-    "網路",
-    "算力",
-    "雲端",
-    "AI",
-    "科技",
-    "基礎設施",
     "駭客",
     "資安",
     "server room",
@@ -904,7 +915,9 @@
     "申請",
     "託管",
     "goldman sachs",
-    "investment bank"
+    "investment bank",
+    "收購",
+    "撤回"
    ],
    "entities": [
     "高盛",
@@ -947,7 +960,10 @@
     "金融區",
     "charging bull",
     "wall street",
-    "bull market"
+    "bull market",
+    "反彈",
+    "普漲",
+    "止血"
    ],
    "entities": [
     "華爾街銅牛",
@@ -1042,7 +1058,11 @@
     "btc",
     "現貨",
     "長期",
-    "定投"
+    "定投",
+    "長期持有",
+    "帳面虧損",
+    "分批",
+    "死忠"
    ],
    "entities": [
     "比特幣",
@@ -1171,7 +1191,10 @@
     "執法",
     "證券",
     "securities and exchange commission",
-    "regulation"
+    "regulation",
+    "穩定幣",
+    "合規",
+    "撤回"
    ],
    "entities": [
     "美國證券交易委員會",
@@ -1214,7 +1237,9 @@
     "二層網路",
     "智能合約",
     "ethereum",
-    "ether"
+    "ether",
+    "以太幣ETF",
+    "以太幣價格"
    ],
    "entities": [
     "以太坊",
@@ -1255,7 +1280,6 @@
     "央行",
     "避險",
     "金價",
-    "資產",
     "gold vault",
     "gold bars",
     "reserve"
@@ -1294,7 +1318,8 @@
     "貨幣政策",
     "通膨",
     "powell",
-    "federal reserve chair"
+    "federal reserve chair",
+    "生產者物價"
    ],
    "entities": [
     "鮑爾",
