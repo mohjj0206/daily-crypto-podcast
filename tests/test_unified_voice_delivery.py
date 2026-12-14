@@ -17,7 +17,7 @@ from media.tts import (
 class UnifiedVoiceDeliveryTests(unittest.TestCase):
     def test_all_channel_programmes_share_taiwan_wavenet_b_a_at_native_1_2x(self):
         self.assertIs(CHANNEL_TTS_PROFILE, DAILY_TTS_PROFILE)
-        self.assertEqual(CHANNEL_TTS_PROFILE["speaking_rate"], 1.2)
+        self.assertEqual(CHANNEL_TTS_PROFILE["speaking_rate"], 1.25)
         self.assertNotIn("uniform_audio_rate", CHANNEL_TTS_PROFILE)
         male = _resolve_voice_settings("男", CHANNEL_TTS_PROFILE)
         female = _resolve_voice_settings("女", CHANNEL_TTS_PROFILE)
@@ -33,14 +33,14 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
             "[serious]這個風險不能忽略。[debate]難道趨勢真的反轉了嗎？"
             "[excited]市場出現超出預期的突破！",
         )
-        self.assertIn('rate="84%"', ssml)
-        self.assertIn('rate="96%"', ssml)
-        self.assertIn('rate="105%"', ssml)
-        self.assertIn('pitch="-3.5st"', ssml)
-        self.assertIn('pitch="+4.0st"', ssml)
-        self.assertIn('pitch="+5.0st"', ssml)
-        self.assertIn('<break time="360ms"/>', ssml)
-        self.assertIn('<break time="100ms"/>', ssml)
+        self.assertIn('rate="94%"', ssml)
+        self.assertIn('rate="104%"', ssml)
+        self.assertIn('rate="106%"', ssml)
+        self.assertIn('pitch="-2.0st"', ssml)
+        self.assertIn('pitch="+0.0st"', ssml)
+        self.assertIn('pitch="+0.5st"', ssml)
+        self.assertIn('<break time="220ms"/>', ssml)
+        self.assertIn('<break time="80ms"/>', ssml)
         self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
             "[analytical]真正重要的是資金流向。"
         ))
@@ -86,7 +86,7 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
                 CHANNEL_TTS_PROFILE, presentation.infer_emotion,
             )
             saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(report["speaking_rate"], 1.2)
+        self.assertEqual(report["speaking_rate"], 1.25)
         self.assertFalse(report["uniform_audio_rate"])
         self.assertEqual(report["segment_count"], 3)
         self.assertEqual(report["measured_audio_duration_seconds"], 7.0)
@@ -100,3 +100,14 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SceneEngineVoiceProfileTests(unittest.TestCase):
+    def test_scene_engine_passes_daily_voice_profile(self):
+        # 2026-12-14 Mo 否決語速太慢根因：scene_engine 漏傳 voice_profile，
+        # 整集落到預設 speaking_rate=1.0（232 字/分鐘）。
+        renderer = Path("media/scene_engine/renderer.py").read_text(
+            encoding="utf-8")
+        self.assertIn("voice_profile=DAILY_TTS_PROFILE", renderer)
+        engine = Path("media_engine.py").read_text(encoding="utf-8")
+        self.assertIn("voice_profile = DAILY_TTS_PROFILE", engine)
