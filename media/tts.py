@@ -414,6 +414,15 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             return None
         rate = settings["azure_rate_percent"]
         inner = ssml_builder(spoken_text) if input_format == "ssml" else None
+        if inner:
+            # Google SSML rate="94%" means 0.94x; Azure reads a bare percent
+            # as a relative increase (+94%), which nearly doubles the pace.
+            # Convert to signed relative percent for Azure.
+            inner = re.sub(
+                r'rate="(\d+(?:\.\d+)?)%"',
+                lambda m: f'rate="{float(m.group(1)) - 100:+.0f}%"',
+                inner,
+            )
         if inner is None:
             import html as _html
             inner = _html.escape(spoken_text, quote=False)
