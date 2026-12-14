@@ -16,15 +16,33 @@ def main():
     if not ids:
         raise SystemExit("YT_VIDEO_IDS 為空")
     youtube = youtube_uploader.build_youtube_client()
+    import time
+
     for video_id in ids:
-        youtube.videos().update(
-            part="status",
-            body={"id": video_id, "status": {"privacyStatus": privacy}},
-        ).execute()
-        resp = youtube.videos().list(part="status,snippet", id=video_id).execute()
-        items = resp.get("items") or []
-        actual = items[0]["status"]["privacyStatus"] if items else "unknown"
-        title = items[0]["snippet"]["title"] if items else ""
+        # 先讀現有 status，保留其他欄位（embeddable/license 等）只改隱私，
+        # 避免部分更新被 API 拒絕或重置。
+        cur = youtube.videos().list(part="status,snippet", id=video_id).execute()
+        items = cur.get("items") or []
+        if not items:
+            raise SystemExit(f"{video_id} 找不到影片")
+        status = dict(items[0].get("status") or {})
+        title = items[0]["snippet"]["title"]
+        print(f"{video_id} before={status.get('privacyStatus')} title={title}")
+        if status.get("privacyStatus") != privacy:
+            status["privacyStatus"] = privacy
+            status.pop("publishAt", None)
+            resp = youtube.videos().update(
+                part="status", body={"id": video_id, "status": status}
+            ).execute()
+            print(f"{video_id} update_response={resp.get('status')}")
+        actual = None
+        for _ in range(12):
+            resp = youtube.videos().list(part="status", id=video_id).execute()
+            items = resp.get("items") or []
+            actual = items[0]["status"]["privacyStatus"] if items else "unknown"
+            if actual == privacy:
+                break
+            time.sleep(5)
         print(f"{video_id} privacy={actual} title={title}")
         if actual != privacy:
             raise SystemExit(f"{video_id} 隱私狀態未改為 {privacy}（實際 {actual}）")
