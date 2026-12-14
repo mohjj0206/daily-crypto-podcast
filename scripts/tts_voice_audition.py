@@ -1,4 +1,4 @@
-"""Generate isolated, comparable Google WaveNet prosody audition samples."""
+"""Generate isolated, comparable voice audition samples (Google + Azure zh-TW)."""
 from __future__ import annotations
 import base64, html, json, os, re, shutil, subprocess, urllib.error, urllib.request
 from pathlib import Path
@@ -48,6 +48,68 @@ VARIANTS = {
     "C_chirp3_orus_kore_1_2x": {"label": "C｜Chirp 3 HD Orus／Kore｜保留音高 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_orus_kore"},
     "D_chirp3_puck_zephyr_1_2x": {"label": "D｜Chirp 3 HD Puck／Zephyr｜保留音高 1.2 倍", "mode": "pitch_preserved", "rate": 1.0, "stretch": 1.2, "voice_profile": "chirp3_puck_zephyr"},
 }
+
+AZURE_VOICES = {"female": "zh-TW-HsiaoChenNeural", "male": "zh-TW-YunJheNeural"}
+AZURE_RATE = "+18%"
+DIALOGUE = [
+    ("female", "喵嗚，各位觀眾晚安，我是以太喵。今天比特幣又跌了，槓桿洗掉一百億美元，你的錢包還好嗎？"),
+    ("male", "汪，我是比特汪。喵，洗掉一百億，我的狗糧錢是不是也一起被洗掉了？"),
+    ("female", "放心，你的狗糧是現貨，沒開槓桿，洗不掉。會被洗掉的，都是借錢放大部位的人。"),
+    ("male", "那我是不是應該趁便宜，把狗糧一次買滿？"),
+    ("female", "先別衝。長期持有、現貨定投，不短線投機，這是我們頻道的老規矩。跌的時候分批買，漲的時候不追高。"),
+    ("male", "懂了，紀律比預測重要。那我先去把狗糧分批下單了。"),
+    ("female", "去吧。記住，市場每天都有新故事，但你的計畫不用每天改。我們明天見，喵。"),
+]
+
+def _semantic_inner(text: str) -> str:
+    pieces = re.split(r"([，、；：。！？])", text)
+    pauses = {"，": 180, "、": 130, "；": 240, "：": 260, "。": 340, "！": 360, "？": 400}
+    output = []
+    for piece in pieces:
+        if piece:
+            output.append(html.escape(piece))
+            if piece in pauses:
+                output.append('<break time="' + str(pauses[piece]) + 'ms"/>')
+    return "".join(output)
+
+def azure_ssml(text: str, voice: str, rate: str = AZURE_RATE) -> str:
+    return ("<speak version='1.0' xml:lang='zh-TW'><voice name='" + voice + "'>"
+            "<prosody rate='" + rate + "'>" + _semantic_inner(text) + "</prosody></voice></speak>")
+
+def synth_azure(text: str, voice: str, api_key: str, region: str, rate: str = AZURE_RATE) -> bytes:
+    endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1"
+    request = urllib.request.Request(
+        endpoint, data=azure_ssml(text, voice, rate).encode("utf-8"), method="POST",
+        headers={"Ocp-Apim-Subscription-Key": api_key,
+                 "Content-Type": "application/ssml+xml",
+                 "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
+                 "User-Agent": "daily-crypto-podcast-audition"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
+
+def _generate_azure(api_key: str, region: str) -> dict:
+    files = {}
+    parts = []
+    for role in ("male", "female"):
+        path = OUT_DIR / ("azure_" + role + ".mp3")
+        path.write_bytes(synth_azure(SAMPLES[role], AZURE_VOICES[role], api_key, region))
+        parts.append(path)
+        files[role] = {"voice": AZURE_VOICES[role], "file": path.name, "duration_seconds": _duration(path)}
+    combined = OUT_DIR / "azure_hsiaochen_yunjhe.mp3"
+    _combine(parts, combined)
+    dialogue_parts = []
+    for index, (role, text) in enumerate(DIALOGUE, 1):
+        path = OUT_DIR / ("azure_dialogue_%02d_%s.mp3" % (index, role))
+        path.write_bytes(synth_azure(text, AZURE_VOICES[role], api_key, region))
+        dialogue_parts.append(path)
+    dialogue = OUT_DIR / "azure_dialogue.mp3"
+    _combine(dialogue_parts, dialogue)
+    return {"name": "azure_zh_tw", "label": "Azure 台灣腔 HsiaoChen／YunJhe｜語速 +18%",
+            "status": "success", "mode": "azure_ssml", "rate": AZURE_RATE, "region": region,
+            "voices": files, "combined_file": combined.name, "duration_seconds": _duration(combined),
+            "dialogue_file": dialogue.name, "dialogue_duration_seconds": _duration(dialogue),
+            "dialogue_script": [{"role": r, "text": t} for r, t in DIALOGUE]}
+
 
 def _post_json(url: str, payload: dict, headers: dict, timeout: int = 45) -> bytes:
     request = urllib.request.Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
@@ -125,6 +187,9 @@ def _generate_variant(api_key: str, name: str, variant: dict) -> dict:
 
 def main() -> int:
     key = os.environ.get("GOOGLE_TTS_KEY", "").strip()
+    azure_key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
+    azure_region = os.environ.get("AZURE_SPEECH_REGION", "eastasia").strip() or "eastasia"
+    only = os.environ.get("TTS_AUDITION_ONLY", "").strip().lower()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     report = {
         "title": "幣看深潛 TTS 第二輪試音比較", "provider": "Google Cloud TTS WaveNet + Chirp 3 HD",
@@ -143,7 +208,9 @@ def main() -> int:
             "本流程只生成試聽檔，不修改正式 TTS，不執行 Daily、Mini Story 或 YouTube 上傳。",
         ],
     }
-    if not key:
+    if only == "azure":
+        report["profiles"] = []
+    elif not key:
         report["profiles"] = [{"name": n, "label": v["label"], "status": "skipped", "reason": "缺少 GOOGLE_TTS_KEY"} for n, v in VARIANTS.items()]
     else:
         for name, variant in VARIANTS.items():
@@ -151,6 +218,20 @@ def main() -> int:
                 report["profiles"].append(_generate_variant(key, name, variant))
             except (urllib.error.HTTPError, urllib.error.URLError, KeyError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
                 report["profiles"].append({"name": name, "label": variant["label"], "status": "failed", "error": str(exc)[:1200]})
+    if only in ("", "azure"):
+        if not azure_key:
+            report["profiles"].append({"name": "azure_zh_tw", "label": "Azure 台灣腔 HsiaoChen／YunJhe", "status": "skipped", "reason": "缺少 AZURE_SPEECH_KEY"})
+        else:
+            try:
+                report["profiles"].append(_generate_azure(azure_key, azure_region))
+            except (urllib.error.HTTPError, urllib.error.URLError, KeyError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+                detail = str(exc)
+                if isinstance(exc, urllib.error.HTTPError):
+                    try:
+                        detail += " " + exc.read().decode("utf-8", "replace")[:500]
+                    except Exception:
+                        pass
+                report["profiles"].append({"name": "azure_zh_tw", "label": "Azure 台灣腔 HsiaoChen／YunJhe", "status": "failed", "error": detail[:1200]})
     (OUT_DIR / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = ["# 幣看深潛 TTS 第二輪試音結果", "", "四組都先播比特汪，再播以太喵。所有版本最終語速均為 1.2 倍。", "", "| 組別 | 測試差異 | 狀態 | 雙主持人音檔 |", "|---|---|---|---|"]
     for item in report["profiles"]:
@@ -160,7 +241,7 @@ def main() -> int:
     lines += ["", "## 新音色特別提醒", "", "- E/F 為 cmn-CN 中國普通話 Chirp 3 HD，主要比較音色自然度與角色表現；若口音不符合頻道定位，即使聲音更自然也不應直接採用。", "- A/B 以 Google 原生 1.2 倍合成；C/D 以原速合成後使用保留音高的 atempo=1.2。", "", "## 試音稿", "", "**比特汪：** " + SAMPLES["male"], "", "**以太喵：** " + SAMPLES["female"], "", "## 公平比較方式", "", "- A 對 B：比較台灣國語 WaveNet 不同男聲，女聲維持同一音色。", "- A/B 對 C/D：比較新一代 Chirp 3 HD 的自然度是否值得接受口音差異。", "", "- 另外留意台灣口音、數字清晰度、RSI／MVRV Z-Score／ETF 等術語，以及兩位主持人的角色辨識度。", "- C 若有金屬感、顫動或尾音破碎，請直接判定不適合。", "", "本流程不會變更正式影片配音或字幕時間軸，也不會上傳 YouTube。"]
     (OUT_DIR / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not any(item["status"] == "success" for item in report["profiles"]):
-        raise SystemExit("沒有任何一組 TTS 試音成功；請檢查 GOOGLE_TTS_KEY 與 Actions log。")
+        raise SystemExit("沒有任何一組 TTS 試音成功；請檢查 GOOGLE_TTS_KEY / AZURE_SPEECH_KEY 與 Actions log。")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
