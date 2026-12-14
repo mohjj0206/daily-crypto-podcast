@@ -102,10 +102,10 @@ class TestMultiLayerSfxEngine(unittest.TestCase):
         self.assertEqual(cue_map[42.0], "chime")
 
     def test_real_bgm_replaces_synthesized_pad_and_carries_credit(self):
-        # 真實錄音墊音（Kevin MacLeod《At Rest》，CC BY）取代合成正弦墊音；
+        # 真實錄音墊音（Kevin MacLeod《Wallpaper》（Mo 16:03 換掉太空靈的 At Rest），CC BY）取代合成正弦墊音；
         # 說明欄必須有署名，否則授權不完整。
         credit = audio.bgm_attribution_text()
-        self.assertIn("At Rest", credit)
+        self.assertIn("Wallpaper", credit)
         self.assertIn("Kevin MacLeod", credit)
         self.assertIn("CC BY", credit)
         bgm_path = ROOT / "assets" / "audio" / "custom_bgm.mp3"
