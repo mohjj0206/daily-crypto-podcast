@@ -103,3 +103,22 @@ def test_attribution_lines_dedupe_and_skip_public_domain(tmp_path):
                for line in lines)
     assert any("Alice" in line for line in lines)
     assert not any("Own work" in line for line in lines)
+
+
+def test_generic_keywords_alone_never_match():
+    # Mo 2026-12-14 否決硬湊：泛用詞疊加（區塊鏈+網路+科技+市場+資金）
+    # 不構成相關性，伺服器/代碼類素材不得靠泛用詞上片。
+    from media.scene_engine.library import Library, LibraryItem
+    lib = Library(items=[LibraryItem(
+        id="server_room", type="video", file="s.mp4",
+        keywords=["伺服器", "機房", "區塊鏈", "網路", "科技"])])
+    assert lib.match("區塊鏈網路科技市場資金流向值得關注") == []
+    assert lib.match("這次駭客攻擊打進交易所機房，伺服器被入侵")
+
+
+def test_ascii_keyword_word_boundary():
+    from media.scene_engine.library import Library, LibraryItem
+    lib = Library(items=[LibraryItem(
+        id="ai_chip", type="video", file="a.mp4",
+        keywords=["AI", "晶片", "輝達"])])
+    assert lib.match("available supply remains tight") == []
