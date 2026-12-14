@@ -442,7 +442,7 @@ def mux_speaker_avatars(
     try:
         result = subprocess.run(
             command, check=not capture_output, capture_output=capture_output,
-            text=capture_output, timeout=max(600, int(base_duration * 3.0)),
+            text=capture_output, timeout=max(900, int(base_duration * 6.0)),
         )
     except Exception:
         record_stage(
