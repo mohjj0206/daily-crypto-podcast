@@ -1536,6 +1536,7 @@ def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
             "TORCH_HOME": str(workspace / ".cache" / "torch"),
             "HF_HOME": str(workspace / ".cache" / "huggingface"),
             "TEST_MODE": "true",
+            "TTS_RATE_PROFILE": "book",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",

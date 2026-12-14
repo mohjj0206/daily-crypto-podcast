@@ -109,6 +109,8 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
           HF_HOME: ${{ github.workspace }}/.cache/huggingface

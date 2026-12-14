@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   audition:
-    name: Generate second-round WaveNet and Chirp 3 HD voice comparison
+    name: Generate Azure zh-TW voice audition (HsiaoChen / YunJhe)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -27,6 +27,9 @@ jobs:
       - name: Generate second-round voice audition samples
         env:
           GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          TTS_AUDITION_ONLY: azure
           TTS_AUDITION_OUTPUT_DIR: tts_voice_audition
         run: python scripts/tts_voice_audition.py
 
