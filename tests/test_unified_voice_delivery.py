@@ -17,7 +17,7 @@ from media.tts import (
 class UnifiedVoiceDeliveryTests(unittest.TestCase):
     def test_all_channel_programmes_share_taiwan_wavenet_b_a_at_native_1_2x(self):
         self.assertIs(CHANNEL_TTS_PROFILE, DAILY_TTS_PROFILE)
-        self.assertEqual(CHANNEL_TTS_PROFILE["speaking_rate"], 1.25)
+        self.assertEqual(CHANNEL_TTS_PROFILE["speaking_rate"], 1.16)
         self.assertNotIn("uniform_audio_rate", CHANNEL_TTS_PROFILE)
         male = _resolve_voice_settings("男", CHANNEL_TTS_PROFILE)
         female = _resolve_voice_settings("女", CHANNEL_TTS_PROFILE)
@@ -86,7 +86,7 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
                 CHANNEL_TTS_PROFILE, presentation.infer_emotion,
             )
             saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(report["speaking_rate"], 1.25)
+        self.assertEqual(report["speaking_rate"], 1.16)
         self.assertFalse(report["uniform_audio_rate"])
         self.assertEqual(report["segment_count"], 3)
         self.assertEqual(report["measured_audio_duration_seconds"], 7.0)
