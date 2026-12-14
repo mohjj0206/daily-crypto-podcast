@@ -273,7 +273,22 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         slide_of_segment.append(current_slide)
     groups = _group_segments(dialogues, durations, slide_of_segment)
     library = load_library("assets/scene_library")
-    scenes = plan_scenes(groups, library)
+    # 呈現輪替歷史（近 14 集）：repo 內 assets/presentation_history.json，
+    # workflow 以 actions/cache 跨 run 保存；正式 render 才寫入本集，
+    # test render 只讀不寫，避免測試污染輪替。
+    from media.scene_engine import presentation as _pres
+    _hist_path = os.environ.get(
+        "PRESENTATION_HISTORY_PATH", "assets/presentation_history.json")
+    _history = _pres.load_history(_hist_path)
+    scenes = plan_scenes(groups, library, presentation_history=_history)
+    _combos = [sc["presentation"]["combo"] for sc in scenes
+               if sc.get("presentation")]
+    print(f"[SceneEngine] 呈現輪替：{_combos}（歷史 {len(_history)} 集）")
+    if not is_test and _combos:
+        try:
+            _pres.record_history(_hist_path, today_str, _combos)
+        except OSError as _e:
+            print(f"[SceneEngine] 呈現歷史寫入失敗（不擋片）：{_e}")
     for scene, group in zip(scenes, groups):
         scene["slide"] = group["slide"]
         slide_title = slide_titles[group["slide"] - 1] \
@@ -375,7 +390,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         clips.append(clip_path)
         dur = float(scene["duration_sec"])
         layout = scene["scene_type"]
-        if scene["scene_type"] == "chart":
+        if scene["scene_type"] in ("chart", "bignum") and scene.get("presentation"):
+            layout = "chart_" + scene["presentation"]["combo"].replace("/", "_")
+        elif scene["scene_type"] == "chart":
             layout = "chart_" + str(
                 (scene.get("chart_spec") or {}).get("chart_type") or "bar")
         elif scene["scene_type"] in ("video", "photo"):
