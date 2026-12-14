@@ -656,7 +656,7 @@ def render_presentation(spec: dict, presentation: dict,
 
 
 def render_presentation_frames(spec, presentation, out_dir,
-                               emphasis_at_sec=0.0, fps=12, ramp_sec=1.6):
+                               emphasis_at_sec=0.0, fps=30, ramp_sec=1.6):
     """強調幀序列：emphasis 前弱化、ramp 內逐項揭示/count-up（<=2s）。"""
     ramp_sec = min(max(ramp_sec, 0.1), 2.0)
     out = Path(out_dir)
@@ -668,7 +668,7 @@ def render_presentation_frames(spec, presentation, out_dir,
         t = i / fps
         progress = 0.0 if t <= emphasis_at_sec else min(
             1.0, (t - emphasis_at_sec) / ramp_sec)
-        progress = 1 - (1 - progress) ** 2
+        progress = progress * progress * (3 - 2 * progress)  # smoothstep
         # 強調前先弱化整張出現（下限 0.3），不可空白幕等強調
         # （GitHub test render 實幀：ranking 幕強調前整幕空白）。
         progress = 0.3 + 0.7 * progress
