@@ -11,6 +11,7 @@ text_safe_side；排版時文字區塊放在主體的對側空白區，空間不
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -59,11 +60,88 @@ def choose_text_side(subject_box, text_safe_side=None):
     return "tl"
 
 
-def text_box_geometry(side, width, line_count):
+PAD_X = 44  # 文字框左右內距，文字永遠不貼框緣
+
+
+def _measure(text, size, bold=True):
+    d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    return d.textlength(text, font=_font(size, bold))
+
+
+def _tokens(text):
+    """切詞供換行：英數串（含小數/千分位/百分比）不拆，中文逐字。"""
+    return re.findall(r"[A-Za-z0-9][A-Za-z0-9,._%+-]*|.", text)
+
+
+def wrap_text(text, size, max_width, bold=True):
+    """依實測寬度換行；任何一行都不超過 max_width（零截斷保證）。"""
+    lines, cur = [], ""
+    for tok in _tokens(str(text)):
+        cand = cur + tok
+        if cur and _measure(cand, size, bold) > max_width:
+            lines.append(cur.rstrip())
+            cur = tok.lstrip()
+        else:
+            cur = cand
+    if cur.strip():
+        lines.append(cur.rstrip())
+    return lines or [""]
+
+
+def _fit_wrapped(text, sizes, max_width, max_lines, bold=True):
+    """由大到小試字級，選第一個能塞進 max_lines 的；最小字級仍塞不下
+    就用最小字級全行數（框高長高），絕不切字。"""
+    for size in sizes:
+        wrapped = wrap_text(text, size, max_width, bold)
+        # 避免尾行只剩一個字（「…美／元」）：寧可縮一級字。
+        orphan = len(wrapped) > 1 and len(wrapped[-1]) <= 1
+        if len(wrapped) <= max_lines and not orphan:
+            return size, wrapped
+    size = sizes[-1]
+    return size, wrap_text(text, size, max_width, bold)
+
+
+def layout_text_band(kicker, title, lines, width, visible_lines=None):
+    """量測＋換行後的文字區塊版式（draw 與 geometry 共用同一真相）。
+
+    Mo 2026-12-14 16:03：標題框切字零容忍——標題自動縮字換行（≤2 行
+    優先）、數字行同樣量測換行，框高依實際行數長高。
+    """
+    inner = width - 2 * PAD_X
+    shown = len(lines) if visible_lines is None else visible_lines
+    kicker_size = 38 if width >= 600 else 32
+    title_sizes = [62, 56, 50, 46, 42, 38, 34] if width >= 760 else \
+        [52, 48, 44, 40, 36, 33] if width >= 600 else [44, 40, 37, 34, 31]
+    title_size, title_lines = _fit_wrapped(title, title_sizes, inner, 2)
+    line_sizes = [46, 42, 38, 35, 32] if width >= 600 else [40, 37, 34, 31]
+    wrapped_lines = []
+    for ln in lines:
+        size, wrapped = _fit_wrapped(ln, line_sizes, inner, 2, bold=False)
+        wrapped_lines.append((size, wrapped))
+    title_h = int(title_size * 1.28) * len(title_lines)
+    body_h = 0
+    for i in range(shown):
+        size, wrapped = wrapped_lines[i]
+        body_h += int(size * 1.32) * len(wrapped) + 14
+    height = 32 + 50 + title_h + (18 + body_h if shown else 26)
+    return {
+        "kicker_size": kicker_size, "title_size": title_size,
+        "title_lines": title_lines, "lines": wrapped_lines,
+        "shown": shown, "height": height, "inner_width": inner,
+    }
+
+
+def text_box_geometry(side, width, line_count=None, *, height=None,
+                      spec=None):
     """文字區塊像素框 [x0,y0,x1,y1]（與 draw_text_band 同一幾何）。"""
-    band_h = 196 + 60 * line_count
+    if height is None and spec is not None:
+        height = layout_text_band(spec.get("kicker", ""), spec["title"],
+                                  list(spec.get("lines") or [])[:3],
+                                  width)["height"]
+    if height is None:
+        height = 196 + 60 * (line_count or 0)
     x = 56 if side == "tl" else W - 56 - width
-    return [x, 52, x + width, 52 + band_h]
+    return [x, 52, x + width, 52 + height]
 
 
 def boxes_overlap(a, b):
@@ -77,13 +155,14 @@ def subject_box_px(subject_box):
             subject_box[2] * W, subject_box[3] * H]
 
 
-def fit_text_width(side, subject_box, line_count, max_width=980):
-    """縮小文字寬度直到不與主體框重疊；最小 560，再小就只留標題（呼叫端處理）。"""
+def fit_text_width(side, subject_box, line_count, max_width=980, spec=None):
+    """縮小文字寬度直到不與主體框重疊；文字本身靠換行/縮字保證不切字，
+    所以寬度可以放心縮到避開主體為止（最小 440）。"""
     subj = subject_box_px(subject_box)
     width = max_width
     while width > 440:
         if subj is None or not boxes_overlap(
-                text_box_geometry(side, width, line_count), subj):
+                text_box_geometry(side, width, line_count, spec=spec), subj):
             return width
         width -= 40
     return width
@@ -92,26 +171,35 @@ def fit_text_width(side, subject_box, line_count, max_width=980):
 def draw_text_band(im, side, kicker, title, lines, width=980,
                    highlight_idx=None, visible_lines=None):
     """半透明文字區塊；visible_lines 控制逐項出現，highlight_idx 為目前
-    講到的那一行（強調色左 bar＋底線＋亮字），其餘行弱化。"""
+    講到的那一行（強調色底＋亮字），其餘行弱化。文字經量測換行，
+    任何一行都不超出框內寬（零截斷）。"""
+    layout = layout_text_band(kicker, title, lines, width, visible_lines)
     d = ImageDraw.Draw(im, "RGBA")
-    shown = len(lines) if visible_lines is None else visible_lines
-    x0, y0, x1, y1 = text_box_geometry(side, width, shown)
+    x0, y0, x1, y1 = text_box_geometry(side, width,
+                                       height=layout["height"])
     d.rounded_rectangle([x0, y0, x1, y1], 24, fill=(10, 16, 30, 208))
-    title_size = 62 if width >= 760 else 52 if width >= 600 else 44
-    _text(d, (x0 + 44, y0 + 32), kicker, 38 if width >= 600 else 32,
+    _text(d, (x0 + PAD_X, y0 + 32), kicker, layout["kicker_size"],
           (255, 190, 60))
-    _text(d, (x0 + 44, y0 + 82), title, title_size, (255, 255, 255))
-    y = y0 + 170
-    visible = shown
-    for i, ln in enumerate(lines):
-        if i < visible:
-            if i == highlight_idx:
-                d.rounded_rectangle([x0 + 24, y - 4, x1 - 24, y + 54], 12,
-                                    fill=(228, 87, 46, 235))
-                _text(d, (x0 + 44, y), ln, 48 if width >= 600 else 40, (255, 255, 255))
-            else:
-                _text(d, (x0 + 44, y), ln, 46 if width >= 600 else 40, (200, 210, 226))
-        y += 60
+    y = y0 + 82
+    for tl in layout["title_lines"]:
+        _text(d, (x0 + PAD_X, y), tl, layout["title_size"],
+              (255, 255, 255))
+        y += int(layout["title_size"] * 1.28)
+    y += 18
+    for i, (size, wrapped) in enumerate(layout["lines"]):
+        if i >= layout["shown"]:
+            break
+        block_h = int(size * 1.32) * len(wrapped)
+        if i == highlight_idx:
+            d.rounded_rectangle([x0 + 24, y - 6, x1 - 24, y + block_h + 4],
+                                12, fill=(228, 87, 46, 235))
+            color = (255, 255, 255)
+        else:
+            color = (200, 210, 226)
+        for wl in wrapped:
+            _text(d, (x0 + PAD_X, y), wl, size, color, bold=False)
+            y += int(size * 1.32)
+        y += 14
     return im
 
 
@@ -132,8 +220,11 @@ def emphasis_schedule(scene, lines):
         at = dur * (0.22 + 0.58 * (i + 1) / max(1, n))
         events.append({"at_sec": round(min(at, dur - 0.6), 3),
                        "kind": "line", "line_idx": i})
-    events.append({"at_sec": round(emph, 3), "kind": "focus",
-                   "line_idx": None})
+    # Mo 2026-12-14 16:05 定死：聚焦強調只用在自製圖表/統計表；
+    # 素材影片與真實照片幕自然播放，不做聚焦/圈選/推近。
+    if scene.get("scene_type") in ("chart", "bignum"):
+        events.append({"at_sec": round(emph, 3), "kind": "focus",
+                       "line_idx": None})
     events.sort(key=lambda e: e["at_sec"])
     return events, emph
 
@@ -152,7 +243,11 @@ def _stage_overlays(spec, side, width, lines, events, work_dir):
                        lines, width, highlight_idx=hl,
                        visible_lines=visible)
         # 裁到文字框大小再疊加：全幅 overlay 逐幀混合是編碼瓶頸。
-        bx0, by0, bx1, by1 = text_box_geometry(side, width, visible)
+        bx0, by0, bx1, by1 = text_box_geometry(
+            side, width,
+            height=layout_text_band(spec.get("kicker", ""),
+                                    spec["title"], lines, width,
+                                    visible)["height"])
         path = os.path.join(work_dir, f"overlay_{idx}.png")
         ov.crop((bx0, by0, bx1, by1)).save(path)
         start = ev["at_sec"]
@@ -160,33 +255,6 @@ def _stage_overlays(spec, side, width, lines, events, work_dir):
                if idx + 1 < len(dur_events) else 10 ** 9)
         stages.append((path, start, end, bx0, by0))
     return stages
-
-
-def _focus_overlay(subject_box, work_dir):
-    """主體聚焦框 overlay：強調色圓角框＋四角括號，不遮主體本身。"""
-    if not subject_box:
-        return None
-    if (subject_box[2] - subject_box[0]) > 0.62 or \
-            (subject_box[3] - subject_box[1]) > 0.65:
-        return None  # 主體幾乎滿幅時圈選框只會變成大框框，改靠推鏡聚焦
-    x0, y0, x1, y1 = subject_box_px(subject_box)
-    pad = 26
-    x0, y0 = max(8, x0 - pad), max(8, y0 - pad)
-    x1, y1 = min(W - 8, x1 + pad), min(H * 0.80, y1 + pad)
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ov, "RGBA")  # 裁切後回傳 (path,x,y)
-    d.rounded_rectangle([x0, y0, x1, y1], 28, outline=(255, 190, 60, 255),
-                        width=7)
-    arm = 64
-    for cx, cy, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1),
-                           (x0, y1, 1, -1), (x1, y1, -1, -1)):
-        d.line([(cx, cy), (cx + dx * arm, cy)], fill=(228, 87, 46, 255),
-               width=12)
-        d.line([(cx, cy), (cx, cy + dy * arm)], fill=(228, 87, 46, 255),
-               width=12)
-    path = os.path.join(work_dir, "focus.png")
-    ov.crop((int(x0), int(y0), int(x1), int(y1))).save(path)
-    return path, int(x0), int(y0)
 
 
 def _run(cmd):
@@ -226,7 +294,7 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
     subject_box = scene.get("subject_box")
     side = choose_text_side(subject_box, scene.get("text_safe_side"))
     lines = list(spec.get("lines") or [])[:3]
-    width = fit_text_width(side, subject_box, len(lines))
+    width = fit_text_width(side, subject_box, len(lines), spec=spec)
     # 縮到最小仍重疊：減少行數（只留標題），絕不壓主體。
     while lines and subject_box and boxes_overlap(
             text_box_geometry(side, width, len(lines)),
@@ -236,8 +304,8 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         "scene_type": kind,
         "duration_sec": dur,
         "text_side": side,
-        "text_box_px": text_box_geometry(side, width, len(lines))
-        if spec.get("title") else None,
+        "text_box_px": text_box_geometry(side, width, spec={
+            **spec, "lines": lines}) if spec.get("title") else None,
         "subject_box_px": subject_box_px(subject_box),
     }
     meta["text_overlaps_subject"] = bool(
@@ -254,7 +322,7 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
           "bignum_spec", "subject_box", "emphasis_at_sec",
           "usable_range_sec")},
         sort_keys=True, ensure_ascii=False, default=str).encode()
-        + b"|compose-v2-dynamic").hexdigest()
+        + b"|compose-v3-nofocus-wrap").hexdigest()
     hash_path = out_path + ".hash"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 10000:
         try:
@@ -272,33 +340,31 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
     meta["emphasis_at_sec"] = round(emph, 3)
     stages = _stage_overlays(spec, side, width, lines, events, work_dir) \
         if kind in ("video", "photo") else []
-    focus_path = _focus_overlay(subject_box, work_dir) \
-        if kind in ("video", "photo") else None
     preset = os.environ.get("SCENE_ENCODE_PRESET", "veryfast")
 
     def overlay_chain(base_label, first_input_idx):
-        """把逐階段文字 overlay＋聚焦框疊到 base_label，回傳 (inputs, filters, out_label)。"""
+        """逐階段文字 overlay 淡入＋輕微上滑（easing），數字不硬跳。
+
+        每個 overlay 輸入 setpts 對齊其出現時刻，fade alpha 0.35s；
+        y 位置由 +18px 以二次 easing 收斂到定位。
+        """
         inputs, filters = [], []
         cur = base_label
         idx = first_input_idx
         for path, start, end, ox, oy in stages:
-            inputs += ["-loop", "1", "-framerate", "2", "-i", path]
+            inputs += ["-loop", "1", "-framerate", "30", "-i", path]
             nxt = f"ov{idx}"
-            enable = f"between(t,{start:.3f},{min(end, dur):.3f})"
+            # 前一階段多留 0.35s 與新階段交叉淡化，標題不閃爍
+            enable = f"between(t,{start:.3f},{min(end + 0.35, dur):.3f})"
+            prog = f"min(max((t-{start:.3f})/0.35,0),1)"
+            yexpr = f"{oy}+18*pow(1-{prog},2)"
             filters.append(
-                f"[{cur}][{idx}:v]overlay={ox}:{oy}:enable='{enable}'[{nxt}]")
+                f"[{idx}:v]format=rgba,setpts=PTS+{start:.3f}/TB,"
+                f"fade=t=in:st={start:.3f}:d=0.35:alpha=1[ovf{idx}]")
+            filters.append(
+                f"[{cur}][ovf{idx}]overlay={ox}:y='{yexpr}':"
+                f"enable='{enable}'[{nxt}]")
             cur, idx = nxt, idx + 1
-        if focus_path:
-            fpath, fx, fy = focus_path
-            inputs += ["-loop", "1", "-framerate", "2", "-i", fpath]
-            filters.append(
-                f"[{idx}:v]format=rgba,fade=t=in:st={emph:.3f}:d=0.35:"
-                f"alpha=1,fade=t=out:st={min(dur - 0.4, emph + 2.6):.3f}:"
-                f"d=0.4:alpha=1[focusov]")
-            filters.append(
-                f"[{cur}][focusov]overlay={fx}:{fy}:enable='between(t,"
-                f"{emph:.3f},{min(dur, emph + 3.0):.3f})'[vfocus]")
-            cur = "vfocus"
         return inputs, filters, cur
 
     if kind == "video":
@@ -308,23 +374,18 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         avail = (float(usable[1]) if usable[1] else src_dur) - start
         stretch = min(max(dur / avail, 1.0), 2.0) if avail > 0 else 1.0
         need_src = dur / stretch
-        # 聚焦推近：scale 放大 12% 後 crop 窗口在強調時刻往主體中心移動，
-        # 不是整幕無意義緩慢縮放。
+        # 素材影片自然播放（Mo 16:05）：不推近、不圈選；只做全幅裁切，
+        # 裁切中心偏向主體確保主體完整入鏡。
         if subject_box:
-            scx = (subject_box[0] + subject_box[2]) / 2.0
-            scy = min((subject_box[1] + subject_box[3]) / 2.0, 0.72)
+            scx = min(max((subject_box[0] + subject_box[2]) / 2.0, 0.3), 0.7)
+            scy = min(max((subject_box[1] + subject_box[3]) / 2.0, 0.3), 0.7)
         else:
-            scx, scy = 0.5, 0.45
-        big_w, big_h = int(W * 1.12), int(H * 1.12)
-        prog = f"min(max((t-{emph:.3f})/0.45,0),1)"
-        cx = f"({big_w}/2+({scx:.3f}*{big_w}-{big_w}/2)*{prog})"
-        cy = f"({big_h}/2+({scy:.3f}*{big_h}-{big_h}/2)*{prog})"
+            scx, scy = 0.5, 0.5
         base = (f"[0:v]trim=start={start}:duration={need_src},"
                 f"setpts=(PTS-STARTPTS)*{stretch},"
-                f"scale={big_w}:{big_h}:force_original_aspect_ratio=increase,"
-                f"crop={big_w}:{big_h},fps={FPS},"
-                f"crop={W}:{H}:x='min(max({cx}-{W}/2,0),{big_w - W})':"
-                f"y='min(max({cy}-{H}/2,0),{big_h - H})'[v0]")
+                f"scale={W}:{H}:force_original_aspect_ratio=increase,"
+                f"crop={W}:{H}:x='(iw-{W})*{scx:.3f}':"
+                f"y='(ih-{H})*{scy:.3f}',fps={FPS}[v0]")
         ov_inputs, ov_filters, out_label = overlay_chain("v0", 1)
         vf = ";".join([base] + ov_filters
                       + [f"[{out_label}]format=yuv420p[v]"])
@@ -364,16 +425,12 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
                 im = im.resize((W, H), Image.LANCZOS)
         img_path = os.path.join(work_dir, "scene.png")
         im.convert("RGB").resize((2240, 1260), Image.LANCZOS).save(img_path)
-        # 聚焦推近：強調時刻 0.45s 內快速推向主體（照片）/數字中心
-        # （bignum），前後只有輕微呼吸感位移，禁止整幕慢縮放充數。
-        if subject_box and kind == "photo":
-            scx = (subject_box[0] + subject_box[2]) / 2.0
-            scy = min((subject_box[1] + subject_box[3]) / 2.0, 0.50)
-        else:
-            scx, scy = 0.5, 0.46
+        # 真實照片自然呈現（Mo 16:05）：不推近不圈選，靜態全幅；
+        # 動態來自數字行逐項淡入。只有自製 bignum 做聚焦推近。
+        scx, scy = 0.5, 0.46
         ef = int(emph * FPS)
         prog = f"min(max((on-{ef})/14,0),1)"
-        z = f"1.02+0.10*{prog}+0.01*on/{frames}"
+        z = (f"1.0+0.10*{prog}" if kind == "bignum" else "1.0")
         x = (f"(iw/2+({scx:.3f}*iw-iw/2)*{prog})-(iw/zoom/2)")
         y = (f"(ih/2+({scy:.3f}*ih-ih/2)*{prog})-(ih/zoom/2)")
         base = (f"[0:v]zoompan=z='{z}':x='{x}':y='{y}':d={frames}:"
