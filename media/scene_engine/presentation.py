@@ -185,14 +185,32 @@ def _canvas(title, source):
 
 
 def _count_up(display: str, value: float, progress: float) -> str:
-    """數字 count-up：progress<1 時顯示部分值（保留原格式的小數位）。"""
+    """數字 count-up：progress<1 時顯示部分值，保留單位後綴與小數位。
+
+    display 形如 "70 億美元"/"+49.3%"/"46,930美元"：只對數值部分
+    count-up，單位不消失（GitHub test render 實幀抓到中途變裸數字）。
+    """
     if progress >= 1:
         return display
+    import re as _re
+    m = _re.match(r"^([+-]?[\d,]+(?:\.\d+)?)(.*)$", str(display).strip())
+    suffix = m.group(2) if m else ""
     shown = value * progress
-    if "." in display:
-        dec = len(display.split(".")[1].rstrip("%億萬美元"))
-        return f"{shown:,.{min(dec,2)}f}"
-    return f"{shown:,.0f}"
+    # value 與 display 數值量級不同時（如 value=7e9、display="70 億"）
+    # 以 display 數值為準 count-up，避免顯示天文數字。
+    if m:
+        try:
+            disp_val = float(m.group(1).replace(",", ""))
+            if disp_val and abs(value) > abs(disp_val) * 100:
+                shown = disp_val * progress
+                value = disp_val
+        except ValueError:
+            pass
+    num = m.group(1) if m else ""
+    if "." in num:
+        dec = len(num.split(".")[1])
+        return f"{shown:,.{min(dec,2)}f}{suffix}"
+    return f"{shown:,.0f}{suffix}"
 
 
 def _reveal(i: int, n: int, emphasis: float) -> float:
@@ -651,6 +669,9 @@ def render_presentation_frames(spec, presentation, out_dir,
         progress = 0.0 if t <= emphasis_at_sec else min(
             1.0, (t - emphasis_at_sec) / ramp_sec)
         progress = 1 - (1 - progress) ** 2
+        # 強調前先弱化整張出現（下限 0.3），不可空白幕等強調
+        # （GitHub test render 實幀：ranking 幕強調前整幕空白）。
+        progress = 0.3 + 0.7 * progress
         path = out / f"frame_{i:03d}.png"
         render_presentation(spec, presentation, progress).save(path)
         frames.append(str(path))
