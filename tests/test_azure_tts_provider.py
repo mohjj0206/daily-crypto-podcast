@@ -57,13 +57,13 @@ class AzureProviderTest(unittest.TestCase):
     def test_voices_and_rates(self):
         self.assertEqual(AZURE_VOICE_PROFILE["female"], "zh-TW-HsiaoChenNeural")
         self.assertEqual(AZURE_VOICE_PROFILE["male"], "zh-TW-YunJheNeural")
-        self.assertEqual(DAILY_TTS_PROFILE["azure_rate_percent"], 18)
-        self.assertEqual(BOOK_TTS_PROFILE["azure_rate_percent"], 5)
+        self.assertEqual(DAILY_TTS_PROFILE["azure_rate_percent"], 22)
+        self.assertEqual(BOOK_TTS_PROFILE["azure_rate_percent"], 8)
         female = _resolve_voice_settings("女", DAILY_TTS_PROFILE)
         self.assertEqual(female["azure_voice"], "zh-TW-HsiaoChenNeural")
         with mock.patch.dict(os.environ, {"TTS_RATE_PROFILE": "book"}):
             book = _resolve_voice_settings("男", DAILY_TTS_PROFILE)
-        self.assertEqual(book["azure_rate_percent"], 5)
+        self.assertEqual(book["azure_rate_percent"], 8)
         self.assertEqual(book["speaking_rate"], 1.0)
 
     def test_azure_primary_ssml(self):
@@ -75,7 +75,7 @@ class AzureProviderTest(unittest.TestCase):
         self.assertIn("eastasia.tts.speech.microsoft.com", req.full_url)
         body = req.data.decode("utf-8")
         self.assertIn("zh-TW-HsiaoChenNeural", body)
-        self.assertIn("rate='+18%'", body)
+        self.assertIn("rate='+22%'", body)
         self.assertIn("<break", body)  # emotion/pauses preserved
         self.assertNotIn('rate="1', body)  # no Google-style bare percent rates
         self.assertEqual(result[3], 3.5)
