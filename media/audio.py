@@ -27,12 +27,14 @@ SFX_DEFAULT_GAINS = {
     # chime -22.7、riser -21.0、transition -22.7 dB；增益按此換算。
     # 舊值（0.075～0.155）混入後只剩 -35～-44 dBFS，比口播間隙的
     # 底噪（約 -42 dBFS）還低，實際聽不到，才會以為整支片沒有音效。
-    "whoosh": 0.40,
-    "pop": 0.30,
-    "impact": 0.45,
-    "chime": 0.65,
-    "riser": 0.55,
-    "transition": 0.65,
+    # Mo 2026-12-14 16:03：切換音效難聽——整體降增益、只在重點強調
+    # 時刻出現（renderer 不再每幕 whoosh），柔和不刺耳。
+    "whoosh": 0.16,
+    "pop": 0.10,
+    "impact": 0.22,
+    "chime": 0.30,
+    "riser": 0.25,
+    "transition": 0.30,
 }
 
 # 背景墊音：手機喇叭也要聽得到的音量。墊音本身均值約 -22 dBFS，
@@ -139,13 +141,13 @@ def _whoosh_samples():
         state = (1664525 * state + 1013904223) & 0xFFFFFFFF
         noise = (state / 2147483648.0) - 1.0
         # 先升後降的鐘形包絡，中段 0.42 處最強。
-        envelope = math.sin(math.pi * progress) ** 1.55
-        cutoff = 0.04 + 0.24 * math.sin(math.pi * progress)
+        envelope = math.sin(math.pi * progress) ** 2.2
+        cutoff = 0.02 + 0.10 * math.sin(math.pi * progress)
         low1 += cutoff * (noise - low1)
         low2 += (cutoff * 0.35) * (low1 - low2)
         band = low1 - low2
-        sub_sweep = math.sin(2 * math.pi * (95.0 + 75.0 * progress) * moment) * 0.18
-        samples.append((band * 1.45 + sub_sweep) * envelope * 0.78)
+        sub_sweep = math.sin(2 * math.pi * (80.0 + 40.0 * progress) * moment) * 0.06
+        samples.append((band * 0.9 + sub_sweep) * envelope * 0.6)
     return samples, rate
 
 
@@ -159,12 +161,12 @@ def _pop_samples():
     for index in range(count):
         moment = index / rate
         progress = moment / seconds
-        freq = 440.0 + 520.0 * (1.0 - math.exp(-16.0 * progress))
+        freq = 520.0 + 260.0 * (1.0 - math.exp(-10.0 * progress))
         phase += 2 * math.pi * freq / rate
-        attack = min(1.0, moment / 0.004)
-        decay = math.exp(-26.0 * moment)
-        overtone = 0.24 * math.sin(2.0 * phase)
-        samples.append((math.sin(phase) + overtone) * attack * decay * 0.65)
+        attack = min(1.0, moment / 0.012)
+        decay = math.exp(-18.0 * moment)
+        overtone = 0.08 * math.sin(2.0 * phase)
+        samples.append((math.sin(phase) + overtone) * attack * decay * 0.45)
     return samples, rate
 
 
