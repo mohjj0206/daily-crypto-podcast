@@ -320,9 +320,9 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         {k: scene.get(k) for k in
          ("scene_type", "duration_sec", "text_spec", "chart_spec",
           "bignum_spec", "subject_box", "emphasis_at_sec",
-          "usable_range_sec")},
+          "usable_range_sec", "presentation", "presentation_spec")},
         sort_keys=True, ensure_ascii=False, default=str).encode()
-        + b"|compose-v3-nofocus-wrap").hexdigest()
++ b"|compose-v4-presentation-rotate").hexdigest()
     hash_path = out_path + ".hash"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 10000:
         try:
@@ -394,14 +394,25 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
                             "-t", str(dur), "-an", "-c:v", "libx264",
                             "-preset", preset, "-crf", "20", out_path])
         meta["video_stretch"] = round(stretch, 3)
-    elif kind == "chart" and scene.get("chart_spec"):
+    elif (kind == "chart" and scene.get("chart_spec")) or (
+            kind == "bignum" and scene.get("presentation")):
         # 圖表整張先出現（弱化），講到關鍵數字時 highlight 快速亮起
         # （<=2s ramp），之後聚焦推近——不再是靜圖縮放。
+        # 呈現輪替（presentation）優先：依數據性質選的格式逐項揭示/
+        # count-up，全部在安全區內（zoom 不裁切）。
         from . import charts as chart_mod
         frames_dir = os.path.join(work_dir, "chart_frames")
-        manifest = chart_mod.render_chart_frames(
-            scene["chart_spec"], frames_dir, emphasis_at_sec=emph,
-            fps=12, ramp_sec=1.2)
+        if scene.get("presentation"):
+            from . import presentation as pres_mod
+            manifest = pres_mod.render_presentation_frames(
+                scene.get("presentation_spec") or scene["chart_spec"],
+                scene["presentation"], frames_dir,
+                emphasis_at_sec=emph, fps=12, ramp_sec=1.2)
+            meta["presentation"] = scene["presentation"]["combo"]
+        else:
+            manifest = chart_mod.render_chart_frames(
+                scene["chart_spec"], frames_dir, emphasis_at_sec=emph,
+                fps=12, ramp_sec=1.2)
         frame_count = len(manifest["frames"])
         hold = max(0.0, dur - frame_count / 12.0)
         ef = int(emph * FPS)
