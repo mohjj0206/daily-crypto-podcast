@@ -50,6 +50,7 @@ class LibraryItem:
     source_url: str = ""
     creator: str = ""
     license: str = ""
+    license_url: str = ""
     attribution_required: bool = False
     credit_line: str = ""
     width: int | None = None
@@ -196,6 +197,7 @@ def _scene_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
         source_url=str(raw.get("source_url") or ""),
         creator=str(raw.get("creator") or ""),
         license=str(raw.get("license") or ""),
+        license_url=str(raw.get("license_url") or ""),
         attribution_required=bool(raw.get("attribution_required")),
         credit_line=str(raw.get("credit_line") or raw.get("credit") or ""),
         width=raw.get("width"), height=raw.get("height"),
@@ -229,6 +231,7 @@ def _pinned_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
         source_url=str(raw.get("source_url") or ""),
         creator=str(raw.get("creator") or ""),
         license=str(raw.get("license") or ""),
+        license_url=str(raw.get("license_url") or ""),
         attribution_required=bool(raw.get("attribution_required")),
         credit_line=str(raw.get("credit") or raw.get("credit_line") or ""),
         width=raw.get("width"), height=raw.get("height"),
