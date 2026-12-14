@@ -2,6 +2,12 @@ name: Azure TTS EP02 Sample
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/azure-tts-ep02-sample]
+    paths:
+      - azure_tts_ep02/synth.py
+      - azure_tts_ep02/lines.json
+      - .github/workflows/azure_tts_ep02.yml
 
 permissions:
   contents: write
