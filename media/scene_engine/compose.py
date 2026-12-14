@@ -322,7 +322,7 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
           "bignum_spec", "subject_box", "emphasis_at_sec",
           "usable_range_sec", "presentation", "presentation_spec")},
         sort_keys=True, ensure_ascii=False, default=str).encode()
-+ b"|compose-v4-presentation-rotate").hexdigest()
++ b"|compose-v5-smooth30-no-duplicate").hexdigest()
     hash_path = out_path + ".hash"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 10000:
         try:
@@ -407,21 +407,25 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
             manifest = pres_mod.render_presentation_frames(
                 scene.get("presentation_spec") or scene["chart_spec"],
                 scene["presentation"], frames_dir,
-                emphasis_at_sec=emph, fps=12, ramp_sec=1.2)
+                emphasis_at_sec=emph, fps=FPS, ramp_sec=1.2)
             meta["presentation"] = scene["presentation"]["combo"]
         else:
             manifest = chart_mod.render_chart_frames(
                 scene["chart_spec"], frames_dir, emphasis_at_sec=emph,
-                fps=12, ramp_sec=1.2)
+                fps=FPS, ramp_sec=1.2)
         frame_count = len(manifest["frames"])
-        hold = max(0.0, dur - frame_count / 12.0)
+        hold = max(0.0, dur - frame_count / float(FPS))
         ef = int(emph * FPS)
-        z = f"1.0+0.055*min(max((on-{ef})/14,0),1)"
+        # 聚焦縮放 smoothstep easing（起訖都緩），24 幀完成，避免線性
+        # 14 幀的頓挫感（Mo 2026-12-15：動畫鈍鈍卡卡）。
+        _p = f"min(max((on-{ef})/24,0),1)"
+        _e = f"({_p}*{_p}*(3-2*{_p}))"
+        z = f"1.0+0.055*{_e}"
         vf = (f"tpad=stop_mode=clone:stop_duration={hold:.3f},fps={FPS},"
-              f"scale=2240:1260,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':"
+              f"scale=2560:1440,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':"
               f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
               f"format=yuv420p[v]")
-        _run(["ffmpeg", "-y", "-v", "error", "-framerate", "12",
+        _run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS),
               "-i", os.path.join(frames_dir, "frame_%03d.png"),
               "-filter_complex", f"[0:v]{vf}", "-map", "[v]",
               "-t", str(dur), "-an", "-c:v", "libx264",
@@ -440,7 +444,8 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         # 動態來自數字行逐項淡入。只有自製 bignum 做聚焦推近。
         scx, scy = 0.5, 0.46
         ef = int(emph * FPS)
-        prog = f"min(max((on-{ef})/14,0),1)"
+        _p = f"min(max((on-{ef})/24,0),1)"
+        prog = f"({_p}*{_p}*(3-2*{_p}))"
         z = (f"1.0+0.10*{prog}" if kind == "bignum" else "1.0")
         x = (f"(iw/2+({scx:.3f}*iw-iw/2)*{prog})-(iw/zoom/2)")
         y = (f"(ih/2+({scy:.3f}*ih-ih/2)*{prog})-(ih/zoom/2)")
