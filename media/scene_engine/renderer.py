@@ -423,6 +423,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             W, H, INTRO_ANIM, FPS, frame_count,
             box_width_ratio=0.40, box_height_ratio=0.62)
         _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
+        # Hook 漲跌幅以旁白為準（即時 mdata 會與劇本數字不一致：
+        # 2026-12-14 Hook +1.09% vs 旁白 +0.39% 實測）。
+        from media.scene_engine.numbers import extract_numbers as _extract
+        for _n in _extract(dialogues[0][1] if dialogues else ""):
+            if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+                _pct = _n.value
+                break
         hook_stat = build_hook_stat_line(
             presentation.format_usd(_price) if _price not in (None, "") else None,
             _pct, _fng if _fng is not None else mdata.get("fng_num"))
@@ -476,7 +483,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     sfx_cues = plan_episode_sfx_cues(
         scene_starts, reveal_cues=[], scene_roles=[],
         reaction_intervals=reactions)
-    actual_duration = intro_dur + speech_duration + outro_pause + outro_duration
+    # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
+    actual_duration = intro_dur + speech_duration + outro_duration
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
         mixed_audio_path="podcast_bed.mp3",
@@ -513,7 +521,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     chapter_entries, chapter_lines = build_daily_chapters(
         slide_start_times, slide_titles, slide_count,
         has_intro_video=has_intro, intro_animation_duration=INTRO_ANIM,
-        outro_start_seconds=intro_dur + speech_duration + outro_pause,
+        outro_start_seconds=intro_dur + speech_duration,
         video_duration_seconds=actual_duration)
     from media.audio import embed_chapters_into_mp4
     chapter_mux = embed_chapters_into_mp4("output.mp4", chapter_entries)
