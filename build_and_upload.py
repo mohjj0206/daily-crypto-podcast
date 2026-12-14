@@ -434,6 +434,7 @@ def main():
                         short_title=youtube_uploader.build_daily_short_title(sdata),
                         description=standalone_description,
                         asset="Daily Shorts（主片失敗時獨立發布）",
+                        privacy_status=youtube_uploader.env_privacy_status(),
                     )
                     short_report["short_upload"] = {
                         "status": "uploaded_standalone", "video_id": standalone_id,
@@ -599,6 +600,7 @@ def main():
             short_description_suffix=broll_credits,
             short_asset="Daily Shorts",
             engagement_comment=first_comment,
+            privacy_status=youtube_uploader.env_privacy_status(),
         )
         main_video_id = upload_result["main_video_id"]
     else:
