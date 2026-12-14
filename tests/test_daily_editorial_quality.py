@@ -144,7 +144,7 @@ class DailyEditorialQualityTests(unittest.TestCase):
         # C 方案：audioConfig 只給統一 1.2x 基準，情緒的語速起伏由逐句 SSML 承擔。
         # 第四輪收緊後 serious 為 92%/-1.5st（舊表 84%/-3.5st）。
         from presentation import build_ssml_inner
-        self.assertEqual(DAILY_TTS_PROFILE["speaking_rate"], 1.2)
+        self.assertEqual(DAILY_TTS_PROFILE["speaking_rate"], 1.25)
         self.assertNotIn("uniform_audio_rate", DAILY_TTS_PROFILE)
         ssml = build_ssml_inner("[serious]BTC 目前下跌 3.5%")
         self.assertIn('rate="92%"', ssml)
