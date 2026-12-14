@@ -166,9 +166,17 @@ def _estimate_duration(segment: dict) -> float:
 
 def plan_episode(segments: list[dict], library: Library | None, *,
                  min_real_ratio: float = 0.6,
-                 max_reuse: int = 2) -> dict:
+                 max_reuse: int = 3) -> dict:
     """回傳 {scenes, stats, violations}。scenes 為幕計畫 list[dict]。"""
     segments = list(segments or [])
+    # 同一分鏡（slide）的主題文字：抽象旁白（「費率貼地的好處是…」）本身
+    # 沒有具體關鍵字時，用同主題上下文選材，而不是硬湊無關影片或降級
+    # 靜態大字（Mo 2026-12-14 否決硬湊素材）。
+    slide_texts: dict = {}
+    for seg in segments:
+        slide_texts.setdefault(seg.get("slide"), []).append(
+            str(seg.get("text") or ""))
+    slide_texts = {k: " ".join(v) for k, v in slide_texts.items()}
     usage: dict[str, int] = {}
     scenes: list[dict] = []
 
@@ -194,7 +202,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             exclude.add(prev_asset_id)
         matches = library.match(_match_text(text), exclude_ids=exclude,
                                 limit=8,
-                                min_score=1 if allow_weak else 6)
+                                min_score=3 if allow_weak else 6)
         if not matches:
             return None
         # 實體命中優先；否則分數接近時偏好影片（動態素材為主體）
@@ -281,6 +289,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             scene["reason"] = "no_material_match:downgrade_bignum"
         else:
             weak = pick_match(text, prev_asset_id, allow_weak=True)
+            if not weak:
+                topic_text = slide_texts.get(segment.get("slide"), "")
+                if topic_text and topic_text != text:
+                    weak = pick_match(topic_text, prev_asset_id,
+                                      allow_weak=False)
+                    if weak:
+                        assign_material(
+                            scene, weak,
+                            f"topic_inherit:{','.join(weak.reasons)}")
+                        scenes.append(scene)
+                        continue
             if weak:
                 assign_material(scene, weak,
                                 f"downgrade_weak_match:{','.join(weak.reasons)}")
@@ -311,7 +330,13 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors
         matches = library.match(_match_text(scene["text"]),
                                 exclude_ids=exclude, limit=8,
-                                min_score=3 if allow_weak else 6)
+                                min_score=5 if allow_weak else 6)
+        if not matches:
+            topic = slide_texts.get(scene["_segment"].get("slide"), "")
+            if topic:
+                matches = library.match(_match_text(topic),
+                                        exclude_ids=exclude, limit=8,
+                                        min_score=6)
         if not matches:
             return False
         release_material(scene)
@@ -386,7 +411,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
 
 def plan_scenes(segments: list[dict], library: Library | None, *,
                 min_real_ratio: float = 0.6,
-                max_reuse: int = 2) -> list[dict]:
+                max_reuse: int = 3) -> list[dict]:
     """幕計畫 list[dict]（需要 stats/violations 時用 plan_episode）。"""
     return plan_episode(segments, library, min_real_ratio=min_real_ratio,
                         max_reuse=max_reuse)["scenes"]
