@@ -1,0 +1,359 @@
+"""素材庫載入＋關鍵字／實體匹配。
+
+鐵則：render 只讀事前備好的素材庫，不呼叫外部搜尋；配不到相關素材
+就降級，絕不拿無關 B-roll 充數——因此 match 有相關性門檻，門檻以下
+不回傳（寧缺勿濫）。
+
+支援兩種 manifest 格式，統一成 LibraryItem：
+1. assets/scene_library/manifest.json
+   {schema_version, items:[{id,type,file,title_zh,keywords[],entities[],
+    source_url,creator,license,attribution_required,credit_line,width,
+    height,duration_sec,usable_range_sec,subject_box,text_safe_side,sha256}]}
+2. assets/pinned_photos/manifest.json（既有 photos 格式，轉成同一結構，
+   pinned=True）
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# 計分（可解釋）：實體精確命中是最強訊號；單一泛用關鍵字不足以通過門檻。
+SCORE_ENTITY_EXACT = 10
+SCORE_PINNED_BONUS = 2
+SCORE_PREFER_TYPE_BONUS = 2
+MIN_MATCH_SCORE = 6
+# 泛用幣種/資產名：旁白幾乎每集都提，不算特定實體命中。
+GENERIC_ENTITIES = {
+    "比特幣", "以太幣", "以太坊", "bitcoin", "ethereum", "btc", "eth",
+    "sol", "索拉納", "solana", "瑞波幣", "xrp", "狗狗幣", "doge",
+    "加密貨幣", "crypto", "黃金", "gold", "美元", "usd",
+}
+
+
+def _keyword_score(keyword: str) -> int:
+    """越長越具體的關鍵字分數越高（比特幣=3、比特幣挖礦機房=5）。"""
+    length = len(keyword.strip())
+    if length < 2:
+        return 1
+    return 2 + min(length, 8) // 2
+
+
+@dataclass
+class LibraryItem:
+    id: str
+    type: str                      # 'video' | 'photo'
+    file: str                      # manifest 內的相對路徑
+    title_zh: str = ""
+    keywords: list[str] = field(default_factory=list)
+    entities: list[str] = field(default_factory=list)
+    source_url: str = ""
+    creator: str = ""
+    license: str = ""
+    attribution_required: bool = False
+    credit_line: str = ""
+    width: int | None = None
+    height: int | None = None
+    duration_sec: float | None = None
+    usable_range_sec: list | None = None
+    subject_box: dict | None = None
+    text_safe_side: str | None = None
+    sha256: str = ""
+    pinned: bool = False
+    path: str = ""                 # 解析後的絕對路徑（給 compose 用）
+    exclude_keywords: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        from dataclasses import asdict
+        return asdict(self)
+
+
+@dataclass
+class Match:
+    item: LibraryItem
+    score: float
+    reasons: list[str] = field(default_factory=list)
+
+    @property
+    def has_entity_hit(self) -> bool:
+        return any(r.startswith("entity_exact:") for r in self.reasons)
+
+
+@dataclass
+class Library:
+    items: list[LibraryItem] = field(default_factory=list)
+    root: str = ""
+    warnings: list[str] = field(default_factory=list)
+
+    def __len__(self) -> int:
+        return len(self.items)
+
+    def __iter__(self):
+        return iter(self.items)
+
+    def get(self, item_id: str) -> LibraryItem | None:
+        for item in self.items:
+            if item.id == item_id:
+                return item
+        return None
+
+    def by_type(self, item_type: str) -> list[LibraryItem]:
+        return [i for i in self.items if i.type == item_type]
+
+    def match(self, text: str, *, prefer_type: str | None = None,
+              exclude_ids=(), limit: int = 5,
+              min_score: float = MIN_MATCH_SCORE) -> list[Match]:
+        """依關鍵字／實體命中計分；低於 min_score 不回傳。
+
+        min_score 參數供 planner 降級路徑查弱匹配用，預設門檻勿調低
+        用於正常選材（寧缺勿濫）。
+        """
+        return _match_items(self.items, text, prefer_type=prefer_type,
+                            exclude_ids=exclude_ids, limit=limit,
+                            min_score=min_score)
+
+
+def _match_items(items, text, *, prefer_type, exclude_ids, limit, min_score):
+    if not text:
+        return []
+    haystack = text.lower()
+    excluded = set(exclude_ids or ())
+    results: list[Match] = []
+    for item in items:
+        if item.id in excluded:
+            continue
+        if any(kw and kw.lower() in haystack for kw in item.exclude_keywords):
+            continue
+        score = 0.0
+        reasons: list[str] = []
+        entity_hits: set[str] = set()
+        for entity in item.entities:
+            if entity and len(entity.strip()) >= 2 and entity.lower() in haystack:
+                if entity.lower() in entity_hits:
+                    continue
+                entity_hits.add(entity.lower())
+                # 泛用幣種名不是「特定實體」：每集旁白都提比特幣，若給實體
+                # 高分，礦機/錢包會贏過塞勒照片與盤面影片（2026-12-14
+                # 真實劇本實測）。泛用名只給關鍵字分，特定人名/機構才給
+                # 實體分，且越長越具體分數越高。
+                if entity.strip().lower() in GENERIC_ENTITIES:
+                    gained = _keyword_score(entity.strip())
+                    score += gained
+                    reasons.append(f"keyword:{entity}(+{gained})")
+                else:
+                    gained = SCORE_ENTITY_EXACT + min(len(entity.strip()), 6)
+                    score += gained
+                    reasons.append(f"entity_exact:{entity}")
+        seen_kw: set[str] = set()
+        for keyword in item.keywords:
+            kw = (keyword or "").strip()
+            if not kw or kw.lower() in seen_kw or kw.lower() in entity_hits:
+                continue  # 與實體命中同字串不重複計分
+            seen_kw.add(kw.lower())
+            if kw.lower() in haystack:
+                gained = _keyword_score(kw)
+                score += gained
+                reasons.append(f"keyword:{kw}(+{gained})")
+        if score <= 0:
+            continue
+        if item.pinned:
+            score += SCORE_PINNED_BONUS
+            reasons.append(f"pinned(+{SCORE_PINNED_BONUS})")
+        if prefer_type and item.type == prefer_type:
+            score += SCORE_PREFER_TYPE_BONUS
+            reasons.append(f"prefer_type:{prefer_type}(+{SCORE_PREFER_TYPE_BONUS})")
+        if score >= min_score:
+            results.append(Match(item=item, score=score, reasons=reasons))
+    results.sort(key=lambda m: (-m.score, not m.item.pinned, m.item.id))
+    return results[:limit]
+
+
+def match(library: Library, text: str, *, prefer_type: str | None = None,
+          exclude_ids=(), limit: int = 5,
+          min_score: float = MIN_MATCH_SCORE) -> list[Match]:
+    """模組層級便利函式，等同 library.match(...)。"""
+    if library is None:
+        return []
+    return library.match(text, prefer_type=prefer_type, exclude_ids=exclude_ids,
+                         limit=limit, min_score=min_score)
+
+
+def _scene_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
+    item_id = str(raw.get("id") or "").strip()
+    file_name = str(raw.get("file") or "").strip()
+    if not item_id or not file_name:
+        return None
+    item_type = str(raw.get("type") or "").strip().lower()
+    if item_type == "image":
+        item_type = "photo"
+    if item_type not in ("video", "photo"):
+        return None
+    return LibraryItem(
+        id=item_id, type=item_type, file=file_name,
+        title_zh=str(raw.get("title_zh") or raw.get("title") or ""),
+        keywords=[str(k) for k in raw.get("keywords") or []],
+        entities=[str(e) for e in raw.get("entities") or []],
+        source_url=str(raw.get("source_url") or ""),
+        creator=str(raw.get("creator") or ""),
+        license=str(raw.get("license") or ""),
+        attribution_required=bool(raw.get("attribution_required")),
+        credit_line=str(raw.get("credit_line") or raw.get("credit") or ""),
+        width=raw.get("width"), height=raw.get("height"),
+        duration_sec=raw.get("duration_sec"),
+        usable_range_sec=raw.get("usable_range_sec"),
+        subject_box=raw.get("subject_box"),
+        text_safe_side=raw.get("text_safe_side"),
+        sha256=str(raw.get("sha256") or ""),
+        pinned=bool(raw.get("pinned")),
+        path=str((manifest_dir / file_name).resolve()),
+        exclude_keywords=[str(k) for k in raw.get("exclude_keywords") or []],
+    )
+
+
+def _pinned_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
+    """既有 pinned_photos photos 格式 -> LibraryItem（pinned=True）。"""
+    item_id = str(raw.get("pinned_id") or raw.get("id") or "").strip()
+    file_name = str(raw.get("file") or "").strip()
+    if not item_id or not file_name:
+        return None
+    aliases = [str(a) for a in raw.get("aliases") or []]
+    entities = [str(raw.get(k)) for k in ("entity", "entity_zh") if raw.get(k)]
+    entities.extend(aliases)
+    keywords = list(aliases)
+    if raw.get("entity_zh"):
+        keywords.append(str(raw["entity_zh"]))
+    return LibraryItem(
+        id=item_id, type="photo", file=file_name,
+        title_zh=str(raw.get("entity_zh") or raw.get("entity") or item_id),
+        keywords=keywords, entities=entities,
+        source_url=str(raw.get("source_url") or ""),
+        creator=str(raw.get("creator") or ""),
+        license=str(raw.get("license") or ""),
+        attribution_required=bool(raw.get("attribution_required")),
+        credit_line=str(raw.get("credit") or raw.get("credit_line") or ""),
+        width=raw.get("width"), height=raw.get("height"),
+        sha256=str(raw.get("sha256") or ""),
+        pinned=True,
+        path=str((manifest_dir / file_name).resolve()),
+    )
+
+
+def _load_manifest(path: Path, library: Library, seen_ids: set[str],
+                   seen_sha: set[str] | None = None) -> None:
+    seen_sha = seen_sha if seen_sha is not None else set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        library.warnings.append(f"manifest_unreadable:{path}:{exc}")
+        return
+    if not isinstance(data, dict):
+        library.warnings.append(f"manifest_not_object:{path}")
+        return
+    for raw in data.get("items") or data.get("assets") or []:
+        if isinstance(raw, dict):
+            item = _scene_item(raw, path.parent)
+            if item is None:
+                library.warnings.append(f"item_skipped:{path}:{raw.get('id')}")
+            elif item.id not in seen_ids and not (
+                    item.sha256 and item.sha256 in seen_sha):
+                # 同一張照片在 scene_library 與 pinned 各一份時只留一份，
+                # 避免重用上限被雙 id 繞過（2026-12-14 高盛/聯準會實測）。
+                seen_ids.add(item.id)
+                if item.sha256:
+                    seen_sha.add(item.sha256)
+                library.items.append(item)
+    for raw in data.get("photos") or []:
+        if isinstance(raw, dict):
+            item = _pinned_item(raw, path.parent)
+            if item is None:
+                library.warnings.append(f"photo_skipped:{path}:{raw.get('pinned_id')}")
+            elif item.id not in seen_ids and not (
+                    item.sha256 and item.sha256 in seen_sha):
+                # 同一張照片在 scene_library 與 pinned 各一份時只留一份，
+                # 避免重用上限被雙 id 繞過（2026-12-14 高盛/聯準會實測）。
+                seen_ids.add(item.id)
+                if item.sha256:
+                    seen_sha.add(item.sha256)
+                library.items.append(item)
+
+
+def load_library(root) -> Library:
+    """載入素材庫。root 可為 repo 根目錄、scene_library 目錄或 manifest 路徑。
+
+    同時合併 scene_library 與 pinned_photos（id 重複時 scene_library 優先）。
+    找不到任何 manifest 時回傳空 Library 並在 warnings 說明，不 raise——
+    planner 會據此走降級路徑，由上層決定是否大聲失敗。
+    """
+    root_path = Path(root).expanduser()
+    library = Library(root=str(root_path))
+    candidates: list[Path] = []
+    if root_path.is_file() and root_path.suffix == ".json":
+        candidates.append(root_path)
+        candidates.append(root_path.parent.parent / "pinned_photos" / "manifest.json")
+    else:
+        candidates.extend([
+            root_path / "assets" / "scene_library" / "manifest.json",
+            root_path / "scene_library" / "manifest.json",
+            root_path / "manifest.json",
+            root_path / "assets" / "pinned_photos" / "manifest.json",
+            root_path / "pinned_photos" / "manifest.json",
+            root_path.parent / "pinned_photos" / "manifest.json",
+        ])
+    seen_paths: set[Path] = set()
+    seen_ids: set[str] = set()
+    seen_sha: set[str] = set()
+    loaded_any = False
+    for candidate in candidates:
+        resolved = candidate.resolve() if candidate.exists() else candidate
+        if resolved in seen_paths or not candidate.is_file():
+            continue
+        seen_paths.add(resolved)
+        loaded_any = True
+        _load_manifest(candidate, library, seen_ids, seen_sha)
+    if not loaded_any:
+        library.warnings.append(f"no_manifest_found:{root_path}")
+    return library
+
+
+def attribution_lines(items) -> list[str]:
+    """產生說明欄署名行（去重、只列需要署名者）。
+
+    items 可為 LibraryItem、Match 或含 credit_line/creator 的 dict。
+    CC BY 類授權即使 attribution_required 未標也列入（授權要求優先）。
+    """
+    lines: list[str] = []
+    seen: set[str] = set()
+    for entry in items or []:
+        item = entry.item if isinstance(entry, Match) else entry
+        if isinstance(item, dict):
+            get = item.get
+            item_id = str(get("id") or "")
+            required = bool(get("attribution_required"))
+            credit = str(get("credit_line") or get("credit") or "")
+            creator = str(get("creator") or "")
+            title = str(get("title_zh") or get("title") or "")
+            license_name = str(get("license") or "")
+            source_url = str(get("source_url") or "")
+        else:
+            item_id = getattr(item, "id", "")
+            required = bool(getattr(item, "attribution_required", False))
+            credit = getattr(item, "credit_line", "") or ""
+            creator = getattr(item, "creator", "") or ""
+            title = getattr(item, "title_zh", "") or ""
+            license_name = getattr(item, "license", "") or ""
+            source_url = getattr(item, "source_url", "") or ""
+        license_requires = license_name.upper().startswith("CC BY")
+        if not (required or license_requires):
+            continue
+        if item_id and item_id in seen:
+            continue
+        seen.add(item_id)
+        line = credit or " / ".join(p for p in (title, creator) if p)
+        if not line:
+            continue
+        if license_name and license_name not in line:
+            line = f"{line}（{license_name}）"
+        if source_url and source_url not in line:
+            line = f"{line} {source_url}"
+        lines.append(line)
+    return lines
