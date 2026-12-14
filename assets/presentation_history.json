@@ -1,0 +1,11 @@
+[
+  {
+    "date": "2026-12-14",
+    "combos": [
+      "bar_compare/full",
+      "price_change/full",
+      "index_gauge/full",
+      "amount_compare/full"
+    ]
+  }
+]

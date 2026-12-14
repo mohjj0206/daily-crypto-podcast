@@ -40,6 +40,27 @@ _azure_disabled_reason = None
 # 全域節流：請求起始間隔至少 3.2 秒，429 時退避重試，仍失敗才切 Google。
 _azure_request_lock = threading.Lock()
 _azure_last_request_at = 0.0
+# Azure 額度紀律（Mo 2026-12-15 00:08）：失敗上限/用量記帳，見
+# media/azure_budget.py。連續失敗 2 次停用本集 Azure 切 Google；
+# 429 單段最多重試 1 次；test_mode 預設不用 Azure。
+try:
+    from media import azure_budget as _azure_budget
+except Exception:  # pragma: no cover - 直接以模組檔執行時
+    import azure_budget as _azure_budget  # type: ignore
+_azure_retry_policy = _azure_budget.RetryPolicy()
+_azure_ledger = None
+_azure_ledger_lock = threading.Lock()
+
+
+def _get_azure_ledger():
+    global _azure_ledger
+    with _azure_ledger_lock:
+        if _azure_ledger is None:
+            _azure_ledger = _azure_budget.UsageLedger(
+                os.environ.get("AZURE_USAGE_LEDGER",
+                               "azure_usage.jsonl").strip()
+                or "azure_usage.jsonl")
+        return _azure_ledger
 
 # 主持人語音設定：要換台灣語音只改這一個常數（再由 _resolve_voice_settings
 # 讀取）。現行：女聲 cmn-TW-Wavenet-A（以太喵）、男聲 cmn-TW-Wavenet-B（比特汪），
@@ -412,6 +433,20 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         region = os.environ.get("AZURE_SPEECH_REGION", "eastasia").strip() or "eastasia"
         if not key or _azure_disabled_reason:
             return None
+        # 額度紀律：test_mode 預設不用 Azure（快取/Google），正式或
+        # dispatch 明確 use_azure 才用；用量 >=95% 自動切 Google。
+        _ledger = _get_azure_ledger()
+        _decision = _azure_budget.decide_engine(
+            test_mode=_azure_budget.env_test_mode(),
+            dispatch_azure=_azure_budget.env_dispatch_azure(),
+            monthly_used=_ledger.monthly_total())
+        if _decision["engine"] != "azure":
+            print(f"[TTS provider] azure skipped ({_decision['reason']}); "
+                  f"google voice={v_name} segment={idx + 1}")
+            return None
+        if _decision["warn"]:
+            print("[TTS provider] WARNING azure monthly usage >=80% "
+                  f"of {_azure_budget.MONTHLY_QUOTA_CHARS} chars")
         rate = settings["azure_rate_percent"]
         inner = ssml_builder(spoken_text) if input_format == "ssml" else None
         if inner:
@@ -444,7 +479,7 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
         )
         global _azure_last_request_at
         last_error = None
-        for attempt in range(4):
+        for attempt in range(2):  # 429 單段最多重試 1 次（額度紀律）
             try:
                 with _azure_request_lock:
                     wait = 3.2 - (time.monotonic() - _azure_last_request_at)
@@ -456,12 +491,19 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
                 if not audio:
                     raise RuntimeError("Azure TTS returned empty audio")
                 print(f"[TTS provider] azure voice={settings['azure_voice']} rate={rate:+d}% segment={idx + 1}")
+                _azure_retry_policy.record_success()
+                try:
+                    _get_azure_ledger().record(
+                        len(spoken_text),
+                        "test" if _azure_budget.env_test_mode() else "formal")
+                except OSError:
+                    pass
                 return {"audioContent": base64.b64encode(audio).decode("ascii")}
             except urllib.error.HTTPError as error:
                 last_error = error
-                if error.code == 429 and attempt < 3:
-                    backoff = 15 * (attempt + 1)
-                    print(f"[TTS provider] azure 429 rate limit; retry {attempt + 1}/3 after {backoff}s segment={idx + 1}")
+                if error.code == 429 and attempt < 1:
+                    backoff = 15
+                    print(f"[TTS provider] azure 429 rate limit; retry 1/1 after {backoff}s segment={idx + 1}")
                     time.sleep(backoff)
                     continue
                 break
@@ -469,16 +511,27 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
                 last_error = error
                 break
         error = last_error
-        if True:
-            code = getattr(error, "code", None)
-            _azure_disabled_reason = f"HTTP {code}" if code else type(error).__name__
-            print(f"[TTS provider] azure failed ({_azure_disabled_reason}); falling back to Google for this and remaining segments")
-            return None
+        code = getattr(error, "code", None)
+        reason = f"HTTP {code}" if code else type(error).__name__
+        # 連續失敗達上限（2 次）才停用本集 Azure；單次失敗只切本段，
+        # 避免一次抖動整集失去台灣腔。影片照出、不卡住。
+        if _azure_retry_policy.record_failure(reason):
+            _azure_disabled_reason = reason
+            print(f"[TTS provider] azure disabled for this episode "
+                  f"({_azure_disabled_reason}, consecutive failures "
+                  f"{_azure_retry_policy.consecutive_failures}); "
+                  "falling back to Google for remaining segments")
+        else:
+            print(f"[TTS provider] azure failed ({reason}); google for "
+                  f"segment={idx + 1}, azure retry next segment")
+        return None
 
     def synthesize_chunk(spoken_text):
         azure_result = request_azure(spoken_text)
         if azure_result is not None:
+            _engine_used[0] = "azure"
             return azure_result
+        _engine_used[0] = "google"
         print(f"[TTS provider] google voice={v_name} segment={idx + 1}")
         try:
             return request_tts(v_name, spoken_text)
@@ -500,9 +553,15 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             return request_tts(fallback_voice, spoken_text)
 
     fn = f"{file_prefix}_{idx:04d}.mp3"
-    cache_root = os.environ.get("MINI_STORY_TTS_CACHE_DIR", "").strip()
+    # 逐段 hash 快取一律啟用（額度紀律）：同一句重跑不重合成。
+    # 快取鍵分引擎——test_mode 的 Google 音檔不可冒充正式 Azure 音檔，
+    # 但正式 Azure 快取在 test render 可直接重用（零額度、聲音一致）。
+    cache_root = (os.environ.get("TTS_CACHE_DIR", "").strip()
+                  or os.environ.get("MINI_STORY_TTS_CACHE_DIR", "").strip()
+                  or ".tts_cache")
     cache_path = None
-    if cache_root and (str(file_prefix).startswith("story_line") or str(file_prefix) == "seg"):
+    _engine_used = [None]
+    if True:  # 所有管線逐段快取（額度紀律）
         voice_text_path = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             "scripts",
@@ -512,14 +571,33 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             hashlib.sha256(open(voice_text_path, "rb").read()).hexdigest()
             if os.path.isfile(voice_text_path) else ""
         )
-        cache_key = _tts_cache_key(
-            role, tts_speak_text, chunks, settings, prev_pitch_st,
-            hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
-            voice_text_hash,
-        )
+        # engine_hash 用穩定版本字串，不用 tts.py 檔案 hash——改程式
+        # 不應讓全部快取失效重燒額度；聲線/語速已在 settings 入鍵。
+        def _key_for(engine):
+            return _tts_cache_key(
+                role, tts_speak_text, chunks, settings, prev_pitch_st,
+                f"azure-budget-v1:{engine}", voice_text_hash)
         os.makedirs(cache_root, exist_ok=True)
-        cache_path = os.path.join(cache_root, cache_key + ".mp3")
-        if os.path.isfile(cache_path) and os.path.getsize(cache_path) > 0:
+        # 優先重用 Azure 快取（零額度）。正式 render（決策 azure）不可
+        # 誤用 test_mode 留下的 Google 快取，否則正式片失去台灣腔；
+        # test render 則任何快取都可重用（零額度）。
+        _want_azure = _azure_budget.decide_engine(
+            test_mode=_azure_budget.env_test_mode(),
+            dispatch_azure=_azure_budget.env_dispatch_azure(),
+            monthly_used=_get_azure_ledger().monthly_total()
+        )["engine"] == "azure" and bool(
+            os.environ.get("AZURE_SPEECH_KEY", "").strip())
+        for _eng in (("azure",) if _want_azure else ("azure", "google")):
+            _cand = os.path.join(cache_root, _key_for(_eng) + ".mp3")
+            if os.path.isfile(_cand) and os.path.getsize(_cand) > 0:
+                cache_path = _cand
+                _engine_used[0] = _eng
+                break
+        if cache_path is None:
+            # 未命中：依額度決策決定本次合成引擎，鍵先占位，合成後
+            # 以實際引擎鍵保存（synthesize_chunk 會回填 _engine_used）
+            cache_path = os.path.join(cache_root, _key_for("pending") + ".mp3")
+        if _engine_used[0] and os.path.isfile(cache_path) and os.path.getsize(cache_path) > 0:
             shutil.copy2(cache_path, fn)
             try:
                 cached_duration = float(subprocess.check_output([
@@ -563,11 +641,16 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             check=True,
         )
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", fn]).decode().strip())
-    if cache_path and dur > 0:
-        temporary_cache = cache_path + ".tmp"
-        shutil.copy2(fn, temporary_cache)
-        os.replace(temporary_cache, cache_path)
-        print(f"[Production TTS Cache] 已保存第 {idx + 1} 段語音快取。")
+    if cache_path and dur > 0 and _engine_used[0] in ("azure", "google"):
+        # 以實際引擎鍵保存；pending 占位鍵不寫入
+        _final = os.path.join(
+            cache_root, _key_for(_engine_used[0]) + ".mp3")
+        if os.path.abspath(_final) != os.path.abspath(cache_path):
+            temporary_cache = _final + ".tmp"
+            shutil.copy2(fn, temporary_cache)
+            os.replace(temporary_cache, _final)
+            print(f"[Production TTS Cache] 已保存第 {idx + 1} 段語音快取"
+                  f"（{_engine_used[0]}）。")
     return idx, fn, display_line, dur
 
 

@@ -15,6 +15,7 @@ plan_episode 的 violations 會明列。
 """
 from __future__ import annotations
 
+from . import presentation as _presentation
 from .library import Library
 from .numbers import (
     ASSET_ZH, KIND_AMOUNT_USD, KIND_COUNT, KIND_DATE_PRICE, KIND_INDEX,
@@ -168,7 +169,8 @@ def _estimate_duration(segment: dict) -> float:
 
 def plan_episode(segments: list[dict], library: Library | None, *,
                  min_real_ratio: float = 0.6,
-                 max_reuse: int = 3) -> dict:
+                 max_reuse: int = 3,
+                 presentation_history: list[dict] | None = None) -> dict:
     """回傳 {scenes, stats, violations}。scenes 為幕計畫 list[dict]。"""
     segments = list(segments or [])
     # 同一分鏡（slide）的主題文字：抽象旁白（「費率貼地的好處是…」）本身
@@ -393,6 +395,32 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             if not convert_to_material(scenes[i], "no_consecutive_reuse"):
                 convert_to_bignum_or_photo(scenes[i], "no_consecutive_reuse")
 
+    # ---- 呈現輪替（Mo 2026-12-14 19:52）：圖表/bignum 幕依數據性質
+    # 選呈現、避開近 14 集與同集已用組合；真實素材幕不套圖表呈現。
+    used_combos: list[str] = []
+    for scene in scenes:
+        scene["presentation"] = None
+        spec = None
+        if scene["scene_type"] == "chart" and scene.get("chart_spec"):
+            spec = scene["chart_spec"]
+        elif scene["scene_type"] == "bignum" and scene.get("bignum_spec"):
+            b = scene["bignum_spec"]
+            if b.get("value") is not None:
+                spec = {"chart_type": "bignum", "title_zh": b.get("title_zh"),
+                        "series": [{"label": b.get("title_zh") or "關鍵數字",
+                                    "value": b.get("value"),
+                                    "display": b.get("display"),
+                                    "highlight": True}],
+                        "source_note": b.get("source_note")}
+        if spec:
+            pres = _presentation.choose_presentation(
+                spec, presentation_history or [], used_combos)
+            scene["presentation"] = pres
+            scene["presentation_spec"] = spec
+            used_combos.append(pres["combo"])
+            scene["reason"] = (scene.get("reason") or "") + \
+                f";presentation:{pres['combo']}"
+
     total_duration = sum(s["duration_sec"] for s in scenes)
     stats = {
         "scene_count": len(scenes),
@@ -403,6 +431,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "bignum_count": sum(1 for s in scenes if s["scene_type"] == "bignum"),
         "needs_material_count": sum(1 for s in scenes if s["needs_material"]),
         "asset_usage": dict(usage),
+        "presentation_combos": used_combos,
     }
     for scene in scenes:
         scene.pop("_numbers_obj", None)
@@ -413,7 +442,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
 
 def plan_scenes(segments: list[dict], library: Library | None, *,
                 min_real_ratio: float = 0.6,
-                max_reuse: int = 3) -> list[dict]:
+                max_reuse: int = 3,
+                presentation_history: list[dict] | None = None) -> list[dict]:
     """幕計畫 list[dict]（需要 stats/violations 時用 plan_episode）。"""
     return plan_episode(segments, library, min_real_ratio=min_real_ratio,
-                        max_reuse=max_reuse)["scenes"]
+                        max_reuse=max_reuse,
+                        presentation_history=presentation_history)["scenes"]
