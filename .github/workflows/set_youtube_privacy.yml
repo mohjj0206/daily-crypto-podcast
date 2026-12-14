@@ -1,0 +1,43 @@
+name: Set YouTube Privacy
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: '影片 ID（多支用逗號分隔）'
+        required: true
+        type: string
+      privacy_status:
+        description: '目標隱私狀態'
+        required: false
+        default: public
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+
+jobs:
+  set-privacy:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Python dependencies
+        run: pip install -r requirements-youtube.txt
+      - name: Set privacy status
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_VIDEO_IDS: ${{ inputs.video_ids }}
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/set_youtube_privacy.py

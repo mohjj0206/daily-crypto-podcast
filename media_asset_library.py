@@ -200,6 +200,8 @@ def register_asset_file(
     attribution_required=None,
     auto_reuse=True,
     editorial_group="",
+    hand_prepared=False,
+    pinned_id="",
 ):
     """Copy a vetted/derived asset into the library and write its license record."""
     if not source_path or not os.path.isfile(source_path):
@@ -221,6 +223,10 @@ def register_asset_file(
             record["tag_tokens"] = sorted(set(record.get("tag_tokens") or []) | _tokens(tags))
             if editorial_group:
                 record["editorial_group"] = str(editorial_group)
+            if hand_prepared:
+                record["hand_prepared"] = True
+            if pinned_id:
+                record["pinned_id"] = str(pinned_id)
             if search_query and search_query not in (record.get("search_query") or ""):
                 record["search_query"] = ", ".join(filter(None, [record.get("search_query", ""), search_query]))
             _write_record(record)
@@ -254,6 +260,8 @@ def register_asset_file(
         "license_status": str(license_status or "review_required"),
         "attribution_required": attribution_required,
         "auto_reuse": bool(auto_reuse),
+        "hand_prepared": bool(hand_prepared),
+        "pinned_id": str(pinned_id or ""),
         "first_saved_at": _now(),
         "last_used_at": "",
         "usage_count": 0,
@@ -408,6 +416,148 @@ def prune_library(max_bytes=MAX_LIBRARY_BYTES):
 
 
 
+# ── Hand-prepared (pinned) real photographs ─────────────────────────────
+# Mo's standing rule: materials are prepared before the render and the
+# render only assembles them. Round 6 still reported manual-prep 0.0s and
+# zero real person/event photos (a stranger's face for the Saylor segment,
+# a coin plate for the Senate segment) because nothing hand-prepared was
+# ever pinned into the pool the renderer reads. Pinned photos live in the
+# repo under assets/pinned_photos/ with a provenance manifest (source URL,
+# license, author, sha256); registration copies them into the media
+# library flagged hand_prepared so audit can count manual-prep seconds.
+PINNED_PHOTOS_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "assets", "pinned_photos"
+)
+PINNED_MANIFEST = os.path.join(PINNED_PHOTOS_DIR, "manifest.json")
+
+
+def load_pinned_photos(manifest_path=None, *, check_files=True):
+    """Return pinned-photo manifest entries (file present unless check_files=False)."""
+    path = manifest_path or PINNED_MANIFEST
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError):
+        return []
+    base = os.path.dirname(os.path.abspath(path))
+    entries = []
+    for entry in payload.get("photos") or []:
+        if not isinstance(entry, dict) or not entry.get("pinned_id"):
+            continue
+        file_path = os.path.join(base, str(entry.get("file") or ""))
+        if check_files and not os.path.isfile(file_path):
+            continue
+        item = dict(entry)
+        item["path"] = file_path
+        entries.append(item)
+    return entries
+
+
+def register_pinned_photos(manifest_path=None):
+    """Register every pinned photo into the library (idempotent).
+
+    Returns the library records. Registration is local file copying only —
+    no network — so it is safe inside the local-only render.
+    """
+    records = []
+    for entry in load_pinned_photos(manifest_path):
+        clip_queries = [str(q) for q in entry.get("clip_queries") or [] if str(q).strip()]
+        tags = " ".join(
+            [str(entry.get("entity") or ""), str(entry.get("entity_zh") or "")]
+            + [str(a) for a in entry.get("aliases") or []]
+            + clip_queries
+        )
+        record = register_asset_file(
+            entry["path"],
+            media_type="image",
+            provider=str(entry.get("provider") or "Wikimedia Commons"),
+            source_id=str(entry.get("source_id") or f"pinned:{entry['pinned_id']}"),
+            title=str(entry.get("entity") or entry["pinned_id"]),
+            creator=str(entry.get("creator") or ""),
+            source_url=str(entry.get("source_url") or ""),
+            search_query=clip_queries[0] if clip_queries else str(entry.get("entity") or ""),
+            tags=tags,
+            orientation="horizontal",
+            license_name=str(entry.get("license") or ""),
+            license_url=str(entry.get("license_url") or ""),
+            license_status="commercial_allowed_with_restrictions",
+            attribution_required=bool(entry.get("attribution_required")),
+            auto_reuse=True,
+            editorial_group="pinned_hand_prepared",
+            hand_prepared=True,
+            pinned_id=str(entry["pinned_id"]),
+        )
+        if record:
+            records.append(record)
+    return records
+
+
+def _pinned_alias_matches(text, alias):
+    alias = str(alias or "").strip().lower()
+    if not alias:
+        return False
+    if alias.isascii():
+        return bool(re.search(
+            rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", text
+        ))
+    return alias in text
+
+
+def match_pinned_photo(text_or_queries, manifest_path=None):
+    """Return the pinned manifest entry named by the text/queries, or None.
+
+    Longest alias wins so 「紐約聯準會」 beats a shorter generic alias and
+    「digital asset legislation」 (Senate scene query) maps to the Capitol
+    photo instead of generic stock.
+    """
+    if isinstance(text_or_queries, (list, tuple)):
+        text = " ; ".join(str(value or "") for value in text_or_queries)
+    else:
+        text = str(text_or_queries or "")
+    text = text.lower()
+    if not text.strip():
+        return None
+    best = None
+    best_len = -1
+    # Alias matching must not touch the filesystem: it runs for every scene.
+    for entry in load_pinned_photos(manifest_path, check_files=False):
+        for alias in entry.get("aliases") or []:
+            if _pinned_alias_matches(text, alias) and len(str(alias)) > best_len:
+                best = entry
+                best_len = len(str(alias))
+    return best
+
+
+def find_pinned_photo(text_or_queries, *, exclude_keys=None, exclude_source_ids=None):
+    """Library record (+ pinned entry) for the named entity, or None.
+
+    Registers the pinned pool on first use. The returned record carries
+    hand_prepared/pinned_id and the manifest entry under "_pinned_entry"
+    (aliases, CLIP queries, provenance) for the caller's scoring/audit.
+    """
+    entry = match_pinned_photo(text_or_queries)
+    if not entry:
+        return None
+    excluded_keys = {str(v) for v in (exclude_keys or []) if str(v)}
+    excluded_sources = {str(v) for v in (exclude_source_ids or []) if str(v)}
+    if str(entry.get("source_id") or "") in excluded_sources:
+        return None
+    register_pinned_photos()
+    for record in _read_records():
+        if str(record.get("pinned_id") or "") != str(entry["pinned_id"]):
+            continue
+        if str(record.get("asset_key") or "") in excluded_keys:
+            return None
+        path = os.path.join(ROOT, record.get("relative_path", ""))
+        if not os.path.isfile(path):
+            return None
+        item = dict(record)
+        item["path"] = path
+        item["_pinned_entry"] = entry
+        return item
+    return None
+
+
 def fetch_pixabay_image(
     keywords, *, orientation="", image_types=("photo",),
     cache_dir="assets/image_cache", exclude_keys=None, exclude_source_ids=None,
@@ -418,8 +568,11 @@ def fetch_pixabay_image(
     valid_types = ("photo",)
     if not queries or not valid_types:
         return None
-    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+    from media.broll_visual_relevance import (
+        score_image_relevance, is_image_score_cached, normalise_visual_evidence,
+    )
     from media.broll_query import score_editor_keyword_match
+    from media.broll_constants import is_rejected_asset
 
     excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
     excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
@@ -446,8 +599,17 @@ def fetch_pixabay_image(
             )
         ]
         for item in cached:
-            # Editor rule first: keyword score decides acceptance; CLIP only
-            # vetoes a clearly unrelated image (mean similarity < 0.10).
+            # 黑名單優先：驗收已拒的圖片不得再進片（第五輪：本函式是
+            # Special Topic／topic-art 路徑的直接入口，不經 broll_engine
+            # 的攔截，所以這裡自己查；本地優先的 Daily 路徑不走這裡）。
+            if is_rejected_asset(
+                item.get("source_id"), item.get("source_url"), item.get("path")
+            ):
+                print(f"[Asset Library] 圖片已在黑名單，跳過：{os.path.basename(item['path'])}")
+                continue
+            # Editor rule first, then the single 0.22 CLIP gate (persisted
+            # evidence is re-judged; the old 0.10 "wholly unrelated" veto
+            # admitted 0.10–0.22 weak matches).
             keyword = score_editor_keyword_match(item, [query])
             if not keyword.get("accepted"):
                 continue
@@ -460,10 +622,12 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                 evidence = score_image_relevance(item["path"], query)
-                if evidence.get("available"):
-                    set_visual_screening(item, query, evidence, model_id)
-            if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
-                print(f"[Asset Library] 圖片與主題完全無關（CLIP {evidence.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
+            checked = normalise_visual_evidence(evidence, prescreen=True)
+            if evidence is not None and evidence.get("available"):
+                # 存正規化後的證據（0.22 門檻），不讓舊門檻分數繼續流傳。
+                set_visual_screening(item, query, checked, model_id)
+            if not checked.get("available") or not checked.get("accepted"):
+                print(f"[Asset Library] 圖片未過預篩視覺門檻 0.235（CLIP {checked.get('score')}），跳過：{query} -> {os.path.basename(item['path'])}")
                 continue
             print(f"[Asset Library] 命中語意驗證圖片：{query} -> {os.path.basename(item['path'])}")
             return item["path"]
@@ -503,6 +667,11 @@ def fetch_pixabay_image(
                 candidate_source_id = f"pixabay-image:{image_type}:{hit.get('id')}"
                 if candidate_source_id in excluded_sources:
                     continue
+                if is_rejected_asset(
+                    candidate_source_id, hit.get("pageURL"), None
+                ):
+                    print(f"[Asset Library] Pixabay 圖片已在黑名單，跳過：{candidate_source_id}")
+                    continue
                 hit_tags = str(hit.get("tags") or "")
                 keyword = score_editor_keyword_match(
                     {"title": hit_tags, "tags": hit_tags, "creator": hit.get("user")},
@@ -534,8 +703,9 @@ def fetch_pixabay_image(
                         print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
                         return None
                     evidence = score_image_relevance(temporary, query)
-                    if evidence.get("available") and float(evidence.get("score") or 0.0) < 0.10:
-                        print(f"[Asset Library] 拒絕不相關的 {image_type}：{hit.get('tags', '')}")
+                    checked = normalise_visual_evidence(evidence, prescreen=True)
+                    if not checked.get("available") or not checked.get("accepted"):
+                        print(f"[Asset Library] 拒絕未過預篩視覺門檻 0.235 的 {image_type}（CLIP {checked.get('score')}）：{hit.get('tags', '')}")
                         continue
                     record = register_asset_file(
                         temporary, media_type="image", provider="Pixabay",
@@ -550,11 +720,11 @@ def fetch_pixabay_image(
                     )
                     if record:
                         set_visual_screening(
-                            record, query, evidence,
+                            record, query, checked,
                             "open_clip:ViT-B-32:laion2b_s34b_b79k",
                         )
                         mark_asset_used(record)
-                        print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {evidence.get('score')})")
+                        print(f"[Asset Library] 已採用 Pixabay {image_type}：{query} (CLIP {checked.get('score')})")
                         return os.path.join(ROOT, record["relative_path"])
                 except Exception as error:
                     print(f"[Asset Library] Pixabay 圖片下載／驗證失敗：{type(error).__name__}")

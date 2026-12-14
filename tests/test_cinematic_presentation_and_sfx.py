@@ -102,10 +102,10 @@ class TestMultiLayerSfxEngine(unittest.TestCase):
         self.assertEqual(cue_map[42.0], "chime")
 
     def test_real_bgm_replaces_synthesized_pad_and_carries_credit(self):
-        # 真實錄音墊音（Kevin MacLeod《At Rest》，CC BY）取代合成正弦墊音；
+        # 真實錄音墊音（Kevin MacLeod《Wallpaper》（Mo 16:03 換掉太空靈的 At Rest），CC BY）取代合成正弦墊音；
         # 說明欄必須有署名，否則授權不完整。
         credit = audio.bgm_attribution_text()
-        self.assertIn("At Rest", credit)
+        self.assertIn("Wallpaper", credit)
         self.assertIn("Kevin MacLeod", credit)
         self.assertIn("CC BY", credit)
         bgm_path = ROOT / "assets" / "audio" / "custom_bgm.mp3"
@@ -168,9 +168,9 @@ class TestMultiLayerSfxEngine(unittest.TestCase):
 
 
 class TestCinematicOverlayPlanAndTelemetry(unittest.TestCase):
-    """驗證角色化色彩系統、重點聚焦高亮底卡、動態進度光軌與版面零重疊。"""
+    """驗證角色化色彩系統、重點聚焦高亮底卡與版面零重疊。"""
 
-    def test_role_palettes_and_progress_bar_are_emitted(self):
+    def test_role_palettes_are_emitted_and_progress_bar_removed(self):
         plan = build_overlay_plan(
             title="比特幣突破關鍵壓力帶",
             points=["ETF 連續七日淨流入", "機構配置佔比創新高", "槓桿資金費率維持溫和"],
@@ -189,9 +189,9 @@ class TestCinematicOverlayPlanAndTelemetry(unittest.TestCase):
         self.assertIn("caption_top_bar", rect_ids)
         self.assertTrue(rect_ids["caption_top_bar"].get("sweep"))
         self.assertIn("title_accent_strip", rect_ids)
-        self.assertIn("scene_progress_track", rect_ids)
-        self.assertIn("scene_progress_fill", rect_ids)
-        self.assertTrue(rect_ids["scene_progress_fill"].get("progressSweep"))
+        # 2026-12-13：進度條已移除（純文字投影片播放時不該出現進度條）。
+        self.assertNotIn("scene_progress_track", rect_ids)
+        self.assertNotIn("scene_progress_fill", rect_ids)
         self.assertIn("point0_highlight", rect_ids)
         self.assertIn("point1_highlight", rect_ids)
         self.assertIn("point2_highlight", rect_ids)
@@ -261,12 +261,13 @@ class TestRevideoAndPipelineContracts(unittest.TestCase):
             "addCornerBrackets",
             "overlay.cinematicScrim",
             "item.progressSweep",
-            "nativeProgressRef",
+            # 2026-12-13：nativeProgressRef 已移除（純文字投影片不該有進度條）。
             "cardAccentRefs",
             "vsRingRef",
             "isHighImpactBeat",
         ):
             self.assertIn(token, source, f"episode.tsx 缺少電影級視覺元素：{token}")
+        self.assertNotIn("nativeProgressRef", source)
         self.assertLess(
             source.index("const overlay: OverlayPlan"),
             source.index("const roleGlow = overlay?.theme?.glow"),

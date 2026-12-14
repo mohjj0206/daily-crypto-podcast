@@ -304,14 +304,67 @@ def check_title_overpromise(title):
     }
 
 
+# 數量／程度修飾詞：口播常說「洗掉超過一百億」、標題寫「槓桿洗掉一百億」，
+# 差的只是修飾詞，不是文不對題（第六輪 run 49162120923 正式模式會誤擋）。
+_TITLE_MODIFIER_WORDS = (
+    "超過了", "超過", "逾", "高達", "至少", "將近", "接近", "不到",
+    "突破", "跌破", "約", "近", "達", "共", "總共", "合計",
+)
+
+
+def _strip_title_modifiers(text):
+    value = str(text or "")
+    for word in _TITLE_MODIFIER_WORDS:
+        value = value.replace(word, "")
+    return value
+
+
+# 方向反義詞：標題說漲、口播說跌是文不對題，詞幹再像也不得放行。
+_TITLE_DIRECTION_PAIRS = (
+    ("暴漲", "暴跌"), ("上漲", "下跌"), ("漲", "跌"), ("創新高", "創新低"),
+    ("流入", "流出"), ("買入", "賣出"), ("做多", "做空"),
+)
+
+
+def _title_keyword_matches_opening(keyword, opening):
+    """語意／關鍵詞幹比對：容忍修飾詞差異與標題主詞前綴，文不對題仍擋。
+
+    通過條件（任一）：原文命中；剝除修飾詞後命中；或關鍵詞去掉至多
+    3 字主詞前綴後的詞幹（至少 4 字）出現在剝除修飾詞的開頭口播。
+    例如標題關鍵詞「槓桿洗掉一百」vs 口播「洗掉超過一百億」：去前綴
+    「槓桿」得詞幹「洗掉一百」，命中。反例「比特幣暴漲創」vs 口播
+    「比特幣暴跌創新低」：方向反義（暴漲／暴跌）直接不通過。
+    """
+    if keyword in opening:
+        return True
+    for word, opposite in _TITLE_DIRECTION_PAIRS:
+        if word in keyword and opposite in opening and word not in opening:
+            return False
+        if opposite in keyword and word in opening and opposite not in opening:
+            return False
+    stripped_keyword = _strip_title_modifiers(keyword)
+    stripped_opening = _strip_title_modifiers(opening)
+    if stripped_keyword and stripped_keyword in stripped_opening:
+        return True
+    for drop in range(1, 4):
+        stem = stripped_keyword[drop:]
+        if len(stem) >= 4 and stem in stripped_opening:
+            return True
+    return False
+
+
 def check_title_content_consistency(title, full_script):
     """標題與內容一致性檢查：標題前 30 字的實詞是否出現在開頭 30 秒口播裡。
 
-    任一關鍵詞沒出現就阻擋發布（publish_blocked=True），由上游決定是否放行。
+    比對為語意／關鍵詞幹比對（容忍「超過」等修飾詞與主詞前綴差異），
+    真正文不對題仍阻擋發布（publish_blocked=True），由上游決定是否放行。
     """
     keywords = _extract_title_keywords(title)
     opening = _opening_spoken_text(full_script)
-    missing = [keyword for keyword in keywords if keyword not in opening]
+    missing = [
+        keyword for keyword in keywords
+        if not _title_keyword_matches_opening(keyword, opening)
+    ]
     blocked = bool(missing)
     return {
         "ok": not blocked,
@@ -575,6 +628,22 @@ def _merge_slide_expansions(full_script, additions, expected_anchors):
 def generate_script(mdata, dca_data, config):
     cached = load_cached_script()
     if cached is not None:
+        # B-R1：重用路徑也要補 _body_timeline。Gemini 路徑產稿時一定會跑
+        # fill_slide_bodies_from_narration（:1223），渲染器硬性要求每張投影片
+        # 帶非空 _body_timeline 且與揭示時間戳一一對應（media/main_renderer.py）。
+        # Muse 寫的快取只有 title/body；不補這一步，主片在第一張投影片就拒絕輸出。
+        # 補不上去的快取視為不可用，改走正常產稿（Gemini 路線不動），不讓整集死掉。
+        try:
+            fill_slide_bodies_from_narration(
+                cached.get("visual_slides") or [], cached.get("full_script") or ""
+            )
+        except (RuntimeError, ValueError) as error:
+            print(
+                "[REUSE_SCRIPT] 快取補 _body_timeline 失敗，改走正常產稿："
+                f"{error}"
+            )
+            cached = None
+    if cached is not None:
         if not config["is_test"]:
             import daily_learner
             daily_learner.remember_catchphrases(cached.get("catchphrases"), is_test=False)
@@ -798,7 +867,7 @@ def generate_script(mdata, dca_data, config):
 10. 不得露出系統流程：口播禁止提及抓取失敗、API 異常、資料缺失、連線失敗等系統描述。輸入沒有的指標視為本集不採用，不猜測、不補值。
 11. 敘事自由：不得套用固定三幕、固定段落數或每日固定節目流程。不得預設每集必須有行情快篩、多空辯論、鏈上分析、預測或定投結尾；由當日最重要的證據決定順序、比重與收束。
 12. 口播自然：禁止早安、午安、晚安、大家好等時間問候；禁止「休息一下」「下一段」「前半段」「後半段」等製作流程字眼；不得在口播提及媒體或網站名稱。
-13. 雙主播與頻道立場：女聲「以太喵」冷靜精準，擅長拆解證據、技術與風險；男聲「比特汪」熱情直率，擅長提出一般觀眾的直覺疑問。頻道支持比特幣長期發展與長期持有觀念，相關議題應自然表達此立場；不相關時不硬塞。支持比特幣不等於替比特幣掩蓋風險，也不預設 ETH 或其他資產必然好壞；最終判斷必須服從證據。兩位主持人要像互補搭檔互相追問、回應與適度吐槽，不是輪流朗讀。每位主持人招牌口頭禪全集最多 1 次，不可為角色梗犧牲資訊密度。
+13. 雙主播與頻道立場：女聲「以太喵」冷靜精準，擅長拆解證據、技術與風險；男聲「比特汪」熱情直率，擅長提出一般觀眾的直覺疑問。頻道支持比特幣長期發展與長期持有觀念，相關議題應自然表達此立場；不相關時不硬塞。支持比特幣不等於替比特幣掩蓋風險，也不預設 ETH 或其他資產必然好壞；最終判斷必須服從證據。兩位主持人是頻道精神核心：一逗一捧互相吐槽接梗。比特汪是逗哏，熱情直率、用一般觀眾的直覺疑問與比喻丟梗；以太喵是捧哏，冷靜接梗、吐槽一句再拆解證據（偶爾互換角色也可以）。全集至少 5 處明確逗捧互動：開頭 1 處、每個段落轉折至少 1 處、結尾 1 處；冷笑話點綴，笑點後用「……」停頓再由另一位接話。互動必須帶資訊（梗要扣住該段數據或結論），不是輪流朗讀、也不是為了搞笑犧牲專業。語氣詞與主持人對應：以太喵可說「喵」，比特汪說「汪」、絕不說「喵」；外國人名用中文譯名、不念英文名；話題切換要有橋接句。
 14. 角色與禁忌詞：每句發言以「男：」或「女：」開頭，角色名後可接 [excited]、[serious]、[analytical] 或 [debate]，標籤不可念出。男主播唯一名稱是「比特汪」，禁止寫成「位元汪」或「位元犬」。禁止 HODL 縮寫。避開禁忌詞：{banned_terms}。
 15. 金額與數字：所有價格、市值、成交量一律美元 USD，禁止台幣、NT$、TWD。BTC、ETH、SOL、ZEC 幣價取整數；XRP、ADA 保留小數點後 4 位；其他美元金額四捨五入至整數並加千分位。年份、百分比、比率、RSI、MVRV Z-Score 使用阿拉伯數字及原始精度。
 16. 避免重複：同一觀點只完整解釋一次；後續必須增加新證據、因果或不同角度，不得換句話重述。
@@ -983,7 +1052,7 @@ def generate_script(mdata, dca_data, config):
 【開場鉤子】{editorial_brief.get('opening_hook')}
 【雙主播口頭禪】{catchphrase_line}
 【雙主持人互動節奏｜HOST_PERSONA_BIBLE 第 4 節】
-對話依「比特汪提問→以太喵拆解→比特汪追問→以太喵補限制與反方→共同判斷」的節奏推進；每次互動都要推進理解，不是輪流朗讀。冷笑話只在不影響專業判斷處出現，笑點後寫「……」停頓，再由另一位主持人接一句自然反應（吐槽或接話），不要連續堆疊笑點；嚴肅風險段落不講冷笑話。判斷句用報導語氣：「證據顯示……」「還需要觀察……」，不得寫成專家給建議的口吻。不要使用 [pause] 標記，停頓只用「……」。
+對話依「比特汪逗哏丟梗提問→以太喵捧哏接梗吐槽→拆解證據→比特汪追問→以太喵補限制與反方→共同判斷」的節奏推進；開頭與段落轉折必須有逗捧互動，全集至少 5 處，每次互動都要推進理解，不是兩人輪流念稿。冷笑話只在不影響專業判斷處出現，笑點後寫「……」停頓，再由另一位主持人接一句自然反應（吐槽或接話），不要連續堆疊笑點；嚴肅風險段落不講冷笑話。判斷句用報導語氣：「證據顯示……」「還需要觀察……」，不得寫成專家給建議的口吻。不要使用 [pause] 標記，停頓只用「……」。
 【可自然帶入術語】{vocab_line}
 {mvrv_prompt}
 {dca_prompt_section}

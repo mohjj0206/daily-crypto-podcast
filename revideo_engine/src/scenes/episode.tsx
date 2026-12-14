@@ -89,6 +89,9 @@ type ScenePayload = {
   manualMediaFit?: 'contain' | 'cover';
   manualWindows?: ManualWindow[];
   manualGapFill?: boolean;
+  // 亮底卡片（第五輪亮度修復）：原生文字場景（mediaRole === 'native'）
+  // 沒有 B-roll，卡片用較亮底色 #3a4f6e 取代深色卡片，平均亮度拉回 40 以上。
+  brightCard?: boolean;
   overlay?: OverlayPlan | null;
 };
 // Rect 與 Txt 都具備的動畫介面；用結構型別避免聯集型別無法呼叫 signal 的問題。
@@ -133,7 +136,7 @@ const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: n
   }
   if (lines.length > maxLines) {
     if (rejectOverflow) {
-      throw new Error('Evidence 文字超出可用行數：' + lines.length + ' 行 > ' + maxLines + ' 行');
+      throw new Error('文字超出可用行數：' + lines.length + ' 行 > ' + maxLines + ' 行');
     }
     const clipped = lines.slice(0, maxLines);
     clipped[maxLines - 1] = clipped[maxLines - 1].replace(/[，、；：,;:]?$/, '…');
@@ -144,18 +147,56 @@ const wrapForBox = (value: unknown, width: number, fontSize: number, maxLines: n
 const cleanLines = (values: unknown[], max = 90): string =>
   values.map(value => clean(value, max)).filter(Boolean).join('\n');
  
+// 原生卡片內文下限（Daily 驗收 item 6）：所有卡片內文不得小於 42px。
+// 舊版用「字越長字越小」的縮小擬合把內文壓到 26–30px，成品幀實測只有 30px
+// （run 49093969374）；且 telemetry 的 <26px 門檻讓 30px 被認證為合格。
+// 新版改為「42px 下限＋版式重排」：字級固定 42px、卡片加高、行數設上限，
+// 超長文案拋錯（與 evidence 卡既有的 rejectOverflow 一致），由計畫層縮短文案，
+// 不再靜靜縮小字級或截斷。行數預算（42px、行距 1.48）：
+//   addCard：標題 ≤2 行、內文 ≤4 行、合計 ≤5 行；卡片高 470px。
+//   evidence 內文 ≤5 行；卡片高 500px。timeline ≤3 行。bar 軸標籤 ≤2 行。
+//   metric KPI 說明 ≤4 行。
+//   其餘文字一律 fail-loud，不靜靜縮小或截斷：原生標題列／fallback 標題／
+//   Ambient 焦點標題與說明皆以 wrapForBox rejectOverflow 排版；chartAxisLabel
+//   不再截到 11 字；metric KPI 的數值／標籤／說明與預設引言卡的來源只留
+//   1000 字防呆 bound，行數預算負責拋錯。Plan 層預算見
+//   media/card_text_budget.py——超長文案要在生成／切分／驗證時被攔下，
+//   不要走到 render 才在這裡 throw。
+const MIN_BODY_FONT_PX = 42;
+// Badge 字級（第七輪小修）：42px 名義字級的 CJK 墨高實測約 38–39px，
+// 低於 42px 驗收下限；badge 拉到 46px（墨高約 42–43px），框同步放大。
+const BADGE_FONT_PX = 46;
+const CARD_HEADING_MAX_LINES = 2;
+const CARD_DETAIL_MAX_LINES = 4;
+const CARD_TOTAL_MAX_LINES = 5;
+
+// 卡片行數預算檢查：超出就拋錯，讓計畫層縮短文案，
+// 而不是在成品幀上縮小字級或截斷（驗收 item 6）。
+const assertCardLinesFit = (cardName: string, headingLines: number, detailLines: number): void => {
+  if (headingLines > CARD_HEADING_MAX_LINES || detailLines > CARD_DETAIL_MAX_LINES
+    || headingLines + detailLines > CARD_TOTAL_MAX_LINES) {
+    throw new Error(
+      '卡片文字超出 42px 行數預算：' + cardName + '（標題 ' + headingLines
+      + ' 行／內文 ' + detailLines + ' 行；上限標題 2 行、內文 4 行、合計 5 行）',
+    );
+  }
+};
+
 const chartAxisLabel = (value: unknown): string => {
   const label = clean(value, 28);
   const isoDate = label.match(/^\d{4}[-/]([01]\d)[-/]([0-3]\d)$/);
   if (isoDate) return isoDate[1] + '/' + isoDate[2];
   const chineseDate = label.match(/^\d{4}年([01]?\d)月([0-3]?\d)日?$/);
   if (chineseDate) return chineseDate[1].padStart(2, '0') + '/' + chineseDate[2].padStart(2, '0');
-  return label.length > 12 ? label.slice(0, 11) + '…' : label;
+  // 不再靜默截到 11 字：超長標籤要由下游 wrapForBox（2 行、rejectOverflow）
+  // 拋錯，計畫層縮短，而不是在這裡丟掉內容又假裝排得下。
+  return label;
 };
 
 // 舊版 payload 沒有 overlay 時的保底：至少把標題正確排在標題列上。
 const fallbackOverlay = (title: string, fontSize: number): OverlayPlan => {
-  const text = wrapForBox(title, 1640, fontSize, 2);
+  // 超長標題拋錯（與原生標題列一致），不要靜靜截掉。
+  const text = wrapForBox(title, 1640, fontSize, 2, true);
   const lineCount = text ? text.split('\n').length : 0;
   return {
     rects: [{x: 0, y: -330, width: 1720, height: 180, radius: 18, fill: 'rgba(5,12,23,0.92)', keys: [[0, 1]]}],
@@ -173,7 +214,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
   const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
   const title = clean(scene.title || '本集重點', 48);
-  const titleFontSize = title.length > 36 ? 36 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
+  // 標題字級下限 42px（第五輪）：長標題舊版縮到 36px，是 run 49108840641
+  // 實測 28–32px 小字的來源之一。42px × 2 行可容 48 字標題上限。
+  const titleFontSize = title.length > 36 ? 42 : title.length > 28 ? 42 : title.length > 18 ? 48 : 58;
   const body = clean(scene.body || scene.quote || '', 220);
   const role = clean(scene.role || 'context', 32);
   const visualBeat = clean(scene.visualBeat || '', 40);
@@ -189,6 +232,12 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  // 亮底卡片（brightCard）上的 metric 數值文字色：原金／青／紅在 #3a4f6e
+  // 亮底對比不足（金 4.46／青 3.91／紅 2.98，低於 4.5），改用同色系較淺版
+  // （金 5.62／青 5.34／紅 5.53）；卡片描邊／頂條仍用原 accent（裝飾，不驗對比）。
+  // 與 media/slide_layout_telemetry.py 的 BRIGHT_CARD_TEXT_ACCENTS 同步修改。
+  const brightCardValueFill = (accent: string): string =>
+    accent === '#e7b65c' ? '#f7cf7d' : accent === '#39c6b0' ? '#7fe0d0' : accent === '#e77d67' ? '#fbc7b8' : accent;
   const isHighImpactBeat = role === 'hook' || role === 'tension' || role === 'counterpoint'
     || visualBeat === 'cinematic_hook' || visualBeat === 'visual_conflict';
   const isManualMedia = scene.mediaRole === 'book_manual';
@@ -204,24 +253,55 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ? 'rgba(57,198,176,0.16)'
         : 'rgba(245,197,107,0.15)');
   const overlayFade = Math.max(0.05, Number(overlay.fadeSeconds || 0.3));
-  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32) : 'static';
+  // 圖表／NotebookLM 圖片場景也需要鏡頭運動（Daily 第六輪動態修復，項目 2）：
+  // 舊版 cameraMotion 只對 B-roll 取 scene.motion，圖表場景永遠 'static'，
+  // 加上圖表場景標題隱藏、又沒有疊層動畫，整幕 100% 靜止——近靜止 180 秒、
+  // 最長 27 秒的主因。chartMotion 取 scene.motion（main_renderer 已用
+  // resolve_slide_motion 排掉 static），仍為 static 或未知值時退回
+  // slow_zoom_in，絕不讓圖表場景靜止。
+  const chartMotionRaw = clean(scene.motion || 'slow_zoom_in', 32);
+  const chartMotion = ['slow_zoom_in', 'slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'pan_down', 'parallax'].includes(chartMotionRaw)
+    ? chartMotionRaw : 'slow_zoom_in';
+  const cameraMotion = scene.mediaRole === 'broll' ? clean(scene.motion || 'static', 32)
+    : (scene.mediaRole === 'chart' || scene.mediaRole === 'notebooklm') ? chartMotion : 'static';
+  const isChartMedia = scene.mediaRole === 'chart' || scene.mediaRole === 'notebooklm';
+  // 圖表推鏡上限 1.05（B-roll 是 1.06–1.08）：全幅圖表的座標軸標籤貼近
+  // 畫面邊緣（左約 4%），放大再多會把標籤推出框外。
+  const chartZoomInScale = 1.05;
+  const chartPunchScale = 1.05;
+  // 圖表場景恆速來回漂移（第六輪動態修復）：實測純推鏡 1→1.05／15 秒的
+  // 相鄰 3 秒像素差只有 1.62（近靜止門檻 2.0）；單向 pan 的總位移固定，
+  // 場景越長速度越慢，長場景一樣會被判近靜止。改為恆速 ping-pong 漂移：
+  // 振幅 18px、速度 3.5px/s，任何場景長度下相鄰 3 秒位移都約 10.5px。
+  // 圖表起始縮放至少 1.02（水平溢出約 19px），漂移不露出框外底色。
+  const chartDriftAmp = 18;
+  const chartDriftSpeed = 3.5; // px per second
   // 媒體框由疊層計畫依版型決定（全幅、左右分割、上下橫帶），文字欄永遠落在框外或底板上。
   const brollFrame = scene.mediaRole === 'broll' && overlay.mediaFrame
     ? overlay.mediaFrame
     : {x: 0, y: 0, width: 1920, height: 1080, framed: false};
-  const mediaInitialScale = scene.mediaRole === 'broll'
-    && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
-    ? 1.05 : 1;
-  // Full-bleed B-roll must be composited after every slide node. Detect both the
-  // explicit visual-director composition and a genuinely canvas-sized media frame.
+  const mediaInitialScale = isChartMedia
+    ? cameraMotion === 'slow_zoom_in' ? 1.02
+      : cameraMotion === 'slow_zoom_out' ? 1.05 : 1.035
+    : scene.mediaRole === 'broll'
+      && ['slow_zoom_out', 'pan_left', 'pan_right', 'pan_up', 'parallax'].includes(cameraMotion)
+      ? 1.05 : 1;
+  // 圖表漂移從左極端出發（與文末 drift job 的起點一致）。
+  const mediaInitialX = isChartMedia ? -chartDriftAmp : 0;
+  // 全幅 B-roll 的判定：composition 為 full_bleed 且 media frame 真正蓋滿
+  // 整塊畫布才算全幅。偏移的 frame（如 lower_band 下移 167px）不是全幅。
+  // （2026-12-13：全幅 B-roll 不再延後到尾端蓋住文字，改在場景開頭先渲染，
+  // 文字疊在素材之上；此常數保留供日誌／除錯參考。）
   const isFullBleedBroll = scene.mediaRole === 'broll' && Boolean(scene.media && scene.mediaType)
-    && (
-      (overlay.composition || scene.mediaComposition) === 'full_bleed'
-      || (!brollFrame.framed && brollFrame.width >= 1800 && brollFrame.height >= 1000)
-    );
+    && (overlay.composition || scene.mediaComposition) === 'full_bleed'
+    && brollFrame.x === 0 && brollFrame.y === 0
+    && brollFrame.width >= 1920 && brollFrame.height >= 1080;
+  void isFullBleedBroll;
   const titleRef = createRef<Txt>();
 
-  view.fill('#080b12');
+  // 原生畫布底色：亮底卡片場景用 #1a2c47（與計畫層 CANVAS_FILL 一致，
+  // 亮度約 42）取代 #080b12（亮度約 11），全片平均亮度才能回到 40 以上。
+  view.fill(scene.brightCard ? '#1a2c47' : '#080b12');
   const mediaVideoRef = createRef<Video>();
   const mediaImageRef = createRef<Img>();
   const manualPanelRef = createRef<Rect>();
@@ -353,8 +433,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         );
       }
     }
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'video') {
-    // 非全螢幕 B-roll 維持原本裁切框與圖層位置，避免蓋住旁邊的簡報欄位。
+  } else if (scene.media && scene.mediaType === 'video') {
+    // B-roll（含全幅）一律在這裡先渲染，讓投影片標題／要點／資訊卡疊在
+    // 素材之上。舊寫法把全幅 B-roll 延後到場景尾端加入，蓋住整張投影片
+    // 的文字（2026-12-13：slide 2、14 在片中完全沒出現，只剩 B-roll）。
+    // 全幅的 brollFrame 本就是整塊畫布（0,0,1920,1080），不會漏出底層。
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
         <Video
@@ -369,20 +452,32 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         />
       </Rect>,
     );
-  } else if (!isFullBleedBroll && scene.media && scene.mediaType === 'image') {
+  } else if (scene.media && scene.mediaType === 'image') {
     yield view.add(
       <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-        <Img ref={mediaImageRef} src={scene.media}
+        <Img ref={mediaImageRef} src={scene.media} x={mediaInitialX}
           scale={mediaInitialScale} size={[brollFrame.width, brollFrame.height]} />
       </Rect>,
     );
   }
   // 側欄人工素材是觀眾要看的主體，不再蓋上整片暗化層。
+  // 圖表場景不加暗化層（第六輪亮度修復）：淺底圖表本身已是亮面，0.08 暗化
+  // 會直接吃掉約 8% 亮度；關鍵數據強調改走下方的強調閃光脈衝。
   const mediaDimmer = isManualMedia ? (isFullBleedManual ? 0.14 : 0)
     : scene.mediaRole === 'broll' ? 0.14
-      : scene.mediaRole === 'notebooklm' || scene.mediaRole === 'chart' ? 0.08 : 0.18;
+      : scene.mediaRole === 'notebooklm' ? 0.08
+        : scene.mediaRole === 'chart' ? 0 : 0.18;
   if (mediaDimmer > 0) {
     view.add(<Rect width={1920} height={1080} fill={`rgba(5,8,14,${mediaDimmer})`} />);
+  }
+  // 圖表關鍵數據強調閃光層（第六輪動態修復，Mo 12-13 要求：關鍵數據突然
+  // 變亮／強調）：平時完全透明，在口播重點時間短暫閃動（見文末
+  // chartPulseJob），與持續漂移並行——閃光走自己的 opacity 屬性，不搶
+  // 圖像的 scale／x，不衝突。圖表已改淺底，白閃在近白底上幾乎看不見，
+  // 改用圖表主色深青色閃光，淺底上才有可見的強調感。
+  const chartFlashRef = createRef<Rect>();
+  if (scene.mediaRole === 'chart') {
+    view.add(<Rect ref={chartFlashRef} width={1920} height={1080} fill={'#0E7490'} opacity={0} />);
   }
   // 全幅實景電影級暗角氛圍遮罩：拉開實景畫面與前景資訊層次的景深，左側文字區再疊柔和導視暗層。
   if (overlay.cinematicScrim && scene.media && scene.mediaType) {
@@ -461,9 +556,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ref={badgeBgRef}
         x={manualPanelX}
         y={manualPanelY - 78}
-        width={210}
-        height={42}
-        radius={21}
+        width={340}
+        height={72}
+        radius={36}
         fill={focal.accentSoft || 'rgba(245,197,107,0.16)'}
         stroke={focal.accent || roleAccent}
         lineWidth={1.5}
@@ -475,16 +570,16 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         ref={badgeTxtRef}
         x={manualPanelX}
         y={manualPanelY - 78}
-        width={190}
-        height={32}
+        width={320}
+        height={60}
         textAlign={'center'}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={22}
+        fontSize={BADGE_FONT_PX}
         fontWeight={800}
         fill={focal.accent || roleAccent}
         opacity={manualIdleInitialOpacity}
       >
-        {clean(focal.badge || '重點脈絡', 12)}
+        {clean(focal.badge || '重點脈絡', 6)}
       </Txt>,
     );
     view.add(
@@ -497,7 +592,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         textAlign={'center'}
         textWrap={false}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={hasMetric ? 64 : 38}
+        fontSize={hasMetric ? 64 : MIN_BODY_FONT_PX}
         fontWeight={900}
         lineHeight={'124%'}
         fill={hasMetric ? (focal.accent || roleAccent) : '#fff4d6'}
@@ -505,7 +600,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       >
         {hasMetric
           ? clean(focal.metricValue, 16)
-          : wrapForBox(focal.headline || title, focalWidth, 38, 3)}
+          : wrapForBox(focal.headline || title, focalWidth, MIN_BODY_FONT_PX, 3, true)}
       </Txt>,
     );
     if (hasMetric && (focal.metricLabel || focal.headline)) {
@@ -516,32 +611,32 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           x={manualPanelX}
           y={manualPanelY + 92}
           width={focalWidth}
-          height={78}
+          height={112}
           textAlign={'center'}
           textWrap={false}
           fontFamily={'Noto Sans CJK TC'}
-          fontSize={28}
+          fontSize={MIN_BODY_FONT_PX}
           fontWeight={700}
           lineHeight={'130%'}
           fill={'#e8edf5'}
           opacity={manualIdleInitialOpacity}
         >
-          {wrapForBox(focal.metricLabel || focal.headline || '', focalWidth, 28, 2)}
+          {wrapForBox(focal.metricLabel || focal.headline || '', focalWidth, MIN_BODY_FONT_PX, 2, true)}
         </Txt>,
       );
     }
   }
 
   // 右上安全邊距角色標籤徽章：不干擾主標題與媒體區，提升節目識別度與段落轉場感。
-  const editorialBadgeText = clean(overlay.theme?.badge || '', 12);
+  const editorialBadgeText = clean(overlay.theme?.badge || '', 6);
   if (editorialBadgeText && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm') {
     view.add(
       <Rect
-        x={785}
+        x={765}
         y={-474}
-        width={190}
-        height={38}
-        radius={19}
+        width={340}
+        height={72}
+        radius={36}
         fill={'rgba(6,13,24,0.82)'}
         stroke={roleAccent}
         lineWidth={1.5}
@@ -549,13 +644,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     );
     view.add(
       <Txt
-        x={785}
+        x={765}
         y={-474}
-        width={172}
-        height={28}
+        width={320}
+        height={60}
         textAlign={'center'}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={20}
+        fontSize={BADGE_FONT_PX}
         fontWeight={800}
         fill={roleAccent}
       >
@@ -571,7 +666,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const titleEnabled = !isOverlayScene
     && scene.mediaRole !== 'chart' && scene.mediaRole !== 'notebooklm' && !duplicateQuoteTitle;
   const nativeAccentRef = createRef<Rect>();
-  const nativeProgressRef = createRef<Rect>();
   if (!isOverlayScene) {
     view.add(
       <Txt
@@ -591,15 +685,10 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         opacity={0}
         scale={titleScaleStart}
       >
-        {wrapForBox(title, 1580, titleFontSize, 2)}
+        {wrapForBox(title, 1580, titleFontSize, 2, true)}
       </Txt>,
     );
     view.add(<Rect ref={nativeAccentRef} x={-690} y={-245} width={260} height={8} radius={4} fill={roleAccent} scale={[0.05, 1]} />);
-    if (scene.mediaRole === 'native') {
-      // 原生簡報安全區底緣進度光軌，提供持續的視覺節奏感。
-      view.add(<Rect x={0} y={321} width={1800} height={4} radius={2} fill={'rgba(255,255,255,0.12)'} />);
-      view.add(<Rect ref={nativeProgressRef} x={-900} y={321} width={0} height={4} radius={2} fill={roleAccent} />);
-    }
   }
 
   // 疊層文字與底板：每個節點依 keys（[秒數, 不透明度]）以緩動曲線滑入、點亮、變暗或換頁。
@@ -696,7 +785,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         x={kpiX}
         y={kpiY + 20}
         width={480}
-        height={178}
+        height={240}
         radius={22}
         fill={'rgba(5,12,23,0.92)'}
         stroke={roleAccent}
@@ -709,7 +798,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Rect
         ref={kpiBarRef}
         x={kpiX}
-        y={kpiY - 82 + 20}
+        y={kpiY - 105 + 20}
         width={420}
         height={5}
         radius={3}
@@ -721,7 +810,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Txt
         ref={kpiValRef}
         x={kpiX}
-        y={kpiY - 16 + 20}
+        y={kpiY - 45 + 20}
         width={430}
         height={78}
         textAlign={'center'}
@@ -739,18 +828,18 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       <Txt
         ref={kpiLblRef}
         x={kpiX}
-        y={kpiY + 46 + 20}
+        y={kpiY + 55 + 20}
         width={420}
-        height={40}
+        height={112}
         textAlign={'center'}
         textWrap={false}
         fontFamily={'Noto Sans CJK TC'}
-        fontSize={24}
+        fontSize={MIN_BODY_FONT_PX}
         fontWeight={700}
         fill={'#e8edf5'}
         opacity={0}
       >
-        {clean(overlay.heroMetric.label || overlay.theme?.badge || '關鍵指標', 16)}
+        {wrapForBox(clean(overlay.heroMetric.label || overlay.theme?.badge || '關鍵指標', 16), 420, MIN_BODY_FONT_PX, 2)}
       </Txt>,
     );
     overlayJobs.push((function* () {
@@ -760,11 +849,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         kpiCardRef().y(kpiY, 0.36, easeOutCubic),
         kpiCardRef().scale(1, 0.42, easeOutBack),
         kpiBarRef().opacity(1, 0.36, easeOutCubic),
-        kpiBarRef().y(kpiY - 82, 0.36, easeOutCubic),
+        kpiBarRef().y(kpiY - 105, 0.36, easeOutCubic),
         kpiValRef().opacity(1, 0.36, easeOutCubic),
-        kpiValRef().y(kpiY - 16, 0.36, easeOutCubic),
+        kpiValRef().y(kpiY - 45, 0.36, easeOutCubic),
         kpiLblRef().opacity(1, 0.36, easeOutCubic),
-        kpiLblRef().y(kpiY + 46, 0.36, easeOutCubic),
+        kpiLblRef().y(kpiY + 55, 0.36, easeOutCubic),
       );
     })());
   }
@@ -792,46 +881,49 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     detailRefs.push(detailRef);
     cardTargetX.push(x);
     cardTargetY.push(y);
-    const barY = y - h / 2 + 8;
+    let barY = y - h / 2 + 8;
     cardAccentTargetX.push(x);
     cardAccentTargetY.push(barY);
     textTargetX.push(x);
-    const safeHeading = clean(heading, 52);
-    const safeDetail = clean(detail, 120);
-    // Fit both text blocks into one shared vertical budget. The old fixed
-    // heading/detail anchors could crowd the card when either block wrapped.
-    // Keep comparison/evidence card copy readable at 1080p. Never shrink
-    // body copy into the 18-20px range to force an overlong paragraph into a card.
-    let fittedFontSize = safeHeading.length > 42 ? 26 : safeHeading.length > 28 ? 28 : 30;
-    let detailFontSize = safeDetail.length > 92 ? 26 : safeDetail.length > 58 ? 27 : 28;
+    // 1000 只是防呆上限（避免異常長字串），不是內容預算：
+    // 真正的上限是 42px 行數預算（wrapForBox rejectOverflow＋assertCardLinesFit），
+    // 超長文案要拋錯，不能在這裡靜靜切掉（舊版切到 52／120 字就是無聲截斷）。
+    const safeHeading = clean(heading, 1000);
+    const safeDetail = clean(detail, 1000);
+    // 42px 下限（Daily 驗收 item 6）：標題與內文固定 42px，不再依字數縮小。
+    // 卡片加高到 470px，行數預算標題 ≤2 行、內文 ≤4 行、合計 ≤5 行；
+    // 超出預算就拋錯，由計畫層縮短文案（與 evidence 卡的 rejectOverflow 一致）。
+    // 舊版縮小擬合（26–30px）是 run 49093969374 成品幀 30px 小字的根因。
+    const fittedFontSize = MIN_BODY_FONT_PX;
+    const detailFontSize = MIN_BODY_FONT_PX;
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
-    let fittedHeading = '';
-    let fittedDetail = '';
-    let headingLineCount = 0;
-    let detailLineCount = 0;
-    let headingHeight = 0;
-    let detailHeight = 0;
-    let textGap = safeDetail ? 20 : 0;
-    let totalTextHeight = 0;
-    for (let attempt = 0; attempt < 10; attempt++) {
-      fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, 2);
-      fittedDetail = safeDetail
-        ? wrapForBox(safeDetail, innerWidth, detailFontSize, 4)
-        : '';
-      headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
-      detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
-      // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
-      // exceed its nominal font-size line box on the production font.
-      headingHeight = Math.max(0, headingLineCount * fittedFontSize * 1.48 + 14);
-      detailHeight = Math.max(0, detailLineCount * detailFontSize * 1.48 + 14);
-      textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
-      totalTextHeight = headingHeight + textGap + detailHeight;
-      if (totalTextHeight <= innerHeight) break;
-      if (detailFontSize > 26) detailFontSize -= 1;
-      else if (fittedFontSize > 26) fittedFontSize -= 1;
-      else break;
+    const fittedHeading = wrapForBox(safeHeading, innerWidth, fittedFontSize, CARD_HEADING_MAX_LINES, true);
+    const fittedDetail = safeDetail
+      ? wrapForBox(safeDetail, innerWidth, detailFontSize, CARD_DETAIL_MAX_LINES, true)
+      : '';
+    const headingLineCount = fittedHeading ? fittedHeading.split('\n').length : 0;
+    const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
+    assertCardLinesFit(safeHeading.slice(0, 12) || 'card', headingLineCount, detailLineCount);
+    // Reserve extra leading around CJK glyphs; Txt's visual glyph bounds can
+    // exceed its nominal font-size line box on the production font.
+    const headingHeight = Math.max(0, headingLineCount * fittedFontSize * 1.48 + 14);
+    const detailHeight = Math.max(0, detailLineCount * detailFontSize * 1.48 + 14);
+    const textGap = fittedDetail ? Math.max(20, Math.round(Math.max(fittedFontSize, detailFontSize) * 0.72)) : 0;
+    const totalTextHeight = headingHeight + textGap + detailHeight;
+    const fitsHeight = totalTextHeight <= innerHeight;
+    if (!fitsHeight) {
+      throw new Error(
+        '卡片文字超出卡片高度：' + (safeHeading.slice(0, 12) || 'card') + '（'
+        + totalTextHeight + 'px > ' + innerHeight + 'px）',
+      );
     }
+    // 卡片高度依內容收縮（第七輪空框密度）：固定 470px 大框只裝 2–3 行
+    // 字就是近空框（第六輪 impact 82.1s）；框高 = 文字高＋留白，下限
+    // 340px 保版面重量，上限不超過呼叫端給的 h。
+    const effectiveHeight = Math.min(h, Math.max(340, totalTextHeight + 150));
+    barY = y - effectiveHeight / 2 + 8;
+    cardAccentTargetY[cardAccentTargetY.length - 1] = barY;
     // Keep the complete heading/body group centered and non-intersecting.
     const groupTop = y - totalTextHeight / 2;
     const headingY = fittedDetail
@@ -849,9 +941,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         x={x + entranceX}
         y={y + entranceY}
         width={w}
-        height={h}
+        height={effectiveHeight}
         radius={24}
-        fill={'rgba(5,12,23,0.97)'}
+        fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'}
         stroke={accent}
         lineWidth={3}
         opacity={0}
@@ -919,7 +1011,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const addEvidenceCard = (
     x: number, y: number, w: number, h: number,
     heading: string, detail: string, accent: string,
-    detailFontSize: number, detailMaxLines: number,
+    detailMaxLines: number,
   ) => {
     const card = createRef<Rect>();
     const topBar = createRef<Rect>();
@@ -937,18 +1029,24 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     textTargetX.push(x);
     const innerWidth = Math.max(120, w - 112);
     const innerHeight = Math.max(100, h - 88);
-    const headingFontSize = 28;
+    // 42px 下限（Daily 驗收 item 6）：標題與內文固定 42px，不再依字數縮小。
+    // 500px 卡片的內文行數上限為 5 行（呼叫端傳入），超出就拋錯（既有行為）。
+    const headingFontSize = MIN_BODY_FONT_PX;
     const headingHeight = headingFontSize * 1.42 + 12;
     const textGap = detail ? 16 : 0;
-    const fittedDetail = wrapForBox(detail, innerWidth, detailFontSize, detailMaxLines, true);
+    const fittedDetail = wrapForBox(detail, innerWidth, MIN_BODY_FONT_PX, detailMaxLines, true);
     const detailLineCount = fittedDetail ? fittedDetail.split('\n').length : 0;
-    const detailHeight = detailLineCount ? detailLineCount * detailFontSize * 1.34 + 12 : 0;
+    const detailHeight = detailLineCount ? detailLineCount * MIN_BODY_FONT_PX * 1.34 + 12 : 0;
     if (headingHeight + textGap + detailHeight > innerHeight) {
       throw new Error(
         'Evidence 文字配置超出卡片高度：' + heading + ' (' +
         (headingHeight + textGap + detailHeight) + 'px > ' + innerHeight + 'px)',
       );
     }
+    const effectiveHeight = Math.min(
+      h, Math.max(320, headingHeight + textGap + detailHeight + 150));
+    const effectiveBarY = y - effectiveHeight / 2 + 8;
+    cardAccentTargetY[cardAccentTargetY.length - 1] = effectiveBarY;
     const groupTop = y - (headingHeight + textGap + detailHeight) / 2;
     const headingY = groupTop + headingHeight / 2;
     const detailY = groupTop + headingHeight + textGap + detailHeight / 2;
@@ -956,11 +1054,11 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     detailTargetY.push(detailY);
     const entranceY = 24;
     view.add(
-      <Rect ref={card} x={x} y={y + entranceY} width={w} height={h}
-        radius={24} fill={'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
+      <Rect ref={card} x={x} y={y + entranceY} width={w} height={effectiveHeight}
+        radius={24} fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
     );
     view.add(
-      <Rect ref={topBar} x={x} y={barY + entranceY} width={Math.max(120, w - 56)} height={6}
+      <Rect ref={topBar} x={x} y={effectiveBarY + entranceY} width={Math.max(120, w - 56)} height={6}
         radius={3} fill={accent} opacity={0} />,
     );
     view.add(
@@ -973,7 +1071,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         <Txt ref={detailRef} x={x} y={detailY + entranceY} width={innerWidth}
           height={detailHeight} textAlign={'center'} textWrap={false}
-          fontFamily={'Noto Sans CJK TC'} fontSize={detailFontSize} fontWeight={650}
+          fontFamily={'Noto Sans CJK TC'} fontSize={MIN_BODY_FONT_PX} fontWeight={650}
           lineHeight={'128%'} fill={'#e8edf5'} opacity={0}>{fittedDetail}</Txt>,
       );
     }
@@ -986,7 +1084,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (layout.includes('bar') && (scene.chart?.points?.length || 0) >= 2) {
     const points = (scene.chart?.points || []).slice(0, 5);
     const maxValue = Math.max(1, ...points.map(point => Math.abs(Number(point.value || 0))));
-    const chartWidth = Math.min(1450, points.length * 245);
+    // 每欄 280px：42px 軸標籤（如 Ethereum 約 193px）才能放進一行；
+    // 舊的 245px 在 42px 下連 8 個拉丁字母都放不下。
+    const chartWidth = Math.min(1450, points.length * 280);
     const gap = points.length > 1 ? chartWidth / points.length : 0;
     const baseY = 195;
     const maxBarHeight = 320;
@@ -1028,11 +1128,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
           fill={'#fff7e2'} opacity={0} />,
       );
       view.add(
-        // 最多三行、每行 26px × 120%：文字框 222～318，落在上方 80% 安全區內。
-        <Txt ref={text} x={x} y={270} width={gap - 12} height={96}
+        // 42px 下限（Daily 驗收 item 6）：軸標籤＋數值共最多 2 行，
+        // 標籤過長就拋錯，由計畫層縮短軸標籤。文字框 160px 高、
+        // 中心 y=265，2 行字形底緣約在 315px，仍在上方 80% 安全區內。
+        <Txt ref={text} x={x} y={265} width={gap - 12} height={160}
           textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-          fontSize={26} fontWeight={700} lineHeight={'120%'} fill={'#f7f8fa'} opacity={0}>
-          {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, 26, 3)}
+          fontSize={MIN_BODY_FONT_PX} fontWeight={700} lineHeight={'120%'} fill={'#f7f8fa'} opacity={0}>
+          {wrapForBox(chartAxisLabel(point.label || ('項目 ' + (index + 1))) + '\n' + clean(point.display || point.value, 24), gap - 12, MIN_BODY_FONT_PX, 2, true)}
         </Txt>,
       );
     });
@@ -1046,9 +1148,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
       const accent = index % 2 ? '#39c6b0' : roleAccent;
-      const heroVal = clean(item.value || '', 20);
-      const labelText = clean(item.label || item.title || '', 28);
-      const detailText = clean(item.detail || '', 60);
+      // 1000 只是防呆上限（避免異常長字串），不是內容預算：數值／標籤／說明
+      // 的真正上限是 42px 行數預算（wrapForBox rejectOverflow），超長要拋錯，
+      // 不能在這裡靜靜切掉——舊版 clean(20／28／60) 會把過長內容先截短再排版，
+      // 截完剛好排得下時，成品就靜靜少了內容又不拋錯。
+      const heroVal = clean(item.value || '', 1000);
+      const labelText = clean(item.label || item.title || '', 1000);
+      const detailText = clean(item.detail || '', 1000);
       if (hasHeading && heroVal && heroVal.length <= 16) {
         // 關鍵數據卡採用大字級 KPI 焦點排版：數字一眼奪目，標籤與補充說明保持在安全預算內不重疊。
         const card = createRef<Rect>();
@@ -1068,38 +1174,45 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         const valFont = heroVal.length > 10 ? 44 : 56;
         const valHeight = Math.round(valFont * 1.38 + 14);
         const subCopy = [labelText, detailText].filter(Boolean).join('\n');
-        const subWrapped = wrapForBox(subCopy, innerW, 27, 4);
+        // 42px 下限（Daily 驗收 item 6）：KPI 說明固定 42px、最多 4 行，
+        // 超出就拋錯，由計畫層縮短標籤／說明。
+        const subWrapped = wrapForBox(subCopy, innerW, MIN_BODY_FONT_PX, 4, true);
         const subLines = subWrapped ? subWrapped.split('\n').length : 1;
-        const subHeight = Math.round(subLines * 27 * 1.44 + 14);
+        const subHeight = Math.round(subLines * MIN_BODY_FONT_PX * 1.44 + 14);
         const groupTop = 35 - (valHeight + 22 + subHeight) / 2;
         const valY = groupTop + valHeight / 2;
         const subY = groupTop + valHeight + 22 + subHeight / 2;
         textTargetY.push(valY);
         detailTargetY.push(subY);
+        const metricCardHeight = Math.min(
+          400, Math.max(320, valHeight + 22 + subHeight + 140));
+        cardAccentTargetY[cardAccentTargetY.length - 1] =
+          35 - metricCardHeight / 2 + 8;
         view.add(
-          <Rect ref={card} x={x} y={35 + 26} width={width} height={400} radius={24}
-            fill={'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
+          <Rect ref={card} x={x} y={35 + 26} width={width} height={metricCardHeight} radius={24}
+            fill={scene.brightCard ? '#3a4f6e' : 'rgba(5,12,23,0.97)'} stroke={accent} lineWidth={3} opacity={0} />,
         );
         view.add(
-          <Rect ref={topBar} x={x} y={35 - 200 + 8 + 26} width={Math.max(120, width - 56)} height={6}
+          <Rect ref={topBar} x={x} y={35 - metricCardHeight / 2 + 8 + 26} width={Math.max(120, width - 56)} height={6}
             radius={3} fill={accent} opacity={0} />,
         );
         view.add(
           <Txt ref={valRef} x={x} y={valY + 26} width={innerW} height={valHeight}
             textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-            fontSize={valFont} fontWeight={900} lineHeight={'124%'} fill={accent} opacity={0}>
+            fontSize={valFont} fontWeight={900} lineHeight={'124%'}
+            fill={scene.brightCard ? brightCardValueFill(accent) : accent} opacity={0}>
             {heroVal}
           </Txt>,
         );
         view.add(
           <Txt ref={subRef} x={x} y={subY + 26} width={innerW} height={subHeight}
             textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-            fontSize={27} fontWeight={700} lineHeight={'134%'} fill={'#edf2f7'} opacity={0}>
+            fontSize={MIN_BODY_FONT_PX} fontWeight={700} lineHeight={'134%'} fill={'#edf2f7'} opacity={0}>
             {subWrapped}
           </Txt>,
         );
       } else {
-        addCard(x, 35, width, 400, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
+        addCard(x, 35, width, 470, clean(item.label || item.title || item.value || item.detail || '關鍵數據', 32),
           clean([hasHeading ? item.value : '', hasHeading ? item.detail : ''].filter(Boolean).join('\n'), 70),
           accent, index);
       }
@@ -1139,10 +1252,13 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       view.add(
         // Keep timeline labels inside the upper 80% reserved for slide content;
         // the lower 20% is reserved for subtitles and host avatars.
+        // 42px 下限（Daily 驗收 item 6）：時間＋標籤＋說明共最多 3 行，
+        // 超出就拋錯，由計畫層縮短說明。3 行字形約 154px，框高 180px，
+        // 最終中心 y=165，底緣約 255px，仍在安全區內。
         <Txt ref={text} x={x} y={130} width={Math.min(360, gap ? gap - 40 : 620)} height={180}
           textAlign={'center'} textWrap={false} fontFamily={'Noto Sans CJK TC'}
-          fontSize={27} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
-          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), 27, 5)}
+          fontSize={MIN_BODY_FONT_PX} fontWeight={700} lineHeight={'122%'} fill={'#f7f8fa'} opacity={0}>
+          {wrapForBox([item.time || item.date, item.label || item.title, item.detail || item.value].map(value => clean(value, 70)).filter(Boolean).join('\n'), Math.min(360, gap ? gap - 40 : 620), MIN_BODY_FONT_PX, 3, true)}
         </Txt>,
       );
     });
@@ -1155,7 +1271,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     values.forEach((item, index) => {
       const x = -total / 2 + width / 2 + index * (width + gap);
       const hasHeading = Boolean(item.label || item.title);
-      addCard(x, 45, width, 320,
+      addCard(x, 45, width, 470,
         clean(item.label || item.title || item.detail || item.value || '核心步驟', 28),
         clean(hasHeading ? (item.detail || item.value || '') : '', 75),
         '#39c6b0', index);
@@ -1173,8 +1289,8 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   } else if (layout.includes('comparison') || layout.includes('versus')) {
     const left = (scene.left || []).slice(0, 3);
     const right = (scene.right || []).slice(0, 3);
-    addCard(-430, 35, 760, 380, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
-    addCard(430, 35, 760, 380, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
+    addCard(-430, 35, 760, 470, scene.leftTitle || '支持因素', cleanLines(left, 90) || '目前可確認的支持因素', '#36bfa5', 0);
+    addCard(430, 35, 760, 470, scene.rightTitle || '限制與風險', cleanLines(right, 90) || '仍需留意的限制與風險', '#e77d67', 1);
     const vsRingRef = createRef<Rect>();
     const vsTxtRef = createRef<Txt>();
     // 雙圈金色對決圓章：讓紅綠雙欄對比擁有明確的視覺撞擊焦點。
@@ -1207,24 +1323,74 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       : clean(body, 180) || '依來源資料交叉核對';
     // Evidence uses dedicated body-copy typography rather than forcing long
     // quotes and four supporting points into the generic heading/detail card.
-    addEvidenceCard(-400, 20, 900, 500, '核心證據', quoteCopy, roleAccent, 32, 8);
-    addEvidenceCard(480, 20, 620, 500, '可核對資料', supportCopy, '#39c6b0', 30, 8);
+    addEvidenceCard(-400, 20, 900, 500, '核心證據', quoteCopy, roleAccent, 5);
+    addEvidenceCard(480, 20, 620, 500, '可核對資料', supportCopy, '#39c6b0', 5);
   } else {
     const quote = clean(scene.quote || body || title, 220);
-    addCard(0, 30, 1420, 360, quote, clean(scene.source || '', 90), roleAccent, 0);
+    // 引言卡補內容（第五輪空框修復）：只放引言＋來源時，卡片就是「標題＋
+    // 單行引言」的靜態空卡。內文放 supporting 要點（每點 ≤28 字、最多 2 點，
+    // 行數預算：標題 ≤2 行＋內文 ≤2 行，合計 ≤5 行才不會拋錯）；沒有要點
+    // 時才退回來源一行。supporting 來自計畫層 synthesize 的
+    // supporting_points（fill 階段選出的數據句），不是燒錄字幕的逐字重複。
+    // 1000 只是防呆 bound：要點與來源皆由計畫層守預算（每點 ≤28 字），
+    // 超長由 addCard 的行數預算拋錯，不在這裡靜靜截斷（與計畫層 fail-loud 一致）。
+    const quoteSupporting = (scene.supporting || [])
+      .map(item => clean(item.detail || item.value || item.label, 1000))
+      .filter(Boolean)
+      .slice(0, 3);
+    const quoteDetail = quoteSupporting.length
+      ? quoteSupporting.join('\n')
+      : clean(scene.source || '', 1000);
+    addCard(0, 30, 1420, 470, quote, quoteDetail, roleAccent, 0);
   }
 
   const titleDuration = Math.min(0.55, duration * 0.25);
   const cardDuration = Math.min(0.44, duration * 0.14);
   const cameraJobs = [];
-  const cameraTarget = scene.mediaRole === 'broll'
+  const cameraTarget = (scene.mediaRole === 'broll' || isChartMedia)
     ? scene.mediaType === 'video' ? mediaVideoRef()
       : scene.mediaType === 'image' ? mediaImageRef() : null
     : null;
   // 位移量依媒體框大小縮放，確保在 1.05 倍起始縮放的邊界內，不會露出框外底色。
   const panX = Math.round(brollFrame.width * 0.016);
   const panY = Math.round(brollFrame.height * 0.02);
-  if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
+  if (cameraTarget && isChartMedia) {
+    // 圖表／NotebookLM 圖片：恆速來回漂移（x ping-pong）＋依 motion 的緩慢
+    // 縮放，兩者並行（不同屬性，不衝突）。漂移速度恆定，長場景也不會慢到
+    // 被判近靜止；pan 方向感由漂移承擔，縮放上限 1.05 保護座標軸標籤。
+    cameraJobs.push((function* () {
+      let remaining = duration;
+      let from = -chartDriftAmp;
+      let dir = 1;
+      while (remaining > 0.001) {
+        const to = dir > 0 ? chartDriftAmp : -chartDriftAmp;
+        const segTime = Math.abs(to - from) / chartDriftSpeed;
+        if (segTime <= remaining) {
+          yield* cameraTarget.x(to, segTime, linear);
+          remaining -= segTime;
+          from = to;
+          dir = -dir;
+        } else {
+          yield* cameraTarget.x(from + dir * chartDriftSpeed * remaining, remaining, linear);
+          remaining = 0;
+        }
+      }
+    })());
+    if (isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
+      // 破題與張力鏡頭：開場微衝擊推近（1.02→1.035→1.05），漂移照常並行。
+      cameraJobs.push((function* () {
+        const punch = Math.min(0.45, duration * 0.16);
+        yield* cameraTarget.scale(1.035, punch, easeOutCubic);
+        if (duration > punch) {
+          yield* cameraTarget.scale(chartPunchScale, duration - punch, linear);
+        }
+      })());
+    } else if (cameraMotion === 'slow_zoom_out') {
+      cameraJobs.push(cameraTarget.scale(1.02, duration, linear));
+    } else {
+      cameraJobs.push(cameraTarget.scale(chartZoomInScale, duration, linear));
+    }
+  } else if (cameraTarget && isHighImpactBeat && cameraMotion === 'slow_zoom_in') {
     // 破題與張力鏡頭採用開場微衝擊推近，強化畫面第一秒吸睛力。
     cameraJobs.push((function* () {
       const punch = Math.min(0.45, duration * 0.16);
@@ -1250,6 +1416,29 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     cameraJobs.push(cameraTarget.scale(1.08, duration, linear));
     cameraJobs.push(cameraTarget.x(-Math.round(panX * 0.6), duration, linear));
   }
+  // 圖表關鍵數據強調脈衝（第六輪動態修復，Mo 12-13 要求：關鍵數據突然
+  // 變亮／縮放強調）：在口播重點時間（revealTimestamps；沒有時每 6 秒）
+  // 閃動一次，深青色閃光 0→0.16→0 約 0.9 秒；與持續漂移並行（不同
+  // 節點、不同屬性，不衝突）。
+  const chartPulseJob = (scene.mediaRole === 'chart' && cameraTarget)
+    ? (function* () {
+        const supplied = (scene.revealTimestamps || [])
+          .map(Number).filter(t => Number.isFinite(t) && t > 0.5 && t < duration - 1);
+        const times = supplied.length ? supplied.slice(0, 4)
+          : Array.from({length: Math.max(0, Math.floor(duration / 6))}, (_, i) => 3 + i * 6)
+            .filter(t => t < duration - 1).slice(0, 4);
+        let now = 0;
+        for (const at of times) {
+          if (at > now) {
+            yield* waitFor(at - now);
+            now = at;
+          }
+          yield* chartFlashRef().opacity(0.16, 0.3, easeOutCubic);
+          yield* chartFlashRef().opacity(0, 0.6, easeOutCubic);
+          now += 0.9;
+        }
+      })()
+    : waitFor(0.001);
   const suppliedTimes = (scene.revealTimestamps || []).map(Number).filter(Number.isFinite);
   const latestStart = Math.max(0, duration - cardDuration);
   const revealStarts = cardRefs.map((_, index) => {
@@ -1279,37 +1468,9 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
       ...(detailRefs[index] ? [detailRefs[index]!().y(detailTargetY[index], cardDuration, easeOutCubic)] : []),
     );
   })());
-  // 全螢幕 B-roll 最後加入 scene graph，確保影片／圖片位於所有簡報遮罩、
-  // 標題、數據卡、時間軸及 slide text 前方。分割／局部 B-roll 不走此分支。
-  if (isFullBleedBroll) {
-    if (scene.mediaType === 'video') {
-      yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-          <Video
-            ref={mediaVideoRef}
-            src={scene.media}
-            decoder={'web'}
-            play={true}
-            loop={true}
-            volume={0}
-            scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
-          />
-        </Rect>,
-      );
-    } else {
-      yield view.add(
-        <Rect x={brollFrame.x} y={brollFrame.y} width={brollFrame.width} height={brollFrame.height} clip={true}>
-          <Img
-            ref={mediaImageRef}
-            src={scene.media}
-            scale={mediaInitialScale}
-            size={[brollFrame.width, brollFrame.height]}
-          />
-        </Rect>,
-      );
-    }
-  }
+  // 全幅 B-roll 已在場景開頭先渲染（見前方 B-roll 分支），投影片標題／
+  // 要點疊在素材之上，不再延後到尾端蓋住文字（2026-12-13：slide 2、14
+  // 的文字被全幅 B-roll 蓋掉，片中完全沒出現）。
   // 全螢幕人工素材延後建立，確保 Revideo 的繪製順序將影片／圖片放在所有簡報底板、
   // 文字、資訊卡與圖表之上。字幕與主持人由後續外層合成，仍會保持在素材前景。
   if (hasManualMedia && isFullBleedManual) {
@@ -1411,10 +1572,6 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     titleRef().y(-330, titleDuration, easeOutCubic),
     titleRef().scale(1, titleDuration, easeOutBack),
     nativeAccentRef().scale([1, 1], Math.min(0.6, duration * 0.28), easeOutCubic),
-    ...(scene.mediaRole === 'native' ? [
-      nativeProgressRef().width(1800, duration, linear),
-      nativeProgressRef().x(0, duration, linear),
-    ] : []),
   ];
   // 所有動畫與整幕時間並行；render.mjs 以 range [0, duration] 決定實際輸出長度。
   yield* all(
@@ -1424,6 +1581,7 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
     ...revealJobs,
     ...extraMotionJobs,
     ...cameraJobs,
+    chartPulseJob,
     waitFor(duration + 0.05),
   );
 });

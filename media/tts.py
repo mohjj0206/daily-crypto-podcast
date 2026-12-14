@@ -13,10 +13,12 @@ import urllib.request
 
 TTS_SSML_BYTE_LIMIT = 4500
 
-# Daily 主影片與 Shorts 統一使用 1.2 倍 Google Cloud TTS 基準語速。
+# Daily 主影片與 Shorts 統一使用 1.16 倍 Google Cloud TTS 基準語速
+#（2026-12-14 Mo 否決太慢：232 字/分鐘；修漏傳 profile 後 1.2 約 273，
+# 再加停頓瘦身與情緒表拉開，目標 275–290 字/分鐘）。
 # C 方案（2026-12-12）：情緒的語速起伏由逐句 SSML prosody 承擔，
 # audioConfig 只給統一基準，不再依情緒加乘（見 EMOTION_SPEAKING_RATE_FACTOR）。
-DAILY_TTS_PROFILE = {"speaking_rate": 1.2}
+DAILY_TTS_PROFILE = {"speaking_rate": 1.16}
 # All channel programmes share the same host voices and native Google TTS rate.
 CHANNEL_TTS_PROFILE = DAILY_TTS_PROFILE
 
@@ -43,13 +45,13 @@ HOST_VOICE_PROFILE = {
 # SSML 逐句 rate 雙重疊加（興奮句衝到 1.4x 以上）。情緒的語速起伏
 # 全部由 scripts/voice_text.py 的 _EMOTION SSML rate 承擔；
 # 興奮稍快、嚴肅與重大數據放慢；重大數據前後的短停頓由 SSML <break> 執行，
-# 見 scripts/voice_text.py 的 _EMOTION break（data 310ms、serious 360ms）與
-# 數字前 160ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.2x）。
+# 見 scripts/voice_text.py 的 _EMOTION break（data 190ms、serious 220ms）與
+# 數字前 100ms 停頓。factor 乘上 audioConfig 基準語速（預設 1.16x）。
 EMOTION_SPEAKING_RATE_FACTOR = {
     "excited": 1.0, "serious": 1.0, "data": 1.0, "analytical": 1.0, "debate": 1.0,
 }
 EMOTION_PAUSE_MS = {
-    "excited": 90, "serious": 360, "data": 310, "analytical": 190, "debate": 100,
+    "excited": 70, "serious": 220, "data": 190, "analytical": 110, "debate": 80,
 }
 
 
@@ -193,6 +195,64 @@ def _build_tts_input(text, input_format, build_ssml_inner):
     return {"ssml": _ssml_document(text, build_ssml_inner)}
 
 
+_SSML_PITCH_RE = re.compile(r'pitch="([+-]?\d+(?:\.\d+)?)st"')
+
+
+def plan_chunk_seeds(chunks, build_ssml_inner, prev_pitch_st, uniform_audio_rate=False):
+    """預先算好每個 TTS chunk 的起始音高狀態（跨 chunk 接續）。
+
+    長對話切成多段 chunk 後，每段都是獨立的 TTS 請求；若每段都帶同一顆
+    對話起始種子，第二段會從對話開頭的音高重算，chunk 邊界的跳變就不再
+    受夾限。這個函數用 build_ssml_inner 本身做純探測（只讀 pitch 標記，
+    不發請求），把上一段的結尾音高當下一段的種子串起來；單段對話
+    只回傳 [prev_pitch_st]，行為與舊版完全一致。
+
+    種子是 (prev, prev2) 二元組（第五輪：動量煞車需要連續三句狀態）；
+    傳入單一浮點數時沿用舊語義（prev2 預設等於 prev）。回傳的種子與傳入
+    的種子同形：二元組進、二元組出；浮點數進、浮點數出。
+    """
+    seeds = []
+    if isinstance(prev_pitch_st, (tuple, list)):
+        running = (None if prev_pitch_st[0] is None else float(prev_pitch_st[0]),
+                   None if len(prev_pitch_st) < 2 or prev_pitch_st[1] is None
+                   else float(prev_pitch_st[1]))
+        tuple_seed = True
+    else:
+        running = None if prev_pitch_st is None else float(prev_pitch_st)
+        tuple_seed = False
+    for chunk in chunks or []:
+        seeds.append(running)
+        probe_ssml = build_ssml_inner(
+            chunk, uniform_audio_rate=uniform_audio_rate, prev_pitch_st=running
+        )
+        found = _SSML_PITCH_RE.findall(probe_ssml or "")
+        if found:
+            if tuple_seed:
+                last = float(found[-1])
+                second_last = float(found[-2]) if len(found) >= 2 else (
+                    running[0] if running[0] is not None else last
+                )
+                running = (last, second_last)
+            else:
+                running = float(found[-1])
+    return seeds
+
+
+def _tts_cache_key(role, spoken_text, chunks, settings, prev_pitch_st,
+                   engine_hash, voice_text_hash):
+    """TTS 快取鍵。prev_pitch_st 必須入鍵：同一句話在不同對話位置帶不同
+    起始音高時，舊鍵（version 2，不含種子）會誤命中別處的舊音檔，讓新的
+    夾限／情緒表對重複句完全失效。改鍵後舊快取自然失效（安全方向：只會
+    多合成一次，不會誤用）。"""
+    return hashlib.sha256(json.dumps({
+        "version": 3, "role": role, "spoken_text": spoken_text,
+        "chunks": chunks, "settings": settings,
+        "prev_pitch_st": prev_pitch_st,
+        "engine": engine_hash,
+        "voice_text": voice_text_hash,
+    }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_profile=None, infer_emotion=None):
     """Persist per-segment voice, emotion and measured audio-duration evidence."""
     from collections import Counter
@@ -266,7 +326,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
     }, ensure_ascii=False))
     return report
 
-def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None):
+def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_text, pronounce_for_tts, build_ssml_inner, voice_profile=None, prev_pitch_st=None):
     tts_host = "".join(["https", "://", "texttospeech.", "googleapis.", "com"])
     tts_url = f"{tts_host}/v1/text:synthesize?key={os.environ['GOOGLE_TTS_KEY'].strip()}"
 
@@ -276,9 +336,20 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
     # 雙軌分離：字幕／簡報保留原始格式，僅 TTS 發音用臨時副本做數字轉換。
     tts_speak_text = pronounce_for_tts(txt)
     profile = voice_profile if isinstance(voice_profile, dict) else {}
+    # 跨對話夾限：本句對話的第一個子句繼承上一句對話的結尾音高（由呼叫端
+    # 用 plan_dialogue_pitches 預先算好），否則平行合成時每句對話的夾限
+    # 都從 None 重置，相鄰句跳變可達 8.41st（2026-12-13 重測）。
+    # 種子放在可變 cell 裡：長對話切成多段 chunk 時，每段合成前改帶
+    # plan_chunk_seeds 算好的接續種子（見下方 parts 迴圈），不是每段
+    # 都重用對話起始種子。
+    seed_cell = [prev_pitch_st]
+    def _seeded_ssml_builder(value, uniform_audio_rate=False):
+        return build_ssml_inner(
+            value, uniform_audio_rate=uniform_audio_rate, prev_pitch_st=seed_cell[0],
+        )
     ssml_builder = (
-        (lambda value: build_ssml_inner(value, uniform_audio_rate=True))
-        if profile.get("uniform_audio_rate") else build_ssml_inner
+        (lambda value: _seeded_ssml_builder(value, uniform_audio_rate=True))
+        if profile.get("uniform_audio_rate") else _seeded_ssml_builder
     )
     settings = _resolve_voice_settings(role, profile)
     v_name = settings["primary_voice"]
@@ -345,12 +416,11 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             hashlib.sha256(open(voice_text_path, "rb").read()).hexdigest()
             if os.path.isfile(voice_text_path) else ""
         )
-        cache_key = hashlib.sha256(json.dumps({
-            "version": 2, "role": role, "spoken_text": tts_speak_text,
-            "chunks": chunks, "settings": settings,
-            "engine": hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
-            "voice_text": voice_text_hash,
-        }, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        cache_key = _tts_cache_key(
+            role, tts_speak_text, chunks, settings, prev_pitch_st,
+            hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
+            voice_text_hash,
+        )
         os.makedirs(cache_root, exist_ok=True)
         cache_path = os.path.join(cache_root, cache_key + ".mp3")
         if os.path.isfile(cache_path) and os.path.getsize(cache_path) > 0:
@@ -370,7 +440,18 @@ def synth_audio_segment(item, file_prefix, normalize_long_term_terms, display_te
             except OSError:
                 pass
     part_names = []
+    # 每段 chunk 合成前帶入自己的接續種子（plan_chunk_seeds 預先算好）；
+    # 單段對話時 chunk_seeds == [prev_pitch_st]，與舊行為完全一致。
+    # 純文字 input_format 不走 SSML，不需要探測。
+    chunk_seeds = (
+        plan_chunk_seeds(
+            chunks, build_ssml_inner, prev_pitch_st,
+            uniform_audio_rate=bool(profile.get("uniform_audio_rate")),
+        )
+        if input_format != "text" else [prev_pitch_st] * len(chunks)
+    )
     for part_index, chunk in enumerate(chunks):
+        seed_cell[0] = chunk_seeds[part_index]
         part_name = fn if len(chunks) == 1 else f"{file_prefix}_{idx:04d}_p{part_index:02d}.mp3"
         response = synthesize_chunk(chunk)
         with open(part_name, "wb") as handle:

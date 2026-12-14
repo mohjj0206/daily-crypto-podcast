@@ -10,6 +10,15 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
+from media.card_text_budget import (
+    TITLE_MAX_CHARS,
+    CardTextBudgetError,
+    SlideBudgetSkipped,
+    _shorten_at_clause,
+    repair_scene_payload,
+    validate_scene_payload,
+)
+
 
 REVIDEO_RENDERER_VERSION = "revideo-0.11.0-scene-v3"
 
@@ -75,11 +84,69 @@ def _chart_payload(value):
 
 
 def _layout(scene):
+    # 內容決議的版型優先：main_renderer 已依每頁實際標題／內文（assign_daily_layout
+    # ＋ alternate_daily_layout ＋ synthesize_visual_elements）算出版型，Visual
+    # Director 的 direction["layout"] 只是計畫階段的提示（計畫常全寫 quote，
+    # 會蓋掉內容版型，14 張全變 impact_quote——2026-12-13 重測）。只有在
+    # scene 沒有內容版型（空或 "auto" 佔位符）時，才退回 Visual Director 的提示。
     direction = scene.get("visual_direction") or {}
+    resolved = str(
+        scene.get("layout") or scene.get("layout_type") or ""
+    ).strip().lower()
+    if resolved and resolved != "auto":
+        return resolved
     return str(
         direction.get("layout") or scene.get("layout") or scene.get("layout_type")
         or scene.get("slide_type") or "evidence"
     ).strip().lower()
+
+
+def _checked_title(scene):
+    """原生標題列的預算上限是 48 字（episode.tsx clean 上限）：超過會被 TSX
+    靜靜切掉，所以在 payload 階段就 raising CardTextBudgetError，絕不讓
+    切掉的標題走到 render。"""
+    raw = str(
+        scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點"
+    ).strip()
+    collapsed = " ".join(raw.split())
+    if len(collapsed) > TITLE_MAX_CHARS:
+        raise CardTextBudgetError(
+            "title", "title", collapsed, 0, 2, max_chars=TITLE_MAX_CHARS,
+            message=(
+                "投影片標題超出 42px 預算：title（{n} 字／{limit} 字上限；"
+                "超過會被 render 靜靜切掉）：{text!r}"
+            ).format(n=len(collapsed), limit=TITLE_MAX_CHARS, text=collapsed[:60]),
+        )
+    return collapsed
+
+
+def _validate_or_repair_payload(scene_payload, slide_index):
+    """Plan 層文案預算預檢（Daily 驗收第 9 項）：先以 telemetry 的同一套幾何模型
+    驗證 scene_payload；超預算時先自動修復（縮短文案／換版型）後重試，修不好
+    才 raising SlideBudgetSkipped（由呼叫端跳過單張、繼續渲染其餘投影片）。
+    回傳 (payload, budget_status, budget_actions)；budget_status 為
+    ok／repaired／not_checked——not_checked 是「預算檢查跑完了，但遙測沒有量到
+    任何文字元素」（chart／notebooklm 場景不建模元素），ok 只是無反證、不是
+    已驗證，所以不標 ok（Daily 第五輪驗收 run 49131675876：12 張全 ok 與
+    11/12 張 text_element_count: 0 並存）。修復過的 payload 標 repaired 不變：
+    修復動作本身就是檢查確實跑過的證據。單張投影片絕對不能讓整支影片人間蒸發
+    （run 49124385830：slide 14 低對比就終止整個 workflow、0/14 零產出）。"""
+    try:
+        layout = validate_scene_payload(scene_payload, slide_index)
+    except CardTextBudgetError:
+        repaired, actions = repair_scene_payload(scene_payload, slide_index)
+        if repaired is not None:
+            print("[REVIDEO_BUDGET_REPAIR] slide {} repaired: {}".format(
+                int(slide_index) + 1, "; ".join(actions)))
+            return repaired, "repaired", actions
+        raise SlideBudgetSkipped(
+            "第 {} 張投影片文案超出 42px 預算，自動修復失敗，跳過該張：{}".format(
+                int(slide_index) + 1, "; ".join(actions)))
+    if not int((layout or {}).get("element_count") or 0):
+        return scene_payload, "not_checked", [
+            "預算檢查無量測元素支撐（text_element_count=0；chart／notebooklm "
+            "場景遙測不建模文字元素），結論標 not_checked 而非 ok"]
+    return scene_payload, "ok", []
 
 
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
@@ -158,7 +225,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
             for row in (manual_media.get("windows") or []) if isinstance(row, dict)
         ],
         "manualGapFill": bool(manual_media.get("gap_fill")),
-        "title": _text(scene.get("title") or scene.get("big") or scene.get("chapter_title") or "本集重點", 64),
+        "title": _checked_title(scene),
         "body": _text(body, 220),
         "layout": layout,
         "role": _text(direction.get("narrative_role") or scene.get("narrative_role"), 32),
@@ -166,6 +233,12 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "revealMotion": _text(direction.get("reveal_motion") or scene.get("reveal_motion"), 32),
         "visualBeat": _text(direction.get("visual_beat") or scene.get("visual_beat"), 48),
         "mediaRole": media_role,
+        # 亮底卡片（第五輪亮度修復）：原生文字場景沒有 B-roll 遮蓋，卡片與
+        # 畫布都用深底時全片平均亮度掉到 40 以下（run 49108840641：36.98）。
+        # media_role == "native" 的場景在 episode.tsx 用較亮的卡片底色
+        # #3a4f6e（亮度約 77）取代深色卡片，把亮度拉回 40 以上；有 B-roll
+        # 的場景不走這條（B-roll 本身決定亮度）。
+        "brightCard": media_role == "native",
         "mediaComposition": _text(direction.get("media_composition") or scene.get("media_composition") or "full_bleed", 24),
         "source": _text(design.get("source") or scene.get("source") or scene.get("source_name"), 90),
         "quote": _text(
@@ -339,9 +412,21 @@ def _chromium_path():
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as playwright:
-            return playwright.chromium.executable_path
+            path = playwright.chromium.executable_path
+            if path and os.path.isfile(path):
+                return path
     except Exception:
-        return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
+        pass
+    # Playwright 下載的 Chromium 在本環境被政策擋下（不下載、無安全更新）：
+    # 改用沙盒映像的 Chromium（持續更新），走 hatch-chromium-sandbox。
+    # render.mjs 另以 pipe: true 啟動它（--remote-debugging-port 在此無網路）。
+    candidate = os.getenv("CHROMIUM_EXECUTABLE_PATH") or os.getenv("PUPPETEER_EXECUTABLE_PATH")
+    if candidate and os.path.isfile(candidate):
+        return candidate
+    sandbox = "/opt/hatch/bin/hatch-chromium-sandbox"
+    if os.path.isfile(sandbox):
+        return sandbox
+    return os.getenv("CHROMIUM_EXECUTABLE_PATH", "")
 
 
 def _ensure_node_modules(repo_root):
@@ -544,6 +629,97 @@ def _compose_manual_visual_timeline(engine_dir, schedule, duration, *, panel_siz
     raise RuntimeError("FFmpeg 未產生有效的多素材時間軸影片：" + str(last_error))
 
 
+def _build_slide_audit(scene_payload, text_layout, pixel_audit, slide_index, layout,
+                       title_text, media_role, source_media, manual_gap_fill,
+                       budget_status, budget_actions, actual_frames, fps=30):
+    """組裝一張投影片的 layout audit 列（render_revideo_slide 成功路徑）。
+
+    獨立成函式，讓降級演練不依賴 node 渲染也能以真實輸入驗證 audit 列：
+    量測空殼守衛——遙測沒量到任何文字元素時 layout_check=not_checked、
+    passed=False（「沒量到」不是「通過」，Daily 第五輪驗收 run 49131675876）；
+    budget_status 照實記錄 ok／repaired／not_checked（skipped 由主迴圈寫佔位列）。
+    """
+    overflow_details = [
+        {"code": finding, "message": finding}
+        for finding in (text_layout.get("overflow_findings") or [])
+    ]
+    layout_check = text_layout.get("measurement_status") or (
+        "checked" if int(text_layout.get("element_count") or 0) else "not_checked")
+    layout_check_reason = (
+        None if layout_check == "checked" else
+        "遙測未量到任何文字元素（text_element_count=0；chart／notebooklm "
+        "場景不建模文字元素），版面未經驗證")
+    overlay_plan = scene_payload.get("overlay") or {}
+    title_font_size = int(overlay_plan.get("titleFontSize") or (
+        36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
+    ))
+    return {
+        "text_layout": text_layout,
+        "slide": int(slide_index),
+        "passed": layout_check == "checked",
+        "layout_check": layout_check,
+        "layout_check_reason": layout_check_reason,
+        "renderer": "revideo",
+        "renderer_version": REVIDEO_RENDERER_VERSION,
+        "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
+        "slide_metadata": {
+            "effective_layout": layout, "renderer": "revideo", "title": title_text,
+        },
+        # 預算降級紀錄（run 49124385830 教訓）：ok＝原 payload 通過；
+        # repaired＝自動修復（縮短／換版型）後通過；not_checked＝預算檢查跑完了、
+        # 但遙測沒有量到任何文字元素、結論無量測支撐；skipped＝修復失敗跳過單張
+        # （由主迴圈寫佔位影片＋skip audit row，本函式不產出此狀態）。
+        "budget_status": budget_status,
+        "budget_actions": budget_actions,
+        "typography": {
+            "title_font_size": title_font_size,
+            "text_engine": "revideo",
+            "measurement": "renderer_declared_font_size_and_text_geometry",
+            "ocr_enabled": False,
+            "text_element_count": text_layout.get("element_count", 0),
+            "minimum_body_font_size_px": min((item.get("font_size", 999) for item in text_layout.get("elements", []) if item.get("role") != "title"), default=None),
+            "small_text_count": text_layout.get("small_text_count", 0),
+            "minimum_title_font_size_px": title_font_size,
+        },
+        "occupancy": {
+            "text_occupied_bbox_ratio": pixel_audit.get("text_occupied_bbox_ratio"),
+            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "text_bbox": pixel_audit.get("text_bbox"),
+            "edge_risk": pixel_audit.get("edge_risk", False),
+            "subtitle_safe_zone_overlap": pixel_audit.get("subtitle_safe_zone_overlap", False),
+            "content_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
+            "safe_bottom_ratio": 0.80,
+            "measurement": "fixed_scene_contract_not_pixel_sampling",
+        },
+        "topic_alignment": {
+            "topic_reference": title_text,
+            "status": "review_topic_relevance",
+            "method": "not_semantically_verified_by_renderer",
+            "topic_terms_checked": 0,
+            "matched_terms": [],
+        },
+        "audit_method": "revideo_renderer_geometry_only",
+        "pixel_audit": pixel_audit,
+        "overflowDetails": overflow_details,
+        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is disabled and not required",
+        "media": {
+            "source": media_role, "media_type": _media_type(source_media),
+            "composition": scene_payload.get("mediaComposition"),
+            "manual_gap_fill": os.path.basename(manual_gap_fill) if manual_gap_fill else None,
+        },
+        "text_overlay": {
+            "mode": overlay_plan.get("mode"), "timing_source": overlay_plan.get("timingSource"),
+            "page_count": overlay_plan.get("pageCount"),
+            "text_block_count": len(overlay_plan.get("texts") or []),
+            "truncated_text_count": overlay_plan.get("truncatedCount"),
+        } if overlay_plan else None,
+        "media_role": media_role,
+        "resolution": "1920x1080",
+        "duration_seconds": round(actual_frames / float(fps), 3),
+        "frame_count": actual_frames,
+    }
+
+
 def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, *, reveal_seconds=None, frame_count=None, audit_path=None):
     """Render one complete visual scene; narration/audio/subtitles remain in the existing pipeline."""
     started = time.monotonic()
@@ -630,7 +806,27 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     output_path = str(Path(output_path).resolve())
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    try:
+        scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    except CardTextBudgetError:
+        # _checked_title：標題 >48 字會在 payload 階段 raising。截短標題後重試
+        # 一次（不再讓標題問題終止整輪）；截不掉才跳過單張。
+        raw_title = str(scene_data.get("title") or scene_data.get("big") or "")
+        shortened = _shorten_at_clause(raw_title, TITLE_MAX_CHARS)
+        if not shortened or shortened == raw_title:
+            raise SlideBudgetSkipped(
+                "第 {} 張投影片標題超出 42px 預算且無法截短，跳過該張：{!r}".format(
+                    int(slide_index) + 1, raw_title[:60]))
+        scene_data["title"] = shortened
+        scene_payload = _scene_payload(scene_data, target_duration, media_url, reveal_seconds, media_role)
+    # Plan 層文案預算預檢（Daily 驗收第 9 項）：在呼叫 node render 之前，
+    # 先以 telemetry 的同一套幾何模型驗證 scene_payload——超預算時先自動修復
+    # （縮短文案／換版型），修不好才跳過單張（SlideBudgetSkipped），絕不放行
+    # 到 render 才由 episode.tsx throw，也絕不因單張失敗終止整輪。
+    # render 後仍保留同一組幾何檢查作第二道防線（同一份 payload、同一函式，
+    # plan 層通過即不會觸發）。
+    scene_payload, budget_status, budget_actions = _validate_or_repair_payload(
+        scene_payload, slide_index)
     payload = {
         "scene": scene_payload, "duration": target_duration,
         "output": output_path, "chromium": _chromium_path(),
@@ -769,9 +965,22 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
         or text_layout.get("low_contrast_count", 0)
         or text_layout.get("unknown_contrast_count", 0)
     )
+    # 量測空殼守衛（Daily 第五輪驗收 run 49131675876）：遙測沒量到任何文字元素
+    # 時，本列不得判 passed——「沒量到」不是「通過」。layout_check 明確標示
+    # checked／not_checked；passed 只有量到元素且幾何檢查全過才為 True。
+    # 幾何失敗列同樣標示：失敗本身即是量測結果（有元素才量得到失敗）。
+    layout_check = text_layout.get("measurement_status") or (
+        "checked" if int(text_layout.get("element_count") or 0) else "not_checked")
+    layout_check_reason = (
+        None if layout_check == "checked" else
+        "遙測未量到任何文字元素（text_element_count=0；chart／notebooklm "
+        "場景不建模文字元素），版面未經驗證")
     if geometry_failures:
         failure_audit = {
-            "slide": int(slide_index), "passed": False, "renderer": "revideo",
+            "slide": int(slide_index), "passed": False,
+            "layout_check": layout_check,
+            "layout_check_reason": layout_check_reason,
+            "renderer": "revideo",
             "renderer_version": REVIDEO_RENDERER_VERSION, "layout": layout,
             "title": title_text, "media_role": media_role,
             "pixel_audit": pixel_audit, "text_layout": text_layout,
@@ -794,71 +1003,10 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
                 "unknown_contrast_count": text_layout.get("unknown_contrast_count", 0),
             }, ensure_ascii=False)
         )
-    overflow_details = [
-        {"code": finding, "message": finding}
-        for finding in (text_layout.get("overflow_findings") or [])
-    ]
-    overlay_plan = scene_payload.get("overlay") or {}
-    title_font_size = int(overlay_plan.get("titleFontSize") or (
-        36 if len(title_text) > 36 else 42 if len(title_text) > 28 else 48 if len(title_text) > 18 else 58
-    ))
-    audit = {
-        "text_layout": text_layout,
-        "slide": int(slide_index),
-        "passed": True,
-        "renderer": "revideo",
-        "renderer_version": REVIDEO_RENDERER_VERSION,
-        "audio_policy": "source_audio_stripped; final narration mixed by existing FFmpeg pipeline",
-        "slide_metadata": {
-            "effective_layout": layout, "renderer": "revideo", "title": title_text,
-        },
-        "typography": {
-            "title_font_size": title_font_size,
-            "text_engine": "revideo",
-            "measurement": "renderer_declared_font_size_and_text_geometry",
-            "ocr_enabled": False,
-            "text_element_count": text_layout.get("element_count", 0),
-            "minimum_body_font_size_px": min((item.get("font_size", 999) for item in text_layout.get("elements", []) if item.get("role") != "title"), default=None),
-            "small_text_count": text_layout.get("small_text_count", 0),
-            "minimum_title_font_size_px": title_font_size,
-        },
-        "occupancy": {
-            "text_occupied_bbox_ratio": pixel_audit.get("text_occupied_bbox_ratio"),
-            "text_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
-            "text_bbox": pixel_audit.get("text_bbox"),
-            "edge_risk": pixel_audit.get("edge_risk", False),
-            "subtitle_safe_zone_overlap": pixel_audit.get("subtitle_safe_zone_overlap", False),
-            "content_bottom_ratio": pixel_audit.get("text_bottom_ratio"),
-            "safe_bottom_ratio": 0.80,
-            "measurement": "fixed_scene_contract_not_pixel_sampling",
-        },
-        "topic_alignment": {
-            "topic_reference": title_text,
-            "status": "review_topic_relevance",
-            "method": "not_semantically_verified_by_renderer",
-            "topic_terms_checked": 0,
-            "matched_terms": [],
-        },
-        "audit_method": "revideo_renderer_geometry_only",
-        "pixel_audit": pixel_audit,
-        "overflowDetails": overflow_details,
-        "quality_scope": "render_integrity_and_renderer_declared_text_geometry; OCR is disabled and not required",
-        "media": {
-            "source": media_role, "media_type": _media_type(source_media),
-            "composition": scene_payload.get("mediaComposition"),
-            "manual_gap_fill": os.path.basename(manual_gap_fill) if manual_gap_fill else None,
-        },
-        "text_overlay": {
-            "mode": overlay_plan.get("mode"), "timing_source": overlay_plan.get("timingSource"),
-            "page_count": overlay_plan.get("pageCount"),
-            "text_block_count": len(overlay_plan.get("texts") or []),
-            "truncated_text_count": overlay_plan.get("truncatedCount"),
-        } if overlay_plan else None,
-        "media_role": media_role,
-        "resolution": "1920x1080",
-        "duration_seconds": round(actual_frames / float(fps), 3),
-        "frame_count": actual_frames,
-    }
+    audit = _build_slide_audit(
+        scene_payload, text_layout, pixel_audit, slide_index, layout,
+        title_text, media_role, source_media, manual_gap_fill,
+        budget_status, budget_actions, actual_frames, fps)
     if audit_path:
         with open(audit_path, "a", encoding="utf-8") as audit_file:
             audit_file.write(json.dumps(audit, ensure_ascii=False) + "\n")
@@ -885,7 +1033,7 @@ def render_revideo_slide(slide, duration, broll_path, output_path, slide_index, 
     )
     print("[REVIDEO] " + json.dumps({
         "slide": slide_index, "layout": layout, "frames": actual_frames,
-        "media": audit["media"]["source"],
+        "media": audit["media"]["source"], "budget_status": budget_status,
         "elapsed_seconds": round(elapsed, 2),
         "output": str(output_path),
     }, ensure_ascii=False))

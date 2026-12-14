@@ -1,1 +1,13 @@
-{"artist":"Kevin MacLeod","duration_seconds":177,"file":"custom_bgm.mp3","isrc":"USUAN1100748","license":"CC BY 4.0","license_url":"https://creativecommons.org/licenses/by/4.0/","loop":"seamless: 0-180s body, last 3s crossfaded into first 3s (ffmpeg acrossfade, triangular); verified no click at the seam (max sample jump 0.0005 vs 0.027 elsewhere); ~1s smooth level dip at the seam every 177s (musical breath, inaudible under ducking)","mastering":"dynaudnorm leveling + static -8dB to about -23dB RMS, so the bed lands near -35dBFS in narration pauses after the 0.25 mix gain","note":"Real recorded music replaces the synthesized ambient pad as the narration bed. The mixer still ducks it under speech (sidechain, 400ms release). CC BY requires attribution in the video description; bgm_attribution_text() in media/audio.py produces it.","source":"incompetech.com","source_url":"https://incompetech.com/music/royalty-free/mp3-royaltyfree/At%20Rest.mp3","title":"At Rest"}
+{
+ "artist": "Kevin MacLeod",
+ "duration_seconds": 180,
+ "file": "custom_bgm.mp3",
+ "license": "CC BY 4.0",
+ "license_url": "https://creativecommons.org/licenses/by/4.0/",
+ "loop": "seamless: 180s body (source 8-188s), last 3s crossfaded into first 3s (ffmpeg acrossfade, triangular)",
+ "mastering": "static -11dB + limiter to about -22dB mean, so the bed lands near -34dBFS in narration pauses after the 0.25 mix gain; sidechain ducking unchanged",
+ "note": "Mo 2026-12-14 16:03 rejected At Rest as too ethereal/lullaby-like for a news report. Wallpaper is a driving electronic corporate/news bed with a steady pulse, upbeat without lyrics, sits under narration. CC BY requires attribution in the video description; bgm_attribution_text() in media/audio.py produces it.",
+ "source": "incompetech.com",
+ "source_url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3",
+ "title": "Wallpaper"
+}

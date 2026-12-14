@@ -1,0 +1,610 @@
+"""Daily 新視覺組裝層整集 renderer（取代舊投影片/素材/版型耦合層）。
+
+不可變邊界（Mo 2026-12-14 08:53）：核心片頭、片尾、播報形式與
+Mini Story 完全一致——本模組直接呼叫既有 branding/avatar/subtitle
+函式與資產，唯一改的是簡報內容呈現：一幕全幅真實影片/照片/圖表，
+素材事前備好（assets/scene_library），render 只組裝、不搜尋。
+
+介面與 media_engine.render_main_video 相同，回傳
+{output_path, thumb_path, v_desc, chapter_lines, video_title}，
+下游 Shorts/說明欄/publish bundle/QA gate 介面不變。
+
+本機驗證模式：環境變數 SCENE_ENGINE_REPLAY_AUDIO（既有成品正文旁白檔）
++ SCENE_ENGINE_REPLAY_SEGMENTS（逐句秒數 JSON）時，不呼叫 TTS，
+用真實逐句秒數組裝完整一集供本機實幀驗收；正式路徑走既有
+Wavenet TTS（聲音不換）。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+
+W, H, FPS = 1920, 1080, 30
+INTRO_ANIM, BRIDGE = 15.0, 4.5
+WORK_DIR = "scene_engine_work"
+
+
+def _run(cmd, cwd=None):
+    subprocess.run(cmd, check=True, capture_output=True, text=True, cwd=cwd)
+
+
+def _probe(path):
+    return float(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", path]).decode().strip())
+
+
+def _group_segments(dialogues, durations, slide_of_segment):
+    """把過短對話併入前一幕（幕長至少約 5 秒），說話者取時長多數。"""
+    groups = []
+    for i, ((role, text), dur) in enumerate(zip(dialogues, durations)):
+        if groups and groups[-1]["duration_sec"] < 5.0:
+            g = groups[-1]
+            g["text"] += text
+            g["duration_sec"] += dur
+            g["segment_indexes"].append(i)
+            g["speaker_seconds"][role] = g["speaker_seconds"].get(role, 0) + dur
+        else:
+            groups.append({
+                "text": text,
+                "duration_sec": float(dur),
+                "segment_indexes": [i],
+                "speaker_seconds": {role: float(dur)},
+                "slide": slide_of_segment[i],
+            })
+    for g in groups:
+        role = max(g["speaker_seconds"], key=g["speaker_seconds"].get)
+        g["speaker"] = "female" if role in ("女", "F") else "male"
+    return groups
+
+
+def _text_spec(scene, slide_title):
+    """幕上文字：只用旁白抽到的數字，標題取素材實體或圖表標題。"""
+    numbers = scene.get("numbers") or []
+    lines = []
+    for n in numbers[:3]:
+        label = n.get("label_zh") if isinstance(n, dict) else getattr(n, "label_zh", "")
+        asset = n.get("asset") if isinstance(n, dict) else getattr(n, "asset", None)
+        if label:
+            lines.append(f"{asset} {label}" if asset else str(label))
+    # 標題用編輯標題（slide_title），不用素材描述（「手機交易 App：手指
+    # 滑動比特幣 K 線」是素材說明不是節目標題，2026-12-14 實幀抓到）。
+    title = (scene.get("chart_spec") or {}).get("title_zh") \
+        or slide_title or ""
+    kicker = "" if str(title) == (slide_title or "") else (slide_title or "")
+    return {"kicker": kicker[:18], "title": str(title)[:24],
+            "lines": lines}
+
+
+def render_main_video(sdata, mdata, dca_data, chart_paths, config,
+                      production_core=None):
+    import media_engine
+    import presentation
+    import script_writer
+    from media.avatar_compositor import mux_speaker_avatars
+    from media.branding import (
+        build_intro_animation_filter, create_intro_frame,
+        create_outro_frame, create_outro_video, create_topic_bridge_video,
+        ensure_voice_subscribe_cta, hook_card_title, prepare_intro_audio,
+        probe_video_frame_count, render_intro_with_hook_card,
+    )
+    from media.main_renderer import (
+        build_daily_chapters, build_daily_description, build_hook_stat_line,
+        script_market_numbers_tagged,
+    )
+    from media.production_core import ProductionCore
+    from media.scene_engine import charts as chart_mod
+    from media.scene_engine import compose, verify
+    from media.scene_engine.library import load_library
+    from media.scene_engine.planner import plan_scenes
+    from media.subtitles import (
+        allocate_single_line_caption_events, build_caption_lines,
+        clean_caption_text, split_caption_by_pixel_width,
+        validate_caption_timeline, validate_caption_widths,
+    )
+    from media.timeline import NarrationTimeline, extract_dialogues_and_slide_anchors
+    from media.tts import DAILY_TTS_PROFILE, create_outro_audio
+
+    is_test = config["is_test"]
+    today_str = config["today_str"]
+    outro_duration = float(config.get("OUTRO_DURATION") or 12.0)
+    outro_pause = float(config.get("OUTRO_PAUSE") or 2.5)
+    slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
+    production_core = production_core or ProductionCore(
+        "daily", broll_engine=media_engine.broll_engine)
+    os.makedirs(WORK_DIR, exist_ok=True)
+
+    dialogues, anchors = extract_dialogues_and_slide_anchors(
+        sdata["full_script"], slide_count,
+        visual_slides=sdata.get("visual_slides"))
+    dialogues = ensure_voice_subscribe_cta(dialogues)
+    production_core.begin_episode()
+    main_scope = production_core.begin_broll_output("main")
+
+    # ── 旁白時間軸：正式 TTS 或本機 replay（逐句真實秒數） ──────────
+    replay_audio = os.environ.get("SCENE_ENGINE_REPLAY_AUDIO", "").strip()
+    replay_segments = os.environ.get("SCENE_ENGINE_REPLAY_SEGMENTS", "").strip()
+    if replay_audio and replay_segments:
+        seg_rows = json.load(open(replay_segments, encoding="utf-8"))
+        durations = [float(r["duration_seconds"]) for r in seg_rows]
+        if len(durations) < len(dialogues):
+            durations += [2.0] * (len(dialogues) - len(durations))
+        durations = durations[:len(dialogues)]
+        body_audio_path = replay_audio
+        print(f"[SceneEngine] replay 旁白：{len(durations)} 句，"
+              f"{sum(durations):.1f}s（本機驗證模式，不呼叫 TTS）")
+    else:
+        pitch_plan = presentation.plan_dialogue_pitches(dialogues)
+        results = production_core.synthesize_segments(
+            enumerate(dialogues),
+            lambda item: media_engine.synth_audio_segment(
+                item, "seg",
+                # 漏傳 voice_profile 曾讓整集落到預設 1.0x（Mo 否決太慢
+                # 的根因，2026-12-14）；明確傳入頻道基準語速。
+                voice_profile=DAILY_TTS_PROFILE,
+                prev_pitch_st=pitch_plan[item[0]]
+                if item[0] < len(pitch_plan) else None),
+            max_workers=5, context="Daily SceneEngine")
+        results = sorted(results, key=lambda r: r[0])
+        durations = [float(r[3]) for r in results]
+        from media.tts import write_voice_delivery_audit
+        write_voice_delivery_audit(
+            "voice_delivery_audit.json", "daily_scene_engine",
+            dialogues, results, DAILY_TTS_PROFILE,
+            presentation.infer_emotion)
+        body_audio_path = None
+        seg_files = [r[1] for r in results]
+    speech_duration = sum(durations)
+
+    # ── 片頭/片尾（Mini Story 既有規格，不改） ─────────────────────
+    create_outro_audio(outro_duration - outro_pause, outro_pause)
+    has_intro = os.path.exists("info.mp4") and os.path.exists("info.mp3")
+    intro_dur = 0.0
+    if has_intro:
+        intro_dur = prepare_intro_audio(
+            "info.mp3", "intro_cut.mp3", target_duration=INTRO_ANIM + BRIDGE,
+            fade_duration=1.5, sample_rate=24000, channels=1,
+            bitrate="64k", loop_source=True)
+    audio_segments = (["intro_cut.mp3"] if intro_dur else []) + (
+        [body_audio_path] if body_audio_path else seg_files
+    ) + ["outro_pause.mp3", "outro_music.mp3"]
+    if body_audio_path:
+        # replay 正文是 AAC、片頭片尾是 MP3，stream-copy concat 會損壞
+        # （2026-12-14 本機實測 podcast.mp3 時長翻倍）；re-encode 串接。
+        inputs, filters = [], []
+        for i, path in enumerate(audio_segments):
+            inputs += ["-i", path]
+            filters.append(
+                f"[{i}:a]aresample=48000,"
+                f"aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}]")
+        filters.append(
+            "".join(f"[a{i}]" for i in range(len(audio_segments)))
+            + f"concat=n={len(audio_segments)}:v=0:a=1[a]")
+        _run(["ffmpeg", "-y", "-v", "error"] + inputs
+             + ["-filter_complex", ";".join(filters), "-map", "[a]",
+                "-c:a", "libmp3lame", "-b:a", "192k", "podcast.mp3"])
+    else:
+        production_core.assemble_audio_segments(
+            audio_segments, "audio_list.txt", "podcast.mp3",
+            absolute_paths=False, context="Daily SceneEngine")
+
+    # ── 字幕與說話者區間（既有規格） ───────────────────────────────
+    from opencc import OpenCC
+    from PIL import Image, ImageDraw, ImageFont
+    cc = OpenCC("s2twp")
+    timeline = NarrationTimeline(start_time=intro_dur)
+    subtitle_timeline, evs = [], []
+    caption_font = ImageFont.truetype(media_engine.get_system_font_path(), 66)
+    measure_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    caption_max_width = W - 480
+
+    def _measure(value):
+        box = measure_draw.textbbox((0, 0), value, font=caption_font)
+        return box[2] - box[0]
+
+    slide_start_times = {}
+    for idx, ((role, txt), dur) in enumerate(zip(dialogues, durations)):
+        cur_t = timeline.cursor
+        elapsed_before = timeline.elapsed
+        timeline.append(role, dur)
+        for number, pos in anchors.items():
+            if idx == int(pos):
+                slide_start_times[number] = (
+                    intro_dur + elapsed_before + dur * (pos - int(pos)))
+        tw_txt = presentation.display_text(cc.convert(txt))
+        sub_segments = build_caption_lines(
+            tw_txt, _measure, caption_max_width,
+            wrap_fn=lambda chunk: split_caption_by_pixel_width(
+                measure_draw, chunk, caption_font, caption_max_width))
+        sub_segments = [re.sub(r"\s+", " ", s).strip()
+                        for s in sub_segments if s.strip()]
+        validate_caption_widths(measure_draw, sub_segments, caption_font,
+                                caption_max_width, label="Daily SceneEngine")
+        timed = allocate_single_line_caption_events(
+            sub_segments, cur_t, cur_t + dur,
+            weight_fn=lambda s: len(presentation.pronounce_for_tts(s)) + 3.0)
+        for j, (segment, seg_start, seg_end) in enumerate(timed):
+            sub_txt = clean_caption_text(segment)
+            if not sub_txt:
+                continue
+            hl = sub_txt
+            if idx == len(dialogues) - 1 and j == len(timed) - 1:
+                hl = r"{\fad(0,600)}" + hl
+            hl = r"{\an2\pos(960,1062)}" + hl
+            evs.append(
+                f"Dialogue: 0,{media_engine.fmt_ass_t(seg_start)},"
+                f"{media_engine.fmt_ass_t(seg_end)},Default,,0,0,0,,"
+                f"{{\\q2}}{hl}")
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(seg_start, 3),
+                "end_seconds": round(seg_end, 3),
+                "text": sub_txt,
+            })
+    speech_end_t = timeline.cursor
+    validate_caption_timeline(subtitle_timeline, intro_dur, speech_end_t,
+                              tolerance=0.025)
+    ass_head = (
+        "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
+        f"PlayResX: {W}\nPlayResY: {H}\n\n[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+        "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Noto Sans CJK TC,66,&H00FFFFFF,&H000000FF,"
+        "&H00000000,&H99000000,0,0,0,0,100,100,0,0,1,3,0,2,315,315,60,1\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, "
+        "MarginR, MarginV, Effect, Text\n")
+    with open("subs.ass", "w", encoding="utf-8") as f:
+        f.write(ass_head + "\n".join(evs))
+
+    # ── 場景規劃（自動化核心） ─────────────────────────────────────
+    slide_titles = [
+        (s.get("title") or f"分鏡 {i + 1}")
+        for i, s in enumerate(sdata.get("visual_slides") or [])]
+    slide_of_segment = []
+    current_slide = 1
+    anchor_by_dialogue = {int(pos): num for num, pos in anchors.items()}
+    for idx in range(len(dialogues)):
+        if idx in anchor_by_dialogue:
+            current_slide = anchor_by_dialogue[idx]
+        slide_of_segment.append(current_slide)
+    groups = _group_segments(dialogues, durations, slide_of_segment)
+    library = load_library("assets/scene_library")
+    scenes = plan_scenes(groups, library)
+    for scene, group in zip(scenes, groups):
+        scene["slide"] = group["slide"]
+        slide_title = slide_titles[group["slide"] - 1] \
+            if 0 < group["slide"] <= len(slide_titles) else ""
+        scene["slide_title"] = slide_title
+        # 配不到相關素材（needs_material）：降級關鍵數字幕，絕不無關 B-roll。
+        if scene["scene_type"] in ("video", "photo") and not scene.get("asset"):
+            nums = scene.get("numbers") or []
+            scene["scene_type"] = "bignum"
+            scene["bignum_spec"] = {
+                "title_zh": slide_title if nums else "",
+                "display": (nums[0].get("label_zh") if nums
+                            else slide_title or "本集重點"),
+                "sub_zh": "",
+                "source_note": "數字取自本集旁白" if nums else "",
+            }
+            scene["reason"] = (scene.get("reason") or "") + "；降級 bignum（無相關素材）"
+        if scene["scene_type"] in ("video", "photo"):
+            scene["text_spec"] = _text_spec(scene, slide_title)
+            scene["shown_numbers"] = (scene.get("numbers") or [])[:3]
+        # subject_box 正規化為 [x0,y0,x1,y1] 相對座標
+        asset = scene.get("asset") or {}
+        sb = asset.get("subject_box")
+        if isinstance(sb, dict):
+            asset["subject_box"] = [sb.get("x0"), sb.get("y0"),
+                                    sb.get("x1"), sb.get("y1")] \
+                if sb.get("x0") is not None else None
+    plan_check = verify.check_scene_plan(scenes)
+    print("[SceneEngine] 幕計畫：" + json.dumps(plan_check, ensure_ascii=False))
+    with open("scene_plan.json", "w", encoding="utf-8") as f:
+        json.dump({"scenes": scenes, "check": plan_check}, f,
+                  ensure_ascii=False, indent=1, default=str)
+
+    # ── 逐幕組裝（平行編碼，逐幕邏輯不變） ─────────────────────────
+    def _prepare_clip(i, scene):
+        clip_path = os.path.join(WORK_DIR, f"scene{i:02d}.mp4")
+        scene_dir = os.path.join(WORK_DIR, f"scene{i:02d}")
+        asset = scene.get("asset") or {}
+        asset_path = asset.get("path") or asset.get("file")
+        if asset_path and not os.path.isabs(asset_path):
+            asset_path = os.path.join("assets/scene_library", asset_path)
+        chart_png = None
+        if scene["scene_type"] == "chart":
+            chart_png = os.path.join(scene_dir, "chart.png")
+            os.makedirs(scene_dir, exist_ok=True)
+            chart_mod.render_chart(scene["chart_spec"], chart_png)
+        elif scene["scene_type"] == "bignum":
+            chart_png = os.path.join(scene_dir, "bignum.png")
+            os.makedirs(scene_dir, exist_ok=True)
+            chart_mod.render_bignum(scene.get("bignum_spec") or {}, chart_png)
+        scene.setdefault("subject_box", asset.get("subject_box"))
+        scene.setdefault("text_safe_side", asset.get("text_safe_side"))
+        scene.setdefault("usable_range_sec", asset.get("usable_range_sec"))
+        if scene.get("emphasis_at_sec") is None:
+            # 強調時刻跟著旁白走：第一個關鍵數字在幕文中的位置比例，
+            # 沒有數字就用幕長 45%（Mo：聚焦要跟旁白同步，不是亂推）。
+            text = str(scene.get("text") or "")
+            dur_s = float(scene["duration_sec"])
+            frac = 0.45
+            for n in scene.get("numbers") or []:
+                label = str(n.get("label_zh") or "")
+                digits = "".join(ch for ch in label if ch.isdigit())
+                pos = text.find(digits[:4]) if len(digits) >= 3 else -1
+                if pos >= 0 and text:
+                    frac = min(max(pos / len(text), 0.18), 0.8)
+                    break
+            scene["emphasis_at_sec"] = round(
+                min(max(dur_s * frac, 0.8), max(0.8, dur_s - 1.2)), 3)
+        return compose.render_scene_clip(
+            scene, asset_path, clip_path, scene_dir, chart_png=chart_png)
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        clip_metas = list(pool.map(lambda pair: _prepare_clip(*pair),
+                                   list(enumerate(scenes))))
+    clips, timeline_rows, used_assets = [], [], {}
+    cursor = intro_dur
+    for i, scene in enumerate(scenes):
+        clip_path = os.path.join(WORK_DIR, f"scene{i:02d}.mp4")
+        scene_dir = os.path.join(WORK_DIR, f"scene{i:02d}")
+        asset = scene.get("asset") or {}
+        asset_path = asset.get("path") or asset.get("file")
+        if asset_path and not os.path.isabs(asset_path):
+            asset_path = os.path.join("assets/scene_library", asset_path)
+        chart_png = None
+        if scene["scene_type"] == "chart":
+            chart_png = os.path.join(scene_dir, "chart.png")
+            os.makedirs(scene_dir, exist_ok=True)
+            chart_mod.render_chart(scene["chart_spec"], chart_png)
+        elif scene["scene_type"] == "bignum":
+            chart_png = os.path.join(scene_dir, "bignum.png")
+            os.makedirs(scene_dir, exist_ok=True)
+            chart_mod.render_bignum(scene.get("bignum_spec") or {}, chart_png)
+        scene.setdefault("subject_box", asset.get("subject_box"))
+        scene.setdefault("text_safe_side", asset.get("text_safe_side"))
+        scene.setdefault("usable_range_sec", asset.get("usable_range_sec"))
+        meta = clip_metas[i]
+        scene["compose_meta"] = meta
+        clips.append(clip_path)
+        dur = float(scene["duration_sec"])
+        layout = scene["scene_type"]
+        if scene["scene_type"] == "chart":
+            layout = "chart_" + str(
+                (scene.get("chart_spec") or {}).get("chart_type") or "bar")
+        elif scene["scene_type"] in ("video", "photo"):
+            layout = f"{scene['scene_type']}_{meta['text_side']}"
+        timeline_rows.append({
+            "segment": i + 1,
+            "slide": scene.get("slide"),
+            "start": round(cursor, 3),
+            "start_seconds": round(cursor, 3),
+            "end_seconds": round(cursor + dur, 3),
+            "duration_seconds": round(dur, 3),
+            "source": "scene_library" if asset else "native_chart",
+            "query": " ".join(asset.get("keywords") or [])[:120],
+            "layout": layout,
+            "layout_type": layout,
+            "composition": "full_frame",
+            "visual_type": scene["scene_type"],
+            "pixabay_seconds": 0.0,
+            "native_fallback_seconds": dur if not asset else 0.0,
+            "asset_id": asset.get("id"),
+            "reason": scene.get("reason"),
+        })
+        if asset.get("id"):
+            row = used_assets.setdefault(asset["id"], {
+                "provider": asset.get("provider") or "Wikimedia Commons",
+                "asset_id": asset["id"],
+                "asset_type": "image" if scene["scene_type"] == "photo" else "video",
+                "title": asset.get("title_zh") or asset["id"],
+                "creator": asset.get("creator") or "",
+                "source_url": asset.get("source_url") or "",
+                "license": asset.get("license") or "",
+                "license_url": asset.get("license_url") or "",
+                "attribution_required": bool(asset.get("attribution_required")),
+                "orientation": "horizontal",
+                "segment_seconds": 0.0,
+                "hand_prepared": True,
+                "image_source": "scene_library_prepared",
+            })
+            row["segment_seconds"] = round(row["segment_seconds"] + dur, 3)
+        cursor += dur
+    if used_assets:
+        media_engine.broll_engine.restore_episode_records(
+            {"source_assets": list(used_assets.values()),
+             "search_audit": [], "stats": {}})
+
+    # ── 品牌片頭/片尾組裝（既有函式，參數照 Mini Story/Daily 主片） ──
+    intro_topic = (
+        sdata.get("editorial_lead") or sdata.get("core_conflict")
+        or (slide_titles[0] if slide_titles else "今日加密貨幣市場深度解析"))
+    intro_topic = script_writer.clean_slide_title(str(intro_topic)).strip()[:30]
+    hook_title = hook_card_title(intro_topic)
+    if has_intro:
+        create_intro_frame(
+            W, H, media_engine.get_system_font_path,
+            title="《幣看深潛》",
+            subtitle="以太喵 × 比特汪｜加密資產深度解析",
+            title_font_size=60, subtitle_font_size=48,
+            title_y=690, subtitle_y=770,
+            inner_frame={"rectangle": (606, 74, 1314, 620),
+                         "color": "#fbbf24", "width": 6},
+            accent_lines=(
+                {"coordinates": (60, 60, 270, 60), "color": "#38bdf8", "width": 3},
+                {"coordinates": (1650, 840, 1860, 840), "color": "#38bdf8", "width": 3}),
+        )
+        frame_count = probe_video_frame_count("info.mp4")
+        intro_filter, _geo = build_intro_animation_filter(
+            W, H, INTRO_ANIM, FPS, frame_count,
+            box_width_ratio=0.40, box_height_ratio=0.62)
+        _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
+        # Hook 漲跌幅以旁白為準（即時 mdata 會與劇本數字不一致：
+        # 2026-12-14 Hook +1.09% vs 旁白 +0.39% 實測）。
+        from media.scene_engine.numbers import extract_numbers as _extract
+        for _n in _extract(dialogues[0][1] if dialogues else ""):
+            if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+                _pct = _n.value
+                break
+        hook_stat = build_hook_stat_line(
+            presentation.format_usd(_price) if _price not in (None, "") else None,
+            _pct, _fng if _fng is not None else mdata.get("fng_num"))
+        render_intro_with_hook_card(
+            width=W, height=H,
+            get_system_font_path=media_engine.get_system_font_path,
+            hook_title=hook_title, stat_line=hook_stat,
+            intro_input_args=["-loop", "1", "-framerate", str(FPS),
+                              "-i", "intro_frame.png", "-i", "info.mp4"],
+            intro_filter=intro_filter, duration=INTRO_ANIM, fps=FPS,
+            crf=media_engine.VIDEO_CRF, preset="medium")
+        create_topic_bridge_video(
+            hook_title, "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
+            media_engine.get_system_font_path,
+            output_path="topic_bridge.mp4", frame_path="topic_bridge.png",
+            width=W, height=H, duration=BRIDGE, fps=FPS,
+            crf=media_engine.VIDEO_CRF)
+    media_engine.create_outro_frame()
+    media_engine.create_outro_video(outro_duration)
+
+    segments = []
+    if has_intro:
+        segments += ["intro.mp4", "topic_bridge.mp4"]
+    segments += clips + ["outro.mp4"]
+    list_path = os.path.join(WORK_DIR, "base_list.txt")
+    with open(list_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(f"file '{os.path.abspath(s)}'" for s in segments))
+    # 底片串接先試 stream copy（各幕同規格 h264/1080p/30/yuv420p），
+    # 時長不符才重編；省一次全片編碼（finalize 還會編最後一次）。
+    expected_base = intro_dur + speech_duration + outro_duration
+    copied = False
+    try:
+        _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+              "-i", list_path, "-map", "0:v", "-c", "copy",
+              "-an", "base.mp4"])
+        copied = abs(_probe("base.mp4") - expected_base) < 1.5
+    except Exception:
+        copied = False
+    if not copied:
+        _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+              "-i", list_path, "-map", "0:v", "-c:v", "libx264",
+              "-preset", "ultrafast", "-crf", "18", "-r", str(FPS),
+              "-pix_fmt", "yuv420p", "-an", "base.mp4"])
+
+    # ── 最終合成：BGM/SFX/雙主持/字幕軌/響度（共用 finalize） ───────
+    from media.audio import plan_episode_sfx_cues
+    from media.emotional_reactions import build_reaction_intervals
+    scene_starts = [row["start_seconds"] for row in timeline_rows]
+    reactions = build_reaction_intervals(
+        subtitle_timeline, timeline.speaker_intervals)
+    # Mo 16:03/16:05：SFX 只在自製圖表/統計表強調時刻柔和提示，
+    # 不再每幕切換 whoosh（難聽且吵）；照片/影片幕自然播放無音效。
+    reveal_cues = [
+        row["start_seconds"] + float(scene.get("emphasis_at_sec") or 0)
+        for row, scene in zip(timeline_rows, scenes)
+        if scene["scene_type"] in ("chart", "bignum")]
+    sfx_cues = plan_episode_sfx_cues(
+        [], reveal_cues=reveal_cues, scene_roles=[],
+        reaction_intervals=reactions)
+    # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
+    actual_duration = intro_dur + speech_duration + outro_duration
+    finalized = production_core.finalize_narrated_output(
+        speech_path="podcast.mp3",
+        mixed_audio_path="podcast_bed.mp3",
+        transition_times=sfx_cues,
+        base_video_path="base.mp4",
+        output_video_path="output.mp4",
+        subtitle_path="subs.ass",
+        speaker_intervals=timeline.speaker_intervals,
+        speech_start=intro_dur,
+        speech_end=speech_end_t,
+        expected_duration=actual_duration,
+        mix_audio=media_engine.mix_voice_with_bed,
+        mux_video=lambda **kw: mux_speaker_avatars(
+            kw["base_video_path"], kw["audio_path"], kw["output_path"],
+            kw["speaker_intervals"], kw["speech_start"], kw["speech_end"],
+            create_speaker_avatars=media_engine.create_speaker_avatars,
+            video_fps=FPS, video_crf=media_engine.VIDEO_CRF,
+            subtitle_path=kw.get("subtitle_path"),
+            reaction_intervals=kw["reaction_intervals"],
+            audio_bitrate="192k", movflags="+faststart",
+            capture_output=True),
+        subtitle_events=subtitle_timeline,
+        reaction_report_path="main_host_reactions.json",
+        output_label="Daily Main",
+        sfx_cues=sfx_cues,
+        integrity_extra={
+            "intro_duration_seconds": round(intro_dur, 3),
+            "outro_duration_seconds": round(outro_duration, 3),
+            "scene_engine": True,
+        },
+    )
+
+    # ── 章節/說明/縮圖（既有規格） ─────────────────────────────────
+    chapter_entries, chapter_lines = build_daily_chapters(
+        slide_start_times, slide_titles, slide_count,
+        has_intro_video=has_intro, intro_animation_duration=INTRO_ANIM,
+        outro_start_seconds=intro_dur + speech_duration,
+        video_duration_seconds=actual_duration)
+    # 章節內嵌會改寫 output.mp4，必須重新驗收登記（既有 helper，
+    # 2026-12-14 GitHub render「Validated output changed」實測）。
+    from media.main_renderer import _embed_chapters_and_revalidate
+    _embed_chapters_and_revalidate(
+        production_core, "output.mp4", chapter_entries, actual_duration)
+    _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
+    from media.scene_engine.numbers import extract_numbers as _extract2
+    for _n in _extract2(dialogues[0][1] if dialogues else ""):
+        if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+            _pct = _n.value
+            break
+    v_desc = build_daily_description(
+        today_str=today_str, slide_count=slide_count,
+        chapter_lines=chapter_lines, price_value=_price, pct_value=_pct,
+        fng_num=_fng)
+
+    from PIL import Image as PILImage
+    from media.thumbnails import build_daily_thumb_bottom_stats, mobile_thumb_preview
+    hook = media_engine._daily_thumb_hook(mdata, sdata)
+    price_text = presentation.format_usd(_price) \
+        if _price not in (None, "") else "資料未取得"
+    pct_text = (_pct.display_text() if hasattr(_pct, "display_text")
+                else f"{_pct:+.2f}%" if isinstance(_pct, (int, float))
+                else "資料未取得")
+    bottom_stats = build_daily_thumb_bottom_stats(
+        price_text, pct_text,
+        _fng if _fng is not None else mdata.get("fng_num"))
+    t_img = PILImage.new("RGB", (W, H), "#070b14")
+    media_engine._draw_impact_thumb(
+        t_img, hook, [],
+        (1280, 80, 560, 560) if os.path.exists("avatar.png") else None,
+        bottom_stats=bottom_stats)
+    t_img.save("thumb.jpg", "JPEG", quality=92)
+    mobile_thumb_preview(t_img).save("thumb_mobile_360.jpg", "JPEG", quality=90)
+
+    production_core.write_broll_output_report(
+        "main_broll_manifest.json", scope=main_scope,
+        timeline=timeline_rows,
+        extra={
+            "scene_count": len(timeline_rows),
+            "scene_plan_check": plan_check,
+            "total_slide_seconds": round(speech_duration, 3),
+            "ending": {"outro_duration_seconds": outro_duration,
+                       "closing_chapter": "片尾互動與推薦影片"},
+            "subtitle_timeline": subtitle_timeline,
+            "subtitle_window": {"start_seconds": round(intro_dur, 3),
+                                "end_seconds": round(speech_end_t, 3)},
+        })
+    print(f"[SceneEngine] 完成：{len(scenes)} 幕，"
+          f"全片 {finalized.get('verified_duration')}s")
+    return {
+        "output_path": "output.mp4",
+        "thumb_path": "thumb.jpg",
+        "v_desc": v_desc,
+        "chapter_lines": chapter_lines,
+        "video_title": sdata["video_title"],
+    }

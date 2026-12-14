@@ -118,6 +118,12 @@ def visual_qa_rules():
         "main_still_run_warning_seconds": rule_float("PRODUCTION_VISUAL_MAIN_STILL_WARNING_SECONDS", 15.0, 6.0, 90.0),
         "luma_average_floor": rule_float("PRODUCTION_VISUAL_LUMA_AVERAGE_FLOOR", 40.0, 20.0, 80.0),
         "luma_minimum_floor": rule_float("PRODUCTION_VISUAL_LUMA_MINIMUM_FLOOR", 10.0, 5.0, 60.0),
+        # 近靜止／空框量測（第五輪驗收方法，以實際幀像素差計算）：
+        # 連續相鄰幀差低於此值且持續達近靜止最短秒數，計為近靜止時段；
+        # 該段平均亮度低於空框亮度門檻，計為疑似空框時段。
+        "near_static_difference_threshold": rule_float("PRODUCTION_VISUAL_NEAR_STATIC_DIFFERENCE_THRESHOLD", 2.0, 0.5, 5.0),
+        "near_static_min_seconds": rule_float("PRODUCTION_VISUAL_NEAR_STATIC_MIN_SECONDS", 9.0, 3.0, 30.0),
+        "empty_box_luma_threshold": rule_float("PRODUCTION_VISUAL_EMPTY_BOX_LUMA_THRESHOLD", 30.0, 15.0, 60.0),
     }
 
 
@@ -170,6 +176,9 @@ def render_summary(pipeline):
         ("主影片連續停格警告秒數", f'{visual["main_still_run_warning_seconds"]:g} 秒', "達到此時長即警告；主影片警告會阻擋發布"),
         ("主影片平均亮度下限", f'{visual["luma_average_floor"]:g}', "平均亮度低於此值即警告（畫面偏暗）"),
         ("主影片最低亮度下限", f'{visual["luma_minimum_floor"]:g}', "單一抽樣影格亮度低於此值即警告"),
+        ("近靜止相鄰影格差異門檻", visual["near_static_difference_threshold"], "連續相鄰幀差低於此值計為近靜止"),
+        ("近靜止最短持續秒數", f'{visual["near_static_min_seconds"]:g} 秒', "近靜止持續達此秒數才列入時段"),
+        ("疑似空框平均亮度門檻", visual["empty_box_luma_threshold"], "近靜止段平均亮度低於此值計為疑似空框"),
     ])
     fixed = [
         ("原稿章節完整性", "鎖定", "不可刪除章節或以其他來源替代"),

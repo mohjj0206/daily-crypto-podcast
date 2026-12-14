@@ -1,13 +1,66 @@
 """Optional NotebookLM source sync and structured research assistance."""
+import concurrent.futures
 import json
 import os
 import re
+import time
 from pathlib import Path
 from scripts.ai_provider import call_gemini
 from scripts.notebooklm_sync import NotebookApiError, NotebookClient, build_research_packet, extract_urls, refresh_access_token
 from scripts.notebooklm_query import ask_notebooklm_research
 from scripts.notebooklm_quality import evaluate_research_quality
 from scripts.notebooklm_studio import generate_notebooklm_studio_deck, attach_notebooklm_studio_pages, write_studio_report
+
+class ResearchBudgetExceeded(TimeoutError):
+    """Research Assist 超過總預算：記錄後快速跳過，不拖慢 render。"""
+
+
+def _research_budget_seconds(env_name, default):
+    try:
+        return max(0.05, float(os.getenv(env_name, "") or default))
+    except (TypeError, ValueError):
+        return float(default)
+
+
+def _call_with_budget(fn, budget_seconds, label):
+    """在總預算內執行 fn；逾時即拋 ResearchBudgetExceeded 讓流程繼續。
+
+    第六輪 run 49162120923：Gemini invalid JSON 後 OpenRouter 多模型重試
+    白耗 424 秒、研究核對總計約 7 分鐘且 degraded。Research Assist 是
+    輔助核對、不是寫稿，失敗必須快速跳過。逾時的背景執行緒無法強制
+    終止，會自行結束；主流程不再等它（daemon 執行緒不擋程序退出）。
+    """
+    executor = concurrent.futures.ThreadPoolExecutor(
+        max_workers=1, thread_name_prefix="research-assist",
+    )
+    future = executor.submit(fn)
+    try:
+        return future.result(timeout=budget_seconds)
+    except concurrent.futures.TimeoutError as error:
+        raise ResearchBudgetExceeded(
+            "{} 超過總預算 {:.0f} 秒，快速跳過（degraded，影片流程繼續）".format(
+                label, budget_seconds,
+            )
+        ) from error
+    finally:
+        executor.shutdown(wait=False)
+
+
+def _ask_notebooklm_with_budget(notebook_id, prompt, source_ids):
+    """NotebookLM 問答總預算：逾時回 degraded dict，不拖慢 render。"""
+    budget = _research_budget_seconds(
+        "RESEARCH_ASSIST_NOTEBOOKLM_BUDGET_SECONDS", 180,
+    )
+    try:
+        return _call_with_budget(
+            lambda: ask_notebooklm_research(notebook_id, prompt, source_ids),
+            budget,
+            "Research Assist NotebookLM 問答",
+        )
+    except ResearchBudgetExceeded as error:
+        print("[Research Assist] " + str(error))
+        return {"status": "timeout", "reason": str(error), "research": {}}
+
 
 def _notebooklm_sync_status(source_ids, failed_urls, sources_ready):
     """Never call an empty or still-indexing NotebookLM sync successful."""
@@ -121,7 +174,7 @@ def _sync_notebook(pipeline, title, source_text, urls):
         # Poll only this episode's sources for a bounded period; never block
         # video production indefinitely when Google's indexing is delayed.
         states = []
-        deadline = __import__("time").monotonic() + max(0, int(os.getenv("NOTEBOOKLM_SOURCE_READY_TIMEOUT", "180")) )
+        deadline = __import__("time").monotonic() + max(0, int(os.getenv("NOTEBOOKLM_SOURCE_READY_TIMEOUT", "60")) )
         while source_ids:
             current = client.list_sources()
             by_id = {
@@ -264,7 +317,7 @@ def run_research_assist(pipeline,title,source_text,story=None):
             "status":"degraded","research":{}}
     notebook_query = _notebooklm_query_preflight(sync)
     if notebook_query is None:
-        notebook_query = ask_notebooklm_research(
+        notebook_query = _ask_notebooklm_with_budget(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
             _research_prompt(pipeline, title, source_text, urls, story),
             sync.get("source_ids") or [],
@@ -289,11 +342,22 @@ def run_research_assist(pipeline,title,source_text,story=None):
     else:
         # Keep the existing provider as a resilient fallback. The report clearly
         # distinguishes Gemini fallback from an actual NotebookLM answer.
+        gemini_budget = _research_budget_seconds(
+            "RESEARCH_ASSIST_GEMINI_BUDGET_SECONDS", 120,
+        )
+        report["research_budget"] = {
+            "gemini_fallback_budget_seconds": gemini_budget,
+            "gemini_attempt_timeout_seconds": 45,
+        }
         try:
-            raw = call_gemini(
-                _research_prompt(pipeline, title, source_text, urls, story),
-                max_output_tokens=6500, timeout=90, json_mode=True,
-                models=["gemini-3.5-flash-lite"],
+            raw = _call_with_budget(
+                lambda: call_gemini(
+                    _research_prompt(pipeline, title, source_text, urls, story),
+                    max_output_tokens=6500, timeout=45, json_mode=True,
+                    models=["gemini-3.5-flash-lite"],
+                ),
+                gemini_budget,
+                "Research Assist Gemini/OpenRouter 備援",
             )
             result = json.loads(raw or "{}")
             if not isinstance(result, dict):
@@ -452,7 +516,7 @@ def run_mini_story_research_assist(material,story):
     }
     notebook_query = _notebooklm_query_preflight(sync)
     if notebook_query is None:
-        notebook_query = ask_notebooklm_research(
+        notebook_query = _ask_notebooklm_with_budget(
             os.getenv("NOTEBOOKLM_NOTEBOOK_ID", ""),
             _research_prompt("mini_story", title, source_text, urls, story),
             sync.get("source_ids") or [],

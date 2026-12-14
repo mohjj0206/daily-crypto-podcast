@@ -221,23 +221,31 @@ class ThumbnailPackagingTests(unittest.TestCase):
         self.assertEqual(result["reasons"], [])
 
     def test_mobile_readability_check_fails_for_long_hook_with_reason(self):
+        # 2026-12-13：舊的「主標 ≤5 字」規則已廢除，改為像素級檢查。
+        # 6 字標題塞得進兩行就通過；只有真正塞不進兩行的超長標題才失敗。
         image = Image.new("RGB", (1280, 720), "#070b14")
-        result = validate_thumb_mobile_readability(image, "比特幣暴跌了")
+        short = validate_thumb_mobile_readability(image, "比特幣暴跌了")
+        self.assertTrue(short["ok"])
+        self.assertEqual(short["hook_chars"], 6)
+        long_hook = "比特幣ETF終結六週流出上週淨流入五點七零九億美元創下今年以來最大單週淨流入紀錄"
+        result = validate_thumb_mobile_readability(image, long_hook)
         self.assertFalse(result["ok"])
-        self.assertEqual(result["hook_chars"], 6)
-        self.assertTrue(any("超過 5 字上限" in reason for reason in result["reasons"]))
+        self.assertEqual(result["hook_chars"], len(long_hook))
+        self.assertTrue(any("兩行" in reason for reason in result["reasons"]))
 
-    def test_draw_impact_thumb_truncates_long_hook_instead_of_silently_passing(self):
+    def test_draw_impact_thumb_keeps_full_hook_instead_of_truncating(self):
+        # 2026-12-13：縮圖主標不再截斷成 5 字，改用字數自適應字體＋最多兩行
+        # 畫出完整標題。9 字標題應完整畫出、360px 預覽可讀，不再印「超過 5 字上限」。
         if not os.path.isfile(DEJAVU):
             self.skipTest("DejaVu test font unavailable")
         image = Image.new("RGB", (1920, 1080), "#070b14")
-        with io.StringIO() as buffer, redirect_stdout(buffer):
-            _draw_impact_thumb(
-                image, "比特幣暴跌了怎麼辦", [], None, lambda: DEJAVU,
-            )
-            output = buffer.getvalue()
+        hook = "比特幣暴跌了怎麼辦"
+        _draw_impact_thumb(
+            image, hook, [], None, lambda: DEJAVU,
+        )
         self.assertEqual(image.size, (1920, 1080))
-        self.assertIn("超過 5 字上限", output)
+        result = validate_thumb_mobile_readability(image, hook)
+        self.assertTrue(result["ok"], f"完整標題應可讀：{result}")
         preview = mobile_thumb_preview(image)
         self.assertEqual(preview.size, (360, 202))
 

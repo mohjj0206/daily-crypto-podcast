@@ -30,7 +30,9 @@ class BrandingAssetTests(unittest.TestCase):
         from media.branding import create_topic_bridge_video
 
         source = inspect.getsource(create_topic_bridge_video)
-        self.assertIn("return lines", source)
+        # 第六輪：換行委派給 _wrap_text_balanced（數字不拆散、末行不留孤字），
+        # 回傳全部行、不截斷；舊斷言 "return lines" 已隨重構失效，改驗機制本身。
+        self.assertIn("_wrap_text_balanced", source)
         self.assertNotIn("return lines[:2]", source)
         self.assertIn("while len(subtitle_lines) > 3", source)
         self.assertNotIn("strip()[:48]", source)

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -22,7 +23,51 @@ from scripts.youtube_metadata import with_reporting_disclaimer
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
+from media.main_renderer import script_market_numbers_tagged
 from media.production_core import ProductionCore
+
+
+def _short_safety_check(short_render_status):
+    """Shorts 渲染狀態的真實摘要，供 daily_shorts_status.json 與 QA gate 判讀。
+
+    shorts_produced=false 時 run 必須明確失敗（第五輪，run 49108840641：
+    安全區驗收其實有擋下出片，但 render_optional_output 把失敗吞成
+    None、主流程繼續走完，run 報 success）。此 dict 只轉述狀態，不
+    掩蓋失敗原因；QA 組據此把「Shorts 無產出」列為 hard failure。
+    """
+    status = dict(short_render_status or {})
+    render_status = str(status.get("status") or "unknown")
+    return {
+        "status": render_status,
+        "produced": render_status == "passed",
+        "reason": status.get("reason"),
+        "error_type": status.get("error_type"),
+    }
+
+
+def require_shorts_produced(short_report):
+    """Shorts 無產出時 run 明確失敗（第五輪，run 49108840641）。
+
+    short_report 須含 shorts_produced（bool）與 safety_check（含失敗
+    原因）；產出為真時靜默通過，否則拋 RuntimeError 中斷 run。呼叫端
+    在拋錯前先把 short_report 寫進 daily_shorts_status.json，讓 QA
+    gate 也能據此把「Shorts 無產出」列為 hard failure。
+    """
+    report = dict(short_report or {})
+    if report.get("shorts_produced"):
+        return True
+    safety = dict(report.get("safety_check") or {})
+    render = report.get("short_render")
+    render_reason = render.get("reason") if isinstance(render, dict) else None
+    reason = safety.get("reason") or render_reason or "未知原因"
+    print(
+        "::error::Daily Shorts 未產出成片，本次執行不可視為成功："
+        f"{reason}"
+    )
+    raise RuntimeError(
+        "Daily Shorts 未產出成片（shorts_produced=false）,"
+        f"run 明確失敗；Shorts 渲染／驗收原因：{reason}"
+    )
 
 
 def _validate_video_output(path, label, production_core=None):
@@ -49,9 +94,96 @@ def _broll_attribution(manifest):
     return format_broll_attribution(manifest)
 
 
+def build_daily_first_comment(sdata, mdata, show_dca):
+    """本集首評論（唯一事實來源）：價格／漲跌／恐貪一律取劇本數字。
+
+    與口播同一組數字；mdata 只傳給 script_market_numbers_tagged 作介面相容，
+    絕不用渲染時重抓的數字——否則會寫出 +0.90% 這種與口播 +2.82%
+    矛盾的數字（2026-12-13）。二選一不得提 DCA／定投／定期定額
+    （Mo 2026-12-12 決定；模板見 youtube_uploader._build_engagement_comment）。
+    劇本缺價或缺可分類的 % 時大聲失敗，不拿渲染時數字湊。
+    抽取到的 % 帶語意標籤（TaggedPercent）：成交量增幅進首評論時寫
+    「近30日現貨成交量 +52.65%」的中性句，不寫「強勢上漲」
+    （run 49131675876）。
+    """
+    comment_price, comment_pct, comment_fng = script_market_numbers_tagged(sdata, mdata)
+    if comment_pct is None:
+        raise RuntimeError(
+            "劇本未提供 BTC 24H 漲跌（首評論無法與口播同步）："
+            "請確認劇本現價附近含有「（+2.82%）」這類寫法，"
+            "不要用渲染時市場數據代替。"
+        )
+    return youtube_uploader._build_engagement_comment(
+        comment_price, comment_pct, comment_fng, show_dca
+    )
+
+
+def assemble_daily_description(*, highlights_block, broll_credits, v_desc):
+    """組裝每日主片說明欄：重點→說明欄本文（章節／數據／hashtag）→素材署名。
+
+    署名（B-roll 授權清單）動輒上萬字，放最前面會把章節／數據／hashtag
+    擠出 YouTube 5,000 字上限之外（run 49108840641：說明欄 17,422 字，
+    章節在第 16,336 字才出現，上傳截斷後全部遺失）。要點在前、署名在後，
+    截斷也只會吃掉署名尾巴。
+    """
+    return with_reporting_disclaimer(
+        (f"{highlights_block}\n\n" if highlights_block else "")
+        + f"{v_desc}"
+        + (f"{broll_credits}" if broll_credits else "")
+    )
+
+
+def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
+                               yt_description, short_title, first_comment,
+                               main_video_id, today_str, broll_credits):
+    """組裝並寫出本集 publish_bundle.json（測試／正式模式同一份內容）。
+
+    只寫檔案，不連 YouTube、不上傳、不發首評論：測試模式呼叫它不會
+    產生任何真實發佈副作用；正式模式在上傳完成後再以真實影片 ID
+    覆寫一次（Shorts 說明欄的主片連結才會是真的）。
+    章節沿用 renderer 的 chapter_lines（validate_chapters 會驗第一章
+    00:00、遞增、至少 3 章）；首評論由呼叫端傳入
+    build_daily_first_comment 的結果，直接上傳、bundle、雲端一鍵發佈
+    三路共用同一則。
+    回傳 write_publish_bundle 寫出的 bundle dict。
+    """
+    main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
+    # 說明首句取 Shorts 成片實際長度（run 49131675876：寫「50 秒快訊」
+    # 實際僅 10.872s）。量不到時不寫秒數，絕不寫推測數字。
+    short_duration = (
+        youtube_uploader.probe_media_duration_seconds(short_video_path)
+        if short_video_path else None
+    )
+    short_description = with_reporting_disclaimer(
+        f"{youtube_uploader.build_short_description_intro(today_str, short_duration)}\n\n"
+        f"▶️ 完整市場解析：{main_video_url}\n\n"
+        + broll_credits
+        + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
+        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
+    )
+    return youtube_uploader.write_publish_bundle(
+        pipeline_type="daily",
+        main_video_path="daily_main.mp4",
+        short_video_path="daily_short.mp4" if short_video_path else None,
+        thumb_path="daily_thumb.jpg",
+        main_title=yt_title,
+        main_description=yt_description,
+        short_title=short_title,
+        short_description=short_description,
+        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
+        first_comment=first_comment,
+        chapters=main_render["chapter_lines"].splitlines(),
+    )
+
+
 
 def main():
     # ── 基本時間與模式設定 ──────────────────────────────────────
+    # 素材事前備好、渲染只組裝（Mo 的 standing rule）：Daily 渲染一律只用
+    # 本地素材庫（每週 collector 工作流累積，Actions cache 還原），不在渲染
+    # 時對外查 Pixabay——即時配素材就是 49065438435 喝咖啡片段重選的根因。
+    # 可用 BROLL_LOCAL_ONLY=0 明確關閉（例如備料流程）；預設為本地優先。
+    os.environ.setdefault("BROLL_LOCAL_ONLY", "1")
     tw_tz = ZoneInfo("Asia/Taipei")
     now_tw = datetime.now(tw_tz)
     today_str = now_tw.strftime("%Y年%m月%d日")
@@ -191,14 +323,20 @@ def main():
         json.dumps(visual_direction_report.get("diagnostics") or {}, ensure_ascii=False)
     ))
     editorial_chart_dir = tempfile.TemporaryDirectory(prefix="daily_editorial_charts_")
+    # 相鄰投影片不得用同一張圖（Daily 第六輪，項目 2；見
+    # generate_editorial_chart_deduped）：非圖表頁會中斷相鄰關係（上一張圖
+    # 不再被連續持有），故一併重設 prev_chart_sha256。
+    prev_chart_sha256 = None
     for slide_index, slide in enumerate(sdata.get("visual_slides") or [], 1):
         chart_spec = slide.get("chart_spec") if isinstance(slide, dict) else None
         if not isinstance(chart_spec, dict) or not chart_spec.get("dataset"):
+            prev_chart_sha256 = None
             continue
         try:
-            chart_path = chart_maker.generate_editorial_chart(
+            chart_path, chart_sha256 = chart_maker.generate_editorial_chart_deduped(
                 chart_spec, slide, mdata,
                 os.path.join(editorial_chart_dir.name, f"editorial_{slide_index:02d}.png"),
+                prev_sha256=prev_chart_sha256,
             )
             if chart_path:
                 slide["chart_path"] = chart_path
@@ -208,8 +346,10 @@ def main():
                     f"[Editorial Chart] S{slide_index}｜"
                     f"{chart_spec.get('dataset')} / {chart_spec.get('chart_type')}｜{chart_path}"
                 )
+            prev_chart_sha256 = chart_sha256
         except Exception as error:
             print(f"[Editorial Chart] S{slide_index} 略過：{type(error).__name__}: {error}")
+            prev_chart_sha256 = None
     if sdata.get("slide_count"):
         config["SLIDE_COUNT"] = int(sdata["slide_count"])
 
@@ -247,6 +387,10 @@ def main():
         "short_render": short_render_status,
         "short_validation": short_render_validation.get("result"),
         "publishable_short_file": bool(short_video_path and os.path.isfile(short_video_path)),
+        # 第五輪：狀態必須真實、可供 QA gate 判讀。shorts_produced=false
+        # 時 run 在下方明確失敗，不再報 success。
+        "shorts_produced": bool(short_video_path and os.path.isfile(short_video_path)),
+        "safety_check": _short_safety_check(short_render_status),
         "short_upload": {"status": "pending_main_render", "video_id": None},
     }
     def _write_short_report():
@@ -290,6 +434,7 @@ def main():
                         short_title=youtube_uploader.build_daily_short_title(sdata),
                         description=standalone_description,
                         asset="Daily Shorts（主片失敗時獨立發布）",
+                        privacy_status=youtube_uploader.env_privacy_status(),
                     )
                     short_report["short_upload"] = {
                         "status": "uploaded_standalone", "video_id": standalone_id,
@@ -324,17 +469,37 @@ def main():
     broll_credits = _broll_attribution(broll_manifest)
 
     # 上傳前先確認主片與 Shorts 的影音檔案完整性；技術檔案不合格時禁止上傳。
-    # 主片驗收為必要條件；Shorts 驗收獨立處理，失敗時以 ::error:: 醒目標記，
-    # 不再靜默略過後仍顯示 Success，狀態寫入 daily_shorts_status.json。
+    # 主片驗收為必要條件；Shorts 無產出時 run 在此明確失敗（第五輪，
+    # run 49108840641：安全區驗收擋下出片後主流程仍走完、run 報 success），
+    # 不再靜默略過後仍顯示 Success；狀態寫入 daily_shorts_status.json。
     render_validation = {
         "main": _validate_video_output(main_render.get("output_path"), "每日主片", production_core),
     }
     if short_video_path:
         render_validation["short"] = short_render_validation["result"]
+    # Shorts 產出狀態要寫進主 manifest，讓 QA gate 看得到 Shorts 缺席：
+    # 沒有成片時 shorts_produced=false，run 必須失敗，不能報 success
+    # （run 49108840641：short_visual 僅 6.43s 無音軌，卻仍 success）。
+    # short 渲染回傳的 shorts_produced／safety_check（Shorts 組保證真實狀態）
+    # 優先採用；沒有時以實際檔案是否存在判定。
+    if "shorts_produced" in short_render_status:
+        shorts_produced = bool(short_render_status.get("shorts_produced"))
+    else:
+        shorts_produced = bool(short_video_path and os.path.isfile(short_video_path))
+    shorts_status = {
+        "shorts_produced": shorts_produced,
+        "safety_check": short_render_status.get("safety_check"),
+        "render_status": short_render_status.get("status"),
+        "reason": short_render_status.get("reason"),
+        "output_path": short_video_path,
+    }
+    short_report["shorts_produced"] = shorts_produced
+    _write_short_report()
     # 將兩支實際成片的 ffprobe 結果回寫各自視覺報告及整集素材報告。
     production_core.audit_outputs(
         "main_broll_manifest.json",
         {"main": {"path": main_render.get("output_path"), "tolerance": 1.25}},
+        shorts_status=shorts_status,
     )
     if short_video_path and os.path.exists("short_broll_manifest.json"):
         production_core.audit_outputs(
@@ -344,25 +509,72 @@ def main():
     # The aggregate daily asset inventory has no single visual/narration timeline.
     # Main and Shorts have already been audited independently above; do not overwrite
     # their richer per-output QA records with a partial aggregate-manifest audit.
-    require_publish_ready("production_qa_report.json", pipeline="daily")
-    audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
-    # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
-    audit["render_status"] = "passed"
-    audit["rendered_assets"] = render_validation
-
     # ── 5. 上傳 YouTube、發布留言與播放清單歸類 ───────────────
+    # 標題／說明欄／Shorts 標題先在 QA 閘門前組好：測試模式要在閘門前
+    # 預寫 publish_bundle.json（見下方），需要這些欄位。
+    # audit_episode 只讀 sdata（見 daily_learner），移到閘門前後不影響內容。
     yt_title = sdata.get("yt_title") or main_render["video_title"]
     yt_highlights = sdata.get("yt_highlights") or []
     highlights_block = "\n".join(yt_highlights) if yt_highlights else ""
     # 章節只採用 renderer 依實際 TTS 時長算出的時間軸。
     # script_writer 的字數／固定字速估算會與動態語速後的真實音訊偏移，
     # 並可能讓說明欄第一個時間戳不是 00:00，導致 YouTube 不建立章節。
-    yt_description = with_reporting_disclaimer(
-        (f"{highlights_block}\n\n" if highlights_block else "")
-        + broll_credits
-        + f"{main_render['v_desc']}"
+    yt_description = assemble_daily_description(
+        highlights_block=highlights_block,
+        broll_credits=broll_credits,
+        v_desc=main_render["v_desc"],
     )
     short_title = youtube_uploader.build_daily_short_title(sdata)
+    if is_test:
+        # 測試模式預寫 publish_bundle.json（run 49093969374 教訓）：
+        # QA 閘門失敗時流程在 require_publish_ready 中斷，根本走不到
+        # 步驟 5 尾巴的 bundle，artifact 因此缺 publish_bundle.json，
+        # 首評論模板無從驗收。預寫只產檔案、不觸發任何上傳／發佈
+        #（build_daily_publish_bundle 只寫 publish_bundle.json），
+        # 內容與正式模式同一份（差別只在主片連結是 PREVIEW_NO_UPLOAD）。
+        # 只限測試模式：正式模式 QA 未過時不留 bundle，publish_youtube
+        # 的「無 bundle＝禁止上傳」fail-closed 保護必須保留。
+        # 預寫失敗只警告、不掩蓋 QA 閘門本身的裁決。
+        try:
+            _preview_comment = build_daily_first_comment(sdata, mdata, show_dca)
+            build_daily_publish_bundle(
+                main_render=main_render,
+                short_video_path=short_video_path,
+                yt_title=yt_title,
+                yt_description=yt_description,
+                short_title=short_title,
+                first_comment=_preview_comment,
+                main_video_id="PREVIEW_NO_UPLOAD",
+                today_str=today_str,
+                broll_credits=broll_credits,
+            )
+            # youtube_metadata.txt 同樣在 QA 閘門後的 else 分支才寫，QA 未過的
+            # 測試 run artifact 也缺它（與 publish_bundle 同一問題）。
+            # 與閘門後 else 分支同一寫法（主片、覆寫），內容與閘門通過的
+            # 測試 run 完全相同；正式模式仍在閘門後覆寫。
+            youtube_uploader._write_metadata("主片", yt_title, yt_description, "w")
+        except Exception as bundle_error:
+            print(
+                "::warning::測試模式預寫 publish_bundle.json 失敗，"
+                f"artifact 將缺首評論驗收檔：{type(bundle_error).__name__}: {bundle_error}"
+            )
+    require_publish_ready("production_qa_report.json", pipeline="daily")
+    # Shorts 無產出＝run 明確失敗（第五輪，run 49108840641）：安全區驗收
+    # 失敗已被 render_optional_output 記進 short_render_status，這裡不再
+    # 讓流程帶著 publishable_short_file=false 繼續上傳主片、最後報
+    # success。先寫狀態檔（shorts_produced=false＋失敗原因），QA 組據此
+    # 列為 hard failure；再拋錯中斷 run。主片成品仍在工作目錄，可供驗收。
+    if not short_report.get("shorts_produced"):
+        _write_short_report()
+    require_shorts_produced(short_report)
+    audit = daily_learner.audit_episode(sdata.get("full_script", ""), "subs.ass", is_test, sdata)
+    # 內容品質警告與渲染完整性分開記錄；編輯警告不會阻擋已完整的影片產製。
+    audit["render_status"] = "passed"
+    audit["rendered_assets"] = render_validation
+
+    # 首評論先算好：直接上傳與 bundle 共用同一則劇本數字首評論，
+    # 不再讓上傳路徑各自用渲染時 mdata 重算（那正是上輪 +0.90% 的來源）。
+    first_comment = build_daily_first_comment(sdata, mdata, show_dca)
     # 正式製片預設上傳；TEST_MODE 永遠只產生預覽，不觸發 YouTube OAuth 或上傳。
     # 發布閘門已阻擋（preview_only 或包裝／差異化檢查未通過）時同樣不上傳。
     enable_yt = youtube_upload_enabled(default=True, test_mode=is_test) and not publish_blocked
@@ -387,6 +599,8 @@ def main():
             today_str=today_str,
             short_description_suffix=broll_credits,
             short_asset="Daily Shorts",
+            engagement_comment=first_comment,
+            privacy_status=youtube_uploader.env_privacy_status(),
         )
         main_video_id = upload_result["main_video_id"]
     else:
@@ -426,28 +640,18 @@ def main():
     print("[Daily Shorts Upload Status] " + json.dumps(short_upload_status, ensure_ascii=False))
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
-    main_video_url = f"https://www.youtube.com/watch?v={main_video_id}"
-    short_description = with_reporting_disclaimer(
-        f"{today_str} 幣圈市場 50 秒快訊。\n\n"
-        f"▶️ 完整市場解析：{main_video_url}\n\n"
-        + broll_credits
-        + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
-        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
-    )
-    youtube_uploader.write_publish_bundle(
-        pipeline_type="daily",
-        main_video_path="daily_main.mp4",
-        short_video_path="daily_short.mp4" if short_video_path else None,
-        thumb_path="daily_thumb.jpg",
-        main_title=yt_title,
-        main_description=yt_description,
+    # 測試模式已在 QA 閘門前預寫過一次（內容相同，主片連結同為
+    # PREVIEW_NO_UPLOAD）；正式模式在此以真實影片 ID 覆寫。
+    build_daily_publish_bundle(
+        main_render=main_render,
+        short_video_path=short_video_path,
+        yt_title=yt_title,
+        yt_description=yt_description,
         short_title=short_title,
-        short_description=short_description,
-        tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
-        first_comment=youtube_uploader._build_engagement_comment(
-            mdata["cur_p"], mdata["btc_pct"], mdata["fng_num"], show_dca
-        ),
-        chapters=main_render["chapter_lines"].splitlines(),
+        first_comment=first_comment,
+        main_video_id=main_video_id,
+        today_str=today_str,
+        broll_credits=broll_credits,
     )
 
     # 確保產出標準預覽檔名供 GitHub Releases 發布

@@ -127,7 +127,9 @@ class AvatarCompositorSubtitleScalingTests(unittest.TestCase):
             _scale_ass_font_sizes(path, 0.88)
             second = open(path, "r", encoding="utf-8").read()
             self.assertEqual(first, second)
-            self.assertIn("Style: Default,Arial,35,", second)
+            # 第七輪小修：縮放後墊高到燒錄字幕下限名義 72（墨高 ≥42px），
+            # 不再是 40×0.88=35（墨高約 22px）。
+            self.assertIn("Style: Default,Arial,72,", second)
 
 
 class MainRendererModuleTests(unittest.TestCase):
@@ -261,6 +263,28 @@ class MainRendererModuleTests(unittest.TestCase):
                 self.assertEqual(
                     verify_media_output(path, expected_duration=12.0, require_audio=False),
                     12.0,
+                )
+
+    def test_duration_uses_video_stream_not_container_when_audio_tail_longer(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "output.mp4")
+            with open(path, "wb") as handle:
+                handle.write(b"rendered-video")
+            with patch(
+                "media.ffmpeg_utils.subprocess.run",
+                return_value=SimpleNamespace(
+                    stdout='{"format":{"duration":"680.74"},"streams":[{"codec_type":"video","duration":"675.58"},{"codec_type":"audio","duration":"680.74"}]}'
+                ),
+            ):
+                # run 49085360322：容器 680.74s、影片軌 675.58s、預期 675.68s。
+                # 舊程式用容器長度比對，差 5.06s 超過 1.25s 容差而誤判失敗；
+                # 修正後以影片軌長度比對，差 0.10s，應通過並回傳影片軌長度。
+                self.assertAlmostEqual(
+                    verify_media_output(path, expected_duration=675.68),
+                    675.58,
+                    places=2,
                 )
 
 
@@ -612,8 +636,10 @@ class AvatarModuleTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
-        self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
-        self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
+        # 2026-12-13：底部 20% 裁切＋補底色已移除（它毀掉 Hook 卡免責行、
+        # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
+        self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
+        self.assertNotIn("pad=iw:ih*1.25", graph)
         self.assertIn("short.ass", graph)
         self.assertIn("overlay=x=27:y=1573", graph)
         self.assertIn("overlay=x=743:y=1573", graph)
@@ -645,8 +671,10 @@ class AvatarModuleTests(unittest.TestCase):
         command = run.call_args.args[0]
         graph = command[command.index("-filter_complex") + 1]
         self.assertIn("custom.ass", graph)
-        self.assertIn("crop=iw:trunc(ih*0.8/2)*2:0:0", graph)
-        self.assertIn("pad=iw:ih*1.25:0:0:color=0x090d16", graph)
+        # 2026-12-13：底部 20% 裁切＋補底色已移除（它毀掉 Hook 卡免責行、
+        # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
+        self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
+        self.assertNotIn("pad=iw:ih*1.25", graph)
         self.assertIn("overlay=x=48:y=885", graph)
         self.assertIn("overlay=x=1698:y=885", graph)
         self.assertIn("scale=174:174,format=rgba[cat_idle_scaled]", graph)
@@ -1029,22 +1057,25 @@ class TTSModuleTests(unittest.TestCase):
 
     def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
         ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
-        self.assertIn('rate="84%" pitch="-3.5st"', ssml)
-        self.assertIn('rate="105%" pitch="+5.0st"', ssml)
+        # 2026-12-13 第四輪收緊後 _EMOTION：serious 92%/-1.5st；excited 由 +2.0st
+        # 經相鄰句 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +2.0 為 3.5st 跳變）。
+        # SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏，對應實測 ≤3.0st 驗收。
+        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
+        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
     def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
         ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
-        self.assertIn('rate="84%" pitch="-3.5st"', ssml)
-        self.assertIn('rate="105%" pitch="+5.0st"', ssml)
+        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
+        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
 
     def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
         ssml = build_ssml_inner(
             "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
         )
-        serious = 'rate="84%" pitch="-3.5st"'
-        excited = 'rate="105%" pitch="+5.0st"'
+        serious = 'rate="92%" pitch="-1.5st"'
+        excited = 'rate="100%" pitch="+0.5st"'
         self.assertEqual(ssml.count(serious), 1)
         self.assertEqual(ssml.count(excited), 1)
         self.assertLess(ssml.index(serious), ssml.index(excited))
@@ -1056,8 +1087,9 @@ class TTSModuleTests(unittest.TestCase):
             "[serious]第一句說明風險。第二句補充風險。"
             "[debate]第三句提出質疑？"
         )
-        self.assertEqual(ssml.count('rate="84%" pitch="-3.5st"'), 2)
-        self.assertEqual(ssml.count('rate="96%" pitch="+4.0st"'), 1)
+        # debate 由 +1.5st 經 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +1.5 為 3.0st 跳變）。
+        self.assertEqual(ssml.count('rate="92%" pitch="-1.5st"'), 2)
+        self.assertEqual(ssml.count('rate="97%" pitch="+0.5st"'), 1)
 
     def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
         ssml = build_ssml_inner(

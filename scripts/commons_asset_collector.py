@@ -67,6 +67,30 @@ def _download(url, path):
     return os.path.isfile(path) and 0 < os.path.getsize(path) <= media_asset_library.MAX_SINGLE_ASSET_BYTES
 
 
+def register_pinned_photos():
+    """Register hand-prepared pinned real photos into the media library.
+
+    Local files only (assets/pinned_photos/manifest.json) — no network —
+    so the manual-prep pool is present in the library before any render.
+    """
+    records = media_asset_library.register_pinned_photos()
+    summary = {
+        "provider": "Wikimedia Commons (pinned hand-prepared)",
+        "registered": [
+            {
+                "pinned_id": record.get("pinned_id"),
+                "title": record.get("title"),
+                "license": record.get("license"),
+                "creator": record.get("creator"),
+                "source_url": record.get("source_url"),
+            }
+            for record in records
+        ],
+    }
+    print("[Commons] pinned 手動備料照片已註冊：" + json.dumps(summary, ensure_ascii=False))
+    return summary
+
+
 def collect(keywords_path, max_assets=8):
     with open(keywords_path, "r", encoding="utf-8") as handle:
         groups = json.load(handle).get("groups", [])
@@ -75,6 +99,7 @@ def collect(keywords_path, max_assets=8):
         for item in media_asset_library._read_records()
         if item.get("provider") == "Wikimedia Commons"
     }
+    pinned = register_pinned_photos()
     collected, rejected, queries = [], 0, []
     total_limit = max(1, int(max_assets))
     per_group_limit = max(1, (total_limit + max(1, len(groups)) - 1) // max(1, len(groups)))
@@ -142,7 +167,8 @@ def collect(keywords_path, max_assets=8):
             break
     media_asset_library.prune_library()
     summary = {"provider": "Wikimedia Commons", "queries": queries,
-               "collected": collected, "rejected": rejected}
+               "collected": collected, "rejected": rejected,
+               "pinned_hand_prepared": pinned.get("registered", [])}
     output = os.path.join(media_asset_library.ROOT, "commons_collector_last_run.json")
     os.makedirs(os.path.dirname(output), exist_ok=True)
     with open(output, "w", encoding="utf-8") as handle:

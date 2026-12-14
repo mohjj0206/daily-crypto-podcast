@@ -73,11 +73,12 @@ def get_system_font_path():
 # ── 投影片時間與對話提取（相容介面） ──────────────────────────────
 
 
-def extract_dialogues_and_slide_anchors(script, slide_count):
+def extract_dialogues_and_slide_anchors(script, slide_count, visual_slides=None):
     return _extract_dialogues_and_slide_anchors(
         script,
         slide_count,
         normalize_dialogue=script_writer.normalize_long_term_terms,
+        visual_slides=visual_slides,
     )
 
 
@@ -93,8 +94,15 @@ def _split_tts_text(text):
     return _tts_split_tts_text(text, presentation.build_ssml_inner)
 
 
-def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=None, display_text_fn=None, pronounce_text=None):
-    """Shared TTS compatibility entry with per-program voice profiles."""
+def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=None, display_text_fn=None, pronounce_text=None, prev_pitch_st=None):
+    """Shared TTS compatibility entry with per-program voice profiles.
+
+    voice_profile 未傳時預設頻道基準（DAILY_TTS_PROFILE），不再落到
+    speaking_rate=1.0——scene_engine 漏傳曾讓整集慢 17%（2026-12-14）。
+    """
+    if voice_profile is None:
+        from media.tts import DAILY_TTS_PROFILE
+        voice_profile = DAILY_TTS_PROFILE
     return _tts_synth_audio_segment(
         item,
         file_prefix,
@@ -103,6 +111,7 @@ def synth_audio_segment(item, file_prefix, voice_profile=None, normalize_text=No
         pronounce_text or presentation.pronounce_for_tts,
         presentation.build_ssml_inner,
         voice_profile=voice_profile,
+        prev_pitch_st=prev_pitch_st,
     )
 
 
@@ -206,6 +215,17 @@ from media.main_renderer import render_main_video as _render_main_video_impl
 
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, production_core=None):
+    # Daily 視覺組裝層重構（Mo 2026-12-14 批准）：預設走新 scene_engine
+    # （一幕全幅真實素材、素材事前備好、品牌/播報形式與 Mini Story 一致）。
+    # DAILY_SCENE_ENGINE=0 僅供對照舊投影片引擎，不是正式路徑。
+    if os.environ.get("DAILY_SCENE_ENGINE", "1").strip().lower() not in (
+            "0", "false", "no", "off"):
+        from media.scene_engine.renderer import (
+            render_main_video as _scene_engine_render,
+        )
+        return _scene_engine_render(
+            sdata, mdata, dca_data, chart_paths, config,
+            production_core=production_core)
     return _render_main_video_impl(
         sdata, mdata, dca_data, chart_paths, config,
         dependencies={

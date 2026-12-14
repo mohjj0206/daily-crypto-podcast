@@ -15,8 +15,22 @@ SHORT_MAX_BEAT_CHARS = 36
 SHORT_MIN_BEAT_FONT_PX = 28
 
 
+# 分句連詞（長詞在前）：shorten 在此之前斷開，留下完整分句。
+_SHORT_BEAT_CLAUSE_CONNECTORS = (
+    "並且", "而且", "但是", "所以", "同時", "不過", "然而", "接著",
+    "然後", "以及", "並於", "並", "而", "且", "但", "與",
+)
+# 句尾懸空的虛詞／連詞：出現在切口末尾時表示分句沒寫完，剝掉。
+_SHORT_BEAT_DANGLING_ENDINGS = "並於的了在向對和與是被把為以及或由從到"
+
+
 def shorten_short_beat_text(text, max_chars=SHORT_MAX_BEAT_CHARS):
-    """把 Shorts 單一重點截短到顯示預算內，優先在句讀處斷句不斷詞。"""
+    """把 Shorts 單一重點截短到顯示預算內，優先在句讀處斷句不斷詞。
+
+    超長改寫而非硬截（run 49131675876：beat 01／02 以「……並於」
+    「……並」收尾，都是 36 字硬切落在連詞上）：沒有句讀時，在分句連詞
+    之前斷開，留下完整分句；還沒有斷點時，剝掉尾巴懸空的虛詞／連詞。
+    """
     cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(cleaned) <= max_chars:
         return cleaned
@@ -25,7 +39,42 @@ def shorten_short_beat_text(text, max_chars=SHORT_MAX_BEAT_CHARS):
         index = cut.rfind(boundary)
         if index >= 8:
             return cut[: index + 1].rstrip("，。！？、；： ")
+    # 沒有句讀：在分句連詞之前斷開（長連詞先找，避免「而且」被拆成「而」）。
+    for connector in _SHORT_BEAT_CLAUSE_CONNECTORS:
+        index = cut.rfind(connector)
+        if index >= 8:
+            return cut[:index].rstrip("，。！？、；： ")
+    # 還是沒有斷點：剝掉尾巴懸空的虛詞／連詞（「……並於」→ 剝兩字），
+    # 至少保留 8 字，否則寧可保留原切，不把卡片文案削到只剩幾個字。
+    stripped = cut.rstrip(_SHORT_BEAT_DANGLING_ENDINGS)
+    if len(stripped) >= 8:
+        return stripped.rstrip("，。！？、；： ")
     return cut.rstrip("，。！？、；： ")
+
+
+def short_topic_headline(sdata, clean_slide_title=None):
+    """Shorts 主題：與口播 headline 同一來源。
+
+    run 49131675876：標題取 slide_news_details[0]（Hylo），口播 headline
+    取 editorial_lead／core_conflict（RSI 極度超賣），三者文不對題。
+    標題改跟口播走（選項 b）：本集核心主軸才是 Shorts 預告的主題，第
+    一張投影片只是新聞排序；口播改 Hylo（選項 a）等於放棄核心預告設計，
+    且 Gemini 仍可能漂移。標題（youtube_uploader.build_daily_short_title）
+    與口播（media/short_renderer.render_short_video）共用此函式，結構上
+    保證同一主題；劇本缺主軸時才退回第一張投影片標題。
+    """
+    data = sdata or {}
+    raw = data.get("editorial_lead") or data.get("core_conflict") or ""
+    if not raw:
+        details = data.get("slide_news_details") or []
+        if details and isinstance(details[0], dict):
+            raw = details[0].get("slide_title") or ""
+    if not raw:
+        raw = data.get("ai_title") or data.get("video_title") or ""
+    clean = clean_slide_title or (
+        lambda value: re.sub(r"\s+", " ", str(value or "")).strip()
+    )
+    return str(clean(str(raw) or "")).strip()
 
 
 def trim_short_beats(beats, max_beats=SHORT_MAX_BEATS):
@@ -94,7 +143,11 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
     )
     if use_fixed_cta:
         minimum_body = 4.0 * (len(beats) - 1)
-        cta_len = min(float(cta_seconds), max(4.0, duration - minimum_body))
+        # CTA 不得吃掉整支 Shorts：上限為總長的 30%（且至少 4 秒、至多
+        # cta_seconds）。固定 10 秒在 18 秒測試片會讓 CTA 佔 55%、靜止
+        # 持有約 10 秒（2026-12-13）；60 秒正片仍可用滿 10 秒。
+        cta_cap = max(4.0, min(float(cta_seconds), duration * 0.30))
+        cta_len = min(float(cta_seconds), max(4.0, duration - minimum_body), cta_cap)
         body = duration - cta_len
         slot = body / (len(beats) - 1)
         for index, beat in enumerate(beats[:-1]):

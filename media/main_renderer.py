@@ -11,12 +11,13 @@ import time
 from contextlib import nullcontext
 
 from media.production_telemetry import record_stage
+from media.card_text_budget import SlideBudgetSkipped
 from scripts.notebooklm_studio import write_visual_usage_report
 from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
+from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -64,6 +65,107 @@ def _verify_rendered_video_duration(video_path, expected_duration, tolerance=1.2
     return verify_media_output(
         video_path, expected_duration=expected_duration, tolerance=tolerance
     )
+
+
+# 預算降級狀態集合（run 49124385830 教訓）：repaired／skipped 才算降級。
+# not_checked 是「預算結論沒有量測支撐」（遙測 0 元素），不是降級——不計入
+# 連續降級計數，但它也中斷連續降級鏈（既非 ok 也非降級，連續性無法成立）；
+# 只有 ok 能把計數歸零後重新累計，not_checked 同樣歸零。
+BUDGET_DEGRADED_STATUSES = frozenset({"repaired", "skipped"})
+
+
+def _track_consecutive_budget_degraded(count, budget_status):
+    """預算降級連續計數：回傳 (new_count, should_fail_run)。
+
+    repaired／skipped 計入連續降級，連續 ≥3 張回傳 should_fail_run=True；
+    ok 或 not_checked 把計數歸零。主迴圈與測試共用同一份邏輯，不得各自重寫
+    計數規則（否則演練驗的不是主迴圈跑的規則）。
+    """
+    if str(budget_status or "ok") in BUDGET_DEGRADED_STATUSES:
+        count = int(count or 0) + 1
+        return count, count >= 3
+    return 0, False
+
+
+def _write_slide_budget_placeholder(idx, duration, frame_count, title, audit_path, reason):
+    """單張投影片預算修復失敗時的佔位頁：深底靜幀＋skip audit row。
+
+    佔位影片維持正確解析度／幀數／時長（無聲），讓後續組裝與逐頁 audit 完整性
+    檢查繼續通過；該頁內容缺失以 budget_status=skipped 如實記錄，不靜默。
+    回傳佔位影片路徑（與正常頁同名 p{idx}.mp4）。
+    """
+    output_path = "p{}.mp4".format(int(idx))
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-f", "lavfi", "-i",
+            "color=c=0x1a2c47:s=1920x1080:r=30:d={:.3f}".format(max(0.1, float(duration))),
+            "-frames:v", str(max(1, int(frame_count))),
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path,
+        ],
+        check=True, capture_output=True, timeout=120,
+    )
+    skip_row = {
+        "slide": int(idx),
+        "passed": False,
+        # 佔位影片沒有真實版面幾何可量測：layout_check 明確標 not_checked，
+        # 不得讓「沒量到」在下游被讀成通過（Daily 第五輪驗收 run 49131675876）。
+        "layout_check": "not_checked",
+        "layout_check_reason": "佔位影片無真實版面幾何可量測",
+        "renderer": "revideo",
+        "renderer_version": "budget-placeholder",
+        "layout": "skipped",
+        "title": str(title or ""),
+        "media_role": "native",
+        "budget_status": "skipped",
+        "budget_actions": [str(reason or "")],
+        "slide_metadata": {
+            "effective_layout": "skipped", "renderer": "revideo",
+            "title": str(title or ""),
+        },
+        "text_layout": {
+            "layout": "skipped", "elements": [], "element_count": 0,
+            "overlap_count": 0,
+            "empty_required_content": ["slide_skipped_budget_repair_failed"],
+            "overflow_findings": [], "small_text_count": 0,
+            "low_contrast_count": 0, "unknown_contrast_count": 0,
+        },
+        "resolution": "1920x1080",
+        "duration_seconds": round(float(duration), 3),
+        "frame_count": max(1, int(frame_count)),
+    }
+    with open(audit_path, "a", encoding="utf-8") as audit_file:
+        audit_file.write(json.dumps(skip_row, ensure_ascii=False) + "\n")
+    return output_path
+
+
+def _embed_chapters_and_revalidate(production_core, video_path, chapter_entries, expected_duration, label="Daily Main"):
+    """章節內嵌後重新驗收並更新登記。
+
+    章節內嵌（-c copy 重混）會就地改寫 output.mp4，母帶驗收登記的檔案
+    大小/mtime 隨即失效；run 49090080339 因此在上傳前最終驗收被
+    get_output_validation 拒絕（Validated output changed after acceptance）。
+    內嵌成功後重新驗收並更新登記，讓後續驗收比對的是含章節的最終成品；
+    重新驗收失敗就拋錯、讓渲染失敗（成品真的不合時間軸）。內嵌失敗時
+    檔案未變，原登記仍有效，回傳 False。
+    """
+    from media.audio import embed_chapters_into_mp4 as _embed_chapters
+
+    try:
+        chapter_mux = _embed_chapters(video_path, chapter_entries)
+    except Exception as error:
+        print(f"[Chapters] 警告：章節內嵌失敗：{error}，描述欄章節仍有效。")
+        return False
+    print(f"[Chapters] 內嵌章節進 mp4：{chapter_mux}")
+    if chapter_mux.get("status") != "ok":
+        print(f"[Chapters] 警告：章節未寫進 mp4（{chapter_mux.get('reason')}），描述欄章節仍有效。")
+        return False
+    production_core.validate_output(
+        video_path, label, expected_duration=expected_duration
+    )
+    print("[Chapters] 章節內嵌後已重新驗收並更新登記。")
+    return True
 
 
 
@@ -138,6 +240,413 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
             return ", ".join(queries[:4])
     return ""
 
+
+# 現價必須認中文寫法（劇本常寫「比特幣站回47,795美元」而非「BTC 47,795美元」），
+# 且要搜全部投影片（價格不一定在第 1 頁），不能只看 slides[0]。
+_SCRIPT_PRICE_RE = re.compile(
+    r"(?:BTC|比特幣|現價|站回|收回|報價|報收|來到)[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)",
+    re.IGNORECASE,
+)
+_SCRIPT_PCT_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*%")
+# 恐貪寫法多變：「恐懼貪婪指數7」「恐懼貪婪指數 7」「恐懼與貪婪指數今天只有7」、
+# 「恐慌貪婪指數7」（恐慌／恐懼兩種寫法都常見）。標籤與數字之間可能隔著
+# 「指數」「今天只有」等詞（2026-12-13：舊正則要求數字緊貼「恐懼貪婪」，
+# 「恐懼貪婪指數7」抓不到，回 None）。
+_SCRIPT_FNG_RE = re.compile(
+    r"恐[懼慌][與]?貪婪(?:指數)?[^0-9]{0,8}(\d{1,3})|FNG[^0-9]{0,8}(\d{1,3})",
+    re.IGNORECASE,
+)
+
+
+# % 數字的語意線索（run 49131675876 根因：_SCRIPT_PCT_RE 只抓數字不看語意，
+# 「近30日現貨成交量激增 52.65%」被當成 24H 漲幅，四處模板跟著錯）。
+# 分類只看 % 前後 40 字內的線索；成交量線索優先於漲跌線索（同一句可同時
+# 提到成交量與價格，例如「成交量激增 52.65%，價格卻下跌了 27.20%」）。
+_VOLUME_CUES = ("成交量", "現貨成交", "交易量", "放量", "換手")
+_PRICE_CUES = ("漲跌", "漲幅", "跌幅", "價格變化", "收漲", "收跌", "上漲", "下跌", "漲", "跌")
+_PERIOD_24H_RE = re.compile(r"24\s*(?:小時|H|hr)")
+_PERIOD_DAYS_RE = re.compile(r"近\s*(\d+)\s*日")
+
+
+def _classify_script_percent(text, match):
+    """給劇本裡抓到的 % 數字貼語意標籤。回傳 TaggedPercent；
+    數字本身解析失敗回 None；線索不足時 kind 為 unknown（呼叫端跳過，
+    絕不預設它是漲幅）。"""
+    from scripts.formatting import (
+        PCT_KIND_PRICE_CHANGE_24H,
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        PCT_KIND_UNKNOWN,
+        TaggedPercent,
+    )
+
+    try:
+        value = float(match.group(1))
+    except ValueError:
+        return None
+    start, end = match.span()
+    window_before = text[max(0, start - 40):start]
+    window_after = text[end:end + 12]
+    window = window_before + match.group(0) + window_after
+    # 1. 成交量語意：% 緊鄰成交量表述。
+    if any(cue in window for cue in _VOLUME_CUES):
+        days = _PERIOD_DAYS_RE.search(window_before)
+        if _PERIOD_24H_RE.search(window_before):
+            label = "24H現貨成交量"
+        elif days:
+            label = f"近{days.group(1)}日現貨成交量"
+        else:
+            label = "現貨成交量"
+        return TaggedPercent(value, PCT_KIND_SPOT_VOLUME_CHANGE, label)
+    # 2. 歷史約定：% 緊貼在現價後的括號內（「47,795美元（+2.82%）」），
+    # 視為 24H 漲跌。只認「美元／USD→左括號→%」之間無其他文字的寫法。
+    if re.search(r"(?:美元|USD)\s*[（(]\s*[+-]?$", window_before):
+        return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, "24H")
+    # 3. 價格漲跌語意：% 緊鄰漲跌表述。
+    if any(cue in window for cue in _PRICE_CUES):
+        if _PERIOD_24H_RE.search(window_before):
+            label = "24H"
+        else:
+            days = _PERIOD_DAYS_RE.search(window_before)
+            label = f"近{days.group(1)}日價格" if days else "24H"
+        return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, label)
+    return TaggedPercent(value, PCT_KIND_UNKNOWN, "")
+
+
+def _find_tagged_percent(text, start, end):
+    """在 text[start:end] 內依序找第一個「可分類」的 % 數字。
+    語意不明（unknown）的 % 直接跳過，不回傳——模板不得預設它是漲幅；
+    全部不明時回 None。"""
+    from scripts.formatting import PCT_KIND_UNKNOWN
+
+    for match in _SCRIPT_PCT_RE.finditer(text, start, end):
+        tagged = _classify_script_percent(text, match)
+        if tagged is None or tagged.kind == PCT_KIND_UNKNOWN:
+            continue
+        return tagged
+    return None
+
+
+def _script_search_texts(sdata):
+    """劇本全部可搜文字：每張投影片的標題＋內文，後面接全稿。"""
+    sdata = sdata if isinstance(sdata, dict) else {}
+    texts = []
+    slides = sdata.get("visual_slides")
+    if not isinstance(slides, list):
+        slides = sdata.get("slides")
+    if isinstance(slides, list):
+        for slide in slides:
+            if not isinstance(slide, dict):
+                continue
+            texts.append(" ".join(
+                str(slide.get(key) or "") for key in ("title", "body")
+            ))
+    full_script = str(sdata.get("full_script") or "")
+    if full_script:
+        texts.append(full_script)
+    return texts
+
+
+def script_market_numbers_tagged(sdata, mdata=None):
+    """單一事實來源（2026-12-13 修復 B 輪開場價格自相矛盾）：
+    Hook 卡、縮圖數據條與首評論的 BTC 現價／漲跌／恐懼貪婪一律取劇本
+    （旁白唸的同一組數字），絕不能用渲染時重抓的 mdata。同一支影片只能有
+    一組現價。劇本裡找不到現價時直接 raise（大聲失敗），不再靜默退回
+    渲染時市場數據——靜默退回就是 49065438435 出現 $47,912 vs $47,795
+    兩個現價的根因。漲跌／恐貪找不到時回 None（呼叫端顯示「資料未取得」，
+    不拿渲染時數字湊）。
+    回傳 (price_value, tagged_pct, fng_num)：tagged_pct 是 TaggedPercent
+    （帶 kind／label 語意標籤），找不到可分類的 % 時為 None。
+    run 49131675876 教訓：舊版只回裸數字，模板一律當成 24H 漲幅，
+    「近30日現貨成交量激增 52.65%」就被四處寫成 BTC 漲幅。
+    """
+    texts = _script_search_texts(sdata)
+    price_value, fng_num = None, None
+    price_match = None
+    price_text = None
+    for text in texts:
+        match = _SCRIPT_PRICE_RE.search(text)
+        if not match:
+            continue
+        try:
+            candidate = float(match.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        price_value, price_match, price_text = candidate, match, text
+        break
+    if price_value is None:
+        raise RuntimeError(
+            "劇本未提供 BTC 現價（Hook／縮圖／首評論無法與口播同步）："
+            "請確認劇本標題或內文含有「比特幣站回47,795美元」這類寫法，"
+            "不要用渲染時市場數據代替。"
+        )
+    # 漲跌必須是「現價附近」的那個 %（同一句，如「47,795美元（+2.82%）」），
+    # 不能隨便抓全稿第一個 %（可能是別的指標）。先在現價後 80 字內找，
+    # 找不到再掃全部文字；語意不明（unknown）的 % 跳過不取，絕不預設漲幅。
+    tagged_pct = None
+    if price_match is not None and price_text:
+        tagged_pct = _find_tagged_percent(
+            price_text, price_match.end(), price_match.end() + 80
+        )
+    if tagged_pct is None:
+        for text in texts:
+            tagged_pct = _find_tagged_percent(text, 0, len(text))
+            if tagged_pct is not None:
+                break
+    for text in texts:
+        fng_match = _SCRIPT_FNG_RE.search(text)
+        if fng_match:
+            matched = fng_match.group(1) or fng_match.group(2)
+            try:
+                candidate_fng = int(matched)
+            except (TypeError, ValueError):
+                candidate_fng = None
+            # 恐貪指數合理範圍 0–100；超出就當成誤抓（例如年份），繼續往下找。
+            if candidate_fng is not None and 0 <= candidate_fng <= 100:
+                fng_num = candidate_fng
+                break
+    return price_value, tagged_pct, fng_num
+
+
+def script_market_numbers(sdata, mdata=None):
+    """舊 3-tuple 介面（保留給舊測試／舊呼叫端）：
+    pct 只在語意是 24H 價格漲跌時回數值；成交量增幅／語意不明時回 None，
+    呼叫端不得再把它當漲幅用。新程式請用 script_market_numbers_tagged。"""
+    from scripts.formatting import PCT_KIND_PRICE_CHANGE_24H
+
+    price_value, tagged_pct, fng_num = script_market_numbers_tagged(sdata, mdata)
+    pct_value = (
+        tagged_pct.value
+        if tagged_pct is not None and tagged_pct.kind == PCT_KIND_PRICE_CHANGE_24H
+        else None
+    )
+    return price_value, pct_value, fng_num
+
+
+def build_hook_stat_line(price_text, pct_value, fng_num):
+    """Hook 卡數據行（價格／漲跌／恐貪），與說明欄數據塊、縮圖數據條、
+    首評論共用同一組帶標籤數字（四處一致的單一出口）。
+    成交量增幅不寫進價格括號，改以「・近30日現貨成交量 +52.65%」並列；
+    語意不明時只寫價格，不斷言漲跌。price_text 是已格式化的現價
+    （例如 "$47,758"），pct_value 是 TaggedPercent／裸 float／None。"""
+    from scripts.formatting import (
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        normalize_pct_arg,
+    )
+
+    tagged = normalize_pct_arg(pct_value)
+    parts = []
+    if price_text:
+        if tagged is not None and tagged.kind == PCT_KIND_SPOT_VOLUME_CHANGE:
+            parts.append(f"BTC {price_text}")
+            parts.append(tagged.display_text())
+        elif tagged is not None:
+            parts.append(f"BTC {price_text}（{tagged.signed_text}）")
+        else:
+            parts.append(f"BTC {price_text}")
+    if isinstance(fng_num, (int, float)):
+        parts.append(f"恐慌貪婪 {int(fng_num)}")
+    return "・".join(parts)
+
+
+def _final_spoken_chars(dialogues):
+    """最終實際口播字數：spoken_char_count 計全部對話。
+
+    與劇本階段的 spoken_chars 差別在於此處的 dialogues 已含渲染器補的
+    結尾致意句（見 render_main_video），且同一函式也是驗收重算的口徑。
+    """
+    from scripts.content_integrity import dialogue_char_count
+
+    return dialogue_char_count(dialogues)
+
+
+def build_daily_description(*, today_str, slide_count, chapter_lines,
+                            price_value, pct_value, fng_num):
+    """每日主片說明欄（v_desc）：數據塊與口播同一數字源。
+
+    run 49108840641 教訓：說明欄曾寫 mdata 渲染時數字 BTC $47,641／
+    ETH $1,469（+0.26%），與口播／標題／首評論的 $47,795／$1,463
+    （+1.84%）矛盾；ETH／均線／RSI 在整個 artifact 內無來源。從此
+    說明欄數據只取 script_market_numbers 的劇本數字（BTC 現價／24H
+    漲跌／恐貪）；劇本沒有 ETH 價格，ETH 數據塊直接刪除，不拿渲染時
+    數字湊。DCA／定投／帳本一律不寫（Mo 2026-12-12 決定：ledger 不用）。
+    呼叫端傳入的必須已是劇本數字——本函式不讀 mdata。
+    pct_value 是 TaggedPercent／裸 float／None：24H 價格漲跌寫
+    「BTC 現價：$47,795（24H +2.82%）」；成交量增幅寫
+    「BTC 現價：$47,758 • 近30日現貨成交量 +52.65%」，絕不把成交量
+    增幅寫進價格括號、絕不標 24H；語意不明時只寫現價。
+    章節宣稱只取 chapter_lines 本身的實際章數（單一來源）：圖卡不保證
+    每張都有章節邊界——與前一章間隔未滿 10 秒的圖卡（含續頁）併入前
+    一章（YouTube 章節最短 10 秒；run 49162120923：28 張圖卡只有
+    20 張建邊界，舊文案卻宣稱「依28張圖卡時間對齊」，與實際不符）。
+    slide_count 僅保留參數相容，不再用來宣稱對齊張數。
+    """
+    from scripts.formatting import (
+        PCT_KIND_SPOT_VOLUME_CHANGE,
+        format_usd,
+        normalize_pct_arg,
+    )
+
+    tagged = normalize_pct_arg(pct_value)
+    if tagged is not None:
+        if tagged.kind == PCT_KIND_SPOT_VOLUME_CHANGE:
+            btc_line = (
+                f"BTC 現價：{format_usd(price_value)}"
+                f" • {tagged.display_text()}"
+            )
+        else:
+            btc_line = (
+                f"BTC 現價：{format_usd(price_value)}"
+                f"（24H {tagged.signed_text}）"
+            )
+    else:
+        btc_line = f"BTC 現價：{format_usd(price_value)}"
+    if fng_num is not None:
+        btc_line += f" • 恐懼貪婪指數 {fng_num}"
+    chapter_count = len([
+        line for line in str(chapter_lines or "").splitlines() if line.strip()
+    ])
+    return (
+        f"歡迎收聽【幣看深潛｜每日晨報】！本集由「以太喵」與「比特汪」以報導與整理研究新聞的角色，為您彙整 {today_str} 最新市場指標與網路公開重點議題，"
+        f"帶你透過多空理性打折視角掌握幣圈脈動！本內容為教育與研究整理，不構成投資建議；數據來自公開來源，請自行查核。頻道以長期持有為核心，不鼓勵盲目短線或高槓桿交易。\n\n"
+        f"⏱️ 本集簡報章節（共{chapter_count}章，依圖卡開頭時間對齊；與前一章間隔未滿10秒的圖卡會併入前一章）：\n{chapter_lines}\n\n"
+        f"📊 本集數據（與口播一致）：\n{btc_line}\n\n"
+        f"⚠️ 免責聲明：\n本頻道所有內容均為網路公開資訊與市場數據整理分享，不構成任何形式之投資建議或買賣邀約。加密貨幣市場波動劇烈，投資前請務必自行研究並審慎評估風險。\n\n"
+        f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛"
+        f"{_bgm_credit()}"
+    )
+
+
+def select_daily_chapter_indexes(slide_start_times, slide_titles, slide_count,
+                                 *, has_intro_video, intro_animation_duration):
+    """依投影片開頭選章節邊界（YouTube 章節最短 10 秒）。
+
+    一般規則：與上一章間隔 ≥10 秒才設邊界。但上一章若是（續）頁、而
+    新卡是新主題，上一章必須讓位：把（續）頁併回前一章（續頁本就屬於
+    前一主題），新主題卡開頭一定要有邊界——否則整張新卡的內容會被包進
+    前一張（續）章節（run 49108840641：92.352s「恐懼貪婪指數7」、
+    166.56s「錢週一到週三進」無邊界）。讓位後新章與再前一章仍須 ≥10
+    秒，否則維持原狀，不製造更短的章節；00:00 首章永遠不讓位。
+    回傳 chapter_indexes（投影片編號清單，含第 1 張）。
+    """
+    chapter_indexes = [1] if has_intro_video else []
+
+    def _title(number):
+        try:
+            return str(slide_titles[number - 1] or "")
+        except (IndexError, TypeError):
+            return ""
+
+    for slide_number in range(2, slide_count + 1):
+        start = slide_start_times[slide_number]
+        previous_start = (
+            slide_start_times[chapter_indexes[-1]] if chapter_indexes else 0.0
+        )
+        if round(start) - round(previous_start) >= 10:
+            chapter_indexes.append(slide_number)
+            continue
+        title = _title(slide_number)
+        if title.endswith("（續）") or not chapter_indexes:
+            continue
+        last_title = _title(chapter_indexes[-1])
+        if not last_title.endswith("（續）"):
+            continue
+        if len(chapter_indexes) >= 2:
+            before_last_start = slide_start_times[chapter_indexes[-2]]
+        elif has_intro_video:
+            before_last_start = intro_animation_duration
+        else:
+            before_last_start = 0.0
+        if round(start) - round(before_last_start) < 10:
+            continue
+        chapter_indexes[-1] = slide_number
+    return chapter_indexes
+
+
+# 章節標題是公開文字（說明欄／bundle／mp4 內嵌三處共用）：內部節目名
+# 不得外露（Mo 2026-12-12：「Mini Story」是內部名稱，公開名「幣圈小
+# 故事」），投影片代號（SLIDE_3／段落 3）也不是觀眾看得懂的標題。
+_PUBLIC_CHAPTER_TITLE_REPLACEMENTS = (
+    (re.compile(r"mini[\s_-]*story", re.IGNORECASE), "幣圈小故事"),
+    (re.compile(r"book[\s_-]*deep[\s_-]*dive", re.IGNORECASE), "好書導讀"),
+    (re.compile(r"special[\s_-]*topic", re.IGNORECASE), "特別企劃"),
+    (re.compile(r"daily[\s_-]*morning[\s_-]*report", re.IGNORECASE), "每日晨報"),
+)
+
+
+def public_chapter_title(title):
+    """把圖卡標題清成可公開的章節標題（內部名稱換公開名、去代號）。"""
+    cleaned = str(title or "").strip()
+    for pattern, public_name in _PUBLIC_CHAPTER_TITLE_REPLACEMENTS:
+        cleaned = pattern.sub(public_name, cleaned)
+    cleaned = re.sub(r"^SLIDE_\d+\s*[:：]?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"^段落\s*\d+\s*[:：]?\s*", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" ：:｜|-")
+    return cleaned or "本集重點"
+
+
+def build_daily_chapters(slide_start_times, slide_titles, slide_count, *,
+                         has_intro_video, intro_animation_duration,
+                         outro_start_seconds, video_duration_seconds):
+    """章節清單單一來源：回傳 (chapter_entries, chapter_lines)。
+
+    chapter_entries 是 [(start_seconds, title), ...]，供 mp4 ffmetadata
+    內嵌；chapter_lines 是同一份清單的「MM:SS 標題」文字，供說明欄與
+    publish_bundle。兩者在此一次生成、逐條對應，不在下游各算一份。
+
+    邊界規則（YouTube：首章 00:00、至少 3 章、每章至少 10 秒，任一章
+    太短整組不建立）：
+    - 首章固定 00:00（有片頭是「主題動畫片頭」，無片頭是第 1 張圖卡）。
+    - 不再設 15 秒處的「本集主題導讀」章：首卡約 19.56 秒才上屏，
+      導讀章只有約 4.5 秒，本身就違反最短 10 秒，會拖垮整組章節；
+      片頭＋主題銜接併入首章。
+    - 圖卡邊界由 select_daily_chapter_indexes 選：與前一章間隔未滿
+      10 秒的圖卡（含續頁）不建邊界、併入前一章——硬建會讓前一章
+      短於 10 秒（run 49162120923 圖卡持有最短 8.53 秒）。因此章節數
+      不等於圖卡數，說明欄宣稱必須寫實際章數（build_daily_description
+      由 chapter_lines 計數），不得宣稱依全部圖卡對齊。
+    - 片尾章同樣要與前一章間隔 ≥10 秒且本身 ≥10 秒才建，否則併入
+      前一章，不製造不合格章節。
+    """
+    chapter_indexes = select_daily_chapter_indexes(
+        slide_start_times,
+        slide_titles,
+        slide_count,
+        has_intro_video=has_intro_video,
+        intro_animation_duration=intro_animation_duration,
+    )
+
+    def _title(number):
+        try:
+            return public_chapter_title(slide_titles[number - 1])
+        except (IndexError, TypeError):
+            return public_chapter_title("")
+
+    if has_intro_video:
+        chapter_entries = [(0.0, "主題動畫片頭")]
+    else:
+        chapter_entries = [(0.0, _title(1))]
+    for slide_number in chapter_indexes:
+        start = slide_start_times[slide_number]
+        if round(start) - round(chapter_entries[-1][0]) < 10:
+            continue
+        chapter_entries.append((start, _title(slide_number)))
+    outro_start = float(outro_start_seconds)
+    outro_length = float(video_duration_seconds) - outro_start
+    if (round(outro_start) - round(chapter_entries[-1][0]) >= 10
+            and outro_length >= 10):
+        chapter_entries.append((outro_start, "片尾互動與推薦影片"))
+
+    def _fmt_chapter(sec):
+        sec = max(0, min(int(round(sec)), int(round(video_duration_seconds))))
+        minutes, seconds = divmod(sec, 60)
+        return f"{minutes:02d}:{seconds:02d}"
+
+    chapter_lines = "\n".join(
+        f"{_fmt_chapter(start)} {title}" for start, title in chapter_entries
+    )
+    return chapter_entries, chapter_lines
+
+
 def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependencies):
     # Lazy import avoids media_engine <-> main_renderer import recursion.
     from media.story_capture import render_slide_video
@@ -185,16 +694,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     outro_pause = config["OUTRO_PAUSE"]
     slide_count = len(sdata.get("visual_slides") or []) or config["SLIDE_COUNT"]
     full_script = sdata["full_script"]
-    dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(full_script, slide_count)
+    dialogues, slide_anchor_positions = extract_dialogues_and_slide_anchors(
+        full_script, slide_count, visual_slides=sdata.get("visual_slides")
+    )
     # Give the final spoken beat a real editorial sign-off before the reusable
-    # outro animation; do not leave the programme ending on an unfinished analysis sentence.
-    if dialogues:
-        final_role, final_text = dialogues[-1]
-        closing = "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
-        if not any(token in str(final_text) for token in ("下次見", "感謝收看", "感謝你的收看")):
-            dialogues[-1] = (final_role, str(final_text).rstrip("。！？!? ") + "。" + closing)
-            farewell_role = "男" if final_role in ("女", "F") else "女"
-            dialogues.append((farewell_role, "我們下次見！"))
+    # outro animation; do not leave the programme ending on an unfinished
+    # analysis sentence. 第七輪小修（結尾 CTA 段，僅此處）：收尾口播一律
+    # 含語音訂閱 CTA，不只結尾卡文字（media.branding.ensure_voice_subscribe_cta）。
+    dialogues = ensure_voice_subscribe_cta(dialogues)
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
@@ -214,10 +721,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     os.environ["MINI_STORY_TTS_CACHE_DIR"] = checkpoint.tts_cache_dir
 
     # 1. 配音合成：每句 TTS 以內容雜湊保存；失敗時先提交已完成語音再中止。
+    # 跨對話音高夾限：先依對話順序算好每句的起始音高，平行合成時每句帶入
+    # 自己的起始音高，相鄰句跳變不再超過 3.0st（2026-12-13 重測：8.41st）。
+    dialogue_pitch_plan = presentation.plan_dialogue_pitches(dialogues)
     try:
         results = production_core.synthesize_segments(
             enumerate(dialogues),
-            lambda item: synth_audio_segment(item, "seg", voice_profile=DAILY_TTS_PROFILE),
+            lambda item: synth_audio_segment(
+                item, "seg", voice_profile=DAILY_TTS_PROFILE,
+                prev_pitch_st=dialogue_pitch_plan[item[0]] if item[0] < len(dialogue_pitch_plan) else None,
+            ),
             max_workers=5,
             context="Daily Main",
         )
@@ -257,6 +770,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "pitch_control": "SSML prosody pitch + audioConfig role pitch",
         "emotion_counts": dict(Counter(item["emotion"] for item in voice_segments)),
         "segment_count": len(voice_segments),
+        # 口播字數唯一口徑（run 49108840641：pipeline 稱 3,438、驗收自算
+        # 3,477，差 39 字）：以 spoken_char_count 計最終實際口播對話
+        # （含渲染器補的結尾致意句），不是劇本檔原文。39 字＝結尾致意
+        # 30 字（渲染器在劇本外補的兩句）＋段落內空白 9 字（驗收用 raw
+        # len 計入，spoken_char_count 不計空白）。驗收用同一函式重算
+        # 本檔 segments 的 text 欄位，應得到同一數字。
+        "spoken_chars": _final_spoken_chars(dialogues),
         "segments": voice_segments,
     }
     with open("daily_voice_delivery_audit.json", "w", encoding="utf-8") as report_file:
@@ -266,8 +786,28 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "speaking_rate": voice_report["speaking_rate"],
         "emotion_counts": voice_report["emotion_counts"],
         "segments": len(voice_segments),
+        "spoken_chars": voice_report["spoken_chars"],
         "report": "daily_voice_delivery_audit.json",
     }, ensure_ascii=False))
+    # 劇本階段寫的 content_integrity_report.json 只有劇本字數
+    # （tts_chars_pending=True）；TTS 完成後以後製實測字數更新它，
+    # 讓 QA 報告的口播字數與實際播出的對話一致。找不到前置報告時
+    # update_integrity_report 只會警告並略過，不影響渲染。
+    try:
+        from scripts.content_integrity import update_integrity_report
+
+        update_integrity_report(
+            stages={
+                "spoken_chars": voice_report["spoken_chars"],
+                "final_spoken_chars": voice_report["spoken_chars"],
+                "tts_chars_pending": False,
+            },
+        )
+    except Exception as integrity_error:  # noqa: BLE001 - 驗收數字更新失敗不應中斷成片
+        print(
+            "[Content Integrity] 口播字數後製更新失敗（不影響成片）："
+            f"{type(integrity_error).__name__}: {integrity_error}"
+        )
 
     # 1.2x 只改變 TTS 生成的實際音檔長度；後續字幕、主持人區間、簡報錨點
     # 一律使用 ffprobe 回傳的每句真實秒數，絕不以 1/1.2 推算或縮放時間軸。
@@ -285,6 +825,35 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         f"實際口播={expected_speech_duration:.3f}s｜"
         f"逐句音檔={len(results)}｜字幕／簡報將使用實測音檔秒數。"
     )
+
+    # 持有拆分（驗收項目 14／6，2026-12-13）：單張投影片口播超過 30 秒就
+    # 在 plan 層拆成多頁（只在口播片段邊界切，不切斷一句話）。拆分後
+    # sdata["visual_slides"]、slide_anchor_positions、slide_count 一起換新，
+    # 下游的 slide_start_times／slide_durations／reveal 時間軸／章節都按
+    # 新頁數重算；口播本身（dialogues／字幕）完全不動。切不開的頁如實
+    # 列在報告裡，不硬湊。注意：production_plan 在拆分前已按舊頁數建立，
+    # 其 scenes 僅供驗證與摘要（production_core 沒有任何讀取
+    # _production_plan 的地方），不影響渲染。
+    planned_visual_slides = sdata.get("visual_slides") or []
+    if planned_visual_slides:
+        dialogue_durations = [
+            float(dur) for _idx, _fn, _line, dur in sorted(results, key=lambda row: row[0])
+        ]
+        split_slides, split_anchors, split_report = presentation.split_long_slide_pages(
+            planned_visual_slides,
+            dialogue_durations=dialogue_durations,
+            slide_anchors=[
+                slide_anchor_positions[number] for number in range(1, slide_count + 1)
+            ],
+            total_speech_duration=expected_speech_duration,
+        )
+        if split_report["pages_added"]:
+            sdata["visual_slides"] = split_slides
+            slide_anchor_positions = {
+                number + 1: position for number, position in enumerate(split_anchors)
+            }
+            slide_count = len(split_slides)
+        print("[Slide Hold Split] " + json.dumps(split_report, ensure_ascii=False))
 
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
@@ -680,6 +1249,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     with playwright_context as playwright:
         browser = None if revideo_enabled else playwright.chromium.launch()
         try:
+            # 同一集不得連續多幕同一版型（2026-12-13 修復 14 張全 impact_quote）。
+            # 比對上一頁「實際渲染的版型」（prev_render_layout），而不只是
+            # plan 版型：上一頁可能被 resolve_episode_branch 從 plan 版型
+            # 換到另一分支（例如 metric_cards → news_highlight），觀眾看到
+            # 的是渲染版型；只比 plan 版型時，下一頁會與上一頁渲染版型重複
+            # （第五輪：XRP 續頁 metric_cards 被解析成 evidence 後，下一頁
+            # Ledger 又是 news_highlight／evidence，連續兩幕同一模板）。
+            prev_resolved_layout = None
+            prev_render_layout = None
+            prev_episode_branch = None
+            # 預算降級連續計數（run 49124385830 教訓）：repaired／skipped 都算降級，
+            # 連續 ≥3 張才讓 run 失敗；單張絕對不能終止整輪。
+            consecutive_budget_degraded = 0
             for idx, (title, color, body, ctype) in enumerate(slides_cfg, 1):
                 # Apply title cleanup at the final render boundary as well: model
                 # output may bypass earlier editorial normalization on this path.
@@ -704,12 +1286,37 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     idx - 1,
                 )
                 layout = planned_item.get("layout") or semantic_layout
-                # A model repeatedly choosing a generic quote card must not suppress
-                # an evidence-backed data, comparison, timeline or process composition.
-                if layout in {"impact_quote", "quote_impact", "quote", "hero", "summary"} and semantic_layout != "quote_impact":
+                # 拆分（續）頁的版型由 split_long_slide_pages 依該 chunk 內容
+                # 指定（_split_visual_variant）：目的是讓續頁畫面真的換一張，
+                # 不是同一卡片換一行字。指定版型時跳過「引言版型被語意版型
+                # 蓋掉」的規則，否則續頁會被推導回原頁同一版型（run
+                # 49108840641 連續 6 張 impact_quote 就是這樣來的）。
+                split_variant = str(planned_item.get("_split_visual_variant") or "").strip()
+                if split_variant:
+                    layout = split_variant
+                elif layout in {"impact_quote", "quote_impact", "quote", "hero", "summary"} and semantic_layout != "quote_impact":
                     layout = semantic_layout
                 if layout == "chart_spotlight" and not (chart_path or ctype == "gauge"):
                     layout = "impact_quote"
+                # 同一集不得連續多幕同一版型：若本頁解析版型與上一頁相同，
+                # 依內容改選下一個支援的版型；內容不足時維持原版型（寧可重複，
+                # 不硬湊）。不只引言版型才守（2026-12-13：兩張 news_highlight
+                # 連續也曾重複）。上一頁的「渲染版型」也要比：它可能已被
+                # resolve_episode_branch 從 plan 版型換走，觀眾看到的是渲染
+                # 版型，不是 plan 字串。
+                if layout == prev_resolved_layout or layout == prev_render_layout:
+                    layout = presentation.alternate_daily_layout(
+                        {"title": title, "body": body, "chart": ctype}, layout
+                    )
+                prev_resolved_layout = layout
+                # 為解析出的版型補齊結構化內容：劇本的 visual_elements 經常是空的，
+                # 版型 builder 拿不到 cards／bars／events／label+value 就全部退回
+                # impact_quote（B 輪 14 張全同一版型）。補齊內容只取自本頁標題與
+                # 口播短句，不捏造新數字、新主張；已有欄位絕不覆蓋。此處合成後，
+                # 時間軸項目與投影片渲染共用同一份 visual_elements。
+                visual_elements = presentation.synthesize_visual_elements(
+                    layout, title, body, planned_item.get("visual_elements") or {}
+                )
 
                 # The resolved Daily layout is a renderer decision, not a model-only
                 # hint. Forward it as an explicit canonical layout so distinct
@@ -785,6 +1392,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     cached_record = cached_entry.get("scene_record") or {}
                     cached_timeline = cached_record.get("timeline")
                     cached_layout_audit = cached_record.get("layout_audit")
+                    # 快取場景是整段 mp4 重用：上一輪選進去的 B-roll 會原封
+                    # 不動再上片。第五輪（run 49108840641 用 reuse_script）：
+                    # 快取場景若含有黑名單或視覺未過 0.22 的素材，必須放
+                    # 棄快取、重新渲染，否則被拒素材會跨集一直重用。
+                    blocked_broll, blocked_reason = production_core.broll_record_has_blocked_asset(
+                        cached_entry.get("broll_record") or {}
+                    )
                     if (
                         not isinstance(cached_timeline, dict)
                         or not isinstance(cached_layout_audit, dict)
@@ -793,8 +1407,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         or not isinstance(cached_layout_audit.get("occupancy"), dict)
                         or cached_layout_audit.get("renderer") != "revideo"
                         or cached_layout_audit.get("renderer_version") != REVIDEO_RENDERER_VERSION
+                        or blocked_broll
                     ):
-                        print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
+                        if blocked_broll:
+                            print(
+                                f"[Daily Checkpoint] 第 {idx} 頁快取場景含有已拒素材"
+                                f"（{blocked_reason}），放棄快取、重新渲染。"
+                            )
+                        else:
+                            print(f"[Daily Checkpoint] 第 {idx} 頁快取缺少時間軸或逐頁視覺觀察紀錄，重新渲染。")
                     else:
                         shutil.copy2(cached_entry["path"], f"p{idx}.mp4")
                         cached_layout_audit = dict(cached_layout_audit)
@@ -806,6 +1427,21 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             cached_entry.get("broll_record") or {}
                         )
                         main_visual_timeline.append(dict(cached_timeline))
+                        # 快取頁不重算版型，但相鄰分支判斷仍要計入，否則下一頁
+                        # 的去重會漏算快取頁而連續重複。
+                        cached_render_layout = str(
+                            (cached_timeline.get("layout_type")
+                             or cached_timeline.get("layout") or "")
+                        )
+                        main_visual_timeline[-1]["render_layout"] = cached_render_layout
+                        main_visual_timeline[-1]["episode_branch"] = (
+                            presentation.episode_branch_for_layout(cached_render_layout)
+                        )
+                        prev_episode_branch = main_visual_timeline[-1]["episode_branch"]
+                        # 快取頁的渲染版型同樣要計入去重狀態，否則下一頁的
+                        # 交替檢查會拿兩頁前的渲染版型來比（與 prev_episode_branch
+                        # 同一道理：快取頁不重算版型，但狀態仍要往前帶）。
+                        prev_render_layout = cached_render_layout
                         print(
                             f"[Daily Checkpoint] 重用第 {idx}/{slide_count} 頁："
                             f"{os.path.basename(cached_entry['path'])}；略過 B-Roll 搜尋與投影片渲染。"
@@ -813,13 +1449,23 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         continue
                 slide_broll_scope = production_core.begin_broll_output(f"daily_main_s{idx}")
                 broll_path = None
+                broll_search_context = broll_query or ""
                 manifest_before = list(production_core.get_broll_manifest())
                 if broll_query and not use_native_data_visual and visual_type != "native":
                     print(f"[Pixabay B-Roll] 第 {idx} 頁依分鏡意圖搜尋（{visual_type}）：{broll_query}")
                     # 搜尋同時使用本頁標題、分鏡意圖與正文，避免只依賴抽象 visual_query。
                     # Only pass validated English visual queries to the shared policy.
                     # Chinese title/body text is already used to derive the query above.
-                    broll_search_context = broll_query
+                    # Round-7 minimal wiring: a named hand-prepared entity
+                    # (塞勒/參議院/聯準會/高盛) prepends its entity phrase so
+                    # the pinned real photo can match; generic queries alone
+                    # lost the entity and real photos never reached the film.
+                    pinned_query = broll_engine.pinned_entity_query_for_text(
+                        title + " " + body
+                    )
+                    broll_search_context = (
+                        f"{pinned_query}, {broll_query}" if pinned_query else broll_query
+                    )
                     broll_path = production_core.resolve_scene_asset(
                         broll_search_context,
                         slide_durations[idx - 1],
@@ -857,7 +1503,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     # A successful image-motion reel covers the whole slide; a video reel
                     # reports its actual clip seconds and excludes its native-motion tail.
                     pixabay_seconds = slide_duration if broll_path else 0.0
-                native_fallback_seconds = max(0.0, slide_duration - pixabay_seconds)
+                # Round-7 minimal wiring: hand-prepared (pinned) seconds are
+                # counted separately from generic Pixabay seconds so the
+                # audit manual_visual_asset_seconds can be > 0 (it was
+                # structurally 0: Daily never wrote the field).
+                manual_visual_seconds = broll_engine.manual_seconds_from_manifest(
+                    slide_assets, slide_duration
+                )
+                pixabay_seconds = max(0.0, pixabay_seconds - manual_visual_seconds)
+                native_fallback_seconds = max(
+                    0.0, slide_duration - pixabay_seconds - manual_visual_seconds
+                )
                 broll_type_timeline = {}
                 if slide_assets:
                     # The shared manifest marks image records explicitly; video
@@ -874,6 +1530,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                             for asset in slide_assets
                             if asset.get("segment_seconds") is not None
                             and asset.get("asset_type") == "image"
+                            and not asset.get("hand_prepared")
                         ), 3),
                     }
 
@@ -920,8 +1577,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "end": round(slide_start + slide_duration, 3),
                     "duration_seconds": round(slide_duration, 3),
                     "orientation": "horizontal",
-                    "source": "Pixabay" if pixabay_seconds > 0 else "native_fallback",
+                    "source": "Pixabay" if pixabay_seconds + manual_visual_seconds > 0 else "native_fallback",
                     "pixabay_seconds": round(pixabay_seconds, 3),
+                    "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
+                    "manual_visual_asset_ids": sorted({
+                        str(item.get("pinned_id") or item.get("asset_id") or "")
+                        for item in slide_assets if item.get("hand_prepared")
+                    }),
+                    "manual_visual_asset_count": sum(
+                        1 for item in slide_assets if item.get("hand_prepared")
+                    ),
                     **broll_type_timeline,
                     "native_fallback_seconds": round(native_fallback_seconds, 3),
                     "asset_count": len(slide_assets),
@@ -932,14 +1597,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                         str(item.get("asset_id") or "")
                         for item in slide_assets if str(item.get("asset_id") or "").strip()
                     }),
-                    "query": broll_query or "",
+                    "query": broll_search_context or broll_query or "",
                     "title": title,
                     "slide_text": title + " " + body,
                     "layout": layout,
                     "layout_type": resolved_layout_type,
                     "_layout_type_explicit": resolved_layout_explicit,
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
-                    "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_elements": visual_elements,
                     "visual_type": visual_type,
                     "composition": slide_composition,
                     "visual_asset_source": visual_asset_source,
@@ -957,7 +1622,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 story_flow_steps = []
                 story_metrics = []
                 story_chart = None
-                visual_elements = planned_item.get("visual_elements") or {}
                 visual_elements = visual_elements if isinstance(visual_elements, dict) else {}
                 if isinstance(visual_elements, dict):
                     for step in (visual_elements.get("steps") or []):
@@ -980,10 +1644,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "process_flow": "process_flow",
                     "timeline_steps": "timeline",
                     "timeline_visual": "timeline",
-                    "versus_clash": "versus_split",
-                    "versus_split": "versus_split",
-                    "impact_quote": "quote_impact",
-                    "quote_impact": "quote_impact",
+                    "versus_clash": "versus_clash",
+                    "versus_split": "versus_clash",
+                    "impact_quote": "impact_quote",
+                    "quote_impact": "impact_quote",
                     "chart_spotlight": "chart_spotlight",
                     "bar_comparison": "bar_comparison",
                     "metric_spotlight": "metric_spotlight",
@@ -1104,10 +1768,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "caption": sdata.get("dca_slide_caption", "") if ctype == "dca" else "",
                     "accent": color,
                     "compact": ctype == "dca",
-                    "layout_type": planned_item.get("layout_type") or "",
+                    # 投影片渲染用解析出的版型（非劇本 plan 的 layout_type）：plan
+                    # 常常全寫 quote_impact，解析版型才是內容決定的真實版型。
+                    "layout_type": resolved_layout_type or planned_item.get("layout_type") or "",
                     "_layout_type_explicit": planned_item.get("_layout_type_explicit", False),
                     "highlight_keywords": planned_item.get("highlight_keywords") or [],
-                    "visual_elements": planned_item.get("visual_elements") or {},
+                    "visual_elements": visual_elements,
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_style": sdata.get("visual_style") or presentation.visual_style_for_format(sdata.get("format_id")),
@@ -1130,7 +1796,6 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     "visual_direction": planned_item.get("visual_direction") or {},
                     "narrative_role": planned_item.get("narrative_role") or "",
                     "visual_beat": planned_item.get("visual_beat") or "",
-                    "layout": layout,
                     "visual_type": visual_type,
                     "composition": slide_composition,
                     "visual_query": broll_query,
@@ -1143,30 +1808,104 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     ),
                     "reveal_timestamps": slide_reveal_map.get(idx),
                 }
+                # 內文只剩標題本身的引言頁（_quote_body_duplicates_title）：
+                # 改走 episode.tsx 的 quote 分支，它會隱藏重複的標題列
+                # （duplicateQuoteTitle），畫面只留一次標題，不再「標題＋
+                # 中央重複同一標題的空框」。內容層已無 distinct 句可補，
+                # 這是殘留情形的最後防線。
+                if planned_item.get("_quote_body_duplicates_title") and str(
+                    slide_data.get("layout") or ""
+                ) in {"quote_impact", "impact_quote"}:
+                    slide_data["layout"] = "quote"
+                # 以 Revideo 實際分支驗收相鄰多樣性：plan 字串不同不代表成品
+                # 不同（quote_impact 與 impact_quote 在 episode.tsx 走同一條
+                # 預設引言分支；metric_spotlight 換 metric_cards 也同分支）。
+                # 與上一頁同分支時，依內容改用支援的分支；內容不足時如實保留。
+                _temporal_words = ("時間線", "歷程", "演進", "此前", "隨後", "之後", "同日", "階段")
+                _branch_context = title + " " + body
+                _has_temporal = any(
+                    word in _branch_context for word in _temporal_words
+                ) or bool(re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日", _branch_context))
+                _contrast_words = ("然而", "但是", "相反", "另一方面", "差異", "比較", "對比", "多空", "利多", "風險")
+                _has_contrast = any(word in _branch_context for word in _contrast_words)
+                render_layout, render_branch = presentation.resolve_episode_branch(
+                    str(slide_data.get("layout") or ""),
+                    prev_branch=prev_episode_branch,
+                    has_chart_points=bool(story_chart and (story_chart.get("points") or [])),
+                    has_metrics=bool(story_metrics),
+                    has_flow_steps=len(story_flow_steps) >= 2,
+                    has_temporal=_has_temporal,
+                    has_contrast=_has_contrast,
+                    line_count=len(story_lines),
+                )
+                if render_layout != slide_data.get("layout"):
+                    print(
+                        f"[Slide Layout] 第 {idx} 張與上一頁同分支，"
+                        f"依內容改用 {render_layout}（{render_branch}）。"
+                    )
+                    slide_data["layout"] = render_layout
+                    slide_data["layout_type"] = daily_layout_type_aliases.get(
+                        render_layout, render_layout
+                    )
+                    slide_data["_layout_type_explicit"] = True
+                # 逐句口播時間軸交給 Revideo 疊層計畫：長頁（>45 秒／重點）在
+                # B-roll 場景改走 beats 逐句重點輪播，而非一張靜態重點撐全頁。
+                # 時間為頁內相對秒數；沒有 B-roll 的原生場景不會使用。
+                slide_data["_narration_segments"] = [
+                    segment for segment in (
+                        {
+                            "text": str(item.get("text") or ""),
+                            "start": round(max(0.0, float(item.get("start_seconds") or 0.0) - slide_start), 3),
+                            "duration": round(
+                                min(float(item.get("end_seconds") or 0.0), slide_start + slide_duration)
+                                - max(float(item.get("start_seconds") or 0.0), slide_start), 3,
+                            ),
+                        }
+                        for item in (narration_segments or [])
+                        if float(item.get("end_seconds") or 0.0) > slide_start
+                        and float(item.get("start_seconds") or 0.0) < slide_start + slide_duration
+                    )
+                    if segment["duration"] > 0 and segment["text"].strip()
+                ]
+                main_visual_timeline[-1]["render_layout"] = render_layout
+                main_visual_timeline[-1]["episode_branch"] = render_branch
+                prev_episode_branch = render_branch
+                prev_render_layout = render_layout
                 print(
                     f"[Slide Render] {idx}/{slide_count}｜"
                     f"口播對齊時長 {slide_durations[idx - 1]:.2f}s｜"
                     f"Pixabay={'已套用' if broll_path else '無素材'}｜"
                     f"重點揭示 {slide_reveal_map.get(idx, [])}"
                 )
-                production_core.render_scene(
-                    f"daily-{idx:03d}",
-                    lambda: render_slide_video(
-                        idx,
-                        slide_data,
-                        slide_durations[idx - 1],
-                        slide_reveal_map.get(idx) or [],
-                        broll_path,
-                        browser,
-                        f"Daily｜{today_str}｜第 {idx} 頁",
-                        coin_context=_daily_coin_context(title, body),
-                        frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                try:
+                    production_core.render_scene(
+                        f"daily-{idx:03d}",
+                        lambda: render_slide_video(
+                            idx,
+                            slide_data,
+                            slide_durations[idx - 1],
+                            slide_reveal_map.get(idx) or [],
+                            broll_path,
+                            browser,
+                            f"Daily｜{today_str}｜第 {idx} 頁",
+                            coin_context=_daily_coin_context(title, body),
+                            frame_count=max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                            output_path=f"p{idx}.mp4",
+                            audit_path="daily_slide_layout_audit.jsonl",
+                        ),
                         output_path=f"p{idx}.mp4",
-                        audit_path="daily_slide_layout_audit.jsonl",
-                    ),
-                    output_path=f"p{idx}.mp4",
-                    context="Daily Main",
-                )
+                        context="Daily Main",
+                    )
+                except SlideBudgetSkipped as skipped:
+                    # 單張投影片預算修復失敗：以佔位影片＋skip audit row 繼續，
+                    # 不終止整輪；後續流程（audit 讀取、checkpoint）與正常頁相同。
+                    _write_slide_budget_placeholder(
+                        idx, slide_durations[idx - 1],
+                        max(1, round(slide_durations[idx - 1] * VIDEO_FPS)),
+                        title, "daily_slide_layout_audit.jsonl", str(skipped))
+                    print(
+                        "[Daily Slide Budget Skip] 第 {} 張文案預算修復失敗，"
+                        "改用佔位影片繼續：{}".format(idx, skipped))
                 # Count a Studio page only after this scene has rendered successfully.
                 write_visual_usage_report("daily", main_visual_timeline, status="in_progress")
                 broll_records = production_core.get_broll_scope(slide_broll_scope)
@@ -1178,6 +1917,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                     rendered_layout_audit = None
                 if not isinstance(rendered_layout_audit, dict) or int(rendered_layout_audit.get("slide") or 0) != idx:
                     raise RuntimeError(f"Daily 第 {idx} 頁缺少對應的逐頁簡報觀察紀錄，禁止寫入不完整快取。")
+                # 預算降級連續計數：repaired／skipped 都算降級，連續 ≥3 張才失敗。
+                # not_checked 不算降級、但中斷連續鏈（見 _track_consecutive_budget_degraded）。
+                consecutive_budget_degraded, _degrade_failed = _track_consecutive_budget_degraded(
+                    consecutive_budget_degraded,
+                    rendered_layout_audit.get("budget_status"))
+                if _degrade_failed:
+                    raise RuntimeError(
+                        "Daily 連續 3 張投影片文案預算降級（第 {}–{} 張），停止本輪渲染".format(
+                            idx - 2, idx))
                 checkpoint.save_scene(
                     idx,
                     scene_cache_key,
@@ -1248,6 +1996,27 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "layout_sequence": layout_labels,
         "note": "內容語意優先；不要求每集使用全部版型。",
     }
+    # 字級下限觀測（驗收項目 6）：逐頁 audit 已量測的最小內文字級（telemetry
+    # 宣告值），低於 42px 的頁數如實列出，不只信 truncated 旗標。注意：
+    # episode.tsx 內文下限 MIN_BODY_FONT_PX=42、badge 46px，overlay
+    # （B-roll）場景字級由 slide_overlay_plan 守在 42px 以上；此處數字是
+    # renderer 宣告值、非像素實測。這裡只觀測、不設關卡。
+    _body_font_sizes = [
+        (layout_audit_by_slide[index].get("typography") or {}).get("minimum_body_font_size_px")
+        for index in range(1, len(main_visual_timeline) + 1)
+    ]
+    _body_font_sizes = [size for size in _body_font_sizes if isinstance(size, (int, float))]
+    layout_diversity_report["minimum_body_font_size_px"] = (
+        min(_body_font_sizes) if _body_font_sizes else None
+    )
+    layout_diversity_report["slides_below_42px_body_font"] = sum(
+        1 for size in _body_font_sizes if size < 42
+    )
+    layout_diversity_report["body_font_floor_note"] = (
+        "內文字級為 renderer 宣告值（episode.tsx 下限 42px、badge 46px；"
+        "overlay 場景守 42px），非像素實測；slides_below_42px_body_font "
+        "與 minimum_body_font_size_px 同源計算。"
+    )
     with open("daily_slide_layout_summary.json", "w", encoding="utf-8") as layout_file:
         json.dump(layout_diversity_report, layout_file, ensure_ascii=False, indent=2)
         layout_file.write("\n")
@@ -1366,20 +2135,24 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # P0：片頭前 3 秒是全幅 Hook 卡（本集最強數字做大標），之後才接品牌動畫；
         # 總片頭長度不變，下游音訊與字幕錨點不用改。
         hook_stat = ""
-        fng_value = mdata.get("fng_num")
-        btc_price = mdata.get("cur_p")
-        btc_change = mdata.get("btc_pct")
-        if isinstance(fng_value, (int, float)):
-            hook_stat = f"恐慌貪婪 {int(fng_value)}"
-        if btc_price not in (None, ""):
-            btc_part = f"BTC {presentation.format_usd(btc_price)}"
-            if isinstance(btc_change, (int, float)):
-                btc_part += f"（{btc_change:+.2f}%）"
-            hook_stat = f"{btc_part}・{hook_stat}" if hook_stat else btc_part
-        render_intro_with_hook_card(
+        # Hook 卡價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
+        # _script_pct 是帶語意標籤的 TaggedPercent（run 49131675876：
+        # 成交量增幅不得寫進價格括號）；build_hook_stat_line 按語意選句式，
+        # 與說明欄／縮圖／首評論共用同一組數字。
+        _script_price, _script_pct, _script_fng = script_market_numbers_tagged(sdata, mdata)
+        fng_value = _script_fng if _script_fng is not None else mdata.get("fng_num")
+        hook_stat = build_hook_stat_line(
+            presentation.format_usd(_script_price) if _script_price not in (None, "") else None,
+            _script_pct,
+            fng_value,
+        )
+        # Hook 卡與導讀卡共用同一改寫後短標題（第六輪）：hook_card_title
+        # 保證不斷句、不把 RSI 值寫成價格；導讀卡不再吃 [:30] 截斷句。
+        hook_title = hook_card_title(intro_topic)
+        _, hook_audit = render_intro_with_hook_card(
             width=MAIN_VIDEO_WIDTH, height=MAIN_VIDEO_HEIGHT,
             get_system_font_path=get_system_font_path,
-            hook_title=hook_card_title(intro_topic),
+            hook_title=hook_title,
             stat_line=hook_stat,
             intro_input_args=[
                 "-loop", "1", "-framerate", str(VIDEO_FPS),
@@ -1388,8 +2161,20 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             intro_filter=intro_filter,
             duration=intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
+        # Hook 卡納入版型驗收：實測幾何寫進逐頁 layout audit（slide 0，
+        # 不計入投影片完整性檢查）；geometry_ok=False 時
+        # render_intro_with_hook_card 已大聲失敗，不會走到這裡。
+        hook_audit_row = dict(hook_audit)
+        hook_audit_row.update({
+            "kind": "hook_card", "slide": 0,
+            "passed": bool(hook_audit.get("geometry_ok")),
+            "frame": "hook_card.png",
+        })
+        with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
+            audit_file.write(json.dumps(hook_audit_row, ensure_ascii=False) + "\n")
+        print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(hook_audit_row, ensure_ascii=False))
         create_topic_bridge_video(
-            intro_topic,
+            hook_title,
             "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
             get_system_font_path,
             output_path="topic_bridge.mp4",
@@ -1484,6 +2269,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         subtitle_events=subtitle_timeline,
         reaction_report_path="main_host_reactions.json",
         output_label="Daily Main",
+        # 音效時間軸進 integrity 報告（2026-12-13 修復項目 8）。
+        sfx_cues=sfx_cue_times,
         integrity_extra={
             "intro_duration_seconds": round(intro_video_duration, 3),
             "outro_duration_seconds": round(outro_duration, 3),
@@ -1491,67 +2278,59 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
     verified_duration = finalized["verified_duration"]
 
-    # 8. 計算章節時間軸
-    def fmt_chapter(sec):
-        sec = max(0, min(int(round(sec)), int(round(actual_video_duration))))
-        minutes, seconds = divmod(sec, 60)
-        return f"{minutes:02d}:{seconds:02d}"
-
-    # YouTube 章節第一章必須從 00:00 開始，否則整組章節不會建立。沒有片頭
-    # 影片時，第一章就是第一張投影片，起點同樣固定在 00:00。
-    chapter_indexes = [1] if has_intro_video else []
-    chapter_entries = [(0.0, "主題動畫片頭")] if has_intro_video else [(0.0, slides_cfg[0][0])]
-    if has_intro_video:
-        chapter_entries.append((intro_animation_duration, "本集主題導讀"))
-    for slide_number in range(2, slide_count + 1):
-        previous_start = (
-            slide_start_times[chapter_indexes[-1]] if chapter_indexes else 0.0
-        )
-        if (
-            round(slide_start_times[slide_number])
-            - round(previous_start) >= 10
-        ):
-            chapter_indexes.append(slide_number)
-    for slide_number in chapter_indexes:
-        chapter_entries.append(
-            (slide_start_times[slide_number], slides_cfg[slide_number - 1][0])
-        )
-    chapter_entries.append(
-        (intro_video_duration + speech_elapsed + outro_pause, "片尾互動與推薦影片")
+    # 8. 計算章節時間軸：單一來源 build_daily_chapters 一次生成
+    # chapter_entries（mp4 內嵌）與 chapter_lines（說明欄／bundle），
+    # 三處逐條一致；邊界規則與宣稱口徑見該函式（首章 00:00、每章
+    # ≥10 秒、未滿 10 秒的圖卡併入前一章）。
+    chapter_entries, chapter_lines = build_daily_chapters(
+        slide_start_times,
+        [title for title, _, _, _ in slides_cfg],
+        slide_count,
+        has_intro_video=has_intro_video,
+        intro_animation_duration=intro_animation_duration,
+        outro_start_seconds=intro_video_duration + speech_elapsed + outro_pause,
+        video_duration_seconds=actual_video_duration,
     )
-    chapter_times = [fmt_chapter(start) for start, _ in chapter_entries]
-    chapter_lines = "\n".join(
-        f"{chapter_times[position]} {title}"
-        for position, (_, title) in enumerate(chapter_entries)
+    # 章節也要寫進 mp4 容器（不只描述欄）：過去 publish_bundle.json 有章節，
+    # ffprobe 卻顯示 0 章（2026-12-13）。在母帶完成後以 -c copy 重混寫入。
+    # 內嵌成功會就地改寫 output.mp4，輔助函式會重新驗收並更新登記。
+    _embed_chapters_and_revalidate(
+        production_core, "output.mp4", chapter_entries, actual_video_duration
     )
 
-    dca_description_section = (
-        f"\n\n📊 BTC 長期定投（DCA）實戰帳本：\n{dca_data.get('dca_report', '')}"
-        if show_dca else ""
-    )
-    v_desc = (
-        f"歡迎收聽【幣看深潛｜每日晨報】！本集由「以太喵」與「比特汪」以報導與整理研究新聞的角色，為您彙整 {today_str} 最新市場指標與網路公開重點議題，"
-        f"帶你透過多空理性打折視角掌握幣圈脈動！本內容為教育與研究整理，不構成投資建議；數據來自公開來源，請自行查核。頻道以長期持有與紀律DCA為核心，不鼓勵盲目短線或高槓桿交易。\n\n"
-        f"⏱️ 本集簡報章節（依{slide_count}張圖卡時間對齊，含12秒動態片尾）：\n{chapter_lines}\n\n"
-        f"📊 BTC 核心數據：\n{mdata['s1']}{dca_description_section}\n\n"
-        f"📊 ETH 核心數據：\n{mdata['eth_slide']}\n\n"
-        f"⚠️ 免責聲明：\n本頻道所有內容均為網路公開資訊與市場數據整理分享，不構成任何形式之投資建議或買賣邀約。加密貨幣市場波動劇烈，投資前請務必自行研究並審慎評估風險。\n\n"
-        f"#比特幣 #加密貨幣 #區塊鏈 #BTC #ETH #SOL #技術分析 #均線 #RSI #恐慌指數 #幣看深潛 #DCA"
-        f"{_bgm_credit()}"
+    # 說明欄數據塊取劇本數字（單一事實來源，與口播／標題同一組）：
+    # 劇本缺價時在此大聲失敗，不拿渲染時 mdata 數字湊——縮圖稍後同樣
+    # 呼叫 script_market_numbers_tagged，兩路數字必然一致。
+    # _desc_pct 是帶語意標籤的 TaggedPercent，build_daily_description
+    # 按語意選句式（run 49131675876：成交量增幅不得標成 24H 漲幅）。
+    _desc_price, _desc_pct, _desc_fng = script_market_numbers_tagged(sdata, mdata)
+    v_desc = build_daily_description(
+        today_str=today_str,
+        slide_count=slide_count,
+        chapter_lines=chapter_lines,
+        price_value=_desc_price,
+        pct_value=_desc_pct,
+        fng_num=_desc_fng,
     )
 
     # 9. 製作封面縮圖 thumb.jpg
     hook = _daily_thumb_hook(mdata, sdata)
-    pct_value = mdata.get("btc_pct")
-    price_value = mdata.get("cur_p")
+    # 縮圖數據條價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
+    # _thumb_pct 是帶語意標籤的 TaggedPercent：pct_text 取 display_text()
+    # （口徑＋數值，例如「近30日現貨成交量 +52.65%」），不再把裸數字
+    # 一律當 24H（run 49131675876：同一錯誤字串被數據塊、縮圖共用的根源）。
+    _thumb_price, _thumb_pct, _thumb_fng = _desc_price, _desc_pct, _desc_fng
+    pct_value = _thumb_pct
+    price_value = _thumb_price
+    thumb_fng_num = _thumb_fng if _thumb_fng is not None else fng_num
     price_text = presentation.format_usd(price_value) if price_value not in (None, "") else "資料未取得"
-    pct_text = f"{float(pct_value):+.2f}%" if isinstance(pct_value, (int, float)) else "資料未取得"
+    pct_text = _thumb_pct.display_text() if _thumb_pct is not None else "資料未取得"
     # P0：封面不再用右側三徽章，也不再拿無關的 Pixabay 素材照片當封面底圖。
     # 只留一個最大數字徽章（BTC 現價）放底部橫條，其餘數據跟著進橫條；
     # 右側固定放主持人頭像 avatar.png，建立頻道品牌識別。
     from media.thumbnails import build_daily_thumb_bottom_stats, mobile_thumb_preview
 
-    bottom_stats = build_daily_thumb_bottom_stats(price_text, pct_text, fng_num)
+    bottom_stats = build_daily_thumb_bottom_stats(price_text, pct_text, thumb_fng_num)
     t_img = Image.new("RGB", (MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT), "#070b14")
     _draw_impact_thumb(
         t_img, hook, [],

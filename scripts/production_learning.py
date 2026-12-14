@@ -314,6 +314,10 @@ def _title_keywords(text):
 def _read_history_episodes(history_dir="history_db", *, reference_date=None, window_days=7):
     """讀過去 window_days 天的 history_db 日記錄（實際存在的資料來源）。
 
+    只讀「過去」的日子：同一天的紀錄是本集稍早的渲染／重跑（快取劇本
+    同一份），拿它比對等於拿本集跟自己比——標題關鍵詞必然 100% 重疊，
+    run 49108840641 就是這樣被誤擋（「與 2026-12-13 一集重疊 100%」）。
+    同日重跑不是另一集重複主題，不得計入。
     每筆回傳 {"date", "title", "slide_titles", "visual_queries"}；visual_queries
     在 history_db 沒有儲存欄位時為空清單，呼叫端不得假裝它有資料。
     """
@@ -341,7 +345,7 @@ def _read_history_episodes(history_dir="history_db", *, reference_date=None, win
             day = _date.fromisoformat(str(record.get("date") or name[:-5])[:10])
         except ValueError:
             continue
-        if 0 <= (ref - day).days <= int(window_days):
+        if 1 <= (ref - day).days <= int(window_days):
             episodes.append({
                 "date": day.isoformat(),
                 "title": str(record.get("yt_title") or record.get("title") or ""),
@@ -358,6 +362,11 @@ def check_episode_differentiation(title, slide_titles, *, visual_queries=None,
                                   title_keyword_overlap_threshold=0.6,
                                   slide_repeat_threshold=3):
     """新一集與過去 7 天的差異化檢查。
+
+    只與「過去日子」的集數比對：同日紀錄排除在外（見 _read_history_episodes），
+    否則同一集重跑會跟自己比出 100% 重疊而誤擋。Shorts 標題取自主片標題，
+    與父集主片比結構上永遠 100%，因此 Shorts 絕不參與此比對——本檢查只比
+    主片標題與過去集數，Shorts 沿用主片的裁決，不另設一道重複檢查。
 
     阻擋條件（任一成立即 blocked）：標題關鍵詞重疊率 >= 60%，或投影片標題
     與過去 7 天重複 >= 3 張。視覺查詢因 history_db 未存 visual_query 欄位，

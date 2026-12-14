@@ -78,7 +78,17 @@ def fetch_broll_reel(
         bool(getattr(engine, "IMAGE_FALLBACK_IN_REEL", False))
         and not engine_call_failed
     )
-    if not path and not engine_completed_fallback_chain and hasattr(engine, "fetch_pixabay_image_reel"):
+    # 本地優先模式（BROLL_LOCAL_ONLY=1）下，絕不經由政策層再對外補抓圖片：
+    # 沒有內建圖片備援的引擎走這條 fallback 時無法保證只用本地庫，
+    # 寧可回原生簡報，也不在渲染時對外搜尋（run 49093969374 的教訓）。
+    local_only = False
+    local_only_flag = getattr(engine, "broll_local_only_enabled", None)
+    if callable(local_only_flag):
+        try:
+            local_only = bool(local_only_flag())
+        except Exception:
+            local_only = False
+    if not path and not engine_completed_fallback_chain and not local_only and hasattr(engine, "fetch_pixabay_image_reel"):
         try:
             image_kwargs = {"orientation": orientation}
             if image_types or motion != "slow_zoom_in":

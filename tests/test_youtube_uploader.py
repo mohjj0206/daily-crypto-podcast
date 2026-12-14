@@ -27,11 +27,19 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         self.assertEqual(tags, ["BTC", "ETH"])
         self.assertLessEqual(len(",".join(tags)), 450)
 
-    def test_description_removes_control_characters_and_limits_utf8_bytes(self):
+    def test_description_removes_control_characters_and_limits_characters(self):
+        # YouTube 上限是 5000 個字元，不是 5000 位元組：舊版以 UTF-8 位元組
+        # 截斷，中文說明欄約 1,600 字就被切斷（第五輪修正；run 49108840641
+        # 的 youtube_metadata.txt 只剩 27% 正是同一行程式造成）。
         description = youtube_uploader._safe_description("BTC\x00分析\n" + "幣" * 2000)
         self.assertNotIn("\x00", description)
-        self.assertLessEqual(len(description.encode("utf-8")), 5000)
+        self.assertEqual(len(description), 2006)
         self.assertTrue(description.startswith("BTC分析"))
+
+    def test_description_truncates_to_five_thousand_characters(self):
+        description = youtube_uploader._safe_description("幣" * 6000)
+        self.assertEqual(len(description), 5000)
+        self.assertLessEqual(len(description.encode("utf-8")), 5000 * 3)
 
     def test_shorts_upload_rejects_landscape_before_test_or_live_upload(self):
         with mock.patch(

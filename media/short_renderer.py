@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import time
 
+from media.audio import ensure_sfx_bank, mix_voice_with_bed
 from media.ffmpeg_utils import verify_media_output
 from media.branding import create_short_outro_video, normalize_short_audio_for_concat
 from media.timeline import NarrationTimeline
@@ -21,9 +22,37 @@ from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
-from media.short_strategy import build_short_beats, ensure_short_channel_stance
+from media.short_strategy import build_short_beats, ensure_short_channel_stance, short_topic_headline
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
+
+def crop_broll_to_vertical(source_path, *, width=1080, height=1920):
+    """把橫式 B-roll 中央裁切為直式（9:16），供 Shorts 當全螢幕背景。
+
+    直式 Pixabay 取不到時用（2026-12-13：測試模式 Shorts 全片無 B-roll，
+    只剩靜態深色底）。中央裁切保留畫面主體；輸出為 1080x1920 無聲 mp4。
+    失敗回 None，呼叫端再退回原生動態背景。
+    """
+    if not source_path or not os.path.isfile(source_path):
+        return None
+    output_path = os.path.join(
+        tempfile.gettempdir(), f"short_broll_vertical_{os.getpid()}.mp4"
+    )
+    command = [
+        "ffmpeg", "-y", "-i", str(source_path),
+        "-vf", f"crop=ih*9/16:ih,scale={int(width)}:{int(height)}",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", output_path,
+    ]
+    try:
+        subprocess.run(
+            command, check=True, capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        print(f"[Shorts B-Roll] 橫式裁切直式失敗：{error}")
+        return None
+    if not os.path.isfile(output_path) or os.path.getsize(output_path) <= 0:
+        return None
+    return output_path
 
 
 def _build_short_speaker_timeline(short_segments, short_dialogues):
@@ -45,6 +74,116 @@ def _build_short_speaker_timeline(short_segments, short_dialogues):
                 "label": label,
             })
     return timeline
+
+
+_SHORTS_CTA = "完整證據與反方分析，請看今天的正片。"
+
+# 品牌片尾長度（第七輪，run 49162120923）：舊值 3.0 秒讓口播結束後
+# CTA 卡靜止約 3.05 秒無口播，測試模式更佔全片近三分之一。1.8 秒足夠
+# 讀完「完整分析看主片／追蹤訂閱」兩行，也讓結尾音樂塌陷段同步縮短。
+SHORT_OUTRO_DURATION_SECONDS = 1.8
+# 片尾卡實際文案（media/branding.create_short_outro_video 繪製的兩行）。
+SHORT_OUTRO_CTA_TEXT = "完整分析看主片｜追蹤訂閱《幣看深潛》"
+
+
+def _short_visual_timeline_entry(*, duration_seconds, broll_path, query, title,
+                                 slide_text, motion):
+    """Shorts 視覺時間軸單場景紀錄（QA 證據，第七輪）。
+
+    asset_ids／transition／layout_type 是實際渲染事實：背景素材檔名
+    （無 B-roll 時為原生淺底舞台）、beat 卡淡入轉場（CSS opacity
+    transition）、short_news 版型。補上後 visual_asset_diversity 與
+    visual_effect_coverage 不再是 not_checked；需要多場景才能評分的
+    維度（版型多樣性、素材來源比例）維持誠實 not_checked，不拆假場景。
+    """
+    return {
+        "segment": 1,
+        "start": 0.0,
+        "end": round(float(duration_seconds), 3),
+        "duration_seconds": round(float(duration_seconds), 3),
+        "orientation": "vertical",
+        "source": "Pixabay" if broll_path else "native_fallback",
+        "asset_ids": [
+            os.path.basename(str(broll_path)) if broll_path
+            else "native_light_stage"
+        ],
+        "query": query,
+        "title": title,
+        "slide_text": slide_text,
+        "visual_type": "broll",
+        "layout_type": "short_news",
+        "motion": motion,
+        "transition": "fade",
+    }
+
+
+def _short_manifest_extra(*, outro_path, outro_duration, subtitle_timeline,
+                          narration_segments, narration_duration, frame_height):
+    """Shorts manifest extra 證據（第七輪：接上 ending_cta 檢查）。
+
+    extra.ending 是 production_quality_audit.check_ending_cta 的證據來源
+    （主片早已提供、Shorts 一直缺，9/18 not_checked 含此項）。文案與
+    片尾卡實際繪製文字一致，不是宣稱。
+    """
+    return {
+        "brand_outro": {
+            "path": outro_path,
+            "duration_seconds": float(outro_duration),
+            "music": True,
+        },
+        "ending": {
+            "outro_duration_seconds": float(outro_duration),
+            "closing_chapter": "品牌片尾",
+            "outro_cta": SHORT_OUTRO_CTA_TEXT,
+        },
+        "subtitle_timeline": subtitle_timeline,
+        "narration_segments": narration_segments,
+        "subtitle_window": {
+            "start_seconds": 0.0,
+            "end_seconds": round(float(narration_duration), 3),
+        },
+        "subtitle_safe_area": {
+            "baseline_y": shorts_subtitle_baseline_y(frame_height),
+            "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
+        },
+    }
+
+
+def _build_reuse_short_script(headline, core_conflict, target_chars):
+    """Build the reuse-path (cached-headline) Shorts script within a char budget.
+
+    Test mode targets ~45 chars / 15s speech; formal mode ~250 chars / 63s.
+    The full version (headline hook + conflict excerpt + CTA) is used when it
+    fits; otherwise fall back to the condensed version (headline hook + CTA
+    only) so the TTS duration stays under the limit without cutting speech.
+    """
+    full = (
+        f"男：{headline}，這是本集最值得追查的核心問題。\n"
+        f"女：{core_conflict[:70]}。{_SHORTS_CTA}"
+    )
+    if len(full) <= target_chars:
+        return full
+    return f"男：{headline}\n女：{_SHORTS_CTA}"
+
+
+def _synthesize_short_segments(production_core, short_dialogues, synth_audio_segment, presentation):
+    """Shorts 旁白合成：跨對話音高夾限＋動量煞車（第五輪）。
+
+    先依對話順序算好每句的起始音高狀態，平行合成時每句帶入自己的起始
+    狀態；不帶種子時每句對話的夾限都從 None 重置，對話邊界跳變可達整個
+    情緒表跨度 3.5st（主片在第四輪已修，Shorts 這裡一直沒傳）。與
+    media/main_renderer.py 的主片路徑相同（plan → 每句帶種子）。
+    """
+    short_pitch_plan = presentation.plan_dialogue_pitches(short_dialogues)
+    return production_core.synthesize_segments(
+        enumerate(short_dialogues),
+        lambda item: synth_audio_segment(
+            item, "short_seg", voice_profile=DAILY_TTS_PROFILE,
+            prev_pitch_st=short_pitch_plan[item[0]] if item[0] < len(short_pitch_plan) else None,
+        ),
+        max_workers=5,
+        context="Daily Shorts",
+    )
 
 
 def render_short_video(sdata, mdata, config, *, dependencies):
@@ -81,14 +220,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_target_chars = 45 if is_test else 250
     short_duration_limit = 15.0 if is_test else 63.0
 
-    headline_for_short = script_writer.clean_slide_title(
-        sdata.get("editorial_lead")
-        or sdata.get("core_conflict")
-        or (
-            sdata["slide_news_details"][0]["slide_title"]
-            if sdata.get("slide_news_details")
-            else "今日市場焦點"
-        )
+    # Shorts 主題與標題共用 short_topic_headline（見 media/short_strategy）：
+    # editorial_lead → core_conflict → 第一張投影片標題。run 49131675876
+    # 的文不對題就是口播取前者、標題取後者；改成同一來源後標題與口播
+    # 結構上同一主題（選項 b：標題跟口播走）。
+    headline_for_short = (
+        short_topic_headline(sdata, script_writer.clean_slide_title)
+        or "今日市場焦點"
     )[:22]
     today_fng = mdata.get("today_fng")
     fng_num = mdata.get("fng_num")
@@ -134,9 +272,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 7. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
 
     if script_writer.reuse_script_enabled():
-        raw_short_script = (
-            f"男：{headline_for_short}，這是本集最值得追查的核心問題。\n"
-            f"女：{short_core_conflict[:70]}。完整證據與反方分析，請看今天的正片。"
+        raw_short_script = _build_reuse_short_script(
+            headline_for_short, short_core_conflict, short_target_chars
         )
         print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
     else:
@@ -154,11 +291,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     if not short_dialogues or {role for role, _ in short_dialogues} != {"男", "女"}:
         raise RuntimeError("Gemini did not return valid dialogue for both short-video hosts.")
 
-    short_segments = production_core.synthesize_segments(
-        enumerate(short_dialogues),
-        lambda item: synth_audio_segment(item, "short_seg", voice_profile=DAILY_TTS_PROFILE),
-        max_workers=5,
-        context="Daily Shorts",
+    short_segments = _synthesize_short_segments(
+        production_core, short_dialogues, synth_audio_segment, presentation
     )
     invalid_short_segments = [
         (int(segment[0]), float(segment[3])) for segment in short_segments
@@ -409,7 +543,21 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         cache_success=False,
     )
     if not short_broll_path:
-        print("[Pixabay B-Roll] Shorts 未取得直式素材，改用既有動態科技背景繼續製作，不中斷成片。")
+        # 直式取不到時，改取橫式 B-roll 再中央裁切為直式（9:16），絕不能只剩
+        # 靜態深色底（2026-12-13：測試模式 Shorts 全片無 B-roll）。橫式優先
+        # 用主片同一集已下載的素材（library／cache），不再多查一次 Pixabay。
+        horizontal_path = production_core.resolve_scene_asset(
+            short_broll_query, short_audio_duration,
+            orientation=broll_engine.HORIZONTAL, clip_seconds=4.0, max_clips=6,
+            context="Daily Shorts (horizontal fallback)", motion=short_scene["motion"],
+            cache_success=False,
+        )
+        if horizontal_path and os.path.exists(horizontal_path):
+            short_broll_path = crop_broll_to_vertical(horizontal_path)
+        if not short_broll_path:
+            print("[Pixabay B-Roll] Shorts 未取得直式素材，橫式裁切也失敗，改用原生動態背景繼續製作，不中斷成片。")
+        else:
+            print(f"[Pixabay B-Roll] Shorts 直式缺貨，改用橫式裁切直式：{os.path.basename(short_broll_path)}")
     short_broll_markup = ""
     if short_broll_path and os.path.exists(short_broll_path):
         try:
@@ -442,17 +590,17 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 html, body {{ width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px; margin:0; overflow:hidden; }}
 body {{
   position:relative; width:{SHORT_VIDEO_WIDTH}px; height:{SHORT_VIDEO_HEIGHT}px;
-  color:#f8fafc; background:#090d16;
+  color:#f8fafc; background:#2A3D55;
   font-family:'Noto Sans CJK TC',sans-serif;
 }}
 .short-stage {{
   position:relative; width:{SHORT_DESIGN_WIDTH}px; height:{SHORT_DESIGN_HEIGHT}px;
-  overflow:hidden; background:#090d16;
+  overflow:hidden; background:#2A3D55;
   transform:scale({SHORT_OUTPUT_SCALE}); transform-origin:top left;
 }}
 .short-stage::after {{
   content:""; position:absolute; left:0; right:0; bottom:0; height:20%;
-  z-index:2; background:#090d16; border-top:2px solid rgba(148,163,184,.35);
+  z-index:2; background:#22334A; border-top:2px solid rgba(251,191,36,.45);
 }}
 .broll-bg {{
   /* 直式 Pixabay 影片作為全螢幕背景，口播資訊固定疊加。 */
@@ -482,7 +630,7 @@ body {{
 .avatar-placeholder {{
   position:absolute; bottom:24px; left:24px; width:198px; height:198px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
-  color:#fbbf24; background:#111827; font-size:78px;
+  color:#fbbf24; background:#2A3D55; font-size:78px;
 }}
 .avatar.cat {{ left:24px; }}
 .avatar.dog {{ right:24px; }}
@@ -552,8 +700,18 @@ body {{
 @keyframes highlight {{ to {{ transform:scaleX(1); }} }}
 @keyframes fadeInUp {{ from {{ opacity:0; transform:translateY(20px); }} to {{ opacity:1; transform:translateY(0); }} }}
 
-/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。 */
-.short-stage {{ background:transparent !important; }}
+/* Shorts 改為全螢幕素材底片＋短暫文字，不再使用固定大面板。
+   第七輪淺底同步（run 49162120923：Shorts 平均亮度 24.47 <40 下限，
+   主片第六輪已淺底化、Shorts 舞台仍 #090d16 深色）：舞台改藍灰漸層
+   （比照主片淺底高對比方向），B-roll 在時覆蓋上 80%、舞台只露底部
+   帶；無 B-roll 時整面提亮。白字標題在漸層上對比仍 >7:1。 */
+.short-stage {{
+  background:linear-gradient(180deg,#364C66 0%,#2A3D55 55%,#22334A 100%) !important;
+}}
+.short-stage::after {{
+  background:#22334A !important;
+  border-top:2px solid rgba(251,191,36,.45) !important;
+}}
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
   position:absolute !important; left:7% !important; right:7% !important;
@@ -579,21 +737,30 @@ body {{
   min-height:210px !important; margin:10px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
+/* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
+   下移 24px 會讓卡片底部伸出面板內容框，算進 panel.scrollHeight；面板高度是 auto，
+   clientHeight 永遠等於內容高度，所以自適應縮字、截短文案都消不掉這段溢出。
+   只留 scale(.97) 做淡入＋微縮進場，進場效果不變。 */
 .short-stage .points li {{
   position:absolute !important; inset:0 !important; display:flex !important;
   align-items:center !important; justify-content:center !important; gap:18px !important;
-  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(125,211,252,.55) !important;
-  border-radius:22px !important; color:#fff !important; background:rgba(5,12,25,.76) !important;
+  margin:0 !important; padding:18px 18px !important; border:2px solid rgba(180,120,20,.55) !important;
+  /* 第七輪淺底卡（比照 chart_maker LIGHT_CHART_FIG_BG #F2F5F9 方向）：
+     深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
+     對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
+  border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
   font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
-  text-align:left !important; text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
-  opacity:0 !important; visibility:hidden !important; transform:translateY(24px) scale(.97) !important;
+  text-align:left !important; text-shadow:none !important;
+  opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
   animation:none !important;
 }}
 .short-stage .points li.is-active {{
-  opacity:1 !important; visibility:visible !important; transform:translateY(0) scale(1) !important;
-  border-color:#fbbf24 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
+  opacity:1 !important; visibility:visible !important; transform:scale(1) !important;
+  border-color:#B45309 !important; box-shadow:0 16px 42px rgba(0,0,0,.34),0 0 28px rgba(251,191,36,.16) !important;
 }}
+/* 淺卡上的數字高亮：深橘字（舊 #fff2b3 淺黃在淺卡上不可讀）。 */
+.short-stage .points .hl {{ color:#9A3412 !important; }}
 .short-stage .beat-index {{
   flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
@@ -606,8 +773,14 @@ body {{
 .short-stage .points li[data-beat="call_to_action"] .beat-index {{ background:#fbbf24; }}
 .short-stage .points li::before {{ display:none !important; }}
 .short-beat-progress {{
-  position:absolute; left:7%; right:7%; top:31%; height:5px; z-index:4;
-  overflow:hidden; border-radius:99px; background:rgba(255,255,255,.2);
+  /* 進度條移到標題區之外：面板從 top:25% 開始，進度條放在 21%（品牌區
+     下方的空白背景／B-roll 處），不再劃穿標題第二行「週流出」
+     （2026-12-13）。 */
+  position:absolute; left:7%; right:7%; top:21%; height:5px; z-index:4;
+  /* 軌道改實心灰（第七輪）：舊 rgba(255,255,255,.2) 疊在提亮後的藍灰
+     舞台上會變藍灰、通不過 shorts_frame_check 的灰軌特徵（低飽和）；
+     實心 #707880 在任何背景下都是可量測的灰軌，位置不變。 */
+  overflow:hidden; border-radius:99px; background:#707880;
 }}
 .short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
 
@@ -634,7 +807,39 @@ const shortStage = document.querySelector(".short-stage");
 const speakerCue = document.querySelector(".speaker-cue");
 const shortBeats = [...document.querySelectorAll(".short-beat")];
 const beatProgress = document.querySelector(".short-beat-progress i");
-const speakerClockStart = performance.now();
+let speakerClockStart = performance.now();
+// 錄影啟動初期 screencast 尺度可能不穩（2026-12-13：run 49093969374
+// Shorts beat 01 期間整個舞台被放大約 2 倍、標題被推出右緣；截圖是
+// 乾淨的，HTML/CSS/JS 沒有任何舞台縮放）。此假設未經瀏覽器證實，
+// 第五輪亦確認 run 49108840641 的「放大」是探針誤判、舞台並未放大；
+// 擷取流程仍先等錄影穩定再呼叫此函數，把 beat 時鐘、B-roll 與頭像
+// 影片全部歸零重來，讓不穩定的前幾秒錄影落在成片時間軸之外。
+// 預防成本每支 Shorts 僅 3 秒；若 CI 實測證明早期幀全程穩定可刪。
+window.__resetShortCapture = () => {{
+  speakerClockStart = performance.now();
+  activeCatNodIndex = -1;
+  const restartVideo = (video) => {{
+    if (!video || video.currentTime === undefined) return;
+    try {{
+      video.pause();
+      video.currentTime = 0;
+      const playback = video.play();
+      if (playback && playback.catch) playback.catch(() => {{}});
+    }} catch (error) {{}}
+  }};
+  restartVideo(document.querySelector(".broll-bg"));
+  document.querySelectorAll(".avatar").forEach(restartVideo);
+  if (catNodVideo) {{
+    try {{
+      catNodVideo.pause();
+      catNodVideo.currentTime = 0;
+      catNodVideo.classList.remove("active");
+    }} catch (error) {{}}
+  }}
+  if (beatProgress) beatProgress.style.width = "0%";
+  updateSpeakerCue();
+  return true;
+}};
 function updateSpeakerCue() {{
   const elapsed = (performance.now() - speakerClockStart) / 1000;
   shortBeats.forEach((beat, index) => {{
@@ -763,9 +968,9 @@ window.fitShortLayout = () => {{
     for (let index = 0; index < points.length; index++) {{
       const point = points[index];
       const copy = copies[index];
-      // Reclaim vertical space for residual 5–10px overflows without shrinking
-      // below the 28px minimum copy size or removing any editorial beat.
-      point.style.setProperty("margin", "5px 0", "important");
+      // B-R2：重點卡是絕對定位、全部疊在同一個 .points 框內，margin 在視覺上
+      // 擠不出任何空隙，只會算進 panel.scrollHeight、製造溢出。設為 0 才是回收空間。
+      point.style.setProperty("margin", "0", "important");
       point.style.setProperty("padding", "4px 8px", "important");
       point.style.setProperty("line-height", "1.10", "important");
       copy.style.setProperty("line-height", "1.10", "important");
@@ -796,7 +1001,11 @@ window.fitShortLayout = () => {{
 </script>
 </body></html>"""
 
-    render_duration = 15.0 if is_test else short_audio_duration
+    # 測試模式片長與口播對齊（2026-12-13 修復 run 49093969374 的 11 秒靜音）：
+    # 舊行為測試模式固定 15 秒視覺、口播只有約 6.4 秒，apad 補靜音到 15 秒
+    # 再加 3 秒靜音片尾，後 11 秒全是數位零音訊；beat 也只在前 6.4 秒跑完，
+    # CTA 卡靜止約 9 秒。正式與測試一律以實測口播長度為準。
+    render_duration = short_audio_duration
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
@@ -821,6 +1030,25 @@ window.fitShortLayout = () => {{
                         + str(diagnostics)
                     )
                 capture_preroll = 0.75
+                # 等錄影穩定再開始擷取（2026-12-13：run 49093969374 的
+                # Shorts 在錄影前約 2.6 秒呈現約 2 倍舞台縮放，beat 01
+                # 標題被推出右緣；截圖是乾淨的，問題在錄影啟動初期，
+                # 不在頁面本身）。等到錄影年齡超過穩定門檻後，才重置
+                # beat 時鐘並擷取 poster／tail，讓不穩定窗口落在成片外。
+                # 重置後 beat 01 從擷取起點開始，時鐘與成片時間軸對齊。
+                # 第五輪更正（run 49108840641）：該輪成片經逐格複核並無
+                # 放大——誤判來自舊探針把重點卡框線（y=656）當成進度條，
+                # 不是舞台真的被放大；「錄影前 2.6 秒不穩定」始終未經瀏覽
+                # 器證實，本機亦無可用瀏覽器可驗。此等待保留為低成本預防
+                # （每支 Shorts 僅多 3 秒），不宣稱為已證實的修復；若日後
+                # 在 CI 瀏覽器實測證明早期幀全程穩定，可直接刪掉。
+                capture_settle_seconds = 3.0
+                settle_remaining = capture_settle_seconds - (
+                    time.monotonic() - recording_started_at
+                )
+                if settle_remaining > 0:
+                    page.wait_for_timeout(round(settle_remaining * 1000))
+                page.evaluate("() => window.__resetShortCapture()")
                 page.wait_for_timeout(round(capture_preroll * 1000))
                 capture_offset = time.monotonic() - recording_started_at
                 poster_path = os.path.join(capture.record_dir, "short_poster.png")
@@ -854,15 +1082,42 @@ window.fitShortLayout = () => {{
         finally:
             browser.close()
 
-    _scale_ass_font_sizes("subs_short.ass", 0.88)
-    mux_command = [
-        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio.wav",
-        "-vf", "ass=subs_short.ass",
-    ]
-    if is_test:
-        mux_command.extend(["-af", "apad=whole_dur=15", "-t", "15"])
+    # 逐格標題安全區驗收（2026-12-13：run 49093969374 beat 01 舞台 2 倍
+    # 縮放、標題出框）。進度條 Y 位置是舞台縮放的探針（厚度＋起點＋灰軌
+    # 三特徵認定，見 media/shorts_frame_check.py；第五輪修正：舊探針曾
+    # 把重點卡框線 y=656 誤認成進度條、把正常成片擋到零產出）。進度條
+    # 偏離設計位置即拋錯讓 run 失敗。量不到進度條時只警告、不擋片。
+    from media.shorts_frame_check import verify_shorts_title_safe_area
+    frame_check = verify_shorts_title_safe_area(
+        "short_visual.mp4", width=SHORT_VIDEO_WIDTH, height=SHORT_VIDEO_HEIGHT,
+    )
+    if frame_check.get("status") != "ok":
+        print(f"[Daily Shorts] 標題安全區逐格驗收未完成：{frame_check}")
     else:
-        mux_command.extend(["-t", f"{short_audio_duration:.6f}"])
+        print(
+            "[Daily Shorts] 標題安全區逐格驗收通過："
+            f"{frame_check.get('frames_measured')} 格量到進度條、無縮放違規。"
+        )
+
+    _scale_ass_font_sizes("subs_short.ass", 0.88)
+    # Shorts 口播混入墊音（2026-12-13 修復 run 49093969374：Shorts 全程
+    # 沒有 bed，停頓與片尾都是數位靜音）。與主片同一顆 BGM、同一組
+    # sidechain ducking；混音輸出無損 WAV、長度等於口播（片尾音樂由品牌
+    # 片尾另外承接），避開 MP3 編碼延遲造成字幕時鐘偏移。
+    # 音效 cue 取 beat 起點（hook／轉場／CTA），與主片轉場音效同一機制。
+    short_bed_path = ensure_sfx_bank()["bgm"]
+    short_sfx_times = [
+        float(beat.get("start_seconds") or 0.0) for beat in (short_beats or [])
+    ]
+    mix_voice_with_bed(
+        "short_audio.wav", "short_audio_bed.wav", short_sfx_times,
+        outro_tail_seconds=0.0, audio_codec="pcm_s16le",
+    )
+    mux_command = [
+        "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio_bed.wav",
+        "-vf", "ass=subs_short.ass",
+        "-t", f"{short_audio_duration:.6f}",
+    ]
     mux_command.extend(
         [
             "-c:v", "libx264", "-preset", "medium", "-crf", VIDEO_CRF,
@@ -871,9 +1126,10 @@ window.fitShortLayout = () => {{
         ]
     )
     subprocess.run(mux_command, check=True)
-    expected_short_duration = 15.0 if is_test else short_audio_duration
+    expected_short_duration = short_audio_duration
     # Daily 與 Mini Story 共用同一個直式輸出驗收、靜音品牌片尾及最終尺寸檢查。
-    short_outro_duration = 3.0
+    # 第七輪：3.0 秒靜止 CTA 縮短為 1.8 秒（見 SHORT_OUTRO_DURATION_SECONDS）。
+    short_outro_duration = SHORT_OUTRO_DURATION_SECONDS
     short_finalization = finalize_short_output(
         production_core,
         narration_video_path="short.mp4",
@@ -892,48 +1148,44 @@ window.fitShortLayout = () => {{
         outro_duration=short_outro_duration,
         narration_tolerance=0.35,
         final_tolerance=0.5,
+        # Shorts 成片母帶＋內嵌字幕（2026-12-13 修復項目 8）。
+        subtitle_events=short_subtitle_timeline,
+        # 品牌片尾帶同一顆 BGM、不再靜音；成片跑靜音驗收，後段無聲即失敗
+        #（2026-12-13 修復 run 49093969374 後 11 秒靜音）。
+        outro_bed_path=short_bed_path,
+        require_audible_audio=True,
     )
     short_outro_path = short_finalization["outro_path"]
     final_short_duration = short_finalization["expected_duration"]
     verified_duration = short_finalization["verified_duration"]
     print(
         f"Shorts output verified: {verified_duration:.2f}s "
-        f"(narration {expected_short_duration:.2f}s + silent brand outro {short_outro_duration:.1f}s)"
+        f"(narration {expected_short_duration:.2f}s + brand outro {short_outro_duration:.1f}s, with bed)"
     )
     production_core.write_broll_output_report(
         "short_broll_manifest.json",
         scope=short_broll_scope,
         report_pipeline="daily_shorts",
-        timeline=[{
-            "segment": 1,
-            "start": 0.0,
-            "end": round(float(short_audio_duration), 3),
-            "duration_seconds": round(float(short_audio_duration), 3),
-            "orientation": "vertical",
-            "source": "Pixabay" if short_broll_markup else "native_fallback",
-            "query": short_broll_query,
-            "title": str(sdata.get("yt_title") or "每日市場重點"),
-            "slide_text": " ".join(str(item.get("text") or "") for item in narration_segments),
-            "visual_type": short_scene["visual_type"],
-            "motion": short_scene["motion"],
-        }],
+        timeline=[_short_visual_timeline_entry(
+            duration_seconds=short_audio_duration,
+            broll_path=short_broll_path if short_broll_markup else None,
+            query=short_broll_query,
+            title=str(sdata.get("yt_title") or "每日市場重點"),
+            slide_text=" ".join(
+                str(item.get("text") or "") for item in narration_segments
+            ),
+            motion=short_scene["motion"],
+        )],
         extra={
             "applied_segments": int(bool(short_broll_markup)),
-            "brand_outro": {
-                "path": short_outro_path,
-                "duration_seconds": short_outro_duration,
-                "music": False,
-            },
-            "subtitle_timeline": short_subtitle_timeline,
-            "narration_segments": narration_segments,
-            "subtitle_window": {
-                "start_seconds": 0.0,
-                "end_seconds": round(float(short_audio_duration), 3),
-            },
-            "subtitle_safe_area": {
-                "baseline_y": shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT),
-                "baseline_ratio": SHORTS_SUBTITLE_BASELINE_RATIO,
-            },
+            **_short_manifest_extra(
+                outro_path=short_outro_path,
+                outro_duration=short_outro_duration,
+                subtitle_timeline=short_subtitle_timeline,
+                narration_segments=narration_segments,
+                narration_duration=short_audio_duration,
+                frame_height=SHORT_VIDEO_HEIGHT,
+            ),
         },
     )
     return "short.mp4"

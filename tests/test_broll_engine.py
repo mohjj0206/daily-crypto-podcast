@@ -10,8 +10,19 @@ import broll_engine
 
 class BrollQueryFallbackTests(unittest.TestCase):
     def setUp(self):
+        import os
+        import tempfile
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        # 歷史檔隔離：reel 會把選用素材 id 寫回 assets/broll_history.json，
+        # 本測試的假素材 id（987654）一旦寫入，下次跑就會被
+        # already_used_or_duplicate 擋掉、測試自毒（2026-12-13 第四輪）。
+        # 全部歷史讀寫改走每測獨立的暫存檔，不碰 repo 檔案。
+        self._history_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._history_dir.cleanup)
+        history_path = os.path.join(self._history_dir.name, "broll_history.json")
+        patcher = patch.object(broll_engine, "_history_file", return_value=history_path)
+        patcher.start()
         visual_patcher = patch.object(
             broll_engine, "score_video_relevance",
             return_value={
@@ -22,6 +33,11 @@ class BrollQueryFallbackTests(unittest.TestCase):
         )
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        # reel 路徑查本地庫用的是 find_assets_many（非 find_assets）：不補這道
+        # 假值，提交版素材庫裡的 bitcoin mining 素材會先命中、外部搜尋迴圈
+        # 根本不跑，本測試的 fallback 順序就測不到（2026-12-13 第四輪）。
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
@@ -174,8 +190,19 @@ class BrollConcatNormalizationTests(unittest.TestCase):
 
 class BrollDurationProbeTests(unittest.TestCase):
     def setUp(self):
+        import os
+        import tempfile
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        # 歷史檔隔離：reel 會把選用素材 id 寫回 assets/broll_history.json，
+        # 本測試的假素材 id 一旦寫入，下次跑就會被 already_used_or_duplicate
+        # 擋掉、測試自毒（2026-12-13 第四輪）。全部歷史讀寫改走每測獨立的
+        # 暫存檔，不碰 repo 檔案。
+        self._history_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._history_dir.cleanup)
+        history_path = os.path.join(self._history_dir.name, "broll_history.json")
+        patcher = patch.object(broll_engine, "_history_file", return_value=history_path)
+        patcher.start()
         visual_patcher = patch.object(
             broll_engine, "score_video_relevance",
             return_value={
@@ -186,6 +213,11 @@ class BrollDurationProbeTests(unittest.TestCase):
         )
         visual_patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "find_assets", return_value=[])
+        patcher.start()
+        # reel 路徑查本地庫用的是 find_assets_many（非 find_assets）：不補這道
+        # 假值，提交版素材庫裡的 bitcoin mining 素材會先命中、外部搜尋迴圈
+        # 根本不跑，本測試的探測邏輯就測不到（2026-12-13 第四輪）。
+        patcher = patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={})
         patcher.start()
         patcher = patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None)
         patcher.start()
@@ -285,6 +317,10 @@ class BrollDurationProbeTests(unittest.TestCase):
         self.assertEqual(broll_engine.get_episode_manifest(), [])
 
     def test_motion_fallback_failure_never_returns_short_broll(self):
+        # 2026-12-13：格子動態底片已移除，不再有「motion fallback」。
+        # 新契約：有 ≥3 秒真實素材時回傳部分成品（剩餘由投影片承擔），
+        # 少於 3 秒真實素材才回傳 None。以下 lavfi 一律失敗，模擬圖片與
+        # 舊格子補尾都不可用：4 秒真實影片段仍應回傳，不該整段丟棄。
         from types import SimpleNamespace
         from unittest.mock import patch
 
@@ -304,6 +340,57 @@ class BrollDurationProbeTests(unittest.TestCase):
         def fake_run(command, **kwargs):
             if command[0] == "ffprobe":
                 return SimpleNamespace(stdout="12.0")
+            if "lavfi" in command:
+                raise broll_engine.subprocess.CalledProcessError(1, command)
+            with open(command[-1], "wb") as handle:
+                handle.write(b"rendered")
+            return None
+
+        broll_engine.reset_episode_rotation()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(broll_engine, "_api_key", return_value="test-key"), \
+                 patch.object(broll_engine, "_query_pixabay", side_effect=fake_query), \
+                 patch.object(broll_engine, "_download", side_effect=fake_download), \
+                 patch.object(broll_engine.subprocess, "run", side_effect=fake_run):
+                result = broll_engine.fetch_pixabay_broll_reel(
+                    "bitcoin mining", 8, cache_dir=directory, max_clips=1
+                )
+
+        self.assertIsNotNone(result)
+        stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
+        manifest = broll_engine.get_episode_manifest()
+        # 單一來源優先續取：同一來源（mock 的 ffprobe 一律回 12 秒）連取
+        # 兩段 4 秒，湊滿 8 秒目標；成功數以實際段數計。
+        self.assertGreaterEqual(len(manifest), 1)
+        self.assertEqual(stats["success"], len(manifest))
+        self.assertTrue(all(
+            item["segment_seconds"] == 4.0 for item in manifest
+        ))
+        self.assertAlmostEqual(
+            sum(item["segment_seconds"] for item in manifest), 8.0
+        )
+
+    def test_partial_reel_below_three_seconds_returns_none(self):
+        # 真實素材少於 3 秒時回傳 None（不回傳幾乎沒有畫面的短成品）。
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        def fake_query(query, orientation):
+            return [{
+                "id": 222003,
+                "tags": "bitcoin mining rig",
+                "duration": 2,
+                "videos": {"large": {"url": "https://example.test/clip.mp4"}},
+            }]
+
+        def fake_download(url, path):
+            with open(path, "wb") as handle:
+                handle.write(b"video")
+            return True
+
+        def fake_run(command, **kwargs):
+            if command[0] == "ffprobe":
+                return SimpleNamespace(stdout="2.0")
             if "lavfi" in command:
                 raise broll_engine.subprocess.CalledProcessError(1, command)
             with open(command[-1], "wb") as handle:
@@ -502,8 +589,8 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
              "videos": {"large": {"url": "https://example.test/third.mp4"}}},
         ]
         visual_results = [
-            # First candidate is vetoed only when CLIP falls below the 0.10
-            # unrelatedness floor; a merely mediocre 0.18 would now be kept.
+            # First candidate fails the unified 0.22 gate (0.05); the reel
+            # must refill from the next candidate instead of keeping it.
             {"available": True, "accepted": False, "score": 0.05,
              "frame_scores": [0.04, 0.05, 0.06], "reason": "visual_similarity_below_threshold"},
             {"available": True, "accepted": True, "score": 0.28,
@@ -641,17 +728,33 @@ class PixabayImageMotionTests(unittest.TestCase):
     def test_image_reel_is_rendered_as_animated_video_with_ffmpeg(self):
         import broll_engine
         from unittest.mock import patch
-        with tempfile.TemporaryDirectory() as directory:
-            image = os.path.join(directory, "topic.png")
-            with open(image, "wb") as handle:
-                handle.write(b"image")
-            with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
-                with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]):
-                    def fake_ffmpeg(command, **kwargs):
-                        with open(command[-1], "wb") as handle:
-                            handle.write(b"rendered-video")
-                    with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
-                        result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        # 動態圖片有磁碟快取（assets/broll_cache/pixabay_image_motion_v2_topic_…）：
+        # 前次跑留下的快取會讓本次直接回傳、不跑 ffmpeg，測不到渲染。
+        # 先清掉該快取、測完再清掉，不留測試污染。
+        cache_path = os.path.join(
+            "assets", "broll_cache",
+            "pixabay_image_motion_v2_topic_horizontal_slow_zoom_in_8000ms.mp4",
+        )
+        if os.path.isfile(cache_path):
+            os.remove(cache_path)
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                image = os.path.join(directory, "topic.png")
+                with open(image, "wb") as handle:
+                    handle.write(b"image")
+                with patch.object(broll_engine.media_asset_library, "fetch_pixabay_image", return_value=image):
+                    with patch.object(broll_engine.media_asset_library, "_read_records", return_value=[]), patch(
+                        "media.broll_visual_relevance.score_image_relevance",
+                        return_value={"available": True, "accepted": True, "score": 0.29},
+                    ):
+                        def fake_ffmpeg(command, **kwargs):
+                            with open(command[-1], "wb") as handle:
+                                handle.write(b"rendered-video")
+                        with patch.object(broll_engine.subprocess, "run", side_effect=fake_ffmpeg) as run:
+                            result = broll_engine.fetch_pixabay_image_reel("bitcoin mining", 8, "horizontal")
+        finally:
+            if os.path.isfile(cache_path):
+                os.remove(cache_path)
         self.assertTrue(result.endswith(".mp4"))
         command = run.call_args.args[0]
         self.assertIn("zoompan", " ".join(command))
@@ -685,6 +788,9 @@ class StoryboardCameraMotionTests(unittest.TestCase):
         engine = broll_engine
         with patch.object(engine.media_asset_library, "fetch_pixabay_image", return_value="assets/topic.png"), patch.object(
             engine.media_asset_library, "_read_records", return_value=[]
+        ), patch(
+            "media.broll_visual_relevance.score_image_relevance",
+            return_value={"available": True, "accepted": True, "score": 0.29},
         ), patch.object(engine.os.path, "isfile", side_effect=[True, False, True, True, False, True]), patch.object(
             engine.os.path, "getsize", return_value=1
         ), patch.object(
@@ -1171,18 +1277,20 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         )
         return broll_engine._editor_keyword_decision(fields, query, visual)
 
-    def test_mediocre_clip_with_strong_keywords_is_accepted(self):
+    def test_mediocre_clip_with_strong_keywords_is_rejected_by_unified_gate(self):
+        # 第五輪（run 49108840641）：關鍵字再強也不能救 0.22 以下的 CLIP——
+        # 0.18 分的素材過去會被選上片（7 支低於門檻素材、28 秒），現在拒絕。
         fields = {"title": "financial market chart", "tags": "stock market trading", "creator": ""}
         decision = self._decision(fields, "financial market chart", 0.18)
-        self.assertTrue(decision["accepted"])
-        self.assertEqual(decision["reason"], "editor_keyword_match")
+        self.assertFalse(decision["accepted"])
+        self.assertEqual(decision["reason"], "visual_similarity_below_threshold")
         self.assertEqual(decision["score"], 7)
 
-    def test_unrelated_clip_below_veto_floor_is_rejected(self):
+    def test_unrelated_clip_below_unified_gate_is_rejected(self):
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining rig", "creator": ""}
         decision = self._decision(fields, "bitcoin mining rigs", 0.05)
         self.assertFalse(decision["accepted"])
-        self.assertEqual(decision["reason"], "clip_unrelated_below_floor")
+        self.assertEqual(decision["reason"], "visual_similarity_below_threshold")
 
     def test_no_keywords_and_low_clip_is_rejected(self):
         fields = {"title": "tropical beach sunset", "tags": "ocean waves", "creator": ""}
@@ -1196,10 +1304,17 @@ class EditorKeywordDecisionTests(unittest.TestCase):
         self.assertFalse(decision["accepted"])
         self.assertEqual(decision["reason"], "direction_mismatch")
 
-    def test_missing_clip_evidence_cannot_veto(self):
+    def test_unavailable_clip_evidence_fails_closed(self):
+        # 第五輪：沒有可用的 CLIP 證據（模型缺失／額度用完／分析失敗）
+        # 不能靠關鍵字放行——未驗證的素材不得上片（fail closed）。
+        # visual=None（尚未篩查，metadata 預篩階段）才不受此限。
         fields = {"title": "bitcoin mining rig", "tags": "bitcoin mining", "creator": ""}
         decision = self._decision(fields, "bitcoin mining", None)
-        self.assertTrue(decision["accepted"])
+        self.assertFalse(decision["accepted"])
+        decision_unscreened = broll_engine._editor_keyword_decision(
+            fields, "bitcoin mining", None
+        )
+        self.assertTrue(decision_unscreened["accepted"])
 
 
 class EditorKeywordSelectionTests(unittest.TestCase):
@@ -1220,7 +1335,10 @@ class EditorKeywordSelectionTests(unittest.TestCase):
             "duration_seconds": 4,
         }
 
-    def test_low_clip_score_with_keyword_match_is_selected(self):
+    def test_low_clip_score_with_keyword_match_is_rejected_by_unified_gate(self):
+        # 第五輪（run 49108840641）：0.18 分、關鍵字滿分的素材過去會被選上
+        # 片（manifest 仍記 visual_relevance.accepted=false）；現在 gate
+        # 拒絕＝真正排除，不進 manifest、不上片。
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as directory:
@@ -1244,8 +1362,8 @@ class EditorKeywordSelectionTests(unittest.TestCase):
                 result = broll_engine.fetch_pixabay_broll(
                     "financial market chart", cache_dir=directory
                 )
-            self.assertEqual(result, record["path"])
-            self.assertEqual(len(broll_engine.get_episode_manifest()), 1)
+            self.assertIsNone(result)
+            self.assertEqual(broll_engine.get_episode_manifest(), [])
 
     def test_keyword_match_but_clip_below_veto_is_rejected(self):
         from unittest.mock import patch

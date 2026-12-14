@@ -68,6 +68,54 @@ def clean_spoken(text):
     return re.sub(r"\s+", " ", _EMOTION_TAG.sub("", str(text or ""))).strip()
 
 
+# 數字後面緊接的單位：切斷時必須把整個「數字＋單位」留在同一側，
+# 絕不在「7」與「月」之間切開（否則「7月」變成孤數字「7」上屏）。
+_NUMBER_UNIT_PREFIXES = (
+    "億美元", "萬美元", "億元", "萬元", "萬枚", "億枚",
+    "美元", "美金", "季度", "小時", "分鐘",
+    "%", "％", "萬", "億", "兆", "元", "枚", "顆", "倍", "點",
+    "年", "月", "週", "周", "日", "天", "秒", "季",
+)
+
+
+def truncate_at_token_boundary(text, limit):
+    """把 text 截到最多 limit 字，但絕不在一個詞／數字／數字＋單位中間切斷。
+
+    切點若落在連續 ASCII 字母／數字串（ETF、BTC、V2、47,795）內、數字
+    （千分位逗點／小數點）中間，或數字與其單位（「7月」的「月」、
+    「5.71億美元」的「億美元」）之間，一律退回該串／該數字的開頭。
+    回傳的字串可能比 limit 短，但永遠是完整詞（presentation.py 的
+    _truncate_at_token_boundary 與此同一邏輯，改寫時兩邊同步）。
+    """
+    text = str(text or "")
+    if len(text) <= limit or limit <= 0:
+        return text[:max(0, limit)]
+    cut = limit
+    # ASCII 連續串內：退回該串開頭。
+    if (
+        cut < len(text)
+        and text[cut - 1].isascii() and text[cut - 1].isalnum()
+        and text[cut].isascii() and text[cut].isalnum()
+    ):
+        while cut > 0 and text[cut - 1].isascii() and text[cut - 1].isalnum():
+            cut -= 1
+    # 數字中間（千分位／小數點）：退回該數字開頭。
+    if (
+        cut > 0 and cut < len(text)
+        and (text[cut - 1].isdigit() or text[cut - 1] in ",.")
+        and text[cut].isdigit()
+    ):
+        while cut > 0 and (text[cut - 1].isdigit() or text[cut - 1] in ",."):
+            cut -= 1
+    # 數字與單位之間（「7」與「月」之間）：退回該數字開頭。
+    if cut > 0 and cut < len(text) and text[cut - 1].isdigit():
+        rest = text[cut:]
+        if any(rest.startswith(unit) for unit in _NUMBER_UNIT_PREFIXES):
+            while cut > 0 and (text[cut - 1].isdigit() or text[cut - 1] in ",."):
+                cut -= 1
+    return text[:cut].rstrip(" ，、；：, ")
+
+
 def _terms(text):
     """相似度用詞彙：中日韓連續字的雙字組，加上小寫英數詞。"""
     text = clean_spoken(text)

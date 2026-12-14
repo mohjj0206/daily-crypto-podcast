@@ -482,8 +482,22 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
 
     def test_every_format_reserves_a_physical_twenty_percent_footer(self):
         compositor = Path("media/avatar_compositor.py").read_text(encoding="utf-8")
-        self.assertGreaterEqual(compositor.count("crop=iw:trunc(ih*0.8/2)*2:0:0"), 2)
-        self.assertGreaterEqual(compositor.count("pad=iw:ih*1.25:0:0:color=0x090d16"), 2)
+        # 2026-12-13：底部 20% 裁切＋底色補回已刻意移除——舊寫法毀掉 Hook 卡
+        # 免責行／品牌行／底邊金框（成片 f_1.jpg 底部兩行與底框完全消失）。
+        # 作用中的裁切必須不存在；只剩移除說明註解提到舊寫法。取代機制是
+        # 頭像置中於底部 20% footer 區，不裁切畫面。
+        crop_lines = [
+            line for line in compositor.splitlines()
+            if "crop=iw:trunc(ih*0.8/2)*2:0:0" in line
+        ]
+        self.assertTrue(
+            crop_lines
+            and all(line.strip().startswith("#") for line in crop_lines),
+            "destructive 20% footer crop must only appear in the removal comment",
+        )
+        self.assertNotIn("pad=iw:ih*1.25:0:0:color=0x090d16", compositor)
+        self.assertGreaterEqual(
+            compositor.count("footer_top = round(int(video_height) * 0.80)"), 2)
         self.assertIn("ass='{subtitle}'[v_sub]", compositor)
         self.assertIn("subtitle_path=None", compositor)
 
@@ -634,7 +648,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         renderer = Path("media/main_renderer.py").read_text(encoding="utf-8")
         self.assertNotIn("chapters_block", entry)
         self.assertNotIn('sdata.get("yt_chapters")', entry)
-        self.assertIn("main_render['v_desc']", entry)
+        # 第五輪：入口改經 assemble_daily_description 組裝（署名移到
+        # v_desc 之後），仍須取用 renderer 的 v_desc（實際 TTS 時間軸
+        # 章節），不得改用劇本估算的章節。
+        self.assertIn('v_desc=main_render["v_desc"]', entry)
         self.assertIn("slide_start_times[slide_number]", renderer)
         self.assertIn("chapter_lines", renderer)
         self.assertIn("⏱️ 本集簡報章節", renderer)
@@ -692,7 +709,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("compute_slide_reveal_timestamps(", daily_main)
         self.assertIn("short_audio_duration = concatenated_audio_duration", daily_short)
         self.assertIn("subtitle_time - short_audio_duration", daily_short)
-        self.assertIn("expected_short_duration = 15.0 if is_test else short_audio_duration", daily_short)
+        # 測試模式片長與口播對齊（2026-12-13 修復 run 49093969374：
+        # 舊的 15.0 固定測試片長讓口播 6.4 秒後全是靜音）。
+        self.assertIn("expected_short_duration = short_audio_duration", daily_short)
+        self.assertNotIn("expected_short_duration = 15.0 if is_test", daily_short)
+        self.assertIn("render_duration = short_audio_duration", daily_short)
+        self.assertNotIn("render_duration = 15.0 if is_test", daily_short)
 
 
     def test_all_programme_tts_workers_use_the_shared_batch_service(self):

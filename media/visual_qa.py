@@ -18,6 +18,63 @@ VISUAL_QA_PROFILES = {
 }
 
 
+def _frame_content_metrics(frame, width, height):
+    """像素層級內容量測（第七輪）：格線佔據＋平坦色佔比＋邊緣密度。
+
+    校準自第六輪實幀（160×90 抽樣）：native 空框模板 grid occupancy
+    0.08–0.35、top3 平坦色 0.74–0.88、luma 18–44；B-roll top3 <0.72；
+    淺底數據圖表 luma >230、grid 0.33–0.53。空框判定三條件同時成立
+    才算，避免把淺底圖表（平坦色高但亮且有圖形邊緣）誤判為空框——
+    舊法只看近靜止＋luma<30，藍灰空框（luma 42–48）全漏，自報 69s
+    對實測 283.4s。
+    """
+    count = width * height
+    luma = [0.0] * count
+    quantized = {}
+    for pixel in range(count):
+        offset = pixel * 3
+        red, green, blue = frame[offset], frame[offset + 1], frame[offset + 2]
+        luma[pixel] = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        key = (red >> 4, green >> 4, blue >> 4)
+        quantized[key] = quantized.get(key, 0) + 1
+    top3 = sum(sorted(quantized.values(), reverse=True)[:3]) / count
+    grid_x, grid_y = 16, 9
+    cell_edges = [0] * (grid_x * grid_y)
+    cell_totals = [0] * (grid_x * grid_y)
+    edge_count = 0
+    edge_total = 0
+    for y in range(height):
+        row = y * width
+        cell_row = (y * grid_y // height) * grid_x
+        for x in range(width - 1):
+            cell = cell_row + (x * grid_x // width)
+            cell_totals[cell] += 1
+            edge_total += 1
+            if abs(luma[row + x] - luma[row + x + 1]) > 22:
+                cell_edges[cell] += 1
+                edge_count += 1
+    active_cells = sum(
+        1 for edges, total in zip(cell_edges, cell_totals)
+        if total and edges / total > 0.015
+    )
+    mean_luma = sum(luma) / count
+    grid_occupancy = active_cells / (grid_x * grid_y)
+    return {
+        "grid_occupancy_ratio": round(grid_occupancy, 4),
+        "flat_top3_ratio": round(top3, 4),
+        "edge_ratio": round(edge_count / edge_total, 4) if edge_total else 0.0,
+        "distinct_quantized_colors": len(quantized),
+        # 兩組條件：投影片原幀（grid<0.38、top3≥0.72）與成片合成幀
+        # （字幕／主持人疊層把 grid 拉到 0.44、top3 降到 0.68，邊緣
+        # 密度仍 ≤0.065；片頭／B-roll 邊緣 ≥0.07 不誤判）。
+        "empty_box_like": bool(mean_luma < 80 and (
+            (grid_occupancy < 0.38 and top3 >= 0.72)
+            or (grid_occupancy < 0.44 and top3 >= 0.68 and edge_total
+                and edge_count / edge_total <= 0.065)
+        )),
+    }
+
+
 def _frame_luma_metrics(frame):
     values = []
     total = 0.0
@@ -38,12 +95,17 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
                           black_mean_threshold=None, black_std_threshold=None,
                           duplicate_difference_threshold=None, stall_ratio_threshold=None,
                           luma_average_floor=None, luma_minimum_floor=None,
+                          near_static_difference_threshold=None,
+                          near_static_min_seconds=None,
+                          empty_box_luma_threshold=None,
                           sample_interval_seconds=6.0):
     """Analyze concatenated RGB24 frames using validated operator-configurable thresholds."""
     if any(value is None for value in (
         black_mean_threshold, black_std_threshold,
         duplicate_difference_threshold, stall_ratio_threshold,
         luma_average_floor, luma_minimum_floor,
+        near_static_difference_threshold, near_static_min_seconds,
+        empty_box_luma_threshold,
     )):
         from scripts.production_rules import visual_qa_rules
         rules = visual_qa_rules()
@@ -53,6 +115,9 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         stall_ratio_threshold = rules["stall_ratio_threshold"] if stall_ratio_threshold is None else stall_ratio_threshold
         luma_average_floor = rules["luma_average_floor"] if luma_average_floor is None else luma_average_floor
         luma_minimum_floor = rules["luma_minimum_floor"] if luma_minimum_floor is None else luma_minimum_floor
+        near_static_difference_threshold = rules["near_static_difference_threshold"] if near_static_difference_threshold is None else near_static_difference_threshold
+        near_static_min_seconds = rules["near_static_min_seconds"] if near_static_min_seconds is None else near_static_min_seconds
+        empty_box_luma_threshold = rules["empty_box_luma_threshold"] if empty_box_luma_threshold is None else empty_box_luma_threshold
     frame_size = int(width) * int(height) * 3
     if frame_size <= 0:
         raise ValueError("Frame dimensions must be positive.")
@@ -63,18 +128,25 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "near_duplicate_pair_count": 0, "near_duplicate_ratio": 0.0,
             "average_luma": None, "minimum_luma": None,
             "average_frame_difference": None, "longest_still_run_samples": 0,
+            "near_static_segments": [], "near_static_seconds_total": 0.0,
+            "longest_near_static_seconds": 0.0,
+            "empty_box_like_segments": [], "empty_box_like_seconds_total": 0.0,
+            "visual_occupancy": {"status": "not_checked",
+                                 "reason": "no_frames_sampled"},
             "warning_count": 1,
             "warnings": [{"code": "no_frames_sampled", "message": "沒有取得可分析的影格"}],
             "status": "warning",
         }
 
     luma_means, black_indices, differences = [], [], []
+    content_metrics = []
     previous = None
     for index in range(frame_count):
         start = index * frame_size
         frame = frame_bytes[start:start + frame_size]
         mean, deviation = _frame_luma_metrics(frame)
         luma_means.append(mean)
+        content_metrics.append(_frame_content_metrics(frame, int(width), int(height)))
         if mean < black_mean_threshold and deviation < black_std_threshold:
             black_indices.append(index)
         if previous is not None:
@@ -116,6 +188,97 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         }
         for start, run in still_runs
     ]
+    # 近靜止時段（第五輪驗收方法）：以實際幀像素差計算，取代 audit 自報。
+    # 連續相鄰幀差 < near_static_difference_threshold（預設 2.0）且持續
+    # ≥ near_static_min_seconds（預設 9 秒）才算一段；run 49108840641
+    # 的驗收就是用這個定義量出 135 秒近靜止、最長 18 秒。門檻比
+    # duplicate（1.0）寬，因為字幕逐字換行也會產生微小像素差——只量
+    # 「畫面幾乎不動」，不量「逐字字幕」。
+    near_static_runs = []
+    current_run = 0
+    current_start = None
+    for pair_index, difference in enumerate(differences):
+        if difference <= near_static_difference_threshold:
+            if current_start is None:
+                current_start = pair_index
+            current_run += 1
+        else:
+            if current_run and current_run * interval >= near_static_min_seconds:
+                near_static_runs.append((current_start, current_run))
+            current_run = 0
+            current_start = None
+    if current_run and current_run * interval >= near_static_min_seconds:
+        near_static_runs.append((current_start, current_run))
+    near_static_segments = [
+        {
+            "start_seconds": round(start * interval, 3),
+            "end_seconds": round((start + run) * interval, 3),
+            "duration_seconds": round(run * interval, 3),
+        }
+        for start, run in near_static_runs
+    ]
+    near_static_seconds_total = round(
+        sum(segment["duration_seconds"] for segment in near_static_segments), 3)
+    longest_near_static_seconds = round(
+        max((segment["duration_seconds"] for segment in near_static_segments), default=0.0), 3)
+    # 空框疑似段（像素分類，第七輪）：逐幀以 grid occupancy／平坦色／
+    # 亮度分類（見 _frame_content_metrics 校準），連續 ≥2 個抽樣幀才成段
+    # （單幀可能是轉場）。舊法「近靜止＋luma<30」漏掉藍灰空框
+    # （luma 42–48），自報 69s 對實測 283.4s；像素分類在第六輪實幀上
+    # 抓到全部 native 空框頁、B-roll 與淺底圖表不誤判。
+    empty_box_like_segments = []
+    empty_run_start = None
+    for index, metrics in enumerate(content_metrics + [None]):
+        # 空框模板是靜止的：與相鄰幀至少一邊近靜止才算，避免把快速
+        # 變換的平坦色幀（轉場／閃爍）誤判為空框。
+        neighbor_diffs = []
+        if index > 0 and index - 1 < len(differences):
+            neighbor_diffs.append(differences[index - 1])
+        if index < len(differences):
+            neighbor_diffs.append(differences[index])
+        near_static = bool(neighbor_diffs) and min(neighbor_diffs) <= near_static_difference_threshold
+        is_empty = bool(metrics and metrics["empty_box_like"] and near_static)
+        if is_empty and empty_run_start is None:
+            empty_run_start = index
+        elif not is_empty and empty_run_start is not None:
+            run = index - empty_run_start
+            if run >= 2:
+                span = content_metrics[empty_run_start:index]
+                empty_box_like_segments.append({
+                    "start_seconds": round(empty_run_start * interval, 3),
+                    # 每個抽樣幀代表一個 interval 的覆蓋（第七輪）：
+                    # duration = run × interval，與幀數占比一致，
+                    # 不再系統性少算一段一個 interval。
+                    "end_seconds": round(index * interval, 3),
+                    "duration_seconds": round(run * interval, 3),
+                    "mean_luma": round(
+                        sum(luma_means[empty_run_start:index]) / run, 3),
+                    "mean_grid_occupancy_ratio": round(
+                        sum(item["grid_occupancy_ratio"] for item in span) / run, 4),
+                    "mean_flat_top3_ratio": round(
+                        sum(item["flat_top3_ratio"] for item in span) / run, 4),
+                })
+            empty_run_start = None
+    empty_box_like_seconds_total = round(
+        sum(segment["duration_seconds"] for segment in empty_box_like_segments), 3)
+    empty_frame_count = sum(1 for item in content_metrics if item["empty_box_like"])
+    visual_occupancy = {
+        "status": "measured",
+        "method": "sampled RGB frames: 16x9 grid edge occupancy + flat-color "
+                  "top3 ratio + luma (pixel measurement, not contract)",
+        "sample_count": frame_count,
+        "mean_grid_occupancy_ratio": round(
+            sum(item["grid_occupancy_ratio"] for item in content_metrics) / frame_count, 4),
+        "minimum_grid_occupancy_ratio": min(
+            item["grid_occupancy_ratio"] for item in content_metrics),
+        "mean_flat_top3_ratio": round(
+            sum(item["flat_top3_ratio"] for item in content_metrics) / frame_count, 4),
+        "mean_edge_ratio": round(
+            sum(item["edge_ratio"] for item in content_metrics) / frame_count, 4),
+        "empty_box_frame_count": empty_frame_count,
+        "empty_box_frame_ratio": round(empty_frame_count / frame_count, 4),
+        "empty_box_like_seconds_total": empty_box_like_seconds_total,
+    }
     longest_still_start_seconds = (
         round(longest_still_start * interval, 3)
         if longest_still_start is not None else None
@@ -161,6 +324,25 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
             "ratio": round(duplicate_ratio, 4),
             "message": "整體相鄰影格相似度偏高；需搭配連續靜止時長判斷，不單獨視為停格缺陷",
         })
+    if near_static_segments:
+        observations.append({
+            "code": "near_static_segments_detected",
+            "count": len(near_static_segments),
+            "total_seconds": near_static_seconds_total,
+            "longest_seconds": longest_near_static_seconds,
+            "segments": near_static_segments,
+            "message": "實際幀像素差量出的近靜止時段（相鄰幀差 <2.0、持續 ≥9 秒）；"
+                       "投影片持有過長或畫面不動時會出現，需搭配持有拆分檢查",
+        })
+    if empty_box_like_segments:
+        observations.append({
+            "code": "empty_box_like_segments_detected",
+            "count": len(empty_box_like_segments),
+            "total_seconds": empty_box_like_seconds_total,
+            "segments": empty_box_like_segments,
+            "message": "像素分類（grid occupancy／平坦色 top3／邊緣密度、"
+                       "luma<80）的疑似空框時段；需補數據／要點／真實素材或換版型",
+        })
     average_luma = round(sum(luma_means) / len(luma_means), 3)
     minimum_luma = round(min(luma_means), 3)
     if average_luma < luma_average_floor:
@@ -199,6 +381,12 @@ def analyze_frame_samples(frame_bytes, *, width=FRAME_WIDTH, height=FRAME_HEIGHT
         "longest_still_run_start_seconds": longest_still_start_seconds,
         "longest_still_run_end_seconds": longest_still_end_seconds,
         "still_runs": still_run_list,
+        "near_static_segments": near_static_segments,
+        "near_static_seconds_total": near_static_seconds_total,
+        "longest_near_static_seconds": longest_near_static_seconds,
+        "empty_box_like_segments": empty_box_like_segments,
+        "empty_box_like_seconds_total": empty_box_like_seconds_total,
+        "visual_occupancy": visual_occupancy,
         "dark_frame_timestamps_seconds": [round(index * interval, 3) for index in black_indices],
         "observations": observations,
         "average_luma": average_luma,

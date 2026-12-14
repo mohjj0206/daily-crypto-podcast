@@ -5,8 +5,21 @@ import time
 
 from media.production_telemetry import record_stage
 
+# 燒錄字幕字級下限（第七輪小修，驗收項目 6）：libass 實際渲染的 em 約為
+# ASS 名義 Fontsize 的 0.678 倍（2026-12-14 實測：名義 53→墨高 33px、
+# 66→41px、72→46px、80→50px，1920×1080／Noto Sans CJK TC）。舊路徑
+# 名義 66 再乘 0.80 縮放＝53，墨高只剩 33px，低於 42px 下限。縮放後一律
+# 墊高到名義 72（墨高約 46px ≥42px）；各節目字幕行寬量測（PIL 54–66px）
+# 都比實際渲染 em（約 49px）保守，墊高不會溢出安全寬度。
+MIN_BURNED_SUBTITLE_FONT_SIZE = 72
+
+
 def _scale_ass_font_sizes(path, factor=0.88):
-    """Scale ASS style font sizes once; missing optional subtitle files are harmless."""
+    """Scale ASS style font sizes once, floored at the burned-subtitle minimum.
+
+    Missing optional subtitle files are harmless. The floor guarantees the
+    rendered glyph ink height stays >=42px (see MIN_BURNED_SUBTITLE_FONT_SIZE).
+    """
     if not path:
         return
     try:
@@ -27,7 +40,10 @@ def _scale_ass_font_sizes(path, factor=0.88):
             parts = line.rstrip("\r\n").split(",")
             if len(parts) > 2:
                 try:
-                    parts[2] = str(max(1, round(float(parts[2]) * factor)))
+                    parts[2] = str(max(
+                        MIN_BURNED_SUBTITLE_FONT_SIZE,
+                        round(float(parts[2]) * factor),
+                    ))
                     line = ",".join(parts) + "\n"
                 except ValueError:
                     pass
@@ -221,10 +237,16 @@ def mux_speaker_avatars(
         if talk_videos[speaker]:
             add_input(f"{speaker}_ring", assets[f"{speaker}_ring"])
 
-    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
+    # 2026-12-13：移除底部 20% 裁切＋底色補回。舊寫法
+    # crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0 把 base 影片底部
+    # 20%（y=864–1080）切掉再用 #090d16 補回，毀掉所有在底部 20% 的內容：
+    # Hook 卡免責行／品牌行、底邊金框、投影片底部——成片 f_1.jpg 底部兩行
+    # 與底框完全消失就是它造成的（intro.mp4／base.mp4 本來都有）。
+    # 頭像直接疊在影片角落即可（圓形頭像只佔角落，不遮中央內容），
+    # 不需要為了頭像把整條底部 20% 的畫面都毀掉。
     _scale_ass_font_sizes(subtitle_path, 0.80)
     subtitle = escape_filter_path(subtitle_path)
-    filters = [f"[0:v]{safe_video},ass='{subtitle}'[v_sub]"]
+    filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
     avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.135))) * 1.2))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     # Center enlarged hosts inside the physical lower 20% footer.
@@ -420,7 +442,7 @@ def mux_speaker_avatars(
     try:
         result = subprocess.run(
             command, check=not capture_output, capture_output=capture_output,
-            text=capture_output, timeout=max(600, int(base_duration * 3.0)),
+            text=capture_output, timeout=max(900, int(base_duration * 6.0)),
         )
     except Exception:
         record_stage(
@@ -533,11 +555,14 @@ def mux_vertical_speaker_avatars(
             + len(fallback_indexes)
         )
         command.extend(["-loop", "1", "-framerate", str(video_fps), "-i", assets["circle_mask"]])
-    safe_video = "crop=iw:trunc(ih*0.8/2)*2:0:0,pad=iw:ih*1.25:0:0:color=0x090d16"
-    base_filter = f"[0:v]{safe_video}"
+    # 2026-12-13：移除底部 20% 裁切＋底色補回（與主片 mux_speaker_avatars
+    # 同一根因）。舊寫法把 Shorts 底部 20% 切掉再補底色，毀掉底部內容。
+    # 注意：base_filter 從 "[0:v]" 起，接字幕濾鏡時直接寫 ass=...（不加逗號；
+    # "[0:v],ass=..." 是無效語法，ffmpeg 會報 No such filter: ''）。
+    base_filter = "[0:v]"
     if subtitle_path:
         _scale_ass_font_sizes(subtitle_path, 0.88)
-        base_filter += f",ass='{escape_filter_path(subtitle_path)}'"
+        base_filter += f"ass='{escape_filter_path(subtitle_path)}'"
     filters = [
         f"{base_filter}[v_base]",
         f"[1:v]scale={avatar_size}:{avatar_size},format=rgba[cat_idle]",

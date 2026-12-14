@@ -24,7 +24,15 @@ from media.broll_query import (
     score_editor_keyword_match,
     score_metadata_relevance,
 )
-from media.broll_visual_relevance import score_video_relevance, is_video_score_cached
+from media.broll_visual_relevance import (
+    score_video_relevance, is_video_score_cached, normalise_visual_evidence,
+    PRESCREEN_MEAN_SIMILARITY,
+)
+from media.broll_constants import (
+    BROLL_REJECTED_SEEDS as _BROLL_REJECTED_SEED_VALUES,
+    VISUAL_ACCEPTANCE_THRESHOLD,
+    load_rejected_asset_ids,
+)
 from media import broll_budget
 from media.production_telemetry import record_stage
 from media.broll_learning import rank_queries as _rank_learning_queries
@@ -66,11 +74,16 @@ _MAX_RETRIES = 2
 _MAX_QUERIES_PER_REEL = 8
 _MAX_CANDIDATES_PER_REEL = 16
 
-# 素材接受規則與編輯器一致：關鍵字評分決定接受，CLIP 只排序與極低否決。
-# 過去 CLIP 硬門檻 0.22 擋掉了多數影像素材（實測平均相似度約 0.18）；
-# 0.10 以下才代表與主題完全無關。
+# 素材接受規則（2026-12-13 第五輪，run 49108840641）：關鍵字評分與
+# OpenCLIP 視覺門檻都要過——全 pipeline 只用一套門檻 0.22（平均分，
+# 另需 ≥2 幀 ≥0.20）。過去「關鍵字決定接受、CLIP 只在 0.10 以下否決」
+# 的規則，讓 visual_relevance.accepted=false 的素材照樣上片（本輪
+# 7 支、28 秒）；0.10 否決已廢止，僅保留常數供 book curation 腳本使用。
 CLIP_EDITOR_VETO_FLOOR = 0.10
-CLIP_CLEAR_MATCH_SCORE = 0.22
+# Selection is judged at the prescreen margin (0.235), not the finished
+# 0.22 gate: round 6 prescreen passed 37/37 while finished sampling
+# rejected 3 borderline scenes (0.215–0.2178). See broll_visual_relevance.
+CLIP_CLEAR_MATCH_SCORE = PRESCREEN_MEAN_SIMILARITY
 _EDITOR_SHORTLIST_PER_QUERY = 4
 # 原生動態底圖基底色：配合全頻道亮度下限（平均 40），不再用接近全黑的底色。
 NATIVE_FALLBACK_BASE_COLOR = "#1a2c47"
@@ -87,7 +100,64 @@ _episode_candidate_pool = []
 _LAST_QUERY_SOURCE = "network"
 _history_used_ids = set()
 _query_feedback = {}
+_history_rejected_ids = set()
 _HISTORY_LIMIT = 500
+
+# 被拒素材黑名單種子：唯一來源在 media/broll_constants.py（隨 repo 走的
+# 耐久層），這裡只留相容別名。326s Ledger 段的喝咖啡片段在 B 輪被拒，
+# 49065438435 又被同一支選上——因為只有「已用」歷史、沒有「已拒」歷史。
+# 黑名單比對時同時認 Pixabay 影片 ID、來源 URL 與本地檔名，任一命中
+# 就跳過；執行期 record_broll_rejected() 寫入的 assets/broll_history.json
+# 只是執行期累積（Actions cache 回存，test-mode 不回存），不能只靠它。
+BROLL_REJECTED_SEEDS = _BROLL_REJECTED_SEED_VALUES
+
+# 明顯無關的素材類別（run 49093969374 VERDICT 項目 4：綠幕佔位框、
+# ADVERTISING／PLA 黑板）。以 title／tags／search_query 子字串比對；
+# 這類素材的標籤常含 finance／security 等話題詞，關鍵字評分會放行，
+# 所以要在關鍵字評分之外再加一道類別否決。
+# 取捨：blackboard／chalkboard 會擋掉黑板手寫類素材（本頻道極少需要）、
+# promotion／template 會擋掉廣告與模板類素材；誤擋時以黑名單移除單一
+# 資產為準，不放寬類別。
+_IRRELEVANT_STOCK_TERMS = (
+    "green screen", "greenscreen", "green-screen",
+    "chroma key", "chroma-key", "chroma keying",
+    "advertising", "advertisement", "advertisements",
+    "sales promotion", "promotion", "promotional",
+    "placeholder", "mockup", "mock-up",
+    "template", "alpha channel",
+    "blackboard", "chalkboard",
+)
+
+
+def _irrelevant_stock_reason(fields):
+    """Return the matched irrelevant-stock term, or None.
+
+    fields: candidate metadata (title/tags/search_query/keywords/creator).
+    """
+    text_parts = []
+    for key in ("title", "tags", "search_query", "keywords"):
+        value = (fields or {}).get(key)
+        if value:
+            text_parts.append(str(value))
+    text = " ".join(text_parts).lower()
+    if not text:
+        return None
+    for term in _IRRELEVANT_STOCK_TERMS:
+        if term in text:
+            return term
+    return None
+
+# 本地素材優先模式：設為 1／true／yes 時，渲染只用本地素材庫，不對外
+# 查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。Daily
+# 排程渲染應設此旗標；備料階段（另外的流程）不設，才能繼續累積素材庫。
+BROLL_LOCAL_ONLY_ENV = "BROLL_LOCAL_ONLY"
+
+
+def broll_local_only_enabled():
+    """是否只用本地素材庫（不對外搜尋 Pixabay）。"""
+    return str(os.environ.get(BROLL_LOCAL_ONLY_ENV, "")).strip().lower() in {
+        "1", "true", "yes", "on",
+    }
 
 # 使用者關鍵字起始輪替序位（每呼叫一次順移，避免每頁都用同一組詞命中同一支底片）。
 _query_rotation = {"index": 0}
@@ -121,6 +191,86 @@ def _contextual_fallback_queries(specific_queries, limit=2):
                     return selected
     return selected
 
+
+# 主題備料需求（第五輪，run 49108840641／49093969374 連兩輪被拒）：
+# ETF 資金流與 Ledger／硬體錢包資安主題，在本地庫裡沒有能過 0.22
+# 門檻的素材。這些主題不補通用備援查詢——"investment portfolio
+# analysis"、"digital asset custody security" 這類泛用查詢只會再拉回
+# 無關 B-roll 充數；特定查詢找不到過門檻的素材時，直接回 None、由
+# code-drawn 圖表或原生投影片承擔，並在稽核摘要與報告裡列為備料需求。
+TOPIC_PREP_GAP_TERMS = (
+    (("etf", "fund flows", "institutional investment"),
+     "ETF 資金流", "連兩輪相關性被拒（seg11／13）；本地庫無可用素材，需人工備料"),
+    (("hardware wallet", "cybersecurity breach"),
+     "Ledger／硬體錢包資安", "連兩輪相關性被拒（seg15／seg8）；本地庫無可用素材，需人工備料"),
+)
+
+
+def _is_topic_prep_gap(queries):
+    """True when any query belongs to a topic with no usable local material."""
+    text = " ".join(str(query or "").lower() for query in (queries or []))
+    return any(
+        any(term in text for term in terms)
+        for terms, _, _ in TOPIC_PREP_GAP_TERMS
+    )
+
+
+def topic_prep_needs(audit=None, manifest=None):
+    """List topics with no usable local material, from this episode's audit.
+
+    A topic needs manual prep when its queries were visually rejected and
+    nothing was selected for them. Static known gaps (ETF／Ledger, two
+    rounds rejected) are always listed when they appear in the episode;
+    any other query with rejections and zero selections is listed too.
+    Visual evidence is re-judged against the single 0.22 gate, so stale
+    0.205 acceptances do not hide a gap.
+    """
+    audit_items = list(audit or [])
+    rejected_by_query = {}
+    selected_by_query = {}
+    seen_queries = []
+    for item in audit_items:
+        query = str(item.get("query") or "").strip()
+        if not query:
+            continue
+        if query not in seen_queries:
+            seen_queries.append(query)
+        event = str(item.get("event") or "")
+        if event in ("pixabay_visual_screen", "library_visual_screen", "editor_visual_screen"):
+            checked = normalise_visual_evidence(item.get("visual_relevance") or {}, prescreen=True)
+            if checked.get("available") and not checked.get("accepted"):
+                rejected_by_query[query] = rejected_by_query.get(query, 0) + 1
+        elif event == "selected":
+            selected_by_query[query] = selected_by_query.get(query, 0) + 1
+    needs = []
+    covered = set()
+    for terms, label, note in TOPIC_PREP_GAP_TERMS:
+        matched = [q for q in seen_queries if any(t in q.lower() for t in terms)]
+        if not matched:
+            continue
+        covered.update(matched)
+        needs.append({
+            "topic": label,
+            "queries": matched,
+            "visual_rejected": sum(rejected_by_query.get(q, 0) for q in matched),
+            "selected_assets": sum(selected_by_query.get(q, 0) for q in matched),
+            "needs_manual_prep": True,
+            "note": note,
+        })
+    for query in seen_queries:
+        if query in covered:
+            continue
+        if rejected_by_query.get(query, 0) > 0 and selected_by_query.get(query, 0) == 0:
+            needs.append({
+                "topic": query,
+                "queries": [query],
+                "visual_rejected": rejected_by_query.get(query, 0),
+                "selected_assets": 0,
+                "needs_manual_prep": True,
+                "note": "本集查詢被視覺門檻拒絕且無素材入選，需人工備料",
+            })
+    return needs
+
 # 最近一次 API 查詢失敗原因（供日誌印出）。
 _LAST_QUERY_ERROR = ""
 
@@ -139,7 +289,7 @@ def _history_file():
 
 
 def _load_history():
-    global _history_used_ids, _query_feedback
+    global _history_used_ids, _query_feedback, _history_rejected_ids
     try:
         with open(_history_file(), "r", encoding="utf-8") as handle:
             payload = json.load(handle)
@@ -150,9 +300,22 @@ def _load_history():
             str(key): dict(value) for key, value in feedback.items()
             if str(key).strip() and isinstance(value, dict)
         } if isinstance(feedback, dict) else {}
+        # 黑名單全集由 media/broll_constants.py 讀取（code 種子 ＋ 同檔的
+        # rejected_asset_ids）；這裡不再自己拼一次，避免兩處來源漂移。
+        # 但 _history_file() 可能被呼叫端改向（如測試用 tmp 檔），而
+        # load_rejected_asset_ids() 讀的是固定路徑：該檔自己的
+        # rejected_asset_ids 也要併進來，否則 record 後重載會遺失剛寫入
+        # 的 key（test_daily_round3_fixes::test_item9_record_rejected_persists；
+        # 第五輪 B-roll 集中化之前這裡直接讀本檔，round-trip 是通的）。
+        _history_rejected_ids = set(load_rejected_asset_ids())
+        rejected_here = payload.get("rejected_asset_ids", []) if isinstance(payload, dict) else []
+        _history_rejected_ids.update(
+            str(value) for value in rejected_here if str(value).strip()
+        )
     except (OSError, ValueError, TypeError):
         _history_used_ids = set()
         _query_feedback = {}
+        _history_rejected_ids = {str(value) for value in BROLL_REJECTED_SEEDS}
     return set(_history_used_ids)
 
 
@@ -163,11 +326,68 @@ def _save_history():
         "version": 2,
         "used_asset_ids": sorted(_history_used_ids)[-_HISTORY_LIMIT:],
         "query_feedback": _query_feedback,
+        "rejected_asset_ids": sorted(_history_rejected_ids),
     }
     temporary = path + ".tmp"
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
     os.replace(temporary, path)
+
+
+def record_broll_rejected(asset_id, reason=""):
+    """把一支素材加入跨集黑名單（驗收拒絕／視覺不相關），以後不再選用。"""
+    global _history_rejected_ids
+    key = str(asset_id or "").strip()
+    if not key:
+        return False
+    _load_history()
+    if key in _history_rejected_ids:
+        return False
+    _history_rejected_ids.add(key)
+    _save_history()
+    print(f"[B-Roll Blacklist] 已拒絕素材加入黑名單：{key}（{reason}）")
+    return True
+
+
+def is_broll_rejected(asset_id=None, source_url=None, local_file=None):
+    """任一識別（Pixabay ID、來源 URL、本地檔名）命中黑名單即視為已拒絕。
+
+    比對來源是 media/broll_constants.py 的全集（code 種子 ＋ 執行期
+    history 檔）；本集內 record_broll_rejected() 新加、尚未落檔的 key
+    也認（_history_rejected_ids 記憶體集合），以免同集內重選。
+    """
+    _load_history()
+    from media.broll_constants import is_rejected_asset
+
+    if is_rejected_asset(asset_id, source_url, local_file):
+        return True
+    candidates = []
+    for value in (asset_id, source_url, local_file):
+        text = str(value or "").strip()
+        if text:
+            candidates.append(text)
+            candidates.append(os.path.basename(text))
+            candidates.append(os.path.splitext(os.path.basename(text))[0])
+    for candidate in candidates:
+        if candidate in _history_rejected_ids:
+            return True
+        for rejected in _history_rejected_ids:
+            if rejected and rejected in candidate:
+                return True
+    return False
+
+
+def _is_record_rejected(record, path=None):
+    """Check a library/Pixabay record against the blacklist by every identity it carries.
+
+    asset_key covers the library copy, source_id covers the Pixabay
+    ``pixabay:<id>:<orientation>`` / ``pixabay-image:photo:<id>`` form.
+    """
+    record = record or {}
+    return bool(
+        is_broll_rejected(record.get("asset_key"), record.get("source_url"), path)
+        or is_broll_rejected(record.get("source_id"), record.get("source_url"), path)
+    )
 
 
 def _record_query_feedback(query, outcome):
@@ -272,12 +492,178 @@ def _build_image_motion_filter(width, height, motion="slow_zoom_in", duration_se
     )
 
 
+def _image_record_for_path(image_path):
+    """Find the library record for a resolved image path ({} when unregistered)."""
+    if not image_path:
+        return {}
+    for item in media_asset_library._read_records():
+        if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path:
+            return dict(item)
+    return {}
+
+
+def _exclude_rejected_image(record, path, excluded_keys, excluded_sources):
+    """Keep a rejected image out of the next lookup attempt."""
+    record = record or {}
+    if record.get("asset_key"):
+        excluded_keys.add(str(record["asset_key"]))
+    if record.get("source_id"):
+        excluded_sources.add(str(record["source_id"]))
+    if path:
+        excluded_sources.add(os.path.basename(path))
+
+
+def _pick_local_library_image(queries, orientation="", *, exclude_keys=None, exclude_source_ids=None):
+    """本地圖片庫查詢（本地優先模式專用）：只讀已收錄的圖片，絕不對外搜尋。
+
+    與 media_asset_library.fetch_pixabay_image 的本地分支相同的接受規則
+    （編輯器關鍵字＋CLIP 否決），但不走其後的 Pixabay API 搜尋——
+    該函式不在本次檔案範圍內、無法在內部加關卡，所以本地優先模式下
+    由這裡取代它。回傳整筆 library record（含 path），無命中回傳 None。
+    """
+    from media.broll_query import score_editor_keyword_match
+    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+
+    excluded_keys = {str(value) for value in (exclude_keys or []) if str(value)}
+    excluded_sources = {str(value) for value in (exclude_source_ids or []) if str(value)}
+    queries = [str(queries)] if isinstance(queries, str) else list(queries or [])
+    for query in queries[:2]:
+        cached = [
+            item for item in media_asset_library.pick_assets(
+                query, media_type="image", orientation=orientation, count=12,
+                exclude_keys=excluded_keys,
+            )
+            if (
+                str(item.get("media_type") or "") == "image"
+                and str(item.get("source_id") or "") not in excluded_sources
+                and (
+                    (
+                        str(item.get("provider") or "").lower() == "pixabay"
+                        and str(item.get("source_id") or "").startswith("pixabay-image:photo:")
+                    )
+                    or (
+                        str(item.get("provider") or "").lower() == "wikimedia commons"
+                        and str(item.get("source_id") or "").startswith("commons:")
+                    )
+                )
+            )
+        ]
+        for item in cached:
+            if _is_record_rejected(item, item.get("path")):
+                _audit_broll(
+                    "image_rejected", provider="asset_library", query=query,
+                    asset_id=str(item.get("source_id") or ""),
+                    reason="blacklisted_rejected_before",
+                )
+                continue
+            if _irrelevant_stock_reason(_candidate_fields(item)):
+                _audit_broll(
+                    "image_rejected", provider="asset_library", query=query,
+                    asset_id=str(item.get("source_id") or ""),
+                    reason="irrelevant_stock_category",
+                )
+                continue
+            keyword = score_editor_keyword_match(item, [query])
+            if not keyword.get("accepted"):
+                continue
+            model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+            evidence = media_asset_library.get_visual_screening(item, query, model_id)
+            if evidence is None:
+                if not is_image_score_cached(item["path"], query):
+                    allowed, reason, snapshot = broll_budget.reserve("image_scores")
+                    if not allowed:
+                        print(f"[Asset Library] 圖片視覺驗證額度已用完：{reason}")
+                        return None
+                evidence = score_image_relevance(item["path"], query)
+                if evidence.get("available"):
+                    media_asset_library.set_visual_screening(item, query, evidence, model_id)
+            # 圖片與影片同一把尺：預篩安全邊際 0.235（成片門檻 0.22 不變；
+            # 舊 0.10 只是「完全無關」否決，會放行弱相關圖片）。
+            checked = normalise_visual_evidence(evidence, prescreen=True)
+            _audit_broll(
+                "image_visual_screen", provider="asset_library", query=query,
+                asset_id=str(item.get("source_id") or ""),
+                visual_relevance=checked,
+            )
+            if not checked.get("available") or not checked.get("accepted"):
+                continue
+            print(f"[Asset Library] 命中語意驗證圖片（本地優先）：{query} -> {os.path.basename(item['path'])}")
+            record = dict(item)
+            record["_visual_evidence"] = checked
+            return record
+    return None
+
+
+def _score_image_candidate(image_path, query, record=None):
+    """CLIP-score one image candidate at the prescreen gate (same ruler as video).
+
+    Persisted evidence is re-judged, never trusted; budget is reserved only
+    for a fresh scoring. Returns the normalised evidence dict.
+    """
+    from media.broll_visual_relevance import score_image_relevance, is_image_score_cached
+
+    model_id = "open_clip:ViT-B-32:laion2b_s34b_b79k"
+    evidence = None
+    if record:
+        evidence = media_asset_library.get_visual_screening(record, query, model_id)
+    if evidence is None:
+        if not is_image_score_cached(image_path, query):
+            allowed, reason, _snapshot = broll_budget.reserve("image_scores")
+            if not allowed:
+                evidence = {"available": False, "accepted": False, "score": 0.0,
+                            "reason": reason, "model": model_id}
+        if evidence is None:
+            evidence = score_image_relevance(image_path, query)
+            if record and evidence.get("available"):
+                media_asset_library.set_visual_screening(record, query, evidence, model_id)
+    checked = normalise_visual_evidence(evidence, prescreen=True)
+    _audit_broll(
+        "image_visual_screen", provider=(record or {}).get("provider") or "unknown",
+        query=query, asset_id=str((record or {}).get("source_id") or os.path.basename(image_path)),
+        visual_relevance=checked,
+    )
+    return checked
+
+
+def pinned_entity_query_for_text(text):
+    """Entity search phrase for a hand-prepared photo named in the text, or ''.
+
+    Daily scene queries are generic English phrases that lose the named
+    entity (塞勒/參議院/聯準會/高盛); the renderer prepends this phrase so
+    the pinned real photo can be matched and CLIP-scored for that scene.
+    """
+    entry = media_asset_library.match_pinned_photo(text)
+    return str(entry.get("entity_query") or "") if entry else ""
+
+
+def manual_seconds_from_manifest(slide_assets, slide_duration):
+    """Hand-prepared seconds among one slide's selected assets (audit accounting)."""
+    try:
+        cap = max(0.0, float(slide_duration or 0.0))
+    except (TypeError, ValueError):
+        cap = 0.0
+    total = 0.0
+    for item in slide_assets or []:
+        if isinstance(item, dict) and item.get("hand_prepared"):
+            try:
+                total += max(0.0, float(item.get("segment_seconds") or 0.0))
+            except (TypeError, ValueError):
+                continue
+    return round(min(cap, total), 3)
+
+
 @broll_budget.track_operation
 def fetch_pixabay_image_reel(
     keywords, duration_seconds, orientation=HORIZONTAL, image_types=None,
-    motion='slow_zoom_in', explicit_scenes=False,
+    motion='slow_zoom_in', explicit_scenes=False, pinned_only=False,
 ):
-    """將通過 OpenCLIP 驗證的 Pixabay 照片製成慢速推鏡影片。"""
+    """將通過 OpenCLIP 預篩的照片（手動備料真實照片優先）製成慢速推鏡影片。
+
+    圖片與影片同一把 CLIP 尺：手動備料 pinned 照片、維基實體圖、本地庫與
+    Pixabay 圖片全部以預篩安全邊際 0.235 計分，未計分或未過門檻的圖片
+    不上片（第六輪 13 張圖片以 entity match 免計分上片、73.31s）。每張
+    上片圖片的 manifest 都帶實際分數，audit 可逐張核對。
+    """
     try:
         duration = max(1.0, min(float(duration_seconds), 180.0))
     except (TypeError, ValueError):
@@ -300,38 +686,151 @@ def fetch_pixabay_image_reel(
         for item in episode_image_records if item.get("asset_id")
     }
     image_search_keywords = image_queries if explicit_scenes else keywords
+    local_only = broll_local_only_enabled()
+    raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
     image_path = None
-    # 若關鍵字或旁白明確提及人名、書名或特定建築物，優先查詢維基百科／Wikimedia Commons 對應實景或肖像，
-    # 未命中時再回退至 Pixabay 通用實景素材庫。
-    try:
-        from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
-        raw_text = " ".join(keywords) if isinstance(keywords, (list, tuple)) else str(keywords or "")
-        image_path = fetch_wiki_entity_image_for_text(
-            raw_text,
-            orientation=orientation,
-            exclude_keys=excluded_image_keys,
-            exclude_source_ids=excluded_image_sources,
+    image_record = {}
+    image_evidence = None
+    image_source = ""
+    tried_sources = set()
+    # 圖片也要過黑名單與無關類別：上一輪圖片路徑完全不查黑名單，
+    # 園藝 staking 照片（2448146）就是這樣進了 slide 11。
+    # 本地優先模式下，維基 live 抓取與 Pixabay 圖片搜尋都會對外連線，
+    # 一律改走本地庫（allow_live_fetch=False、_pick_local_library_image）。
+    for _attempt in range(4):
+        candidate_path = None
+        candidate_record = {}
+        candidate_source = ""
+        if "pinned" not in tried_sources:
+            tried_sources.add("pinned")
+            # 手動備料真實照片優先：場景點名的人物／建築先用事前備好的
+            # 真實照片，不用通用素材冒充（塞勒段陌生男子臉的根因）。
+            pinned = media_asset_library.find_pinned_photo(
+                [raw_text] + list(image_queries),
+                exclude_keys=excluded_image_keys,
+                exclude_source_ids=excluded_image_sources,
+            )
+            if pinned:
+                candidate_record = pinned
+                candidate_path = pinned.get("path")
+                candidate_source = "pinned_hand_prepared"
+        if not candidate_path and pinned_only:
+            break
+        if not candidate_path and "wiki" not in tried_sources:
+            tried_sources.add("wiki")
+            # 若關鍵字或旁白明確提及人名、書名或特定建築物，查詢維基百科／
+            # Wikimedia Commons 對應實景或肖像；未命中再回退通用素材庫。
+            # 實體圖不再免計分：下方與所有圖片同一把 CLIP 尺。
+            try:
+                from scripts.wiki_entity_assets import fetch_wiki_entity_image_for_text
+                candidate_path = fetch_wiki_entity_image_for_text(
+                    raw_text,
+                    orientation=orientation,
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                    allow_live_fetch=not local_only,
+                )
+                if candidate_path:
+                    candidate_source = "wikimedia_entity"
+            except Exception:
+                candidate_path = None
+        if not candidate_path:
+            if local_only:
+                candidate_record = _pick_local_library_image(
+                    image_search_keywords, orientation=orientation,
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                ) or {}
+                candidate_path = candidate_record.get("path") if candidate_record else None
+                candidate_source = "asset_library"
+            else:
+                candidate_path = media_asset_library.fetch_pixabay_image(
+                    image_search_keywords, orientation=orientation, image_types=("photo",),
+                    exclude_keys=excluded_image_keys,
+                    exclude_source_ids=excluded_image_sources,
+                )
+                candidate_source = "pixabay_image"
+        if not candidate_path or not os.path.isfile(candidate_path):
+            if candidate_source in ("asset_library", "pixabay_image"):
+                break
+            continue
+        if not candidate_record:
+            candidate_record = _image_record_for_path(candidate_path)
+        if _is_record_rejected(candidate_record, candidate_path):
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason="blacklisted_rejected_before",
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            if pinned_only:
+                break
+            continue
+        irrelevant_term = (
+            _irrelevant_stock_reason(_candidate_fields(candidate_record))
+            if candidate_record else None
         )
-    except Exception:
-        image_path = None
-    if not image_path or not os.path.isfile(image_path):
-        image_path = media_asset_library.fetch_pixabay_image(
-            image_search_keywords, orientation=orientation, image_types=("photo",),
-            exclude_keys=excluded_image_keys,
-            exclude_source_ids=excluded_image_sources,
-        )
-    if not image_path or not os.path.isfile(image_path):
+        if irrelevant_term:
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason="irrelevant_stock_category", irrelevant_term=irrelevant_term,
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            if pinned_only:
+                break
+            continue
+        # 同一把 CLIP 尺：pinned／維基實體圖也不免計分。pinned 照片以
+        # manifest 的描述性 clip_queries 計分（CLIP 認不得人臉身分，
+        # 「businessman speaking at a conference podium」才是可量測的
+        # 畫面內容；身分由事前人工核對 manifest 保證）。
+        evidence = candidate_record.get("_visual_evidence")
+        if evidence is None:
+            pinned_entry = candidate_record.get("_pinned_entry") or {}
+            clip_queries = [
+                str(q) for q in pinned_entry.get("clip_queries") or [] if str(q).strip()
+            ]
+            score_query = (
+                " ; ".join(clip_queries) if clip_queries
+                else (image_queries[0] if image_queries else raw_text)
+            )
+            evidence = _score_image_candidate(candidate_path, score_query, candidate_record)
+        checked = normalise_visual_evidence(evidence, prescreen=True)
+        if not checked.get("available") or not checked.get("accepted"):
+            _audit_broll(
+                "image_rejected", provider=candidate_record.get("provider") or "unknown",
+                query=image_queries[0] if image_queries else "",
+                asset_id=str(candidate_record.get("source_id") or os.path.basename(candidate_path)),
+                reason=str(checked.get("reason") or "visual_unavailable"),
+                visual_relevance=checked,
+            )
+            _exclude_rejected_image(
+                candidate_record, candidate_path,
+                excluded_image_keys, excluded_image_sources,
+            )
+            if pinned_only:
+                break
+            continue
+        image_path = candidate_path
+        image_record = candidate_record
+        image_evidence = checked
+        image_source = candidate_source
+        break
+    if not image_path:
         for image_query in image_queries:
             _audit_broll(
                 "image_search", provider="Pixabay", query=image_query,
                 orientation=orientation, candidate_count=0,
             )
         return None
-    image_record = next(
-        (item for item in media_asset_library._read_records()
-         if os.path.join(media_asset_library.ROOT, item.get("relative_path", "")) == image_path),
-        {},
-    )
     selected_image_query = str(image_record.get("search_query") or (
         image_queries[0] if image_queries else keywords
     )).strip()
@@ -372,6 +871,9 @@ def fetch_pixabay_image_reel(
         str(item.get("asset_id") or "") == image_id and item.get("asset_type") == "image"
         for item in _episode_manifest
     ):
+        hand_prepared = bool(
+            image_record.get("hand_prepared") or image_source == "pinned_hand_prepared"
+        )
         _episode_manifest.append({
             "provider": image_record.get("provider") or "unknown",
             "asset_id": image_id,
@@ -388,7 +890,16 @@ def fetch_pixabay_image_reel(
             "orientation": orientation,
             "local_file": os.path.basename(image_path),
             "segment_seconds": round(duration, 3),
-            "visual_relevance": {"accepted": True, "method": "OpenCLIP image screening"},
+            "hand_prepared": hand_prepared,
+            "pinned_id": str(image_record.get("pinned_id") or ""),
+            "image_source": image_source,
+            # 每張上片圖片都帶實際 CLIP 分數（同一把尺、預篩邊際），
+            # audit 可逐張核對，不再有 entity match 免計分列。
+            "visual_relevance": {
+                **(image_evidence or {}),
+                "method": "OpenCLIP image screening",
+                "clip_screened": True,
+            },
         })
         learned_query = image_record.get("search_query") or (
             keywords[0] if isinstance(keywords, (list, tuple)) and keywords else keywords
@@ -400,6 +911,9 @@ def fetch_pixabay_image_reel(
         _audit_broll(
             "image_selected", provider=image_record.get("provider") or "unknown", query=learned_query,
             asset_id=image_id, path=os.path.basename(image_path),
+            hand_prepared=hand_prepared,
+            pinned_id=str(image_record.get("pinned_id") or ""),
+            visual_relevance=image_evidence,
         )
     return output
 
@@ -437,7 +951,14 @@ def restore_episode_records(records):
             _episode_used_ids.add(asset_id)
             if asset_id not in _episode_used[orientation]:
                 _episode_used[orientation].append(asset_id)
-    _episode_audit.extend(dict(item) for item in audit if isinstance(item, dict))
+    # 快取場景帶回來的稽核列是「上一輪」的紀錄，不是本輪的搜尋；標記起來，
+    # 渲染期搜尋合規統計才不會把歷史搜尋算成本輪又對外搜了一次。
+    for item in audit:
+        if not isinstance(item, dict):
+            continue
+        row = dict(item)
+        row["restored_from_cache"] = True
+        _episode_audit.append(row)
     for orientation, values in stats.items():
         normalized = _orientation(orientation)
         if not isinstance(values, dict):
@@ -468,9 +989,28 @@ def get_episode_audit_summary(audit=None, manifest=None):
     """彙總指定輸出範圍的 metadata 與 CLIP 分數；預設仍回傳整集摘要。"""
     audit_items = list(_episode_audit if audit is None else (audit or []))
     manifest_items = list(_episode_manifest if manifest is None else (manifest or []))
+
+    def _screen_accepted(item):
+        # Stored "accepted" may come from the old 0.205 bar; re-judge the
+        # recorded scores at the prescreen gate (0.235 margin) so the
+        # summary can never report a stale or borderline pass as accepted.
+        return bool(
+            normalise_visual_evidence(
+                item.get("visual_relevance") or {}, prescreen=True
+            ).get("accepted")
+        )
+
+    # Every CLIP screening counts — editor shortlist screens and image
+    # screens included. Counting only selected-asset screens is how round
+    # 6 reported prescreen 37/37 while 128 visual rejections sat in the
+    # same audit under editor_visual_screen.
+    screen_events = (
+        "pixabay_visual_screen", "library_visual_screen",
+        "editor_visual_screen", "image_visual_screen",
+    )
     screens = [
         item for item in audit_items
-        if item.get("event") in ("pixabay_visual_screen", "library_visual_screen")
+        if item.get("event") in screen_events
     ]
     scores = [
         float(item["visual_relevance"]["score"])
@@ -521,9 +1061,9 @@ def get_episode_audit_summary(audit=None, manifest=None):
             row["metadata_accepted"] += int(bool((item.get("relevance") or {}).get("accepted")))
         elif event == "metadata_rejected":
             row["metadata_rejected"] += 1
-        elif event in ("pixabay_visual_screen", "library_visual_screen"):
+        elif event in screen_events:
             row["visual_screened"] += 1
-            accepted = bool((item.get("visual_relevance") or {}).get("accepted"))
+            accepted = _screen_accepted(item)
             row["visual_accepted"] += int(accepted)
             row["visual_rejected"] += int(not accepted)
         elif event == "selected":
@@ -557,16 +1097,37 @@ def get_episode_audit_summary(audit=None, manifest=None):
     def average(values):
         return round(sum(values) / len(values), 4) if values else None
 
+    hand_prepared_items = [
+        item for item in manifest_items if item.get("hand_prepared")
+    ]
+    image_score_rows = [
+        {
+            "asset_id": str(item.get("asset_id") or ""),
+            "pinned_id": str(item.get("pinned_id") or ""),
+            "hand_prepared": bool(item.get("hand_prepared")),
+            "segment_seconds": item.get("segment_seconds"),
+            "score": (item.get("visual_relevance") or {}).get("score"),
+            "clip_screened": bool(
+                (item.get("visual_relevance") or {}).get("clip_screened")
+            ),
+        }
+        for item in manifest_items if item.get("asset_type") == "image"
+    ]
     return {
         "visual_model": "OpenCLIP ViT-B-32 laion2b_s34b_b79k",
+        "finished_threshold": VISUAL_ACCEPTANCE_THRESHOLD,
+        "prescreen_threshold": PRESCREEN_MEAN_SIMILARITY,
+        "hand_prepared_seconds": round(sum(
+            max(0.0, float(item.get("segment_seconds") or 0.0))
+            for item in hand_prepared_items
+        ), 3),
+        "hand_prepared_assets": len(hand_prepared_items),
+        "selected_image_visual_scores": image_score_rows,
         "visual_screens": len(screens),
         "visual_scores_available": len(scores),
-        "visual_accepted": sum(
-            bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
-        ),
-        "visual_rejected": sum(
-            not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens
-        ),
+        "visual_accepted": sum(_screen_accepted(item) for item in screens),
+        "visual_rejected": sum(not _screen_accepted(item) for item in screens),
+        "topic_prep_needs": topic_prep_needs(audit_items, manifest_items),
         "mean_visual_similarity": average(scores),
         "mean_selected_visual_similarity": average(selected),
         "min_visual_similarity": min(scores) if scores else None,
@@ -586,8 +1147,8 @@ def get_episode_audit_summary(audit=None, manifest=None):
             "metadata_accepted": sum(1 for item in audit_items if item.get("event") in ("candidate", "library_candidate") and item.get("relevance", {}).get("accepted")),
             "metadata_rejected": sum(1 for item in audit_items if item.get("event") == "metadata_rejected"),
             "visual_screened": len(screens),
-            "visual_accepted": sum(bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
-            "visual_rejected": sum(not bool(item.get("visual_relevance", {}).get("accepted")) for item in screens),
+            "visual_accepted": sum(_screen_accepted(item) for item in screens),
+            "visual_rejected": sum(not _screen_accepted(item) for item in screens),
             "selected_assets": len(manifest_items),
             "download_failures": sum(1 for item in audit_items if item.get("event") == "download_failed"),
         },
@@ -616,6 +1177,8 @@ def _episode_pool_candidates(query, orientation, *, limit=10):
         asset_id = str(hit.get("id") or "")
         if not asset_id or asset_id in seen or asset_id in _episode_used_ids or asset_id in _history_used_ids:
             continue
+        if is_broll_rejected(asset_id, hit.get("pageURL")):
+            continue
         relevance = _editor_keyword_decision(_candidate_fields(hit), query)
         if not relevance.get("accepted"):
             continue
@@ -634,7 +1197,10 @@ def _score_video_relevance(path, query, asset_record=None):
         if persisted:
             _audit_broll("visual_persistent_cache_hit", media_type="video", query=query,
                          asset_key=asset_record.get("asset_key"))
-            return persisted
+            # Persisted evidence may carry the old 0.205 bar: re-judge its
+            # stored scores against the single 0.22 gate before anyone acts
+            # on its "accepted" flag (run 49108840641: 0.2061 passed).
+            return normalise_visual_evidence(persisted, prescreen=True)
     if is_video_score_cached(path, query):
         _audit_broll("visual_cache_hit", media_type="video", query=query,
                      path=os.path.basename(path))
@@ -645,6 +1211,7 @@ def _score_video_relevance(path, query, asset_record=None):
             _audit_broll("budget_exhausted", budget="video_scores", reason=reason, snapshot=snapshot)
             return {"available": False, "accepted": False, "score": 0.0, "reason": reason, "model": "OpenCLIP budget guard"}
         result = score_video_relevance(path, query)
+    result = normalise_visual_evidence(result, prescreen=True)
     if asset_record and result.get("available"):
         media_asset_library.set_visual_screening(asset_record, query, result, model_id)
     return result
@@ -726,8 +1293,20 @@ def _pick_video_url(hit):
 
 @_timed_broll_stage("broll_pixabay_search")
 def _query_pixabay(keyword, orientation):
-    """Episode-scoped provider cache and cooldown prevent repeated identical network calls."""
+    """Episode-scoped provider cache and cooldown prevent repeated identical network calls.
+
+    硬性關卡（2026-12-13，run 49093969374）：本地優先模式下任何呼叫點
+    都不得對外搜尋。上一輪只在 fetch_pixabay_broll（單支路徑）設了
+    關卡，Daily 實際走的 fetch_pixabay_broll_reel 完全沒檢查，導致
+    BROLL_LOCAL_ONLY=1 形同虛設、渲染時仍有 24 次對外搜尋。備料流程
+    不設此旗標，不受影響。
+    """
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
+    if broll_local_only_enabled():
+        _LAST_QUERY_ERROR = "local_only_mode"
+        _LAST_QUERY_SOURCE = "local_only"
+        _audit_broll("search_blocked_local_only", provider="Pixabay", query=keyword, orientation=orientation)
+        return []
     normalized_query = re.sub(r"\s+", " ", str(keyword or "")).strip().lower()
     cache_key = (orientation, normalized_query)
     if cache_key in _episode_query_cache:
@@ -853,32 +1432,45 @@ def _candidate_fields(candidate):
 
 
 def _editor_keyword_decision(fields, query, visual=None):
-    """Accept exactly like the asset editor, with CLIP only as a veto.
+    """Accept only when the editor keyword rule AND the CLIP gate both pass.
 
     fields: candidate metadata (title/tags/search_query/keywords/creator).
     visual: CLIP evidence dict, or None when not screened yet.
-    Accepted when the editor keyword score is >= 2, the bull/bear direction
-    does not mismatch, and no CLIP veto applies (available mean similarity
-    below CLIP_EDITOR_VETO_FLOOR). A missing CLIP result cannot veto: the
-    editor accepts on keywords alone. Returns {"accepted", "score" (editor
+    The visual gate is the single pipeline threshold 0.22 (mean, with
+    >=2 frames >= 0.20), re-judged from stored scores by
+    normalise_visual_evidence() — a persisted "accepted" from the old
+    0.205 bar does not pass. visual=None means "not screened yet" (metadata
+    pre-screen only); a present-but-unavailable result (model missing,
+    budget exhausted, analysis error) fails closed: an unverified clip
+    must not reach the timeline. Returns {"accepted", "score" (editor
     keyword points), "keyword", "clip_score", "direction_mismatch", "reason"}.
     """
     fields = fields or {}
     metadata = score_metadata_relevance(fields, query)
     direction_mismatch = metadata.get("reason") == "direction_mismatch"
     keyword = score_editor_keyword_match(fields, [query])
+    irrelevant_term = _irrelevant_stock_reason(fields)
     clip_score = None
-    if isinstance(visual, dict) and visual.get("available"):
+    visual_gate = None
+    visual_reason = None
+    if isinstance(visual, dict):
+        checked = normalise_visual_evidence(visual, prescreen=True)
+        visual_gate = bool(checked.get("accepted"))
+        visual_reason = str(checked.get("reason") or "visual_unavailable")
         try:
-            clip_score = float(visual.get("score") or 0.0)
+            clip_score = float(checked.get("score") or 0.0)
         except (TypeError, ValueError):
             clip_score = 0.0
-    if direction_mismatch:
+    if irrelevant_term:
+        reason = "irrelevant_stock_category"
+    elif direction_mismatch:
         reason = "direction_mismatch"
     elif not keyword.get("accepted"):
         reason = keyword.get("reason") or "editor_keyword_below_threshold"
-    elif clip_score is not None and clip_score < CLIP_EDITOR_VETO_FLOOR:
-        reason = "clip_unrelated_below_floor"
+    elif visual_gate is False:
+        # visual_reason is "visual_similarity_below_threshold" for a scored
+        # miss, or the underlying failure (model/budget/analysis) otherwise.
+        reason = visual_reason
     else:
         reason = "editor_keyword_match"
     return {
@@ -888,6 +1480,7 @@ def _editor_keyword_decision(fields, query, visual=None):
         "clip_score": clip_score,
         "direction_mismatch": direction_mismatch,
         "reason": reason,
+        "irrelevant_term": irrelevant_term,
     }
 
 
@@ -898,9 +1491,12 @@ def _pick_best_editor_clip(shortlist, query, screen):
     rule. screen(screen_arg, query) returns the CLIP evidence dict. Stops
     early once a clearly related clip (CLIP >= CLIP_CLEAR_MATCH_SCORE) is
     found, so ranking never costs more than _EDITOR_SHORTLIST_PER_QUERY
-    screenings per query. Returns (key, visual, decision) or (None, None, None).
+    screenings per query. Returns (key, visual, decision, last_reject_reason);
+    the last element is None on success, otherwise the decision reason the
+    shortlist failed on (usually the 0.22 visual gate).
     """
     best = None
+    last_reject_reason = None
     for key, fields, arg in shortlist:
         if broll_budget.exhausted("video_scores"):
             _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
@@ -913,6 +1509,7 @@ def _pick_best_editor_clip(shortlist, query, screen):
             keyword_score=decision.get("score"), decision=decision.get("reason"),
         )
         if not decision.get("accepted"):
+            last_reject_reason = str(decision.get("reason") or "visual_similarity_below_threshold")
             continue
         clip_score = decision.get("clip_score")
         if best is None or (
@@ -923,8 +1520,8 @@ def _pick_best_editor_clip(shortlist, query, screen):
         if clip_score is not None and clip_score >= CLIP_CLEAR_MATCH_SCORE:
             break
     if best is None:
-        return None, None, None
-    return best
+        return None, None, None, last_reject_reason
+    return best[0], best[1], best[2], None
 
 
 def _hit_matches_query(hit, query):
@@ -1069,6 +1666,15 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 break
             if candidate.get("asset_key") in excluded_library:
                 continue
+            if is_broll_rejected(
+                candidate.get("asset_key"), candidate.get("source_url"), candidate.get("path"),
+            ):
+                _audit_broll(
+                    "candidate_skipped", provider="asset_library", query=query,
+                    asset_key=str(candidate.get("asset_key") or ""),
+                    reason="blacklisted_rejected_before",
+                )
+                continue
             candidate_relevance = _editor_keyword_decision(
                 _candidate_fields(candidate), query
             )
@@ -1084,7 +1690,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 reason=candidate_relevance.get("reason"), relevance=candidate_relevance,
             )
         if shortlist:
-            best_key, best_visual, best_decision = _pick_best_editor_clip(
+            best_key, best_visual, best_decision, reject_reason = _pick_best_editor_clip(
                 [(candidate.get("asset_key"), _candidate_fields(candidate), candidate) for candidate, _ in shortlist],
                 query,
                 lambda candidate, query: _score_video_relevance(candidate["path"], query, candidate),
@@ -1100,7 +1706,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     _audit_broll(
                         "library_rejected", query=query,
                         asset_key=candidate.get("asset_key"),
-                        reason="clip_unrelated_below_floor",
+                        reason=reject_reason or "visual_similarity_below_threshold",
                     )
                 continue
         if record:
@@ -1123,6 +1729,15 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             _audit_broll("selected", query=query, provider="asset_library", asset_id=library_id, title=record.get("title", ""), relevance=relevance, visual_relevance=visual)
             print(f"[Asset Library] 命中既有素材：{query} -> {os.path.basename(local)}")
             return local
+
+    # 本地素材優先模式（BROLL_LOCAL_ONLY=1）：本地庫沒命中就直接回 None，
+    # 渲染時不對外查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。
+    if broll_local_only_enabled():
+        _episode_stats[orient]["failed"] += 1
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="local_only_mode")
+        print("[Pixabay B-Roll] 本地優先模式：本地素材庫沒有命中，不對外搜尋，改用原生動態簡報。")
+        return None
 
     if not _api_key():
         _episode_stats[orient]["missing_key"] += 1
@@ -1153,6 +1768,9 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                 continue
             if video_id in _episode_used_ids or str(video_id) in _history_used_ids:
                 _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="already_used")
+                continue
+            if is_broll_rejected(video_id, hit.get("pageURL")):
+                _audit_broll("candidate_skipped", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), reason="blacklisted_rejected_before")
                 continue
             relevance = _editor_keyword_decision(_candidate_fields(hit), query)
             _audit_broll("candidate", provider="Pixabay", query=query, asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), tags=str(hit.get("tags") or ""), source_url=str(hit.get("pageURL") or ""), relevance=relevance)
@@ -1187,6 +1805,21 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
                     "candidate_rejected", query=query, asset_id=str(video_id),
                     reason=last_reason, visual_relevance=visual,
                 )
+                # 只有「明顯無關」（CLIP < 0.10 或無關類別）才進全域黑名單：
+                # 0.10–0.22 的弱相關素材換個查詢可能合用（例如主機板／CPU
+                # 是合法的電腦硬體素材），全域黑名單會誤殺；它們靠統一
+                # 0.22 門檻在每次選材時擋下即可。
+                clip_score = relevance.get("clip_score")
+                clearly_unrelated = (
+                    last_reason == "irrelevant_stock_category"
+                    or (
+                        last_reason == "visual_similarity_below_threshold"
+                        and clip_score is not None
+                        and clip_score < CLIP_EDITOR_VETO_FLOOR
+                    )
+                )
+                if clearly_unrelated:
+                    record_broll_rejected(video_id, last_reason)
                 continue
             used.append(video_id)
             _episode_used_ids.add(video_id)
@@ -1244,6 +1877,99 @@ def _candidate_search_plan(remaining_needed, query_count):
     }
 
 
+# Shorts 取景一致性（2026-12-13 修復投影片突然變大）：同一支 Shorts 的連續段
+# 優先取同一來源的連續片段；換來源時以前一段的主體尺度 gate，尺度差過大拒用。
+# 主體尺度 = 畫面中最大高對比區塊佔畫面的比例（緊湊特寫高、遠景低）。
+_REEL_FRAMING_RATIO_LIMIT = 1.3
+_REEL_MIN_TAIL_SECONDS = 1.0
+
+
+def _estimate_subject_scale(image):
+    """估算一幀的主體尺度（0..1）：最大高對比連通區塊佔畫面比例。
+
+    image 可為 PIL.Image 或圖片路徑。緊湊特寫（人臉佔滿畫面）尺度大、
+    遠景（主體只佔一小塊）尺度小；用於 Shorts 串接時判斷前後段取景是否跳變。
+    """
+    try:
+        from PIL import Image
+        import numpy as np
+    except Exception:
+        return None
+    try:
+        if isinstance(image, (str, os.PathLike)):
+            frame = Image.open(image).convert("L")
+        else:
+            frame = image.convert("L")
+    except Exception:
+        return None
+    frame = frame.resize((160, 90))
+    pixels = np.asarray(frame, dtype=np.float32)
+    gx = np.abs(np.diff(pixels, axis=1))
+    gy = np.abs(np.diff(pixels, axis=0))
+    grad = np.zeros_like(pixels)
+    grad[:, :-1] += gx
+    grad[:-1, :] += gy
+    # 強邊緣門檻取最大梯度的 30%：以全圖百分位取門檻時，平坦畫面（如大面積
+    # 純色背景）會讓 70% 的像素梯度為 0，門檻變 0、全部判成 0.0。
+    peak = float(grad.max()) if grad.size else 0.0
+    if peak <= 0:
+        return 0.0
+    mask = grad > 0.3 * peak
+    visited = np.zeros(mask.shape, dtype=bool)
+    height, width = mask.shape
+    largest = 0
+    for y in range(height):
+        for x in range(width):
+            if not mask[y, x] or visited[y, x]:
+                continue
+            stack = [(y, x)]
+            visited[y, x] = True
+            size = 0
+            while stack:
+                cy, cx = stack.pop()
+                size += 1
+                for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                    if 0 <= ny < height and 0 <= nx < width and mask[ny, nx] and not visited[ny, nx]:
+                        visited[ny, nx] = True
+                        stack.append((ny, nx))
+            largest = max(largest, size)
+    return largest / float(height * width)
+
+
+def _reel_framing_compatible(prev_scale, next_scale, ratio_limit=_REEL_FRAMING_RATIO_LIMIT):
+    """判斷兩段取景是否一致：主體尺度比超過 ratio_limit 視為跳變（拒用）。
+
+    兩幀都近乎空白（最大尺度 <0.02）時無法判斷，視為相容；只有一幀近乎
+    空白、另一幀有明確主體時，視為取景跳變（遠景→特寫正是要擋的情況）。
+    """
+    if prev_scale is None or next_scale is None:
+        return True
+    largest = max(prev_scale, next_scale)
+    if largest < 0.02:
+        return True
+    smallest = max(min(prev_scale, next_scale), 0.001)
+    return largest / smallest <= ratio_limit
+
+
+def _segment_subject_scale(segment_path):
+    """抽取一段影片的中間幀，估算其主體尺度；抽不到幀時回傳 None（不 gate）。"""
+    try:
+        duration = _probe_media_duration(segment_path)
+        mid = max(0.0, (duration or 0.0) / 2.0)
+        with tempfile.TemporaryDirectory(prefix="broll_scale_") as work:
+            frame_path = os.path.join(work, "mid.jpg")
+            subprocess.run(
+                ["ffmpeg", "-y", "-ss", f"{mid:.3f}", "-i", segment_path,
+                 "-frames:v", "1", "-q:v", "5", frame_path],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30,
+            )
+            if not os.path.isfile(frame_path):
+                return None
+            return _estimate_subject_scale(frame_path)
+    except Exception:
+        return None
+
+
 @broll_budget.track_operation
 def fetch_pixabay_broll_reel(
     keywords,
@@ -1254,7 +1980,8 @@ def fetch_pixabay_broll_reel(
     max_clips=4,
     explicit_scenes=False,
 ):
-    """建立不循環的動態背景串接：每個來源只取約 4 秒，素材不夠時接原生動態底片。"""
+    """建立不循環的動態背景串接：每個來源只取約 4 秒；素材不夠時回傳部分成品，
+    剩餘時間由投影片停留承擔（2026-12-13 起不再以格子動態底片補尾）。"""
     orient = _orientation(orientation)
     target_duration = max(0.1, float(duration_seconds or 0.1))
     clip_seconds = max(3.0, min(5.0, float(clip_seconds)))
@@ -1270,9 +1997,19 @@ def fetch_pixabay_broll_reel(
         specific_queries = _rank_queries_by_history(specific_queries)
     queries = list(specific_queries[:6])
     if not explicit_scenes:
-        for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
-            if fallback_query.lower() not in {item.lower() for item in queries}:
-                queries.append(fallback_query)
+        if _is_topic_prep_gap(specific_queries):
+            # 備料缺口主題（ETF／Ledger）：不補通用備援查詢；特定查詢
+            # 找不到過門檻的素材就回 None、由原生圖表／投影片承擔，
+            # 不拿無關 B-roll 充數。
+            _audit_broll(
+                "topic_prep_gap_no_generic_fallback", orientation=orient,
+                queries=list(specific_queries),
+                reason="topic_needs_manual_prep",
+            )
+        else:
+            for fallback_query in _contextual_fallback_queries(specific_queries, limit=2):
+                if fallback_query.lower() not in {item.lower() for item in queries}:
+                    queries.append(fallback_query)
     queries = queries[:_MAX_QUERIES_PER_REEL]
     _audit_broll("search_plan", orientation=orient, query_count=len(queries), queries=queries, required_clips=required)
     if not queries:
@@ -1281,6 +2018,40 @@ def fetch_pixabay_broll_reel(
         _audit_broll("search_skipped", orientation=orient, reason="no_specific_keywords", required_clips=required)
         print("[Pixabay B-Roll] 沒有足夠具體的主題關鍵字，不使用無關素材。")
         return None
+    # 手動備料真實照片優先：場景點名已備料的人物／建築（塞勒、參議院、
+    # 聯準會、高盛）時，先用 pinned 真實照片承擔最多 8 秒，不讓通用
+    # 交易 B-roll 把實體場景吃掉（第六輪真實照片 0 張、手動備料 0 秒）。
+    # pinned 照片仍走同一把 CLIP 預篩尺；未過門檻就落回一般流程。
+    pinned_entry = media_asset_library.match_pinned_photo(queries)
+    if pinned_entry and not any(
+        str(item.get("pinned_id") or "") == str(pinned_entry.get("pinned_id") or "")
+        for item in _episode_manifest
+    ):
+        pinned_duration = min(target_duration, 8.0)
+        try:
+            pinned_reel = fetch_pixabay_image_reel(
+                queries, pinned_duration, orientation=orient,
+                explicit_scenes=explicit_scenes, pinned_only=True,
+            )
+        except Exception as error:
+            pinned_reel = None
+            _audit_broll("pinned_photo_error", error=type(error).__name__,
+                         pinned_id=str(pinned_entry.get("pinned_id") or ""))
+        if pinned_reel and os.path.isfile(pinned_reel) and os.path.getsize(pinned_reel) > 0:
+            _episode_stats[orient]["requested"] += required
+            _episode_stats[orient]["success"] += 1
+            _audit_broll(
+                "pinned_photo_selected", query=queries[0] if queries else "",
+                pinned_id=str(pinned_entry.get("pinned_id") or ""),
+                duration_seconds=round(pinned_duration, 3),
+                uncovered_seconds=round(max(0.0, target_duration - pinned_duration), 3),
+                path=os.path.basename(pinned_reel),
+            )
+            print(
+                f"[Pinned] 手動備料真實照片上片：{pinned_entry.get('entity')} "
+                f"({pinned_duration:.1f}s / 目標 {target_duration:.1f}s，剩餘由投影片承擔）。"
+            )
+            return pinned_reel
     # 優先從本地素材庫補片；不足的段數才查詢 Pixabay。
     selected = []
     selected_library_keys = set()
@@ -1310,6 +2081,12 @@ def fetch_pixabay_broll_reel(
             key = str(record.get("asset_key") or "")
             if key in selected_library_keys or key in previously_used_library:
                 continue
+            if _is_record_rejected(record, record.get("path")):
+                _audit_broll(
+                    "candidate_skipped", provider="asset_library", query=query,
+                    asset_key=key, reason="blacklisted_rejected_before",
+                )
+                continue
             relevance = _editor_keyword_decision(_candidate_fields(record), query)
             _audit_broll("library_candidate", query=query, asset_key=key, title=record.get("title", ""), tags=record.get("tags", ""), relevance=relevance)
             if not relevance["accepted"]:
@@ -1321,7 +2098,7 @@ def fetch_pixabay_broll_reel(
                 break
         if not shortlist:
             continue
-        best_key, best_visual, best_decision = _pick_best_editor_clip(
+        best_key, best_visual, best_decision, reject_reason = _pick_best_editor_clip(
             [(record.get("asset_key"), _candidate_fields(record), record) for record, _ in shortlist],
             query,
             lambda record, query: _score_video_relevance(record["path"], query, record),
@@ -1331,7 +2108,7 @@ def fetch_pixabay_broll_reel(
                 _audit_broll(
                     "library_rejected", query=query,
                     asset_key=str(record.get("asset_key") or ""),
-                    reason="clip_unrelated_below_floor",
+                    reason=reject_reason or "visual_similarity_below_threshold",
                 )
             continue
         record = next(
@@ -1374,7 +2151,8 @@ def fetch_pixabay_broll_reel(
 
     candidate_hits = []
     query_by_id = {}
-    # 關鍵字規則決定接受、CLIP 只否決完全無關者；只取「每個缺口一個候選」
+    # 關鍵字規則與 CLIP 0.22 門檻都要過（下載後以視覺證據再判一次）；
+    # 只取「每個缺口一個候選」
     # 會讓第一組搜尋命中的影片耗盡候選池。最多保留 24 個候選，跨至少兩組
     # 場景查詢分散來源，同時維持既有全片預算。
     remaining_needed = max(0, required - len(selected))
@@ -1396,7 +2174,16 @@ def fetch_pixabay_broll_reel(
         _episode_stats[orient]["missing_key"] += required - len(selected)
         for query in queries:
             _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="missing_api_key")
-    if len(selected) < required and _api_key():
+    # 本地優先模式（BROLL_LOCAL_ONLY=1）：本地庫沒命中就直接停在這裡，
+    # 渲染時不對外查 Pixabay（Mo 的 standing rule：素材事前備好、渲染只組裝）。
+    # 上一輪只在 fetch_pixabay_broll（單支路徑）設了這道關卡，Daily 實際
+    # 走的 reel 路徑完全沒檢查——run 49093969374 在旗標已設的情況下仍有
+    # 24 次對外搜尋，就是從這裡漏出去的。_query_pixabay 另有硬性關卡兜底。
+    if len(selected) < required and broll_local_only_enabled():
+        for query in queries:
+            _audit_broll("search_skipped", provider="Pixabay", query=query, orientation=orient, reason="local_only_mode")
+        print("[Pixabay B-Roll] 本地優先模式：本地素材庫沒有命中，不對外搜尋，改用原生動態簡報。")
+    if len(selected) < required and _api_key() and not broll_local_only_enabled():
         for query_index, query in enumerate(queries[:_MAX_QUERIES_PER_REEL]):
             if (
                 len(candidate_hits) >= candidate_target
@@ -1446,6 +2233,11 @@ def fetch_pixabay_broll_reel(
                         _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
                                      asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
                                      tags=str(hit.get("tags") or ""), reason="already_used_or_duplicate")
+                        continue
+                    if is_broll_rejected(video_id, hit.get("pageURL")):
+                        _audit_broll("candidate_skipped", provider="Pixabay", query=query, query_index=query_index + 1,
+                                     asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""),
+                                     tags=str(hit.get("tags") or ""), reason="blacklisted_rejected_before")
                         continue
                     relevance = _editor_keyword_decision(_candidate_fields(hit), query)
                     _audit_broll("candidate", provider="Pixabay", query=query, query_index=query_index + 1,
@@ -1499,12 +2291,27 @@ def fetch_pixabay_broll_reel(
         )
         decision = _editor_keyword_decision(_candidate_fields(hit), source_query, visual)
         if not decision.get("accepted"):
-            if decision.get("reason") == "clip_unrelated_below_floor":
+            if decision.get("reason") == "visual_similarity_below_threshold":
                 _record_query_feedback(source_query, "visual_rejected")
             _audit_broll(
                 "candidate_rejected", query=source_query, asset_id=str(video_id),
                 reason=decision.get("reason"), visual_relevance=visual,
             )
+            # 只有「明顯無關」（CLIP < 0.10 或無關類別）才進全域黑名單：
+            # 0.10–0.22 的弱相關素材換個查詢可能合用，全域黑名單會誤殺；
+            # 它們靠統一 0.22 門檻在每次選材時擋下即可，不必記進黑名單。
+            # 關鍵字未達標也不記——那支素材換個查詢可能合用。
+            clip_score = decision.get("clip_score")
+            clearly_unrelated = (
+                decision.get("reason") == "irrelevant_stock_category"
+                or (
+                    decision.get("reason") == "visual_similarity_below_threshold"
+                    and clip_score is not None
+                    and clip_score < CLIP_EDITOR_VETO_FLOOR
+                )
+            )
+            if clearly_unrelated:
+                record_broll_rejected(video_id, decision.get("reason") or "")
             continue
         _episode_used[orient].append(video_id)
         _episode_used_ids.add(video_id)
@@ -1547,50 +2354,25 @@ def fetch_pixabay_broll_reel(
                     print("[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片。")
                     return image_reel
 
-                # 照片先補足最多 180 秒；長段剩餘部分以原生動態簡報背景補齊，避免提前黑屏。
+                # 照片未覆蓋完整段長時不再以格子動態底片補尾（2026-12-13 修復
+                # 111 秒裸格子）：直接回傳部分真實素材，剩餘時間由投影片
+                # 停留承擔；素材少於 3 秒則視為無素材。
                 remainder = max(0.0, target_duration - image_duration)
-                width, height = _ORIENTATION_WH[orient]
-                reel_path = os.path.join(
-                    cache_path, f"reel_{orient}_image_fallback_{int(time.time() * 1000)}.mp4"
-                )
-                try:
-                    with tempfile.TemporaryDirectory(prefix="broll_image_fallback_") as work:
-                        fallback_path = os.path.join(work, "native_motion.mp4")
-                        concat_path = os.path.join(work, "concat.txt")
-                        subprocess.run(
-                            [
-                                "ffmpeg", "-y", "-f", "lavfi", "-i",
-                                f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                                "-vf",
-                                f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                                "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                                f"s={width}x{height}:fps=24,format=yuv420p",
-                                "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                                "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                            ],
-                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                        )
-                        _write_concat_list(concat_path, [image_reel, fallback_path])
-                        _concat_reencode(
-                            concat_path, reel_path, width, height, timeout=90,
-                        )
-                    final_duration = _probe_media_duration(reel_path)
-                    if final_duration is not None and final_duration + 0.15 >= target_duration:
-                        _episode_stats[orient]["success"] += 1
-                        _audit_broll(
-                            "image_only_fallback_selected",
-                            query=(queries[0] if queries else ""),
-                            duration_seconds=round(image_duration, 3),
-                            native_fallback_seconds=round(remainder, 3),
-                            query_count=len(queries),
-                            path=os.path.basename(reel_path),
-                        )
-                        return reel_path
-                except (OSError, subprocess.SubprocessError) as error:
+                if image_duration >= 3.0:
+                    _episode_stats[orient]["success"] += 1
                     _audit_broll(
-                        "image_fallback_concat_error", error=type(error).__name__,
-                        detail=str(getattr(error, "stderr", ""))[:500],
+                        "image_only_fallback_selected",
+                        query=(queries[0] if queries else ""),
+                        duration_seconds=round(image_duration, 3),
+                        uncovered_seconds=round(remainder, 3),
+                        query_count=len(queries),
+                        path=os.path.basename(image_reel),
                     )
+                    print(
+                        "[Pixabay B-Roll] 沒有合格影片，已改用通過 OpenCLIP 驗證的動態照片"
+                        f"（{image_duration:.1f}s / 目標 {target_duration:.1f}s，剩餘由投影片承擔）。"
+                    )
+                    return image_reel
         _episode_stats[orient]["failed"] += required
         print("[Pixabay B-Roll] 本地影片、線上影片與圖片都沒有找到合適素材，改用原生動態簡報。")
         return None
@@ -1605,25 +2387,49 @@ def fetch_pixabay_broll_reel(
     with tempfile.TemporaryDirectory(prefix="broll_reel_") as work:
         segment_paths = []
         elapsed = 0.0
-        for index, (source_path, hit, video_id, source_query, from_library, visual) in enumerate(selected):
+        # 串接規則（2026-12-13 修復 Shorts 取景跳變＋尾段遺失）：
+        # 1) 連續段優先取同一來源的連續片段（-ss 切分），避免換來源跳變；
+        # 2) 換來源時以主體尺度 gate，尺度比 >1.3× 拒用該候選；
+        # 3) 尾段不足 3 秒不再丟棄，≥1 秒就保留（B 輪 1.7 秒尾段被丟棄）。
+        candidate_queue = list(selected)
+        source_offsets = {}
+        prev_source_path = None
+        prev_scale = None
+        slot = 0
+        while elapsed < target_duration and candidate_queue:
             if broll_budget.exhausted("elapsed_seconds"):
                 _audit_broll("render_stopped", reason="episode_time_budget_exhausted", budget=broll_budget.snapshot())
                 break
-            remaining = target_duration - elapsed
-            if remaining <= 0:
-                break
+            # 優先：上一段同一來源還有剩餘長度時，取它的下一段連續片段。
+            chosen_index = None
+            if prev_source_path is not None:
+                for candidate_index, candidate in enumerate(candidate_queue):
+                    if candidate[0] != prev_source_path:
+                        continue
+                    offset = source_offsets.get(candidate[0], 0.0)
+                    duration = _probe_media_duration(candidate[0])
+                    if duration is not None and duration - offset >= _REEL_MIN_TAIL_SECONDS:
+                        chosen_index = candidate_index
+                        break
+            if chosen_index is None:
+                chosen_index = 0
+            source_path, hit, video_id, source_query, from_library, visual = candidate_queue.pop(chosen_index)
+            offset = source_offsets.get(source_path, 0.0)
             # Pixabay API 的 duration 可能是舊資料或四捨五入值；以下載檔案實測長度為準。
             source_duration = _probe_media_duration(source_path)
             if source_duration is None:
                 print(f"[Pixabay B-Roll] 無法確認素材實際長度，略過：{os.path.basename(source_path)}")
                 continue
-            segment_duration = min(clip_seconds, remaining, source_duration)
-            # 只採用至少 3 秒的完整片段；尾端不足 3 秒改由原生動態背景補齊。
-            if segment_duration < 3.0:
+            remaining_in_source = source_duration - offset
+            if remaining_in_source < _REEL_MIN_TAIL_SECONDS:
                 continue
-            segment_path = os.path.join(work, f"segment_{index:02d}.mp4")
+            remaining = target_duration - elapsed
+            segment_duration = min(clip_seconds, remaining, remaining_in_source)
+            if segment_duration < _REEL_MIN_TAIL_SECONDS:
+                continue
+            segment_path = os.path.join(work, f"segment_{slot:02d}.mp4")
             command = [
-                "ffmpeg", "-y", "-i", source_path,
+                "ffmpeg", "-y", "-ss", f"{offset:.3f}", "-i", source_path,
                 "-t", f"{segment_duration:.3f}",
                 "-vf",
                 f"scale={width}:{height}:force_original_aspect_ratio=increase,"
@@ -1635,61 +2441,84 @@ def fetch_pixabay_broll_reel(
                 subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=25)
             except (OSError, subprocess.SubprocessError):
                 continue
-            if os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0:
-                segment_paths.append(segment_path)
-                elapsed += segment_duration
-                successful_segments += 1
-                if not from_library:
-                    library_record = media_asset_library.register_asset_file(
-                        segment_path,
-                        media_type="video",
-                        provider="Pixabay",
-                        source_id=f"pixabay:{video_id}:{orient}",
-                        title=str(hit.get("tags") or source_query or ""),
-                        creator=str(hit.get("user") or ""),
-                        source_url=str(hit.get("pageURL") or ""),
-                        search_query=str(source_query or ""),
-                        tags=str(hit.get("tags") or ""),
-                        orientation=orient,
-                        duration_seconds=round(segment_duration, 3),
-                        license_name="Pixabay Content License",
-                        license_url="https://pixabay.com/service/license/",
-                        license_status="commercial_allowed_with_restrictions",
-                        attribution_required=False,
-                        auto_reuse=True,
+            if not (os.path.isfile(segment_path) and os.path.getsize(segment_path) > 0):
+                continue
+            # 換來源時取景 gate：主體尺度跳變 >1.3× 就拒用本段（不接、不記帳）。
+            segment_scale = _segment_subject_scale(segment_path)
+            if prev_source_path is not None and source_path != prev_source_path:
+                if not _reel_framing_compatible(prev_scale, segment_scale):
+                    _audit_broll(
+                        "reel_framing_rejected", query=source_query,
+                        asset_id=str(video_id), reason="subject_scale_jump",
+                        prev_scale=prev_scale, next_scale=segment_scale,
                     )
-                    library_key = (library_record or {}).get("asset_key", "")
-                    if library_record:
-                        media_asset_library.set_visual_screening(
-                            library_record, source_query, visual,
-                            "open_clip:ViT-B-32:laion2b_s34b_b79k",
-                        )
-                        media_asset_library.mark_asset_used(library_record)
-                else:
-                    library_key = str(hit.get("library_asset_key") or "")
-                relevance = _score_hit_relevance(hit, source_query)
-                segment_manifest.append({
-                    "provider": hit.get("provider", "Pixabay"),
-                    "asset_id": str(video_id),
-                    "title": str(hit.get("tags") or source_query or "").strip(),
-                    "creator": str(hit.get("user") or "").strip(),
-                    "source_url": str(hit.get("pageURL") or "").strip(),
-                    "search_query": str(source_query or ""),
-                    "orientation": orient,
-                    "duration_seconds": hit.get("duration"),
-                    "tags": str(hit.get("tags") or "").strip(),
-                    "local_file": os.path.basename(source_path),
-                    "license": hit.get("license") or "Pixabay Content License",
-                    "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
-                    "attribution_required_by_provider": False,
-                    "segment_seconds": round(segment_duration, 3),
-                    "library_asset_key": library_key,
-                    "reused_from_library": bool(from_library),
-                    "relevance_score": relevance["score"],
-                    "relevance_reason": relevance["reason"],
-                    "visual_relevance": visual,
-                })
-                _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
+                    try:
+                        os.remove(segment_path)
+                    except OSError:
+                        pass
+                    continue
+            segment_paths.append(segment_path)
+            elapsed += segment_duration
+            successful_segments += 1
+            prev_source_path = source_path
+            prev_scale = segment_scale
+            source_offsets[source_path] = offset + segment_duration
+            slot += 1
+            # 同一來源還有剩餘長度時，下一段優先續取（放回佇列前端）。
+            remaining_after = source_duration - source_offsets[source_path]
+            if remaining_after >= _REEL_MIN_TAIL_SECONDS and elapsed < target_duration:
+                candidate_queue.insert(0, (source_path, hit, video_id, source_query, from_library, visual))
+            if not from_library:
+                library_record = media_asset_library.register_asset_file(
+                    segment_path,
+                    media_type="video",
+                    provider="Pixabay",
+                    source_id=f"pixabay:{video_id}:{orient}",
+                    title=str(hit.get("tags") or source_query or ""),
+                    creator=str(hit.get("user") or ""),
+                    source_url=str(hit.get("pageURL") or ""),
+                    search_query=str(source_query or ""),
+                    tags=str(hit.get("tags") or ""),
+                    orientation=orient,
+                    duration_seconds=round(segment_duration, 3),
+                    license_name="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license/",
+                    license_status="commercial_allowed_with_restrictions",
+                    attribution_required=False,
+                    auto_reuse=True,
+                )
+                library_key = (library_record or {}).get("asset_key", "")
+                if library_record:
+                    media_asset_library.set_visual_screening(
+                        library_record, source_query, visual,
+                        "open_clip:ViT-B-32:laion2b_s34b_b79k",
+                    )
+                    media_asset_library.mark_asset_used(library_record)
+            else:
+                library_key = str(hit.get("library_asset_key") or "")
+            relevance = _score_hit_relevance(hit, source_query)
+            segment_manifest.append({
+                "provider": hit.get("provider", "Pixabay"),
+                "asset_id": str(video_id),
+                "title": str(hit.get("tags") or source_query or "").strip(),
+                "creator": str(hit.get("user") or "").strip(),
+                "source_url": str(hit.get("pageURL") or "").strip(),
+                "search_query": str(source_query or ""),
+                "orientation": orient,
+                "duration_seconds": hit.get("duration"),
+                "tags": str(hit.get("tags") or "").strip(),
+                "local_file": os.path.basename(source_path),
+                "license": hit.get("license") or "Pixabay Content License",
+                "license_url": hit.get("license_url") or "https://pixabay.com/service/license/",
+                "attribution_required_by_provider": False,
+                "segment_seconds": round(segment_duration, 3),
+                "library_asset_key": library_key,
+                "reused_from_library": bool(from_library),
+                "relevance_score": relevance["score"],
+                "relevance_reason": relevance["reason"],
+                "visual_relevance": visual,
+            })
+            _audit_broll("selected", query=source_query, provider=hit.get("provider", "Pixabay"), asset_id=str(video_id), title=str(hit.get("title") or hit.get("tags") or ""), relevance=relevance, visual_relevance=visual)
 
         if not segment_paths:
             _episode_stats[orient]["failed"] += required
@@ -1734,27 +2563,15 @@ def fetch_pixabay_broll_reel(
                     query_count=len(queries),
                     path=os.path.basename(image_reel),
                 )
+        # 剩餘時間不再以格子動態底片補尾（2026-12-13 修復 111 秒裸格子）：
+        # 真實素材到哪就停在哪，剩餘由投影片停留承擔；回傳部分成品。
         if remainder > 0.5:
-            fallback_path = os.path.join(work, "motion_fallback.mp4")
-            try:
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y", "-f", "lavfi", "-i",
-                        f"color=c={NATIVE_FALLBACK_BASE_COLOR}:s={width}x{height}:r=24:d={remainder:.3f}",
-                        "-vf",
-                        f"drawgrid=width=72:height=72:thickness=1:color={NATIVE_FALLBACK_GRID_COLOR},"
-                        "zoompan=z='min(zoom+0.00035,1.04)':d=1:"
-                        f"s={width}x{height}:fps=24,format=yuv420p",
-                        "-an", "-c:v", "libx264", "-preset", "ultrafast",
-                        "-crf", "27", "-pix_fmt", "yuv420p", fallback_path,
-                    ],
-                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45,
-                )
-                timeline_paths.append(fallback_path)
-            except (OSError, subprocess.SubprocessError) as error:
-                _episode_stats[orient]["failed"] += required
-                print(f"[Pixabay B-Roll] 原生動態補尾失敗，整段退回原生動態背景：{error}")
-                return None
+            _audit_broll(
+                "reel_partial_no_grid_fallback",
+                query=(queries[0] if queries else ""),
+                uncovered_seconds=round(remainder, 3),
+                covered_seconds=round(elapsed, 3),
+            )
         if len(timeline_paths) == 1:
             os.replace(concat_path, reel_path)
         else:
@@ -1768,9 +2585,12 @@ def fetch_pixabay_broll_reel(
                 print(f"[Pixabay B-Roll] 影片／圖片／簡報串接失敗，退回原生動態背景：{error}")
                 return None
 
-    # 最後再次量測成品，避免 FFmpeg 編碼、concat 或補尾異常造成畫面早於旁白結束。
+    # 最後再次量測成品。部分成品可以接受（2026-12-13 修復：不再為了湊滿
+    # 目標長度而生格子底片）：只要有 ≥3 秒真實素材就回傳，剩餘由投影片
+    # 停留承擔；少於 3 秒才視為無素材。
     final_duration = _probe_media_duration(reel_path)
-    if final_duration is None or final_duration + 0.15 < target_duration:
+    min_acceptable = min(3.0, target_duration)
+    if final_duration is None or final_duration + 0.15 < min_acceptable:
         _episode_stats[orient]["failed"] += required
         try:
             if os.path.isfile(reel_path):
@@ -1779,7 +2599,8 @@ def fetch_pixabay_broll_reel(
             pass
         print(
             f"[Pixabay B-Roll] 成品長度不足或無法驗證 "
-            f"({final_duration!r}s / 目標 {target_duration:.2f}s)，退回原生動態背景。"
+            f"({final_duration!r}s / 目標 {target_duration:.2f}s，至少需要 {min_acceptable:.1f}s 真實素材)，"
+            "退回原生動態背景。"
         )
         return None
 

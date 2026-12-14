@@ -373,6 +373,67 @@ class ProductionCore:
             "text": str(text or ""),
         }
 
+    def broll_record_has_blocked_asset(self, records):
+        """檢查一份 B-roll manifest／快取紀錄是否含有不得上片的素材。
+
+        records: manifest 列（list）或 {"source_assets": [...]}。
+        回傳 (blocked, reason)：任一素材命中黑名單（Pixabay ID／來源
+        URL／本地檔名／library key 任一身分），或其視覺證據帶有分數
+        卻未過統一 0.22 門檻（persisted 舊門檻 0.205 的 accepted 會先
+        以當下門檻重判），即視為 blocked。沒有分數的圖片列（維基實體
+        圖、已在來源處過 0.22 門檻的圖片）不在此檢查——它們在選材時
+        已把關，這裡無法再驗。
+        """
+        from media.broll_constants import is_rejected_asset
+        from media.broll_visual_relevance import normalise_visual_evidence
+
+        if isinstance(records, dict):
+            rows = records.get("source_assets") or []
+        else:
+            rows = records or []
+        checker = getattr(self.broll_engine, "is_broll_rejected", None)
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            asset_id = str(row.get("asset_id") or "")
+            library_key = str(
+                row.get("library_asset_key") or row.get("asset_key") or ""
+            )
+            try:
+                if callable(checker):
+                    blocked = bool(
+                        checker(asset_id, row.get("source_url"), row.get("local_file"))
+                        or (
+                            library_key
+                            and checker(library_key, row.get("source_url"), row.get("local_file"))
+                        )
+                        or (
+                            library_key
+                            and checker(f"library:{library_key}", None, None)
+                        )
+                    )
+                else:
+                    blocked = bool(
+                        is_rejected_asset(asset_id, row.get("source_url"), row.get("local_file"))
+                        or (
+                            library_key
+                            and is_rejected_asset(library_key, None, None)
+                        )
+                    )
+            except Exception:
+                blocked = False
+            if blocked:
+                return True, f"blacklisted:{asset_id or library_key}"
+            visual = row.get("visual_relevance") or {}
+            if isinstance(visual, dict) and isinstance(visual.get("score"), (int, float)):
+                checked = normalise_visual_evidence(visual)
+                if not checked.get("accepted"):
+                    return (
+                        True,
+                        f"visual_below_threshold:{asset_id or library_key}:{checked.get('score')}",
+                    )
+        return False, ""
+
     def resolve_scene_asset(
         self,
         keywords,
@@ -404,6 +465,14 @@ class ProductionCore:
                     return cached
                 self._scene_cache.pop(cache_key, None)
 
+        manifest_before = 0
+        manifest_getter = getattr(self.broll_engine, "get_episode_manifest", None)
+        if callable(manifest_getter):
+            try:
+                manifest_before = len(manifest_getter())
+            except Exception:
+                manifest_before = 0
+
         path = fetch_broll_reel(
             self.broll_engine,
             query,
@@ -418,6 +487,26 @@ class ProductionCore:
         )
         if not path:
             return None
+        # 防禦縱深（2026-12-13，run 49093969374；第五輪擴為雙檢查）：
+        # 引擎層的黑名單／類別過濾是第一道防線；共用解析層再核對一次本
+        # 次新入帳的素材——黑名單資產或視覺門檻未過的資產即使被引擎漏放，
+        # 也不進成片，改用原生動態畫面（run 49108840641：7 支低於 0.22
+        # 的素材照樣上片，就是因為解析層只查黑名單、不查視覺分數）。
+        # 快取重用路徑不走這裡（舊 reel 入帳時已核對過一次，manifest
+        # 無 reel 對應列可再查）；跨集快取場景另由 main_renderer 在重用
+        # 前以 broll_record_has_blocked_asset() 把關。
+        if callable(manifest_getter):
+            try:
+                new_rows = list(manifest_getter())[manifest_before:]
+            except Exception:
+                new_rows = []
+            blocked, reason = self.broll_record_has_blocked_asset(new_rows)
+            if blocked:
+                print(
+                    f"[{context or self.pipeline}] 場景素材在解析層被攔下"
+                    f"（{reason}），改用原生動態畫面。"
+                )
+                return None
         if not self._validate_video_asset(path):
             print(
                 f"[{context or self.pipeline}] 素材通過下載但未通過 ffprobe 影像串流驗證，"
@@ -493,10 +582,28 @@ class ProductionCore:
         integrity_extra=None,
         tolerance=1.25,
         reaction_report_pipeline=None,
+        sfx_cues=None,
     ):
-        """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity."""
+        """Shared main-output path: bed mix → host/reaction composite → ffprobe → integrity.
+
+        After the composite, the finished video's audio is mastered to −14 LUFS
+        (loudnorm + alimiter) and a mov_text subtitle track is muxed in, BEFORE
+        the final verification — so the verified file is the file that ships
+        (2026-12-13 修復響度 −20.69／−19.74 LUFS、無內嵌字幕、片尾墊音消失）。
+        """
         with StageTimer("audio_mix", pipeline=self.pipeline, output=output_label):
-            mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
+            mix_result = mix_audio(speech_path, mixed_audio_path, list(transition_times or []))
+        # 音效時間軸進 integrity 報告：優先用呼叫方傳入的 sfx_cues，其次用
+        # 混音回傳的解析結果，最後用 transition_times 現場解析。
+        resolved_sfx_cues = sfx_cues
+        if resolved_sfx_cues is None and isinstance(mix_result, list):
+            resolved_sfx_cues = mix_result
+        if resolved_sfx_cues is None:
+            try:
+                from media.audio import normalize_sfx_cues as _normalize_sfx_cues
+                resolved_sfx_cues = _normalize_sfx_cues(transition_times or [])
+            except Exception:
+                resolved_sfx_cues = []
 
         reactions = self.schedule_reactions(
             subtitle_events,
@@ -516,6 +623,51 @@ class ProductionCore:
                 subtitle_path=subtitle_path,
                 reaction_intervals=reactions,
             )
+
+        # 成片母帶＋內嵌字幕（在驗收之前完成，驗收量的是最終成品）。
+        # 母帶失敗是硬性失敗：必須讓 run 失敗，不能再把壞掉的響度／缺字幕
+        # 成片當成成功繼續跑（2026-12-13 重測：NameError 被吞掉，pipeline
+        # 卻自評 passed）。錯誤原因要帶訊息與行號，否則 job log 查不到根因。
+        final_audio_report = None
+        with StageTimer("final_audio_master", pipeline=self.pipeline, output=output_label):
+            try:
+                from media.audio import master_final_video_audio as _master_final_video_audio
+                # 字幕事件不要再加片頭偏移：四個管線（Daily／Mini Story／
+                # Special Topic／Tutorial）的 subtitle_events 都是成片時間軸
+                # （NarrationTimeline 從 intro 起算，第一個事件就在
+                # speech_start）。run 49093969374 在此又加一次 speech_start，
+                # 字幕軌整體偏移 +19.56s（首條 39.12s 才開始）。
+                # subtitle_time_offset 只留給口播相對時間軸的事件，現為 0。
+                final_audio_report = _master_final_video_audio(
+                    output_video_path,
+                    subtitle_events=subtitle_events,
+                    subtitle_time_offset=0.0,
+                )
+            except Exception as error:
+                import traceback
+                last_frame = traceback.extract_tb(error.__traceback__)[-1] if error.__traceback__ else None
+                location = (
+                    f"{last_frame.filename}:{last_frame.lineno}"
+                    if last_frame is not None else "unknown"
+                )
+                final_audio_report = {
+                    "status": "failed",
+                    "reason": (
+                        f"final_audio_master_error:{type(error).__name__}:"
+                        f"{error} ({location})"
+                    ),
+                    "subtitle_track": False,
+                    "outro_bed_tail_dbfs": None,
+                }
+                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{final_audio_report['reason']}")
+                raise RuntimeError(
+                    "成片母帶處理失敗，停止渲染："
+                    + str(final_audio_report["reason"])
+                ) from error
+            if not isinstance(final_audio_report, dict) or final_audio_report.get("status") != "ok":
+                reason = str((final_audio_report or {}).get("reason") or "unknown")
+                print(f"[{self.pipeline}] 成片母帶／字幕處理失敗：{reason}")
+                raise RuntimeError("成片母帶處理失敗，停止渲染：" + reason)
 
         with StageTimer("final_output_validation", pipeline=self.pipeline, output=output_label):
             verified_duration = verify_media_output(
@@ -538,6 +690,13 @@ class ProductionCore:
             ),
             "tts_timeline_verified": True,
             "final_video_verified": True,
+            "final_audio_mastering": final_audio_report,
+            "sfx_cues": [
+                {"kind": str(cue.get("kind") or ""), "time_seconds": float(cue.get("time")),
+                 "gain": float(cue.get("gain"))}
+                for cue in (resolved_sfx_cues or [])
+                if isinstance(cue, dict) and cue.get("time") is not None
+            ],
         }
         integrity.update(dict(integrity_extra or {}))
         update_integrity_report(integrity, {"render_output": output_video_path})
@@ -550,6 +709,7 @@ class ProductionCore:
             "verified_duration": float(verified_duration),
             "expected_duration": float(expected_duration),
             "reaction_intervals": reactions,
+            "final_audio_mastering": final_audio_report,
         }
 
     def _record_output_validation(
@@ -595,17 +755,26 @@ class ProductionCore:
             )
         return dict(record)
 
-    def audit_outputs(self, report_path, outputs, *, default_tolerance=1.25):
+    def audit_outputs(self, report_path, outputs, *, default_tolerance=1.25,
+                      shorts_status=None):
         """Run the shared post-render visual/editorial audit and register accepted files.
 
         The audit report remains owned by the established B-roll/QA service. ProductionCore
         owns the programme-facing lifecycle and mirrors its authoritative ffprobe results
         into the same output registry used by render-time acceptance.
+        shorts_status is forwarded to the manifest so the QA gate can fail the
+        run when Shorts produced nothing (run 49108840641: no Shorts file,
+        yet the run reported success).
         """
         from media.broll_policy import attach_output_validation
 
+        # shorts_status 只在真的有 Shorts 狀態要傳時才帶上：不帶時呼叫簽名
+        # 與舊版完全相同（既有 mock 測試比對完整呼叫參數）。
+        extra = {}
+        if shorts_status is not None:
+            extra["shorts_status"] = shorts_status
         report = attach_output_validation(
-            report_path, outputs, default_tolerance=default_tolerance
+            report_path, outputs, default_tolerance=default_tolerance, **extra
         )
         validated = report.get("output_validation") or {}
         for label, specification in (outputs or {}).items():

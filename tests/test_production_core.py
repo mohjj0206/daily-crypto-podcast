@@ -120,11 +120,18 @@ class ProductionCoreTests(unittest.TestCase):
         def mux(**kwargs):
             events.append(("mux", kwargs["output_path"], kwargs["subtitle_path"]))
 
+        # 母帶用假的：本測試測的是 finalizer 的 mix/mux/驗收編排，不是真實
+        # mastering。round-3 起 finalize_narrated_output 會呼叫真實的
+        # master_final_video_audio，假路徑 final.mp4 不存在會報 missing_video
+        #（與 test_short_output.py 的同類修正相同做法）。
         with patch("media.production_core.build_reaction_intervals", return_value=reactions), \
              patch("media.production_core.write_reaction_report") as report, \
              patch("media.production_core.verify_media_output", return_value=123.0) as verify, \
              patch.object(core, "_record_output_validation") as record_validation, \
-             patch("scripts.content_integrity.update_integrity_report") as integrity:
+             patch("scripts.content_integrity.update_integrity_report") as integrity, \
+             patch("media.audio.master_final_video_audio",
+                   return_value={"status": "ok", "subtitle_track": True,
+                                 "outro_bed_tail_dbfs": None}):
             result = core.finalize_narrated_output(
                 speech_path="voice.mp3",
                 mixed_audio_path="mixed.mp3",

@@ -1,16 +1,65 @@
 import json
 import os
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.request
 import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.text import clean_slide_title
 from scripts.youtube_metadata import REPORTING_POSITIONING, with_reporting_disclaimer
 from media.ffmpeg_utils import verify_media_output
+from media.short_strategy import short_topic_headline, shorten_short_beat_text
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+
+
+VALID_PRIVACY_STATUSES = ("public", "unlisted", "private")
+
+
+def env_privacy_status():
+    """上傳隱私狀態：YT_PRIVACY_STATUS 環境變數，預設 unlisted。
+
+    正式派送由 workflow_dispatch 的 privacy_status 輸入帶入；排程觸發
+    無輸入時維持既有預設 unlisted（Mo 驗收後再決定公開）。非法值
+    一律退回 unlisted，絕不誤公開。
+    """
+    value = str(os.environ.get("YT_PRIVACY_STATUS") or "unlisted").strip().lower()
+    return value if value in VALID_PRIVACY_STATUSES else "unlisted"
+
+
+def probe_media_duration_seconds(path):
+    """ffprobe 讀實際媒體長度（秒）；讀不到回 None，呼叫端不得代填數字。"""
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        duration = float((result.stdout or "").strip())
+    except ValueError:
+        return None
+    return duration if duration > 0 else None
+
+
+def build_short_description_intro(today_str, duration_seconds=None):
+    """Shorts 說明欄首句：取實際片長。
+
+    run 49131675876：說明寫「50 秒快訊」，實際僅 10.872s。秒數一律取
+    實際成片 ffprobe 長度；量不到時不寫秒數，絕不寫推測數字。
+    """
+    if duration_seconds and float(duration_seconds) > 0:
+        return f"{today_str} 幣圈市場 {int(round(float(duration_seconds)))} 秒快訊。"
+    return f"{today_str} 幣圈市場快訊。"
 
 
 def write_publish_bundle(
@@ -51,10 +100,30 @@ def write_publish_bundle(
 
 
 def _write_metadata(section, title, description, mode):
-    description = _safe_description(description)
+    """寫 youtube_metadata.txt：本地驗收／手動取用檔，寫完整說明欄。
+
+    run 49108840641 教訓：這裡曾套用 _safe_description 的 5000 位元組
+    上限，檔案只剩 4,701／17,422 字（27%），在署名條目中間斷掉，無
+    章節／數據／hashtag，無法直接取用。檔案不是上傳 payload（上傳另
+    走 _insert_video 的 _safe_description 字數上限），必須寫全文；寫
+    完讀回驗證，缺失即大聲失敗。
+    """
+    description = _clean_description_text(description)
+    section_text = f"{section}標題：\n{title}\n\n{section}說明欄與章節時間軸：\n{description}\n\n"
     with open("youtube_metadata.txt", mode, encoding="utf-8") as metadata_file:
-        metadata_file.write(f"{section}標題：\n{title}\n\n")
-        metadata_file.write(f"{section}說明欄與章節時間軸：\n{description}\n\n")
+        metadata_file.write(section_text)
+    with open("youtube_metadata.txt", encoding="utf-8") as metadata_file:
+        written = metadata_file.read()
+    missing = []
+    if f"{section}標題：" not in written:
+        missing.append("標題")
+    if description and description not in written:
+        missing.append("說明欄全文")
+    if missing:
+        raise RuntimeError(
+            f"youtube_metadata.txt 寫入不完整（缺少：{'、'.join(missing)}）:"
+            "該檔不可直接取用，請檢查寫入路徑。"
+        )
 
 
 def _print_studio_links(video_id):
@@ -98,13 +167,25 @@ def _safe_tags(tags):
     return kept
 
 
-def _safe_description(description):
-    """清理 YouTube 說明欄：移除禁用字元並限制 UTF-8 長度不超過 5000 bytes。"""
+def _clean_description_text(description):
+    """清理說明欄禁用字元（不截斷）：本地檔案用，全文保留。"""
     text = str(description or "").replace("<", "").replace(">", "")
     text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
-    encoded = text.encode("utf-8", errors="replace")
-    if len(encoded) > 5000:
-        text = encoded[:5000].decode("utf-8", errors="ignore").rstrip()
+    return text.strip()
+
+
+def _safe_description(description):
+    """清理 YouTube 說明欄：移除禁用字元並限制長度不超過 5000 字元。
+
+    YouTube 上限是 5000 個字元，不是 5000 位元組：舊版以 UTF-8 位元組
+    截斷，中文說明欄只剩約 1,600 字就被切斷（run 49108840641 的
+    youtube_metadata.txt 只剩 27% 正是同一行程式造成）。上傳 payload
+    仍以此函式截斷；本地 youtube_metadata.txt 另走 _write_metadata
+    的全文寫入，不受此限。
+    """
+    text = _clean_description_text(description)
+    if len(text) > 5000:
+        text = text[:5000].rstrip()
     return text.strip()
 
 
@@ -279,18 +360,43 @@ def build_youtube_client(*, default=False):
 
 
 def _build_engagement_comment(cur_p, btc_pct, fng_num, show_dca):
-    """根據當日行情產生一則互動二選一留言文字。"""
+    """根據當日行情產生一則互動二選一留言文字。
+
+    數字一律是劇本數字（呼叫端傳劇本價，見 build_and_upload）；二選一不得
+    提 DCA／定投／定期定額（Mo 2026-12-12 決定：DCA 帳本不需要，影片與
+    留言都不提）。show_dca 分支保留介面相容，但同樣不提定投。
+    btc_pct 是 TaggedPercent／裸 float／None：方向詞（強勢上漲／明顯回落）
+    只從 24H 價格漲跌語意推導；成交量增幅改寫中性句（只陳述成交量事實，
+    不斷言漲跌——run 49131675876：+52.65% 是成交量增幅，舊模板卻寫
+    「強勢上漲」，與口播「價格下跌 27.20%」完全相反）；語意不明時只寫
+    現價，不斷言方向。
+    """
+    from scripts.formatting import PCT_KIND_SPOT_VOLUME_CHANGE, normalize_pct_arg
+
+    tagged = normalize_pct_arg(btc_pct)
     if show_dca:
         return (
             f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}！\n\n"
-            "你這個月選擇「繼續定期定額、不管短線波動」還是「暫停一個月先觀望」？\n"
+            "你現在的選擇是「逢低分批進場」還是「空手觀望、等待更明確訊號」？\n"
             "留言告訴比特汪與以太喵，讓我們一起追蹤你的策略！👇"
         )
-    direction = "強勢上漲" if btc_pct >= 1.5 else ("明顯回落" if btc_pct <= -1.5 else "橫盤震盪")
     fear_clause = f"，恐慌貪婪指數 {fng_num}" if fng_num is not None else ""
+    if tagged is not None and tagged.kind == PCT_KIND_SPOT_VOLUME_CHANGE:
+        return (
+            f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}，{tagged.display_text()}{fear_clause}！\n"
+            "你現在的策略是「逢低分批買進」還是「空手觀望、等待更明確訊號」？\n"
+            "留言告訴比特汪與以太喵！👇 #幣看深潛"
+        )
+    if tagged is not None:
+        direction = "強勢上漲" if tagged.value >= 1.5 else ("明顯回落" if tagged.value <= -1.5 else "橫盤震盪")
+        return (
+            f"🐾 今天 BTC {direction}（{tagged.signed_text}）{fear_clause}！\n"
+            "你現在的策略是「逢低分批買進」還是「空手觀望、等待更明確訊號」？\n"
+            "留言告訴比特汪與以太喵！👇 #幣看深潛"
+        )
     return (
-        f"🐾 今天 BTC {direction}（{btc_pct:+.2f}%）{fear_clause}！\n"
-        "你現在的策略是「繼續紀律定投、逢低加碼」還是「空手觀望、等待更明確訊號」？\n"
+        f"🐾 今天 BTC 站在 {presentation.format_usd(cur_p)}{fear_clause}！\n"
+        "你現在的策略是「逢低分批買進」還是「空手觀望、等待更明確訊號」？\n"
         "留言告訴比特汪與以太喵！👇 #幣看深潛"
     )
 
@@ -503,15 +609,16 @@ def upload_episode_outputs(
     }
 
 def build_daily_short_title(sdata):
-    """Shorts 標題必須直接對應短片主題，不以行情數字或恐慌指數充當標題。"""
-    details = (sdata or {}).get("slide_news_details") or []
-    topic = ""
-    if details and isinstance(details[0], dict):
-        topic = details[0].get("slide_title") or ""
-    if not topic:
-        topic = (sdata or {}).get("ai_title") or (sdata or {}).get("video_title") or ""
+    """Shorts 標題必須直接對應短片主題，不以行情數字或恐慌指數充當標題。
 
-    topic = presentation.sanitize_text(topic)
+    主題來源與口播 headline 共用 short_topic_headline（見
+    media/short_strategy）：editorial_lead → core_conflict → 第一張
+    投影片標題。run 49131675876 的標題取第一張投影片（Hylo），口播卻是
+    本集核心主軸（RSI 極度超賣）——標題改跟口播走（選項 b），因為
+    Shorts 是本集核心預告，不是第一則新聞的預告。超長標題在分句處斷開，
+    不得句中硬截。
+    """
+    topic = short_topic_headline(sdata, clean_slide_title)
     topic = re.sub(r"^【幣看深潛】\s*", "", topic)
     topic = re.sub(r"\s*[（(]\d{4}年?\d{1,2}月?\d{1,2}日?[）)]\s*$", "", topic)
     topic = re.sub(r"\s+", " ", topic).strip(" ｜|：:，,。")
@@ -521,7 +628,9 @@ def build_daily_short_title(sdata):
     suffix = " #Shorts"
     max_topic_length = 95 - len(suffix)
     if len(topic) > max_topic_length:
-        topic = topic[:max_topic_length].rstrip(" ｜|：:，,。")
+        topic = shorten_short_beat_text(topic, max_chars=max_topic_length).strip(
+            " ｜|：:，,。"
+        ) or topic[:max_topic_length].rstrip(" ｜|：:，,。")
     return f"{topic}{suffix}"
 
 
@@ -544,7 +653,7 @@ def upload_short_video(
         raise RuntimeError("上傳 Shorts 前必須提供與短片主題一致的標題。")
     if description is None:
         short_description = with_reporting_disclaimer(
-            f"{today_str} 幣圈市場 50 秒快訊。\n\n"
+            f"{build_short_description_intro(today_str, probe_media_duration_seconds(short_path))}\n\n"
             + (f"▶️ 完整市場解析：{main_video_url}\n\n" if main_video_url else "")
             + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
             + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
