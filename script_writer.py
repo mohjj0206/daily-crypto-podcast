@@ -180,6 +180,42 @@ BRAND_NAME = "幣看深潛"
 DAILY_SERIES_SUBTITLE = "幣看深潛｜每日晨報"
 VIDEO_TITLE_MAX_CHARS = 50
 OPENING_30S_CHARS = 150  # 開頭 30 秒口播約 150 字（中文口播約每秒 5 字）
+
+# 頻道檢討改進（Mo 2026-12-15 核准）：留存 14.2%→20%+、CTR 2.3%→約 4%。
+# 開頭重排：前 30 秒先給結論＋最衝突數字，再進細節；每段先講結論。
+# 標題前置：數字與衝突放標題前段，手機列表一眼看懂跟自己有關。
+OPENING_CONCLUSION_RULE = (
+    "開頭重排（留存規則）：前 30 秒口播必須先給本集結論和最衝突的一個數字，"
+    "讓觀眾立刻知道跟自己有什麼關係，再進片頭銜接與細節；禁止先寒暄、"
+    "先鋪陳背景才講結論。每個段落同樣先講結論、再給證據與限制。"
+)
+TITLE_FRONTLOAD_RULE = (
+    "標題前置（CTR 規則）：標題前 15 字內必須出現關鍵數字或明確衝突"
+    "（例如金額、百分比、漲跌對比），不要把數字埋在標題後段；"
+    "縮圖大字最多 5 字、手機 360px 可讀。"
+)
+_TITLE_FRONTLOAD_CHARS = 15
+_CONFLICT_MARKERS = ("跌", "漲", "爆", "洗", "破", "守", "反", "卻", "但", "誰", "？", "?")
+_NUMBER_RE = re.compile(r"[0-9０-９]|億|萬|%|％")
+
+
+def check_title_frontload(title):
+    """標題前段是否含數字或衝突（CTR 規則，警告級不阻擋發布）。"""
+    head = _clean_title_for_keywords(title)[:_TITLE_FRONTLOAD_CHARS]
+    has_number = bool(_NUMBER_RE.search(head))
+    has_conflict = any(m in head for m in _CONFLICT_MARKERS)
+    ok = has_number or has_conflict
+    return {"ok": ok, "head": head, "has_number": has_number,
+            "has_conflict": has_conflict,
+            "reason": "" if ok else "標題前 15 字無關鍵數字或衝突，CTR 規則未達標"}
+
+
+def check_opening_conclusion_first(full_script):
+    """開頭 30 秒是否含數字（結論＋衝突數字先行，警告級）。"""
+    opening = _opening_spoken_text(full_script)
+    has_number = bool(_NUMBER_RE.search(opening))
+    return {"ok": has_number, "has_number": has_number,
+            "reason": "" if has_number else "開頭 30 秒口播無關鍵數字，結論先行規則未達標"}
 SUBSTANTIVE_NEWS_MIN_CHARS = 120  # 實質新聞：正文或摘要至少 120 字
 
 # 誇大承諾用語：標題不得出現保證漲跌、必定創新高之類說法。頻道立場是
@@ -398,10 +434,11 @@ def generate_title_candidates(editorial_brief, use_api=True):
         "每個候選含 title 與 hook（hook 是標題開頭的鉤子句，title 必須以 hook 開頭、50 字以內）。"
         "內容必須專業、準確、有根據：標題可以生動有趣，但不能聳動誤導、不能保證漲跌、"
         "不能寫「必定創新高」「保證獲利」這類誇大承諾，也不能為了搞笑刪掉必要的數據口徑與限制。"
-        f"本集主軸：{brief.get('editorial_lead') or ''}；"
-        f"核心矛盾：{brief.get('core_conflict') or ''}；"
+        + TITLE_FRONTLOAD_RULE
+        + f"本集主軸：{brief.get('editorial_lead') or ''}；"
+        + f"核心矛盾：{brief.get('core_conflict') or ''}；"
         f"原標題：{fallback_title}。"
-        "只輸出合法 JSON：{\"candidates\": [{\"title\": \"...\", \"hook\": \"...\"}]}"
+        + "只輸出合法 JSON：{\"candidates\": [{\"title\": \"...\", \"hook\": \"...\"}]}"
     )
     try:
         raw = str(
@@ -473,7 +510,8 @@ def select_packaging_title(candidates):
         pool = sorted(normalized, key=lambda item: len(item["title"]))
         reason = "fallback_shortest"
         warnings.append("沒有 50 字以內、無誇大承諾且含鉤子的合格候選，改用最短候選並記錄警告。")
-    chosen = min(pool, key=lambda item: len(item["title"]))
+    frontloaded = [i for i in pool if check_title_frontload(i["title"])["ok"]]
+    chosen = min(frontloaded or pool, key=lambda item: len(item["title"]))
     overpromise = check_title_overpromise(chosen["title"])
     if not overpromise["ok"]:
         warnings.append("選用標題含誇大承諾用語：" + "、".join(overpromise["flagged_phrases"]))
@@ -507,9 +545,15 @@ def build_packaging_check(title, full_script, selection=None):
         block_reasons.append(overpromise["reason"])
     if title_chars > VIDEO_TITLE_MAX_CHARS:
         block_reasons.append(f"標題 {title_chars} 字，超過 50 字上限")
+    frontload = check_title_frontload(title)
+    opening_first = check_opening_conclusion_first(full_script)
+    growth_warnings = [r["reason"] for r in (frontload, opening_first) if not r["ok"]]
     return {
         "title": title,
         "title_chars": title_chars,
+        "title_frontload": frontload,
+        "opening_conclusion_first": opening_first,
+        "growth_warnings": growth_warnings,
         "brand_prefix": f"【{BRAND_NAME}】",
         "series_subtitle": DAILY_SERIES_SUBTITLE,
         "selected_hook": selection.get("hook", ""),
@@ -1050,6 +1094,7 @@ def generate_script(mdata, dca_data, config):
 【反方證據與替代解釋】{editorial_brief.get('counter_evidence') or '依現有資料審慎檢查，不可捏造反方。'}
 【尚未確認的關鍵未知】{editorial_brief.get('unknowns') or '只標示會實質影響結論的未知，不補造數據。'}
 【開場鉤子】{editorial_brief.get('opening_hook')}
+【開頭重排｜留存規則】{OPENING_CONCLUSION_RULE}
 【雙主播口頭禪】{catchphrase_line}
 【雙主持人互動節奏｜HOST_PERSONA_BIBLE 第 4 節】
 對話依「比特汪逗哏丟梗提問→以太喵捧哏接梗吐槽→拆解證據→比特汪追問→以太喵補限制與反方→共同判斷」的節奏推進；開頭與段落轉折必須有逗捧互動，全集至少 5 處，每次互動都要推進理解，不是兩人輪流念稿。冷笑話只在不影響專業判斷處出現，笑點後寫「……」停頓，再由另一位主持人接一句自然反應（吐槽或接話），不要連續堆疊笑點；嚴肅風險段落不講冷笑話。判斷句用報導語氣：「證據顯示……」「還需要觀察……」，不得寫成專家給建議的口吻。不要使用 [pause] 標記，停頓只用「……」。
