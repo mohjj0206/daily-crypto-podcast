@@ -236,6 +236,15 @@ def check_safe_area(boxes: list[list[float]]) -> dict:
 
 # ---------- 繪製（全部在 SAFE_RECT 內，emphasis 0..1 逐項揭示） ----------
 
+def _rr(d, box, radius, **kw):
+    """安全圓角矩形：半徑不超過最小邊一半，小柱/小段不炸 PIL。"""
+    w, h = box[2] - box[0], box[3] - box[1]
+    if w <= 0 or h <= 0:
+        return
+    r = max(0, min(radius, int(min(w, h) // 2) - 1))
+    d.rounded_rectangle(box, r, **kw)
+
+
 def _canvas(title, source):
     img = Image.new("RGB", (W, H), _charts.BG)
     d = ImageDraw.Draw(img)
@@ -333,7 +342,7 @@ def _render_wow(spec, ct, emphasis):
     if ct == "translucent_card":
         img = _wow_bg(spec, blur=True, darken=0.55)
         d = ImageDraw.Draw(img, "RGBA")
-        d.rounded_rectangle([x0, y0 + 60, x1, y1 - 10], 36,
+        _rr(d, [x0, y0 + 60, x1, y1 - 10], 36,
                             fill=(10, 18, 36, 205))
         d.text((x0 + 70, y0 + 130), title,
                font=_charts._fit_font(d, title, x1 - x0 - 140, 72),
@@ -346,7 +355,7 @@ def _render_wow(spec, ct, emphasis):
             d.text((x0 + 70, yy + 30), str(s.get("label", "")),
                    font=_charts._font(46), fill=soft, anchor="lm")
             bw = (x1 - x0 - 760) * values[i] / vmax * p
-            d.rounded_rectangle([x0 + 470, yy, x0 + 470 + bw, yy + 60],
+            _rr(d, [x0 + 470, yy, x0 + 470 + bw, yy + 60],
                                 14, fill=_charts.ACCENT if s.get("highlight")
                                 else _charts.TEAL)
             disp = _count_up(str(s.get("display") or s.get("value")),
@@ -376,7 +385,7 @@ def _render_wow(spec, ct, emphasis):
                       fill=_charts.ACCENT if i == cur else (120, 130, 150))
         return img
     if ct == "checklist_card":
-        d.rounded_rectangle([x0 + 180, y0 + 40, x1 - 180, y1 - 10], 36,
+        _rr(d, [x0 + 180, y0 + 40, x1 - 180, y1 - 10], 36,
                             fill=(250, 248, 242))
         d.text(((x0 + x1) // 2, y0 + 140), title,
                font=_charts._fit_font(d, title, x1 - x0 - 520, 76),
@@ -385,7 +394,7 @@ def _render_wow(spec, ct, emphasis):
         for i, s in enumerate(items[:4]):
             p = _reveal(i, len(items), emphasis)
             yy = y0 + 280 + i * 128
-            d.rounded_rectangle([x0 + 300, yy, x0 + 372, yy + 72], 16,
+            _rr(d, [x0 + 300, yy, x0 + 372, yy + 72], 16,
                                 outline=_charts.TEAL, width=6)
             if p > 0.5:
                 d.line([(x0 + 314, yy + 38), (x0 + 332, yy + 56),
@@ -447,7 +456,7 @@ def render_presentation(spec: dict, presentation: dict,
             if p <= 0:
                 continue
             yy = top + 40 + i * 130
-            d.rounded_rectangle([lx, yy, x1, yy + 104], 18,
+            _rr(d, [lx, yy, x1, yy + 104], 18,
                                 fill=(255, 255, 255))
             d.text((lx + 28, yy + 14), str(s.get("label", "")),
                    font=_charts._font(38), fill=_charts.MUTED)
@@ -488,7 +497,7 @@ def render_presentation(spec: dict, presentation: dict,
             bh = (abs(values[i]) / vmax) * (base_y - top - 130) * p
             color = (_charts.ACCENT if s.get("highlight")
                      else _charts.TEAL if values[i] >= 0 else _charts.DOWN)
-            d.rounded_rectangle([cx - slot * 0.3, base_y - bh,
+            _rr(d, [cx - slot * 0.3, base_y - bh,
                                  cx + slot * 0.3, base_y], 14, fill=color)
             disp = _count_up(str(s.get("display") or values[i]),
                              values[i], p)
@@ -510,7 +519,7 @@ def render_presentation(spec: dict, presentation: dict,
                 p = _reveal(i, len(series), emphasis)
                 seg = bw * abs(values[i]) / total * p
                 if seg > 4:
-                    d.rounded_rectangle([cursor, by, cursor + seg, by + 150],
+                    _rr(d, [cursor, by, cursor + seg, by + 150],
                                         12, fill=colors[i % len(colors)])
                 cursor += bw * abs(values[i]) / total
             for i, s in enumerate(series):
@@ -553,7 +562,7 @@ def render_presentation(spec: dict, presentation: dict,
             if p <= 0:
                 continue
             yy = top + 20 + i * 118
-            d.rounded_rectangle([x0 + 20, yy, x1 - 20, yy + 96], 18,
+            _rr(d, [x0 + 20, yy, x1 - 20, yy + 96], 18,
                                 fill=(255, 255, 255))
             d.ellipse([x0 + 48, yy + 18, x0 + 108, yy + 78],
                       fill=_charts.ACCENT if i == 0 else _charts.BAR_MUTED)
@@ -564,7 +573,7 @@ def render_presentation(spec: dict, presentation: dict,
                    font=_charts._font(48, i == 0), fill=_charts.INK,
                    anchor="lm")
             bar_w = (x1 - x0 - 900) * abs(float(s.get("value") or 0)) / vmax * p
-            d.rounded_rectangle([x0 + 640, yy + 30, x0 + 640 + bar_w, yy + 66],
+            _rr(d, [x0 + 640, yy + 30, x0 + 640 + bar_w, yy + 66],
                                 10, fill=_charts.TEAL if i else _charts.ACCENT)
             disp = _count_up(str(s.get("display") or s.get("value")),
                              float(s.get("value") or 0), p)
@@ -600,7 +609,7 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             cx0 = x0 + i * (card_w + 60)
             lift = int(26 * (1 - p))
-            d.rounded_rectangle([cx0, top + 90 + lift, cx0 + card_w,
+            _rr(d, [cx0, top + 90 + lift, cx0 + card_w,
                                  y1 - 60 + lift], 28, fill=(255, 255, 255),
                                 outline=_charts.ACCENT if s.get("highlight")
                                 else (220, 216, 204), width=6)
@@ -636,7 +645,7 @@ def render_presentation(spec: dict, presentation: dict,
             base = _charts.UP if v >= 0 else _charts.DOWN
             frac = 0.25 + 0.75 * min(1.0, abs(v) / vmax) * p
             color = tuple(int(247 + (c - 247) * frac) for c in base)
-            d.rounded_rectangle([cx0, cy0, cx0 + tw, cy0 + th], 24,
+            _rr(d, [cx0, cy0, cx0 + tw, cy0 + th], 24,
                                 fill=color,
                                 outline=_charts.ACCENT if s.get("highlight")
                                 else None, width=6)
@@ -656,7 +665,7 @@ def render_presentation(spec: dict, presentation: dict,
             cx0 = x0 + 20 if i == 0 else mid + 90
             cx1 = mid - 90 if i == 0 else x1 - 20
             lift = int(30 * (1 - p))
-            d.rounded_rectangle([cx0, top + 60 + lift, cx1, y1 - 60 + lift],
+            _rr(d, [cx0, top + 60 + lift, cx1, y1 - 60 + lift],
                                 32, fill=(255, 255, 255),
                                 outline=_charts.TEAL if i == 0
                                 else _charts.ACCENT, width=8)
@@ -710,7 +719,7 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             sx0 = x0 + 30 + i * sw
             sh = (140 + (abs(values[i]) / vmax) * (base_y - top - 320)) * p
-            d.rounded_rectangle([sx0, base_y - sh, sx0 + sw - 24, base_y],
+            _rr(d, [sx0, base_y - sh, sx0 + sw - 24, base_y],
                                 16, fill=_charts.ACCENT if s.get("highlight")
                                 else _charts.TEAL)
             disp = _count_up(str(s.get("display") or values[i]),
@@ -735,7 +744,7 @@ def render_presentation(spec: dict, presentation: dict,
             length = (x1 - mid - 560) * abs(v) / vmax * p
             color = _charts.UP if v >= 0 else _charts.DOWN
             x_end = mid + length if v >= 0 else mid - length
-            d.rounded_rectangle([min(mid, x_end), yy, max(mid, x_end),
+            _rr(d, [min(mid, x_end), yy, max(mid, x_end),
                                  yy + 74], 14, fill=color)
             tip = x_end + (44 if v >= 0 else -44)
             d.polygon([(x_end, yy - 14), (x_end, yy + 88),
@@ -757,12 +766,12 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             cx0 = x0 + (i % cols) * (tw + 40)
             cy0 = top + 20 + (i // cols) * (th + 30)
-            d.rounded_rectangle([cx0, cy0, cx0 + tw, cy0 + th], 22,
+            _rr(d, [cx0, cy0, cx0 + tw, cy0 + th], 22,
                                 fill=(255, 255, 255),
                                 outline=_charts.ACCENT if s.get("highlight")
                                 else (220, 216, 204), width=5)
             bh = (th - 170) * abs(values[i]) / vmax * p
-            d.rounded_rectangle([cx0 + tw / 2 - 56, cy0 + th - 96 - bh,
+            _rr(d, [cx0 + tw / 2 - 56, cy0 + th - 96 - bh,
                                  cx0 + tw / 2 + 56, cy0 + th - 96], 12,
                                 fill=_charts.ACCENT if s.get("highlight")
                                 else _charts.TEAL)
@@ -783,7 +792,7 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             cx0 = x0 + i * (cw + 50)
             lift = int(28 * (1 - p))
-            d.rounded_rectangle([cx0, top + 50 + lift, cx0 + cw,
+            _rr(d, [cx0, top + 50 + lift, cx0 + cw,
                                  y1 - 70 + lift], 28, fill=(255, 255, 255),
                                 outline=_charts.ACCENT if ev.get("highlight")
                                 else (220, 216, 204), width=6)
@@ -829,7 +838,7 @@ def render_presentation(spec: dict, presentation: dict,
         for i, s in enumerate(series[:3]):
             p = _reveal(i, len(series), emphasis)
             yy = top + 30 + i * 200
-            d.rounded_rectangle([x0 + 20, yy, chart_right - 30, yy + 168],
+            _rr(d, [x0 + 20, yy, chart_right - 30, yy + 168],
                                 24, fill=(255, 255, 255),
                                 outline=_charts.ACCENT if s.get("highlight")
                                 else (220, 216, 204), width=6)
@@ -891,9 +900,11 @@ def render_presentation(spec: dict, presentation: dict,
             d.line([(cx, _cy(hi)), (cx, _cy(lo))], fill=color, width=6)
             y_a, y_b = _cy(max(open_v, values[i])), _cy(min(open_v, values[i]))
             y_b = max(y_b, y_a + 18)
-            grow = (y_b - y_a) * p
-            d.rounded_rectangle([cx - slot * 0.28, y_b - grow,
-                                 cx + slot * 0.28, y_b], 8, fill=color,
+            grow = max(4.0, (y_b - y_a) * p)
+            _rr(d, [cx - slot * 0.28, y_b - grow,
+                                 cx + slot * 0.28, y_b],
+                                max(0, min(8, int(grow // 2) - 1)),
+                                fill=color,
                                 outline=_charts.ACCENT
                                 if s.get("highlight") else None, width=5)
             d.text((cx, y_a - 48), str(s.get("display") or ""),
@@ -930,7 +941,7 @@ def render_presentation(spec: dict, presentation: dict,
             if s.get("highlight"):
                 color = _charts.ACCENT
             _h = max(4.0, (y_b - y_a) * p)
-            d.rounded_rectangle([cx - slot * 0.3, y_b - _h,
+            _rr(d, [cx - slot * 0.3, y_b - _h,
                                  cx + slot * 0.3, y_b],
                                 max(0, min(10, int(_h // 2) - 1)), fill=color)
             if i:
@@ -1056,14 +1067,14 @@ def render_presentation(spec: dict, presentation: dict,
         s0 = series[0] if series else {}
         v = max(0.0, min(100.0, abs(float(s0.get("value") or 0))))
         cx, base_y, top_y = x0 + 420, y1 - 150, top + 90
-        d.rounded_rectangle([cx - 62, top_y, cx + 62, base_y], 62,
+        _rr(d, [cx - 62, top_y, cx + 62, base_y], 62,
                             fill=(255, 255, 255),
                             outline=_charts.BAR_MUTED, width=6)
         fill_h = (base_y - top_y - 30) * v / 100 * emphasis
         color = _charts.DOWN if v < 30 else (
             (241, 196, 15) if v < 60 else _charts.UP)
         if fill_h > 8:
-            d.rounded_rectangle([cx - 44, base_y - 16 - fill_h,
+            _rr(d, [cx - 44, base_y - 16 - fill_h,
                                  cx + 44, base_y - 16], 44, fill=color)
         d.ellipse([cx - 105, base_y - 60, cx + 105, base_y + 150],
                   fill=color, outline=(255, 255, 255), width=8)
@@ -1088,7 +1099,7 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             cx0 = x0 + i * (cw + 50)
             lift = int(28 * (1 - p))
-            d.rounded_rectangle([cx0, top + 60 + lift, cx0 + cw,
+            _rr(d, [cx0, top + 60 + lift, cx0 + cw,
                                  y1 - 80 + lift], 32, fill=_charts.INK)
             d.text((cx0 + cw / 2, top + 190 + lift),
                    str(ev.get("time_label") or ev.get("label", "")),
@@ -1111,7 +1122,7 @@ def render_presentation(spec: dict, presentation: dict,
                 continue
             yy = top + 60 + i * 300
             lift = int(24 * (1 - p))
-            d.rounded_rectangle([x0 + 120, yy + lift, x1 - 220,
+            _rr(d, [x0 + 120, yy + lift, x1 - 220,
                                  yy + 240 + lift], 40, fill=(255, 255, 255),
                                 outline=_charts.TEAL if i == 0
                                 else _charts.ACCENT, width=7)
