@@ -296,7 +296,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, entity_match,
                             f"entity_hit:{','.join(entity_match.reasons)}")
         elif spec and density >= 2 and (
-                density >= 3 or not match or match.score < 8
+                density >= 3 or not match or match.score < 6
                 or spec["chart_type"] == "index_gauge"):
             # 數據幕優先真實素材＋數字 overlay（Mo：真實素材為主體，
             # 圖表只在數據真的密集/配不到素材/指數儀表時上）。同一素材
@@ -309,7 +309,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, match,
                             f"data_with_material:{','.join(match.reasons)}")
         elif len(numbers) == 1 and _is_impactful(numbers[0]) \
-                and not (match and match.score >= 8):
+                and not (match and match.score >= 6):
             scene["scene_type"] = "bignum"
             scene["bignum_spec"] = _bignum_spec(numbers[0], segment)
             scene["reason"] = f"single_impactful_number:{numbers[0].label_zh}"
@@ -317,10 +317,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, match,
                             f"keyword_match:{','.join(match.reasons)}")
         elif numbers:
-            primary = max(numbers, key=lambda n: n.confidence)
-            scene["scene_type"] = "bignum"
-            scene["bignum_spec"] = _bignum_spec(primary, segment)
-            scene["reason"] = "no_material_match:downgrade_bignum"
+            weak = pick_match(text, prev_asset_id, allow_weak=True)
+            if not weak:
+                topic_text = slide_texts.get(segment.get("slide"), "")
+                if topic_text and topic_text != text:
+                    weak = pick_match(topic_text, prev_asset_id,
+                                      allow_weak=True)
+            if weak:
+                assign_material(
+                    scene, weak,
+                    f"downgrade_weak_match:{','.join(weak.reasons)}")
+            else:
+                primary = max(numbers, key=lambda n: n.confidence)
+                scene["scene_type"] = "bignum"
+                scene["bignum_spec"] = _bignum_spec(primary, segment)
+                scene["reason"] = "no_material_match:downgrade_bignum"
         else:
             weak = pick_match(text, prev_asset_id, allow_weak=True)
             if not weak:
@@ -364,7 +375,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors
         matches = library.match(_match_text(scene["text"]),
                                 exclude_ids=exclude, limit=12,
-                                min_score=5 if allow_weak else 6)
+                                min_score=3 if allow_weak else 6)
         if not matches:
             topic = slide_texts.get(scene["_segment"].get("slide"), "")
             if topic:
