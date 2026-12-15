@@ -491,3 +491,56 @@ def write_tutorial_thumb(tutorial, *, presentation, get_system_font_path):
     )
     image.save("thumb_tutorial.jpg", "JPEG", quality=92)
     return "thumb_tutorial.jpg"
+
+
+# ── Shorts 直式縮圖（Mo 2026-12-15） ─────────────────────────────────
+# Studio 對 Shorts 縮圖做直式中央裁切：橫式 1280x720 左文右貓構圖
+# 左右文字會被裁掉。Shorts 縮圖一律直式 1080x1920，關鍵文字與貓臉
+# 全部落在中央安全區（左右各留 90px、上下避 Shorts UI），左右不放
+# 重要資訊。
+SHORTS_THUMB_SIZE = (1080, 1920)
+SHORTS_THUMB_SAFE_X = 90
+
+
+def build_shorts_vertical_thumb(lines, expression_path=None,
+                                brand="幣圈報報"):
+    """lines: [(文字, 顏色), ...] 由上而下置中大字；回傳 PIL Image。"""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+    width, height = SHORTS_THUMB_SIZE
+    image = Image.new("RGB", (width, height), "#070b14")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, width, 14), fill="#f59e0b")
+    font_path = next((p for p in _SYSTEM_CJK_FONT_PATHS
+                      if os.path.exists(p)), None)
+    max_text_width = width - 2 * SHORTS_THUMB_SAFE_X
+    y = 120
+    for text, color in lines:
+        text = str(text or "").strip()
+        if not text:
+            continue
+        size = 150
+        while size > 60:
+            font = ImageFont.truetype(font_path, size)
+            if _text_ink_width(draw, text, font) <= max_text_width:
+                break
+            size -= 6
+        font = ImageFont.truetype(font_path, size)
+        ink = _text_ink_width(draw, text, font)
+        x = (width - ink) // 2
+        stroke = max(4, size // 14)
+        draw.text((x, y), text, font=font, fill=color,
+                  stroke_width=stroke, stroke_fill="#000000")
+        y += int(size * 1.28)
+    if expression_path and os.path.exists(expression_path):
+        cat = Image.open(expression_path).convert("RGB")
+        cat_h = height - y - 170
+        cat = ImageOps.fit(cat, (width, cat_h),
+                           method=Image.Resampling.LANCZOS)
+        image.paste(cat, (0, y + 30))
+        draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(font_path, 54)
+    ink = _text_ink_width(draw, brand, font)
+    draw.text(((width - ink) // 2, height - 120), brand, font=font,
+              fill="#fbbf24", stroke_width=3, stroke_fill="#000000")
+    return image
