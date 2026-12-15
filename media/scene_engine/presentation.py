@@ -988,7 +988,7 @@ def render_presentation(spec: dict, presentation: dict,
     elif ct == "radar":
         # 雷達圖：多維比較（3-6 軸），多邊形逐幀展開
         n = len(series)
-        cx, cy, r = (x0 + x1) // 2 - 160, (top + y1) // 2 + 30, 260
+        cx, cy, r = (x0 + x1) // 2 - 160, (top + y1) // 2 + 70, 235
         for ring in (0.33, 0.66, 1.0):
             pts = [(cx + r * ring * math.cos(-math.pi / 2 + 2 * math.pi * i / n),
                     cy + r * ring * math.sin(-math.pi / 2 + 2 * math.pi * i / n))
