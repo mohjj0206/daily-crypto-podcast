@@ -280,6 +280,20 @@ def capture_failure_diagnostics(
     ]
     # Use the complete tail traceback; matched warnings may be recoverable B-roll failures.
     log_text = "\n".join(evidence.get("excerpt") or evidence.get("matched_error_lines") or [])
+    # Structured evidence beats log guessing: the publish-gate traceback goes
+    # to job stdout, not production_render.log, so a test-mode render that
+    # only stopped at the manual audio gate looked like an FFmpeg failure
+    # (run 49475456239). Feed this run's QA hard-failure codes to the
+    # classifier; ignore a stale QA report from another run.
+    qa_existing = _read_json(qa_path)
+    if isinstance(qa_existing, dict) and str(qa_existing.get("run_id")) == run_id:
+        hard_codes = [
+            str(item.get("code"))
+            for item in (qa_existing.get("hard_failures") or [])
+            if isinstance(item, dict) and item.get("code")
+        ]
+        if hard_codes:
+            log_text += "\n" + "\n".join(hard_codes)
     code, message = _classify_failure(
         build_outcome, job_status, log_text, failed_steps=failed_steps
     )
