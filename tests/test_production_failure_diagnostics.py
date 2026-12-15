@@ -177,6 +177,35 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         )
         self.assertEqual(code, "workflow_stage_failed")
 
+    def test_capture_uses_qa_hard_failure_codes_over_ffmpeg_log_noise(self):
+        """run 49475456239：render log 只有 ffmpeg 字樣、閘門 traceback 不在
+        log 內，分類須讀同 run QA hard_failures，不得誤報 media_render_failed。"""
+        import json as json_module
+        import tempfile
+        from pathlib import Path
+        from scripts.production_failure_diagnostics import capture_failure_diagnostics
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "production_render.log").write_text(
+                "ffmpeg version 6.1\n[STORY_SLIDE_LAYOUT_AUDIT] "
+                '{"truncated": false}\nchecks passed\n', encoding="utf-8")
+            (root / "production_qa_report.json").write_text(json_module.dumps({
+                "run_id": "999", "pipeline": "daily",
+                "hard_failures": [{"code": "manual_audio_review_pending"}],
+            }), encoding="utf-8")
+            snapshot = capture_failure_diagnostics(
+                pipeline="daily",
+                log_path=str(root / "production_render.log"),
+                report_path=str(root / "production_failure_report.json"),
+                qa_path=str(root / "production_qa_report.json"),
+                learning_path=str(root / "production_learning_report.json"),
+                history_path=str(root / "history.json"),
+                env={"JOB_STATUS": "failure", "BUILD_OUTCOME": "failure",
+                     "GITHUB_RUN_ID": "999", "TEST_MODE": "true"},
+            )
+            self.assertEqual(snapshot["failure_code"], "manual_audio_review_pending")
+
     def test_provider_rate_limit_is_still_classified_when_no_code_exception_exists(self):
         code, _ = _classify_failure(
             "failure",
