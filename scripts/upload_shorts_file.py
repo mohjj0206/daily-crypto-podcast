@@ -20,6 +20,10 @@ def main():
         ["Shorts", "比特幣", "BTC", "加密貨幣", "幣圈晨報"],
         "引流 Shorts", privacy_status=youtube_uploader.env_privacy_status(),
     )
+    thumb = os.environ.get("SHORTS_THUMBNAIL")
+    if thumb and os.path.exists(thumb):
+        youtube_uploader.upload_thumbnail(youtube, video_id, thumb)
+        print(f"Thumbnail set: {thumb}")
     print(f"Uploaded funnel Shorts: {video_id}")
     print(f"https://youtube.com/shorts/{video_id}")
 
