@@ -390,9 +390,7 @@
         "hashrate",
         "asic miner",
         "挖礦難度",
-        "礦工收入",
-        "山寨幣",
-        "龍頭"
+        "礦工收入"
       ],
       "entities": [
         "比特幣",
@@ -1273,9 +1271,7 @@
         "mining farm",
         "bitcoin mining",
         "hashrate",
-        "電力成本",
-        "山寨幣",
-        "盯盤"
+        "電力成本"
       ],
       "entities": [
         "比特幣",
@@ -1406,7 +1402,8 @@
       "sha256": "b1f652cedebf78d0c8ada4b57ee8698682d2f295903f53f7e9603a4a579ec800",
       "verified_frames": "目視：SEC 總部玻璃帷幕與街燈（無招牌入鏡），無浮水印",
       "categories": [
-        "regulation_us"
+        "regulation_us",
+        "leverage_risk"
       ]
     },
     {
@@ -1791,7 +1788,8 @@
       "height": 1276,
       "sha256": "e36c582ac4ca1892809e98449145c66d65ae689bdb3fbeb61af3e1ad5838cbdb",
       "categories": [
-        "asia_market"
+        "asia_market",
+        "market_price"
       ]
     },
     {
@@ -1810,8 +1808,7 @@
         "台灣監管",
         "台股走勢",
         "台灣投資人",
-        "台灣市場",
-        "晚安"
+        "台灣市場"
       ],
       "entities": [
         "台北101",
@@ -1828,7 +1825,8 @@
       "sha256": "a7c7ec95c189e250fc79602a2cbc014c56c283b0393a3c9cfd06750e6b8ba73e",
       "categories": [
         "asia_market",
-        "closing"
+        "closing",
+        "market_price"
       ]
     },
     {
