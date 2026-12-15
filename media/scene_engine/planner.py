@@ -704,12 +704,70 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     # 只給有 value 者，19 幕 presentation=None 反覆白底關鍵數字卡）。
     # 同集組合不重複、連續幕版型不同；真實素材幕不套圖表呈現。
     used_combos: list[str] = []
+    card_idx = [sc["index"] for sc in scenes
+                if sc["scene_type"] in ("chart", "bignum")]
+    section_no = 0
+    prev_slide = None
     for scene in scenes:
         scene["presentation"] = None
+        slide_now = scene.get("slide_title") or ""
+        is_section_start = bool(slide_now) and slide_now != prev_slide
+        if is_section_start:
+            section_no += 1
+        prev_slide = slide_now or prev_slide
         if scene["scene_type"] in ("chart", "bignum"):
             spec = presentation_spec_for_scene(scene)
+            # 情境提示（Mo 2026-12-15 驚艷手法進正式流程）：第一張
+            # 卡幕數字衝擊、段落首幕段落標題、最後一張卡幕清單卡。
+            if card_idx and scene["index"] == card_idx[-1] \
+                    and len(card_idx) > 2:
+                spec["_hint"] = "closing"
+            elif card_idx and scene["index"] == card_idx[0]:
+                spec["_hint"] = "opening"
+            elif is_section_start and section_no > 1:
+                spec["_hint"] = "section"
+                spec["_section_no"] = f"{section_no:02d}"
+                spec["_section_idx"] = section_no - 1
             pres = _presentation.choose_presentation(
                 spec, presentation_history or [], used_combos)
+            if pres["chart_type"] in _presentation.WOW_TECHNIQUES \
+                    and library is not None:
+                # 驚艷幕掛真實照片背景：只用未被其他幕用過的照片
+                # （素材一集一次不破例），人物/機構專屬圖不靠弱匹配上。
+                used_ids = {sc["asset_id"] for sc in scenes
+                            if sc.get("asset_id")}
+                used_ids |= {sc.get("bg_asset_id") for sc in scenes
+                             if sc.get("bg_asset_id")}
+                picked = None
+                for m in library.match(
+                        _match_text(f"{slide_now} {scene['text']}"),
+                        exclude_ids=used_ids, limit=8, min_score=6):
+                    cats = set(getattr(m.item, "categories", []) or [])
+                    if m.item.type != "photo" or (
+                            cats & {"person", "entity_specific"}
+                            and not m.has_entity_hit):
+                        continue
+                    picked = m.item
+                    break
+                if picked is None:
+                    # 類別相符的未用照片當背景層（壓暗模糊，不搶主體）
+                    want = set(scene_categories(scene["text"], slide_now))
+                    for item in library.by_type("photo"):
+                        cats = set(getattr(item, "categories", []) or [])
+                        if item.id in used_ids or cats & {
+                                "person", "entity_specific"}:
+                            continue
+                        if "closing" in cats and \
+                                spec.get("_hint") != "closing":
+                            continue
+                        if want & cats:
+                            picked = item
+                            break
+                if picked is not None:
+                    spec["bg_image"] = picked.path
+                    spec["bg_asset_id"] = picked.id
+                    scene["bg_asset_id"] = picked.id
+                    usage[picked.id] = usage.get(picked.id, 0) + 1
             scene["presentation"] = pres
             scene["presentation_spec"] = spec
             used_combos.append(pres["combo"])
