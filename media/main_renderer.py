@@ -763,7 +763,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "uniform_audio_rate": DAILY_TTS_PROFILE.get("uniform_audio_rate"),
         "voice_by_role": {"男": "cmn-TW-Wavenet-B", "女": "cmn-TW-Wavenet-A"},
         "fallback_voice_by_role": {"男": "cmn-TW-Standard-B", "女": "cmn-TW-Standard-A"},
-        "audio_config_pitch_by_role": {"男": -1.5, "女": 1.5},
+        "audio_config_pitch_by_role": {"男": 0.0, "女": 0.0},
         "ssml_pitch_by_emotion": {
             name: style.get("pitch") for name, style in presentation._EMOTION.items()
         },
