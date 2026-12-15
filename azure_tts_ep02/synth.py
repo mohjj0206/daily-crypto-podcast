@@ -1,4 +1,4 @@
-"""Azure TTS synth for BTC one-month outlook Shorts r2 (9 lines, HsiaoChen).
+"""Azure TTS synth for ETH upgrade trial Shorts 2026-12-15 (9 lines, HsiaoChen).
 Per-line SSML prosody + graded breaks. Run in GitHub Actions where
 AZURE_SPEECH_KEY / AZURE_SPEECH_REGION secrets exist. No key in code.
 Lines mirror azure_tts_ep02/lines.json.
@@ -6,16 +6,15 @@ Lines mirror azure_tts_ep02/lines.json.
 import glob, json, os, urllib.request, xml.sax.saxutils as xu
 
 LINES = [
-    # (pitch, rate, text)
-    ("+6%", "+18%", "比特幣一個月後，上看六萬，還是下看兩萬六？大跌之後，名人全都表態了！"),
-    ("+0%", "+14%", "先說現況。十二月初比特幣跌破五萬，低點約四萬零七百八十二，現在約四萬七千美元。"),
-    ("-5%", "+8%", "看跌最兇的是圖表分析師 Peter Brandt，十二月四日警告災難正在醞釀，第一目標三萬八，悲觀跌破兩萬六。"),
-    ("+0%", "+12%", "渣打銀行也下修了。Kendrick 十二月四日把年底目標從十萬砍到六萬，理由是人工智慧與量子威脅。"),
-    ("+2%", "+14%", "但也有人說跌完了。Bitrue 十二月八日認為四萬零七百八十二就是底部，十二月區間四萬二到五萬二。"),
-    ("+0%", "+14%", "大戶這邊，Saylor 十二月十一到十三日連續喊比特幣是安全的，還暗示再買入，不過買入消息待證實。"),
-    ("-2%", "+4%", "所以往後一個月，上看五萬二到六萬，下看三萬八，極端情境兩萬六。這是推估，不是投資建議。"),
-    ("+2%", "+12%", "喵的結論很簡單：不開槓桿、不追短線，長期持有、現貨分批，跌的時候照計畫買。"),
-    ("+7%", "+20%", "你站哪一邊？六萬派還是兩萬六派？留言告訴喵，記得訂閱，我們下集見！"),
+    ('+6%', '+18%', '以太坊升級啟動，價格卻跌破一千四？機構還連續十一週在賣！'),
+    ('+0%', '+14%', '先說升級。十二月十五日，Glamsterdam 升級在 Hoodi 測試網啟動，台灣時間十六日明晨三點十二分。'),
+    ('+2%', '+14%', '這次升級主打區塊建構和網路擴容，是以太坊主網升級前的關鍵測試。'),
+    ('-5%', '+10%', '但價格不買單。十二月十五日早上，以太幣約一千三百八十四美元，單日跌約百分之六點五。'),
+    ('+0%', '+12%', '機構更冷。美國以太幣現貨 ETF 連續十一週淨流出，累計約三十四億美元。'),
+    ('-2%', '+12%', '對照比特幣 ETF，上週還淨流入五億七千一百萬美元，資金明顯只抱比特幣。'),
+    ('-2%', '+8%', '所以升級是長期利多，短期資金卻還沒回來。這是推估，不是投資建議。'),
+    ('+2%', '+12%', '喵的結論：不開槓桿追升級行情，長期持有、現貨分批，等資金真的回流。'),
+    ('+7%', '+20%', '你覺得以太幣會跟上嗎？留言告訴喵，記得訂閱，我們下集見！'),
 ]
 
 # Graded breaks (mid-line only; trailing break would just pad the mp3):
@@ -51,7 +50,7 @@ def main():
                 "Ocp-Apim-Subscription-Key": key,
                 "Content-Type": "application/ssml+xml",
                 "X-Microsoft-OutputFormat": "audio-48khz-192kbitrate-mono-mp3",
-                "User-Agent": "btc-short-r2-azure",
+                "User-Agent": "eth-short-trial-azure",
             },
         )
         with urllib.request.urlopen(req, timeout=60) as r:
