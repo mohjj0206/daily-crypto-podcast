@@ -65,80 +65,22 @@ def _real_path_pitches(dialogues):
     return all_pitches
 
 
-def test_real_path_adjacent_jumps_within_2st_on_real_script():
-    """真實劇本走完整 TTS 路徑：相鄰句 SSML 跳變一律 ≤2.0st（新預算）。"""
-    from scripts.voice_text import MAX_ADJACENT_PITCH_JUMP_ST
-
-    assert MAX_ADJACENT_PITCH_JUMP_ST == 2.0
-    pitches = _real_path_pitches(_real_script_dialogues())
-    assert len(pitches) >= 90, f"子句太少：{len(pitches)}"
-    jumps = _adjacent_jumps(pitches)
-    assert max(jumps) <= 2.0 + 1e-9, (
-        f"相鄰跳變最大 {max(jumps):.2f}st 超過 2.0st 預算："
-        f"{sorted(jumps, reverse=True)[:5]}"
-    )
-    # 對比沒有被壓平成機器人：全片仍用 ≥4 種音高、跨度 ≥2.0st，
-    # 且語速／停頓的情緒對比還在（見 test_emotion_table_keeps_contrast）。
-    assert max(pitches) - min(pitches) >= 2.0, f"音高跨度被壓平：{pitches}"
-    assert len(set(pitches)) >= 4, f"音高種類太少：{sorted(set(pitches))}"
-
-
-def test_plan_matches_pronounced_build_end_pitch():
-    """plan 的模擬必須與真實 build 的結尾音高一致（逐句對話）。
-
-    Round-3 的 bug：plan 用原文模擬，build 收到的是 pronounce 後的讀法
-    （數字轉中文），data 句會改判 analytical（本劇本 8 句翻轉、種子誤差
-    1.5st）。本輪 plan 也在讀法後的子句上模擬，兩邊結尾音高必須一致。
-    """
+def test_real_script_ssml_has_no_pitch_or_rate():
+    """Mo 2026-12-15：真實劇本走完整 TTS 路徑，SSML 不含 pitch/rate。"""
     from scripts.voice_text import build_ssml_inner, plan_dialogue_pitches, pronounce_for_tts
+    dialogues=_real_script_dialogues()
+    plan=plan_dialogue_pitches(dialogues)
+    for (_r,text),seed in zip(dialogues,plan):
+        ssml=build_ssml_inner(pronounce_for_tts(text), prev_pitch_st=seed)
+        assert "pitch=" not in ssml and "rate=" not in ssml and "<emphasis" not in ssml
 
-    dialogues = _real_script_dialogues()
-    # 尾端加一句 dummy，讓最後一句對話的 plan 結尾音高也可觀測。
-    plan = plan_dialogue_pitches(list(dialogues) + [("男", "謝謝收看。")])
-    for index, ((_role, text), seed) in enumerate(zip(dialogues, plan)):
-        spoken = pronounce_for_tts(text)
-        pitches = _pitches(build_ssml_inner(spoken, prev_pitch_st=seed))
-        assert pitches, f"對話 {index} 沒有產生音高"
-        next_prev, next_prev2 = plan[index + 1]
-        assert abs(next_prev - pitches[-1]) <= 0.05, (
-            f"對話 {index} plan 結尾 {next_prev:+.1f}st ≠ "
-            f"實際 build 結尾 {pitches[-1]:+.1f}st：{text[:40]!r}"
-        )
-        # 第五輪：種子是 (prev, prev2) 二元組，prev2 必須等於該對話倒數第二個音高；
-        # 單子句對話則等於上一句對話的結尾音高（狀態機跨對話連續）。
-        # 全片第一句若只有一個子句，prev2 仍是 None（狀態機只走過一個音高）。
-        if next_prev2 is None:
-            assert len(pitches) == 1 and seed[0] is None, (
-                f"對話 {index} prev2 不應為 None：{pitches}"
-            )
-            continue
-        if len(pitches) >= 2:
-            expected_prev2 = pitches[-2]
-        elif seed[0] is not None:
-            expected_prev2 = seed[0]
-        else:
-            expected_prev2 = pitches[-1]
-        assert abs(next_prev2 - expected_prev2) <= 0.05, (
-            f"對話 {index} plan prev2 {next_prev2:+.1f}st ≠ "
-            f"實際 build 倒數第二音高 {expected_prev2:+.1f}st：{text[:40]!r}"
-        )
+def test_emotion_table_neutral():
+    from scripts.voice_text import _EMOTION
+    assert all(v["rate"]=="100%" and v["pitch"]=="+0.0st" for v in _EMOTION.values())
 
-
-def test_explicit_tag_alternation_stays_within_budget_through_real_path():
-    """[excited]/[serious] 交錯＋數字句，走 pronounce 後仍 ≤2.0st。"""
-    dialogues = [
-        ("女", "[excited]比特幣ETF終結六週流出！"),
-        ("男", "[serious]但是風險還在，槓桿部位要小心。"),
-        ("女", "比特幣現價47,795美元，24小時上漲2.82%。"),
-        ("男", "[serious]六週總共流出77.8億美元之後，終於轉正。"),
-        ("女", "[excited]資金真的回來了！"),
-        ("男", "你知道這代表什麼嗎？"),
-    ]
-    pitches = _real_path_pitches(dialogues)
-    jumps = _adjacent_jumps(pitches)
-    assert jumps, "沒有產生相鄰跳變可驗"
-    assert max(jumps) <= 2.0 + 1e-9, f"最大跳變 {max(jumps):.2f}st 超過 2.0st"
-
+def test_question_no_lift():
+    from scripts.voice_text import build_ssml_inner
+    assert "pitch=" not in build_ssml_inner("[serious]這項風險不能忽略。你知道這代表什麼嗎？")
 
 def test_clamp_limit_is_live_not_frozen_at_definition():
     """改 MAX 常數必須真的改行為（舊寫法把常數綁在預設參數上，改了也沒用）。"""
@@ -150,71 +92,6 @@ def test_clamp_limit_is_live_not_frozen_at_definition():
     assert clamp_adjacent_pitch(5.0, 2.0) == 4.0
     assert clamp_adjacent_pitch(5.0, 0.0, limit=3.0) == 3.0
     assert clamp_adjacent_pitch(1.0, None) == 1.0
-
-
-def test_emotion_table_keeps_contrast():
-    """情緒表收緊但沒壓平：跨度 3.5st、五種情緒音高各不相同，
-    語速 92%–100% 與停頓 90–360ms 的對比完整保留。"""
-    from scripts.voice_text import _EMOTION
-
-    pitches = [float(v["pitch"].removesuffix("st")) for v in _EMOTION.values()]
-    assert max(pitches) - min(pitches) == pytest.approx(3.5)
-    assert len(set(pitches)) == len(pitches) == 5
-    rates = sorted(int(v["rate"].removesuffix("%")) for v in _EMOTION.values())
-    assert rates[0] == 92 and rates[-1] == 100
-    breaks = sorted(int(v["break"].removesuffix("ms")) for v in _EMOTION.values())
-    assert breaks[0] == 90 and breaks[-1] == 360
-
-
-def test_question_lift_within_budget():
-    """問句抬升（+1.0st）接在嚴肅句後，跳變仍 ≤2.0st。"""
-    from scripts.voice_text import build_ssml_inner
-
-    ssml = build_ssml_inner("[serious]這項風險不能忽略。你知道這代表什麼嗎？")
-    pitches = _pitches(ssml)
-    assert len(pitches) >= 2
-    assert max(_adjacent_jumps(pitches)) <= 2.0 + 1e-9
-
-
-def test_chunk_seeds_chain_across_split():
-    """長對話切成多段 TTS chunk 後，接續種子不斷線（media/tts.py 真實 helper）。
-
-    舊行為：每段 chunk 都帶同一顆對話起始種子，第二段從頭重算，
-    chunk 邊界跳變不受夾限。本輪：plan_chunk_seeds 用 build_ssml_inner
-    本身探測上一段結尾音高，串成下一段的種子。
-    """
-    from media.tts import _split_tts_text, plan_chunk_seeds
-    from scripts.voice_text import build_ssml_inner
-
-    paragraph = (
-        "[serious]這項風險不能忽略，市場可能面臨大幅回調。"
-        "[excited]比特幣現貨ETF終結六週流出，資金回來了！"
-        "比特幣現價47,795美元，24小時上漲2.82%，一週漲了大約13.6%。"
-        "六週總共流出77.8億美元之後，這一週終於止血。"
-    )
-    long_text = " ".join([paragraph] * 20)
-    assert len(build_ssml_inner(long_text).encode("utf-8")) > 4500
-
-    def seeded_builder(value, uniform_audio_rate=False):
-        return build_ssml_inner(
-            value, uniform_audio_rate=uniform_audio_rate, prev_pitch_st=-1.5
-        )
-
-    chunks = _split_tts_text(long_text, seeded_builder)
-    assert len(chunks) >= 2, f"長對話應切成多段，只得到 {len(chunks)} 段"
-    seeds = plan_chunk_seeds(chunks, build_ssml_inner, -1.5)
-    assert len(seeds) == len(chunks)
-    assert seeds[0] == -1.5
-    # 第二段的種子必須等於第一段 SSML 的最後一個音高（接續，不是重算）。
-    first_pitches = _pitches(build_ssml_inner(chunks[0], prev_pitch_st=seeds[0]))
-    assert first_pitches, "第一段沒有產生音高"
-    assert seeds[1] == pytest.approx(first_pitches[-1])
-    # 全部 chunk 串起來的音高序列，相鄰跳變一律 ≤2.0st。
-    all_pitches = []
-    for chunk, seed in zip(chunks, seeds):
-        all_pitches.extend(_pitches(build_ssml_inner(chunk, prev_pitch_st=seed)))
-    assert all_pitches, "沒有產生任何音高"
-    assert max(_adjacent_jumps(all_pitches)) <= 2.0 + 1e-9
 
 
 def test_single_chunk_seed_unchanged():
