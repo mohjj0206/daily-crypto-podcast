@@ -297,7 +297,7 @@ def mobile_thumb_preview(image, width=360):
     return image.resize((int(width), height), Image.LANCZOS)
 
 
-def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, background_path=None, bottom_stats=None):
+def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, background_path=None, bottom_stats=None, avatar_path=None):
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     import subprocess
 
@@ -458,9 +458,12 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
                 text, font=font, fill="#ffffff" if prominent else "#e2e8f0",
             )
             cursor_x = text_x0 + ink_w + (12 + 20 if prominent else 12)
-    if avatar_box and not background_applied and os.path.exists("avatar.png"):
+    # 表情幀優先（Mo 2026-12-15：縮圖表情依情緒輪替，不再永遠同一張）；
+    # avatar_path 缺檔時 fallback 既有 avatar.png，不擋片。
+    _avatar_src = avatar_path if avatar_path and os.path.isfile(str(avatar_path)) else "avatar.png"
+    if avatar_box and not background_applied and os.path.exists(_avatar_src):
         left, top, box_w, box_h = avatar_box
-        with Image.open("avatar.png") as avatar:
+        with Image.open(_avatar_src) as avatar:
             avatar = avatar.convert("RGBA").resize((box_w, box_h), Image.LANCZOS)
             image.paste(avatar, (left, top), avatar)
         draw.rounded_rectangle(
