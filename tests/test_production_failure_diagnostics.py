@@ -59,6 +59,30 @@ class ProductionFailureDiagnosticsTests(unittest.TestCase):
         self.assertEqual(code, "slide_layout_validation_failed")
         self.assertIn("安全區", message)
 
+    def test_audit_json_false_fields_do_not_fake_layout_failure(self):
+        """runs 49471405741/49472709237：audit JSON 的 truncated:false 加上
+        smoke 行的 checks passed，曾被整份 log 子字串拼湊誤判版面失敗；
+        真正停點是 test mode 人工試聽閘門。"""
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            '[STORY_SLIDE_LAYOUT_AUDIT] {"slide": 3, "truncated": false}\n'
+            "[REVIDEO_SMOKE_TEST] PASS: geometry and contrast checks passed.\n"
+            "manual_audio_review_pending: 人工試聽待辦未完成",
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "manual_audio_review_pending")
+
+    def test_audit_line_passed_false_is_layout_failure(self):
+        code, message = _classify_failure(
+            "failure",
+            "failure",
+            '[STORY_SLIDE_LAYOUT_AUDIT] {"slide": 3, "passed": false}',
+            failed_steps=[{"id": "build_video", "outcome": "failure"}],
+        )
+        self.assertEqual(code, "slide_layout_validation_failed")
+        self.assertIn("安全區", message)
+
     def test_card_text_budget_error_is_classified_not_generic_workflow_failure(self):
         """run 49124385830：CardTextBudgetError 應分類為 slide_text_budget_failed，
         而不是 workflow_stage_failed。"""
