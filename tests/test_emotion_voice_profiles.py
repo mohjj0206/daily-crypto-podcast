@@ -1,4 +1,5 @@
-"""Regression tests for emotion-aware SSML voice delivery."""
+"""Mo 2026-12-15 定版：不改變音調。情緒標籤只影響自然停頓，
+SSML 不得含 pitch/rate 調整（取代舊 C 方案逐句變調）。"""
 
 import unittest
 
@@ -6,18 +7,7 @@ import presentation
 
 
 class EmotionVoiceProfileTests(unittest.TestCase):
-    def test_emotion_profiles_use_distinct_rate_pitch_and_pause(self):
-        # C scheme (2026-12-12)，2026-12-13 第四輪收緊：per-clause SSML 同時控制
-        # rate 與 pitch；語速跨度 8pt、音高跨度 3.5st（第三輪 5.5st、舊表 8.5st）。
-        # ≥2.8st 量測門檻已由自然度準則取代（實測相鄰句跳變 ≤3.0st、聽感自然；
-        # SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏）。
-        expected = {
-            "excited": ('rate="106%"', 'pitch="+2.5st"'),
-            "serious": ('rate="94%"', 'pitch="-2.0st"'),
-            "data": ('rate="96%"', 'pitch="-1.0st"'),
-            "analytical": ('rate="101%"', 'pitch="+0.5st"'),
-            "debate": ('rate="104%"', 'pitch="+1.8st"'),
-        }
+    def test_emotion_profiles_natural_pitch_uniform_rate(self):
         samples = {
             "excited": "[excited]市場出現超出預期的突破！",
             "serious": "[serious]但這個風險不能忽略。",
@@ -28,15 +18,16 @@ class EmotionVoiceProfileTests(unittest.TestCase):
         for emotion, sample in samples.items():
             with self.subTest(emotion=emotion):
                 ssml = presentation.build_ssml_inner(sample)
-                for fragment in expected[emotion]:
-                    self.assertIn(fragment, ssml)
+                self.assertNotIn("pitch=", ssml)
+                self.assertNotIn("rate=", ssml)
+                self.assertNotIn("<emphasis", ssml)
                 self.assertIn("<break time=", ssml)
 
-    def test_important_numeric_and_metric_clauses_are_slower_than_general_analysis(self):
-        data = presentation.build_ssml_inner("BTC 的 30 日 MVRV 指標是 1.2。")
-        analysis = presentation.build_ssml_inner("我們接著分析市場背後的資金流動。")
-        self.assertIn('rate="96%"', data)
-        self.assertIn('rate="101%"', analysis)
+    def test_numeric_and_analysis_same_rate(self):
+        for text in ("BTC 的 30 日 MVRV 指標是 1.2。", "我們接著分析市場背後的資金流動。"):
+            ssml = presentation.build_ssml_inner(text)
+            self.assertNotIn("rate=", ssml)
+            self.assertNotIn("pitch=", ssml)
 
 
 if __name__ == "__main__":
