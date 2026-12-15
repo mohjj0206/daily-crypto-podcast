@@ -77,12 +77,15 @@ _WRONG_DOG_NAME = re.compile(r"位元[汪犬]")
 # 放慢不加速）、pitch 標準差僅 0.64st。新表重新置中拉開，興奮/辯論加速
 # 抬高、嚴肅/數據放慢壓低；相鄰夾限（<=2.0st）與三句煞車不動，
 # 實測相鄰 <=3.0st 預算完整保留。
+# 2026-12-15 Mo 定版：不要改變音調。逐句 pitch/rate 情緒標記全部拿掉，
+# 維持曉晨/雲哲自然音調與統一語速，只保留自然句讀停頓；不演戲、
+# 不陰陽怪氣。_EMOTION 只留停頓差異，rate/pitch 恆為中性（相容舊呼叫端）。
 _EMOTION = {
-    "excited": {"rate": "106%", "pitch": "+2.5st", "break": "70ms"},
-    "serious": {"rate": "94%", "pitch": "-2.0st", "break": "220ms"},
-    "data": {"rate": "96%", "pitch": "-1.0st", "break": "190ms"},
-    "analytical": {"rate": "101%", "pitch": "+0.5st", "break": "110ms"},
-    "debate": {"rate": "104%", "pitch": "+1.8st", "break": "80ms"},
+    "excited": {"rate": "100%", "pitch": "+0.0st", "break": "90ms"},
+    "serious": {"rate": "100%", "pitch": "+0.0st", "break": "180ms"},
+    "data": {"rate": "100%", "pitch": "+0.0st", "break": "150ms"},
+    "analytical": {"rate": "100%", "pitch": "+0.0st", "break": "120ms"},
+    "debate": {"rate": "100%", "pitch": "+0.0st", "break": "100ms"},
 }
 # 相鄰句音高最大跳變（半音）：超過就夾限，讓聲音用滑的、不會用跳的。
 # 2.0st 是 SSML 側的預算，不是驗收門檻——驗收門檻仍是實測相鄰句 ≤3.0st；
@@ -465,13 +468,8 @@ def _iter_ssml_clauses(text):
 
 
 def _clause_target_pitch_st(clause, explicit_emotion):
-    """一句子句的目標音高（未夾限）：情緒表音高，問句再抬 +1.0st。"""
-    emotion = explicit_emotion or infer_emotion(clause)
-    is_question = bool(re.search(r"(?:嗎|呢|為什麼|難道)[？?]?$|[？?]$", clause.strip()))
-    style = _EMOTION[emotion]
-    return _parse_pitch_st(
-        "+1.0st" if is_question and emotion != "debate" else style["pitch"]
-    )
+    """目標音高恆為 0（Mo 2026-12-15：不改變音調，問句也不抬升）。"""
+    return 0.0
 
 
 def plan_dialogue_pitches(dialogues):
@@ -531,21 +529,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
             lambda match: match.group(0).replace(",", "").replace("，", "").replace("$", ""), spoken
         )
         spoken = html.escape(spoken, quote=False)
-        # 僅對純整數套用適度停頓與強調，不使用 <say-as interpret-as="cardinal">，
-        # 避免 Google Cloud TTS（cmn-TW）在相鄰小數或中文單位時靜默略過數字。
-        spoken = re.sub(
-            r"(?<![.\d])(\d{3,})(?![.\d])",
-            r'<break time="100ms"/><emphasis level="moderate">\1</emphasis>',
-            spoken,
-        )
-        spoken = re.sub(
-            r"(關鍵在於|真正重要的是|不能忽略|核心問題|"
-            r"但這不代表|反過來看|反過來|值得注意的是|最重要的是|"
-            r"原因在於|真正的問題|換句話說|需要注意的是|"
-            r"但是|可是|不過|然而)",
-            r'<emphasis level="strong">\1</emphasis>',
-            spoken,
-        )
+        # 不加 emphasis（Mo 2026-12-15：自然播報、不演戲）。
         # 反問句與疑問句要有可聽見的句尾抬升；句尾抬升與該句情緒的音高疊加在同一 prosody 內。
         # 問句抬升已由 +2.0st 壓到 +1.0st（Mo：聽感優先，抬太高更怪）。
         # 目標音高由 _clause_target_pitch_st 統一算（與 plan_dialogue_pitches 共用）。
@@ -553,15 +537,9 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         # Slew-rate 夾限＋動量煞車：本句音高不得超出上一句 ±MAX_ADJACENT_PITCH_JUMP_ST，
         # 且連續三句跨度不得超過 MAX_PITCH_DRIFT_3_CLAUSES_ST，聲音用滑的、不跳。
         # 與 plan_dialogue_pitches 共用 PitchSlewLimiter，兩邊永遠一致。
-        pitch_st = limiter_cell[0].clamp(
-            _clause_target_pitch_st(clause, explicit_emotion)
-        )
-        pitch = _format_pitch_st(pitch_st)
-        prosody = (
-            f'<prosody pitch="{pitch}">'
-            if uniform_audio_rate else
-            f'<prosody rate="{style["rate"]}" pitch="{pitch}">'
-        )
+        limiter_cell[0].clamp(_clause_target_pitch_st(clause, explicit_emotion))
+        # 不輸出 pitch/rate 屬性：聲線自然音調、統一語速（Mo 2026-12-15）。
+        prosody = "<prosody>"
         spoken = re.sub(r"([，、])", r'\1<break time="70ms"/>', spoken)
         spoken = re.sub(r"([。！？!?])", r'\1<break time="170ms"/>', spoken)
         # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
