@@ -226,7 +226,7 @@ def _resolve_voice_settings(role, voice_profile=None):
         "fallback_voice": fallback.get(role) or HOST_VOICE_PROFILE["fallback_male" if role == "男" else "fallback_female"],
         "azure_voice": AZURE_VOICE_PROFILE["male" if role == "男" else "female"],
         "azure_rate_percent": int(profile.get("azure_rate_percent", 18)),
-        "pitch": float(pitch_by_role.get(role, -1.5 if role == "男" else 1.5)),
+        "pitch": 0.0,  # Mo 2026-12-15：不改變音調，角色 pitch 恆 0
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "input_format": input_format,
         "timeout_seconds": max(5.0, float(profile.get("timeout_seconds", 30))),
@@ -345,7 +345,7 @@ def write_voice_delivery_audit(report_path, pipeline, dialogues, results, voice_
         "speaking_rate": float(profile.get("speaking_rate", 1.0)),
         "uniform_audio_rate": bool(profile.get("uniform_audio_rate", False)),
         "input_format": str(profile.get("input_format") or "ssml"),
-        "emotion_control": "SSML prosody pitch+rate per clause, clause pauses and emphasis; audioConfig base rate uniform 1.2x",
+        "emotion_control": "natural pitch and uniform rate, clause pauses only (Mo 2026-12-15)",
         "emotion_counts": dict(Counter(item["emotion"] for item in segments)),
         "speaker_counts": dict(Counter(item["speaker"] for item in segments)),
         "segment_count": len(segments),
