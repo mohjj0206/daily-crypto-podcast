@@ -204,13 +204,13 @@ CATEGORY_TRIGGERS: dict[str, tuple[str, ...]] = {
                      "降息", "生產者物價", "物價指數", "鷹派", "行事曆"),
     "regulation_us": ("監管", "委員會", "衍生品", "期貨", "傳統市場",
                       "代幣化", "法案", "會議結論", "開會"),
-    "ethereum_tech": ("以太坊", "以太幣", "測試網", "測試網路", "驗證者",
+    "ethereum_tech": ("測試網", "測試網路", "驗證者",
                       "抗量子", "量子", "基礎建設", "開發者", "錢包簽名",
                       "主網"),
     "bitcoin": ("山寨幣", "龍頭", "盯盤順序"),
     "asia_market": ("台股", "台灣市場", "香港市場", "亞洲股市", "港股"),
     "tech_stocks": ("半導體", "晶片", "輝達", "AI概念"),
-    "closing": ("今日結論", "結論是", "明天見", "下次見", "晚安",
+    "closing": ("今日結論", "明天見", "下次見", "晚安",
                 "感謝你的收看", "按讚", "訂閱"),
 }
 _CATEGORY_ZH = {
@@ -406,6 +406,10 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             item_categories = set(getattr(item, "categories", []) or [])
             if item_categories & {"person", "entity_specific"}:
                 continue
+            # 結尾專用素材（城市夜景/金融區空拍）保留給結尾幕，
+            # 不被中段盤面幕先消耗，免得結尾連續呆板卡。
+            if "closing" in item_categories and "closing" not in categories:
+                continue
             overlap = item_categories & set(categories)
             if not overlap:
                 continue
@@ -431,13 +435,23 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         都只配未用過的相關素材，配不到才回 None 由上層降級文字卡。
         """
         slide_title = str(segment.get("slide_title") or "")
+
+        def usable(match) -> bool:
+            # 特定人物/機構未被旁白實體提及時，不靠弱關鍵字/同主題
+            # 上片（鮑爾照片配利率週、Vitalik 配測試網同主題都誤導）。
+            if not match or match.item.id in set(exclude_ids or ()):
+                return False
+            cats = set(getattr(match.item, "categories", []) or [])
+            return match.has_entity_hit or not (
+                cats & {"person", "entity_specific"})
+
         weak = pick_match(text, prev_asset_id, allow_weak=True)
-        if weak and weak.item.id not in set(exclude_ids or ()):
+        if usable(weak):
             return weak, "downgrade_weak_match"
         topic_text = slide_texts.get(segment.get("slide"), "")
         if topic_text and topic_text != text:
             weak = pick_match(topic_text, prev_asset_id, allow_weak=True)
-            if weak and weak.item.id not in set(exclude_ids or ()):
+            if usable(weak):
                 return weak, "topic_inherit"
         match = category_match(text, slide_title,
                                exclude_ids={prev_asset_id, *exclude_ids}
