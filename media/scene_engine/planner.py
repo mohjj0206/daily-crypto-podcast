@@ -33,6 +33,19 @@ _KIND_ZH = {KIND_PRICE_USD: "價格", KIND_DATE_PRICE: "價格",
             KIND_PERCENT_CHANGE: "漲跌幅", KIND_AMOUNT_USD: "金額",
             KIND_INDEX: "指數", KIND_VOTE: "票數", KIND_COUNT: "數量"}
 
+# 圖表來源標籤（Mo 2026-12-15）：有真實外部來源才標來源名稱；
+# 數據由劇本整理、無單一外部來源時用品牌口吻「幣圈報報整理」，
+# 絕不把「數字取自本集旁白」這類內部語言畫到畫面上。
+_INTERNAL_SOURCE_PHRASES = ("本集旁白", "取自本集", "needs_material",
+                            "placeholder", "示意圖")
+
+
+def audience_source_note(segment: dict) -> str:
+    raw = str(segment.get("source_note") or "").strip()
+    if raw and not any(ph in raw for ph in _INTERNAL_SOURCE_PHRASES):
+        return raw if raw.startswith(("來源", "幣圈報報")) else f"來源：{raw}"
+    return "幣圈報報整理"
+
 
 def _displayable(numbers: list[SemanticNumber]) -> list[SemanticNumber]:
     return [n for n in numbers if n.confidence >= 0.6]
@@ -57,7 +70,7 @@ def _comparable_groups(numbers: list[SemanticNumber]) -> dict[str, list[Semantic
 
 def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     """由語意數字組 chart_spec；組不出來回 None（降級，不編數字）。"""
-    source_note = str(segment.get("source_note") or "數字取自本集旁白")
+    source_note = audience_source_note(segment)
     index_nums = [n for n in numbers if n.kind == KIND_INDEX]
     if index_nums:
         n = index_nums[0]
@@ -160,7 +173,7 @@ def _bignum_spec(n: SemanticNumber, segment: dict) -> dict:
     return {"title_zh": title, "display": n.label_zh, "value": n.value,
             "sub_zh": "・".join(sub_parts),
             "number": n.to_dict(),
-            "source_note": str(segment.get("source_note") or "數字取自本集旁白")}
+            "source_note": audience_source_note(segment)}
 
 
 def _estimate_duration(segment: dict) -> float:

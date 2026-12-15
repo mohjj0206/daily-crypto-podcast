@@ -20,7 +20,7 @@ SPECS = {
             {"label": "Solana", "value": -0.51, "display": "-0.51%",
              "highlight": False},
         ],
-        "source_note": "數字取自本集旁白"},
+        "source_note": "幣圈報報整理"},
     "price_change": {
         "chart_type": "price_change", "title_zh": "24 小時價格與漲跌",
         "series": [
@@ -29,12 +29,12 @@ SPECS = {
             {"label": "以太幣", "value": 1478, "display": "1,478 美元",
              "pct": 0.98, "pct_display": "+0.98%", "highlight": False},
         ],
-        "source_note": "數字取自本集旁白"},
+        "source_note": "幣圈報報整理"},
     "index_gauge": {
         "chart_type": "index_gauge", "title_zh": "恐懼貪婪指數",
         "series": [{"label": "恐懼貪婪指數", "value": 7,
                     "display": "恐懼貪婪指數 7", "highlight": True}],
-        "source_note": "數字取自本集旁白"},
+        "source_note": "幣圈報報整理"},
     "amount_compare": {
         "chart_type": "amount_compare", "title_zh": "金額對比",
         "series": [
@@ -43,7 +43,7 @@ SPECS = {
             {"label": "爆倉", "value": 4.11e7, "display": "4,110 萬美元",
              "highlight": False},
         ],
-        "source_note": "數字取自本集旁白"},
+        "source_note": "幣圈報報整理"},
 }
 
 
@@ -74,7 +74,7 @@ def test_subtitle_zone_is_clean(tmp_path):
 def test_render_bignum(tmp_path):
     out = Path(render_bignum(
         {"title_zh": "機構買入", "display": "超過 100 億美元",
-         "sub_zh": "本週", "source_note": "數字取自本集旁白"},
+         "sub_zh": "本週", "source_note": "幣圈報報整理"},
         tmp_path / "bignum.png"))
     img = Image.open(out)
     assert img.size == (WIDTH, HEIGHT)

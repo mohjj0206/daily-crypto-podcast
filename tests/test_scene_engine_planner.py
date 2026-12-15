@@ -201,3 +201,15 @@ def test_verify_check_scene_plan_flags_duplicates():
     assert check["duplicate_assets"] == ["a"]
     assert check["checks"]["no_duplicate_assets"] is False
     assert check["asset_usage"] == {"a": 2}
+
+
+def test_source_note_audience_wording():
+    # Mo 2026-12-15：畫面來源標籤不准出現內部語言。
+    from media.scene_engine.planner import audience_source_note
+    assert audience_source_note({}) == "幣圈報報整理"
+    assert audience_source_note(
+        {"source_note": "數字取自本集旁白"}) == "幣圈報報整理"
+    assert audience_source_note(
+        {"source_note": "CoinGecko"}) == "來源：CoinGecko"
+    assert audience_source_note(
+        {"source_note": "來源：美國勞工部"}) == "來源：美國勞工部"
