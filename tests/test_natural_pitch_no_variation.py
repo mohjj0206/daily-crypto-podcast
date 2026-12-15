@@ -22,6 +22,7 @@ def test_ssml_has_no_pitch_rate_or_emphasis():
         assert "pitch=" not in ssml, ssml
         assert "rate=" not in ssml, ssml
         assert "<emphasis" not in ssml, ssml
+        assert "<prosody" not in ssml, ssml
 
 
 def test_plan_pitches_all_zero():
