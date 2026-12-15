@@ -99,13 +99,18 @@ def test_no_consecutive_charts_and_real_ratio(tmp_path):
 
 
 def test_ratio_pass_converts_charts_back_to_material(tmp_path):
-    # 幾乎每幕都數據密集，但都有素材可配：占比修正應把圖表改回素材
-    segments = [_seg("塞勒增持比特幣")] + [
-        _seg("比特幣47,995美元漲0.39%，以太幣1,478美元漲0.98%，比特幣交易熱絡")
-        for _ in range(4)
+    # 幾乎每幕都數據密集，但都有未用過的素材可配：占比修正應把圖表
+    # 改回素材（同一素材一集只用一次，不能靠重複同一素材衝占比）
+    segments = [
+        _seg("塞勒增持比特幣"),
+        _seg("比特幣47,995美元漲0.39%，以太幣1,478美元漲0.98%，比特幣交易熱絡"),
+        _seg("恐懼貪婪指數7，以太坊網路活動增加，以太幣質押創新高"),
+        _seg("參議院以82票對14票通過，國會大廈外聚集群眾"),
+        _seg("聯準會維持利率不變，比特幣交易螢幕一片綠"),
     ]
     result = plan_episode(segments, _library(tmp_path))
     assert result["stats"]["real_ratio"] >= 0.6
+    assert result["stats"]["duplicate_asset_ids"] == []
 
 
 def test_downgrade_without_library(tmp_path):
@@ -137,3 +142,62 @@ def test_single_impactful_number_bignum(tmp_path):
         _library(tmp_path))
     assert scenes[1]["scene_type"] == "bignum"
     assert scenes[1]["bignum_spec"]["display"] == "高達 25 億美元"
+
+
+def test_same_asset_only_once_per_episode(tmp_path):
+    # Mo 2026-12-15：同一支影片素材反覆出現非常不應該，一集只用一次。
+    # 舊邏輯 max_reuse=3 會讓塞勒照片/交易影片各出現多次，本測試抓得到。
+    segments = []
+    for _ in range(4):
+        segments.append(_seg("塞勒增持比特幣，比特幣交易量放大"))
+        segments.append(_seg("聯準會官員談話，參議院召開聽證會"))
+        segments.append(_seg("以太坊網路升級，以太幣價格上漲"))
+    result = plan_episode(segments, _library(tmp_path))
+    usage = result["stats"]["asset_usage"]
+    assert usage, "應有素材被使用"
+    assert all(count == 1 for count in usage.values()), usage
+    assert result["stats"]["duplicate_asset_ids"] == []
+    assert not any(v.startswith("duplicate_assets")
+                   for v in result["violations"])
+    asset_ids = [s["asset_id"] for s in result["scenes"] if s["asset_id"]]
+    assert len(asset_ids) == len(set(asset_ids))
+
+
+def test_entity_repeat_downgrades_instead_of_repeating_photo(tmp_path):
+    # 同一人物被提多次：照片只上一次，後續幕改配其他素材或降級，
+    # 不准同一張照片反覆出現。
+    segments = [_seg("塞勒宣布增持比特幣"),
+                _seg("塞勒說比特幣是數位黃金，機構買入超過100億美元"),
+                _seg("塞勒再次受訪談比特幣財庫策略")]
+    result = plan_episode(segments, _library(tmp_path))
+    saylor_scenes = [s for s in result["scenes"]
+                     if s["asset_id"] == "saylor_photo"]
+    assert len(saylor_scenes) == 1
+
+
+def test_asset_history_rotates_across_episodes(tmp_path):
+    # 跨集輪替：昨天用過的素材今天降權，有替代時選沒用過的。
+    history = [{"date": "2026-12-14",
+                "asset_ids": ["btc_trading_video", "saylor_photo"]}]
+    segments = [_seg("塞勒增持比特幣，聯準會官員也談比特幣交易"),
+                _seg("參議院召開聽證會")]
+    result = plan_episode(segments, _library(tmp_path),
+                          asset_history=history)
+    # 第一幕三個實體命中：塞勒/交易影片昨天用過降權，選聯準會照片
+    assert result["scenes"][0]["asset_id"] == "fed_photo"
+
+
+def test_verify_check_scene_plan_flags_duplicates():
+    from media.scene_engine.verify import check_scene_plan
+    scenes = [
+        {"scene_type": "video", "asset_id": "a", "duration_sec": 10.0,
+         "shown_numbers": [], "numbers": []},
+        {"scene_type": "photo", "asset_id": "a", "duration_sec": 10.0,
+         "shown_numbers": [], "numbers": []},
+        {"scene_type": "chart", "asset_id": None, "duration_sec": 10.0,
+         "shown_numbers": [], "numbers": []},
+    ]
+    check = check_scene_plan(scenes)
+    assert check["duplicate_assets"] == ["a"]
+    assert check["checks"]["no_duplicate_assets"] is False
+    assert check["asset_usage"] == {"a": 2}

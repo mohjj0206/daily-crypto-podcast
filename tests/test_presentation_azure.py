@@ -150,3 +150,33 @@ def test_count_up_keeps_unit_and_preview_not_blank():
         emphasis=0.3)
     colors = img.getcolors(maxcolors=100000)
     assert colors and len(colors) > 5
+
+
+def test_animation_frames_at_full_fps_smooth(tmp_path):
+    # Mo 2026-12-15：簡報動畫鈍鈍卡卡。根因是圖表動畫只產 12fps 幀
+    # 再升頻到 30fps。預設必須與成片 30fps 一致，ramp 內幀數足夠，
+    # 且相鄰幀變化連續（無跳格：最大幀差不超過平均幀差的 3 倍）。
+    spec = {"chart_type": "amount_compare", "title_zh": "金額對比",
+            "series": [{"label": "淨流入", "value": 5.71e8,
+                        "display": "5.71億美元", "highlight": True},
+                       {"label": "淨流出", "value": 2.0e8,
+                        "display": "2億美元", "highlight": False}],
+            "source_note": "測試"}
+    manifest = P.render_presentation_frames(
+        spec, {"chart_type": "bar_compare", "layout": "full"},
+        tmp_path / "frames", emphasis_at_sec=0.5, ramp_sec=1.2)
+    assert manifest["fps"] == 30
+    # 0.5s 弱化 + 1.2s ramp，30fps 應有約 52 幀（12fps 只有約 21 幀）
+    assert len(manifest["frames"]) >= 45
+    from PIL import Image
+    diffs = []
+    prev = None
+    for path in manifest["frames"]:
+        im = Image.open(path).convert("L").resize((160, 90))
+        px = list(im.getdata())
+        if prev is not None:
+            diffs.append(sum(abs(a - b) for a, b in zip(px, prev)) / len(px))
+        prev = px
+    moving = [d for d in diffs if d > 0.01]
+    assert moving, "ramp 內應有連續變化"
+    assert max(moving) <= 3.0 * (sum(moving) / len(moving)) + 0.5

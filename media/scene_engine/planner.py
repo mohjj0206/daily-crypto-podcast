@@ -10,7 +10,10 @@
 
 約束修正 pass：真實素材時長占比 >=60%（不足時把圖表幕改回素材幕，
 保留最數據密集的圖表）、圖表不連續、第一幕必須真實素材、同一素材
-不連續重用且全集重用次數有上限。約束無法滿足時不假裝成功，
+一集只用一次（Mo 2026-12-15：同支影片素材反覆出現非常不應該，
+選材時排除已用素材；配不到未用過的相關素材就降級圖表／大數字，
+不重複湊數、不硬湊無關素材）。跨集依 asset_history 近幾集用量
+降權輪替，避免連續幾天同一素材。約束無法滿足時不假裝成功，
 plan_episode 的 violations 會明列。
 """
 from __future__ import annotations
@@ -169,8 +172,9 @@ def _estimate_duration(segment: dict) -> float:
 
 def plan_episode(segments: list[dict], library: Library | None, *,
                  min_real_ratio: float = 0.6,
-                 max_reuse: int = 3,
-                 presentation_history: list[dict] | None = None) -> dict:
+                 max_reuse: int = 1,
+                 presentation_history: list[dict] | None = None,
+                 asset_history: list[dict] | None = None) -> dict:
     """回傳 {scenes, stats, violations}。scenes 為幕計畫 list[dict]。"""
     segments = list(segments or [])
     # 同一分鏡（slide）的主題文字：抽象旁白（「費率貼地的好處是…」）本身
@@ -183,6 +187,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     slide_texts = {k: " ".join(v) for k, v in slide_texts.items()}
     usage: dict[str, int] = {}
     scenes: list[dict] = []
+    # 跨集輪替：近 3 集用過的素材降權（最近一集權重最高），
+    # 同分/接近時優先選沒用過的；實體專屬素材（如塞勒照片）仍可
+    # 勝出，但有同等實體替代時選較少用的。
+    recent_penalty: dict[str, float] = {}
+    for age, entry in enumerate(reversed((asset_history or [])[-3:])):
+        weight = (3.0, 2.0, 1.0)[age]
+        for aid in entry.get("asset_ids") or []:
+            recent_penalty[aid] = recent_penalty.get(aid, 0.0) + weight
+
+    def rank_matches(matches):
+        """依相關分數扣跨集重用懲罰排序（決定性，同輸入同輸出）。"""
+        return sorted(
+            matches,
+            key=lambda m: (-(m.score - 3.0 * recent_penalty.get(m.item.id, 0.0)),
+                           recent_penalty.get(m.item.id, 0.0), m.item.id))
 
     def _match_text(text: str) -> str:
         # 語意標籤：旁白講價格/漲跌但沒說「價格」二字時，仍應配盤面素材
@@ -205,10 +224,11 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if prev_asset_id:
             exclude.add(prev_asset_id)
         matches = library.match(_match_text(text), exclude_ids=exclude,
-                                limit=8,
+                                limit=12,
                                 min_score=3 if allow_weak else 6)
         if not matches:
             return None
+        matches = rank_matches(matches)
         # 實體命中優先；否則分數接近時偏好影片（動態素材為主體）
         entity = [m for m in matches if m.has_entity_hit]
         if entity:
@@ -275,11 +295,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         elif entity_match and not (spec and density >= 3):
             assign_material(scene, entity_match,
                             f"entity_hit:{','.join(entity_match.reasons)}")
-        elif spec and density >= 2:
+        elif spec and density >= 2 and (
+                density >= 3 or not match or match.score < 6
+                or spec["chart_type"] == "index_gauge"):
+            # 數據幕優先真實素材＋數字 overlay（Mo：真實素材為主體，
+            # 圖表只在數據真的密集/配不到素材/指數儀表時上）。同一素材
+            # 一集只用一次後素材更珍貴，不能讓圖表吃掉大半集（2026-12-15
+            # 實測真實占比掉到 38%）。
             scene["scene_type"] = "chart"
             scene["chart_spec"] = spec
             scene["reason"] = f"data_dense:density={density}:{spec['chart_type']}"
-        elif len(numbers) == 1 and _is_impactful(numbers[0]) and not entity_match:
+        elif match and spec and density >= 2:
+            assign_material(scene, match,
+                            f"data_with_material:{','.join(match.reasons)}")
+        elif len(numbers) == 1 and _is_impactful(numbers[0]) \
+                and not (match and match.score >= 6):
             scene["scene_type"] = "bignum"
             scene["bignum_spec"] = _bignum_spec(numbers[0], segment)
             scene["reason"] = f"single_impactful_number:{numbers[0].label_zh}"
@@ -287,17 +317,28 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, match,
                             f"keyword_match:{','.join(match.reasons)}")
         elif numbers:
-            primary = max(numbers, key=lambda n: n.confidence)
-            scene["scene_type"] = "bignum"
-            scene["bignum_spec"] = _bignum_spec(primary, segment)
-            scene["reason"] = "no_material_match:downgrade_bignum"
+            weak = pick_match(text, prev_asset_id, allow_weak=True)
+            if not weak:
+                topic_text = slide_texts.get(segment.get("slide"), "")
+                if topic_text and topic_text != text:
+                    weak = pick_match(topic_text, prev_asset_id,
+                                      allow_weak=True)
+            if weak:
+                assign_material(
+                    scene, weak,
+                    f"downgrade_weak_match:{','.join(weak.reasons)}")
+            else:
+                primary = max(numbers, key=lambda n: n.confidence)
+                scene["scene_type"] = "bignum"
+                scene["bignum_spec"] = _bignum_spec(primary, segment)
+                scene["reason"] = "no_material_match:downgrade_bignum"
         else:
             weak = pick_match(text, prev_asset_id, allow_weak=True)
             if not weak:
                 topic_text = slide_texts.get(segment.get("slide"), "")
                 if topic_text and topic_text != text:
                     weak = pick_match(topic_text, prev_asset_id,
-                                      allow_weak=False)
+                                      allow_weak=True)
                     if weak:
                         assign_material(
                             scene, weak,
@@ -333,19 +374,20 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return False
         exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors
         matches = library.match(_match_text(scene["text"]),
-                                exclude_ids=exclude, limit=8,
-                                min_score=5 if allow_weak else 6)
+                                exclude_ids=exclude, limit=12,
+                                min_score=3 if allow_weak else 6)
         if not matches:
             topic = slide_texts.get(scene["_segment"].get("slide"), "")
             if topic:
                 matches = library.match(_match_text(topic),
-                                        exclude_ids=exclude, limit=8,
+                                        exclude_ids=exclude, limit=12,
                                         min_score=6)
         if not matches:
             return False
+        best = rank_matches(matches)[0]
         release_material(scene)
-        assign_material(scene, matches[0],
-                        f"{why}:converted_to_material:{','.join(matches[0].reasons)}")
+        assign_material(scene, best,
+                        f"{why}:converted_to_material:{','.join(best.reasons)}")
         return True
 
     def convert_to_bignum_or_photo(scene: dict, why: str) -> None:
@@ -382,18 +424,31 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         for scene in candidates:
             if real_ratio() >= min_real_ratio:
                 break
-            convert_to_material(scene, "real_ratio_below_min")
+            convert_to_material(scene, "real_ratio_below_min",
+                                allow_weak=True)
         if real_ratio() < min_real_ratio:
             violations.append(
                 f"real_ratio_below_min:{real_ratio():.2f}<{min_real_ratio}:"
                 "no_more_matching_material")
 
-    # ---- 約束 4（複查）：同一素材不連續重用 ----
-    for i in range(1, len(scenes)):
-        if (scenes[i]["asset_id"] and
-                scenes[i]["asset_id"] == scenes[i - 1]["asset_id"]):
-            if not convert_to_material(scenes[i], "no_consecutive_reuse"):
-                convert_to_bignum_or_photo(scenes[i], "no_consecutive_reuse")
+    # ---- 約束 4（複查）：同一素材一集只用一次（Mo 2026-12-15）----
+    # 選材當下已排除已用素材，這裡是最後防線：任何重複（含不連續）
+    # 後出現者改配未用素材，配不到就降級圖表／大數字，絕不重複上片。
+    seen_assets: set[str] = set()
+    for scene in scenes:
+        aid = scene["asset_id"]
+        if not aid:
+            continue
+        if aid in seen_assets:
+            if not convert_to_material(scene, "no_duplicate_asset"):
+                convert_to_bignum_or_photo(scene, "no_duplicate_asset")
+            aid = scene["asset_id"]
+            if not aid:
+                continue
+        seen_assets.add(aid)
+    duplicates = sorted(aid for aid, c in usage.items() if c > max_reuse)
+    if duplicates:
+        violations.append(f"duplicate_assets:{','.join(duplicates)}")
 
     # ---- 呈現輪替（Mo 2026-12-14 19:52）：圖表/bignum 幕依數據性質
     # 選呈現、避開近 14 集與同集已用組合；真實素材幕不套圖表呈現。
@@ -431,6 +486,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "bignum_count": sum(1 for s in scenes if s["scene_type"] == "bignum"),
         "needs_material_count": sum(1 for s in scenes if s["needs_material"]),
         "asset_usage": dict(usage),
+        "duplicate_asset_ids": duplicates,
         "presentation_combos": used_combos,
     }
     for scene in scenes:
@@ -442,9 +498,11 @@ def plan_episode(segments: list[dict], library: Library | None, *,
 
 def plan_scenes(segments: list[dict], library: Library | None, *,
                 min_real_ratio: float = 0.6,
-                max_reuse: int = 3,
-                presentation_history: list[dict] | None = None) -> list[dict]:
+                max_reuse: int = 1,
+                presentation_history: list[dict] | None = None,
+                asset_history: list[dict] | None = None) -> list[dict]:
     """幕計畫 list[dict]（需要 stats/violations 時用 plan_episode）。"""
     return plan_episode(segments, library, min_real_ratio=min_real_ratio,
                         max_reuse=max_reuse,
-                        presentation_history=presentation_history)["scenes"]
+                        presentation_history=presentation_history,
+                        asset_history=asset_history)["scenes"]
