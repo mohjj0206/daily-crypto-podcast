@@ -47,6 +47,7 @@ jobs:
           SHORTS_PATH: ${{ inputs.shorts_path }}
           SHORTS_TITLE: ${{ inputs.title }}
           SHORTS_DESCRIPTION: ${{ inputs.description }}
+          SHORTS_THUMBNAIL: shorts_upload/daily-funnel-short-2026-12-15-cover.jpg
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
