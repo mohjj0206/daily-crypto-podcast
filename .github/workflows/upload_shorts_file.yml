@@ -47,8 +47,8 @@ jobs:
           SHORTS_PATH: ${{ inputs.shorts_path }}
           SHORTS_TITLE: ${{ inputs.title }}
           SHORTS_DESCRIPTION: ${{ inputs.description }}
-          SHORTS_THUMBNAIL: shorts_upload/eth-upgrade-short-trial-2026-12-15-cover.jpg
-          SHORTS_TAGS: 'Shorts,以太坊,ETH,Glamsterdam,加密貨幣,幣圈報報,以太喵,ETF'
+          SHORTS_THUMBNAIL: shorts_upload/trezor-leak-short-2026-12-15-cover.jpg
+          SHORTS_TAGS: 'Shorts,Trezor,冷錢包,硬體錢包,加密貨幣,幣圈報報,以太喵,資安'
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
