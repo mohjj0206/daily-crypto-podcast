@@ -15,11 +15,20 @@
 不重複湊數、不硬湊無關素材）。跨集依 asset_history 近幾集用量
 降權輪替，避免連續幾天同一素材。約束無法滿足時不假裝成功，
 plan_episode 的 violations 會明列。
+
+版型多樣性（Mo 2026-12-15 全新日報驗收）：所有 chart/bignum 幕
+（含無數字、只有分鏡標題/旁白重點的降級幕）一律在 planner 內組
+presentation_spec 並進呈現輪替，同集組合不重複、連續幕版型不同；
+降級不再交給 renderer 在輪替外改成白底「關鍵數字」卡。抽象旁白
+配不到關鍵字時，先用同分鏡主題＋素材類別標籤擴大相關匹配（素材庫
+未用完前不大量降級），仍配不到才降級文字卡。
 """
 from __future__ import annotations
 
+import re
+
 from . import presentation as _presentation
-from .library import Library
+from .library import Library, Match
 from .numbers import (
     ASSET_ZH, KIND_AMOUNT_USD, KIND_COUNT, KIND_DATE_PRICE, KIND_INDEX,
     KIND_PERCENT_CHANGE, KIND_PRICE_USD, KIND_VOTE, SemanticNumber,
@@ -176,6 +185,124 @@ def _bignum_spec(n: SemanticNumber, segment: dict) -> dict:
             "source_note": audience_source_note(segment)}
 
 
+# 主題類別 -> 旁白觸發詞。抽象旁白（「結論是短線超賣…」「傳統市場
+# 也要學幣圈不睡覺」）沒有具體實體/關鍵字時，用類別擴大到同主題
+# 素材（交易所/華爾街街景之於盤面技術面、英格蘭銀行之於歐英央行），
+# 而不是素材庫還有 19 項未用就降級呆板卡。觸發詞必須是主題詞，
+# 不放「市場/資金」這類泛用詞，避免無關硬湊。
+CATEGORY_TRIGGERS: dict[str, tuple[str, ...]] = {
+    "market_price": ("盤面", "盯盤", "均線", "技術面", "超賣", "空頭排列",
+                     "支撐", "低點守", "站穩", "站回", "抄底", "追高",
+                     "賣壓", "山寨幣", "龍頭", "跌幅", "價格守不住",
+                     "守不住", "保衛戰", "反彈"),
+    "sentiment": ("恐懼貪婪", "極度恐懼", "恐慌", "情緒", "追空"),
+    "leverage_risk": ("槓桿", "爆倉", "清算", "紀律", "防守", "風險",
+                      "去槓桿", "繳械"),
+    "spot_longterm": ("現貨", "分批", "長期看好", "長期持有", "定投",
+                      "留現金", "定期定額"),
+    "central_bank": ("央行", "聯準會", "利率週", "利率決策", "升息",
+                     "降息", "生產者物價", "物價指數", "鷹派", "行事曆"),
+    "regulation_us": ("監管", "委員會", "衍生品", "期貨", "傳統市場",
+                      "代幣化", "法案", "會議結論", "開會"),
+    "ethereum_tech": ("以太坊", "以太幣", "測試網", "測試網路", "驗證者",
+                      "抗量子", "量子", "基礎建設", "開發者", "錢包簽名",
+                      "主網"),
+    "bitcoin": ("山寨幣", "龍頭", "盯盤順序"),
+    "asia_market": ("台股", "台灣市場", "香港市場", "亞洲股市", "港股"),
+    "tech_stocks": ("半導體", "晶片", "輝達", "AI概念"),
+    "closing": ("今日結論", "結論是", "明天見", "下次見", "晚安",
+                "感謝你的收看", "按讚", "訂閱"),
+}
+_CATEGORY_ZH = {
+    "market_price": "盤面觀察", "sentiment": "市場情緒",
+    "leverage_risk": "風險紀律", "spot_longterm": "現貨分批",
+    "central_bank": "央行動向", "regulation_us": "監管動向",
+    "ethereum_tech": "以太坊進展", "bitcoin": "比特幣主導",
+    "asia_market": "亞洲市場", "tech_stocks": "科技股",
+    "closing": "今日結論",
+}
+
+
+def scene_categories(text: str, slide_title: str = "") -> list[str]:
+    """由旁白＋分鏡標題判定主題類別（決定性，依觸發詞命中數排序）。"""
+    haystack = f"{slide_title} {text}"
+    scored = []
+    for category, triggers in CATEGORY_TRIGGERS.items():
+        hits = sum(1 for t in triggers if t in haystack)
+        if hits:
+            scored.append((-hits, category))
+    return [c for _, c in sorted(scored)]
+
+
+def _key_clauses(text: str, limit: int = 3) -> list[str]:
+    """從旁白抽短重點子句做文字卡內容（只用旁白原字，不編數字/結論）。"""
+    clauses = []
+    for raw in re.split(r"[。；！？，、：:]", str(text or "")):
+        clause = raw.strip(" 　喵汪")
+        clause = re.sub(r"^(喵|汪)[，、]?", "", clause).strip()
+        if 4 <= len(clause) <= 18 and clause not in clauses:
+            clauses.append(clause)
+    trigger_words = [t for triggers in CATEGORY_TRIGGERS.values()
+                     for t in triggers]
+
+    def score(clause: str) -> tuple:
+        return (0 if any(ch.isdigit() for ch in clause) else 1,
+                0 if any(t in clause for t in trigger_words) else 1,
+                abs(len(clause) - 10))
+
+    clauses.sort(key=score)
+    return clauses[:limit]
+
+
+def presentation_spec_for_scene(scene: dict) -> dict:
+    """所有 chart/bignum 幕的 presentation_spec（含無 value 降級幕）。
+
+    有數字用數字組 series；無數字用分鏡標題＋旁白重點子句組文字卡
+    series（value=None，kind_hint=text），讓降級幕也進呈現輪替，
+    不再落到 renderer 的白底「關鍵數字」單一版型。
+    """
+    if scene.get("scene_type") == "chart" and scene.get("chart_spec"):
+        return scene["chart_spec"]
+    bignum = scene.get("bignum_spec") or {}
+    segment = scene.get("_segment") or {}
+    slide_title = str(scene.get("slide_title")
+                      or segment.get("slide_title") or "").strip()
+    title = str(bignum.get("title_zh") or "").strip() or slide_title
+    numbers = scene.get("numbers") or []
+    series = []
+    for n in numbers[:3]:
+        if isinstance(n, dict) and n.get("label_zh"):
+            asset_zh = ASSET_ZH.get(n.get("asset"), "") if n.get("asset") else ""
+            series.append({
+                "label": asset_zh or title or "關鍵數字",
+                "value": n.get("value"), "display": n.get("label_zh"),
+                "highlight": not series})
+    if not series and bignum.get("value") is not None:
+        series = [{"label": title or "關鍵數字",
+                   "value": bignum.get("value"),
+                   "display": bignum.get("display"), "highlight": True}]
+    if series:
+        return {"chart_type": "bignum", "title_zh": title or "關鍵數字",
+                "series": series,
+                "source_note": bignum.get("source_note")
+                or audience_source_note(segment)}
+    clauses = _key_clauses(scene.get("text") or "")
+    if not clauses:
+        clauses = [title or "本集重點"]
+    categories = scene_categories(scene.get("text") or "", slide_title)
+    label = (_CATEGORY_ZH.get(categories[0]) if categories else "") \
+        or slide_title or "本集重點"
+    series = [{"label": label if i == 0 else f"重點 {i + 1}",
+               "value": None, "display": clause,
+               "text": clauses[i + 1] if i + 1 < len(clauses) else "",
+               "highlight": i == 0}
+              for i, clause in enumerate(clauses)]
+    return {"chart_type": "text_card", "kind_hint": "text",
+            "title_zh": title or label, "series": series,
+            "events": series,
+            "source_note": bignum.get("source_note") or ""}
+
+
 def _estimate_duration(segment: dict) -> float:
     duration = segment.get("duration_sec")
     if duration:
@@ -252,6 +379,79 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return videos[0]
         return best
 
+    def category_match(text: str, slide_title: str = "",
+                       exclude_ids=()) -> Match | None:
+        """同主題類別擴大匹配：未用素材中類別與本幕主題相符者。
+
+        特定人物/機構（person/entity_specific）未被旁白提及時不靠
+        類別上片；其餘同主題素材（交易所街景之於盤面、央行建築之於
+        利率週）是正常 B-roll 相關性，不算硬湊。排序決定性：類別
+        重疊多、關鍵字分高、影片優先、跨集少用者優先。
+        """
+        if library is None or len(library) == 0:
+            return None
+        categories = scene_categories(text, slide_title)
+        if not categories:
+            return None
+        excluded = {aid for aid, c in usage.items() if c >= max_reuse}
+        excluded |= set(exclude_ids or ())
+        keyword_scores = {
+            m.item.id: m.score for m in library.match(
+                _match_text(f"{slide_title} {text}"),
+                exclude_ids=excluded, limit=len(library), min_score=0)}
+        candidates = []
+        for item in library:
+            if item.id in excluded:
+                continue
+            item_categories = set(getattr(item, "categories", []) or [])
+            if item_categories & {"person", "entity_specific"}:
+                continue
+            overlap = item_categories & set(categories)
+            if not overlap:
+                continue
+            score = (4.0 * len(overlap)
+                     + min(keyword_scores.get(item.id, 0.0), 8.0)
+                     + (1.0 if item.type == "video" else 0.0)
+                     - 3.0 * recent_penalty.get(item.id, 0.0))
+            candidates.append((-score, recent_penalty.get(item.id, 0.0),
+                               item.id, item, sorted(overlap)))
+        if not candidates:
+            return None
+        candidates.sort(key=lambda c: c[:3])
+        _, _, _, item, overlap = candidates[0]
+        return Match(item=item, score=-candidates[0][0],
+                     reasons=[f"category:{','.join(overlap)}"])
+
+    def pick_expanded(text: str, segment: dict,
+                      prev_asset_id: str | None,
+                      exclude_ids=()) -> tuple[Match | None, str]:
+        """降級前擴大匹配：弱關鍵字 -> 同分鏡主題 -> 類別標籤。
+
+        素材庫未用完前不應大量降級 bignum（Mo 2026-12-15）；每一層
+        都只配未用過的相關素材，配不到才回 None 由上層降級文字卡。
+        """
+        slide_title = str(segment.get("slide_title") or "")
+        weak = pick_match(text, prev_asset_id, allow_weak=True)
+        if weak and weak.item.id not in set(exclude_ids or ()):
+            return weak, "downgrade_weak_match"
+        topic_text = slide_texts.get(segment.get("slide"), "")
+        if topic_text and topic_text != text:
+            weak = pick_match(topic_text, prev_asset_id, allow_weak=True)
+            if weak and weak.item.id not in set(exclude_ids or ()):
+                return weak, "topic_inherit"
+        match = category_match(text, slide_title,
+                               exclude_ids={prev_asset_id, *exclude_ids}
+                               - {None})
+        if match:
+            return match, "category_match"
+        if topic_text and topic_text != text:
+            match = category_match(topic_text, slide_title,
+                                   exclude_ids={prev_asset_id, *exclude_ids}
+                                   - {None})
+            if match:
+                return match, "topic_category_match"
+        return None, ""
+
     def assign_material(scene: dict, match, reason: str) -> None:
         scene["scene_type"] = match.item.type
         scene["asset_id"] = match.item.id
@@ -288,6 +488,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             "numbers": [n.to_dict() for n in numbers],
             "reason": "", "needs_material": False,
             "match_score": None, "match_reasons": [],
+            "slide_title": segment.get("slide_title") or "",
             "_numbers_obj": numbers, "_segment": segment,
             "_chart_density": 0,
         }
@@ -330,41 +531,31 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, match,
                             f"keyword_match:{','.join(match.reasons)}")
         elif numbers:
-            weak = pick_match(text, prev_asset_id, allow_weak=True)
-            if not weak:
-                topic_text = slide_texts.get(segment.get("slide"), "")
-                if topic_text and topic_text != text:
-                    weak = pick_match(topic_text, prev_asset_id,
-                                      allow_weak=True)
+            weak, how = pick_expanded(text, segment, prev_asset_id)
             if weak:
-                assign_material(
-                    scene, weak,
-                    f"downgrade_weak_match:{','.join(weak.reasons)}")
+                assign_material(scene, weak,
+                                f"{how}:{','.join(weak.reasons)}")
             else:
                 primary = max(numbers, key=lambda n: n.confidence)
                 scene["scene_type"] = "bignum"
                 scene["bignum_spec"] = _bignum_spec(primary, segment)
                 scene["reason"] = "no_material_match:downgrade_bignum"
         else:
-            weak = pick_match(text, prev_asset_id, allow_weak=True)
-            if not weak:
-                topic_text = slide_texts.get(segment.get("slide"), "")
-                if topic_text and topic_text != text:
-                    weak = pick_match(topic_text, prev_asset_id,
-                                      allow_weak=True)
-                    if weak:
-                        assign_material(
-                            scene, weak,
-                            f"topic_inherit:{','.join(weak.reasons)}")
-                        scenes.append(scene)
-                        continue
+            weak, how = pick_expanded(text, segment, prev_asset_id)
             if weak:
                 assign_material(scene, weak,
-                                f"downgrade_weak_match:{','.join(weak.reasons)}")
+                                f"{how}:{','.join(weak.reasons)}")
             else:
-                scene["scene_type"] = "photo"
+                # 降級在 planner 內定案為 bignum 文字卡並進呈現輪替，
+                # 不再以 needs_material 照片交給 renderer 在輪替外
+                # 改成白底「關鍵數字」卡（2026-12-15 版型呆板根因）。
+                scene["scene_type"] = "bignum"
                 scene["needs_material"] = True
-                scene["reason"] = "no_material_match:downgrade_photo_needs_material"
+                scene["bignum_spec"] = {
+                    "title_zh": segment.get("slide_title") or "",
+                    "display": (_key_clauses(text, 1) or ["本集重點"])[0],
+                    "value": None, "sub_zh": "", "source_note": ""}
+                scene["reason"] = "no_material_match:downgrade_text_card"
         scenes.append(scene)
 
     violations: list[str] = []
@@ -385,16 +576,19 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                      if 0 <= j < len(scenes) and scenes[j]["asset_id"]}
         if library is None or len(library) == 0:
             return False
+        if allow_weak:
+            best, how = pick_expanded(scene["text"], scene["_segment"],
+                                      None, exclude_ids=neighbors)
+            if not best:
+                return False
+            release_material(scene)
+            assign_material(
+                scene, best,
+                f"{why}:converted_to_material:{how}:{','.join(best.reasons)}")
+            return True
         exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors
         matches = library.match(_match_text(scene["text"]),
-                                exclude_ids=exclude, limit=12,
-                                min_score=3 if allow_weak else 6)
-        if not matches:
-            topic = slide_texts.get(scene["_segment"].get("slide"), "")
-            if topic:
-                matches = library.match(_match_text(topic),
-                                        exclude_ids=exclude, limit=12,
-                                        min_score=6)
+                                exclude_ids=exclude, limit=12, min_score=6)
         if not matches:
             return False
         best = rank_matches(matches)[0]
@@ -407,13 +601,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         release_material(scene)
         scene["chart_spec"] = None
         numbers = scene["_numbers_obj"]
+        scene["scene_type"] = "bignum"
         if numbers:
             primary = max(numbers, key=lambda n: n.confidence)
-            scene["scene_type"] = "bignum"
             scene["bignum_spec"] = _bignum_spec(primary, scene["_segment"])
         else:
-            scene["scene_type"] = "photo"
             scene["needs_material"] = True
+            scene["bignum_spec"] = {
+                "title_zh": scene["_segment"].get("slide_title") or "",
+                "display": (_key_clauses(scene["text"], 1)
+                            or ["本集重點"])[0],
+                "value": None, "sub_zh": "", "source_note": ""}
         scene["reason"] = f"{why}:{scene['reason']}"
 
     # ---- 約束 1：第一幕必須真實素材 ----
@@ -422,12 +620,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             violations.append("first_scene_not_real:no_matching_material")
 
     # ---- 約束 2：圖表不連續（保留數據較密集者） ----
+    # 兩幕都試著改回素材（含類別擴大匹配）；都配不到就保留並在
+    # 最終複查明列 violation，不再把 victim 轉成 bignum 假裝修好
+    # （bignum 仍是同類呆板卡，連續問題根本沒解）。
     for i in range(1, len(scenes)):
         if scenes[i]["scene_type"] in ("chart", "bignum") and scenes[i - 1]["scene_type"] in ("chart", "bignum"):
-            victim = (scenes[i] if scenes[i]["_chart_density"]
-                      <= scenes[i - 1]["_chart_density"] else scenes[i - 1])
-            if not convert_to_material(victim, "no_consecutive_charts", allow_weak=True):
-                convert_to_bignum_or_photo(victim, "no_consecutive_charts")
+            ordered = sorted((scenes[i - 1], scenes[i]),
+                             key=lambda sc: sc["_chart_density"])
+            for victim in ordered:
+                if convert_to_material(victim, "no_consecutive_charts",
+                                       allow_weak=True):
+                    break
 
     # ---- 約束 3：真實素材時長占比 >= min_real_ratio ----
     if scenes and real_ratio() < min_real_ratio:
@@ -463,24 +666,34 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     if duplicates:
         violations.append(f"duplicate_assets:{','.join(duplicates)}")
 
-    # ---- 呈現輪替（Mo 2026-12-14 19:52）：圖表/bignum 幕依數據性質
-    # 選呈現、避開近 14 集與同集已用組合；真實素材幕不套圖表呈現。
+    # ---- 約束 5（複查）：連續 chart/bignum 明列，不假裝通過 ----
+    run_start = None
+    for i, scene in enumerate(scenes + [None]):
+        is_card = scene is not None and scene["scene_type"] in (
+            "chart", "bignum")
+        if is_card and run_start is None:
+            run_start = i
+        elif not is_card and run_start is not None:
+            run = list(range(run_start, i))
+            if len(run) >= 3:
+                violations.append(
+                    f"consecutive_chart_run:{run[0]}-{run[-1]}:"
+                    f"len={len(run)}:no_more_matching_material")
+            elif len(run) == 2:
+                violations.append(
+                    f"consecutive_chart_scenes:{run[0]},{run[1]}:"
+                    "no_more_matching_material")
+            run_start = None
+
+    # ---- 呈現輪替（Mo 2026-12-14 19:52；2026-12-15 全覆蓋）：
+    # 所有 chart/bignum 幕都進輪替，含無 value 的降級文字卡（舊邏輯
+    # 只給有 value 者，19 幕 presentation=None 反覆白底關鍵數字卡）。
+    # 同集組合不重複、連續幕版型不同；真實素材幕不套圖表呈現。
     used_combos: list[str] = []
     for scene in scenes:
         scene["presentation"] = None
-        spec = None
-        if scene["scene_type"] == "chart" and scene.get("chart_spec"):
-            spec = scene["chart_spec"]
-        elif scene["scene_type"] == "bignum" and scene.get("bignum_spec"):
-            b = scene["bignum_spec"]
-            if b.get("value") is not None:
-                spec = {"chart_type": "bignum", "title_zh": b.get("title_zh"),
-                        "series": [{"label": b.get("title_zh") or "關鍵數字",
-                                    "value": b.get("value"),
-                                    "display": b.get("display"),
-                                    "highlight": True}],
-                        "source_note": b.get("source_note")}
-        if spec:
+        if scene["scene_type"] in ("chart", "bignum"):
+            spec = presentation_spec_for_scene(scene)
             pres = _presentation.choose_presentation(
                 spec, presentation_history or [], used_combos)
             scene["presentation"] = pres
@@ -488,6 +701,15 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             used_combos.append(pres["combo"])
             scene["reason"] = (scene.get("reason") or "") + \
                 f";presentation:{pres['combo']}"
+    card_scenes = [sc for sc in scenes
+                   if sc["scene_type"] in ("chart", "bignum")]
+    missing_pres = [sc["index"] for sc in card_scenes
+                    if not sc.get("presentation")]
+    if missing_pres:
+        violations.append(
+            f"presentation_missing:{','.join(map(str, missing_pres))}")
+    if len(used_combos) != len(set(used_combos)):
+        violations.append("presentation_combo_repeated_in_episode")
 
     total_duration = sum(s["duration_sec"] for s in scenes)
     stats = {
@@ -501,6 +723,11 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "asset_usage": dict(usage),
         "duplicate_asset_ids": duplicates,
         "presentation_combos": used_combos,
+        "presentation_coverage": (
+            len(used_combos) / len(card_scenes) if card_scenes else 1.0),
+        "distinct_presentation_combos": len(set(used_combos)),
+        "plain_bignum_count": sum(
+            1 for sc in card_scenes if not sc.get("presentation")),
     }
     for scene in scenes:
         scene.pop("_numbers_obj", None)
