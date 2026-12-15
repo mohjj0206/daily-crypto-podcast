@@ -632,11 +632,28 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     bottom_stats = build_daily_thumb_bottom_stats(
         price_text, pct_text,
         _fng if _fng is not None else mdata.get("fng_num"))
+    # 縮圖表情依主題情緒選＋近幾支輪替（Mo 2026-12-15）；缺素材
+    # fallback avatar.png。正式 render 才寫歷史，test 只讀不污染。
+    from media import thumb_expressions as _thumb_expr
+    _expr_hist_path = os.environ.get(
+        "THUMB_EXPR_HISTORY_PATH", _thumb_expr.HISTORY_PATH)
+    _expr_pick = _thumb_expr.choose_expression(
+        f"{sdata.get('video_title', '')} {hook}",
+        _thumb_expr.load_history(_expr_hist_path))
+    print(f"[SceneEngine] 縮圖表情：{_expr_pick}")
+    if not is_test and _expr_pick.get("expression"):
+        try:
+            _thumb_expr.record_history(
+                _expr_hist_path, today_str, _expr_pick["expression"])
+        except OSError as _e:
+            print(f"[SceneEngine] 縮圖表情歷史寫入失敗（不擋片）：{_e}")
     t_img = PILImage.new("RGB", (W, H), "#070b14")
     media_engine._draw_impact_thumb(
         t_img, hook, [],
-        (1280, 80, 560, 560) if os.path.exists("avatar.png") else None,
-        bottom_stats=bottom_stats)
+        (1280, 80, 560, 560)
+        if (_expr_pick.get("path") or os.path.exists("avatar.png")) else None,
+        bottom_stats=bottom_stats,
+        avatar_path=_expr_pick.get("path"))
     t_img.save("thumb.jpg", "JPEG", quality=92)
     mobile_thumb_preview(t_img).save("thumb_mobile_360.jpg", "JPEG", quality=90)
 
