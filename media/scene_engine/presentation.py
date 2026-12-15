@@ -351,7 +351,7 @@ def _render_wow(spec, ct, emphasis):
         vmax = max(values) or 1
         for i, s in enumerate(series[:4]):
             p = _reveal(i, len(series), emphasis)
-            yy = y0 + 290 + i * 118
+            yy = y0 + 262 + i * 106
             d.text((x0 + 70, yy + 30), str(s.get("label", "")),
                    font=_charts._font(46), fill=soft, anchor="lm")
             bw = (x1 - x0 - 760) * values[i] / vmax * p
@@ -959,7 +959,7 @@ def render_presentation(spec: dict, presentation: dict,
         n = len(series)
         colors = [_charts.ACCENT, _charts.TEAL, (241, 196, 15),
                   (120, 190, 90), _charts.BAR_MUTED, _charts.MUTED]
-        base_y, top_y = y1 - 110, top + 90
+        base_y, top_y = y1 - 110, top + 210
         total = sum(abs(v) for v in values) or 1.0
         shown = max(2, int(n * (0.25 + 0.75 * emphasis)))
         layers = []
@@ -979,7 +979,7 @@ def render_presentation(spec: dict, presentation: dict,
             if len(poly) >= 3:
                 d.polygon(poly, fill=color)
         for i, s in enumerate(series):
-            yy = top + 10 + i * 64
+            yy = top + 6 + i * 58
             d.rectangle([x1 - 470, yy + 6, x1 - 430, yy + 42],
                         fill=colors[i % len(colors)])
             d.text((x1 - 410, yy),
@@ -1004,7 +1004,8 @@ def render_presentation(spec: dict, presentation: dict,
             d.text((lx, ly), str(s.get("label", "")),
                    font=_charts._font(44, bool(s.get("highlight"))),
                    fill=_charts.INK, anchor="mm")
-            d.text((lx, ly + 56), str(s.get("display", "")),
+            _vy = ly - 58 if math.sin(ang) < -0.5 else ly + 56
+            d.text((lx, _vy), str(s.get("display", "")),
                    font=_charts._font(42, True), fill=_charts.ACCENT,
                    anchor="mm")
         if len(pts) >= 3:
@@ -1051,7 +1052,9 @@ def render_presentation(spec: dict, presentation: dict,
             if p <= 0:
                 continue
             px = x0 + 200 + i * (x1 - x0 - 360) / max(1, n - 1)
-            py = base_y - abs(values[i]) / vmax * (base_y - top_y) * p
+            _lo, _hi = min(values), max(values)
+            _frac = (values[i] - _lo) / ((_hi - _lo) or 1.0)
+            py = base_y - (0.12 + 0.88 * _frac) * (base_y - top_y) * p
             r = 26 + 34 * abs(values[i]) / vmax
             color = _charts.ACCENT if s.get("highlight") else _charts.TEAL
             d.ellipse([px - r, py - r, px + r, py + r], fill=color,
@@ -1110,7 +1113,7 @@ def render_presentation(spec: dict, presentation: dict,
                    font=_charts._fit_font(d, disp, cw - 90, 120),
                    fill=_charts.ACCENT, anchor="mm")
             if ev.get("text") and ev.get("display"):
-                d.text((cx0 + cw / 2, top + 480 + lift),
+                d.text((cx0 + cw / 2, top + 462 + lift),
                        str(ev["text"])[:20], font=_charts._font(44),
                        fill=(214, 222, 235), anchor="mm")
     elif ct == "quote_card":
