@@ -538,8 +538,9 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         # 且連續三句跨度不得超過 MAX_PITCH_DRIFT_3_CLAUSES_ST，聲音用滑的、不跳。
         # 與 plan_dialogue_pitches 共用 PitchSlewLimiter，兩邊永遠一致。
         limiter_cell[0].clamp(_clause_target_pitch_st(clause, explicit_emotion))
-        # 不輸出 pitch/rate 屬性：聲線自然音調、統一語速（Mo 2026-12-15）。
-        prosody = "<prosody>"
+        # 不輸出 prosody 標籤：聲線自然音調、統一語速（Mo 2026-12-15）。
+        # 空 <prosody> 會讓 Azure 回 HTTP 400（run 49462103840 實證）。
+        prosody = ""
         spoken = re.sub(r"([，、])", r'\1<break time="70ms"/>', spoken)
         spoken = re.sub(r"([。！？!?])", r'\1<break time="170ms"/>', spoken)
         # 冷笑話停頓：逐字稿用「……」表示停頓，轉成現有 SSML <break> 標記。
@@ -548,7 +549,7 @@ def build_ssml_inner(text, uniform_audio_rate=False, prev_pitch_st=None):
         spoken = re.sub(r"…{2,}", '<break time="400ms"/>', spoken)
         spoken = re.sub(r"…", '<break time="250ms"/>', spoken)
         rendered.append(
-            prosody + f'<break time="{style["break"]}"/>{spoken}</prosody>'
+            f'<break time="{style["break"]}"/>{spoken}'
         )
 
     for clause, active_emotion in _iter_ssml_clauses(raw):
