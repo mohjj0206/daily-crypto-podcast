@@ -131,6 +131,7 @@ jobs:
             assets/broll_learning_policy.json
             assets/presentation_history.json
             assets/asset_usage_history.json
+            assets/thumb_expression_history.json
             azure_usage.jsonl
             .tts_cache
           key: production-learning-v1-${{ runner.os }}-seed
@@ -188,6 +189,7 @@ jobs:
           AZURE_USAGE_LEDGER: azure_usage.jsonl
           PRESENTATION_HISTORY_PATH: assets/presentation_history.json
           ASSET_HISTORY_PATH: assets/asset_usage_history.json
+          THUMB_EXPR_HISTORY_PATH: assets/thumb_expression_history.json
           # 重用 Muse 寫好的當日劇本快取時，script_writer 會跳過 Gemini 產稿；
           # 沒快取或快取過期時，load_cached_script 會拒絕並走原來路線。
           REUSE_SCRIPT: ${{ steps.reuse_script_decision.outputs.reuse }}
@@ -295,6 +297,7 @@ jobs:
             azure_usage.jsonl
             assets/presentation_history.json
             assets/asset_usage_history.json
+            assets/thumb_expression_history.json
             scene_plan.json
             production_telemetry_summary.json
             main_host_reactions.json
@@ -344,6 +347,7 @@ jobs:
           AZURE_USAGE_LEDGER: azure_usage.jsonl
           PRESENTATION_HISTORY_PATH: assets/presentation_history.json
           ASSET_HISTORY_PATH: assets/asset_usage_history.json
+          THUMB_EXPR_HISTORY_PATH: assets/thumb_expression_history.json
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
@@ -362,6 +366,7 @@ jobs:
             assets/broll_learning_policy.json
             assets/presentation_history.json
             assets/asset_usage_history.json
+            assets/thumb_expression_history.json
             azure_usage.jsonl
             .tts_cache
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -382,6 +387,7 @@ jobs:
           AZURE_USAGE_LEDGER: azure_usage.jsonl
           PRESENTATION_HISTORY_PATH: assets/presentation_history.json
           ASSET_HISTORY_PATH: assets/asset_usage_history.json
+          THUMB_EXPR_HISTORY_PATH: assets/thumb_expression_history.json
         run: |
           python3 -m scripts.production_failure_diagnostics --pipeline daily --log production_render.log --log revideo_smoke_test.log
 
