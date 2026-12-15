@@ -295,11 +295,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         elif entity_match and not (spec and density >= 3):
             assign_material(scene, entity_match,
                             f"entity_hit:{','.join(entity_match.reasons)}")
-        elif spec and density >= 2:
+        elif spec and density >= 2 and (
+                density >= 3 or not match or match.score < 8
+                or spec["chart_type"] == "index_gauge"):
+            # 數據幕優先真實素材＋數字 overlay（Mo：真實素材為主體，
+            # 圖表只在數據真的密集/配不到素材/指數儀表時上）。同一素材
+            # 一集只用一次後素材更珍貴，不能讓圖表吃掉大半集（2026-12-15
+            # 實測真實占比掉到 38%）。
             scene["scene_type"] = "chart"
             scene["chart_spec"] = spec
             scene["reason"] = f"data_dense:density={density}:{spec['chart_type']}"
-        elif len(numbers) == 1 and _is_impactful(numbers[0]) and not entity_match:
+        elif match and spec and density >= 2:
+            assign_material(scene, match,
+                            f"data_with_material:{','.join(match.reasons)}")
+        elif len(numbers) == 1 and _is_impactful(numbers[0]) \
+                and not (match and match.score >= 8):
             scene["scene_type"] = "bignum"
             scene["bignum_spec"] = _bignum_spec(numbers[0], segment)
             scene["reason"] = f"single_impactful_number:{numbers[0].label_zh}"
@@ -317,7 +327,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 topic_text = slide_texts.get(segment.get("slide"), "")
                 if topic_text and topic_text != text:
                     weak = pick_match(topic_text, prev_asset_id,
-                                      allow_weak=False)
+                                      allow_weak=True)
                     if weak:
                         assign_material(
                             scene, weak,
@@ -403,7 +413,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         for scene in candidates:
             if real_ratio() >= min_real_ratio:
                 break
-            convert_to_material(scene, "real_ratio_below_min")
+            convert_to_material(scene, "real_ratio_below_min",
+                                allow_weak=True)
         if real_ratio() < min_real_ratio:
             violations.append(
                 f"real_ratio_below_min:{real_ratio():.2f}<{min_real_ratio}:"
