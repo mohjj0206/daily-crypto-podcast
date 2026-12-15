@@ -63,7 +63,9 @@ class PresentationCoverageTests(unittest.TestCase):
         for s in scenes:
             run = run + 1 if s["scene_type"] in ("chart", "bignum") else 0
             max_run = max(max_run, run)
-        assert max_run <= 2, result["violations"]
+        summary = [(s["index"], s["scene_type"], s["asset_id"],
+                    s["reason"][:60]) for s in scenes]
+        assert max_run <= 2, (result["violations"], summary)
         # verify 層同步檢查
         check = check_scene_plan(scenes)
         assert check["checks"]["real_material_ge_60pct"]
