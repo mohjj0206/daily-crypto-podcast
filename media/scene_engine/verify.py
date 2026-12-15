@@ -94,6 +94,17 @@ def check_scene_plan(scenes):
         scenes[i]["scene_type"] in ("chart", "bignum")
         and scenes[i + 1]["scene_type"] in ("chart", "bignum")
         for i in range(len(scenes) - 1))
+    # 版型多樣性（Mo 2026-12-15）：chart/bignum 全進呈現輪替、
+    # 同集組合不重複、白底關鍵數字單一版型至多 1 次、連續卡上限。
+    card_scenes = [sc for sc in scenes
+                   if sc["scene_type"] in ("chart", "bignum")]
+    combos = [(sc.get("presentation") or {}).get("combo")
+              for sc in card_scenes]
+    plain_bignum = sum(1 for c in combos if not c)
+    max_card_run = run = 0
+    for sc in scenes:
+        run = run + 1 if sc["scene_type"] in ("chart", "bignum") else 0
+        max_card_run = max(max_card_run, run)
     overlaps = [i for i, s in enumerate(scenes)
                 if (s.get("compose_meta") or {}).get("text_overlaps_subject")]
     number_violations = []
@@ -119,7 +130,15 @@ def check_scene_plan(scenes):
             "numbers_subset_of_narration": not number_violations,
             # Mo 2026-12-15：同一素材一集只用一次
             "no_duplicate_assets": not duplicate_assets,
+            "presentation_coverage_100pct": plain_bignum == 0,
+            "presentation_combos_distinct": len(combos) == len(set(combos)),
+            "plain_bignum_le_1": plain_bignum <= 1,
+            "max_consecutive_card_run_le_2": max_card_run <= 2,
         },
+        "presentation_combos": combos,
+        "distinct_presentation_combos": len(set(c for c in combos if c)),
+        "plain_bignum_count": plain_bignum,
+        "max_consecutive_card_run": max_card_run,
         "text_overlap_scenes": overlaps,
         "number_violations": number_violations,
     }

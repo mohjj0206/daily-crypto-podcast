@@ -55,6 +55,11 @@ KIND_PRESENTATIONS = {
               "bignum_cards", "bar_compare"],
     "single": ["bignum_cards", "progress_ring", "news_card",
                "bar_compare"],
+    # 無數字、只有標題/旁白重點的降級幕（Mo 2026-12-15）：也要進
+    # 輪替，用文字卡格式呈現，絕不反覆同一張白底「關鍵數字」卡。
+    # progress_ring/bar_compare 需要數值，不硬套。
+    "text": ["news_card", "bignum_cards", "ranking_list",
+             "timeline_events"],
 }
 # 只適合全幅的格式（分欄會擠壓判讀）
 _FULL_ONLY = {"vs_cards", "heatmap_tiles", "flow_arrows",
@@ -66,6 +71,9 @@ def classify_data(spec: dict) -> str:
     """由 chart_spec 性質分類（決定可用呈現，不看日期不靠人工）。"""
     ct = spec.get("chart_type")
     series = spec.get("series") or []
+    if spec.get("kind_hint") == "text" or (
+            series and all(s.get("value") is None for s in series)):
+        return "text"
     if ct == "index_gauge":
         return "index"
     if ct == "price_change":
@@ -96,7 +104,8 @@ def choose_presentation(spec: dict, history: list[dict],
     """
     kind = classify_data(spec)
     options = KIND_PRESENTATIONS[kind]
-    used = set(used_this_episode or [])
+    used_list = list(used_this_episode or [])
+    used = set(used_list)
     # 近期使用計分：最近一集權重最高，往前遞減
     score: dict[str, float] = {}
     for age, entry in enumerate(reversed(history or [])):
@@ -124,9 +133,11 @@ def choose_presentation(spec: dict, history: list[dict],
             combo = f"{chart_type}/{layout}"
             penalty = score.get(combo, 0.0) * 10
             if combo in used:
-                penalty += 100
+                penalty += 1000  # 同集組合不重複（硬規則，歷史權重不可蓋過）
             if chart_type in {c.split("/")[0] for c in used}:
                 penalty += 5  # 同集同圖表類型也避開，版面換了還是不夠
+            if used_list and chart_type == used_list[-1].split("/")[0]:
+                penalty += 50  # 連續幕版型必須明顯不同
             # 適合度微調：同分時選性質最合、版面最穩者（決定性）
             candidates.append((penalty + rank * 0.1 + lrank * 0.01,
                                chart_type, layout, combo))
@@ -194,7 +205,9 @@ def _count_up(display: str, value: float, progress: float) -> str:
         return display
     import re as _re
     m = _re.match(r"^([+-]?[\d,]+(?:\.\d+)?)(.*)$", str(display).strip())
-    suffix = m.group(2) if m else ""
+    if not m:
+        return display  # 文字卡重點（無數字）：不 count-up 成裸 0
+    suffix = m.group(2)
     shown = value * progress
     # value 與 display 數值量級不同時（如 value=7e9、display="70 億"）
     # 以 display 數值為準 count-up，避免顯示天文數字。

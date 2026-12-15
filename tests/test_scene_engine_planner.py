@@ -118,9 +118,13 @@ def test_downgrade_without_library(tmp_path):
         [_seg("機構買入超過100億美元"), _seg("市場氣氛謹慎")], None)
     assert scenes[0]["scene_type"] == "bignum"
     assert scenes[0]["bignum_spec"]["display"] == "超過 100 億美元"
-    assert scenes[1]["scene_type"] == "photo"
+    # 無素材降級在 planner 內定案為進呈現輪替的 bignum 文字卡，
+    # 不再交給 renderer 改成白底關鍵數字卡（Mo 2026-12-15）。
+    assert scenes[1]["scene_type"] == "bignum"
     assert scenes[1]["asset_id"] is None
     assert scenes[1]["needs_material"] is True
+    assert scenes[1]["presentation"]
+    assert scenes[0]["presentation"]
 
 
 def test_reuse_cap_and_no_consecutive_reuse(tmp_path):
