@@ -318,7 +318,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 "display": (nums[0].get("label_zh") if nums
                             else slide_title or "本集重點"),
                 "sub_zh": "",
-                "source_note": "數字取自本集旁白" if nums else "",
+                "source_note": "幣圈報報整理" if nums else "",
             }
             scene["reason"] = (scene.get("reason") or "") + "；降級 bignum（無相關素材）"
         if scene["scene_type"] in ("video", "photo"):
