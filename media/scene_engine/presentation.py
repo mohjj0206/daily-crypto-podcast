@@ -104,7 +104,8 @@ def choose_presentation(spec: dict, history: list[dict],
     """
     kind = classify_data(spec)
     options = KIND_PRESENTATIONS[kind]
-    used = set(used_this_episode or [])
+    used_list = list(used_this_episode or [])
+    used = set(used_list)
     # 近期使用計分：最近一集權重最高，往前遞減
     score: dict[str, float] = {}
     for age, entry in enumerate(reversed(history or [])):
@@ -135,7 +136,7 @@ def choose_presentation(spec: dict, history: list[dict],
                 penalty += 1000  # 同集組合不重複（硬規則，歷史權重不可蓋過）
             if chart_type in {c.split("/")[0] for c in used}:
                 penalty += 5  # 同集同圖表類型也避開，版面換了還是不夠
-            if used and chart_type == used[-1].split("/")[0]:
+            if used_list and chart_type == used_list[-1].split("/")[0]:
                 penalty += 50  # 連續幕版型必須明顯不同
             # 適合度微調：同分時選性質最合、版面最穩者（決定性）
             candidates.append((penalty + rank * 0.1 + lrank * 0.01,
