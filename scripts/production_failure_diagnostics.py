@@ -164,8 +164,21 @@ def _classify_failure(build_outcome, job_status, log_text, failed_steps=None):
     # the stage that actually stopped the render.
     if "failed final layout verification" in text or "slide layout verification" in text:
         return "slide_layout_validation_failed", "投影片版面驗證未通過，為避免文字裁切而中止渲染"
-    if "簡報內容超出下方 20% 安全區" in text or ("story_slide_layout_audit" in text and "passed" in text and "false" in text):
+    # Audit failure must be on the audit line itself ("passed": false).
+    # Whole-log substring conjunction misfired on runs 49471405741/49472709237:
+    # audit JSON contains "truncated": false and the smoke line says
+    # "checks passed", so every successful render looked like a layout failure.
+    audit_failed = any(
+        "story_slide_layout_audit" in line
+        and re.search(r'"passed"\s*:\s*false', line)
+        for line in text.splitlines()
+    )
+    if "簡報內容超出下方 20% 安全區" in text or audit_failed:
         return "slide_layout_validation_failed", "投影片內容超出安全區，版面驗收中止渲染"
+    # Test-mode renders intentionally stop at the manual audio review gate;
+    # that is an expected publish hold, not a render/layout failure.
+    if "manual_audio_review_pending" in text or "人工試聽待辦未完成" in text:
+        return "manual_audio_review_pending", "成片已產出，停在人工試聽審核閘門（test mode 預期），未發布"
     if "rendered media duration mismatch" in text:
         return "media_duration_mismatch", "主影片影格時間軸與旁白目標時長不一致"
     if "jsondecodeerror" in text or "extra data" in text:
