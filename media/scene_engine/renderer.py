@@ -98,7 +98,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     from media.scene_engine import charts as chart_mod
     from media.scene_engine import compose, verify
     from media.scene_engine.library import load_library
-    from media.scene_engine.planner import plan_scenes
+    from media.scene_engine.planner import (
+        plan_episode, presentation_spec_for_scene)
     from media.subtitles import (
         allocate_single_line_caption_events, build_caption_lines,
         clean_caption_text, split_caption_by_pixel_width,
@@ -272,6 +273,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             current_slide = anchor_by_dialogue[idx]
         slide_of_segment.append(current_slide)
     groups = _group_segments(dialogues, durations, slide_of_segment)
+    for group in groups:
+        # 分鏡標題進 planner：降級文字卡標題與類別匹配主題都靠它，
+        # 不再等 renderer 在呈現輪替外才補標題（版型呆板根因）。
+        group["slide_title"] = slide_titles[group["slide"] - 1] \
+            if 0 < group["slide"] <= len(slide_titles) else ""
     library = load_library("assets/scene_library")
     # 呈現輪替歷史（近 14 集）：repo 內 assets/presentation_history.json，
     # workflow 以 actions/cache 跨 run 保存；正式 render 才寫入本集，
@@ -286,8 +292,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     _asset_hist_path = os.environ.get(
         "ASSET_HISTORY_PATH", "assets/asset_usage_history.json")
     _asset_history = _asset_hist.load_history(_asset_hist_path)
-    scenes = plan_scenes(groups, library, presentation_history=_history,
+    _plan = plan_episode(groups, library, presentation_history=_history,
                          asset_history=_asset_history)
+    scenes = _plan["scenes"]
+    print(f"[SceneEngine] 幕計畫 stats：{json.dumps(_plan['stats'], ensure_ascii=False)}")
+    if _plan["violations"]:
+        # 約束無法滿足明列，不假裝通過（占比/連續卡/呈現覆蓋）。
+        print(f"[SceneEngine] 幕計畫 violations：{_plan['violations']}")
     _combos = [sc["presentation"]["combo"] for sc in scenes
                if sc.get("presentation")]
     print(f"[SceneEngine] 呈現輪替：{_combos}（歷史 {len(_history)} 集）")
@@ -309,18 +320,29 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         slide_title = slide_titles[group["slide"] - 1] \
             if 0 < group["slide"] <= len(slide_titles) else ""
         scene["slide_title"] = slide_title
-        # 配不到相關素材（needs_material）：降級關鍵數字幕，絕不無關 B-roll。
+        # 安全網：planner 已把降級定案為進輪替的 bignum 文字卡；
+        # 若仍出現無素材的 video/photo 幕，降級時也必須組 spec 並
+        # 進呈現輪替，絕不產生無 presentation 的白底關鍵數字卡。
         if scene["scene_type"] in ("video", "photo") and not scene.get("asset"):
             nums = scene.get("numbers") or []
             scene["scene_type"] = "bignum"
             scene["bignum_spec"] = {
-                "title_zh": slide_title if nums else "",
+                "title_zh": slide_title,
                 "display": (nums[0].get("label_zh") if nums
                             else slide_title or "本集重點"),
+                "value": nums[0].get("value") if nums else None,
                 "sub_zh": "",
                 "source_note": "幣圈報報整理" if nums else "",
             }
             scene["reason"] = (scene.get("reason") or "") + "；降級 bignum（無相關素材）"
+        if scene["scene_type"] in ("chart", "bignum") \
+                and not scene.get("presentation"):
+            _spec = presentation_spec_for_scene(scene)
+            _used = [sc["presentation"]["combo"] for sc in scenes
+                     if sc.get("presentation")]
+            scene["presentation"] = _pres.choose_presentation(
+                _spec, _history, _used)
+            scene["presentation_spec"] = _spec
         if scene["scene_type"] in ("video", "photo"):
             scene["text_spec"] = _text_spec(scene, slide_title)
             scene["shown_numbers"] = (scene.get("numbers") or [])[:3]
