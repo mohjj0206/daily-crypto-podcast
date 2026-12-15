@@ -655,6 +655,15 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         bottom_stats=bottom_stats,
         avatar_path=_expr_pick.get("path"))
     t_img.save("thumb.jpg", "JPEG", quality=92)
+    # Shorts 縮圖直式安全構圖（Mo 2026-12-15）：Studio 直式中央裁切
+    # 會裁掉橫式左右文字，Shorts 封面另出 1080x1920 直式版。
+    try:
+        from media.thumbnails import build_shorts_vertical_thumb
+        build_shorts_vertical_thumb(
+            [(hook, "#ffffff")], _expr_pick.get("path")).save(
+            "thumb_shorts_vertical.jpg", "JPEG", quality=92)
+    except Exception as _e:
+        print(f"[SceneEngine] Shorts 直式縮圖失敗（不擋片）：{_e}")
     mobile_thumb_preview(t_img).save("thumb_mobile_360.jpg", "JPEG", quality=90)
 
     production_core.write_broll_output_report(
