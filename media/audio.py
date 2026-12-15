@@ -897,6 +897,108 @@ def _verify_embedded_subtitle_alignment(video_path, subtitle_events, expected_ev
     return {**detail, "status": "ok", "reason": None}
 
 
+def _iter_mp4_atoms(handle, start, end):
+    """Yield (atom_type, atom_start, content_start, atom_end) in a range."""
+    position = start
+    while position + 8 <= end:
+        handle.seek(position)
+        header = handle.read(8)
+        if len(header) < 8:
+            return
+        size = struct.unpack(">I", header[:4])[0]
+        atom_type = header[4:8]
+        header_size = 8
+        if size == 1:
+            size = struct.unpack(">Q", handle.read(8))[0]
+            header_size = 16
+        elif size == 0:
+            size = end - position
+        if size < header_size or position + size > end:
+            return
+        yield atom_type, position, position + header_size, position + size
+        position += size
+
+
+def disable_embedded_subtitle_default(path):
+    """把內嵌字幕軌設為非預設，避免與燒錄字幕同時顯示成雙字幕。
+
+    成片畫面已有燒錄字幕（底襯、避讓都做在燒錄層），mov_text 軌只供
+    YouTube 字幕開關／搜尋用。ffmpeg mux 出來的字幕軌 tkhd enabled
+    旗標預設開啟（-disposition 0 對 mp4 無效，實測），手機播放器會
+    自動顯示內嵌軌，與燒錄字幕一模一樣疊成兩層（Mo 2026-12-15 指出）。
+    直接清掉字幕 trak 的 tkhd enabled 位（保留 in_movie 位），軌還在、
+    抽得出來，但播放器不再自動顯示。章節 remux（-map 0 -c copy）會把
+    旗標重新打開，所以每次 remux 後都要再套用一次。
+
+    回傳清除旗標的字幕軌數；檔案不存在或解析失敗回傳 0（不拋出，
+    呼叫端以 embedded_subtitle_is_default 複查）。
+    """
+    if not path or not os.path.isfile(path):
+        return 0
+    patched = 0
+    try:
+        with open(path, "r+b") as handle:
+            file_size = os.fstat(handle.fileno()).st_size
+            for atom_type, _start, content, atom_end in _iter_mp4_atoms(
+                handle, 0, file_size
+            ):
+                if atom_type != b"moov":
+                    continue
+                for child_type, _cs, child_content, child_end in _iter_mp4_atoms(
+                    handle, content, atom_end
+                ):
+                    if child_type != b"trak":
+                        continue
+                    tkhd_flags_offset = None
+                    handler_type = None
+                    for sub_type, _ss, sub_content, sub_end in _iter_mp4_atoms(
+                        handle, child_content, child_end
+                    ):
+                        if sub_type == b"tkhd":
+                            # version(1) + flags(3)：enabled 是 flags 最低位。
+                            tkhd_flags_offset = sub_content + 3
+                        elif sub_type == b"mdia":
+                            for mdia_type, _ms, mdia_content, mdia_end in (
+                                _iter_mp4_atoms(handle, sub_content, sub_end)
+                            ):
+                                if mdia_type == b"hdlr":
+                                    handle.seek(mdia_content + 8)
+                                    handler_type = handle.read(4)
+                    if handler_type in (b"text", b"sbtl", b"subt") and (
+                        tkhd_flags_offset is not None
+                    ):
+                        handle.seek(tkhd_flags_offset)
+                        flags = handle.read(1)
+                        if flags and flags[0] & 0x01:
+                            handle.seek(tkhd_flags_offset)
+                            handle.write(bytes([flags[0] & ~0x01]))
+                            patched += 1
+    except (OSError, struct.error):
+        return patched
+    return patched
+
+
+def embedded_subtitle_is_default(path):
+    """成片內嵌字幕軌是否為預設顯示（會與燒錄字幕疊成雙字幕）。"""
+    if not path or not os.path.isfile(path):
+        return False
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe", "-v", "error", "-select_streams", "s",
+                "-show_entries", "stream_disposition=default",
+                "-of", "json", str(path),
+            ],
+            capture_output=True, text=True, timeout=30,
+        )
+        streams = json.loads(result.stdout or "{}").get("streams") or []
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False
+    return any(
+        (stream.get("disposition") or {}).get("default") for stream in streams
+    )
+
+
 def mux_subtitle_track(video_path, srt_path, output_path, *, language="zho"):
     """Remux a video adding a mov_text subtitle track (video/audio copied)."""
     if not video_path or not os.path.isfile(video_path):
@@ -915,6 +1017,8 @@ def mux_subtitle_track(video_path, srt_path, output_path, *, language="zho"):
         )
     except (OSError, subprocess.SubprocessError) as error:
         return {"status": "failed", "reason": f"subtitle_mux_failed:{type(error).__name__}"}
+    # 燒錄字幕已在畫面上，內嵌軌不得預設顯示，否則雙字幕（2026-12-15）。
+    disable_embedded_subtitle_default(output_path)
     return {"status": "ok", "path": str(output_path)}
 
 
@@ -1018,6 +1122,19 @@ def master_final_video_audio(video_path, *, subtitle_events=None, subtitle_time_
             # 不同分割區，os.replace 拋 Errno 18，主片與 Shorts 皆在母帶收尾失敗。
             # shutil.move 跨裝置時自動改用複製＋刪除，同裝置時與 os.replace 等價。
             shutil.move(remux_target, video_path)
+        # 內嵌軌不得預設顯示：畫面已有燒錄字幕，預設開啟會在播放器
+        # 疊成兩層一模一樣字幕（Mo 2026-12-15）。清旗標後複查，仍為
+        # 預設就是硬性失敗，不讓雙字幕成片出廠。
+        if srt_path:
+            disable_embedded_subtitle_default(final_path)
+            if embedded_subtitle_is_default(final_path):
+                return {
+                    "status": "failed",
+                    "reason": "embedded_subtitle_default_duplicate",
+                    "subtitle_track": False,
+                    "outro_bed_tail_dbfs": None,
+                    **{key: mastered.get(key) for key in ("integrated_loudness_lufs", "true_peak_dbfs")},
+                }
         # 內嵌字幕軌對位驗證（run 49093969374：軌存在卻整體偏移 +19.56s，
         # 燒錄字幕同步、mux 軌錯位，沒有任何檢查抓到）。從成片抽出 mov_text
         # 軌，比對首末事件與預期事件；錯位就是硬性失敗，不讓錯的成片出廠。
@@ -1230,6 +1347,9 @@ def embed_chapters_into_mp4(video_path, chapters):
             # 與 master_final_video_audio 同一類問題（run 49078296790）：remux 寫在
             # /tmp 暫存目錄，os.replace 跨分割區拋 Errno 18。改用 shutil.move。
             shutil.move(remux_target, video_path)
+            # -map 0 remux 會把字幕軌 enabled 旗標重新打開，與燒錄字幕
+            # 疊成雙字幕（2026-12-15）；章節寫入後再清一次。
+            disable_embedded_subtitle_default(video_path)
     except (OSError, subprocess.SubprocessError) as error:
         return {
             "status": "failed",
