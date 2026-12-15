@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "事前備好的可重用真實素材庫（Daily 視覺組裝層重構）。render 只讀本 manifest 組裝，不呼叫外部搜尋。attribution_required=true 的素材使用時須把 credit_line 放進影片說明欄。",
+  "description": "事前備好的可重用真實素材庫（Daily 視覺組裝層重構）。render 只讀本 manifest 組裝，不呼叫外部搜尋。attribution_required=true 的素材使用時須把 credit_line 放進影片說明欄。 categories 為主題類別標籤：抽象旁白用同分鏡主題＋類別擴大匹配（person/entity_specific 未被提及時不得只靠類別上片）。",
   "prepared_at": "2026-12-15",
   "assets": [
     {
@@ -56,7 +56,11 @@
       "subject_box": null,
       "text_safe_side": "left",
       "sha256": "8a1def44ded2249a5d1be695b5225f5afd504f4c63ffbf095299ef81c744b57e",
-      "verified_frames": "抽幀 5/28/60/100/180/260s 目視：晨光金融區高樓與自由塔，無浮水印；避開開頭字卡段，取 23–43s"
+      "verified_frames": "抽幀 5/28/60/100/180/260s 目視：晨光金融區高樓與自由塔，無浮水印；避開開頭字卡段，取 23–43s",
+      "categories": [
+        "market_price",
+        "closing"
+      ]
     },
     {
       "id": "trading_screens_heatmap",
@@ -150,7 +154,12 @@
       ],
       "text_safe_side": "left",
       "sha256": "1c6f0ecdd61d3d987bc5510d7439effb94a2312d0f67ba4edebc22c8debb7535",
-      "verified_frames": "抽幀 15/50/85% 目視：整牆紅綠熱力圖（NVDA/GOOGL 等）即時跳動，無浮水印，亮度正常"
+      "verified_frames": "抽幀 15/50/85% 目視：整牆紅綠熱力圖（NVDA/GOOGL 等）即時跳動，無浮水印，亮度正常",
+      "categories": [
+        "market_price",
+        "sentiment",
+        "leverage_risk"
+      ]
     },
     {
       "id": "ticker_board",
@@ -210,7 +219,12 @@
       "subject_box": null,
       "text_safe_side": "top",
       "sha256": "d056cb84729cf43c4e56af45908d1a65473165708853dc9d1b2c504028192a98",
-      "verified_frames": "抽幀目視：暗底紅白價格數字特寫滾動，無浮水印；畫面偏暗但數字清晰"
+      "verified_frames": "抽幀目視：暗底紅白價格數字特寫滾動，無浮水印；畫面偏暗但數字清晰",
+      "categories": [
+        "market_price",
+        "sentiment",
+        "leverage_risk"
+      ]
     },
     {
       "id": "us_capitol_dome",
@@ -244,7 +258,10 @@
         "穩定幣法案",
         "加密法案",
         "投票通過",
-        "國會審議"
+        "國會審議",
+        "衍生品會議",
+        "會議結論",
+        "商品期貨交易委員會"
       ],
       "entities": [
         "美國國會",
@@ -279,7 +296,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "a73b2fcf7c27ea00018d0f7bb2e06f9c237faf8e7f998e2a4c9a85f423bcdbb2",
-      "verified_frames": "抽幀目視：國會穹頂居中、冬日枯枝前景，無浮水印，亮度正常"
+      "verified_frames": "抽幀目視：國會穹頂居中、冬日枯枝前景，無浮水印，亮度正常",
+      "categories": [
+        "regulation_us"
+      ]
     },
     {
       "id": "federal_reserve_dallas",
@@ -343,7 +363,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "347a15abfc4695c962a07addfdf7c5786c1d67d2bfc07742b4da8ea12d5c1a32",
-      "verified_frames": "抽幀目視：Federal Reserve Bank of Dallas 徽章清晰、緩推鏡，無浮水印"
+      "verified_frames": "抽幀目視：Federal Reserve Bank of Dallas 徽章清晰、緩推鏡，無浮水印",
+      "categories": [
+        "central_bank"
+      ]
     },
     {
       "id": "asic_miner",
@@ -367,7 +390,9 @@
         "hashrate",
         "asic miner",
         "挖礦難度",
-        "礦工收入"
+        "礦工收入",
+        "山寨幣",
+        "龍頭"
       ],
       "entities": [
         "比特幣",
@@ -399,7 +424,10 @@
       ],
       "text_safe_side": "top",
       "sha256": "5eda076876e7b35e8c1f025b012022d916285bd4c1861d146f56960180544254",
-      "verified_frames": "抽幀 2/8/14/18s 目視：真實 ASIC 礦機三風扇運轉、機身 HashCoins 字樣，無浮水印"
+      "verified_frames": "抽幀 2/8/14/18s 目視：真實 ASIC 礦機三風扇運轉、機身 HashCoins 字樣，無浮水印",
+      "categories": [
+        "bitcoin"
+      ]
     },
     {
       "id": "phone_trading_btc",
@@ -466,7 +494,11 @@
       ],
       "text_safe_side": "left",
       "sha256": "6bf53935d64a21cbe4660f6f8640e2a586a11547a22b9931cbd7cc519b12e79d",
-      "verified_frames": "抽幀目視：手機螢幕 Bitcoin/USD K 線、手指操作，無浮水印"
+      "verified_frames": "抽幀目視：手機螢幕 Bitcoin/USD K 線、手指操作，無浮水印",
+      "categories": [
+        "market_price",
+        "spot_longterm"
+      ]
     },
     {
       "id": "wall_street_sign",
@@ -487,7 +519,12 @@
         "華爾街分析師",
         "機構報告",
         "華爾街日報",
-        "華爾街機構"
+        "華爾街機構",
+        "技術面",
+        "均線",
+        "支撐",
+        "超賣",
+        "空頭排列"
       ],
       "entities": [
         "華爾街",
@@ -518,7 +555,10 @@
       ],
       "text_safe_side": "top",
       "sha256": "5b22fdc002d9069d58f51d517aa09e0f9c9a9923d4619be7b07ba77b7428d427",
-      "verified_frames": "抽幀目視：WALL ST 路牌清晰置中，無浮水印，亮度正常"
+      "verified_frames": "抽幀目視：WALL ST 路牌清晰置中，無浮水印，亮度正常",
+      "categories": [
+        "market_price"
+      ]
     },
     {
       "id": "wall_street_nyse_street",
@@ -548,7 +588,9 @@
         "資金流入",
         "機構資金",
         "開盤走勢",
-        "美股開盤"
+        "美股開盤",
+        "傳統市場",
+        "衍生品"
       ],
       "entities": [
         "紐約證券交易所",
@@ -583,7 +625,11 @@
       ],
       "text_safe_side": "left",
       "sha256": "f9ea5595a87de8801dbe671bf24d319ebfd4d455141c58c8476f1e427a9ecb35",
-      "verified_frames": "抽幀目視：證交所石柱建築與街上行人、餐車，無浮水印，亮度正常"
+      "verified_frames": "抽幀目視：證交所石柱建築與街上行人、餐車，無浮水印，亮度正常",
+      "categories": [
+        "market_price",
+        "regulation_us"
+      ]
     },
     {
       "id": "nyse_columns",
@@ -609,7 +655,12 @@
         "流入",
         "流出",
         "機構買入",
-        "資金流入"
+        "資金流入",
+        "技術面",
+        "均線",
+        "支撐階梯",
+        "站回",
+        "反彈"
       ],
       "entities": [
         "紐約證券交易所",
@@ -637,7 +688,10 @@
       "subject_box": null,
       "text_safe_side": "top",
       "sha256": "d1d1a295a9bb4374d0749967840c686f597f0ab23eb7018ab0c9643e62f370c7",
-      "verified_frames": "抽幀目視：證交所科林斯石柱立面緩移，無浮水印"
+      "verified_frames": "抽幀目視：證交所科林斯石柱立面緩移，無浮水印",
+      "categories": [
+        "market_price"
+      ]
     },
     {
       "id": "white_house",
@@ -660,7 +714,9 @@
         "president",
         "總統簽署",
         "白宮政策",
-        "加密政策"
+        "加密政策",
+        "美國政策",
+        "會議"
       ],
       "entities": [
         "白宮",
@@ -693,7 +749,10 @@
       ],
       "text_safe_side": "right",
       "sha256": "c164a93f2596974f7c3e0b36714e98590fdb3d9cfffc6542454e687727b5a732",
-      "verified_frames": "抽幀目視：白宮與南草坪、噴泉，無浮水印，亮度佳"
+      "verified_frames": "抽幀目視：白宮與南草坪、噴泉，無浮水印，亮度佳",
+      "categories": [
+        "regulation_us"
+      ]
     },
     {
       "id": "washington_dc_timelapse",
@@ -715,7 +774,9 @@
         "government",
         "華府政策",
         "監管動向",
-        "政府態度"
+        "政府態度",
+        "利率週",
+        "生產者物價指數"
       ],
       "entities": [
         "華盛頓紀念碑",
@@ -748,7 +809,11 @@
       ],
       "text_safe_side": "right",
       "sha256": "574c14117448105481a3031253f46d97f8074656a0ac9e5203305c8e9abf08ef",
-      "verified_frames": "抽幀目視：黃昏華盛頓紀念碑與湖面雲影延時，無浮水印"
+      "verified_frames": "抽幀目視：黃昏華盛頓紀念碑與湖面雲影延時，無浮水印",
+      "categories": [
+        "regulation_us",
+        "central_bank"
+      ]
     },
     {
       "id": "server_room",
@@ -768,7 +833,13 @@
         "node",
         "區塊鏈網路",
         "資料中心",
-        "資安事件"
+        "資安事件",
+        "測試網路",
+        "測試網",
+        "驗證者",
+        "抗量子",
+        "基礎建設",
+        "簽名方案"
       ],
       "entities": [],
       "source_url": "https://www.pexels.com/video/database-storage-of-a-server-5028622/",
@@ -791,7 +862,10 @@
       "subject_box": null,
       "text_safe_side": "top",
       "sha256": "afceae0479efa840fb0b73a7a598889d0e2db9c8303f2321c97ac0deeeff6e43",
-      "verified_frames": "抽幀目視：機櫃與網路設備、指示燈，無浮水印，亮度正常"
+      "verified_frames": "抽幀目視：機櫃與網路設備、指示燈，無浮水印，亮度正常",
+      "categories": [
+        "ethereum_tech"
+      ]
     },
     {
       "id": "michael_saylor_keynote",
@@ -840,7 +914,13 @@
       ],
       "text_safe_side": "left",
       "sha256": "b82bd8c1ee5c0e5043cc4ddf2e23b158b685f1d3d2f93a6966eb3127351201b0",
-      "verified_frames": "目視：塞勒站講台、MicroStrategy 字牌在下緣，臉部清晰無遮"
+      "verified_frames": "目視：塞勒站講台、MicroStrategy 字牌在下緣，臉部清晰無遮",
+      "categories": [
+        "bitcoin",
+        "spot_longterm",
+        "person",
+        "entity_specific"
+      ]
     },
     {
       "id": "us_capitol_building",
@@ -892,7 +972,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "945afc8df209e95286478dbee0a230199ddd89154df0dcd1a2ad24859ad09fe1",
-      "verified_frames": "目視：國會大廈全景藍天草坪，無浮水印"
+      "verified_frames": "目視：國會大廈全景藍天草坪，無浮水印",
+      "categories": [
+        "regulation_us"
+      ]
     },
     {
       "id": "federal_reserve_eccles_building",
@@ -943,7 +1026,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "6ed5db1c24aa513d9d4fa9ace85c2819b3c4cabd5ae0a4f29517427f7fed66ed",
-      "verified_frames": "目視：白色大理石聯準會總部、右側樹影，無浮水印"
+      "verified_frames": "目視：白色大理石聯準會總部、右側樹影，無浮水印",
+      "categories": [
+        "central_bank"
+      ]
     },
     {
       "id": "goldman_sachs_200_west_street",
@@ -991,7 +1077,11 @@
       ],
       "text_safe_side": "left",
       "sha256": "e8c4c8a1477bb490183ff1846d4c6ecd1ce0c05d8a0f25880b1616940d239a5a",
-      "verified_frames": "目視：玻璃帷幕高樓、左側樹影，無浮水印"
+      "verified_frames": "目視：玻璃帷幕高樓、左側樹影，無浮水印",
+      "categories": [
+        "regulation_us",
+        "entity_specific"
+      ]
     },
     {
       "id": "charging_bull",
@@ -1042,7 +1132,11 @@
       ],
       "text_safe_side": "right",
       "sha256": "861b8f9129c0b9f323d6cba9f8c31be1f2983cecc041beae97b2e2d1fc13bd68",
-      "verified_frames": "目視：銅牛在街道左中、金融區建築背景；銅牛偏小，文字放右側建築面"
+      "verified_frames": "目視：銅牛在街道左中、金融區建築背景；銅牛偏小，文字放右側建築面",
+      "categories": [
+        "market_price",
+        "sentiment"
+      ]
     },
     {
       "id": "nyse_building",
@@ -1066,7 +1160,11 @@
         "IPO",
         "掛牌",
         "開盤",
-        "上市交易"
+        "上市交易",
+        "傳統市場",
+        "期貨交易",
+        "衍生品市場",
+        "代幣化資產"
       ],
       "entities": [
         "紐約證券交易所",
@@ -1094,7 +1192,11 @@
       ],
       "text_safe_side": "left",
       "sha256": "b585d9f783d3e21b1809b5ef7574f63299b04a6cc4583a81e55e8da5bcf3b62b",
-      "verified_frames": "目視：WALL ST 路牌、美國旗與證交所立面，無浮水印"
+      "verified_frames": "目視：WALL ST 路牌、美國旗與證交所立面，無浮水印",
+      "categories": [
+        "market_price",
+        "regulation_us"
+      ]
     },
     {
       "id": "physical_bitcoin",
@@ -1147,7 +1249,11 @@
       ],
       "text_safe_side": "left",
       "sha256": "98d61cd16046717f645c7922a5c46f19968455189fa5e903afbd6e8fdd637718",
-      "verified_frames": "目視：手持金色比特幣實體幣、筆電背景，無浮水印"
+      "verified_frames": "目視：手持金色比特幣實體幣、筆電背景，無浮水印",
+      "categories": [
+        "bitcoin",
+        "spot_longterm"
+      ]
     },
     {
       "id": "mining_facility",
@@ -1167,7 +1273,9 @@
         "mining farm",
         "bitcoin mining",
         "hashrate",
-        "電力成本"
+        "電力成本",
+        "山寨幣",
+        "盯盤"
       ],
       "entities": [
         "比特幣",
@@ -1187,7 +1295,10 @@
       "subject_box": null,
       "text_safe_side": "top",
       "sha256": "ca9afc19422fc1fe8d3834804a9f0cd81be6a5874276a30b121269f372d254b0",
-      "verified_frames": "目視：整排 ASIC 礦機走道、黃色線材，無浮水印，亮度佳"
+      "verified_frames": "目視：整排 ASIC 礦機走道、黃色線材，無浮水印，亮度佳",
+      "categories": [
+        "bitcoin"
+      ]
     },
     {
       "id": "cold_wallet_trezor",
@@ -1236,7 +1347,12 @@
       ],
       "text_safe_side": "left",
       "sha256": "0d3fee6c57a6b9a4aa3d026811a508b9ae462fe0a9ac5dec24724462044e159b",
-      "verified_frames": "目視：紅底上 Trezor 硬體錢包與 Casascius 實體幣，無浮水印"
+      "verified_frames": "目視：紅底上 Trezor 硬體錢包與 Casascius 實體幣，無浮水印",
+      "categories": [
+        "spot_longterm",
+        "ethereum_tech",
+        "leverage_risk"
+      ]
     },
     {
       "id": "sec_headquarters",
@@ -1288,7 +1404,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "b1f652cedebf78d0c8ada4b57ee8698682d2f295903f53f7e9603a4a579ec800",
-      "verified_frames": "目視：SEC 總部玻璃帷幕與街燈（無招牌入鏡），無浮水印"
+      "verified_frames": "目視：SEC 總部玻璃帷幕與街燈（無招牌入鏡），無浮水印",
+      "categories": [
+        "regulation_us"
+      ]
     },
     {
       "id": "ethereum_coin",
@@ -1335,7 +1454,10 @@
       ],
       "text_safe_side": "left",
       "sha256": "ad024eef2f0161e69ba5288b924574c87bc650b489f95295063dee87bd53f008",
-      "verified_frames": "目視：金色以太幣壓在銅板上特寫，無浮水印"
+      "verified_frames": "目視：金色以太幣壓在銅板上特寫，無浮水印",
+      "categories": [
+        "ethereum_tech"
+      ]
     },
     {
       "id": "gold_vault_nara",
@@ -1372,7 +1494,11 @@
       "subject_box": null,
       "text_safe_side": "top",
       "sha256": "6388f7f53f55f6b068e6a8e0e16c88e47b7903635db3102aad3d2fb564e157ac",
-      "verified_frames": "目視：黑白歷史照片，金庫牆面堆滿金條，無浮水印"
+      "verified_frames": "目視：黑白歷史照片，金庫牆面堆滿金條，無浮水印",
+      "categories": [
+        "central_bank",
+        "leverage_risk"
+      ]
     },
     {
       "id": "jerome_powell",
@@ -1424,7 +1550,12 @@
       ],
       "text_safe_side": "left",
       "sha256": "0012dc41ecb96a7704e42f75860e77ad8087e67972f2d3565863f69e28f60597",
-      "verified_frames": "目視：鮑爾在講台、美國旗背景、記者前景，臉部清晰"
+      "verified_frames": "目視：鮑爾在講台、美國旗背景、記者前景，臉部清晰",
+      "categories": [
+        "central_bank",
+        "person",
+        "entity_specific"
+      ]
     },
     {
       "id": "vitalik_buterin",
@@ -1468,7 +1599,12 @@
       ],
       "text_safe_side": "right",
       "sha256": "c6f9ade92b4c4e4fd7c72660ef8c32b3ddff4be023337afb0d84a7e2ce7a06fd",
-      "verified_frames": "目視：Vitalik 正面、TechCrunch 背板，臉部清晰"
+      "verified_frames": "目視：Vitalik 正面、TechCrunch 背板，臉部清晰",
+      "categories": [
+        "ethereum_tech",
+        "person",
+        "entity_specific"
+      ]
     },
     {
       "id": "bitcoin_atm",
@@ -1485,7 +1621,10 @@
         "香港",
         "散戶買入",
         "買入比特幣",
-        "散戶進場"
+        "散戶進場",
+        "抄底",
+        "分批買入",
+        "現貨買入"
       ],
       "entities": [
         "比特幣",
@@ -1499,7 +1638,11 @@
       "credit_line": "Cukfiargoh Myifbado LWscg / Wikimedia Commons / CC BY-SA 4.0",
       "width": 1114,
       "height": 1440,
-      "sha256": "832b4726213c3611c752d634369abc091f1a7bad8a525d3671e61c4b363a85b3"
+      "sha256": "832b4726213c3611c752d634369abc091f1a7bad8a525d3671e61c4b363a85b3",
+      "categories": [
+        "bitcoin",
+        "spot_longterm"
+      ]
     },
     {
       "id": "nasdaq_marketsite",
@@ -1536,7 +1679,10 @@
       "credit_line": "Ajay Suresh / Wikimedia Commons / CC BY 2.0",
       "width": 1920,
       "height": 1440,
-      "sha256": "ea41b2b841e110c6941b1a40f3feb6e8904da0e98a77d90e57060c6450d31ae2"
+      "sha256": "ea41b2b841e110c6941b1a40f3feb6e8904da0e98a77d90e57060c6450d31ae2",
+      "categories": [
+        "market_price"
+      ]
     },
     {
       "id": "us_treasury_building",
@@ -1570,7 +1716,11 @@
       "credit_line": "MeanieHyaena / Wikimedia Commons / CC BY 4.0",
       "width": 1920,
       "height": 1440,
-      "sha256": "e5ddef627726b1c30f8ca0b78569bb5ee133f5144febfc0def3b333a1fd0e663"
+      "sha256": "e5ddef627726b1c30f8ca0b78569bb5ee133f5144febfc0def3b333a1fd0e663",
+      "categories": [
+        "central_bank",
+        "regulation_us"
+      ]
     },
     {
       "id": "european_central_bank",
@@ -1604,7 +1754,10 @@
       "credit_line": "Dr. Thomas Liptak / Wikimedia Commons / CC BY-SA 4.0",
       "width": 1920,
       "height": 1280,
-      "sha256": "47cdb9356075d1454acd506f9f4038bf831a26d15ebbe7d540e2d5f29aaffabf"
+      "sha256": "47cdb9356075d1454acd506f9f4038bf831a26d15ebbe7d540e2d5f29aaffabf",
+      "categories": [
+        "central_bank"
+      ]
     },
     {
       "id": "hong_kong_skyline",
@@ -1636,7 +1789,10 @@
       "credit_line": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons / CC0 1.0",
       "width": 1920,
       "height": 1276,
-      "sha256": "e36c582ac4ca1892809e98449145c66d65ae689bdb3fbeb61af3e1ad5838cbdb"
+      "sha256": "e36c582ac4ca1892809e98449145c66d65ae689bdb3fbeb61af3e1ad5838cbdb",
+      "categories": [
+        "asia_market"
+      ]
     },
     {
       "id": "taipei_101_skyline",
@@ -1654,7 +1810,8 @@
         "台灣監管",
         "台股走勢",
         "台灣投資人",
-        "台灣市場"
+        "台灣市場",
+        "晚安"
       ],
       "entities": [
         "台北101",
@@ -1668,7 +1825,11 @@
       "credit_line": "Mliu92 / Wikimedia Commons / CC BY-SA 4.0",
       "width": 1920,
       "height": 1446,
-      "sha256": "a7c7ec95c189e250fc79602a2cbc014c56c283b0393a3c9cfd06750e6b8ba73e"
+      "sha256": "a7c7ec95c189e250fc79602a2cbc014c56c283b0393a3c9cfd06750e6b8ba73e",
+      "categories": [
+        "asia_market",
+        "closing"
+      ]
     },
     {
       "id": "gold_bar",
@@ -1686,7 +1847,10 @@
         "避險",
         "金價創新高",
         "黃金價格",
-        "金價走勢"
+        "金價走勢",
+        "防守",
+        "恐慌",
+        "風險"
       ],
       "entities": [
         "黃金"
@@ -1699,7 +1863,12 @@
       "credit_line": "Szaaman / Wikimedia Commons / Public domain",
       "width": 1920,
       "height": 1279,
-      "sha256": "f3c69a68b2fd73763e858d5a6a3da6e2395bb7c6581cc0e24a86b1cd81ea8bdb"
+      "sha256": "f3c69a68b2fd73763e858d5a6a3da6e2395bb7c6581cc0e24a86b1cd81ea8bdb",
+      "categories": [
+        "leverage_risk",
+        "sentiment",
+        "central_bank"
+      ]
     },
     {
       "id": "us_dollar_banknotes",
@@ -1733,7 +1902,11 @@
       "credit_line": "Milad Mosapoor / Wikimedia Commons / Public domain",
       "width": 1920,
       "height": 1079,
-      "sha256": "a6fc265e1eb800c443bfd20a1df8935654fbc8437efc54be5a32ee8464cc3ac1"
+      "sha256": "a6fc265e1eb800c443bfd20a1df8935654fbc8437efc54be5a32ee8464cc3ac1",
+      "categories": [
+        "spot_longterm",
+        "central_bank"
+      ]
     },
     {
       "id": "semiconductor_wafer",
@@ -1768,7 +1941,10 @@
       "credit_line": "DrHughManning / Wikimedia Commons / CC BY-SA 4.0",
       "width": 1920,
       "height": 1080,
-      "sha256": "e22df848898b7627ae11225dee8c49fa32c31d4ccc3829bba14956413a7bc93f"
+      "sha256": "e22df848898b7627ae11225dee8c49fa32c31d4ccc3829bba14956413a7bc93f",
+      "categories": [
+        "tech_stocks"
+      ]
     },
     {
       "id": "bank_of_england",
@@ -1784,7 +1960,10 @@
         "英國通膨",
         "英鎊走勢",
         "英國經濟",
-        "英國市場"
+        "英國市場",
+        "歐英央行",
+        "英國央行利率決策",
+        "央行利率決策"
       ],
       "entities": [
         "英格蘭銀行",
@@ -1798,7 +1977,10 @@
       "credit_line": "THENvRISE / Wikimedia Commons / CC BY-SA 4.0",
       "width": 1920,
       "height": 1280,
-      "sha256": "ee04905ecd728a9979ede34c84587e40e882e3789189ea6b5996e23af40018f1"
+      "sha256": "ee04905ecd728a9979ede34c84587e40e882e3789189ea6b5996e23af40018f1",
+      "categories": [
+        "central_bank"
+      ]
     }
   ]
 }
