@@ -88,6 +88,10 @@ class LibraryItem:
     pinned: bool = False
     path: str = ""                 # 解析後的絕對路徑（給 compose 用）
     exclude_keywords: list[str] = field(default_factory=list)
+    # 主題類別標籤（事前備好）：抽象旁白配不到關鍵字時，planner 用
+    # 同分鏡主題＋類別擴大匹配；entity_specific/person 表示特定人物/
+    # 機構，未被旁白提及時不得只靠類別上片。
+    categories: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         from dataclasses import asdict
@@ -245,6 +249,7 @@ def _scene_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
         pinned=bool(raw.get("pinned")),
         path=str((manifest_dir / file_name).resolve()),
         exclude_keywords=[str(k) for k in raw.get("exclude_keywords") or []],
+        categories=[str(c) for c in raw.get("categories") or []],
     )
 
 
@@ -274,6 +279,7 @@ def _pinned_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
         sha256=str(raw.get("sha256") or ""),
         pinned=True,
         path=str((manifest_dir / file_name).resolve()),
+        categories=[str(c) for c in raw.get("categories") or []],
     )
 
 
