@@ -172,11 +172,22 @@ def normalize_spec(spec: dict) -> dict:
                 raise ValueError(
                     f"screen_cards[{ci}] technique {technique!r} "
                     "不在老莫電視卡適合子集")
+        # 新手友善：卡可帶 indicator {key,value}，電視卡必顯示
+        # 判讀範圍條（經 spec 傳入 render_technique 共用路徑）。
+        indicator = c.get("indicator")
+        spec = dict(c.get("spec") or {})
+        if indicator:
+            from media.indicator_ranges import INDICATORS
+            if indicator.get("key") not in INDICATORS:
+                raise ValueError(
+                    f"screen_cards[{ci}] 未知 indicator "
+                    f"{indicator.get('key')!r}")
+            spec.setdefault("indicator", indicator)
         norm_cards.append({"title": str(c.get("title") or "老莫分析"),
                            "kind": str(c.get("kind") or ""),
                            "highlight": int(c.get("highlight", -1)),
                            "technique": technique,
-                           "spec": c.get("spec") or {},
+                           "spec": spec,
                            "lines": clines})
     if not norm_cards:
         norm_cards = [{"title": "老莫分析", "kind": "", "highlight": -1, "lines": []}]
