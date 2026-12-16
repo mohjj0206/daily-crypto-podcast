@@ -13,11 +13,15 @@ from data.news import fetch_bytes, fetch_json
 
 
 def fetch_btc_mvrv(drawdown_pct=None):
-    """以 CoinMetrics 歷史市值與實現市值計算真實 MVRV Z-Score，不以回撤代理值冒充。"""
+    """以 CoinMetrics 歷史市值與 MVRV 推實現市值計算真實 MVRV Z-Score，不以回撤代理值冒充。
+
+    CapRealUSD 在 CoinMetrics Community API 已回 403（付費指標），改抓免費的
+    CapMVRVCur（MVRV = 市值 / 實現市值），實現市值 = 市值 / MVRV 推得。
+    """
     cache_path = os.path.join("cache", "mvrv_zscore_cache.json")
     coinmetrics_url = (
         "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
-        "?assets=btc&metrics=CapMrktCurUSD,CapRealUSD&frequency=1d"
+        "?assets=btc&metrics=CapMrktCurUSD,CapMVRVCur&frequency=1d"
         "&start_time=2010-01-01&page_size=10000"
     )
     headers = {
@@ -76,9 +80,13 @@ def fetch_btc_mvrv(drawdown_pct=None):
             # 先保留完整市值序列，稍後截到最新有效 realized-cap 日期，避免分母使用未來資料。
             market_cap_rows.append((observed, market_cap))
             try:
-                realized_cap = float(row.get("CapRealUSD"))
+                mvrv_ratio = float(row.get("CapMVRVCur"))
             except (TypeError, ValueError, OverflowError):
                 continue
+            if not math.isfinite(mvrv_ratio) or mvrv_ratio <= 0:
+                continue
+            # 實現市值 = 市值 / MVRV（CapRealUSD 付費牆 403 的替代算法）
+            realized_cap = market_cap / mvrv_ratio
             if not math.isfinite(realized_cap) or realized_cap <= 0:
                 continue
             valid_rows.append((observed, market_cap, realized_cap))
@@ -104,7 +112,7 @@ def fetch_btc_mvrv(drawdown_pct=None):
         z_score = (current_market_cap - current_realized_cap) / market_cap_stddev
         result = pack(
             z_score,
-            "CoinMetrics historical CapMrktCurUSD / CapRealUSD",
+            "CoinMetrics CapMrktCurUSD / CapMVRVCur（實現市值=市值/MVRV 推得）",
             current_market_cap,
             current_realized_cap,
             market_cap_stddev,

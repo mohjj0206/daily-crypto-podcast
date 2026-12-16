@@ -93,6 +93,22 @@ def format_mvrv(value, mvrv_type="z_score"):
     return f"{float(value):.2f}"
 
 
+def classify_mvrv_zscore(value):
+    """MVRV Z-Score 估值區判讀（門檻與 docs/LAOMO_INDICATOR_REGISTRY.md 一致）。"""
+    number = float(value)
+    if number < 0:
+        return "綠色底部區"
+    if number < 1:
+        return "低估區"
+    if number < 3:
+        return "中性區"
+    if number < 5:
+        return "偏熱區"
+    if number < 7:
+        return "過熱區"
+    return "歷史頂部紅區"
+
+
 def format_metric(value, kind):
     """統一幣價、百分比、比值與市值／成交量的顯示精度。"""
     number = float(value)
