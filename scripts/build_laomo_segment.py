@@ -23,10 +23,11 @@
 
 規則（Mo 2026-12-16 定版，程式強制）：
 - 圖層：白牆背景 -> 電視螢幕卡 -> 人物（含手，前層蓋電視）-> 字幕。
-- 同集同衣服；滑手機（tap_phone）只在電視卡切換瞬間短暫出現
-  （上限 TAP_PHONE_MAX_SECONDS 秒），其餘時間正視鏡頭講述、手勢輪替、
-  同一動作不連續重複（Mo 2026-12-17：整句長台詞配滑手機會一直低頭
-  重複）；不後仰（庫內無後仰手勢，不開放）。
+- 同集同衣服；動作調配（Mo 2026-12-17）：主姿勢正視前方＋手勢＋
+  身體律動佔絕大多數（正視講述 ≥80%）；滑手機只偶爾一次，整段
+  最多 TAP_PHONE_MAX_COUNT 次、每次 ≤TAP_PHONE_MAX_SECONDS 秒
+  （≤10%），螢幕切換快不代表每次都滑——多數切換繼續講述或手勢
+  指向螢幕；同一動作不連續重複；不後仰（庫內無後仰手勢）。
 - 結尾最後一句正視鏡頭（settle/nod），「下次見」在此成立。
 - 停頓自然減量：預設 0.35s、上限 0.6s，不做刻意 jump-cut 停頓。
 - 字幕單行燒錄：長句依字數切塊、按比例分配顯示時間，永不雙行。
@@ -88,7 +89,11 @@ HOODIE_FALLBACK = {
     "open_hands":   ("explain-hoodie", 5.2, 9.8, "hoodie"),
 }
 FACE_CAMERA_GESTURES = ("settle", "nod")  # 結尾正視鏡頭
-TAP_PHONE_MAX_SECONDS = 2.2  # 滑手機只配卡片切換瞬間（Mo 2026-12-17）
+TAP_PHONE_MAX_SECONDS = 2.2  # 滑手機單次上限（Mo 2026-12-17）
+TAP_PHONE_MAX_COUNT = 2      # 整段最多 1-2 次，多數切卡不滑手機
+TAP_PHONE_MIN_GAP = 40.0     # 兩次滑手機至少間隔秒數
+FACE_TALK_MIN_RATIO = 0.80   # 正視講述佔比下限
+TAP_PHONE_MAX_RATIO = 0.10   # 滑手機佔比上限
 GESTURE_MAX_SECONDS = 4.8    # 單一動作上限，超過切下一個不循環重播
 # 講述輪替：皆正視鏡頭（explain/open 臉朝鏡頭、palm_up 攤手講述、
 # point_screen 指螢幕）；nod/think_down 會低頭，不進講述輪替。
@@ -233,8 +238,9 @@ def gesture_schedule(timeline) -> list:
 
     舊版以「句」為單位配手勢：卡片切換句整句（約 20 秒）都是
     tap_phone，低頭滑手機片段循環重播。改以字幕塊為單位：
-    - tap_phone 只在卡片切換的第一塊開頭出現，上限
-      TAP_PHONE_MAX_SECONDS 秒，之後立刻回正視鏡頭講述；
+    - tap_phone 整段最多 TAP_PHONE_MAX_COUNT 次（間隔
+      TAP_PHONE_MIN_GAP 秒以上），只在卡片切換的第一塊開頭短暫
+      出現；其餘切卡不滑手機，繼續講述/指向螢幕；
     - 講述手勢依 TALK_ROTATION 輪替，同一動作不連續重複，
       單一動作不超過 GESTURE_MAX_SECONDS（不循環重播同一片段）；
     - 句末停頓正視鏡頭 settle，不低頭；最後一塊 settle 收尾。
@@ -243,6 +249,8 @@ def gesture_schedule(timeline) -> list:
     segments = []
     rot = 0
     prev_gesture = None
+    tap_count = 0
+    last_tap_start = -1e9
 
     def next_talk():
         nonlocal rot, prev_gesture
@@ -267,10 +275,13 @@ def gesture_schedule(timeline) -> list:
         is_last = idx == n - 1
         t = start
         if line.get("card_switch") and line.get("chunk_index", 0) == 0 \
-                and not is_last:
+                and not is_last and tap_count < TAP_PHONE_MAX_COUNT \
+                and start - last_tap_start >= TAP_PHONE_MIN_GAP:
             tap_end = min(seg_end, start + TAP_PHONE_MAX_SECONDS)
             emit(t, tap_end, "tap_phone", line)
             t = tap_end
+            tap_count += 1
+            last_tap_start = start
         if is_last:
             emit(t, seg_end, "settle", line)
         else:
