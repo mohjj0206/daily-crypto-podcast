@@ -3,7 +3,9 @@
 1. 禁 meta 宣告句：旁白與字幕不得出現「先講結論」「先講重點」
    「我先講結論」「重點來了」「結論是」這類宣告式語言，直接講
    結論內容本身（Mo：感覺很怪）。
-2. Hook 公式：開頭 hook 與標題不能只有事實描述，必須是
+2. 新手友善（Mo 2026-12-16）：所有專有名詞首次出現一句白話解釋，
+   指標值必帶判讀區間（見 media/indicator_ranges.py）。
+3. Hook 公式：開頭 hook 與標題不能只有事實描述，必須是
    「衝突數字／事實 ＋ 疑問或評論」，製造張力讓觀眾想知道答案；
    提出的問題必須在片中真的回答，不可標題黨。
 """
@@ -121,3 +123,21 @@ def check_hook_formula(hook_text):
     else:
         reason = ""
     return {"ok": ok, "has_fact": has_fact, "has_tension": has_tension, "reason": reason}
+
+
+BEGINNER_FRIENDLY_RULE = (
+    "新手友善（Mo 2026-12-16，全頻道含老莫）：頻道不是只做給懂"
+    "專有名詞的人。所有術語（ETF、質押、清算、資金費率、穩定幣、"
+    "鏈上、實現價格、MVRV、NUPL 等）首次出現必須一句白話解釋"
+    "（可加生活化比喻、貓狗鬥嘴帶出），之後才可簡稱；指標數字"
+    "必須同時講現在在哪個判讀區間（例：「MVRV 0.875，低於1代表"
+    "市場整體帳面虧損，歷史上是熊市底部區」），光講數字沒意義。"
+    "圖卡同步顯示白話標籤與判讀範圍條。專業深度不減、表達讓"
+    "新手跟得上。術語白話表見 media/indicator_ranges.py GLOSSARY。"
+)
+
+
+def check_beginner_friendly(text):
+    """術語首次出現未白話解釋就警告（劇本驗證用）。"""
+    from media.indicator_ranges import check_glossary_first_use
+    return check_glossary_first_use(text)
