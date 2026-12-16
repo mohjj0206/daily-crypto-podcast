@@ -792,16 +792,16 @@ body {{
 }}
 .short-stage .brand {{ display:none !important; }}
 .short-stage .panel {{
-  position:absolute !important; left:7% !important; right:7% !important;
-  top:25% !important; bottom:auto !important; width:auto !important; height:auto !important;
-  max-height:47% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
+  position:absolute !important; left:6% !important; right:6% !important;
+  top:14% !important; bottom:auto !important; width:auto !important; height:auto !important;
+  max-height:62% !important; min-height:0 !important; padding:0 !important; overflow:hidden !important;
   border:0 !important; border-radius:0 !important; background:transparent !important;
   box-shadow:none !important; backdrop-filter:none !important;
 }}
 .short-stage .eyebrow {{ display:none !important; }}
 .short-stage .symbol {{
   margin:0 0 18px !important; color:#fff !important;
-  font-size:34px !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+  font-size:42px !important; line-height:1.25 !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
   /* 不以 5 秒固定動畫隱藏主題；整段口播期間維持資訊脈絡。 */
   animation:none !important; opacity:1 !important; transform:none !important;
 }}
@@ -812,7 +812,7 @@ body {{
 }}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:210px !important; margin:10px 0 0 !important; padding:0 !important;
+  min-height:340px !important; margin:14px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 /* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
@@ -827,7 +827,7 @@ body {{
      深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
      對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
   border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
-  font-size:36px !important; font-weight:900 !important; line-height:1.32 !important;
+  font-size:42px !important; font-weight:900 !important; line-height:1.35 !important;
   text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
@@ -851,10 +851,10 @@ body {{
 .short-stage .points li[data-beat="call_to_action"] .beat-index {{ background:#fbbf24; }}
 .short-stage .points li::before {{ display:none !important; }}
 .short-beat-progress {{
-  /* 進度條移到標題區之外：面板從 top:25% 開始，進度條放在 21%（品牌區
-     下方的空白背景／B-roll 處），不再劃穿標題第二行「週流出」
-     （2026-12-13）。 */
-  position:absolute; left:7%; right:7%; top:21%; height:5px; z-index:4;
+  /* 進度條在面板上方：面板 top:14%、進度條 10.5%（2026-12-16
+     引流 Shorts 大面積空白修復：舊面板 top:25%＋卡高 210px，
+     內容只占中間一帶；shorts_frame_check BAR_Y_RATIO 同步 0.105）。 */
+  position:absolute; left:6%; right:6%; top:10.5%; height:5px; z-index:4;
   /* 軌道改實心灰（第七輪）：舊 rgba(255,255,255,.2) 疊在提亮後的藍灰
      舞台上會變藍灰、通不過 shorts_frame_check 的灰軌特徵（低飽和）；
      實心 #707880 在任何背景下都是可量測的灰軌，位置不變。 */
@@ -982,8 +982,8 @@ window.fitShortLayout = () => {{
   // The stylesheet marks these geometry rules !important; normal inline
   // assignments cannot override them. Use important inline declarations so
   // the measured adaptive layout actually gets the extra safe-area height.
-  panel.style.setProperty("top", "25%", "important");
-  panel.style.setProperty("max-height", "47%", "important");
+  panel.style.setProperty("top", "14%", "important");
+  panel.style.setProperty("max-height", "62%", "important");
   for (let attempt = 0; attempt < 24 && panel.scrollHeight > panel.clientHeight + 1; attempt++) {{
     for (let index = 0; index < points.length; index++) {{
       const copy = copies[index];
@@ -1004,8 +1004,8 @@ window.fitShortLayout = () => {{
     }}
   }}
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.setProperty("top", "22%", "important");
-    panel.style.setProperty("max-height", "52%", "important");
+    panel.style.setProperty("top", "12%", "important");
+    panel.style.setProperty("max-height", "66%", "important");
     const symbol = panel.querySelector(".symbol");
     if (symbol) {{
       symbol.style.setProperty("font-size", "26px", "important");
@@ -1018,8 +1018,8 @@ window.fitShortLayout = () => {{
   // before failing the optional Shorts render. 28px is the readability floor
   // at 1080x1920; shrinking below it trades a missing Shorts for an unreadable one.
   if (panel.scrollHeight > panel.clientHeight + 1) {{
-    panel.style.setProperty("top", "20%", "important");
-    panel.style.setProperty("max-height", "54%", "important");
+    panel.style.setProperty("top", "11%", "important");
+    panel.style.setProperty("max-height", "68%", "important");
     panel.style.setProperty("padding", "14px 16px", "important");
     const eyebrow = panel.querySelector(".eyebrow");
     if (eyebrow) eyebrow.style.fontSize = "18px";
