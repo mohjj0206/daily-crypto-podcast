@@ -5,7 +5,7 @@ from pathlib import Path
 class BookDeepDiveBrandingContractTests(unittest.TestCase):
     def test_branding_assets_are_fixed_length_and_series_specific(self):
         source = Path("media/book_deep_dive_branding.py").read_text(encoding="utf-8")
-        self.assertIn("INTRO_SECONDS = 19.5", source)
+        self.assertIn("INTRO_SECONDS = LONGFORM_INTRO_SECONDS", source)
         self.assertIn("OUTRO_SECONDS = 12.0", source)
         self.assertIn("好書拆解室", source)
         self.assertIn("book_deep_dive_intro.mp4", source)

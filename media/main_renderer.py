@@ -17,7 +17,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, create_topic_bridge_video, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
+from media.branding import DAILY_INTRO_SECONDS, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -858,9 +858,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
     has_intro_video = os.path.exists("info.mp4") and os.path.exists("info.mp3")
-    intro_animation_duration = 15.0
-    topic_bridge_duration = 4.5
-    # The music bed now spans both the fixed brand intro and the topic hand-off.
+    # 日報片頭總長 5 秒（Hook 3＋品牌閃現 2，導讀卡取消，Mo 2026-12-16）
+    intro_animation_duration = DAILY_INTRO_SECONDS
+    topic_bridge_duration = 0.0
     intro_video_duration = (
         intro_animation_duration + topic_bridge_duration if has_intro_video else 0.0
     )
@@ -868,7 +868,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     if has_intro_video:
         intro_dur = prepare_intro_audio(
             "info.mp3", "intro_cut.mp3",
-            target_duration=intro_video_duration, fade_duration=1.5,
+            target_duration=intro_video_duration, fade_duration=0.6,
             sample_rate=24000, channels=1, bitrate="64k",
             loop_source=True,
         )
@@ -2127,7 +2127,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         source_frame_count = probe_video_frame_count("info.mp4")
         # P0：主持人動畫框放大到畫面寬度三分之一以上（0.40 × 0.62），不再是小圖。
         intro_filter, intro_geometry = build_intro_animation_filter(
-            MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT, intro_animation_duration,
+            MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT,
+            intro_animation_duration - 3.0,
             VIDEO_FPS, source_frame_count,
             box_width_ratio=0.40, box_height_ratio=0.62,
         )
@@ -2173,25 +2174,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         with open("daily_slide_layout_audit.jsonl", "a", encoding="utf-8") as audit_file:
             audit_file.write(json.dumps(hook_audit_row, ensure_ascii=False) + "\n")
         print("[SLIDE_LAYOUT_AUDIT] " + json.dumps(hook_audit_row, ensure_ascii=False))
-        create_topic_bridge_video(
-            hook_title,
-            "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
-            get_system_font_path,
-            output_path="topic_bridge.mp4",
-            frame_path="topic_bridge.png",
-            width=MAIN_VIDEO_WIDTH,
-            height=MAIN_VIDEO_HEIGHT,
-            duration=topic_bridge_duration,
-            fps=VIDEO_FPS,
-            crf=VIDEO_CRF,
-        )
 
     create_outro_video(outro_duration)
     episode_segments = []
     if has_intro_video:
         episode_segments.extend([
             ("intro.mp4", None),
-            ("topic_bridge.mp4", topic_bridge_duration),
         ])
     episode_segments.extend(
         (f"p{i}.mp4", None) for i in range(1, slide_count + 1)

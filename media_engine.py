@@ -400,7 +400,7 @@ def _write_broadcast_ass(path, timed_lines, start_time):
 from media.tutorial_episode import render_tutorial_episode as _render_tutorial_episode_impl
 
 
-def render_tutorial_episode(tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5):
+def render_tutorial_episode(tutorial, chart_path, intro_seconds=8, outro_seconds=12, outro_pause=1.5):
     production_core = ProductionCore("tutorial", broll_engine=broll_engine)
     return _render_tutorial_episode_impl(
         tutorial, chart_path, intro_seconds, outro_seconds, outro_pause,
