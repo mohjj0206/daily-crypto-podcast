@@ -842,6 +842,10 @@ def extract_transition_topic(text):
 
 
 TRANSITION_FADE_SECONDS = 0.8  # Mo 2026-12-16：0.4 秒太快，延長 2 倍
+# 片頭→簡報接話淡入前置（Mo 2026-12-16 16:13）：淡出/淡入未完成
+# 就卡字幕不合格。接話段先用這段時間把畫面淡入完成（無聲、無
+# 字幕），之後才出聲＋字幕；renderer 音訊/字幕/畫面共用此常數。
+RESUME_FADE_LEAD_SECONDS = 0.8
 TRANSITION_ZOOM_AMOUNT = 0.05
 
 
@@ -888,13 +892,14 @@ def make_resume_clip(source_clip, at_seconds, duration, output_path, *,
                      width=1920, height=1080, fps=30, ffmpeg="ffmpeg"):
     """片頭→簡報接話畫面：簡報首幀淡入＋緩推（Mo 2026-12-16 15:50）。
 
-    片頭結束不再硬切簡報突然念字幕：接話台詞期間畫面由黑
-    平滑淡入簡報首幀（0.8 秒），接著簡報同畫面續播，字幕與
-    畫面一起平滑進來。
+    片頭結束不再硬切簡報突然念字幕：duration 含淡入前置
+    RESUME_FADE_LEAD_SECONDS，畫面先由黑平滑淡入簡報首幀並
+    完成，之後接話聲音與字幕才進來（Mo 2026-12-16 16:13：
+    淡入未完就卡字幕不合格），接著簡報同畫面續播。
     """
     duration = max(0.8, float(duration))
     frames = max(1, int(round(duration * fps)))
-    fade = min(TRANSITION_FADE_SECONDS, duration * 0.5)
+    fade = min(RESUME_FADE_LEAD_SECONDS, duration)
     _p = f"(on/{frames})"
     vf = (
         f"scale={width * 2}:{height * 2},"
