@@ -504,7 +504,7 @@ def _resolve_reveal_timestamps(reveal_timestamps, node_count, window_sec):
         last = value
     return ordered
 
-def validate_caption_timeline(events, expected_start, expected_end, *, tolerance=0.025):
+def validate_caption_timeline(events, expected_start, expected_end, *, tolerance=0.025, allowed_gaps=()):
     """Reject missing, empty, non-finite, overlapping or gapped caption coverage."""
     import math
 
@@ -545,8 +545,14 @@ def validate_caption_timeline(events, expected_start, expected_end, *, tolerance
             "字幕同步驗證失敗：字幕起點未對齊實際口播："
             f"{normalized[0][0]:.3f}s != {expected_start:.3f}s。"
         )
+    gaps = [(float(a), float(b)) for a, b in (allowed_gaps or ())]
     for previous, current in zip(normalized, normalized[1:]):
         delta = current[0] - previous[1]
+        # 宣告過的無字幕區間（如插入的品牌片頭）不是字幕缺口。
+        if delta > tolerance and any(
+                abs(previous[1] - a) <= tolerance
+                and abs(current[0] - b) <= tolerance for a, b in gaps):
+            continue
         if abs(delta) > tolerance:
             kind = "缺口" if delta > 0 else "重疊"
             raise RuntimeError(
@@ -562,7 +568,8 @@ def validate_caption_timeline(events, expected_start, expected_end, *, tolerance
         "event_count": len(normalized),
         "start_seconds": normalized[0][0],
         "end_seconds": normalized[-1][1],
-        "covered_seconds": normalized[-1][1] - normalized[0][0],
+        "covered_seconds": (normalized[-1][1] - normalized[0][0]
+                            - sum(b - a for a, b in gaps)),
     }
 
 

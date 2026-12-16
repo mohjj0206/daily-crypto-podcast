@@ -148,6 +148,7 @@ def mux_speaker_avatars(
     movflags=None,
     capture_output=False,
     reaction_intervals=None,
+    exclude_intervals=None,
 ):
     """統一主片主持人素材、說話狀態、情境反應、遮罩、位置與影音輸出。
 
@@ -198,6 +199,10 @@ def mux_speaker_avatars(
     cat_speaking = _interval_expression(speaker_intervals.get("F")) if full_animation_enabled else "0"
     dog_speaking = _interval_expression(speaker_intervals.get("M")) if full_animation_enabled else "0"
     speech_window = f"between(t,{float(speech_start):.6f},{float(speech_end):.6f})"
+    for _ex_start, _ex_end in (exclude_intervals or []):
+        # 插入的品牌片頭期間不疊角落主持人（片頭本身已有貓狗）。
+        speech_window += (
+            f"*not(between(t,{float(_ex_start):.6f},{float(_ex_end):.6f}))")
     command = ["ffmpeg", "-y", "-i", video_path, "-i", audio_path]
     indexes = {}
 

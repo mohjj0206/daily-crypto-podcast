@@ -17,7 +17,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import DAILY_INTRO_SECONDS, HOOK_CARD_SECONDS, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
+from media.branding import DAILY_INTRO_SECONDS, HOOK_CARD_SECONDS, insert_clip_at_offset, opening_plan, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -858,27 +858,37 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
     has_intro_video = os.path.exists("info.mp4") and os.path.exists("info.mp3")
-    # 日報片頭總長 10 秒（Hook 4＋品牌動畫 6，導讀卡取消，Mo 2026-12-16 定版）
+    # 開頭順序（Mo 2026-12-16 10:43）：hook 卡 4 秒 → 重點段旁白
+    # 8–15 秒 → 插入品牌片頭 10 秒 → 簡報接著繼續（不重複重點段）。
     intro_animation_duration = DAILY_INTRO_SECONDS
     topic_bridge_duration = 0.0
-    intro_video_duration = (
-        intro_animation_duration + topic_bridge_duration if has_intro_video else 0.0
-    )
+    hook_dur = HOOK_CARD_SECONDS if has_intro_video else 0.0
+    opening = opening_plan([float(dur) for _, _, _, dur in results]) \
+        if has_intro_video else None
+    key_segments = opening["key_point_segments"] if opening else 0
+    key_dur = opening["key_point_seconds"] if opening else 0.0
+    speech_total = sum(float(dur) for _, _, _, dur in results)
     intro_dur = 0.0
     if has_intro_video:
         intro_dur = prepare_intro_audio(
             "info.mp3", "intro_cut.mp3",
-            target_duration=intro_video_duration, fade_duration=0.6,
+            target_duration=intro_animation_duration, fade_duration=0.6,
             sample_rate=24000, channels=1, bitrate="64k",
             loop_source=True,
         )
-        # 投影片時間軸與字幕共用同一個「真實片頭秒數」，避免片頭 15.0s 銜接處
-        # 因音檔實際長度與硬寫 15.0 的微小落差而讓簡報與播報逐漸脫鉤。
-        intro_video_duration = intro_dur
-
+        prepare_intro_audio(
+            "info.mp3", "hook_music.mp3", target_duration=hook_dur,
+            fade_duration=0.6, sample_rate=24000, channels=1,
+            bitrate="64k", loop_source=True)
+        print(f"[Intro] 開頭順序 hook {hook_dur:.0f}s → 重點段 "
+              f"{key_dur:.1f}s（{key_segments} 句）→ 品牌片頭 "
+              f"{intro_dur:.1f}s → 簡報")
+    intro_video_duration = hook_dur + key_dur + intro_dur
+    _seg_files = [fn for _, fn, _, _ in results]
     audio_segments = (
-        (["intro_cut.mp3"] if intro_dur > 0 else [])
-        + [fn for _, fn, _, _ in results]
+        ((["hook_music.mp3"] + _seg_files[:key_segments]
+          + ["intro_cut.mp3"] + _seg_files[key_segments:])
+         if intro_dur > 0 else _seg_files)
         + ["outro_pause.mp3", "outro_music.mp3"]
     )
     production_core.assemble_audio_segments(
@@ -905,21 +915,24 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         "MarginV, Effect, Text\n"
     )
 
-    narration_timeline = NarrationTimeline(start_time=intro_dur)
+    narration_timeline = NarrationTimeline(start_time=hook_dur)
     cur_t, evs = narration_timeline.cursor, []
     subtitle_timeline = []
     narration_segments = []
     speech_elapsed = narration_timeline.elapsed
     slide_start_times = {}
+    slide_speech_start_times = {}
     speaker_intervals = narration_timeline.speaker_intervals
     caption_font = ImageFont.truetype(get_system_font_path(), 66)
     caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     caption_max_width = MAIN_VIDEO_WIDTH - 480
-    for idx, _, txt, dur in results:
+    for _pos, (idx, _, txt, dur) in enumerate(results):
+        if has_intro_video and _pos == key_segments:
+            narration_timeline.advance(intro_dur)  # 插入品牌片頭
         role = dialogues[idx][0]
         speaker = "F" if role in ("女", "F") else "M"
         cur_t = narration_timeline.cursor
-        speech_elapsed = narration_timeline.elapsed
+        speech_elapsed = sum(float(d) for _, _, _, d in results[:_pos])
         narration_segments.append(
             production_core.append_narration_segment(
                 narration_timeline, role, dur, txt, idx + 1
@@ -933,7 +946,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             if idx == anchor_dialogue_index:
                 fractional_offset = anchor_position - anchor_dialogue_index
                 slide_start_times[slide_number] = (
-                    intro_video_duration + speech_elapsed + dur * fractional_offset
+                    cur_t + dur * fractional_offset
+                )
+                slide_speech_start_times[slide_number] = (
+                    speech_elapsed + dur * fractional_offset
                 )
         # OpenCC 可能把「比特汪」轉成「位元汪」，轉換後必須再跑角色名正規化。
         tw_txt = presentation.display_text(cc.convert(txt))
@@ -990,7 +1006,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 字幕必須從片頭結束點連續覆蓋到最後一句 TTS 的實際結束點。
     # 1.2x 後若音檔秒數、字幕時鐘或逐句順序有落差，立即停止而不是輸出錯配成片。
     subtitle_check = validate_caption_timeline(
-        subtitle_timeline, intro_dur, narration_timeline.cursor, tolerance=0.025
+        subtitle_timeline, hook_dur, narration_timeline.cursor,
+        tolerance=0.025,
+        allowed_gaps=[(hook_dur + key_dur, hook_dur + key_dur + intro_dur)]
+        if has_intro_video else [],
     )
     print(
         f"[Daily TTS Sync] 字幕完整性已驗證："
@@ -1001,7 +1020,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # The loop's last assignment was made before appending its final TTS segment.
     # Refresh elapsed time from the completed authoritative timeline so slide,
     # outro, chapter, and final mux durations all include the last spoken segment.
-    speech_elapsed = narration_timeline.elapsed
+    speech_elapsed = speech_total
 
     if set(slide_start_times) != set(range(1, slide_count + 1)):
         raise RuntimeError(
@@ -1132,8 +1151,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         ]
 
     # 5. Playwright 渲染動畫投影片
+    # 投影片 clip 長度以純口播時間軸算（品牌片頭另行插入切開），
+    # 不把插入的片頭秒數灌進第一張圖卡。
     slide_durations = calculate_slide_durations(
-        slide_start_times, speech_elapsed, intro_video_duration, slide_count, outro_pause
+        slide_speech_start_times, speech_elapsed, 0.0, slide_count, outro_pause
     )
     short_slide_timings = [
         {"slide": index, "duration_seconds": round(float(duration), 3)}
@@ -1574,7 +1595,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 main_visual_timeline.append({
                     "segment": idx,
                     "start": round(slide_start, 3),
-                    "end": round(slide_start + slide_duration, 3),
+                    "end": round(slide_start + slide_duration + (
+                        intro_dur if has_intro_video
+                        and slide_start < hook_dur + key_dur
+                        < slide_start + slide_duration else 0.0), 3),
                     "duration_seconds": round(slide_duration, 3),
                     "orientation": "horizontal",
                     "source": "Pixabay" if pixabay_seconds + manual_visual_seconds > 0 else "native_fallback",
@@ -2081,7 +2105,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 for index in sorted(layout_audit_by_slide)
             ],
             "subtitle_window": {
-                "start_seconds": round(intro_dur, 3),
+                "start_seconds": round(hook_dur, 3),
                 "end_seconds": round(speech_end_t, 3),
             },
         },
@@ -2128,7 +2152,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # P0：主持人動畫框放大到畫面寬度三分之一以上（0.40 × 0.62），不再是小圖。
         intro_filter, intro_geometry = build_intro_animation_filter(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT,
-            intro_animation_duration - HOOK_CARD_SECONDS,
+            intro_animation_duration,
             VIDEO_FPS, source_frame_count,
             box_width_ratio=0.40, box_height_ratio=0.62,
         )
@@ -2162,7 +2186,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 "-i", "intro_frame.png", "-i", "info.mp4",
             ],
             intro_filter=intro_filter,
-            duration=intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
+            duration=HOOK_CARD_SECONDS + intro_animation_duration, fps=VIDEO_FPS, crf=VIDEO_CRF, preset="medium",
         )
         # Hook 卡納入版型驗收：實測幾何寫進逐頁 layout audit（slide 0，
         # 不計入投影片完整性檢查）；geometry_ok=False 時
@@ -2179,13 +2203,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
 
     create_outro_video(outro_duration)
     episode_segments = []
+    _slide_clips = [f"p{i}.mp4" for i in range(1, slide_count + 1)]
     if has_intro_video:
-        episode_segments.extend([
-            ("intro.mp4", None),
-        ])
-    episode_segments.extend(
-        (f"p{i}.mp4", None) for i in range(1, slide_count + 1)
-    )
+        episode_segments.append(("hook_card.mp4", None))
+        episode_segments.extend(
+            (path, None) for path in insert_clip_at_offset(
+                _slide_clips,
+                [float(d) for d in slide_durations], key_dur,
+                "intro_body.mp4", work_prefix="opening_split"))
+    else:
+        episode_segments.extend((path, None) for path in _slide_clips)
     episode_segments.append(("outro.mp4", None))
 
     base_concat_started_at = time.monotonic()
@@ -2224,7 +2251,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             continue
         for reveal_time in reveal_times or []:
             try:
-                cue = slide_origin + float(reveal_time)
+                _cue_speech = (slide_speech_start_times.get(slide_number, 0.0)
+                               + float(reveal_time))
+                cue = hook_dur + _cue_speech + (
+                    intro_dur if has_intro_video and _cue_speech >= key_dur
+                    else 0.0)
             except (TypeError, ValueError):
                 continue
             if cue > slide_origin + 0.35:
@@ -2238,7 +2269,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     )
 
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
-    actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration
+    actual_video_duration = hook_dur + intro_dur + speech_elapsed + outro_pause + outro_duration
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
         mixed_audio_path="podcast_bed.mp3",
@@ -2247,7 +2278,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         output_video_path="output.mp4",
         subtitle_path="subs.ass",
         speaker_intervals=speaker_intervals,
-        speech_start=intro_dur,
+        speech_start=hook_dur,
         speech_end=speech_end_t,
         expected_duration=actual_video_duration,
         mix_audio=mix_voice_with_bed,
@@ -2255,6 +2286,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
             kwargs["speaker_intervals"], kwargs["speech_start"], kwargs["speech_end"],
             reaction_intervals=kwargs["reaction_intervals"],
+            exclude_intervals=[(hook_dur + key_dur,
+                                hook_dur + key_dur + intro_dur)]
+            if has_intro_video else [],
         ),
         subtitle_events=subtitle_timeline,
         reaction_report_path="main_host_reactions.json",
@@ -2262,7 +2296,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # 音效時間軸進 integrity 報告（2026-12-13 修復項目 8）。
         sfx_cues=sfx_cue_times,
         integrity_extra={
-            "intro_duration_seconds": round(intro_video_duration, 3),
+            "intro_duration_seconds": round(intro_dur, 3),
+            "opening": opening,
             "outro_duration_seconds": round(outro_duration, 3),
         },
     )
@@ -2277,8 +2312,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         [title for title, _, _, _ in slides_cfg],
         slide_count,
         has_intro_video=has_intro_video,
-        intro_animation_duration=intro_animation_duration,
-        outro_start_seconds=intro_video_duration + speech_elapsed + outro_pause,
+        intro_animation_duration=intro_video_duration,
+        outro_start_seconds=hook_dur + intro_dur + speech_elapsed + outro_pause,
         video_duration_seconds=actual_video_duration,
     )
     # 章節也要寫進 mp4 容器（不只描述欄）：過去 publish_bundle.json 有章節，

@@ -721,9 +721,92 @@ def prepare_intro_audio(
 # 4–10 秒貓狗品牌動畫＋音樂、10 秒進正文，導讀不再佔卡。
 # 日報與喵懂幣圈／好書深潛等長片統一 10 秒，保持品牌一致。
 # 品牌辨識（同一貓狗、同一音樂）與片尾不變。
+# 開頭順序（Mo 2026-12-16 10:43）：hook 卡 → 幾秒重點內容說明
+# （第一段旁白完整句）→ 插入 10 秒品牌片頭 → 簡報接著繼續，
+# 重點段不重複。DAILY_INTRO_SECONDS 即插入的品牌片頭秒數。
 HOOK_CARD_SECONDS = 4.0
 DAILY_INTRO_SECONDS = 10.0
 LONGFORM_INTRO_SECONDS = 10.0
+BRAND_INTRO_SECONDS = 10.0
+KEY_POINT_MIN_SECONDS = 8.0
+KEY_POINT_MAX_SECONDS = 15.0
+OPENING_ORDER = ("hook", "key_point", "brand_intro", "briefing")
+
+
+def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS):
+    """開頭結構單一來源：hook → 重點段 → 品牌片頭 → 簡報。
+
+    重點段取開頭完整旁白句（不切半句），累計落在 8–15 秒；
+    第一句已超過上限就只取第一句，全部句子加總不足下限就全取。
+    回傳各段秒數、重點段句數與絕對時間錨點，供音訊／畫面／
+    字幕／章節共用同一份偏移，喵懂／好書可套用同一順序原則。
+    """
+    durations = [float(d) for d in (segment_durations or []) if float(d) > 0]
+    if not durations:
+        raise ValueError("opening_plan 需要至少一句旁白秒數。")
+    # 完整句累計最接近 12 秒者勝；優先落在 8–15 秒，略超上限
+    # （≤17 秒）且更接近目標時仍取完整句，不切半句。
+    candidates, running = [], 0.0
+    for i, dur in enumerate(durations, 1):
+        running += dur
+        if running > KEY_POINT_MAX_SECONDS + 2.0 and i > 1:
+            break
+        candidates.append((i, running))
+    in_range = [c for c in candidates
+                if KEY_POINT_MIN_SECONDS <= c[1] <= KEY_POINT_MAX_SECONDS]
+    count, total = min(in_range or candidates,
+                       key=lambda c: (abs(c[1] - 12.0), c[0]))
+    brand = float(brand_seconds)
+    return {
+        "order": OPENING_ORDER,
+        "hook_seconds": HOOK_CARD_SECONDS,
+        "key_point_seconds": round(total, 3),
+        "key_point_segments": count,
+        "brand_seconds": brand,
+        "speech_start_seconds": HOOK_CARD_SECONDS,
+        "brand_start_seconds": round(HOOK_CARD_SECONDS + total, 3),
+        "briefing_start_seconds": round(HOOK_CARD_SECONDS + total + brand, 3),
+        "pre_briefing_seconds": round(HOOK_CARD_SECONDS + total + brand, 3),
+    }
+
+
+def insert_clip_at_offset(clips, durations, offset, insert_path, *,
+                          work_prefix="opening_split", ffmpeg="ffmpeg"):
+    """把 insert_path 插進 clips 串流的 offset 秒處（簡報時間軸）。
+
+    邊界落在某支 clip 中間時用 ffmpeg 切成前後兩段（重編碼保
+    規格一致），重點段畫面不重複、後段接著播。回傳新 clip 清單。
+    """
+    offset = float(offset)
+    result, cursor, inserted = [], 0.0, False
+    for i, (clip, dur) in enumerate(zip(clips, durations)):
+        dur = float(dur)
+        if not inserted and cursor + dur > offset + 0.05:
+            cut = offset - cursor
+            if cut > 0.05:
+                head = f"{work_prefix}_{i}_head.mp4"
+                subprocess.run([ffmpeg, "-y", "-v", "error", "-i", clip,
+                                "-t", f"{cut:.3f}", "-c:v", "libx264",
+                                "-preset", "ultrafast", "-crf", "18",
+                                "-pix_fmt", "yuv420p", "-an", head], check=True)
+                result.append(head)
+            result.append(insert_path)
+            inserted = True
+            tail = f"{work_prefix}_{i}_tail.mp4"
+            subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", f"{cut:.3f}",
+                            "-i", clip, "-c:v", "libx264", "-preset",
+                            "ultrafast", "-crf", "18", "-pix_fmt",
+                            "yuv420p", "-an", tail], check=True)
+            result.append(tail)
+        else:
+            result.append(clip)
+            if not inserted and abs(cursor + dur - offset) <= 0.05:
+                result.append(insert_path)
+                inserted = True
+        cursor += dur
+    if not inserted:
+        result.append(insert_path)
+    return result
 
 
 def intro_plan(total_seconds):

@@ -260,7 +260,7 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
     for m in re.finditer(rf"([+\-])?\s*({_NUM})\s*(%|個百分點)", norm):
         sign, raw_value, unit = m.group(1), _parse_num(m.group(2)), m.group(3)
         before = norm[max(0, m.start() - 14):m.start()]
-        after = norm[m.end():m.end() + 6]
+        after = norm[m.end():m.end() + 10]  # 「%的比特幣供應量」需 7 字窗
         is_up = any(w in before for w in _UP_WORDS)
         is_down = any(w in before for w in _DOWN_WORDS)
         # 「跌幅收窄」等：方向詞仍在，維持跌的方向標記

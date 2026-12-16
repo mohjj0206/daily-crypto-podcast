@@ -34,17 +34,18 @@ class IntroShorteningTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             intro_plan(4.0)
 
-    def test_subtitle_timeline_starts_at_new_intro_end(self):
-        timeline = NarrationTimeline(start_time=DAILY_INTRO_SECONDS)
+    def test_subtitle_timeline_starts_after_hook_card(self):
+        # 新順序：hook 卡 4 秒後直接進重點段旁白，字幕 4 秒起。
+        timeline = NarrationTimeline(start_time=HOOK_CARD_SECONDS)
         start, end = timeline.append("女", 4.0)
-        self.assertEqual(start, 10.0)
-        self.assertEqual(end, 14.0)
+        self.assertEqual(start, 4.0)
+        self.assertEqual(end, 8.0)
 
     def test_daily_paths_use_short_intro_without_bridge_segment(self):
         scene = Path("media/scene_engine/renderer.py").read_text(encoding="utf-8")
-        self.assertIn("DAILY_INTRO_SECONDS as INTRO_TOTAL", scene)
+        self.assertIn("DAILY_INTRO_SECONDS as INTRO_BRAND", scene)
         self.assertNotIn('"topic_bridge.mp4"', scene)
-        self.assertIn("target_duration=INTRO_TOTAL", scene)
+        self.assertIn("target_duration=INTRO_BRAND", scene)
         main = Path("media/main_renderer.py").read_text(encoding="utf-8")
         self.assertIn("intro_animation_duration = DAILY_INTRO_SECONDS", main)
         self.assertIn("topic_bridge_duration = 0.0", main)
@@ -70,18 +71,19 @@ class IntroShorteningTests(unittest.TestCase):
     def test_daily_chapters_follow_ten_second_intro(self):
         from media.main_renderer import build_daily_chapters
 
-        starts = {1: 10.0, 2: 40.0, 3: 75.0, 4: 110.0}
+        starts = {1: 4.0, 2: 40.0, 3: 75.0, 4: 110.0}
         titles = ["開場結論", "市場數據", "新聞拆解", "明日觀察"]
         entries, lines = build_daily_chapters(
             starts, titles, 4,
             has_intro_video=True,
-            intro_animation_duration=DAILY_INTRO_SECONDS,
+            intro_animation_duration=4.0 + 12.0 + DAILY_INTRO_SECONDS,
             outro_start_seconds=140.0,
             video_duration_seconds=152.0,
         )
         self.assertEqual(entries[0], (0.0, "主題動畫片頭"))
-        # 首張圖卡 10 秒上屏，與首章間隔達 10 秒，章節邊界合法
-        self.assertIn(10.0, [start for start, _ in entries])
+        # 首張圖卡 4 秒上屏（重點段），與首章間隔未滿 10 秒併入首章，
+        # 不製造短章節、不重複邊界。
+        self.assertNotIn(4.0, [start for start, _ in entries])
         self.assertIn("00:40 市場數據", lines)
 
 

@@ -22,9 +22,12 @@ import re
 import subprocess
 
 W, H, FPS = 1920, 1080, 30
-# 日報片頭總長 10 秒（Hook 4＋品牌動畫 6，導讀卡取消，Mo 2026-12-16 定版）
-from media.branding import DAILY_INTRO_SECONDS as INTRO_TOTAL, HOOK_CARD_SECONDS
-INTRO_BRAND = INTRO_TOTAL - HOOK_CARD_SECONDS
+# 開頭順序（Mo 2026-12-16 10:43）：hook 卡 4 秒 → 重點段旁白
+# 8–15 秒 → 插入品牌片頭 10 秒 → 簡報接著繼續（不重複重點段）。
+from media.branding import (
+    DAILY_INTRO_SECONDS as INTRO_BRAND, HOOK_CARD_SECONDS,
+    insert_clip_at_offset, opening_plan)
+INTRO_TOTAL = HOOK_CARD_SECONDS + INTRO_BRAND
 BRIDGE = 0.0
 WORK_DIR = "scene_engine_work"
 
@@ -166,14 +169,40 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     create_outro_audio(outro_duration - outro_pause, outro_pause)
     has_intro = os.path.exists("info.mp4") and os.path.exists("info.mp3")
     intro_dur = 0.0
+    hook_dur = HOOK_CARD_SECONDS if has_intro else 0.0
+    opening = opening_plan(durations) if has_intro else None
+    key_segments = opening["key_point_segments"] if opening else 0
+    key_dur = opening["key_point_seconds"] if opening else 0.0
     if has_intro:
         intro_dur = prepare_intro_audio(
-            "info.mp3", "intro_cut.mp3", target_duration=INTRO_TOTAL,
+            "info.mp3", "intro_cut.mp3", target_duration=INTRO_BRAND,
             fade_duration=0.6, sample_rate=24000, channels=1,
             bitrate="64k", loop_source=True)
-    audio_segments = (["intro_cut.mp3"] if intro_dur else []) + (
-        [body_audio_path] if body_audio_path else seg_files
-    ) + ["outro_pause.mp3", "outro_music.mp3"]
+        prepare_intro_audio(
+            "info.mp3", "hook_music.mp3", target_duration=hook_dur,
+            fade_duration=0.6, sample_rate=24000, channels=1,
+            bitrate="64k", loop_source=True)
+        print(f"[SceneEngine] 開頭順序 hook {hook_dur:.0f}s → 重點段 "
+              f"{key_dur:.1f}s（{key_segments} 句）→ 品牌片頭 "
+              f"{intro_dur:.1f}s → 簡報")
+    if body_audio_path and has_intro:
+        # replay 正文單檔：在重點段邊界切開，品牌片頭音訊插中間。
+        for name, args in (
+                ("body_key.mp3", ["-t", f"{key_dur:.3f}"]),
+                ("body_rest.mp3", ["-ss", f"{key_dur:.3f}"])):
+            _run(["ffmpeg", "-y", "-v", "error", "-i", body_audio_path,
+                  *args, "-c:a", "libmp3lame", "-b:a", "192k", name])
+        speech_audio = ["body_key.mp3", "intro_cut.mp3", "body_rest.mp3"]
+    elif body_audio_path:
+        speech_audio = [body_audio_path]
+    elif has_intro:
+        speech_audio = (seg_files[:key_segments] + ["intro_cut.mp3"]
+                        + seg_files[key_segments:])
+    else:
+        speech_audio = seg_files
+    audio_segments = ((["hook_music.mp3"] if has_intro else [])
+                      + speech_audio
+                      + ["outro_pause.mp3", "outro_music.mp3"])
     if body_audio_path:
         # replay 正文是 AAC、片頭片尾是 MP3，stream-copy concat 會損壞
         # （2026-12-14 本機實測 podcast.mp3 時長翻倍）；re-encode 串接。
@@ -198,7 +227,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     from opencc import OpenCC
     from PIL import Image, ImageDraw, ImageFont
     cc = OpenCC("s2twp")
-    timeline = NarrationTimeline(start_time=intro_dur)
+    timeline = NarrationTimeline(start_time=hook_dur)
     subtitle_timeline, evs = [], []
     caption_font = ImageFont.truetype(media_engine.get_system_font_path(), 66)
     measure_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
@@ -210,13 +239,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
 
     slide_start_times = {}
     for idx, ((role, txt), dur) in enumerate(zip(dialogues, durations)):
+        if has_intro and idx == key_segments:
+            timeline.advance(intro_dur)  # 插入的品牌片頭，無字幕
         cur_t = timeline.cursor
-        elapsed_before = timeline.elapsed
         timeline.append(role, dur)
         for number, pos in anchors.items():
             if idx == int(pos):
-                slide_start_times[number] = (
-                    intro_dur + elapsed_before + dur * (pos - int(pos)))
+                slide_start_times[number] = cur_t + dur * (pos - int(pos))
         tw_txt = presentation.display_text(cc.convert(txt))
         sub_segments = build_caption_lines(
             tw_txt, _measure, caption_max_width,
@@ -248,8 +277,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 "text": sub_txt,
             })
     speech_end_t = timeline.cursor
-    validate_caption_timeline(subtitle_timeline, intro_dur, speech_end_t,
-                              tolerance=0.025)
+    validate_caption_timeline(
+        subtitle_timeline, hook_dur, speech_end_t, tolerance=0.025,
+        allowed_gaps=[(hook_dur + key_dur, hook_dur + key_dur + intro_dur)]
+        if has_intro else [])
     ass_head = (
         "[Script Info]\nScriptType: v4.00+\nWrapStyle: 2\n"
         f"PlayResX: {W}\nPlayResY: {H}\n\n[V4+ Styles]\n"
@@ -405,7 +436,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         clip_metas = list(pool.map(lambda pair: _prepare_clip(*pair),
                                    list(enumerate(scenes))))
     clips, timeline_rows, used_assets = [], [], {}
-    cursor = intro_dur
+    cursor = 0.0  # 簡報時間軸（不含 hook/品牌片頭），列時間另加偏移
     for i, scene in enumerate(scenes):
         clip_path = os.path.join(WORK_DIR, f"scene{i:02d}.mp4")
         scene_dir = os.path.join(WORK_DIR, f"scene{i:02d}")
@@ -437,12 +468,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 (scene.get("chart_spec") or {}).get("chart_type") or "bar")
         elif scene["scene_type"] in ("video", "photo"):
             layout = f"{scene['scene_type']}_{meta['text_side']}"
+        row_start = hook_dur + cursor + (
+            intro_dur if has_intro and cursor >= key_dur - 0.05 else 0.0)
+        row_end = hook_dur + cursor + dur + (
+            intro_dur if has_intro and cursor + dur > key_dur + 0.05 else 0.0)
         timeline_rows.append({
             "segment": i + 1,
             "slide": scene.get("slide"),
-            "start": round(cursor, 3),
-            "start_seconds": round(cursor, 3),
-            "end_seconds": round(cursor + dur, 3),
+            "start": round(row_start, 3),
+            "start_seconds": round(row_start, 3),
+            "end_seconds": round(row_end, 3),
             "duration_seconds": round(dur, 3),
             "source": "scene_library" if asset else "native_chart",
             "query": " ".join(asset.get("keywords") or [])[:120],
@@ -526,14 +561,22 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
 
     segments = []
     if has_intro:
-        segments += ["intro.mp4"]
-    segments += clips + ["outro.mp4"]
+        # hook_card.mp4 與 intro_body.mp4 由 render_intro_with_hook_card
+        # 產出；重點段場景在 key_dur 處切開插入品牌片頭，不重播。
+        segments += ["hook_card.mp4"]
+        segments += insert_clip_at_offset(
+            clips, [float(sc["duration_sec"]) for sc in scenes], key_dur,
+            "intro_body.mp4",
+            work_prefix=os.path.join(WORK_DIR, "opening_split"))
+    else:
+        segments += clips
+    segments += ["outro.mp4"]
     list_path = os.path.join(WORK_DIR, "base_list.txt")
     with open(list_path, "w", encoding="utf-8") as f:
         f.write("\n".join(f"file '{os.path.abspath(s)}'" for s in segments))
     # 底片串接先試 stream copy（各幕同規格 h264/1080p/30/yuv420p），
     # 時長不符才重編；省一次全片編碼（finalize 還會編最後一次）。
-    expected_base = intro_dur + speech_duration + outro_duration
+    expected_base = hook_dur + intro_dur + speech_duration + outro_duration
     copied = False
     try:
         _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
@@ -556,15 +599,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         subtitle_timeline, timeline.speaker_intervals)
     # Mo 16:03/16:05：SFX 只在自製圖表/統計表強調時刻柔和提示，
     # 不再每幕切換 whoosh（難聽且吵）；照片/影片幕自然播放無音效。
-    reveal_cues = [
-        row["start_seconds"] + float(scene.get("emphasis_at_sec") or 0)
-        for row, scene in zip(timeline_rows, scenes)
-        if scene["scene_type"] in ("chart", "bignum")]
+    reveal_cues = []
+    _speech_cursor = 0.0
+    for row, scene in zip(timeline_rows, scenes):
+        _cue = _speech_cursor + float(scene.get("emphasis_at_sec") or 0)
+        if scene["scene_type"] in ("chart", "bignum"):
+            reveal_cues.append(hook_dur + _cue + (
+                intro_dur if has_intro and _cue >= key_dur else 0.0))
+        _speech_cursor += float(scene["duration_sec"])
     sfx_cues = plan_episode_sfx_cues(
         [], reveal_cues=reveal_cues, scene_roles=[],
         reaction_intervals=reactions)
     # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
-    actual_duration = intro_dur + speech_duration + outro_duration
+    actual_duration = hook_dur + intro_dur + speech_duration + outro_duration
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
         mixed_audio_path="podcast_bed.mp3",
@@ -573,7 +620,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         output_video_path="output.mp4",
         subtitle_path="subs.ass",
         speaker_intervals=timeline.speaker_intervals,
-        speech_start=intro_dur,
+        speech_start=hook_dur,
         speech_end=speech_end_t,
         expected_duration=actual_duration,
         mix_audio=media_engine.mix_voice_with_bed,
@@ -584,6 +631,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             video_fps=FPS, video_crf=media_engine.VIDEO_CRF,
             subtitle_path=kw.get("subtitle_path"),
             reaction_intervals=kw["reaction_intervals"],
+            exclude_intervals=[(hook_dur + key_dur,
+                                hook_dur + key_dur + intro_dur)]
+            if has_intro else [],
             audio_bitrate="192k", movflags="+faststart",
             capture_output=True),
         subtitle_events=subtitle_timeline,
@@ -592,6 +642,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         sfx_cues=sfx_cues,
         integrity_extra={
             "intro_duration_seconds": round(intro_dur, 3),
+            "opening": opening,
             "outro_duration_seconds": round(outro_duration, 3),
             "scene_engine": True,
         },
@@ -600,8 +651,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # ── 章節/說明/縮圖（既有規格） ─────────────────────────────────
     chapter_entries, chapter_lines = build_daily_chapters(
         slide_start_times, slide_titles, slide_count,
-        has_intro_video=has_intro, intro_animation_duration=INTRO_TOTAL,
-        outro_start_seconds=intro_dur + speech_duration,
+        has_intro_video=has_intro,
+        intro_animation_duration=hook_dur + key_dur + intro_dur,
+        outro_start_seconds=hook_dur + intro_dur + speech_duration,
         video_duration_seconds=actual_duration)
     # 章節內嵌會改寫 output.mp4，必須重新驗收登記（既有 helper，
     # 2026-12-14 GitHub render「Validated output changed」實測）。
@@ -674,7 +726,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             "ending": {"outro_duration_seconds": outro_duration,
                        "closing_chapter": "片尾互動與推薦影片"},
             "subtitle_timeline": subtitle_timeline,
-            "subtitle_window": {"start_seconds": round(intro_dur, 3),
+            "subtitle_window": {"start_seconds": round(hook_dur, 3),
                                 "end_seconds": round(speech_end_t, 3)},
         })
     print(f"[SceneEngine] 完成：{len(scenes)} 幕，"
