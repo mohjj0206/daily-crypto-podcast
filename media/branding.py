@@ -458,16 +458,20 @@ _SIGN_OFF_TOKENS = ("下次見", "下集見", "感謝收看", "感謝你的收�
 _CTA_TOKENS = ("訂閱", "小鈴鐺")
 
 
-def ensure_voice_subscribe_cta(dialogues):
+def ensure_voice_subscribe_cta(dialogues, *, laomo_follows=False):
     """確保結尾口播含語音訂閱 CTA；回傳新的 dialogues list（不改原 list）。
 
+    - laomo_follows=True（劇本含 laomo_segment，老莫在主節目後、
+      固定片尾前）：不插入 CTA 也不補告別句，交棒句後直接老莫，
+      老莫「下次見」才是真結尾（Mo 2026-12-16 定版；晚間日報 v1
+      老莫前出現訂閱 CTA 的硬傷根因）。本集不放訂閱 CTA。
     - 已有訂閱 CTA：原樣回傳。
     - 無收尾句：最後一句後補「感謝收看＋CTA」，另一位主持人說下次見。
     - 已有收尾但無 CTA：在最後一句的「我們下次見」前插入 CTA，
       或直接接在最後一句之後再補下次見。
     """
     result = [(role, str(text)) for role, text in (dialogues or [])]
-    if not result:
+    if not result or laomo_follows:
         return result
     tail_text = "".join(text for _, text in result[-3:])
     if any(token in tail_text for token in _CTA_TOKENS):
