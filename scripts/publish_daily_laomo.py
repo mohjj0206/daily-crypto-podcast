@@ -1,7 +1,14 @@
 import os, sys
 sys.path.insert(0, os.getcwd())
-from youtube_uploader import build_youtube_client, upload_episode_outputs
+from youtube_uploader import build_youtube_client, upload_episode_outputs, upload_short_video
 yt = build_youtube_client()
+if os.environ.get("MAIN_VIDEO_ID"):
+    sid = upload_short_video(yt, os.environ["SHORTS_MP4"], os.environ["MAIN_VIDEO_ID"], 43800, 6, "2026-12-16",
+        short_title=os.environ["SHORTS_TITLE"],
+        description="{main_video_url}\n六成比特幣在虧損，ETF連四天流出，底部到了嗎？完整分析在正片。\n本內容為公開資訊整理，不構成投資建議。\n#Shorts #比特幣 #BTC #幣圈報報",
+        tags=["比特幣","BTC","Shorts","幣圈報報"], privacy_status=os.environ.get("YT_PRIVACY_STATUS","public"))
+    print(f"::notice title=shorts::{sid}")
+    raise SystemExit(0)
 res = upload_episode_outputs(
     yt,
     main_video_path=os.environ["MAIN_MP4"],
