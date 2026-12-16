@@ -507,7 +507,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         # 2026-12-14 Hook +1.09% vs 旁白 +0.39% 實測）。
         from media.scene_engine.numbers import extract_numbers as _extract
         for _n in _extract(dialogues[0][1] if dialogues else ""):
-            if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+            if _n.kind == "percent_change" and _n.subject == "price" and _n.asset in ("BTC", None):
                 _pct = _n.value
                 break
         hook_stat = build_hook_stat_line(
@@ -611,7 +611,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
     from media.scene_engine.numbers import extract_numbers as _extract2
     for _n in _extract2(dialogues[0][1] if dialogues else ""):
-        if _n.kind == "percent_change" and _n.asset in ("BTC", None):
+        if _n.kind == "percent_change" and _n.subject == "price" and _n.asset in ("BTC", None):
             _pct = _n.value
             break
     v_desc = build_daily_description(

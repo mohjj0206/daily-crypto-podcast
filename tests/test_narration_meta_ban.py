@@ -42,5 +42,14 @@ class MetaAnnouncementBanTests(unittest.TestCase):
         self.assertEqual(split_hook_title("只有事實"), ("只有事實", ""))
 
 
+    def test_supply_share_percent_not_price_change(self):
+        from media.scene_engine.numbers import extract_numbers
+
+        nums = extract_numbers("全市場60.7%的比特幣供應量正在虧損，比特幣現在45,415美元，24小時跌2.43%。")
+        pcts = [(n.value, n.kind, n.subject) for n in nums if n.unit == "%"]
+        self.assertIn((60.7, "percent_share", "share"), pcts)
+        self.assertIn((-2.43, "percent_change", "price"), pcts)
+
+
 if __name__ == "__main__":
     unittest.main()

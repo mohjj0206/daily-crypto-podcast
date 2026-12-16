@@ -272,7 +272,11 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
         if unit == "個百分點":
             kind, subject, conf = KIND_PERCENT_POINT, "rate", 0.9
             label = f"{_fmt(abs(value))} 個百分點"
-        elif any(w in before for w in _SHARE_WORDS):
+        elif any(w in before for w in _SHARE_WORDS) or any(
+            w in after for w in ("供應量", "供給量", "持倉", "部位")
+        ):
+            # 「60.7%的比特幣供應量正在虧損」是佔比不是漲幅（2026-12-16
+            # hook stat 誤標 +60.70% 教訓）：% 後接供應量等主體詞即佔比。
             kind, subject, conf = KIND_PERCENT_SHARE, "share", 0.9
             value = raw_value
             label = f"{_fmt(value)}%"
