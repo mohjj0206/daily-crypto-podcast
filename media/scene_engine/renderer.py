@@ -200,7 +200,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         try:
             _idx, trans_file, _line, trans_dur = \
                 media_engine.synth_audio_segment(
-                    (9000, trans_role, trans_text), "opening_transition",
+                    (9000, (trans_role, trans_text)), "opening_transition",
                     voice_profile=DAILY_TTS_PROFILE)
             trans_dur = float(trans_dur)
         except Exception as exc:  # 轉折失敗不擋片，退回原硬切
