@@ -266,6 +266,42 @@ def _qualifier_before(text: str, start: int) -> str | None:
     return None
 
 
+def _amount_context(text: str, start: int, end: int) -> str:
+    """金額數字的項目名（圖表標籤）：只看數字所在子句的局部語境。
+
+    2026-12-17 日報缺陷：標籤退回整段關鍵字，5,900 萬買盤被標成
+    「淨流出」、穩定幣供給兩條都標「金額」。局部語境找不到項目名
+    就回空字串，由上層降級，絕不拿整段其他數字的語意來標。
+    """
+    clause_start = max(text.rfind(c, 0, start) for c in "。；;！？\n") + 1
+    before = text[max(clause_start, start - 48):start]
+    after = text[end:end + 14]
+    wide = text[max(clause_start, start - 80):end + 14]
+    if "買盤" in after[:8] or "買盤" in before[-8:]:
+        return "買盤"
+    if any(w in before for w in ("回升到", "回升至", "回升到約")):
+        return "回升後供給" if "穩定幣" in wide else "回升後金額"
+    if "總供給" in before or "供給" in before[-20:]:
+        return "穩定幣供給" if "穩定幣" in wide else "總供給"
+    for word, label in (("淨流出", "淨流出"), ("流出", "流出"),
+                        ("淨流入", "淨流入"), ("流入", "流入")):
+        if word in before or word in after[:8]:
+            return f"ETF{label}" if "ETF" in wide else label
+    if any(w in before for w in ("買進", "買了", "購入", "增持")):
+        return "買進金額"
+    if any(w in before for w in ("賣出", "拋售", "減持")):
+        return "賣出金額"
+    for word, label in (("清算", "清算金額"), ("爆倉", "爆倉金額"),
+                        ("募資", "募資金額"), ("債券", "債券金額"),
+                        ("總市值", "總市值"), ("市值", "市值"),
+                        ("損失", "損失金額"), ("收入", "收入"),
+                        ("收益", "收益"), ("持有", "持有金額"),
+                        ("未抵押", "未抵押資產"), ("成交額", "成交額")):
+        if word in before:
+            return label
+    return ""
+
+
 def _fmt(value: float) -> str:
     if value == int(value) and abs(value) < 1e15:
         return f"{int(value):,}"
@@ -425,7 +461,9 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
                 asset=asset,
                 period=_period_near(norm, m.start(), m.end()) if kind == KIND_AMOUNT_USD else None,
                 raw=norm[m.start():m.end()], confidence=conf,
-                start=m.start(), end=m.end(), qualifier=qualifier))
+                start=m.start(), end=m.end(), qualifier=qualifier,
+                context_zh=_amount_context(norm, m.start(), m.end())
+                if kind == KIND_AMOUNT_USD else ""))
 
     # 5) 幣量／數量：85.3萬枚、3萬人、120家公司、5,000個地址
     for m in re.finditer(
