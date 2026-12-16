@@ -38,6 +38,39 @@ OPENING_TRANSITION_RULE = (
     "寫「接下來開始」式宣告，避免與過場台詞重複。"
 )
 
+HANDOFF_RULE = (
+    "段落交接（Mo 2026-12-16 15:50）：所有交接點台詞＋節奏＋畫面"
+    "都要平滑，不可硬切。片頭結束管線自動插入主持接話平滑進簡報"
+    "（例：「好，回到今天的數字」）；簡報進老莫分析由貓狗丟話"
+    "（例：「數據看完了，老莫你怎麼看」），老莫接話不重複自介；"
+    "老莫段落結尾只說交棒句（例：「我的看法就到這，交回給你們」），"
+    "貓狗接回收束＋CTA＋片尾。告別句（下次見／今天就到這裡等）"
+    "只准出現在真正片尾，段落中間絕對禁止——講到下次見就是影片"
+    "要結束，後面不能還有內容。交接台詞管線依當集主題輪替自動"
+    "插入，劇本作者不需自己寫，也不要寫重複的交接宣告。"
+)
+
+FINAL_ONLY_PHRASES = (
+    "下次見", "下集見", "明天見", "我們下次", "今天就到這裡",
+    "今天就看到這裡", "就先到這裡", "先到這裡",
+)
+
+
+def find_premature_farewells(text):
+    body = str(text or "")
+    return [p for p in FINAL_ONLY_PHRASES if p in body]
+
+
+def check_no_premature_farewell(text, *, is_final_segment=False):
+    found = [] if is_final_segment else find_premature_farewells(text)
+    return {
+        "ok": not found,
+        "found": found,
+        "reason": "" if not found else
+        "非片尾段落出現告別句：" + "、".join(found),
+    }
+
+
 HOOK_FORMULA_RULE = (
     "開頭 hook 與標題公式：不能只有事實描述，必須是「衝突數字／事實"
     "＋一句疑問或評論」，製造張力讓觀眾想知道答案"
