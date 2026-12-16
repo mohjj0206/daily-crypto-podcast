@@ -4,6 +4,7 @@ on:
     inputs:
       assemble_run_id: {description: '組裝 run id', required: true, type: string}
       daily_run_id: {description: '日報 run id（Shorts）', required: true, type: string}
+      main_video_id: {description: '已有主片ID（只補Shorts）', required: false, default: '', type: string}
       privacy_status: {description: '隱私', required: false, default: 'public', type: choice, options: [public, unlisted, private]}
 jobs:
   publish:
@@ -13,7 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -r requirements-youtube.txt
+      - run: |
+          pip install -r requirements-youtube.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - uses: actions/download-artifact@v4
         with: {pattern: 'daily-laomo-*', run-id: '${{ inputs.assemble_run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: assemble_artifact, merge-multiple: true}
       - uses: actions/download-artifact@v4
@@ -25,6 +28,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MAIN_VIDEO_ID: ${{ inputs.main_video_id }}
           MAIN_MP4: assemble_artifact/daily_with_laomo.mp4
           SHORTS_MP4: daily_artifact/daily_short.mp4
           THUMB_PATH: assets/laomo/thumbnail-2026-12-16-evening-v2.jpg
@@ -47,5 +51,5 @@ jobs:
             素材歸因：背景音樂「Wallpaper」by Kevin MacLeod (incompetech.com)，CC BY 4.0；部分影像素材來自 Pexels 與 Wikimedia Commons，依各自授權使用（CC BY / CC BY-SA / Pexels License）。
             #比特幣 #BTC #加密貨幣 #ETF #老莫分析 #幣圈報報
         run: |
-          ls -lh "$MAIN_MP4" "$SHORTS_MP4" "$THUMB_PATH"
+          ls -lh "$SHORTS_MP4"
           python scripts/publish_daily_laomo.py
