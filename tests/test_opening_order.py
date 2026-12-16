@@ -8,7 +8,8 @@ from pathlib import Path
 
 from media.branding import (
     BRAND_INTRO_SECONDS, HOOK_CARD_SECONDS, KEY_POINT_MAX_SECONDS,
-    KEY_POINT_MIN_SECONDS, OPENING_ORDER, opening_plan)
+    KEY_POINT_MIN_SECONDS, OPENING_ORDER, extract_transition_topic,
+    opening_plan, pick_opening_transition)
 from media.subtitles import validate_caption_timeline
 from media.timeline import NarrationTimeline
 
@@ -17,7 +18,8 @@ class OpeningOrderTests(unittest.TestCase):
     def test_order_and_anchors(self):
         plan = opening_plan([6.0, 6.0, 20.0, 20.0])
         self.assertEqual(plan["order"], ("hook", "key_point",
-                                         "brand_intro", "briefing"))
+                                         "transition", "brand_intro",
+                                         "briefing"))
         self.assertEqual(plan["order"], OPENING_ORDER)
         self.assertEqual(plan["hook_seconds"], HOOK_CARD_SECONDS)
         self.assertEqual(plan["brand_seconds"], BRAND_INTRO_SECONDS)
@@ -70,6 +72,40 @@ class OpeningOrderTests(unittest.TestCase):
             self.assertIn('"intro_body.mp4"', source, path)
             self.assertIn("allowed_gaps=", source, path)
             self.assertIn("exclude_intervals=", source, path)
+
+    def test_transition_line_rotation_and_topic(self):
+        # 另一位主持接話、主題嵌入、同 seed 同句、跨集輪替不罐頭。
+        role, text = pick_opening_transition("2026-12-16|a", "比特幣", "女")
+        self.assertEqual(role, "男")
+        self.assertIn("比特幣", text)
+        self.assertEqual(
+            (role, text),
+            pick_opening_transition("2026-12-16|a", "比特幣", "女"))
+        lines = {pick_opening_transition(f"day{i}", "比特幣", "")[1]
+                 for i in range(14)}
+        self.assertGreaterEqual(len(lines), 4)
+        # 無主題/主題太長走 fallback，不嵌怪句。
+        _, text = pick_opening_transition("x", "這是一個非常長的主題名稱喔", "")
+        self.assertNotIn("非常長", text)
+        self.assertEqual(
+            extract_transition_topic("比特幣虧損，ETF跑不跑"), "比特幣")
+        self.assertEqual(extract_transition_topic("今天天氣很好"), "")
+        # 轉折秒數進時間錨點。
+        plan = opening_plan([6.0, 6.0, 20.0], transition_seconds=2.5)
+        self.assertEqual(plan["transition_start_seconds"], 16.0)
+        self.assertEqual(plan["brand_start_seconds"], 18.5)
+        self.assertEqual(plan["briefing_start_seconds"], 28.5)
+
+    def test_transition_wired_in_scene_renderer(self):
+        source = Path("media/scene_engine/renderer.py").read_text(
+            encoding="utf-8")
+        for marker in ("pick_opening_transition",
+                       "make_opening_transition_clip", "trans_file",
+                       "opening_transition"):
+            self.assertIn(marker, source, marker)
+        rules = Path("scripts/narration_rules.py").read_text(
+            encoding="utf-8")
+        self.assertIn("OPENING_TRANSITION_RULE", rules)
 
     def test_key_point_writing_rule_wired(self):
         rules = Path("scripts/narration_rules.py").read_text(encoding="utf-8")
