@@ -138,9 +138,9 @@ class ShortsLightStageContractTests(unittest.TestCase):
         )
 
     def test_progress_track_stays_measurable_grey(self):
-        # 進度條位置不變（top:21%），軌道必須是 shorts_frame_check
+        # 進度條位置（top:10.5%，面板 top:14% 上方），軌道必須是 shorts_frame_check
         # 三特徵認得的低飽和灰，否則提亮舞台會讓探針失效。
-        self.assertIn("top:21%", self.source)
+        self.assertIn("top:10.5%", self.source)
         match = re.search(
             r"\.short-beat-progress \{\{.*?background:(#[0-9A-Fa-f]{6});",
             self.source, re.S,
