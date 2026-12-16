@@ -9,7 +9,7 @@
 {
   "outfit": "grey",                    // 同集同衣服，整段 assert 把關
   "voice": "zh-TW-YunJheNeural",       // 可選，Azure 男聲
-  "pitch": 0.68,                       // 可選，變聲 pitch（更低沉）
+  "pitch": 0.78,                       // 可選，變聲 pitch（更低沉）
   "lines": [
     {"text": "我是老莫。", "pause_after": 0.35,
      "gesture": "explain_left", "card": 0},
@@ -29,7 +29,7 @@
 - 停頓自然減量：預設 0.35s、上限 0.6s，不做刻意 jump-cut 停頓。
 - 字幕單行燒錄：長句依字數切塊、按比例分配顯示時間，永不雙行。
 - 聲音：Azure 男聲（secrets AZURE_SPEECH_KEY / AZURE_SPEECH_REGION）
-  套變聲鏈 pitch 約 0.68；Azure 不可用時 gTTS 備援並在 log 明示；
+  套變聲鏈 pitch 約 0.78；Azure 不可用時 gTTS 備援並在 log 明示；
   test mode 預設不用 Azure（額度紀律），--use-azure 明確開啟才用。
 - 記帳：stdout 與 <out>.report.json 輸出 azure_chars / gtts_chars。
 
@@ -64,7 +64,7 @@ COLORS = {"white": WHITE, "muted": MUTED, "red": RED,
 SCREEN_QUAD = [(1087, 186), (1870, 58), (1862, 812), (1091, 738)]
 SCREEN_BBOX = (1050, 40, 1900, 830)
 ROOM_TONE_DB = -48
-DEFAULT_PITCH = 0.68
+DEFAULT_PITCH = 0.78  # Mo 2026-12-16 23:09：0.68 過低沉聽不清，調高一檔清晰優先
 DEFAULT_VOICE = "zh-TW-YunJheNeural"  # zh-TW 沉穩男聲（雲哲）
 PAUSE_DEFAULT, PAUSE_MAX = 0.35, 0.6
 SUBTITLE_MAX_CHARS = 26
@@ -89,15 +89,15 @@ FACE_CAMERA_GESTURES = ("settle", "nod")  # 結尾正視鏡頭
 
 
 def voice_chain(pitch: float) -> str:
-    """變聲鏈：pitch 約 0.68 更低沉 + 共振峰跟隨 + EQ/壓縮/輕殘響，
+    """變聲鏈：pitch 約 0.78 更低沉 + 共振峰跟隨 + EQ/壓縮/輕殘響，
     最後強制雙聲道置中（mono 素材不得只出左聲道）。"""
     return (
-        "atempo=1.25,"
+        "atempo=1.18,"
         f"rubberband=pitch={pitch:.2f}:formant=shifted,"
-        "equalizer=f=160:width_type=o:width=1:g=5,"
-        "equalizer=f=6000:width_type=o:width=1:g=-5,"
+        "equalizer=f=160:width_type=o:width=1:g=2,"
+        "equalizer=f=6000:width_type=o:width=1:g=-1,"
         "acompressor=threshold=-18dB:ratio=3:attack=8:release=160,"
-        "aecho=0.82:0.55:38:0.10,"
+        "aecho=0.82:0.55:38:0.06,"
         "aresample=48000,aformat=channel_layouts=mono,"
         "pan=stereo|c0=c0|c1=c0"
     )
@@ -521,15 +521,25 @@ def build_audio(plan: dict, mode: str, work: Path, result: TtsResult):
     work.mkdir(parents=True, exist_ok=True)
     parts, timeline, t = [], [], 0.0
     chain = voice_chain(plan["pitch"])
+    # 逐字幕塊合成（Mo 2026-12-16 23:09 字幕連跳根因修復）：舊版整句合成、
+    # 字幕按字數比例分配，長句後半漂移；停頓段更把整句字幕塊在 0.35s 內
+    # 重播一輪（6:22/7:11 連跳）。改每塊獨立合成、時間軸逐塊實測對齊，
+    # 停頓段只保留該句最後一塊字幕。
     for i, line in enumerate(plan["lines"]):
-        raw = synth_line(line["text"], plan, mode, work, result)
-        wav = work / f"vc-{i:02d}.wav"
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(raw),
-             "-af", chain, str(wav)])
-        d = dur_of(wav)
-        timeline.append((t, t + d, line))
-        parts.append((wav, line["pause_after"]))
-        t += d + line["pause_after"]
+        chunks = subtitle_chunks(line["text"])
+        for j, chunk in enumerate(chunks):
+            raw = synth_line(chunk, plan, mode, work, result)
+            wav = work / f"vc-{i:02d}-{j:02d}.wav"
+            run(["ffmpeg", "-y", "-v", "error", "-i", str(raw),
+                 "-af", chain, str(wav)])
+            d = dur_of(wav)
+            last = j == len(chunks) - 1
+            entry = dict(line, text=chunk, chunk_index=j,
+                         chunk_count=len(chunks), is_last_chunk=last)
+            timeline.append((t, t + d, entry))
+            gap = line["pause_after"] if last else 0.05
+            parts.append((wav, gap))
+            t += d + gap
     inputs, filt = [], []
     for i, (wav, pause) in enumerate(parts):
         inputs += ["-i", str(wav)]
@@ -599,8 +609,10 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
     # 逐句（含停頓）排片段；停頓時 nod/think，不滑手機
     segments = []
     for idx, (start, end, line) in enumerate(timeline):
-        segments.append((start, end, line["gesture"], line))
-        if line["pause_after"] > 0.05:
+        gap_end = end + (0.0 if line.get("is_last_chunk", True) else 0.05)
+        segments.append((start, gap_end, line["gesture"], line))
+        # 停頓段只在句末最後一塊後出現，字幕維持該塊（不重播整句字幕）
+        if line.get("is_last_chunk", True) and line["pause_after"] > 0.05:
             pg = "think_down" if line["pause_after"] >= 0.55 else "nod"
             if idx == len(timeline) - 1:
                 pg = "settle"  # 結尾停頓仍正視鏡頭
@@ -629,15 +641,9 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
             stdout=subprocess.PIPE)
         assert dec.stdout is not None
-        # 單行字幕切塊，依字數比例分配本句顯示時間
-        chunks = subtitle_chunks(line["text"])
-        weights = [len(c) for c in chunks]
-        bounds, acc = [], start
-        line_dur = max(end - start, 0.1) if gesture == line["gesture"] else dur
-        for wgt in weights:
-            span = line_dur * wgt / sum(weights)
-            bounds.append((acc, acc + span))
-            acc += span
+        # 字幕＝本塊文字（逐塊合成、時間軸實測對齊，不按字數估算）
+        chunks = [line["text"]]
+        bounds = [(start, end)]
         ci = line["card"]
         last = None
         for k in range(int(round(dur * FPS))):
