@@ -9,7 +9,7 @@
 {
   "outfit": "grey",                    // 同集同衣服，整段 assert 把關
   "voice": "zh-TW-YunJheNeural",       // 可選，Azure 男聲
-  "pitch": 0.78,                       // 可選，變聲 pitch（更低沉）
+  "pitch": 0.86,                       // 可選，變聲 pitch
   "lines": [
     {"text": "我是老莫。", "pause_after": 0.35,
      "gesture": "explain_left", "card": 0},
@@ -23,13 +23,15 @@
 
 規則（Mo 2026-12-16 定版，程式強制）：
 - 圖層：白牆背景 -> 電視螢幕卡 -> 人物（含手，前層蓋電視）-> 字幕。
-- 同集同衣服；滑手機（tap_phone）只在電視卡切換的那一句出現，
-  其餘指定 tap_phone 一律改 nod；不後仰（庫內無後仰手勢，不開放）。
+- 同集同衣服；滑手機（tap_phone）只在電視卡切換瞬間短暫出現
+  （上限 TAP_PHONE_MAX_SECONDS 秒），其餘時間正視鏡頭講述、手勢輪替、
+  同一動作不連續重複（Mo 2026-12-17：整句長台詞配滑手機會一直低頭
+  重複）；不後仰（庫內無後仰手勢，不開放）。
 - 結尾最後一句正視鏡頭（settle/nod），「下次見」在此成立。
 - 停頓自然減量：預設 0.35s、上限 0.6s，不做刻意 jump-cut 停頓。
 - 字幕單行燒錄：長句依字數切塊、按比例分配顯示時間，永不雙行。
 - 聲音：Azure 男聲（secrets AZURE_SPEECH_KEY / AZURE_SPEECH_REGION）
-  套變聲鏈 pitch 約 0.78；Azure 不可用時 gTTS 備援並在 log 明示；
+  套變聲鏈 pitch 約 0.86；Azure 不可用時 gTTS 備援並在 log 明示；
   test mode 預設不用 Azure（額度紀律），--use-azure 明確開啟才用。
 - 記帳：stdout 與 <out>.report.json 輸出 azure_chars / gtts_chars。
 
@@ -64,7 +66,7 @@ COLORS = {"white": WHITE, "muted": MUTED, "red": RED,
 SCREEN_QUAD = [(1087, 186), (1870, 58), (1862, 812), (1091, 738)]
 SCREEN_BBOX = (1050, 40, 1900, 830)
 ROOM_TONE_DB = -48
-DEFAULT_PITCH = 0.78  # Mo 2026-12-16 23:09：0.68 過低沉聽不清，調高一檔清晰優先
+DEFAULT_PITCH = 0.86  # Mo 2026-12-17：0.78 仍偏低沉，再調高一檔清晰優先
 DEFAULT_VOICE = "zh-TW-YunJheNeural"  # zh-TW 沉穩男聲（雲哲）
 PAUSE_DEFAULT, PAUSE_MAX = 0.35, 0.6
 SUBTITLE_MAX_CHARS = 26
@@ -86,16 +88,21 @@ HOODIE_FALLBACK = {
     "open_hands":   ("explain-hoodie", 5.2, 9.8, "hoodie"),
 }
 FACE_CAMERA_GESTURES = ("settle", "nod")  # 結尾正視鏡頭
+TAP_PHONE_MAX_SECONDS = 2.2  # 滑手機只配卡片切換瞬間（Mo 2026-12-17）
+GESTURE_MAX_SECONDS = 4.8    # 單一動作上限，超過切下一個不循環重播
+# 講述輪替：皆正視鏡頭（explain/open 臉朝鏡頭、palm_up 攤手講述、
+# point_screen 指螢幕）；nod/think_down 會低頭，不進講述輪替。
+TALK_ROTATION = ("explain_left", "palm_up", "open_hands", "point_screen")
 
 
 def voice_chain(pitch: float) -> str:
-    """變聲鏈：pitch 約 0.78 更低沉 + 共振峰跟隨 + EQ/壓縮/輕殘響，
+    """變聲鏈：pitch 約 0.86 + 共振峰跟隨 + EQ/壓縮/輕殘響，
     最後強制雙聲道置中（mono 素材不得只出左聲道）。"""
     return (
-        "atempo=1.18,"
+        "atempo=1.15,"
         f"rubberband=pitch={pitch:.2f}:formant=shifted,"
-        "equalizer=f=160:width_type=o:width=1:g=2,"
-        "equalizer=f=6000:width_type=o:width=1:g=-1,"
+        "equalizer=f=160:width_type=o:width=1:g=1,"
+        "equalizer=f=6000:width_type=o:width=1:g=0,"
         "acompressor=threshold=-18dB:ratio=3:attack=8:release=160,"
         "aecho=0.82:0.55:38:0.06,"
         "aresample=48000,aformat=channel_layouts=mono,"
@@ -219,6 +226,64 @@ def normalize_spec(spec: dict) -> dict:
     return {"outfit": outfit, "pitch": pitch,
             "voice": str(spec.get("voice") or DEFAULT_VOICE),
             "lines": lines, "screen_cards": norm_cards}
+
+
+def gesture_schedule(timeline) -> list:
+    """逐字幕塊排動作（Mo 2026-12-17 滑手機重複根因修復）。
+
+    舊版以「句」為單位配手勢：卡片切換句整句（約 20 秒）都是
+    tap_phone，低頭滑手機片段循環重播。改以字幕塊為單位：
+    - tap_phone 只在卡片切換的第一塊開頭出現，上限
+      TAP_PHONE_MAX_SECONDS 秒，之後立刻回正視鏡頭講述；
+    - 講述手勢依 TALK_ROTATION 輪替，同一動作不連續重複，
+      單一動作不超過 GESTURE_MAX_SECONDS（不循環重播同一片段）；
+    - 句末停頓正視鏡頭 settle，不低頭；最後一塊 settle 收尾。
+    回傳 [(start, end, gesture, line_entry)]，line_entry 為字幕塊。
+    """
+    segments = []
+    rot = 0
+    prev_gesture = None
+
+    def next_talk():
+        nonlocal rot, prev_gesture
+        for _ in range(len(TALK_ROTATION)):
+            g = TALK_ROTATION[rot % len(TALK_ROTATION)]
+            rot += 1
+            if g != prev_gesture:
+                return g
+        return TALK_ROTATION[0]
+
+    def emit(start, end, gesture, line):
+        nonlocal prev_gesture
+        if end - start <= 0.01:
+            return
+        segments.append((start, end, gesture, line))
+        prev_gesture = gesture
+
+    n = len(timeline)
+    for idx, (start, end, line) in enumerate(timeline):
+        gap = 0.0 if line.get("is_last_chunk", True) else 0.05
+        seg_end = end + gap
+        is_last = idx == n - 1
+        t = start
+        if line.get("card_switch") and line.get("chunk_index", 0) == 0 \
+                and not is_last:
+            tap_end = min(seg_end, start + TAP_PHONE_MAX_SECONDS)
+            emit(t, tap_end, "tap_phone", line)
+            t = tap_end
+        if is_last:
+            emit(t, seg_end, "settle", line)
+        else:
+            while t < seg_end - 0.01:
+                g = next_talk()
+                _c, cs, ce, _o = GESTURES[g]
+                cap = min(GESTURE_MAX_SECONDS, ce - cs)  # 不循環重播
+                piece_end = min(seg_end, t + cap)
+                emit(t, piece_end, g, line)
+                t = piece_end
+        if line.get("is_last_chunk", True) and line["pause_after"] > 0.05:
+            emit(end, end + line["pause_after"], "settle", line)
+    return segments
 
 
 def gesture_clip(gesture: str, outfit: str):
@@ -606,17 +671,10 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
                 card_cache.pop(next(iter(card_cache)))
         return card_cache[key]
 
-    # 逐句（含停頓）排片段；停頓時 nod/think，不滑手機
-    segments = []
-    for idx, (start, end, line) in enumerate(timeline):
-        gap_end = end + (0.0 if line.get("is_last_chunk", True) else 0.05)
-        segments.append((start, gap_end, line["gesture"], line))
-        # 停頓段只在句末最後一塊後出現，字幕維持該塊（不重播整句字幕）
-        if line.get("is_last_chunk", True) and line["pause_after"] > 0.05:
-            pg = "think_down" if line["pause_after"] >= 0.55 else "nod"
-            if idx == len(timeline) - 1:
-                pg = "settle"  # 結尾停頓仍正視鏡頭
-            segments.append((end, end + line["pause_after"], pg, line))
+    # 逐字幕塊排動作：滑手機只在切卡瞬間短暫出現，其餘正視講述輪替
+    segments = gesture_schedule(timeline)
+    for s0, e0, g0, _ln in segments:
+        print(f"[laomo] action {s0:7.2f}-{e0:7.2f} {g0}", flush=True)
 
     clip_pos: dict[str, float] = {}
     frame_bytes = 1216 * 672 * 3
