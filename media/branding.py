@@ -730,10 +730,56 @@ LONGFORM_INTRO_SECONDS = 10.0
 BRAND_INTRO_SECONDS = 10.0
 KEY_POINT_MIN_SECONDS = 8.0
 KEY_POINT_MAX_SECONDS = 15.0
-OPENING_ORDER = ("hook", "key_point", "brand_intro", "briefing")
+OPENING_ORDER = ("hook", "key_point", "transition", "brand_intro",
+                 "briefing")
+
+# 重點段→品牌片頭轉折（Mo 2026-12-16 12:23）：重點講完直接硬切
+# 片頭太突兀，中間加一句貓狗過場台詞＋畫面推鏡淡出銜接。
+# 台詞依當集主題輪替（seed 決定性選擇，同集重跑不換句、跨集
+# 不罐頭），說話者取重點段最後一句的另一位主持接話。
+OPENING_TRANSITION_LINES = (
+    ("男", "好，數字都攤開了，{topic}我們從頭拆。"),
+    ("女", "那{topic}到底怎麼回事，我們正式開始整理。"),
+    ("男", "先別急著下結論，{topic}的證據一項一項看。"),
+    ("女", "好，懸念留著，{topic}我們慢慢查帳。"),
+    ("男", "汪，重點抓到了，接下來把{topic}講清楚。"),
+    ("女", "喵，問題丟出來了，{topic}的答案在後面。"),
+    ("男", "好戲在後頭，{topic}我們一層一層剝。"),
+    ("女", "那我們就開始，{topic}從資金流向查起。"),
+)
+OPENING_TRANSITION_FALLBACKS = (
+    ("男", "好，數字都攤開了，我們正式開始。"),
+    ("女", "那我們就開始今天的整理。"),
+    ("男", "先別急著下結論，證據一項一項看。"),
+    ("女", "好，懸念留著，我們慢慢查帳。"),
+    ("男", "汪，重點抓到了，接下來講清楚。"),
+    ("女", "喵，問題丟出來了，答案在後面。"),
+)
 
 
-def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS):
+def pick_opening_transition(seed_text="", topic="", last_role=""):
+    """選重點段→片頭過場台詞，回傳 (role, text)。
+
+    topic 為短主題詞（≤8 字）時嵌入台詞讓每集不同；太長或空
+    則用無主題版。last_role 給定時優先選另一位主持接話。
+    seed 決定性雜湊：同集重跑同句、不同集輪替。
+    """
+    import hashlib
+    topic = str(topic or "").strip(" ：:，,。！？!?")
+    pool = OPENING_TRANSITION_LINES if 0 < len(topic) <= 8 \
+        else OPENING_TRANSITION_FALLBACKS
+    if last_role:
+        other = [line for line in pool if line[0] != last_role]
+        if other:
+            pool = tuple(other)
+    digest = hashlib.sha256(
+        f"{seed_text}|{topic}".encode("utf-8")).hexdigest()
+    role, template = pool[int(digest[:8], 16) % len(pool)]
+    return role, template.format(topic=topic)
+
+
+def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS,
+                 transition_seconds=0.0):
     """開頭結構單一來源：hook → 重點段 → 品牌片頭 → 簡報。
 
     重點段取開頭完整旁白句（不切半句），累計落在 8–15 秒；
@@ -757,17 +803,65 @@ def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS):
     count, total = min(in_range or candidates,
                        key=lambda c: (abs(c[1] - 12.0), c[0]))
     brand = float(brand_seconds)
+    transition = max(0.0, float(transition_seconds or 0.0))
     return {
         "order": OPENING_ORDER,
         "hook_seconds": HOOK_CARD_SECONDS,
         "key_point_seconds": round(total, 3),
         "key_point_segments": count,
+        "transition_seconds": round(transition, 3),
         "brand_seconds": brand,
         "speech_start_seconds": HOOK_CARD_SECONDS,
-        "brand_start_seconds": round(HOOK_CARD_SECONDS + total, 3),
-        "briefing_start_seconds": round(HOOK_CARD_SECONDS + total + brand, 3),
-        "pre_briefing_seconds": round(HOOK_CARD_SECONDS + total + brand, 3),
+        "transition_start_seconds": round(HOOK_CARD_SECONDS + total, 3),
+        "brand_start_seconds": round(
+            HOOK_CARD_SECONDS + total + transition, 3),
+        "briefing_start_seconds": round(
+            HOOK_CARD_SECONDS + total + transition + brand, 3),
+        "pre_briefing_seconds": round(
+            HOOK_CARD_SECONDS + total + transition + brand, 3),
     }
+
+
+_TRANSITION_TOPIC_WORDS = (
+    "比特幣", "以太坊", "穩定幣", "ETF", "槓桿", "爆倉", "礦工",
+    "交易所", "聯準會", "利率", "黃金", "美股", "債券", "美元",
+    "冷錢包", "巨鯨", "資金流", "恐懼指數",
+)
+
+
+def extract_transition_topic(text):
+    """從重點段文字抽短主題詞供過場台詞嵌入；抽不到回空字串。"""
+    body = str(text or "")
+    hits = [(body.find(w), w) for w in _TRANSITION_TOPIC_WORDS
+            if w in body]
+    return min(hits)[1] if hits else ""
+
+
+def make_opening_transition_clip(source_clip, at_seconds, duration,
+                                 output_path, *, width=1920, height=1080,
+                                 fps=30, ffmpeg="ffmpeg"):
+    """重點段→片頭畫面轉場：取重點段末幀緩推＋尾段淡出。
+
+    過場台詞播放期間畫面不硬切：末幀慢速推近（zoompan）保持
+    連續感，最後 0.4 秒淡出到黑，品牌片頭隨後淡入銜接。
+    回傳 output_path。
+    """
+    duration = max(0.8, float(duration))
+    frames = max(1, int(round(duration * fps)))
+    fade_start = max(0.0, duration - 0.4)
+    vf = (
+        f"scale={width * 2}:{height * 2},"
+        f"zoompan=z='1+0.06*on/{frames}':d={frames}"
+        f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":s={width}x{height}:fps={fps},"
+        f"fade=t=out:st={fade_start:.3f}:d=0.4,format=yuv420p")
+    subprocess.run(
+        [ffmpeg, "-y", "-v", "error", "-ss", f"{max(0.0, float(at_seconds)):.3f}",
+         "-i", source_clip, "-frames:v", "1", "-vf", vf,
+         "-t", f"{duration:.3f}", "-r", str(fps), "-c:v", "libx264",
+         "-preset", "ultrafast", "-crf", "18", "-an", output_path],
+        check=True)
+    return output_path
 
 
 def insert_clip_at_offset(clips, durations, offset, insert_path, *,
