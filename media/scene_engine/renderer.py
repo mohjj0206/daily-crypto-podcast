@@ -27,7 +27,9 @@ W, H, FPS = 1920, 1080, 30
 from media.branding import (
     DAILY_INTRO_SECONDS as INTRO_BRAND, HOOK_CARD_SECONDS,
     extract_transition_topic, insert_clip_at_offset,
-    make_opening_transition_clip, opening_plan, pick_opening_transition)
+    make_opening_transition_clip, make_resume_clip, opening_plan,
+    pick_opening_transition)
+from media.handoffs import pick_resume_line
 INTRO_TOTAL = HOOK_CARD_SECONDS + INTRO_BRAND
 BRIDGE = 0.0
 WORK_DIR = "scene_engine_work"
@@ -211,6 +213,28 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                                    transition_seconds=trans_dur)
             print(f"[SceneEngine] 開頭轉折 {trans_role}：{trans_text}"
                   f"（{trans_dur:.1f}s）")
+    # 片頭→簡報接話（Mo 2026-12-16 15:50）：片頭結束主持接話
+    # 平滑進簡報，不再硬切突然念字幕像播報被中斷。
+    resume_role, resume_text, resume_file, resume_dur = "", "", None, 0.0
+    if has_intro and key_segments:
+        resume_role, resume_text = pick_resume_line(
+            seed_text=f"{today_str}|{sdata.get('video_title') or ''}",
+            topic=_topic, avoid_role=trans_role)
+        try:
+            _idx, resume_file, _line, resume_dur = \
+                media_engine.synth_audio_segment(
+                    (9001, (resume_role, resume_text)), "opening_resume",
+                    voice_profile=DAILY_TTS_PROFILE)
+            resume_dur = float(resume_dur)
+        except Exception as exc:
+            print(f"[SceneEngine] 片頭接話合成失敗，略過：{exc}")
+            resume_file, resume_dur = None, 0.0
+        if resume_file:
+            opening = opening_plan(durations,
+                                   transition_seconds=trans_dur,
+                                   resume_seconds=resume_dur)
+            print(f"[SceneEngine] 片頭接話 {resume_role}：{resume_text}"
+                  f"（{resume_dur:.1f}s）")
     if body_audio_path and has_intro:
         # replay 正文單檔：在重點段邊界切開，品牌片頭音訊插中間。
         for name, args in (
@@ -220,13 +244,17 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                   *args, "-c:a", "libmp3lame", "-b:a", "192k", name])
         speech_audio = (["body_key.mp3"]
                         + ([trans_file] if trans_file else [])
-                        + ["intro_cut.mp3", "body_rest.mp3"])
+                        + ["intro_cut.mp3"]
+                        + ([resume_file] if resume_file else [])
+                        + ["body_rest.mp3"])
     elif body_audio_path:
         speech_audio = [body_audio_path]
     elif has_intro:
         speech_audio = (seg_files[:key_segments]
                         + ([trans_file] if trans_file else [])
-                        + ["intro_cut.mp3"] + seg_files[key_segments:])
+                        + ["intro_cut.mp3"]
+                        + ([resume_file] if resume_file else [])
+                        + seg_files[key_segments:])
     else:
         speech_audio = seg_files
     audio_segments = ((["hook_music.mp3"] if has_intro else [])
@@ -282,6 +310,18 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                     "text": trans_text,
                 })
             timeline.advance(intro_dur)  # 插入的品牌片頭，無字幕
+            if resume_file:
+                _rs, _re = timeline.append(resume_role, resume_dur)
+                evs.append(
+                    f"Dialogue: 0,{media_engine.fmt_ass_t(_rs)},"
+                    f"{media_engine.fmt_ass_t(_re)},Default,,0,0,0,,"
+                    f"{{\\q2\\an2\\pos(960,1062)}}{resume_text}")
+                subtitle_timeline.append({
+                    "segment": len(subtitle_timeline) + 1,
+                    "start_seconds": round(_rs, 3),
+                    "end_seconds": round(_re, 3),
+                    "text": resume_text,
+                })
         cur_t = timeline.cursor
         timeline.append(role, dur)
         for number, pos in anchors.items():
@@ -511,10 +551,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         elif scene["scene_type"] in ("video", "photo"):
             layout = f"{scene['scene_type']}_{meta['text_side']}"
         row_start = hook_dur + cursor + (
-            trans_dur + intro_dur
+            trans_dur + intro_dur + resume_dur
             if has_intro and cursor >= key_dur - 0.05 else 0.0)
         row_end = hook_dur + cursor + dur + (
-            trans_dur + intro_dur
+            trans_dur + intro_dur + resume_dur
             if has_intro and cursor + dur > key_dur + 0.05 else 0.0)
         timeline_rows.append({
             "segment": i + 1,
@@ -630,6 +670,26 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                   "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
                   "-an", _combined])
             _insert_clip = _combined
+        if resume_file:
+            # 接話畫面：簡報首幀淡入，接在品牌片頭後平滑進簡報。
+            _scene_durs = [float(sc["duration_sec"]) for sc in scenes]
+            _cursor, _src, _at = 0.0, clips[-1], 0.0
+            for _clip, _dur in zip(clips, _scene_durs):
+                if _cursor + _dur >= key_dur:
+                    _src, _at = _clip, key_dur - _cursor
+                    break
+                _cursor += _dur
+            _resume_clip = os.path.join(WORK_DIR, "opening_resume.mp4")
+            make_resume_clip(_src, _at, resume_dur, _resume_clip,
+                             width=W, height=H, fps=FPS)
+            _combined2 = os.path.join(WORK_DIR, "opening_insert2.mp4")
+            _run(["ffmpeg", "-y", "-v", "error", "-i", _insert_clip,
+                  "-i", _resume_clip, "-filter_complex",
+                  "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]",
+                  "-r", str(FPS), "-c:v", "libx264", "-preset",
+                  "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
+                  "-an", _combined2])
+            _insert_clip = _combined2
         segments += insert_clip_at_offset(
             clips, [float(sc["duration_sec"]) for sc in scenes], key_dur,
             _insert_clip,
@@ -642,7 +702,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         f.write("\n".join(f"file '{os.path.abspath(s)}'" for s in segments))
     # 底片串接先試 stream copy（各幕同規格 h264/1080p/30/yuv420p），
     # 時長不符才重編；省一次全片編碼（finalize 還會編最後一次）。
-    expected_base = (hook_dur + trans_dur + intro_dur + speech_duration
+    expected_base = (hook_dur + trans_dur + intro_dur + resume_dur + speech_duration
                      + outro_duration)
     copied = False
     try:
@@ -672,14 +732,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         _cue = _speech_cursor + float(scene.get("emphasis_at_sec") or 0)
         if scene["scene_type"] in ("chart", "bignum"):
             reveal_cues.append(hook_dur + _cue + (
-                trans_dur + intro_dur
+                trans_dur + intro_dur + resume_dur
                 if has_intro and _cue >= key_dur else 0.0))
         _speech_cursor += float(scene["duration_sec"])
     sfx_cues = plan_episode_sfx_cues(
         [], reveal_cues=reveal_cues, scene_roles=[],
         reaction_intervals=reactions)
     # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
-    actual_duration = (hook_dur + trans_dur + intro_dur + speech_duration
+    actual_duration = (hook_dur + trans_dur + intro_dur + resume_dur + speech_duration
                        + outro_duration)
     finalized = production_core.finalize_narrated_output(
         speech_path="podcast.mp3",
@@ -721,8 +781,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     chapter_entries, chapter_lines = build_daily_chapters(
         slide_start_times, slide_titles, slide_count,
         has_intro_video=has_intro,
-        intro_animation_duration=hook_dur + key_dur + trans_dur + intro_dur,
-        outro_start_seconds=hook_dur + trans_dur + intro_dur + speech_duration,
+        intro_animation_duration=hook_dur + key_dur + trans_dur + intro_dur + resume_dur,
+        outro_start_seconds=hook_dur + trans_dur + intro_dur + resume_dur + speech_duration,
         video_duration_seconds=actual_duration)
     # 章節內嵌會改寫 output.mp4，必須重新驗收登記（既有 helper，
     # 2026-12-14 GitHub render「Validated output changed」實測）。
