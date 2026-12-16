@@ -72,9 +72,9 @@ class NormalizeSpecTest(unittest.TestCase):
     def test_pitch_default_lower(self):
         plan = seg.normalize_spec(spec(
             [{"text": "一", "card": 0}, {"text": "下次見", "card": 1}]))
-        self.assertEqual(plan["pitch"], 0.68)
-        self.assertIn("pitch=0.68", seg.voice_chain(plan["pitch"]))
-        self.assertIn("pan=stereo|c0=c0|c1=c0", seg.voice_chain(0.68))
+        self.assertEqual(plan["pitch"], 0.78)  # Mo 2026-12-16 23:09 調高清晰
+        self.assertIn("pitch=0.78", seg.voice_chain(plan["pitch"]))
+        self.assertIn("pan=stereo|c0=c0|c1=c0", seg.voice_chain(0.78))
 
 
 class SubtitleChunkTest(unittest.TestCase):
