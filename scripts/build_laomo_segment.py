@@ -283,7 +283,17 @@ def gesture_schedule(timeline) -> list:
             tap_count += 1
             last_tap_start = start
         if is_last:
-            emit(t, seg_end, "settle", line)
+            # 結尾正視鏡頭：settle 片段只有 1.9s，整塊用會循環到
+            # 低頭畫面（v4 抽幀實測）。先講述輪替，最後 1.8s settle。
+            settle_start = max(t, seg_end - 1.8)
+            while t < settle_start - 0.01:
+                g = next_talk()
+                _c, cs, ce, _o = GESTURES[g]
+                cap = min(GESTURE_MAX_SECONDS, ce - cs)
+                piece_end = min(settle_start, t + cap)
+                emit(t, piece_end, g, line)
+                t = piece_end
+            emit(settle_start, seg_end, "settle", line)
         else:
             while t < seg_end - 0.01:
                 g = next_talk()
