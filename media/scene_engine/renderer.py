@@ -130,7 +130,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     dialogues, anchors = extract_dialogues_and_slide_anchors(
         sdata["full_script"], slide_count,
         visual_slides=sdata.get("visual_slides"))
-    dialogues = ensure_voice_subscribe_cta(dialogues)
+    dialogues = ensure_voice_subscribe_cta(
+        dialogues, laomo_follows=bool(sdata.get("laomo_segment")))
     production_core.begin_episode()
     main_scope = production_core.begin_broll_output("main")
 
