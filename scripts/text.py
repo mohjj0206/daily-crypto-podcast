@@ -106,7 +106,8 @@ def clean_slide_title(title):
     # quote glyphs anywhere, not only when the model wraps the whole title.
     cleaned = re.sub(r"[‘’“”「」『』\"'「」]", "", cleaned)
     for _ in range(3):
-        cleaned = re.sub(r"^\d+[\.、\s]+", "", cleaned)
+        # 只剝編號（「1. 」「1、」），不可吃掉開頭小數（60.7% → 7% 實測）
+        cleaned = re.sub(r"^\d+(?:\.\s+|[、\s]+)", "", cleaned)
         cleaned = re.sub(r"^[(（]\d+[)）]\s*", "", cleaned)
         cleaned = re.sub(r"^市場焦點\s*[一二三四五六七八九十\d]*\s*[｜|:：\-]\s*", "", cleaned)
         cleaned = re.sub(r"^焦點\s*[一二三四五六七八九十\d]*\s*[｜|:：\-]\s*", "", cleaned)
