@@ -11,6 +11,7 @@ from scripts.narration_rules import (
     HOOK_FORMULA_RULE,
     KEY_POINT_RULE,
     META_BAN_RULE,
+    OPENING_TRANSITION_RULE,
     check_hook_formula,
     check_no_meta_announcements,
     find_meta_announcements,
@@ -199,6 +200,7 @@ OPENING_CONCLUSION_RULE = (
     "讓觀眾立刻知道跟自己有什麼關係，再進細節；禁止先寒暄、"
     "先鋪陳背景。每個段落同樣結論在前、再給證據與限制。"
     + META_BAN_RULE + HOOK_FORMULA_RULE + KEY_POINT_RULE
+    + OPENING_TRANSITION_RULE
 )
 TITLE_FRONTLOAD_RULE = (
     "標題前置（CTR 規則）：標題前 15 字內必須出現關鍵數字或明確衝突"
@@ -942,7 +944,7 @@ def generate_script(mdata, dca_data, config):
 17. 簡報與口播同步：每個 [SLIDE_n] 後的口播直到下一錨點，只講該頁標題與同一主題的證據。先講清楚該頁主題，再說明事件、數據、機制與影響；不得把無關新聞、其他幣種或指標塞入同一頁。下一錨點出現時立即切換主題。
 18. 輸出格式：只輸出雙人繁體中文純文字逐字稿，不要 Markdown、JSON、旁白說明或未要求的標題。
 19. 數據算術與期間正規化（強制）：凡比較不同長度的累計期間（例如 30 日與 7 日），不得只比較累計總額就推論速度變快或變慢；必須先換算同單位的每日平均（期間總變化 ÷ 天數），並清楚區分「累計變化」與「每日變化率」。若 30 日與 7 日資料來自同一序列、同一統計口徑且端點相容，才可用 30 日總變化減去最近 7 日總變化推算前 23 日變化；再分別計算前 23 日與最近 7 日每日平均。必須核對加減乘除、百分比、比率、單位換算、期間長度與方向是否一致；若每日平均與累計變化方向不同，必須明確說明，不可寫成「減速」「加速」「腰斬」等相反結論。所有衍生數字須能由輸入資料重算；無法確認口徑或端點時，刪除衍生結論並說明限制，不得猜算。
-21. Meta 宣告句、Hook 公式與開頭重點段說法（強制，Mo 2026-12-16）：{META_BAN_RULE}{HOOK_FORMULA_RULE}{KEY_POINT_RULE}
+21. Meta 宣告句、Hook 公式與開頭重點段說法（強制，Mo 2026-12-16）：{META_BAN_RULE}{HOOK_FORMULA_RULE}{KEY_POINT_RULE}{OPENING_TRANSITION_RULE}
 20. 單頁主題與時長（強制）：每個 [SLIDE_n] 只能涵蓋一個核心主題及其直接證據；當敘事從市場數據轉到另一則新聞、另一項協議、不同資產或不同因果機制時，必須新增投影片錨點，不得讓同一頁承載多個不相關主題。每頁口播以約 90～150 秒為目標；若同一主題需要更長篇幅，應依證據、機制、反方限制拆成不同子頁，並給每頁不同且具體的標題與合適版型。禁止為達最低頁數製造重複內容；若候選素材不足，只保留真正有證據支持的主題。"""
 
 
