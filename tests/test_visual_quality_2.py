@@ -134,7 +134,7 @@ class VisualQuality2Tests(unittest.TestCase):
         self.assertIn('"text": "留言告訴我們下一集主題"', special)
         self.assertIn('"rectangle": (90, 735, 900, 855)', special)
         self.assertIn('"rectangle": (1020, 735, 1830, 855)', special)
-        self.assertIn('title="感謝收聽《幣看深潛》', special)
+        self.assertIn('title="感謝收聽《幣圈報報》', special)
 
 
     def test_review_frames_sample_opening_and_closing_brand_cards(self):
