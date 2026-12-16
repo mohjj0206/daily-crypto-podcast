@@ -1,0 +1,25 @@
+name: Laomo Sample (test mode)
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          pip install -q pillow numpy gtts
+      - name: Build laomo sample (programmatic assembly only)
+        run: |
+          cd assets/laomo
+          python3 build_sample_v6.py --out laomo-sample-v6.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 laomo-sample-v6.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laomo-sample-v6
+          path: assets/laomo/laomo-sample-v6.mp4
