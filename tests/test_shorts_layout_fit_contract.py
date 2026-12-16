@@ -19,7 +19,7 @@ class DailyShortsAdaptiveLayoutContractTests(unittest.TestCase):
         for declaration in (
             'panel.style.setProperty("padding", "14px 16px", "important")',
             'symbol.style.setProperty("font-size", "24px", "important")',
-            'min-height:340px !important',
+            'min-height:780px !important',
             'point.style.setProperty("padding", "8px 10px", "important")',
             'point.style.setProperty("line-height", "1.18", "important")',
             'panel.style.setProperty("padding", "8px 12px", "important")',
