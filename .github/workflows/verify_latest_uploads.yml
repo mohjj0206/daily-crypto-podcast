@@ -25,6 +25,5 @@ jobs:
           items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=25).execute()["items"]
           for it in items:
               vid = it["contentDetails"]["videoId"]
-              v=yt.videos().list(part="status,snippet",id=vid).execute()["items"][0]
-            print(f"::notice title=upload::{vid} {v['status']['privacyStatus']} thumb={'maxres' in v['snippet'].get('thumbnails',{})} {it['snippet']['title']}")
+              print(f"::notice title=upload::{vid} {it['snippet']['title']}")
           PY
