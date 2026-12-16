@@ -1,0 +1,51 @@
+name: Publish Daily Laomo
+on:
+  workflow_dispatch:
+    inputs:
+      assemble_run_id: {description: '組裝 run id', required: true, type: string}
+      daily_run_id: {description: '日報 run id（Shorts）', required: true, type: string}
+      privacy_status: {description: '隱私', required: false, default: 'public', type: choice, options: [public, unlisted, private]}
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-youtube.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'daily-laomo-*', run-id: '${{ inputs.assemble_run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: assemble_artifact, merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'podcast-preview-*', run-id: '${{ inputs.daily_run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: daily_artifact, merge-multiple: true}
+      - name: Publish
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MAIN_MP4: assemble_artifact/daily_with_laomo.mp4
+          SHORTS_MP4: daily_artifact/daily_short.mp4
+          THUMB_PATH: assets/laomo/thumbnail-2026-12-16-evening-v2.jpg
+          MAIN_TITLE: '六成比特幣在虧損，ETF連四天流出——底部到了嗎？ (2026年12月16日)'
+          SHORTS_TITLE: '六成比特幣在虧損，底部到了嗎？ #Shorts'
+          MAIN_DESCRIPTION: |
+            六成比特幣供應處於虧損、ETF連四天流出約7.8億美元、恐懼指數只剩5到6分。價格在破低，卻有數字往反方向走：交易所一週淨流出46,600顆、穩定幣止跌。這是底部，還是還沒跌完？正片最後請老莫把三個圈子的證據對在一起下判斷。
+
+            章節
+            00:00 六成比特幣在虧損
+            00:45 ETF連四天流出
+            02:00 持有者成本與投降賣壓
+            03:20 背離：幣離開交易所
+            04:30 今晚宏觀變數
+            05:39 老莫分析：底部到了嗎
+            07:42 結尾
+
+            本內容為公開資訊整理與個人觀點分享，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。
+
+            素材歸因：背景音樂「Wallpaper」by Kevin MacLeod (incompetech.com)，CC BY 4.0；部分影像素材來自 Pexels 與 Wikimedia Commons，依各自授權使用（CC BY / CC BY-SA / Pexels License）。
+            #比特幣 #BTC #加密貨幣 #ETF #老莫分析 #幣圈報報
+        run: |
+          ls -lh "$MAIN_MP4" "$SHORTS_MP4" "$THUMB_PATH"
+          python scripts/publish_daily_laomo.py
