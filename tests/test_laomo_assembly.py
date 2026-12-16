@@ -37,7 +37,7 @@ class NormalizeSpecTest(unittest.TestCase):
     def test_last_line_faces_camera(self):
         plan = seg.normalize_spec(spec([
             {"text": "一", "card": 0, "gesture": "open_hands"},
-            {"text": "我是老莫，我們下次見。", "card": 0,
+            {"text": "我是老莫，我們下次見。", "card": 1,
              "gesture": "think_down"},
         ]))
         self.assertIn(plan["lines"][-1]["gesture"], seg.FACE_CAMERA_GESTURES)
@@ -45,7 +45,7 @@ class NormalizeSpecTest(unittest.TestCase):
     def test_pause_capped(self):
         plan = seg.normalize_spec(spec([
             {"text": "一", "card": 0, "pause_after": 2.5},
-            {"text": "二下次見", "card": 0, "pause_after": 0.01},
+            {"text": "二下次見", "card": 1, "pause_after": 0.01},
         ]))
         self.assertLessEqual(plan["lines"][0]["pause_after"], seg.PAUSE_MAX)
         self.assertGreaterEqual(plan["lines"][1]["pause_after"], 0.15)
@@ -63,8 +63,15 @@ class NormalizeSpecTest(unittest.TestCase):
             self.assertEqual(seg.gesture_clip(gesture, "grey")[3], "grey")
             self.assertEqual(seg.gesture_clip(gesture, "hoodie")[3], "hoodie")
 
+    def test_unused_screen_card_rejected(self):
+        # lines 純字串無 card 全歸 card 0、其餘卡永不上屏
+        # （2026-12-16 晚間日報 v1 電視卡不切換）必須 raise。
+        with self.assertRaises(ValueError):
+            seg.normalize_spec(spec(["一", "二", "三下次見"]))
+
     def test_pitch_default_lower(self):
-        plan = seg.normalize_spec(spec([{"text": "下次見"}]))
+        plan = seg.normalize_spec(spec(
+            [{"text": "一", "card": 0}, {"text": "下次見", "card": 1}]))
         self.assertEqual(plan["pitch"], 0.68)
         self.assertIn("pitch=0.68", seg.voice_chain(plan["pitch"]))
         self.assertIn("pan=stereo|c0=c0|c1=c0", seg.voice_chain(0.68))
