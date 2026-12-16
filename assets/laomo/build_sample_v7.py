@@ -310,12 +310,12 @@ def clean_chair(frame_rgb):
     crop = a[80:475, 180:580].copy(); h, w, _ = crop.shape
     yy, xx = np.mgrid[80:475, 180:580]
     dark = crop.max(2) < 55
-    head = ((xx-340)/190)**2 + ((yy-205)/180)**2 < 1
-    neck = (yy > 290) & (yy < 425) & (xx > 220) & (xx < 500)
-    mask = dark & ((xx < 300) | ((xx > 485) & (xx < 580)) | ((xx > 450) & (yy > 425))) & ~head & ~neck
+    head = ((xx-340)/205)**2 + ((yy-235)/205)**2 < 1
+    neck = (yy > 290) & (yy < 450) & (xx > 220) & (xx < 520)
+    mask = dark & ((xx < 272) & (yy < 365)) & ~head & ~neck
     if mask.any():
-        crop[mask] = np.array([205, 190, 170], np.float32)
-        for _ in range(15):
+        crop[mask] = np.array([150, 140, 130], np.float32)
+        for _ in range(60):
             avg = (np.roll(crop,1,0)+np.roll(crop,-1,0)+np.roll(crop,1,1)+np.roll(crop,-1,1))/4
             crop[mask] = avg[mask]
         a[80:475, 180:580] = crop
