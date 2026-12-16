@@ -696,7 +696,7 @@ def create_outro_frame():
         720,
         _get_special_topic_brand_font_path,
         wrap_by_width,
-        title="感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！",
+        title="感謝收聽《幣圈報報》｜別忘了按讚、訂閱、開啟小鈴鐺！",
         subtitle="留言告訴以太喵與比特汪，下一集你想看哪個主題？",
         avatar_path=os.path.join(BASE_DIR, "avatar.png"),
         background="#0b0b24",
