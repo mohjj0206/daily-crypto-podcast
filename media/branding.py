@@ -855,12 +855,18 @@ def make_opening_transition_clip(source_clip, at_seconds, duration,
         f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         f":s={width}x{height}:fps={fps},"
         f"fade=t=out:st={fade_start:.3f}:d=0.4,format=yuv420p")
+    # 先抽末幀成圖再 loop 推鏡；直接對影片加 -frames:v 1 會讓
+    # 輸出只剩一幀、轉場被吃掉（2026-12-16 test run 實測）。
+    frame_path = str(output_path) + ".frame.png"
     subprocess.run(
-        [ffmpeg, "-y", "-v", "error", "-ss", f"{max(0.0, float(at_seconds)):.3f}",
-         "-i", source_clip, "-frames:v", "1", "-vf", vf,
-         "-t", f"{duration:.3f}", "-r", str(fps), "-c:v", "libx264",
-         "-preset", "ultrafast", "-crf", "18", "-an", output_path],
-        check=True)
+        [ffmpeg, "-y", "-v", "error", "-ss",
+         f"{max(0.0, float(at_seconds)):.3f}", "-i", source_clip,
+         "-frames:v", "1", frame_path], check=True)
+    subprocess.run(
+        [ffmpeg, "-y", "-v", "error", "-loop", "1", "-i", frame_path,
+         "-vf", vf, "-t", f"{duration:.3f}", "-r", str(fps),
+         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+         "-an", output_path], check=True)
     return output_path
 
 
