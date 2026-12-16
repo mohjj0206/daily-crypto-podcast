@@ -1,7 +1,7 @@
 """指標判讀範圍＋新手友善驗證（Mo 2026-12-16 18:57）。"""
 from media.indicator_ranges import (
     GLOSSARY, INDICATORS, check_glossary_first_use, classify,
-    draw_range_bar, explain_sentence,
+    draw_range_bar, explain_sentence, zone_color,
 )
 
 
@@ -59,3 +59,31 @@ def test_narration_rule_wired():
     assert "新手" in BEGINNER_FRIENDLY_RULE
     assert "不要求解釋" in BEGINNER_FRIENDLY_RULE
     assert not check_beginner_friendly("MVRV 來到 0.875。")["ok"]
+
+
+def test_axis_direction_labels():
+    # Mo 19:00：每項兩端方向語意標籤，方向不可標反
+    for key, ind in INDICATORS.items():
+        left, right = ind["axis"]
+        assert left.startswith("◀") and right.endswith("▶"), key
+        assert left != right, key
+    assert "悲觀" in INDICATORS["fear_greed"]["axis"][0]
+    assert "樂觀" in INDICATORS["fear_greed"]["axis"][1]
+    assert "低估" in INDICATORS["mvrv"]["axis"][0]
+    assert "泡沫" in INDICATORS["mvrv"]["axis"][1]
+    assert "超賣" in INDICATORS["mvrv_zscore"]["axis"][0]
+    assert "超買" in INDICATORS["mvrv_zscore"]["axis"][1]
+    assert "頂部風險" in INDICATORS["supply_loss_pct"]["axis"][0]
+    assert "熊市末段" in INDICATORS["supply_loss_pct"]["axis"][1]
+
+
+def test_zone_color_semantics():
+    # value：低估綠→過熱紅；sentiment/reverse：紅→綠
+    for key in ("mvrv", "mvrv_zscore", "rsi_weekly"):
+        n = len(INDICATORS[key]["zones"])
+        assert zone_color(key, 0, n)[1] > zone_color(key, 0, n)[0], key
+        assert zone_color(key, n - 1, n)[0] > zone_color(key, n - 1, n)[1], key
+    for key in ("fear_greed", "supply_loss_pct"):
+        n = len(INDICATORS[key]["zones"])
+        assert zone_color(key, 0, n)[0] > zone_color(key, 0, n)[1], key
+        assert zone_color(key, n - 1, n)[1] > zone_color(key, n - 1, n)[0], key

@@ -92,7 +92,7 @@ def sample_a():
     # 新手友善示範：MVRV 值必帶判讀範圍條（區間＋當前位置＋白話）
     from media.indicator_ranges import draw_range_bar
     d.rounded_rectangle([36, 560, 1244, 700], 14, fill=(10, 16, 32))
-    draw_range_bar(img, (64, 572, 1216, 694), "mvrv", 0.875,
+    draw_range_bar(img, (64, 536, 1216, 694), "mvrv", 0.875,
                    title_size=36, label_size=28)
     # 底部疑問（片中回答，不標題黨）
     text(d, (640, 548), "底部到了，還是還沒跌完？", 44, YELLOW,
