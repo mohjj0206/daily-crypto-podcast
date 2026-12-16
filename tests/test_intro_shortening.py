@@ -58,6 +58,15 @@ class IntroShorteningTests(unittest.TestCase):
         self.assertIn("INTRO_SECONDS = LONGFORM_INTRO_SECONDS", book)
         self.assertNotIn("INTRO_SECONDS = 19.5", book)
 
+    def test_hook_title_leading_decimal_not_eaten_as_numbering(self):
+        from scripts.text import clean_slide_title
+
+        self.assertEqual(
+            clean_slide_title("60.7%比特幣在虧損：11年最慘"),
+            "60.7%比特幣在虧損：11年最慘",
+        )
+        self.assertEqual(clean_slide_title("1. 市場焦點"), "市場焦點")
+
     def test_daily_chapters_follow_five_second_intro(self):
         from media.main_renderer import build_daily_chapters
 
