@@ -54,7 +54,7 @@ from media.avatar_compositor import mux_speaker_avatars
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.episode_assembly import assemble_episode_segments
-from media.branding import (create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video, build_intro_animation_filter)
+from media.branding import (LONGFORM_INTRO_SECONDS, create_intro_frame as _create_shared_intro_frame, create_outro_frame as _create_shared_outro_frame, create_outro_video as _create_shared_outro_video, prepare_intro_audio, probe_video_frame_count, render_intro_video, build_intro_animation_filter)
 import matplotlib
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from opencc import OpenCC
@@ -668,7 +668,7 @@ def make_intro_video(coin_code):
     make_intro_frame(coin_code)
     intro_duration = prepare_intro_audio(
         "info.mp3", "intro_cut.mp3",
-        target_duration=15.0, fade_duration=1.5,
+        target_duration=LONGFORM_INTRO_SECONDS, fade_duration=0.8,
         sample_rate=24000, channels=1, bitrate="64k",
     )
     frame_count = probe_video_frame_count("info.mp4")
@@ -1653,7 +1653,7 @@ def main():
         lesson, reference, {"is_test": is_test}
     )
     rendered = media_engine.render_tutorial_episode(
-        tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5,
+        tutorial, chart_path, intro_seconds=LONGFORM_INTRO_SECONDS, outro_seconds=12, outro_pause=1.5,
     )
     enable_yt = youtube_upload_enabled(default=True, test_mode=is_test)
     # 輸出完整逐字稿到 transcript.txt 供 Releases 與預覽
