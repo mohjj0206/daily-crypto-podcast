@@ -1042,7 +1042,10 @@ window.fitShortLayout = () => {{
                 # 器證實，本機亦無可用瀏覽器可驗。此等待保留為低成本預防
                 # （每支 Shorts 僅多 3 秒），不宣稱為已證實的修復；若日後
                 # 在 CI 瀏覽器實測證明早期幀全程穩定，可直接刪掉。
-                capture_settle_seconds = 3.0
+                # run 49700196206：違規只在成片 1.0/1.5s 兩格（y=814，
+                # 其餘格 y=407 正常），錄影尺度不穩定窗口比 3 秒長；
+                # 等待拉長到 7 秒讓不穩定窗口落在成片外。
+                capture_settle_seconds = 7.0
                 settle_remaining = capture_settle_seconds - (
                     time.monotonic() - recording_started_at
                 )
