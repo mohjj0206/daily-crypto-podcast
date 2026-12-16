@@ -198,13 +198,13 @@ def render_technique(spec: dict, technique: str,
         from media.indicator_ranges import draw_range_bar
         from PIL import ImageDraw
         inds = inds[:2]
-        band = 118 * len(inds) + 16
+        band = 152 * len(inds) + 16
         d = ImageDraw.Draw(img)
         d.rectangle([0, img.height - band, img.width, img.height],
                     fill=(7, 11, 20))
         for i, ind in enumerate(inds):
-            y0 = img.height - band + 8 + i * 118
-            draw_range_bar(img, (48, y0, img.width - 48, y0 + 112),
+            y0 = img.height - band + 8 + i * 152
+            draw_range_bar(img, (48, y0, img.width - 48, y0 + 146),
                            ind["key"], float(ind["value"]))
     return img
 
