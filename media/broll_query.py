@@ -57,6 +57,9 @@ _SCENE_ALIASES = {
     "energy": {"energy", "power", "electricity", "fusion", "nuclear", "renewable", "solar", "grid"},
     "legal_regulatory": {"regulation", "regulatory", "sec", "filing", "court", "lawsuit", "compliance", "government", "policy"},
     "merger": {"merger", "acquisition", "acquire", "deal", "partnership", "contract", "negotiation"},
+    # 半導體實體場景：台積電段曾因無此規則落到泛用搜尋配出磚牆
+    # （2026-12-17 日報缺陷），晶圓/無塵室才是對應畫面。
+    "semiconductor": {"semiconductor", "semiconductors", "wafer", "wafers", "chip", "chips", "fab", "cleanroom", "tsmc", "microchip", "circuit"},
 }
 
 # Curated scene-specific alternatives are appended only after the authored query.
@@ -87,6 +90,8 @@ _STOP = {
 # Ordered by editorial specificity.  Keep queries compact so Pixabay does not
 # match an arbitrary noun buried in a long narration sentence.
 _SEARCH_RULES = (
+    (("tsmc", "semiconductor", "wafer", "chip", "台積電", "半導體", "晶片", "晶圓", "先進製程"),
+     ("semiconductor wafer cleanroom", "computer chip circuit close up", "semiconductor factory engineer")),
     (("fear", "greed", "sentiment", "panic", "retail", "leverage", "liquidation", "情緒", "恐慌", "貪婪", "散戶", "槓桿"),
      ("trader emotion", "stock market trading screen", "financial market chart", "trading floor")),
     (("central", "bank", "boj", "japan", "fed", "federal", "interest", "rate", "rates", "macro", "央行", "利率", "升息", "降息", "日本銀行"),
