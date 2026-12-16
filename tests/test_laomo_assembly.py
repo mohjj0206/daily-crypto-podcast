@@ -101,6 +101,27 @@ class GestureScheduleTest(unittest.TestCase):
         self.assertLessEqual(taps[0][1] - taps[0][0],
                              seg.TAP_PHONE_MAX_SECONDS + 0.01)
 
+    def test_tap_phone_at_most_twice_despite_many_switches(self):
+        # Mo 2026-12-17：螢幕切換快不代表每次都滑手機，整段最多 2 次
+        tl, t = [], 0.0
+        for li in range(7):
+            for j in range(4):
+                tl.append((t, t + 6.0,
+                           {"text": "x", "card": li,
+                            "card_switch": li > 0 and j == 0,
+                            "chunk_index": j, "chunk_count": 4,
+                            "is_last_chunk": j == 3,
+                            "pause_after": 0.35, "gesture": "tap_phone"}))
+                t += 6.05
+        segs = seg.gesture_schedule(tl)
+        taps = [(a, b) for a, b, g, _ in segs if g == "tap_phone"]
+        self.assertLessEqual(len(taps), seg.TAP_PHONE_MAX_COUNT)
+        total = segs[-1][1] - segs[0][0]
+        tap_s = sum(b - a for a, b in taps)
+        self.assertLessEqual(tap_s / total, seg.TAP_PHONE_MAX_RATIO)
+        face_s = sum(b - a for a, b, g, _ in segs if g != "tap_phone")
+        self.assertGreaterEqual(face_s / total, seg.FACE_TALK_MIN_RATIO)
+
     def test_no_consecutive_repeat_and_capped(self):
         segs = seg.gesture_schedule(self._timeline())
         talk = [g for _, _, g, _ in segs if g != "settle"]
