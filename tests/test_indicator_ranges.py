@@ -32,12 +32,17 @@ def test_explain_sentence_has_range():
 
 
 def test_glossary_first_use():
-    bad = check_glossary_first_use("今天 ETF 流出，質押隊伍變長。")
-    assert not bad["ok"] and "ETF" in bad["unexplained"]
+    # Mo 18:59：一般名詞不強制解釋，不警告
+    nouns = check_glossary_first_use("今天 ETF 流出，質押隊伍變長，清算放大。")
+    assert nouns["ok"] and not nouns["unexplained"]
+    # 範圍型指標只講數字未講區間才警告
+    bad = check_glossary_first_use("MVRV 來到 0.875，恐懼貪婪指數 6。")
+    assert not bad["ok"] and "MVRV" in bad["unexplained"]
     good = check_glossary_first_use(
-        "ETF 就是在股票市場買賣的基金，今天流出。")
-    assert "ETF" not in good["unexplained"]
-    assert len(GLOSSARY) >= 25
+        "MVRV 0.875，低於1代表大家平均賠錢，在低估區間；"
+        "恐懼貪婪指數 6，低於10是極度悲觀。")
+    assert good["ok"], good
+    assert len(GLOSSARY) >= 25  # 術語表保留作參考
 
 
 def test_range_bar_draws():
@@ -52,4 +57,5 @@ def test_narration_rule_wired():
     from scripts.narration_rules import (
         BEGINNER_FRIENDLY_RULE, check_beginner_friendly)
     assert "新手" in BEGINNER_FRIENDLY_RULE
+    assert "不要求解釋" in BEGINNER_FRIENDLY_RULE
     assert not check_beginner_friendly("MVRV 來到 0.875。")["ok"]
