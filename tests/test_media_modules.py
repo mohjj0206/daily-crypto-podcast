@@ -294,7 +294,7 @@ class ShortRendererModuleTests(unittest.TestCase):
 
     def test_adaptive_short_layout_keeps_absolute_cards_inside_panel(self):
         source = inspect.getsource(render_short_video)
-        self.assertIn("min-height:780px", source)
+        self.assertIn("min-height:520px", source)
         self.assertNotIn('setProperty("min-height", "0px"', source)
 
 
