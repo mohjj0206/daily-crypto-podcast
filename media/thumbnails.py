@@ -212,16 +212,32 @@ def _data_thumb_hook(mdata):
     return mood
 
 
+def _compact_thumb_text(text):
+    """縮圖鉤子壓縮：留中英數，數字的小數點與 % 必須保留。
+
+    直接刪標點會把「60.7%」變「607」（2026-12-16 縮圖實測），
+    數字語意全毀；小數點（前後皆數字）與 %（前為數字）保留。
+    """
+    raw = str(text or "")
+    out = []
+    for i, char in enumerate(raw):
+        if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff:
+            out.append(char)
+        elif char == "." and out and out[-1].isdigit() \
+                and i + 1 < len(raw) and raw[i + 1].isdigit():
+            out.append(char)
+        elif char == "%" and out and out[-1].isdigit():
+            out.append(char)
+    return "".join(out)
+
+
 def _clause_thumb_hook(title, max_len=16):
     """從標題取第一個 8-16 字的完整子句；子句本身就是完整意思，不會截到一半。"""
     raw = re.sub(r"\s+", " ", str(title or "")).strip()
     if not raw:
         return None
     for clause in re.split(r"[，。！？、；：]", raw):
-        compact = "".join(
-            char for char in clause
-            if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff
-        )
+        compact = _compact_thumb_text(clause)
         if 8 <= len(compact) <= max_len:
             return compact
     return None
@@ -248,10 +264,7 @@ def _daily_thumb_hook(mdata, sdata):
         if title and len(title) >= 5:
             # Thumbnail copy is a hook, not a miniature video title. Keep it
             # short enough to read at mobile size; BTC/FNG/price stay in badges.
-            compact = "".join(
-                char for char in title
-                if char.isalnum() or 0x3400 <= ord(char) <= 0x9fff
-            )
+            compact = _compact_thumb_text(title)
             if 5 <= len(compact) <= 16:
                 return compact
             if len(compact) < 5:
