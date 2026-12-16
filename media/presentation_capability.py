@@ -189,7 +189,24 @@ def render_technique(spec: dict, technique: str,
         raise ValueError(f"未知技巧 {technique!r}")
     img = _pres.render_presentation(
         spec, {"chart_type": technique, "layout": layout}, emphasis)
-    return _fit(img.convert("RGB"), size, fit)
+    img = _fit(img.convert("RGB"), size, fit)
+    # 新手友善（Mo 2026-12-16）：spec 帶 indicator(s) 時，圖卡底部
+    # 必加判讀範圍條（區間標籤＋當前值位置＋白話），不准裸數字。
+    inds = spec.get("indicators") or (
+        [spec["indicator"]] if spec.get("indicator") else [])
+    if inds:
+        from media.indicator_ranges import draw_range_bar
+        from PIL import ImageDraw
+        inds = inds[:2]
+        band = 118 * len(inds) + 16
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, img.height - band, img.width, img.height],
+                    fill=(7, 11, 20))
+        for i, ind in enumerate(inds):
+            y0 = img.height - band + 8 + i * 118
+            draw_range_bar(img, (48, y0, img.width - 48, y0 + 112),
+                           ind["key"], float(ind["value"]))
+    return img
 
 
 def render_technique_frames(spec: dict, technique: str,
