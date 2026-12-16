@@ -731,7 +731,7 @@ BRAND_INTRO_SECONDS = 10.0
 KEY_POINT_MIN_SECONDS = 8.0
 KEY_POINT_MAX_SECONDS = 15.0
 OPENING_ORDER = ("hook", "key_point", "transition", "brand_intro",
-                 "briefing")
+                 "resume", "briefing")
 
 # 重點段→品牌片頭轉折（Mo 2026-12-16 12:23）：重點講完直接硬切
 # 片頭太突兀，中間加一句貓狗過場台詞＋畫面推鏡淡出銜接。
@@ -779,7 +779,7 @@ def pick_opening_transition(seed_text="", topic="", last_role=""):
 
 
 def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS,
-                 transition_seconds=0.0):
+                 transition_seconds=0.0, resume_seconds=0.0):
     """開頭結構單一來源：hook → 重點段 → 品牌片頭 → 簡報。
 
     重點段取開頭完整旁白句（不切半句），累計落在 8–15 秒；
@@ -804,21 +804,25 @@ def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS,
                        key=lambda c: (abs(c[1] - 12.0), c[0]))
     brand = float(brand_seconds)
     transition = max(0.0, float(transition_seconds or 0.0))
+    resume = max(0.0, float(resume_seconds or 0.0))
     return {
         "order": OPENING_ORDER,
         "hook_seconds": HOOK_CARD_SECONDS,
         "key_point_seconds": round(total, 3),
         "key_point_segments": count,
         "transition_seconds": round(transition, 3),
+        "resume_seconds": round(resume, 3),
         "brand_seconds": brand,
         "speech_start_seconds": HOOK_CARD_SECONDS,
         "transition_start_seconds": round(HOOK_CARD_SECONDS + total, 3),
         "brand_start_seconds": round(
             HOOK_CARD_SECONDS + total + transition, 3),
+        "resume_start_seconds": round(
+            HOOK_CARD_SECONDS + total + transition + brand, 3),
         "briefing_start_seconds": round(
-            HOOK_CARD_SECONDS + total + transition + brand, 3),
+            HOOK_CARD_SECONDS + total + transition + brand + resume, 3),
         "pre_briefing_seconds": round(
-            HOOK_CARD_SECONDS + total + transition + brand, 3),
+            HOOK_CARD_SECONDS + total + transition + brand + resume, 3),
     }
 
 
@@ -867,6 +871,38 @@ def make_opening_transition_clip(source_clip, at_seconds, duration,
         f"fade=t=out:st={fade_start:.3f}:d={fade:.3f},format=yuv420p")
     # 先抽末幀成圖再 loop 推鏡；直接對影片加 -frames:v 1 會讓
     # 輸出只剩一幀、轉場被吃掉（2026-12-16 test run 實測）。
+    frame_path = str(output_path) + ".frame.png"
+    subprocess.run(
+        [ffmpeg, "-y", "-v", "error", "-ss",
+         f"{max(0.0, float(at_seconds)):.3f}", "-i", source_clip,
+         "-frames:v", "1", frame_path], check=True)
+    subprocess.run(
+        [ffmpeg, "-y", "-v", "error", "-loop", "1", "-i", frame_path,
+         "-vf", vf, "-t", f"{duration:.3f}", "-r", str(fps),
+         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+         "-an", output_path], check=True)
+    return output_path
+
+
+def make_resume_clip(source_clip, at_seconds, duration, output_path, *,
+                     width=1920, height=1080, fps=30, ffmpeg="ffmpeg"):
+    """片頭→簡報接話畫面：簡報首幀淡入＋緩推（Mo 2026-12-16 15:50）。
+
+    片頭結束不再硬切簡報突然念字幕：接話台詞期間畫面由黑
+    平滑淡入簡報首幀（0.8 秒），接著簡報同畫面續播，字幕與
+    畫面一起平滑進來。
+    """
+    duration = max(0.8, float(duration))
+    frames = max(1, int(round(duration * fps)))
+    fade = min(TRANSITION_FADE_SECONDS, duration * 0.5)
+    _p = f"(on/{frames})"
+    vf = (
+        f"scale={width * 2}:{height * 2},"
+        f"zoompan=z='1.03-{TRANSITION_ZOOM_AMOUNT}*{_p}*{_p}*(3-2*{_p})'"
+        f":d={frames}"
+        f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":s={width}x{height}:fps={fps},"
+        f"fade=t=in:st=0:d={fade:.3f},format=yuv420p")
     frame_path = str(output_path) + ".frame.png"
     subprocess.run(
         [ffmpeg, "-y", "-v", "error", "-ss",
