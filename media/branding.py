@@ -837,24 +837,34 @@ def extract_transition_topic(text):
     return min(hits)[1] if hits else ""
 
 
+TRANSITION_FADE_SECONDS = 0.8  # Mo 2026-12-16：0.4 秒太快，延長 2 倍
+TRANSITION_ZOOM_AMOUNT = 0.05
+
+
 def make_opening_transition_clip(source_clip, at_seconds, duration,
                                  output_path, *, width=1920, height=1080,
                                  fps=30, ffmpeg="ffmpeg"):
     """重點段→片頭畫面轉場：取重點段末幀緩推＋尾段淡出。
 
-    過場台詞播放期間畫面不硬切：末幀慢速推近（zoompan）保持
-    連續感，最後 0.4 秒淡出到黑，品牌片頭隨後淡入銜接。
+    過場台詞播放期間畫面不硬切：末幀慢速推近（zoompan，
+    smoothstep 緩入緩出）保持連續感，最後 0.8 秒平滑淡出
+    到黑（Mo 2026-12-16：原 0.4 秒太快，延長約 2 倍，仍在
+    過場台詞期間完成、不拖沓），品牌片頭隨後銜接。
     回傳 output_path。
     """
     duration = max(0.8, float(duration))
     frames = max(1, int(round(duration * fps)))
-    fade_start = max(0.0, duration - 0.4)
+    fade = min(TRANSITION_FADE_SECONDS, duration * 0.5)
+    fade_start = max(0.0, duration - fade)
+    # smoothstep 推鏡：起訖速度慢、中段平穩，避免線性推鏡的機械感
+    _p = f"(on/{frames})"
     vf = (
         f"scale={width * 2}:{height * 2},"
-        f"zoompan=z='1+0.06*on/{frames}':d={frames}"
+        f"zoompan=z='1+{TRANSITION_ZOOM_AMOUNT}*{_p}*{_p}*(3-2*{_p})'"
+        f":d={frames}"
         f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         f":s={width}x{height}:fps={fps},"
-        f"fade=t=out:st={fade_start:.3f}:d=0.4,format=yuv420p")
+        f"fade=t=out:st={fade_start:.3f}:d={fade:.3f},format=yuv420p")
     # 先抽末幀成圖再 loop 推鏡；直接對影片加 -frames:v 1 會讓
     # 輸出只剩一幀、轉場被吃掉（2026-12-16 test run 實測）。
     frame_path = str(output_path) + ".frame.png"
