@@ -53,3 +53,13 @@ def test_opening_plan_includes_resume():
 
 def test_handoff_rule_written():
     assert "下次見" in HANDOFF_RULE and "交棒" in HANDOFF_RULE
+
+
+def test_laomo_trigger():
+    from media.handoffs import should_include_laomo
+    assert should_include_laomo({"btc_24h_pct": -6.2})[0]
+    assert should_include_laomo({"fear_greed": 5})[0]
+    assert should_include_laomo({"etf_flow_usd": -530_000_000})[0]
+    assert should_include_laomo({}, controversy=True)[0]
+    assert not should_include_laomo(
+        {"btc_24h_pct": 1.2, "fear_greed": 45})[0]
