@@ -31,8 +31,8 @@ from . import presentation as _presentation
 from .library import Library, Match
 from .numbers import (
     ASSET_ZH, KIND_AMOUNT_USD, KIND_COUNT, KIND_DATE_PRICE, KIND_INDEX,
-    KIND_PERCENT_CHANGE, KIND_PRICE_USD, KIND_VOTE, SemanticNumber,
-    extract_numbers,
+    KIND_PERCENT_CHANGE, KIND_PERCENT_SHARE, KIND_PRICE_USD, KIND_VOTE,
+    SemanticNumber, extract_numbers,
 )
 
 REAL_SCENE_TYPES = ("video", "photo")
@@ -68,6 +68,8 @@ def _comparable_groups(numbers: list[SemanticNumber]) -> dict[str, list[Semantic
             groups.setdefault("price", []).append(n)
         elif n.kind == KIND_PERCENT_CHANGE and n.subject == "price":
             groups.setdefault("percent", []).append(n)
+        elif n.kind == KIND_PERCENT_SHARE:
+            groups.setdefault("share", []).append(n)
         elif n.kind == KIND_AMOUNT_USD:
             groups.setdefault("amount", []).append(n)
         elif n.kind == KIND_VOTE:
@@ -120,6 +122,13 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
         return {"chart_type": "bar_compare",
                 "title_zh": f"{period}漲跌幅比較".strip(),
                 "series": series, "source_note": source_note}
+    if "share" in groups:
+        series = [{"label": ASSET_ZH.get(n.asset, n.asset or "佔比"),
+                   "value": n.value, "display": n.label_zh,
+                   "highlight": i == 0}
+                  for i, n in enumerate(groups["share"][:3])]
+        return {"chart_type": "bar_compare", "title_zh": "佔比對比",
+                "series": series, "source_note": source_note}
     if "amount" in groups:
         series = [{"label": (n.context_zh or n.subject
                              or ("淨流入" if "流入" in segment.get("text", "")
@@ -164,6 +173,8 @@ def _is_impactful(n: SemanticNumber) -> bool:
     if n.kind == KIND_INDEX and (n.value <= 20 or n.value >= 80):
         return True
     if n.kind == KIND_COUNT and n.value >= 1e6:
+        return True
+    if n.kind == KIND_PERCENT_SHARE and n.value >= 50:
         return True
     return False
 
