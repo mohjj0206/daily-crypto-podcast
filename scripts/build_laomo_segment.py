@@ -206,6 +206,16 @@ def normalize_spec(spec: dict) -> dict:
         norm_cards = [{"title": "老莫分析", "kind": "", "highlight": -1, "lines": []}]
         for ln in lines:
             ln["card"] = 0
+    elif len(norm_cards) > 1:
+        # 電視卡必須真的切換（2026-12-16 晚間日報 v1：lines 純字串
+        # 無 card，全歸 card 0，7 張卡只上第 1 張）。有未被任何一句
+        # 用到的卡＝JSON 漏標 card，直接 raise，不默默出片。
+        used_cards = {ln["card"] for ln in lines}
+        unused = [i for i in range(len(norm_cards)) if i not in used_cards]
+        if unused:
+            raise ValueError(
+                f"screen_cards {unused} 未被任何 lines 使用："
+                "每句 lines 須標 card 索引逐句切卡")
     return {"outfit": outfit, "pitch": pitch,
             "voice": str(spec.get("voice") or DEFAULT_VOICE),
             "lines": lines, "screen_cards": norm_cards}
