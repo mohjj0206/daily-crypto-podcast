@@ -37,10 +37,12 @@ def tutorial_technique_markup(card):
     if not series:
         return ""
     from media.presentation_capability import (
-        choose_for_line, technique_frames_html)
+        TUTORIAL_CHART_TECHNIQUES, choose_for_line, technique_frames_html)
     spec = {"title_zh": str(card.get("title") or "教學重點"),
             "series": series, "source_note": "幣圈報報整理"}
-    pick = choose_for_line("tutorial", spec)
+    # chart 幕限定數據類技巧：文字卡與教學卡標題/真相文重複，不可選。
+    pick = choose_for_line("tutorial", spec,
+                           techniques=TUTORIAL_CHART_TECHNIQUES)
     return technique_frames_html(
         spec, pick["chart_type"], size=(1100, 620),
         layout=pick["layout"],

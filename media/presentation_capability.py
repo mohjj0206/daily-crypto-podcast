@@ -88,6 +88,37 @@ LINE_TECHNIQUES: dict[str, tuple[str, ...]] = {
 }
 
 
+# 文字卡類技巧（元素分類：與條列/主持台詞重複時不該出現，見
+# docs/CHANNEL_ELEMENT_CLASSIFICATION.md）。好書子集已排除；
+# 喵懂 chart 幕限定數據類，不得選到這些。
+TEXT_CARD_TECHNIQUES = (
+    "full_bigtext", "headline_card", "news_card", "quote_card",
+    "section_title", "countdown_card",
+)
+
+# 喵懂教學 chart 幕可用子集：tutorial 子集去掉文字卡與清單卡
+# （checklist 與教學卡步驟/真相文重複），只留數據類。
+TUTORIAL_CHART_TECHNIQUES = tuple(
+    t for t in LINE_TECHNIQUES["tutorial"]
+    if t not in TEXT_CARD_TECHNIQUES and t != "checklist_card"
+)
+
+
+def resolve_story_line(line=None) -> str:
+    """story_slides 產線判定：明確傳參優先，其次 PRESENTATION_LINE
+    環境變數，再其次好書入口的 BOOK_DEEP_DIVE 預建檔標記，預設
+    story。好書必須走 book 子集，不可誤用 story 全集。"""
+    import os
+    candidate = str(
+        line or os.getenv("PRESENTATION_LINE", "")).strip().lower()
+    if candidate in ("book", "story"):
+        return candidate
+    if os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() \
+            == "BOOK_DEEP_DIVE.JSON":
+        return "book"
+    return "story"
+
+
 def line_techniques(line: str) -> tuple[str, ...]:
     if line not in LINE_TECHNIQUES:
         raise ValueError(f"未知產線 {line!r}，可用：{sorted(LINE_TECHNIQUES)}")
@@ -103,11 +134,18 @@ def capability_report() -> dict:
 
 
 def choose_for_line(line: str, spec: dict, history=None,
-                    used_this_episode=None) -> dict:
+                    used_this_episode=None, techniques=None) -> dict:
     """在該線子集內用既有決定性輪替選技巧（重用 choose_presentation
     的數據守門/去重/跨集輪替；選到子集外就把該 combo 加入已用清單
-    以 +1000 懲罰重選，直到落入子集）。"""
+    以 +1000 懲罰重選，直到落入子集）。
+
+    techniques 可再縮小可用範圍（與該線子集取交集），例如喵懂
+    chart 幕限定數據類技巧 TUTORIAL_CHART_TECHNIQUES。"""
     allowed = set(line_techniques(line))
+    if techniques is not None:
+        allowed &= set(techniques)
+        if not allowed:
+            raise ValueError(f"{line} 子集與限定技巧無交集")
     used = list(used_this_episode or [])
     for _ in range(len(_pres.ALL_TECHNIQUES) * len(_pres.LAYOUTS) + 1):
         pick = _pres.choose_presentation(spec, history or [], used)

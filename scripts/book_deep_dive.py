@@ -1539,6 +1539,7 @@ def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
             "TTS_RATE_PROFILE": "book",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
+            "PRESENTATION_LINE": "book",
             "MINI_STORY_TARGET_SMALL_SOURCE_MAX": "30000",
             "MINI_STORY_TARGET_MEDIUM_SOURCE_MAX": "60000",
             "MINI_STORY_TARGET_LONG_SOURCE_MAX": "90000",

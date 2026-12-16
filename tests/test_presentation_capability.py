@@ -138,3 +138,97 @@ def test_sample_scripts_marked_sample_only():
     assert "SAMPLE-ONLY" in (
         ROOT / ".github/workflows/laomo_sample.yml").read_text(
             encoding="utf-8")
+
+
+# --- 元素分類一紅兩黃回歸（Mo 2026-12-16 18:50）---
+
+def test_book_line_never_picks_text_cards():
+    """🔴 好書走 book 28 子集，選不到文字卡（與右條列重複）。"""
+    from media.presentation_capability import TEXT_CARD_TECHNIQUES
+    assert not set(line_techniques("book")) & set(TEXT_CARD_TECHNIQUES)
+    specs = [
+        SPEC,
+        {"title_zh": "佔比", "is_share": True, "series": [
+            {"label": "A", "value": 70, "display": "70%"},
+            {"label": "B", "value": 30, "display": "30%"}]},
+        {"title_zh": "走勢", "is_trend": True, "series": [
+            {"label": str(i), "value": float(i), "display": str(i)}
+            for i in range(1, 8)]},
+        {"title_zh": "單值", "series": [
+            {"label": "指數", "value": 25, "display": "25"}]},
+    ]
+    for spec in specs:
+        used = []
+        for _ in range(12):
+            pick = choose_for_line("book", spec, used_this_episode=used)
+            assert pick["chart_type"] in line_techniques("book"), pick
+            assert pick["chart_type"] not in TEXT_CARD_TECHNIQUES, pick
+            used.append(pick["combo"])
+
+
+def test_story_slides_line_parameter_wiring():
+    """🔴 _slide_html 依產線傳參，不再寫死 story 全集。"""
+    source = (ROOT / "media/story_slides.py").read_text(encoding="utf-8")
+    assert 'choose_for_line("story"' not in source
+    assert "choose_for_line(line, _spec)" in source
+    capture = (ROOT / "media/story_capture.py").read_text(encoding="utf-8")
+    assert "resolve_story_line" in capture
+    book = (ROOT / "scripts/book_deep_dive.py").read_text(encoding="utf-8")
+    assert '"PRESENTATION_LINE": "book"' in book
+
+
+def test_resolve_presentation_line(monkeypatch):
+    from media.presentation_capability import resolve_story_line as resolve_presentation_line
+    monkeypatch.delenv("PRESENTATION_LINE", raising=False)
+    monkeypatch.delenv("MINI_STORY_PREBUILT_FILE", raising=False)
+    assert resolve_presentation_line() == "story"
+    assert resolve_presentation_line("book") == "book"
+    monkeypatch.setenv("MINI_STORY_PREBUILT_FILE", "BOOK_DEEP_DIVE.json")
+    assert resolve_presentation_line() == "book"
+    monkeypatch.setenv("PRESENTATION_LINE", "story")
+    assert resolve_presentation_line() == "story"
+
+
+def test_tutorial_chart_limited_to_data_techniques():
+    """⚠️ 喵懂 chart 幕限定數據類，文字卡選不到。"""
+    from media.presentation_capability import (
+        TEXT_CARD_TECHNIQUES, TUTORIAL_CHART_TECHNIQUES)
+    from media.tutorial_cards import tutorial_technique_markup
+    assert not set(TUTORIAL_CHART_TECHNIQUES) & set(TEXT_CARD_TECHNIQUES)
+    assert set(TUTORIAL_CHART_TECHNIQUES) <= set(line_techniques("tutorial"))
+    markup = tutorial_technique_markup({
+        "title": "供應分布",
+        "chart": {"unit": "%", "points": [
+            {"label": "交易所", "value": 12},
+            {"label": "冷錢包", "value": 88}]}})
+    assert 'data-technique="' in markup
+    technique = markup.split('data-technique="')[1].split('"')[0]
+    assert technique in TUTORIAL_CHART_TECHNIQUES, technique
+
+
+def test_short_panel_only_when_topic_relevant():
+    """⚠️ 引流 Shorts 面板與題材相關才出現，不無條件塞數據。"""
+    from media.short_renderer import short_technique_series
+    mdata = {"btc_pct": 2.34, "eth_pct": -1.20}
+    # 題材無關（穩定幣新聞）：不收 BTC/ETH/恐懼貪婪
+    assert short_technique_series(
+        "穩定幣法案通過，發行商儲備新規上路", mdata, 25) == []
+    # 題材提到比特幣與以太幣：兩者都收，恐懼貪婪未提不收
+    series = short_technique_series(
+        "比特幣與以太幣同步反彈", mdata, 25)
+    assert [s["label"] for s in series] == ["BTC 24H", "ETH 24H"]
+    # 提到情緒：恐懼貪婪才收
+    series = short_technique_series(
+        "比特幣反彈，市場情緒轉貪婪", mdata, 25)
+    assert [s["label"] for s in series] == ["BTC 24H", "恐懼貪婪"]
+
+
+def test_short_panel_dedupes_existing_numbers():
+    """⚠️ 面板不與既有 stat/beats 重複數字。"""
+    from media.short_renderer import short_technique_series
+    mdata = {"btc_pct": 2.34, "eth_pct": -1.20}
+    # beats 已講 BTC +2.34%、stat 已顯示恐懼貪婪 25：兩者剔除
+    series = short_technique_series(
+        "比特幣以太幣反彈，情緒轉貪婪", mdata, 25,
+        existing_text="比特幣今天漲 +2.34% 恐懼貪婪 25")
+    assert [s["label"] for s in series] == ["ETH 24H"]

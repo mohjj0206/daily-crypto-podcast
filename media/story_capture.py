@@ -270,7 +270,7 @@ def _wait_for_broll_image(page):
     return state
 
 
-def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None, output_path=None, audit_path=None):
+def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser, page_label, coin_context='', frame_count=None, output_path=None, audit_path=None, line=None):
     total_started_at = time.monotonic()
     capture_speed = _capture_speed()
     target_frame_count = (
@@ -285,7 +285,8 @@ def render_slide_video(idx, slide, dur_sec, reveal_seconds, broll_path, browser,
             reveal_seconds=reveal_seconds,
             frame_count=target_frame_count, audit_path=audit_path,
         )
-    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context)
+    from media.presentation_capability import resolve_story_line
+    html_doc = _slide_html(slide, reveal_seconds, broll_path, page_label, dur_sec, coin_context=coin_context, line=resolve_story_line(line))
     record_seconds = dur_sec + 0.6
     with BrowserVideoCapture(
         browser,

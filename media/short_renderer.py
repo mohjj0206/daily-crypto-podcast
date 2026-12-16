@@ -26,6 +26,54 @@ from media.short_strategy import build_short_beats, ensure_short_channel_stance,
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
 
+_SHORT_PANEL_TOPICS = (
+    ("BTC 24H", "btc_pct", r"比特幣|比特币|Bitcoin|\bBTC\b"),
+    ("ETH 24H", "eth_pct", r"以太幣|以太坊|Ethereum|\bETH\b"),
+)
+
+
+def short_technique_series(topic_text, mdata, fng_num=None,
+                           existing_text=""):
+    """引流 Shorts 技巧面板數據（元素分類：動態生成須與題材相關）。
+
+    只收題材文字真的提到的指標（BTC/ETH/恐懼貪婪），且顯示數字
+    已在既有 stat/beats 出現者剔除，避免同集重複數字。回傳 series，
+    不足 2 項時呼叫端不顯示面板（不硬湊無關數據）。"""
+    topic = str(topic_text or "")
+    existing = str(existing_text or "")
+
+    def _already_shown(display):
+        # 以完整顯示字串或其數字本體比對（邊界避免 25 誤中 250）。
+        core = display.lstrip("+-").rstrip("%")
+        for token in {display, core}:
+            if token and re.search(
+                    r"(?<![\d.])" + re.escape(token) + r"(?![\d])",
+                    existing):
+                return True
+        return False
+
+    series = []
+    for label, key, pattern in _SHORT_PANEL_TOPICS:
+        if not re.search(pattern, topic, re.I):
+            continue
+        try:
+            value = float(mdata[key])
+        except (KeyError, TypeError, ValueError):
+            continue
+        display = f"{value:+.2f}%"
+        if _already_shown(display):
+            continue
+        series.append({"label": label, "value": value,
+                       "display": display})
+    if fng_num is not None and re.search(
+            r"恐懼|恐慌|貪婪|情緒|fear|greed", topic, re.I):
+        display = str(fng_num)
+        if not _already_shown(display):
+            series.append({"label": "恐懼貪婪", "value": float(fng_num),
+                           "display": display})
+    return series
+
+
 def crop_broll_to_vertical(source_path, *, width=1080, height=1920):
     """把橫式 B-roll 中央裁切為直式（9:16），供 Shorts 當全螢幕背景。
 
@@ -514,28 +562,33 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         for index, (item, highlight) in enumerate(zip(short_beats, short_highlights), 1)
     )
     # 技巧庫接通（Mo 2026-12-16）：Shorts 數據面板用 34 種技巧直式
-    # 子集逐幀揭示（當日真實數據，不編數字）；失敗只略過面板不擋片。
+    # 子集逐幀揭示，但只在與題材相關時出現（元素分類：動態生成
+    # 不得無條件塞 BTC/ETH/恐懼貪婪），且不與既有 stat/beats
+    # 重複數字；相關數據不足 2 項不顯示，失敗只略過面板不擋片。
     technique_markup = ""
     try:
         from media.presentation_capability import (
             choose_for_line, technique_frames_html)
-        _series = [
-            {"label": "BTC 24H", "value": float(mdata["btc_pct"]),
-             "display": f"{float(mdata['btc_pct']):+.2f}%"},
-            {"label": "ETH 24H", "value": float(mdata["eth_pct"]),
-             "display": f"{float(mdata['eth_pct']):+.2f}%"},
-        ]
-        if fng_num is not None:
-            _series.append(
-                {"label": "恐懼貪婪", "value": float(fng_num),
-                 "display": str(fng_num)})
-        _spec = {"title_zh": headline_for_short, "series": _series,
-                 "source_note": "幣圈報報整理"}
-        _pick = choose_for_line("shorts", _spec)
-        technique_markup = technique_frames_html(
-            _spec, _pick["chart_type"], size=(760, 428),
-            layout=_pick["layout"], css_class="technique-frames short-technique")
-        print(f"[Shorts] 簡報技巧：{_pick['combo']}")
+        _topic_text = " ".join([
+            headline_for_short, short_core_conflict, short_summary,
+            " ".join(str(b.get("text") or "") for b in short_beats)])
+        _existing_text = " ".join([
+            " ".join(str(b.get("text") or "") for b in short_beats),
+            str(today_fng["value"]) if today_fng else ""])
+        _series = short_technique_series(
+            _topic_text, mdata, fng_num, _existing_text)
+        if len(_series) >= 2:
+            _spec = {"title_zh": headline_for_short, "series": _series,
+                     "source_note": "幣圈報報整理"}
+            _pick = choose_for_line("shorts", _spec)
+            technique_markup = technique_frames_html(
+                _spec, _pick["chart_type"], size=(760, 428),
+                layout=_pick["layout"],
+                css_class="technique-frames short-technique")
+            print(f"[Shorts] 簡報技巧：{_pick['combo']}"
+                  f"（題材相關 {[s['label'] for s in _series]}）")
+        else:
+            print("[Shorts] 技巧面板略過：題材相關數據不足 2 項")
     except Exception as _tech_err:
         print(f"[Shorts] 技巧面板略過：{_tech_err}")
     fear_stat = ""
