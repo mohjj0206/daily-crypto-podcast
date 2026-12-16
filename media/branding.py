@@ -715,8 +715,31 @@ def prepare_intro_audio(
 
 
 
-# P0：主片前 3 秒固定為 Hook 卡，之後才接品牌動畫；總片頭長度不變。
+# 片頭縮短（Mo 2026-12-16 核准）：19.5 秒（Hook 3＋品牌 12＋導讀 4.5）
+# 太長、觀眾沒耐心。日報總片頭約 5 秒（0–3 秒 Hook 主題大字、
+# 3–5 秒貓狗品牌閃現＋音樂標誌音、5 秒進正文，導讀不再佔卡）；
+# 喵懂幣圈／好書深潛等長片總片頭不超過 8 秒（Hook 3＋品牌 5）。
+# 品牌辨識（同一貓狗、同一音樂）與片尾不變。
 HOOK_CARD_SECONDS = 3.0
+DAILY_INTRO_SECONDS = 5.0
+LONGFORM_INTRO_SECONDS = 8.0
+
+
+def intro_plan(total_seconds):
+    """片頭分段單一來源：回傳 {hook, brand, bridge, total} 秒數。
+
+    Hook 永遠在最前面（先給衝突數字／結論），品牌閃現接著，
+    導讀卡 bridge 一律 0（導讀改由正文第一句旁白帶過）。
+    """
+    total = float(total_seconds)
+    if total <= HOOK_CARD_SECONDS:
+        raise ValueError("片頭總長必須大於 Hook 卡秒數。")
+    return {
+        "hook_seconds": HOOK_CARD_SECONDS,
+        "brand_seconds": total - HOOK_CARD_SECONDS,
+        "bridge_seconds": 0.0,
+        "total_seconds": total,
+    }
 
 # 片頭 Hook 卡報導定位句（CHANNEL_STANCE）：只改範本文字，不改片頭片尾
 # 影片本身（總長、Hook 卡秒數、品牌動畫皆不變）。
@@ -980,7 +1003,7 @@ def build_intro_animation_filter(width, height, duration, fps, frame_count, *,
         f"fps={fps},trim=duration={duration:.6f},setpts=PTS-STARTPTS[animation];"
         f"[0:v]scale={width}:{height}:flags=lanczos,setsar=1[base];"
         f"[base][animation]overlay={x}:{y}:shortest=1,"
-        f"fade=t=out:st={max(0.0, duration - 1.0):.6f}:d=1,format=yuv420p[output]"
+        f"fade=t=out:st={max(0.0, duration - min(1.0, duration / 2)):.6f}:d={min(1.0, duration / 2):.6f},format=yuv420p[output]"
     )
     return graph, {"box": box, "x": x, "y": y}
 
@@ -1034,14 +1057,15 @@ def render_intro_with_hook_card(
     output_path="intro.mp4",
     reporting_line=HOOK_CARD_REPORTING_LINE,
 ):
-    """P0：片頭前 HOOK_CARD_SECONDS 秒是全幅 Hook 卡，之後才接品牌動畫。
+    """片頭前 HOOK_CARD_SECONDS 秒是全幅 Hook 卡，之後接品牌閃現。
 
-    總片頭長度不變（預設 15 秒），下游的片頭音訊、字幕錨點與章節都不用改：
-    Hook 卡 3 秒 + 品牌動畫 (duration - 3) 秒，兩段同規格再接合。
+    duration 是片頭總長（日報 DAILY_INTRO_SECONDS=5、長片
+    LONGFORM_INTRO_SECONDS=8）：Hook 卡 3 秒 + 品牌閃現
+    (duration - 3) 秒，兩段同規格再接合；導讀卡已取消。
+    下游音訊／字幕／章節一律以同一個總長為錨點。
     """
-    duration = float(duration)
-    if duration <= HOOK_CARD_SECONDS:
-        raise ValueError("片頭總長必須大於 Hook 卡秒數。")
+    plan = intro_plan(duration)
+    duration = plan["total_seconds"]
     _, hook_audit = create_hook_card_frame(
         width, height, get_system_font_path,
         title=hook_title, stat_line=stat_line,
@@ -1082,7 +1106,7 @@ def render_intro_with_hook_card(
         os.makedirs("assets/branding", exist_ok=True)
         import shutil
         shutil.copy2(output_path, "assets/branding/main_intro.mp4")
-    return output_path, dict(hook_audit, intro_duration_seconds=duration)
+    return output_path, dict(hook_audit, intro_duration_seconds=duration, **plan)
 
 
 def _bed_leading_silence_seconds(bed_audio_path, *, ffmpeg="ffmpeg",
