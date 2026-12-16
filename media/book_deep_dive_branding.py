@@ -13,7 +13,10 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-INTRO_SECONDS = 19.5
+# 好書深潛片頭 8 秒（Mo 2026-12-16 縮短；與來源片頭同長，置換才對齊）
+from media.branding import LONGFORM_INTRO_SECONDS
+
+INTRO_SECONDS = LONGFORM_INTRO_SECONDS
 OUTRO_SECONDS = 12.0
 OUTRO_PAUSE_SECONDS = 1.5
 OUTRO_MUSIC_SECONDS = OUTRO_SECONDS - OUTRO_PAUSE_SECONDS
@@ -200,7 +203,7 @@ def render_brand_assets(workspace: Path) -> dict:
     from media.branding import prepare_intro_audio
     prepare_intro_audio(
         str(intro_source), str(intro_music),
-        target_duration=INTRO_SECONDS, fade_duration=1.5,
+        target_duration=INTRO_SECONDS, fade_duration=0.8,
         sample_rate=24000, channels=1, bitrate="64k", loop_source=True,
     )
     outro_audio = _prepare_matching_outro_music(root, branding)
