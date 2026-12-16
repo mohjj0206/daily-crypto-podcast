@@ -6,8 +6,11 @@
 - 歸屬不確定就填 asset=None、confidence 降低，絕不猜。
 - 抽不到就不回傳，絕不編數字。
 
-純規則、無外部呼叫，可解釋可測試。已知限制：只處理阿拉伯數字
-（含全形），中文數字（一百億）不在範圍內。
+純規則、無外部呼叫，可解釋可測試。中文數據數字（七點八億美元、
+百分之六十點七、五萬零七百美元）先由 _arabize_chinese_numbers
+保守轉阿拉伯再抽取（2026-12-16 晚間日報全中文數字導致 23 幕
+numbers 全空、簡報退化全照片的根因）；慣用語（一條一條、兩邊、
+第一個圈、信心六成）不轉。
 """
 from __future__ import annotations
 
@@ -60,8 +63,8 @@ _FULLWIDTH = str.maketrans({
 _NUM = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 _MULT = {"兆": 1e12, "億": 1e8, "萬": 1e4}
 _QUALIFIERS = ("超過", "逾", "高達", "至少", "將近", "接近", "近", "約", "不到", "低於", "不足")
-_UP_WORDS = ("上漲", "漲幅", "漲", "回升", "攀升", "走高", "上揚", "反彈", "激增", "增加", "成長", "增長", "上升")
-_DOWN_WORDS = ("下跌", "跌幅", "跌", "回落", "走低", "下滑", "下挫", "重挫", "減少", "下降", "萎縮")
+_UP_WORDS = ("上漲", "漲幅", "漲", "回升", "攀升", "走高", "上揚", "反彈", "激增", "增加", "成長", "增長", "上升", "月增", "年增")
+_DOWN_WORDS = ("下跌", "跌幅", "跌", "回落", "走低", "下滑", "下挫", "重挫", "減少", "下降", "萎縮", "月減", "年減", "少了")
 _SHARE_WORDS = ("占比", "佔比", "市占", "比例", "佔", "占")
 _VOLUME_WORDS = ("成交量", "交易量", "成交額", "交易額")
 _FLOW_WORDS = ("流入", "流出", "淨流入", "淨流出", "買入", "賣出", "申購", "贖回")
@@ -106,6 +109,78 @@ class SemanticNumber:
 def _normalize(text: str) -> str:
     """全形轉半形（1:1 字元對應，span 仍對齊原文）。"""
     return text.translate(_FULLWIDTH)
+
+_CN_DIGIT = {"零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4,
+             "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_CHARS = "零一二兩三四五六七八九十百千萬億"
+
+
+def _cn_to_num(s: str) -> float:
+    """中文數字轉值：六十點七->60.7、五萬零七百->50700、二百九十四->294。"""
+    if "點" in s:
+        a, b = s.split("點", 1)
+        intpart = _cn_to_num(a) if a else 0
+        frac = "".join(str(_CN_DIGIT[c]) for c in b if c in _CN_DIGIT)
+        return float(f"{int(intpart)}.{frac or '0'}")
+    total = section = 0.0
+    num = None
+    for c in s:
+        if c in _CN_DIGIT:
+            num = _CN_DIGIT[c]
+        elif c in ("十", "百", "千"):
+            section += (num if num is not None else 1) * \
+                {"十": 10, "百": 100, "千": 1000}[c]
+            num = None
+        elif c in ("萬", "億"):
+            section = (section + (num or 0)) * (10000 if c == "萬" else 10**8)
+            total += section
+            section = 0.0
+            num = None
+    return total + section + (num or 0)
+
+
+def _cn_fmt(v: float) -> str:
+    return str(int(v)) if float(v) == int(v) else "%g" % v
+
+
+def _arabize_chinese_numbers(text: str) -> str:
+    """只轉「數據語境」的中文數字，慣用語不動。
+
+    轉：百分之六十點七->60.7%、六成比特幣->60%比特幣（佔比語境）、
+    七點八億->7.8億、五萬零七百美元->50700美元、四萬六千六百顆
+    ->46600顆、二百九十四萬顆->294萬顆（保留萬/億倍率詞給既有
+    pattern）、指數今天在五->指數今天在5、MVRV約零點八七->0.87。
+    不轉：一條一條、兩邊、第一個圈、信心六成、十一年、九點半。
+    """
+    text = re.sub(
+        rf"百分之([{_CN_CHARS}]+(?:點[零一二三四五六七八九]+)?)",
+        lambda m: _cn_fmt(_cn_to_num(m.group(1))) + "%", text)
+    text = re.sub(
+        r"([一二三四五六七八九])成(?=比特幣|供應|的|裡|人|幣)",
+        lambda m: str(_CN_DIGIT[m.group(1)] * 10) + "%", text)
+    text = re.sub(
+        rf"(MVRV\s*約?)([{_CN_CHARS}]*點[零一二三四五六七八九]+)",
+        lambda m: m.group(1) + _cn_fmt(_cn_to_num(m.group(2))), text)
+    text = re.sub(
+        rf"([{_CN_CHARS}]*點[零一二三四五六七八九]+)(?=[億萬兆美元顆枚%個])",
+        lambda m: _cn_fmt(_cn_to_num(m.group(1))), text)
+
+    def _repl_int(m):
+        s = m.group(1)
+        if s.endswith(("萬", "億")) and len(s) > 1:
+            return _cn_fmt(_cn_to_num(s[:-1])) + s[-1]
+        return _cn_fmt(_cn_to_num(s))
+
+    text = re.sub(rf"([{_CN_CHARS}]{{2,}})(?=(?:美元|顆|枚))",
+                  _repl_int, text)
+    text = re.sub(
+        rf"([{_CN_CHARS}]{{2,}}?)([億萬])(?=美元|顆|枚|，|。|、| )",
+        lambda m: _cn_fmt(_cn_to_num(m.group(1))) + m.group(2), text)
+    text = re.sub(
+        r"(指數(?:今天|目前)?(?:在|為|來到|降至|升至|只有|僅|剩))"
+        r"([零一二三四五六七八九])",
+        lambda m: m.group(1) + str(_CN_DIGIT[m.group(2)]), text)
+    return text
 
 
 def asset_mentions(text: str) -> list[tuple[int, int, str]]:
@@ -212,8 +287,10 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
     """從一句（或一段）旁白抽出全部語意數字，依出現順序回傳。"""
     if not text:
         return []
-    norm = _normalize(text)
-    mentions = asset_mentions(text)
+    # 中文數據數字先轉阿拉伯（span/raw 以轉換後文字為準，顯示標籤
+    # 本來就是阿拉伯數字；資產歸屬也在同一座標系計算）。
+    norm = _arabize_chinese_numbers(_normalize(text))
+    mentions = asset_mentions(norm)
     candidates: list[_Candidate] = []
 
     def add(priority: int, num: SemanticNumber) -> None:
@@ -226,34 +303,36 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             add(1, SemanticNumber(
                 kind=KIND_VOTE, value=value, unit="票",
                 label_zh=f"{_fmt(value)} 票", asset=None, period=None,
-                raw=text[m.start(group):m.end(group) + 1], confidence=0.95,
+                raw=norm[m.start(group):m.end(group) + 1], confidence=0.95,
                 start=m.start(group), end=m.end(group) + 1,
                 context_zh="票數"))
     for m in re.finditer(rf"({_NUM})\s*票", norm):
         value = _parse_num(m.group(1))
         add(6, SemanticNumber(
             kind=KIND_VOTE, value=value, unit="票", label_zh=f"{_fmt(value)} 票",
-            asset=None, period=None, raw=text[m.start():m.end()],
+            asset=None, period=None, raw=norm[m.start():m.end()],
             confidence=0.9, start=m.start(), end=m.end(), context_zh="票數"))
 
     # 2) 指數：恐懼貪婪指數7 / RSI 62 / 指數來到 18,000 點
     index_patterns = [
-        (r"(恐懼貪婪指數|恐慌貪婪指數|恐懼與貪婪指數)\s*(?:為|來到|降至|升至|只有|僅)?\s*"
-         rf"({_NUM})", "恐懼貪婪指數", ""),
+        (r"(恐懼貪婪指數|恐慌貪婪指數|恐懼與貪婪指數)\s*(?:今天|目前)?\s*"
+         rf"(?:在|為|來到|降至|升至|只有|僅|剩)?\s*({_NUM})",
+         "恐懼貪婪指數", ""),
+        (rf"(MVRV)\s*約?\s*({_NUM})", "MVRV", ""),
         (rf"(RSI)\s*(?:為|來到|降至|升至)?\s*({_NUM})", "RSI", ""),
         (rf"(指數)\s*(?:為|來到|降至|升至|報)?\s*({_NUM})\s*點", "指數", "點"),
     ]
     for pattern, name, unit in index_patterns:
         for m in re.finditer(pattern, norm):
             value = _parse_num(m.group(2))
-            if name in ("恐懼貪婪指數", "RSI") and not (0 <= value <= 100):
+            if name in ("恐懼貪婪指數", "RSI", "MVRV") and not (0 <= value <= 100):
                 continue  # 超出合理範圍多半誤抓（年份等），寧缺勿濫
             add(1, SemanticNumber(
                 kind=KIND_INDEX, value=value, unit=unit,
                 label_zh=f"{name} {_fmt(value)}{unit}",
                 asset=_attribute_asset(norm, m.start(2), m.end(2), mentions),
                 period=_period_near(norm, m.start(), m.end()),
-                raw=text[m.start():m.end()], confidence=0.95,
+                raw=norm[m.start():m.end()], confidence=0.95,
                 start=m.start(), end=m.end(), context_zh=name))
 
     # 3) 百分比：漲0.39% / +0.98% / 跌0.51% / 佔比 55% / 0.5個百分點
@@ -273,7 +352,7 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             kind, subject, conf = KIND_PERCENT_POINT, "rate", 0.9
             label = f"{_fmt(abs(value))} 個百分點"
         elif any(w in before for w in _SHARE_WORDS) or any(
-            w in after for w in ("供應量", "供給量", "持倉", "部位")
+            w in after for w in ("供應量", "供給量", "供應", "持倉", "部位", "在虧損", "虧損狀態")
         ):
             # 「60.7%的比特幣供應量正在虧損」是佔比不是漲幅（2026-12-16
             # hook stat 誤標 +60.70% 教訓）：% 後接供應量等主體詞即佔比。
@@ -299,13 +378,16 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             label_zh=label,
             asset=_attribute_asset(norm, m.start(), m.end(), mentions),
             period=_period_near(norm, m.start(), m.end()),
-            raw=text[m.start():m.end()], confidence=conf,
+            raw=norm[m.start():m.end()], confidence=conf,
             start=m.start(), end=m.end(), subject=subject))
 
     # 4) 美元：價格 vs 金額
     usd_patterns = [
         rf"({_NUM})\s*(兆|億|萬)?\s*(美元|美金|USD)",
         rf"\$\s*({_NUM})\s*(兆|億|萬)?",
+        # 省略「美元」的億/兆金額（多單占約2.27億）：本頻道語境億
+        # 幾乎都是美元金額；與美元版重疊時去重疊保留先占者。
+        rf"({_NUM})\s*(兆|億)(?![美元顆枚人])",
     ]
     for pattern in usd_patterns:
         for m in re.finditer(pattern, norm):
@@ -342,7 +424,7 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
                 kind=kind, value=value, unit="USD", label_zh=label,
                 asset=asset,
                 period=_period_near(norm, m.start(), m.end()) if kind == KIND_AMOUNT_USD else None,
-                raw=text[m.start():m.end()], confidence=conf,
+                raw=norm[m.start():m.end()], confidence=conf,
                 start=m.start(), end=m.end(), qualifier=qualifier))
 
     # 5) 幣量／數量：85.3萬枚、3萬人、120家公司、5,000個地址
@@ -360,7 +442,7 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             kind=KIND_COUNT, value=value, unit=unit, label_zh=label,
             asset=_attribute_asset(norm, m.start(), m.end(), mentions),
             period=_period_near(norm, m.start(), m.end()),
-            raw=text[m.start():m.end()], confidence=0.9,
+            raw=norm[m.start():m.end()], confidence=0.9,
             start=m.start(), end=m.end(), qualifier=qualifier))
 
     # 6) 倍數
@@ -370,7 +452,7 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             kind=KIND_MULTIPLE, value=value, unit="倍",
             label_zh=f"{_fmt(value)} 倍",
             asset=_attribute_asset(norm, m.start(), m.end(), mentions),
-            period=None, raw=text[m.start():m.end()], confidence=0.9,
+            period=None, raw=norm[m.start():m.end()], confidence=0.9,
             start=m.start(), end=m.end()))
 
     # 去重疊：優先序高（數字小）者先占位，同優先序先出現者先占。
