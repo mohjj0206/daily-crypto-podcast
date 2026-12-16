@@ -72,9 +72,49 @@ class NormalizeSpecTest(unittest.TestCase):
     def test_pitch_default_lower(self):
         plan = seg.normalize_spec(spec(
             [{"text": "一", "card": 0}, {"text": "下次見", "card": 1}]))
-        self.assertEqual(plan["pitch"], 0.78)  # Mo 2026-12-16 23:09 調高清晰
-        self.assertIn("pitch=0.78", seg.voice_chain(plan["pitch"]))
-        self.assertIn("pan=stereo|c0=c0|c1=c0", seg.voice_chain(0.78))
+        self.assertEqual(plan["pitch"], 0.86)  # Mo 2026-12-17 再調高一檔
+        self.assertIn("pitch=0.86", seg.voice_chain(plan["pitch"]))
+        self.assertIn("pan=stereo|c0=c0|c1=c0", seg.voice_chain(0.86))
+
+
+class GestureScheduleTest(unittest.TestCase):
+    """Mo 2026-12-17：滑手機只在切卡瞬間短暫出現，不整句低頭重複。"""
+
+    def _timeline(self):
+        # 兩句長台詞（每句 4 塊、每塊 6 秒）+ 結尾句；第二句切卡
+        tl, t = [], 0.0
+        for li, card in enumerate([0, 1, 1]):
+            nch = 4 if li < 2 else 1
+            for j in range(nch):
+                entry = {"text": f"句{li}塊{j}", "card": card,
+                         "card_switch": li == 1 and j == 0,
+                         "chunk_index": j, "chunk_count": nch,
+                         "is_last_chunk": j == nch - 1,
+                         "pause_after": 0.35, "gesture": "tap_phone"}
+                tl.append((t, t + 6.0, entry)); t += 6.05
+        return tl
+
+    def test_tap_phone_brief_only_at_switch(self):
+        segs = seg.gesture_schedule(self._timeline())
+        taps = [(a, b) for a, b, g, _ in segs if g == "tap_phone"]
+        self.assertEqual(len(taps), 1)
+        self.assertLessEqual(taps[0][1] - taps[0][0],
+                             seg.TAP_PHONE_MAX_SECONDS + 0.01)
+
+    def test_no_consecutive_repeat_and_capped(self):
+        segs = seg.gesture_schedule(self._timeline())
+        talk = [g for _, _, g, _ in segs if g != "settle"]
+        for a, b in zip(talk, talk[1:]):
+            self.assertNotEqual(a, b)
+        for a, b, g, _ in segs:
+            if g != "settle":
+                self.assertLessEqual(b - a, seg.GESTURE_MAX_SECONDS + 0.06)
+
+    def test_talk_faces_camera_and_ending_settle(self):
+        segs = seg.gesture_schedule(self._timeline())
+        for _, _, g, _ in segs:
+            self.assertNotIn(g, ("nod", "think_down"))
+        self.assertEqual(segs[-1][2], "settle")
 
 
 class SubtitleChunkTest(unittest.TestCase):
