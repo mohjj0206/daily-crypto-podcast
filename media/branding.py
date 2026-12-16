@@ -446,7 +446,7 @@ def create_topic_bridge_video(
 
 
 
-ENDING_CTA_TITLE = "感謝收聽《幣看深潛》｜別忘了按讚、訂閱、開啟小鈴鐺！"
+ENDING_CTA_TITLE = "感謝收聽《幣圈報報》｜別忘了按讚、訂閱、開啟小鈴鐺！"
 ENDING_CTA_SUBTITLE = "留言告訴以太喵與比特汪，下一集你想看哪一顆幣？"
 
 # 結尾語音訂閱 CTA（第七輪小修，驗收項目 8）：過去結尾口播只有
@@ -480,7 +480,7 @@ def ensure_voice_subscribe_cta(dialogues, *, laomo_follows=False):
     other_role = "男" if final_role in ("女", "F") else "女"
     if not any(token in final_text for token in _SIGN_OFF_TOKENS):
         closing = (
-            "今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！"
+            "今天的《幣圈報報》就到這裡，感謝你的收看與陪伴！"
             + VOICE_SUBSCRIBE_CTA
         )
         result[-1] = (
@@ -1154,7 +1154,7 @@ def create_hook_card_frame(
                 font=reporting_font, anchor="mm",
             )
         boxes["brand"] = draw.textbbox(
-            (width // 2, brand_y), "《幣看深潛》｜以太喵 × 比特汪",
+            (width // 2, brand_y), "《幣圈報報》｜以太喵 × 比特汪",
             font=brand_font, anchor="mm",
         )
         return boxes
@@ -1223,7 +1223,7 @@ def create_hook_card_frame(
             fill="#cbd5e1", font=reporting_font, anchor="mm",
         )
     draw.text(
-        (width // 2, brand_y), "《幣看深潛》｜以太喵 × 比特汪",
+        (width // 2, brand_y), "《幣圈報報》｜以太喵 × 比特汪",
         fill="#94a3b8", font=brand_font, anchor="mm",
     )
     image.save(output_path)
@@ -1548,7 +1548,7 @@ def create_short_outro_video(
         body_font = ImageFont.load_default()
     draw = ImageDraw.Draw(image)
     title = "完整分析看主片"
-    subtitle = "追蹤訂閱《幣看深潛》"
+    subtitle = "追蹤訂閱《幣圈報報》"
     for text, font, y, fill in (
         (title, title_font, int(height * 0.55), "#f8fafc"),
         (subtitle, body_font, int(height * 0.64), "#fbbf24"),
