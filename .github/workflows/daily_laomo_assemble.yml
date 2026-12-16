@@ -1,0 +1,181 @@
+name: Daily + Laomo Assemble
+
+# 老莫段組裝（Mo 2026-12-16）：日報正片 -> 老莫段 -> 原片尾。
+# 老莫非常駐，只在劇烈震盪/爭議分歧點由 Muse 以 workflow_dispatch 觸發，
+# 傳入日報 run id（下載其 podcast-preview artifact）與 laomo JSON 路徑。
+# push 到本 workflow/腳本/小樣時跑 test mode 煙霧驗證（合成小樣片、
+# silent TTS、不用 Azure 額度），確保組裝管線不退步。
+on:
+  workflow_dispatch:
+    inputs:
+      daily_run_id:
+        description: '日報 render 的 run id（下載其 artifact；留空用合成小樣片驗證）'
+        required: false
+        default: ''
+        type: string
+      daily_artifact:
+        description: '日報 artifact 名（留空以 podcast-preview-* 模式抓取）'
+        required: false
+        default: ''
+        type: string
+      daily_mp4:
+        description: 'artifact 內日報 mp4 檔名（留空自動挑最大的 mp4）'
+        required: false
+        default: ''
+        type: string
+      laomo_json:
+        description: '老莫段 JSON 路徑（repo 內）'
+        required: false
+        default: 'assets/laomo/sample_laomo_segment.json'
+        type: string
+      outro_duration:
+        description: '日報尾端固定片尾秒數'
+        required: false
+        default: '12'
+        type: string
+      test_mode:
+        description: '測試模式（預設不用 Azure，gTTS/silent 合成）'
+        required: false
+        default: true
+        type: boolean
+      use_azure:
+        description: '明確指定用 Azure 男聲（正式組裝才開，省額度）'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily_laomo_assemble.yml'
+      - 'scripts/build_laomo_segment.py'
+      - 'scripts/assemble_daily_laomo.py'
+      - 'assets/laomo/sample_laomo_segment.json'
+      - 'tests/test_laomo_assembly.py'
+
+concurrency:
+  group: daily-laomo-assemble-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg, CJK font, python deps
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk > /dev/null
+          python3 -m pip install --quiet Pillow numpy gTTS
+          ffmpeg -version | head -1
+
+      - name: Unit tests (plan rules)
+        run: python3 -m unittest tests.test_laomo_assembly -v
+
+      - name: Download daily artifact
+        if: ${{ inputs.daily_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.daily_artifact }}
+          pattern: ${{ inputs.daily_artifact == '' && 'podcast-preview-*' || '' }}
+          run-id: ${{ inputs.daily_run_id }}
+          github-token: ${{ github.token }}
+          path: daily_artifact
+          merge-multiple: true
+
+      - name: Resolve daily mp4 (or synthetic sample for test mode)
+        id: daily
+        env:
+          DAILY_MP4_INPUT: ${{ inputs.daily_mp4 }}
+          DAILY_RUN_ID: ${{ inputs.daily_run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if [ -n "$DAILY_RUN_ID" ]; then
+            if [ -n "$DAILY_MP4_INPUT" ]; then
+              DAILY="daily_artifact/$DAILY_MP4_INPUT"
+            else
+              DAILY=$(find daily_artifact -name '*.mp4' -printf '%s %p\n' \
+                | sort -nr | head -1 | cut -d' ' -f2-)
+            fi
+            test -f "$DAILY" || { echo "找不到日報 mp4"; ls -R daily_artifact; exit 1; }
+          else
+            echo "無 daily_run_id：產生合成小樣片（正片 18s + 片尾 12s）驗證組裝"
+            ffmpeg -y -v error \
+              -f lavfi -i "color=c=0x123456:s=1920x1080:r=30:d=18" \
+              -f lavfi -i "color=c=0x654321:s=1920x1080:r=30:d=12" \
+              -f lavfi -i "sine=frequency=440:duration=30" \
+              -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]volume=0.2,pan=stereo|c0=c0|c1=c0[a]" \
+              -map "[v]" -map "[a]" -c:v libx264 -pix_fmt yuv420p \
+              -c:a aac -ac 2 -shortest out/daily_sample.mp4
+            DAILY="out/daily_sample.mp4"
+          fi
+          echo "daily=$DAILY" >> "$GITHUB_OUTPUT"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$DAILY"
+
+      - name: Build laomo segment
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          LAOMO_JSON: ${{ inputs.laomo_json || 'assets/laomo/sample_laomo_segment.json' }}
+          TEST_MODE: ${{ inputs.test_mode }}
+          USE_AZURE: ${{ inputs.use_azure }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          ARGS=(--input "$LAOMO_JSON" --out out/laomo_segment.mp4
+                --clips-dir assets/laomo/clips --work-dir out/.laomo_work)
+          if [ "$EVENT_NAME" = "push" ]; then
+            echo "push 煙霧驗證：silent TTS，不用 Azure/gTTS"
+            ARGS+=(--tts silent --test-mode)
+          elif [ "$USE_AZURE" = "true" ]; then
+            ARGS+=(--tts auto --use-azure)
+          elif [ "$TEST_MODE" = "true" ]; then
+            ARGS+=(--tts auto --test-mode)
+          else
+            ARGS+=(--tts auto)
+          fi
+          python3 scripts/build_laomo_segment.py "${ARGS[@]}"
+
+      - name: Assemble daily + laomo + outro
+        env:
+          DAILY: ${{ steps.daily.outputs.daily }}
+          OUTRO_DURATION: ${{ inputs.outro_duration || '12' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/assemble_daily_laomo.py \
+            --daily "$DAILY" --laomo out/laomo_segment.mp4 \
+            --out out/daily_with_laomo.mp4 \
+            --outro-duration "$OUTRO_DURATION" --crossfade 0.6
+
+      - name: Acceptance report (duration / LUFS / channels)
+        run: |
+          set -euo pipefail
+          {
+            echo "## 老莫段組裝驗收"
+            echo '```json'
+            cat out/laomo_segment.mp4.report.json
+            cat out/daily_with_laomo.mp4.report.json
+            echo '```'
+            ffprobe -v error -show_entries \
+              stream=codec_type,codec_name,width,height,r_frame_rate,channels,sample_rate \
+              -of default=noprint_wrappers=1 out/daily_with_laomo.mp4
+          } | tee out/acceptance.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload final video and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-laomo-${{ github.run_number }}
+          path: |
+            out/daily_with_laomo.mp4
+            out/daily_with_laomo.mp4.report.json
+            out/laomo_segment.mp4
+            out/laomo_segment.mp4.report.json
+            out/acceptance.txt
+          retention-days: 7
