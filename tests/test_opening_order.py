@@ -8,8 +8,8 @@ from pathlib import Path
 
 from media.branding import (
     BRAND_INTRO_SECONDS, HOOK_CARD_SECONDS, KEY_POINT_MAX_SECONDS,
-    KEY_POINT_MIN_SECONDS, OPENING_ORDER, extract_transition_topic,
-    opening_plan, pick_opening_transition)
+    KEY_POINT_MIN_SECONDS, OPENING_ORDER, TRANSITION_FADE_SECONDS,
+    extract_transition_topic, opening_plan, pick_opening_transition)
 from media.subtitles import validate_caption_timeline
 from media.timeline import NarrationTimeline
 
@@ -106,6 +106,14 @@ class OpeningOrderTests(unittest.TestCase):
         rules = Path("scripts/narration_rules.py").read_text(
             encoding="utf-8")
         self.assertIn("OPENING_TRANSITION_RULE", rules)
+
+    def test_transition_fade_extended(self):
+        # Mo 2026-12-16 13:27：推鏡淡出 0.4 秒太快，延長約 2 倍。
+        self.assertGreaterEqual(TRANSITION_FADE_SECONDS, 0.6)
+        self.assertLessEqual(TRANSITION_FADE_SECONDS, 0.9)
+        source = Path("media/branding.py").read_text(encoding="utf-8")
+        self.assertIn("TRANSITION_FADE_SECONDS", source)
+        self.assertNotIn("d=0.4,format", source)
 
     def test_key_point_writing_rule_wired(self):
         rules = Path("scripts/narration_rules.py").read_text(encoding="utf-8")
