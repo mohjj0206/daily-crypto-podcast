@@ -1,0 +1,28 @@
+name: Verify Latest Uploads
+on: {workflow_dispatch: {}}
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-youtube.txt
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, os.getcwd())
+          from youtube_uploader import build_youtube_client
+          yt = build_youtube_client()
+          ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+          pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=10).execute()["items"]
+          for it in items:
+              vid = it["contentDetails"]["videoId"]
+              print(f"::notice title=upload::{vid} {it['snippet']['title']}")
+          PY
