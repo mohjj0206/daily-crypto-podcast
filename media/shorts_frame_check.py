@@ -105,7 +105,10 @@ def measure_shorts_progress_bar_y(frame_path, *, width=1080, height=1920):
     row_runs = {}
     for y in range(y_lo, y_hi):
         start_x, run = _longest_gold_run(gold[y, x_lo:x_hi])
-        if run >= MIN_BAR_RUN_PX:
+        # 設計位置附近放寬到 15px：開頭填充還短（約 20px），
+        # 門檻 40 會讓真進度條消失、只剩 B-roll 金段被誤認。
+        near_expected = abs(y - expected_y) <= BAR_Y_TOLERANCE_RATIO * height
+        if run >= (15 if near_expected else MIN_BAR_RUN_PX):
             row_runs[y] = (x_lo + start_x, run)
     if not row_runs:
         return None, 0
@@ -123,7 +126,7 @@ def measure_shorts_progress_bar_y(frame_path, *, width=1080, height=1920):
     # 合成測試按比例放寬，但永遠至少 3 列（卡框線在 1080p 只有 3 列，
     # 縮放後更薄，仍低於門檻）。
     min_thickness = max(MIN_BAR_THICKNESS_ROWS - 1, int(round(height * 0.002)))
-    best = None
+    candidates = []
     for band in bands:
         center_y = int(round(sum(band) / len(band)))
         thickness = len(band)
@@ -151,12 +154,17 @@ def measure_shorts_progress_bar_y(frame_path, *, width=1080, height=1920):
             )
             if grey < 0.5 * (track_to - track_from):
                 continue
-        candidate = (center_y, max_run)
-        if best is None or max_run > best[1]:
-            best = candidate
-    if best is None:
+        candidates.append((center_y, max_run))
+    if not candidates:
         return None, 0
-    return best
+    # 設計位置附近有候選時它就是真進度條：早期填充還短，B-roll／
+    # 文字金色底線（run 49729395536 y=814）可能更長，取最長會誤判
+    # 舞台放大。真放大時設計位置不會有候選，仍取最長者報違規。
+    tolerance = BAR_Y_TOLERANCE_RATIO * float(height)
+    near = [c for c in candidates if abs(c[0] - expected_y) <= tolerance]
+    if near:
+        return min(near, key=lambda c: abs(c[0] - expected_y))
+    return max(candidates, key=lambda c: c[1])
 
 
 def verify_shorts_title_safe_area(video_path, *, width=1080, height=1920, sample_fps=2.0,
@@ -206,7 +214,12 @@ def verify_shorts_title_safe_area(video_path, *, width=1080, height=1920, sample
         if measured == 0:
             return {"status": "not_checked", "reason": "progress_bar_not_found",
                     "frames_sampled": len(frames)}
-        if len(violations) >= int(min_violating_frames):
+        # 真舞台放大會整段違規；滑入動畫瞬間＋文字金色底線只誤認
+        # 1–2 格（run 49729395536）。門檻取比例，避免瞬間誤殺。
+        import math
+        threshold = max(int(min_violating_frames),
+                        math.ceil(0.25 * measured))
+        if len(violations) >= threshold:
             raise RuntimeError(
                 "Shorts 標題安全區驗收失敗：進度條偏離設計位置 "
                 f"（{len(violations)} 格，正常 y≈{expected_y:.0f}px，"
