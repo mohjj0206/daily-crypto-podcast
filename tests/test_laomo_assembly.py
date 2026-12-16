@@ -136,6 +136,10 @@ class GestureScheduleTest(unittest.TestCase):
         for _, _, g, _ in segs:
             self.assertNotIn(g, ("nod", "think_down"))
         self.assertEqual(segs[-1][2], "settle")
+        # settle 不得長到循環片段（低頭畫面），上限 1.9s
+        for a, b, g, _ in segs:
+            if g == "settle":
+                self.assertLessEqual(b - a, 1.9)
 
 
 class SubtitleChunkTest(unittest.TestCase):
