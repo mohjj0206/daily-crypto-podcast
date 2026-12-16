@@ -3,8 +3,8 @@
 Run 49093969374 的 Shorts 在 beat 01 期間整個舞台被放大約 2 倍、標題
 被推出右緣，但 HTML/CSS/JS 沒有任何舞台縮放、截圖也是乾淨的——問題
 出在錄影啟動初期的 screencast 尺度。這裡用逐格量測把「標題不得出框」
-變成硬性驗收：進度條是舞台縮放最乾淨的探針（設計位置 top:21%，
-1080x1920 成片應在 y≈403px；2 倍縮放時落在 y≈808px）。量到 2 倍
+變成硬性驗收：進度條是舞台縮放最乾淨的探針（設計位置 top:10.5%，
+1080x1920 成片應在 y≈202px；2 倍縮放時落在 y≈403px）。量到 2 倍
 幾何特徵的格子達到門檻就讓 run 失敗，不再悄悄出片。
 
 run 49108840641 更正（第五輪，2026-12-13）：上一版探針是錯的——它在
@@ -28,10 +28,11 @@ import os
 import subprocess
 import tempfile
 
-# 進度條設計位置：.short-beat-progress { top:21% }，成片 1920 高時 y=403。
-BAR_Y_RATIO = 0.21
+# 進度條設計位置：.short-beat-progress { top:10.5% }（2026-12-16
+# Shorts 空白修復，面板上移至 top:14%），成片 1920 高時 y=202。
+BAR_Y_RATIO = 0.105
 # 2 倍縮放時進度條約落在 2x 位置；量到 1.5x 以上即視為縮放違規。
-ZOOMED_BAR_Y_RATIO_MIN = 0.315
+ZOOMED_BAR_Y_RATIO_MIN = 0.16
 # 正常位置容差（±3% 高度），涵蓋字體／渲染的少量浮動。
 BAR_Y_TOLERANCE_RATIO = 0.03
 # 金色填充至少這麼長（px，1080 寬）才認定找到進度條；太短可能是 B-roll 金色雜訊。
@@ -93,12 +94,12 @@ def measure_shorts_progress_bar_y(frame_path, *, width=1080, height=1920):
     gold = (red > 180) & (green > 140) & (blue < 110)
     x_lo = int(width * 0.05)
     x_hi = int(width * 0.95)
-    # 進度條正常在 21% 高；2 倍縮放時在 42% 高。搜尋帶放寬到 10%–50%，
+    # 進度條正常在 10.5% 高；2 倍縮放時在 21% 高。搜尋帶放寬到 4%–50%，
     # 覆蓋兩種狀態，其餘高度的金色（B-roll）不納入。
-    y_lo = int(height * 0.10)
+    y_lo = int(height * 0.04)
     y_hi = int(height * 0.50)
     expected_y = BAR_Y_RATIO * float(height)
-    track_left = 0.07 * float(width)
+    track_left = 0.06 * float(width)
 
     # 先逐列量最長金段，再把連續列併成「帶」：同一條橫線的各列
     # start_x 與 run 長度相近；填充帶厚約 7 列，卡框線只有 3 列。
@@ -171,7 +172,7 @@ def verify_shorts_title_safe_area(video_path, *, width=1080, height=1920, sample
                                   min_violating_frames=MIN_VIOLATING_FRAMES):
     """逐格驗收 Shorts 成片視覺的標題安全區。
 
-    以進度條 Y 位置偵測舞台縮放：正常約 21% 高，2 倍縮放約 42% 高。
+    以進度條 Y 位置偵測舞台縮放：正常約 10.5% 高，2 倍縮放約 21% 高。
     進度條落在容差外（不限於 2 倍特徵；例如 1.63 倍落在 34% 高）即
     計為違規——位置異常本身就是缺陷，不再像上一版那樣「非 2 倍就
     靜默放行」。回傳報告 dict；違規格數達門檻時拋 RuntimeError（讓
