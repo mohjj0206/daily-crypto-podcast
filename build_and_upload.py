@@ -408,6 +408,21 @@ def main():
         short_report["main_render_completed"] = True
         short_report["main_render_status"] = "passed"
         _write_short_report()
+        # 正式產出三斷言（Mo 2026-12-16）：簡報技巧覆蓋率 100%、
+        # 照片幕佔比上限、planner violations——正式模式擋公開
+        # （只留預覽），test mode 只警告不擋驗收流程。
+        _gate_reasons = list(
+            main_render.get("presentation_gate_reasons") or [])
+        if _gate_reasons:
+            if is_test:
+                print("[Presentation Gate] test mode 警告（正式版將擋公開）："
+                      + "；".join(_gate_reasons))
+            else:
+                publish_block_reasons.extend(
+                    f"呈現斷言未過：{r}" for r in _gate_reasons)
+                publish_blocked = True
+                print("[Presentation Gate] 已阻擋 YouTube 上傳，只保留預覽："
+                      + "；".join(_gate_reasons))
     except Exception as main_render_error:
         short_report["main_render_status"] = "failed"
         short_report["main_render_error"] = {

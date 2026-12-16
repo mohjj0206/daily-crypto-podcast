@@ -1,5 +1,7 @@
 """Generate isolated, comparable voice audition samples (Google + Azure zh-TW)."""
 from __future__ import annotations
+
+SAMPLE_ONLY = True  # 試音小樣專用，不產正式影片、不上傳。
 import base64, html, json, os, re, shutil, subprocess, urllib.error, urllib.request
 from pathlib import Path
 

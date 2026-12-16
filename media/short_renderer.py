@@ -513,6 +513,31 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         f'<span class="beat-index">{index:02d}</span><span class="beat-copy">{highlight}</span></li>'
         for index, (item, highlight) in enumerate(zip(short_beats, short_highlights), 1)
     )
+    # 技巧庫接通（Mo 2026-12-16）：Shorts 數據面板用 34 種技巧直式
+    # 子集逐幀揭示（當日真實數據，不編數字）；失敗只略過面板不擋片。
+    technique_markup = ""
+    try:
+        from media.presentation_capability import (
+            choose_for_line, technique_frames_html)
+        _series = [
+            {"label": "BTC 24H", "value": float(mdata["btc_pct"]),
+             "display": f"{float(mdata['btc_pct']):+.2f}%"},
+            {"label": "ETH 24H", "value": float(mdata["eth_pct"]),
+             "display": f"{float(mdata['eth_pct']):+.2f}%"},
+        ]
+        if fng_num is not None:
+            _series.append(
+                {"label": "恐懼貪婪", "value": float(fng_num),
+                 "display": str(fng_num)})
+        _spec = {"title_zh": headline_for_short, "series": _series,
+                 "source_note": "幣圈報報整理"}
+        _pick = choose_for_line("shorts", _spec)
+        technique_markup = technique_frames_html(
+            _spec, _pick["chart_type"], size=(760, 428),
+            layout=_pick["layout"], css_class="technique-frames short-technique")
+        print(f"[Shorts] 簡報技巧：{_pick['combo']}")
+    except Exception as _tech_err:
+        print(f"[Shorts] 技巧面板略過：{_tech_err}")
     fear_stat = ""
     if today_fng:
         fear_value = html.escape(str(today_fng["value"]))
@@ -783,6 +808,17 @@ body {{
   overflow:hidden; border-radius:99px; background:#707880;
 }}
 .short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
+.short-technique {{ position:relative; width:100%; height:190px;
+  margin:10px 0 4px; overflow:hidden; border-radius:16px; }}
+.short-technique img {{ position:absolute; inset:0; width:100%;
+  height:100%; object-fit:contain; opacity:0;
+  animation:techniqueReveal 1.6s ease-out both; }}
+.short-technique img:last-child {{ opacity:1;
+  animation-name:techniqueRevealLast; }}
+@keyframes techniqueReveal {{
+  0% {{ opacity:0; }} 18%,82% {{ opacity:1; }} 100% {{ opacity:0; }} }}
+@keyframes techniqueRevealLast {{
+  0% {{ opacity:0; }} 18%,100% {{ opacity:1; }} }}
 
 </style></head>
 <body>
@@ -795,6 +831,7 @@ body {{
 <main class="panel">
   <div class="eyebrow">TODAY'S CRYPTO STORY</div>
   <div class="symbol">{headline_markup}</div>
+  {technique_markup}
   <ul class="points">{highlights_markup}</ul>
 </main>
 </div>

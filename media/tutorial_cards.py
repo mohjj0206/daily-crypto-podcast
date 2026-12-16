@@ -7,6 +7,46 @@ import os
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
 
+def tutorial_technique_markup(card):
+    """技巧庫接通（Mo 2026-12-16）：教學卡有真實數值（chart points
+    或 metrics）時用 34 種技巧教學子集逐幀揭示；無數值不硬套、
+    不編數字，回傳空字串走原版型。"""
+    chart = card.get("chart") or {}
+    points = chart.get("points") or []
+    series = []
+    if points:
+        unit = str(chart.get("unit") or "")
+        for p in points:
+            try:
+                value = float(p["value"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            series.append({
+                "label": str(p.get("label") or ""), "value": value,
+                "display": f"{value:,.2f}".rstrip("0").rstrip(".") + unit})
+    else:
+        for item in card.get("metrics") or []:
+            raw = str(item.get("value") or "").replace(",", "")
+            try:
+                value = float(raw.rstrip("%"))
+            except ValueError:
+                continue
+            series.append({
+                "label": str(item.get("label") or ""), "value": value,
+                "display": str(item.get("value"))})
+    if not series:
+        return ""
+    from media.presentation_capability import (
+        choose_for_line, technique_frames_html)
+    spec = {"title_zh": str(card.get("title") or "教學重點"),
+            "series": series, "source_note": "幣圈報報整理"}
+    pick = choose_for_line("tutorial", spec)
+    return technique_frames_html(
+        spec, pick["chart_type"], size=(1100, 620),
+        layout=pick["layout"],
+        css_class="technique-frames tutorial-technique")
+
+
 def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
     layout = card.get("layout") or "impact"
     title = html.escape(str(card.get("title") or ""))
@@ -28,6 +68,8 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         + '</div>'
         if overlay_text or emphasis_words else ""
     )
+    technique_markup = tutorial_technique_markup(card) \
+        if layout == "chart" else ""
     if layout == "compare":
         body = (
             '<div class="split"><article class="bad"><small>迷思 ❌</small>'
@@ -36,8 +78,10 @@ def tutorial_card_html(card, chart_markup, broll_path=None, card_duration=12.0):
         )
     elif layout == "steps":
         body = f'<ol class="steps">{steps}</ol>'
-    elif layout == "chart" and chart_markup:
-        body = f'<div class="chart-row">{chart_markup}<aside><p>{truth}</p></aside></div>'
+    elif layout == "chart" and (chart_markup or technique_markup):
+        # 有真實數值優先技巧幀（逐項揭示/count-up），外部圖為備援
+        body = (f'<div class="chart-row">{technique_markup or chart_markup}'
+                f'<aside><p>{truth}</p></aside></div>')
     else:
         body = f'<p class="giant">{headline}</p><p class="sub">{truth}</p>'
     visual_type = str(card.get("visual_type") or "broll")
@@ -105,6 +149,17 @@ p {{ font-size:40px; line-height:1.35; }}
 .steps b {{ width:72px; height:72px; border-radius:50%; display:grid; place-items:center;
   background:#f59e0b; color:#111827; }}
 .chart-row {{ display:grid; grid-template-columns:1.3fr .7fr; gap:24px; height:100%; }}
+.tutorial-technique {{ position:relative; width:100%; height:620px;
+  overflow:hidden; }}
+.tutorial-technique img {{ position:absolute; inset:0; width:100%;
+  height:100%; object-fit:contain; opacity:0;
+  animation:techniqueReveal 1.6s ease-out both; }}
+.tutorial-technique img:last-child {{ opacity:1;
+  animation-name:techniqueRevealLast; }}
+@keyframes techniqueReveal {{
+  0% {{ opacity:0; }} 18%,82% {{ opacity:1; }} 100% {{ opacity:0; }} }}
+@keyframes techniqueRevealLast {{
+  0% {{ opacity:0; }} 18%,100% {{ opacity:1; }} }}
 .chart-row img {{ width:100%; height:620px; object-fit:contain; }}
 aside {{ border:4px solid #38bdf8; border-radius:24px; padding:28px; background:rgba(15,23,42,.52); }}
 @keyframes glow {{ 50% {{ text-shadow:0 0 42px rgba(245,158,11,.8); }} }}

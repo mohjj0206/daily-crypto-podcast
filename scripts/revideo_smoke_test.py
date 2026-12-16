@@ -1,4 +1,5 @@
 """Render image and video B-roll through the production Revideo adapter."""
+SAMPLE_ONLY = True  # 煙霧測試專用，不產正式影片。
 import json
 import os
 import subprocess

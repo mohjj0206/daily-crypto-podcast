@@ -1,3 +1,4 @@
+# SAMPLE-ONLY（Mo 2026-12-16）：小樣只供方向評鑑，正式老莫段走 daily_laomo_assemble.yml，禁止拿本 workflow 產正式片。
 name: Laomo Sample (test mode)
 on:
   workflow_dispatch:

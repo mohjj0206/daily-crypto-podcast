@@ -13,6 +13,7 @@ Mo 2026-12-16 14:41 精修：
 用法：python3 build_sample_v6.py [--out out.mp4] [--audio-only]
 旁白原始句檔 audio/sent-*.mp3 預製入庫；缺檔時才用 gTTS 合成（需網路）。
 """
+SAMPLE_ONLY = True  # 小樣專用（Mo 2026-12-16）：只供方向評鑑，正式老莫段走 scripts/build_laomo_segment.py，禁止拿小樣腳本產正式片。
 import argparse, json, math, subprocess, sys, textwrap
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter

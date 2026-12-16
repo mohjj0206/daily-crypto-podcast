@@ -486,9 +486,18 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                                     sb.get("x1"), sb.get("y1")] \
                 if sb.get("x0") is not None else None
     plan_check = verify.check_scene_plan(scenes)
+    # 正式產出三斷言（Mo 2026-12-16）：覆蓋率 100%、照片佔比上限、
+    # planner violations 擋公開。理由隨回傳值交 build_and_upload
+    # publish gate 裁決（正式擋上傳留預覽、test 只警告）。
+    gate_reasons = verify.presentation_gate_reasons(
+        scenes, _plan["violations"])
+    if gate_reasons:
+        print(f"[SceneEngine] 呈現斷言未過（正式版擋公開）：{gate_reasons}")
     print("[SceneEngine] 幕計畫：" + json.dumps(plan_check, ensure_ascii=False))
     with open("scene_plan.json", "w", encoding="utf-8") as f:
-        json.dump({"scenes": scenes, "check": plan_check}, f,
+        json.dump({"scenes": scenes, "check": plan_check,
+                   "presentation_gate_reasons": gate_reasons,
+                   "planner_violations": _plan["violations"]}, f,
                   ensure_ascii=False, indent=1, default=str)
 
     # ── 逐幕組裝（平行編碼，逐幕邏輯不變） ─────────────────────────
@@ -882,4 +891,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         "v_desc": v_desc,
         "chapter_lines": chapter_lines,
         "video_title": sdata["video_title"],
+        "scene_plan_check": plan_check,
+        "presentation_gate_reasons": gate_reasons,
+        "planner_violations": _plan["violations"],
     }

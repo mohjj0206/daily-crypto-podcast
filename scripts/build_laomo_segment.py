@@ -52,6 +52,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 W, H, FPS = 1920, 1080, 30
 SW, SH = 1200, 700
 NAVY = (13, 27, 56); CARD = (22, 42, 82); WHITE = (240, 244, 250)
@@ -161,9 +163,20 @@ def normalize_spec(spec: dict) -> dict:
                 if color not in COLORS:
                     raise ValueError(f"screen_cards[{ci}] 未知 color {color!r}")
                 clines.append({"text": str(ln.get("text") or ""), "color": color})
+        # 技巧庫接通（Mo 2026-12-16）：卡可帶 technique+spec，
+        # 電視幕用 34 種技巧子集繪製數據幕（逐項揭示/count-up）。
+        technique = str(c.get("technique") or "").strip() or None
+        if technique:
+            from media.presentation_capability import line_techniques
+            if technique not in line_techniques("laomo"):
+                raise ValueError(
+                    f"screen_cards[{ci}] technique {technique!r} "
+                    "不在老莫電視卡適合子集")
         norm_cards.append({"title": str(c.get("title") or "老莫分析"),
                            "kind": str(c.get("kind") or ""),
                            "highlight": int(c.get("highlight", -1)),
+                           "technique": technique,
+                           "spec": c.get("spec") or {},
                            "lines": clines})
     if not norm_cards:
         norm_cards = [{"title": "老莫分析", "kind": "", "highlight": -1, "lines": []}]
@@ -314,12 +327,28 @@ def _font(sz: int, bold: bool = True):
 
 def screen_card_image(card: dict, reveal: float = 1.0):
     from PIL import Image, ImageDraw
+    from media.presentation_capability import count_up_text
     img = Image.new("RGB", (SW, SH), NAVY)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, SW, 96], fill=(9, 18, 40))
     d.text((48, 24), card["title"], font=_font(46), fill=WHITE)
     d.text((SW - 300, 34), "幣圈報報整理", font=_font(26, False), fill=MUTED)
-    y, n = 150, max(len(card["lines"]), 1)
+    if card.get("technique"):
+        # 數據幕：技巧庫繪製（逐項揭示/count-up 由 emphasis 驅動），
+        # 貼進標題下方電視區；reveal 完成後數字與查證值一致。
+        from media.presentation_capability import render_technique
+        spec = dict(card.get("spec") or {})
+        spec.setdefault("title_zh", card["title"])
+        spec.setdefault("source_note", "幣圈報報整理")
+        tech_h = SH - 330 if card["lines"] else SH - 220
+        tech = render_technique(
+            spec, card["technique"], size=(SW - 72, tech_h),
+            emphasis=0.3 + 0.7 * min(1.0, max(0.0, reveal)))
+        img.paste(tech, (36, 116))
+        d = ImageDraw.Draw(img)
+    # 技巧卡行文字放圖下方不壓圖；純文字卡照原版面
+    y = (116 + (SH - 330) + 24) if card.get("technique") else 150
+    n = max(len(card["lines"]), 1)
     for i, ln in enumerate(card["lines"]):
         p = min(1.0, max(0.0, reveal * n - i))
         if p > 0:
@@ -327,11 +356,13 @@ def screen_card_image(card: dict, reveal: float = 1.0):
             if i == card["highlight"]:
                 d.rounded_rectangle([36, y - 10, SW - 36, y + 72], 14, fill=CARD)
                 d.rectangle([36, y - 10, 46, y + 72], fill=AMBER)
-            d.text((x + 16, y), ln["text"], font=_font(40),
-                   fill=COLORS[ln["color"]])
+            # 數字 count-up（Mo 2026-12-16）：揭示中數字滾動，
+            # p=1 時原文呈現，查證數字一字不差。
+            d.text((x + 16, y), count_up_text(ln["text"], p),
+                   font=_font(40), fill=COLORS[ln["color"]])
         y += 92
     gy = SH - 92
-    kind = card["kind"]
+    kind = "" if card.get("technique") else card["kind"]
     if kind == "gauge":
         d.arc([60, gy - 40, 220, gy + 90], 180, 360, fill=RED, width=14)
         d.line([140, gy + 25, 86, gy - 18], fill=WHITE, width=8)
@@ -585,12 +616,15 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
             local = t_now - card_start[ci]
             slide = min(1.0, max(0.0, (local - 0.2) / 0.6))
             slide = slide * slide * (3 - 2 * slide)
-            reveal = min(1.0, 0.3 + local / 6.0)
+            # 逐項揭示 ≤2s（Mo 2026-12-16）：滑入後 1.6s smoothstep
+            # 逐項出現＋數字 count-up，不再 6 秒慢慢浮現。
+            _rp = min(1.0, max(0.0, (local - 0.5) / 1.6))
+            reveal = _rp * _rp * (3 - 2 * _rp)
             native = _clean_chair(Image.frombytes("RGB", (1216, 672), last))
             original = native.resize((W, H), Image.BILINEAR)
             frame = original.copy()
             card_img = warped_card(ci, round(slide * 10) / 10,
-                                   round(reveal * 8) / 8)
+                                   round(reveal * 16) / 16)
             frame.paste(card_img.crop(SCREEN_BBOX), SCREEN_BBOX[:2],
                         screen_mask.crop(SCREEN_BBOX))
             frame = _person_over_screen(frame, original, screen_mask).convert("RGBA")

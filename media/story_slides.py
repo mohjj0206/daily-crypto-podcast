@@ -111,6 +111,17 @@ CINEMATIC_STORY_CSS = r"""
 .stage .chart-visual {
   min-height:0!important; padding:0!important; overflow:visible!important;
 }
+.stage .technique-frames { position:relative; width:100%; height:100%;
+  min-height:340px; overflow:hidden; }
+.stage .technique-frames img { position:absolute; inset:0; width:100%;
+  height:100%; object-fit:contain; opacity:0;
+  animation:techniqueReveal 1.6s ease-out both; }
+.stage .technique-frames img:last-child { opacity:1;
+  animation-name:techniqueRevealLast; }
+@keyframes techniqueReveal {
+  0% { opacity:0; } 18%,82% { opacity:1; } 100% { opacity:0; } }
+@keyframes techniqueRevealLast {
+  0% { opacity:0; } 18%,100% { opacity:1; } }
 .stage .chart-row { margin:2.0% 0!important; }
 .stage .chart-track { height:22px!important; border-radius:0!important; background:rgba(226,232,240,.18)!important; }
 .stage .chart-bar { border-radius:0!important; transform-origin:left center; }
@@ -458,24 +469,51 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     metrics_section = f'<div class="metrics">{metric_markup}</div>' if metric_markup else ""
     chart_markup = ""
     if chart and chart.get("points"):
-        max_value = max(abs(point["value"]) for point in chart["points"]) or 1.0
-        bars = []
-        for point in chart["points"]:
-            width = max(3.0, min(100.0, abs(point["value"]) / max_value * 100))
-            value_text = f'{point["value"]:,.2f}'.rstrip("0").rstrip(".")
-            bars.append(
-                '<div class="chart-row">'
-                f'<div class="chart-label">{html.escape(point["label"])}</div>'
-                f'<div class="chart-track"><div class="chart-bar {"negative" if point["value"] < 0 else "positive"}" '
-                f'style="width:{width:.1f}%"></div></div>'
-                f'<div class="chart-value">{value_text}{html.escape(chart.get("unit") or "")}</div>'
+        # 技巧庫接通（Mo 2026-12-16）：好書/story 數據幕用 34 種技巧
+        # 子集逐幀揭示，不再只有 HTML 長條。失敗才退回長條並明示。
+        try:
+            from media.presentation_capability import (
+                choose_for_line, technique_frames_html)
+            _unit = str(chart.get("unit") or "")
+            _spec = {
+                "title_zh": str(slide.get("big") or chart.get("title")
+                                or "數據圖表"),
+                "series": [
+                    {"label": str(p["label"]),
+                     "value": float(p["value"]),
+                     "display": (f'{float(p["value"]):,.2f}'
+                                 .rstrip("0").rstrip(".") + _unit)}
+                    for p in chart["points"]],
+                "source_note": "幣圈報報整理",
+            }
+            _pick = choose_for_line("story", _spec)
+            chart_markup = (
+                '<div class="chart-visual">'
+                + technique_frames_html(
+                    _spec, _pick["chart_type"], size=(1100, 620),
+                    layout=_pick["layout"])
+                + '</div>'
+            )
+        except Exception as _tech_err:
+            print(f"[StorySlides] 技巧渲染失敗，退回 HTML 長條：{_tech_err}")
+            max_value = max(abs(point["value"]) for point in chart["points"]) or 1.0
+            bars = []
+            for point in chart["points"]:
+                width = max(3.0, min(100.0, abs(point["value"]) / max_value * 100))
+                value_text = f'{point["value"]:,.2f}'.rstrip("0").rstrip(".")
+                bars.append(
+                    '<div class="chart-row">'
+                    f'<div class="chart-label">{html.escape(point["label"])}</div>'
+                    f'<div class="chart-track"><div class="chart-bar {"negative" if point["value"] < 0 else "positive"}" '
+                    f'style="width:{width:.1f}%"></div></div>'
+                    f'<div class="chart-value">{value_text}{html.escape(chart.get("unit") or "")}</div>'
+                    '</div>'
+                )
+            chart_markup = (
+                '<div class="chart-visual">'
+                f'{"".join(bars)}'
                 '</div>'
             )
-        chart_markup = (
-            '<div class="chart-visual">'
-            f'{"".join(bars)}'
-            '</div>'
-        )
     elif slide.get("chart_path") and os.path.isfile(slide.get("chart_path")):
         # Daily 的正式圖表沿用 Mini Story 圖表主視覺容器。
         chart_path = slide.get("chart_path")

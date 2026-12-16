@@ -77,6 +77,41 @@ def measure_video(video_path, *, body_start=0.0, body_end=None):
     return result
 
 
+# 照片幕佔比上限（Mo 2026-12-16 18:39 正式產出斷言）：照片幕依設計
+# 靜態全幅（真實照片不推近），佔比過高整片靜態感。真實素材目標
+# >=60% 中，照片至多 45%（其餘由影片幕與技巧簡報幕承擔動態），
+# 超限正式模式擋公開、test mode 警告。
+PHOTO_MAX_RATIO = 0.45
+
+
+def presentation_gate_reasons(scenes, violations=None):
+    """正式產出三斷言（Mo 2026-12-16）：回傳擋公開理由 list，空=通過。
+
+    1. presentation 覆蓋率 100%：chart/bignum 幕全用技巧，
+       無技巧的圖卡縮放不准進正式版。
+    2. photo 幕時長佔比 <= PHOTO_MAX_RATIO。
+    3. planner violations 非空即擋（不再只印 log）。
+    """
+    reasons = []
+    card = [s for s in scenes if s["scene_type"] in ("chart", "bignum")]
+    missing = [i for i, s in enumerate(scenes)
+               if s["scene_type"] in ("chart", "bignum")
+               and not (s.get("presentation") or {}).get("combo")]
+    if missing:
+        reasons.append(
+            f"presentation_coverage_below_100pct:scenes={missing}"
+            f"({len(card) - len(missing)}/{len(card)})")
+    total = sum(float(s["duration_sec"]) for s in scenes) or 1.0
+    photo = sum(float(s["duration_sec"]) for s in scenes
+                if s["scene_type"] == "photo")
+    if photo / total > PHOTO_MAX_RATIO:
+        reasons.append(
+            f"photo_ratio_above_max:{photo / total:.2f}>{PHOTO_MAX_RATIO}")
+    for v in violations or []:
+        reasons.append(f"planner_violation:{v}")
+    return reasons
+
+
 def check_scene_plan(scenes):
     """幕計畫約束檢查（占比/不連續/第一幕/文字不遮主體/數字一致）。"""
     total = sum(float(s["duration_sec"]) for s in scenes) or 1.0
@@ -90,6 +125,8 @@ def check_scene_plan(scenes):
     duplicate_assets = sorted(a for a, c in asset_usage.items() if c > 1)
     chart = sum(float(s["duration_sec"]) for s in scenes
                 if s["scene_type"] in ("chart", "bignum"))
+    photo = sum(float(s["duration_sec"]) for s in scenes
+                if s["scene_type"] == "photo")
     consecutive_chart = any(
         scenes[i]["scene_type"] in ("chart", "bignum")
         and scenes[i + 1]["scene_type"] in ("chart", "bignum")
@@ -119,6 +156,8 @@ def check_scene_plan(scenes):
         "body_seconds": round(total, 2),
         "real_material_ratio": round(real / total, 4),
         "chart_ratio": round(chart / total, 4),
+        "photo_ratio": round(photo / total, 4),
+        "photo_max_ratio": PHOTO_MAX_RATIO,
         "asset_usage": asset_usage,
         "duplicate_assets": duplicate_assets,
         "checks": {
@@ -131,6 +170,7 @@ def check_scene_plan(scenes):
             # Mo 2026-12-15：同一素材一集只用一次
             "no_duplicate_assets": not duplicate_assets,
             "presentation_coverage_100pct": plain_bignum == 0,
+            "photo_ratio_le_max": photo / total <= PHOTO_MAX_RATIO,
             "presentation_combos_distinct": len(combos) == len(set(combos)),
             "plain_bignum_le_1": plain_bignum <= 1,
             "max_consecutive_card_run_le_2": max_card_run <= 2,

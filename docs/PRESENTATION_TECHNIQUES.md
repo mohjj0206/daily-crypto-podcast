@@ -40,3 +40,26 @@
 | countdown_card | 倒數計時卡 | 事件 |
 | quote_card | 對話氣泡引用卡 | 事件、文字重點 |
 | headline_card | 報紙頭條卡 | 事件、價格、單一數字、文字重點 |
+
+## 各線能力盤查（Mo 2026-12-16 18:40 定版）
+
+方向：每個能生成影片的程式都要有能力使用技巧庫（依型態取適合
+子集），不是只排除無意義縮放。共用介面
+`media/presentation_capability.py`（`LINE_TECHNIQUES` /
+`choose_for_line` / `render_technique` / `technique_frames_html` /
+`count_up_text`），繪製實作只有一份
+（`media/scene_engine/presentation.py`）。
+
+| 產線 | 程式 | 接通前 | 接通後 |
+|---|---|---|---|
+| 日報 | scene_engine | 34 | 34 |
+| 好書深潛/story | media/story_slides.py | 0（HTML 長條） | 28（book）/34（story） |
+| Shorts | media/short_renderer.py | 0 | 22（直式子集） |
+| 喵懂教學 | media/tutorial_cards.py | 0（外部圖） | 30 |
+| 老莫段 | scripts/build_laomo_segment.py | 0（自有卡） | 25（電視卡子集） |
+
+正式產出三斷言（`media/scene_engine/verify.py`
+`presentation_gate_reasons`，build_and_upload publish gate 裁決）：
+presentation 覆蓋率 100%、照片幕時長佔比 ≤45%、planner
+violations 非空擋公開；test mode 只警告。小樣腳本標
+`SAMPLE_ONLY`，禁止產正式片。

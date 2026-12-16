@@ -1,0 +1,239 @@
+"""34 種簡報技巧的跨線共用能力介面（Mo 2026-12-16 18:40）。
+
+方向定版：不是只排除無意義縮放，而是每個能生成影片的程式都要
+「有能力使用」技巧庫。技巧的繪製/揭示實作只有一份
+（media/scene_engine/presentation.py），本模組把它包裝成各線可
+import 的介面：依型態取適合子集（好書左視覺右條列、Shorts 直式、
+喵懂春聯、老莫電視卡不硬套日報版面），但圖表類型、逐項 reveal、
+count-up 能力共用。HTML 線（好書/story、Shorts、教學）用
+technique_frames_html() 取得逐幀揭示的 <img> 堆疊 markup，
+PIL 線（日報、老莫）直接 render_technique()。
+
+spec 格式與 scene_engine 相同：
+{"title_zh":..., "series":[{"label","value","display","highlight",
+"time_label"}], "events":[...], "is_share":bool, "is_trend":bool,
+"chart_type":..., "source_note":"幣圈報報整理"}
+"""
+from __future__ import annotations
+
+import base64
+import html
+import io
+import re
+
+from PIL import Image
+
+from media.scene_engine import presentation as _pres
+
+ALL_TECHNIQUES = dict(_pres.ALL_TECHNIQUES)
+
+# 各線適合子集（型態區別不混用；子集外技巧不是不能畫，是版面不合）
+LINE_TECHNIQUES: dict[str, tuple[str, ...]] = {
+    # 日報：全 34 種（scene_engine 既有輪替）
+    "daily": tuple(_pres.ALL_TECHNIQUES),
+    # 好書深潛/story：左視覺區放數據圖，文字卡類與右條列重複故排除
+    "book": (
+        "line_trend", "candlestick", "column_compare", "bar_compare",
+        "share_bar", "pie_chart", "donut_share", "ranking_list",
+        "heatmap_tiles", "vs_cards", "progress_ring", "milestone_steps",
+        "flow_arrows", "mini_bars_array", "timeline_events",
+        "gauge_arc", "index_gauge", "price_change", "bignum_cards",
+        "waterfall", "area_stack", "radar", "funnel", "scatter",
+        "thermometer", "number_impact", "checklist_card",
+        "translucent_card",
+    ),
+    # Shorts 直式：大字/儀表/排行類在 9:16 中央安全區可讀；
+    # 寬幅走勢/散點/雷達在直式判讀差，排除
+    "shorts": (
+        "number_impact", "full_bigtext", "bignum_cards", "vs_cards",
+        "ranking_list", "heatmap_tiles", "gauge_arc", "index_gauge",
+        "progress_ring", "thermometer", "price_change", "bar_compare",
+        "column_compare", "share_bar", "donut_share", "headline_card",
+        "news_card", "quote_card", "checklist_card", "countdown_card",
+        "milestone_steps", "flow_arrows",
+    ),
+    # 喵懂幣圈教學：概念講解用圖表＋步驟＋清單，春聯/主持不變
+    "tutorial": (
+        "line_trend", "candlestick", "column_compare", "bar_compare",
+        "share_bar", "pie_chart", "donut_share", "ranking_list",
+        "vs_cards", "progress_ring", "milestone_steps", "flow_arrows",
+        "timeline_events", "gauge_arc", "bignum_cards", "waterfall",
+        "area_stack", "funnel", "thermometer", "number_impact",
+        "checklist_card", "quote_card", "headline_card", "news_card",
+        "section_title", "countdown_card", "heatmap_tiles",
+        "mini_bars_array", "price_change", "index_gauge",
+    ),
+    # 老莫電視卡：螢幕區約 1200x700，數據幕用圖表/儀表/排行
+    "laomo": (
+        "line_trend", "candlestick", "column_compare", "bar_compare",
+        "share_bar", "donut_share", "ranking_list", "heatmap_tiles",
+        "vs_cards", "progress_ring", "milestone_steps", "flow_arrows",
+        "timeline_events", "gauge_arc", "index_gauge", "price_change",
+        "bignum_cards", "waterfall", "funnel", "thermometer",
+        "number_impact", "headline_card", "checklist_card",
+        "mini_bars_array", "area_stack",
+    ),
+    # 專題/Mini Story：與 story 同引擎，子集同 book 再加文字卡
+    "story": (
+        "line_trend", "candlestick", "column_compare", "bar_compare",
+        "share_bar", "pie_chart", "donut_share", "ranking_list",
+        "heatmap_tiles", "vs_cards", "progress_ring", "milestone_steps",
+        "flow_arrows", "mini_bars_array", "timeline_events",
+        "gauge_arc", "index_gauge", "price_change", "bignum_cards",
+        "waterfall", "area_stack", "radar", "funnel", "scatter",
+        "thermometer", "number_impact", "section_title",
+        "translucent_card", "full_bigtext", "checklist_card",
+        "news_card", "quote_card", "headline_card", "countdown_card",
+    ),
+}
+
+
+def line_techniques(line: str) -> tuple[str, ...]:
+    if line not in LINE_TECHNIQUES:
+        raise ValueError(f"未知產線 {line!r}，可用：{sorted(LINE_TECHNIQUES)}")
+    return LINE_TECHNIQUES[line]
+
+
+def capability_report() -> dict:
+    """各線能用幾種技巧（能力盤查的程式真相，非文件宣稱）。"""
+    return {
+        line: {"count": len(techs), "techniques": list(techs)}
+        for line, techs in LINE_TECHNIQUES.items()
+    }
+
+
+def choose_for_line(line: str, spec: dict, history=None,
+                    used_this_episode=None) -> dict:
+    """在該線子集內用既有決定性輪替選技巧（重用 choose_presentation
+    的數據守門/去重/跨集輪替；選到子集外就把該 combo 加入已用清單
+    以 +1000 懲罰重選，直到落入子集）。"""
+    allowed = set(line_techniques(line))
+    used = list(used_this_episode or [])
+    for _ in range(len(_pres.ALL_TECHNIQUES) * len(_pres.LAYOUTS) + 1):
+        pick = _pres.choose_presentation(spec, history or [], used)
+        if pick["chart_type"] in allowed:
+            pick = dict(pick)
+            pick["line"] = line
+            return pick
+        used.append(pick["combo"])
+    raise RuntimeError(f"{line} 子集內無可用技巧（spec 數據性質不合）")
+
+
+def _fit(img: Image.Image, size: tuple[int, int], mode: str) -> Image.Image:
+    """把 1920x1080 技巧幀放進目標尺寸：contain 留邊、cover 裁切。"""
+    tw, th = size
+    if img.size == (tw, th):
+        return img
+    if mode == "cover":
+        scale = max(tw / img.width, th / img.height)
+        resized = img.resize(
+            (max(tw, round(img.width * scale)),
+             max(th, round(img.height * scale))), Image.LANCZOS)
+        x = (resized.width - tw) // 2
+        y = (resized.height - th) // 2
+        return resized.crop((x, y, x + tw, y + th))
+    scale = min(tw / img.width, th / img.height)
+    resized = img.resize(
+        (max(1, round(img.width * scale)),
+         max(1, round(img.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGB", (tw, th), (7, 11, 20))
+    canvas.paste(resized, ((tw - resized.width) // 2,
+                           (th - resized.height) // 2))
+    return canvas
+
+
+def render_technique(spec: dict, technique: str,
+                     size: tuple[int, int] = (1920, 1080),
+                     emphasis: float = 1.0, layout: str = "full",
+                     fit: str = "contain") -> Image.Image:
+    """繪製單一技巧一幀到目標尺寸（emphasis 驅動逐項揭示/count-up）。"""
+    if technique not in _pres.ALL_TECHNIQUES:
+        raise ValueError(f"未知技巧 {technique!r}")
+    img = _pres.render_presentation(
+        spec, {"chart_type": technique, "layout": layout}, emphasis)
+    return _fit(img.convert("RGB"), size, fit)
+
+
+def render_technique_frames(spec: dict, technique: str,
+                            size: tuple[int, int] = (1920, 1080),
+                            steps: int = 4, layout: str = "full",
+                            fit: str = "contain") -> list[Image.Image]:
+    """emphasis 0.3→1.0 的揭示幀序列（與日報同一揭示節奏下限 0.3）。"""
+    steps = max(2, steps)
+    frames = []
+    for i in range(steps):
+        p = i / (steps - 1)
+        emphasis = 0.3 + 0.7 * (p * p * (3 - 2 * p))  # smoothstep
+        frames.append(render_technique(spec, technique, size, emphasis,
+                                       layout, fit))
+    return frames
+
+
+TECHNIQUE_FRAMES_CSS = """
+.technique-frames { position:relative; width:100%; height:100%;
+  min-height:0; overflow:hidden; }
+.technique-frames img { position:absolute; inset:0; width:100%;
+  height:100%; object-fit:contain; opacity:0;
+  animation:techniqueReveal 1.6s ease-out both; }
+.technique-frames img:last-child { opacity:1; }
+@keyframes techniqueReveal {
+  0% { opacity:0; } 18%,82% { opacity:1; } 100% { opacity:0; } }
+.technique-frames img:last-child {
+  animation-name:techniqueRevealLast; }
+@keyframes techniqueRevealLast {
+  0% { opacity:0; } 18%,100% { opacity:1; } }
+"""
+
+
+def technique_frames_html(spec: dict, technique: str,
+                          size: tuple[int, int] = (1280, 720),
+                          steps: int = 4, layout: str = "full",
+                          fit: str = "contain",
+                          css_class: str = "technique-frames") -> str:
+    """HTML 線用：逐幀揭示的技巧圖堆疊（CSS 交叉淡化，末幀停留）。
+
+    每幀 animation-delay 依序錯開，總揭示約 1.6s（≤2s 規則內）。
+    回傳 markup 帶 data-technique 供 QA/測試查證技巧真的被用上。
+    """
+    frames = render_technique_frames(spec, technique, size, steps,
+                                     layout, fit)
+    imgs = []
+    span = 1.6 / max(1, len(frames) - 1) if len(frames) > 1 else 0.0
+    for i, frame in enumerate(frames):
+        buf = io.BytesIO()
+        frame.save(buf, format="PNG")
+        data = base64.b64encode(buf.getvalue()).decode("ascii")
+        imgs.append(
+            f'<img alt="" style="animation-delay:{i * span:.2f}s" '
+            f'src="data:image/png;base64,{data}">')
+    return (f'<div class="{html.escape(css_class)}" '
+            f'data-technique="{html.escape(technique)}">'
+            + "".join(imgs) + "</div>")
+
+
+_NUM_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+
+def count_up_text(text: str, progress: float) -> str:
+    """文字中數字依 progress count-up（老莫電視卡行用）。
+
+    保留千分位/小數位數/正負號格式；progress>=1 原文返回，
+    確保揭示完成後數字與查證值一字不差。
+    """
+    if progress >= 1.0:
+        return text
+    p = max(0.0, progress)
+
+    def _sub(m: re.Match) -> str:
+        raw = m.group(0)
+        try:
+            value = float(raw.replace(",", ""))
+        except ValueError:
+            return raw
+        decimals = len(raw.split(".")[1]) if "." in raw else 0
+        scaled = value * p
+        if "," in raw:
+            return f"{scaled:,.{decimals}f}"
+        return f"{scaled:.{decimals}f}"
+
+    return _NUM_RE.sub(_sub, text)
