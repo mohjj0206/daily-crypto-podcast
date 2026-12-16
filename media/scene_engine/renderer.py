@@ -22,7 +22,10 @@ import re
 import subprocess
 
 W, H, FPS = 1920, 1080, 30
-INTRO_ANIM, BRIDGE = 15.0, 4.5
+# 日報片頭總長 5 秒（Hook 3＋品牌閃現 2，導讀卡取消，Mo 2026-12-16）
+from media.branding import DAILY_INTRO_SECONDS as INTRO_TOTAL
+INTRO_BRAND = INTRO_TOTAL - 3.0
+BRIDGE = 0.0
 WORK_DIR = "scene_engine_work"
 
 
@@ -86,7 +89,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     from media.avatar_compositor import mux_speaker_avatars
     from media.branding import (
         build_intro_animation_filter, create_intro_frame,
-        create_outro_frame, create_outro_video, create_topic_bridge_video,
+        create_outro_frame, create_outro_video,
         ensure_voice_subscribe_cta, hook_card_title, prepare_intro_audio,
         probe_video_frame_count, render_intro_with_hook_card,
     )
@@ -165,8 +168,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     intro_dur = 0.0
     if has_intro:
         intro_dur = prepare_intro_audio(
-            "info.mp3", "intro_cut.mp3", target_duration=INTRO_ANIM + BRIDGE,
-            fade_duration=1.5, sample_rate=24000, channels=1,
+            "info.mp3", "intro_cut.mp3", target_duration=INTRO_TOTAL,
+            fade_duration=0.6, sample_rate=24000, channels=1,
             bitrate="64k", loop_source=True)
     audio_segments = (["intro_cut.mp3"] if intro_dur else []) + (
         [body_audio_path] if body_audio_path else seg_files
@@ -496,7 +499,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         )
         frame_count = probe_video_frame_count("info.mp4")
         intro_filter, _geo = build_intro_animation_filter(
-            W, H, INTRO_ANIM, FPS, frame_count,
+            W, H, INTRO_BRAND, FPS, frame_count,
             box_width_ratio=0.40, box_height_ratio=0.62)
         _price, _pct, _fng = script_market_numbers_tagged(sdata, mdata)
         # Hook 漲跌幅以旁白為準（即時 mdata 會與劇本數字不一致：
@@ -515,20 +518,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             hook_title=hook_title, stat_line=hook_stat,
             intro_input_args=["-loop", "1", "-framerate", str(FPS),
                               "-i", "intro_frame.png", "-i", "info.mp4"],
-            intro_filter=intro_filter, duration=INTRO_ANIM, fps=FPS,
+            intro_filter=intro_filter, duration=INTRO_TOTAL, fps=FPS,
             crf=media_engine.VIDEO_CRF, preset="medium")
-        create_topic_bridge_video(
-            hook_title, "以太喵 × 比特汪｜先抓住本集最重要的問題，再一起拆解證據",
-            media_engine.get_system_font_path,
-            output_path="topic_bridge.mp4", frame_path="topic_bridge.png",
-            width=W, height=H, duration=BRIDGE, fps=FPS,
-            crf=media_engine.VIDEO_CRF)
     media_engine.create_outro_frame()
     media_engine.create_outro_video(outro_duration)
 
     segments = []
     if has_intro:
-        segments += ["intro.mp4", "topic_bridge.mp4"]
+        segments += ["intro.mp4"]
     segments += clips + ["outro.mp4"]
     list_path = os.path.join(WORK_DIR, "base_list.txt")
     with open(list_path, "w", encoding="utf-8") as f:
@@ -602,7 +599,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # ── 章節/說明/縮圖（既有規格） ─────────────────────────────────
     chapter_entries, chapter_lines = build_daily_chapters(
         slide_start_times, slide_titles, slide_count,
-        has_intro_video=has_intro, intro_animation_duration=INTRO_ANIM,
+        has_intro_video=has_intro, intro_animation_duration=INTRO_TOTAL,
         outro_start_seconds=intro_dur + speech_duration,
         video_duration_seconds=actual_duration)
     # 章節內嵌會改寫 output.mp4，必須重新驗收登記（既有 helper，
