@@ -130,13 +130,23 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
         return {"chart_type": "bar_compare", "title_zh": "佔比對比",
                 "series": series, "source_note": source_note}
     if "amount" in groups:
-        series = [{"label": (n.context_zh or n.subject
-                             or ("淨流入" if "流入" in segment.get("text", "")
-                                 else "淨流出" if "流出" in segment.get("text", "")
-                                 else ASSET_ZH.get(n.asset, n.asset or "金額"))),
-                   "value": n.value, "display": n.label_zh,
-                   "highlight": i == 0}
-                  for i, n in enumerate(groups["amount"][:3])]
+        # 標籤只用每個數字自己的局部語境（context_zh）；整段關鍵字
+        # 會把買盤標成淨流出（2026-12-17 缺陷），禁止退回整段判斷。
+        amounts = [n for n in groups["amount"] if n.value > 0][:3]
+        if len(amounts) < 2:
+            return None
+        series = []
+        seen_labels: dict[str, int] = {}
+        for i, n in enumerate(amounts):
+            label = (n.context_zh or n.subject
+                     or ASSET_ZH.get(n.asset, n.asset or "金額"))
+            if label in seen_labels:
+                seen_labels[label] += 1
+                label = f"{label}（{seen_labels[label]}）"
+            else:
+                seen_labels[label] = 1
+            series.append({"label": label, "value": n.value,
+                           "display": n.label_zh, "highlight": i == 0})
         return {"chart_type": "amount_compare", "title_zh": "金額對比",
                 "series": series, "source_note": source_note}
     if "vote" in groups:
@@ -220,7 +230,7 @@ CATEGORY_TRIGGERS: dict[str, tuple[str, ...]] = {
                       "主網"),
     "bitcoin": ("山寨幣", "龍頭", "盯盤順序"),
     "asia_market": ("台股", "台灣市場", "香港市場", "亞洲股市", "港股"),
-    "tech_stocks": ("半導體", "晶片", "輝達", "AI概念"),
+    "tech_stocks": ("半導體", "晶片", "輝達", "AI概念", "台積電", "晶圓"),
     "closing": ("今日結論", "明天見", "下次見", "晚安",
                 "感謝你的收看", "按讚", "訂閱"),
 }
