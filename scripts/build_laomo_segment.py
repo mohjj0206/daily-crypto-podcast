@@ -710,6 +710,8 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
         pos = clip_pos.get(gesture, cs)
         if pos + dur > ce:
             pos = cs
+        if gesture == "settle" and dur >= 1.5:
+            pos = cs  # 結尾正視段從片段起點播，不接停頓段進度
         clip_pos[gesture] = pos + dur
         speed = 0.75 if gesture == "think_down" else 1.0
         vf = f"fps={FPS},scale=1216:672" + (f",setpts=PTS/{speed}" if speed != 1 else "")
