@@ -17,7 +17,7 @@ from media.tts import DAILY_TTS_PROFILE
 
 from media.ffmpeg_utils import verify_media_output
 from media.episode_assembly import assemble_episode_segments
-from media.branding import DAILY_INTRO_SECONDS, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
+from media.branding import DAILY_INTRO_SECONDS, HOOK_CARD_SECONDS, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
 from media.slide_motion import resolve_slide_motion, resolve_slide_transition
@@ -858,7 +858,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # 2. 片頭片尾音樂
     create_outro_audio(outro_duration, outro_pause)
     has_intro_video = os.path.exists("info.mp4") and os.path.exists("info.mp3")
-    # 日報片頭總長 5 秒（Hook 3＋品牌閃現 2，導讀卡取消，Mo 2026-12-16）
+    # 日報片頭總長 10 秒（Hook 4＋品牌動畫 6，導讀卡取消，Mo 2026-12-16 定版）
     intro_animation_duration = DAILY_INTRO_SECONDS
     topic_bridge_duration = 0.0
     intro_video_duration = (
@@ -2128,12 +2128,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         # P0：主持人動畫框放大到畫面寬度三分之一以上（0.40 × 0.62），不再是小圖。
         intro_filter, intro_geometry = build_intro_animation_filter(
             MAIN_VIDEO_WIDTH, MAIN_VIDEO_HEIGHT,
-            intro_animation_duration - 3.0,
+            intro_animation_duration - HOOK_CARD_SECONDS,
             VIDEO_FPS, source_frame_count,
             box_width_ratio=0.40, box_height_ratio=0.62,
         )
         print(f"[Intro] contain safe area: {intro_geometry}")
-        # P0：片頭前 3 秒是全幅 Hook 卡（本集最強數字做大標），之後才接品牌動畫；
+        # P0：片頭前 4 秒是全幅 Hook 卡（主標事實大字＋副標疑問／評論），之後接品牌動畫；
         # 總片頭長度不變，下游音訊與字幕錨點不用改。
         hook_stat = ""
         # Hook 卡價格取劇本快取（單一事實來源，與口播同一組數字）；劇本沒有才退回 mdata。
@@ -2149,11 +2149,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         )
         # Hook 卡與導讀卡共用同一改寫後短標題（第六輪）：hook_card_title
         # 保證不斷句、不把 RSI 值寫成價格；導讀卡不再吃 [:30] 截斷句。
-        hook_title = hook_card_title(intro_topic)
+        hook_title = hook_card_title(str(sdata.get("hook_title") or intro_topic))
+        hook_subtitle = str(sdata.get("hook_subtitle") or "").strip()
         _, hook_audit = render_intro_with_hook_card(
             width=MAIN_VIDEO_WIDTH, height=MAIN_VIDEO_HEIGHT,
             get_system_font_path=get_system_font_path,
             hook_title=hook_title,
+            hook_subtitle=hook_subtitle,
             stat_line=hook_stat,
             intro_input_args=[
                 "-loop", "1", "-framerate", str(VIDEO_FPS),

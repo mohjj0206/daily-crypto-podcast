@@ -102,7 +102,7 @@ def _generate_yt_highlights(mdata, editorial_brief, slide_titles, is_test):
     return highlights[:3]
 
 
-def _generate_yt_chapters(full_script, slide_titles, intro_duration=5.0):  # 日報片頭 5 秒（media.branding.DAILY_INTRO_SECONDS）
+def _generate_yt_chapters(full_script, slide_titles, intro_duration=10.0):  # 日報片頭 10 秒（media.branding.DAILY_INTRO_SECONDS）
     """依逐字稿錨點與 slide_titles 生成 YouTube 章節時間軸。"""
     import re as _re
     chapters = []

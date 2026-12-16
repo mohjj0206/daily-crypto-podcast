@@ -7,6 +7,13 @@ from zoneinfo import ZoneInfo
 from media.storyboard import apply_storyboard
 from media.slide_design import normalize_slide_design
 from scripts.content_integrity import build_integrity_report, write_integrity_report, spoken_char_count
+from scripts.narration_rules import (
+    HOOK_FORMULA_RULE,
+    META_BAN_RULE,
+    check_hook_formula,
+    check_no_meta_announcements,
+    find_meta_announcements,
+)
 
 from presentation import (
     EXCLUDED_PLATFORMS,
@@ -182,17 +189,21 @@ VIDEO_TITLE_MAX_CHARS = 50
 OPENING_30S_CHARS = 150  # 開頭 30 秒口播約 150 字（中文口播約每秒 5 字）
 
 # 頻道檢討改進（Mo 2026-12-15 核准）：留存 14.2%→20%+、CTR 2.3%→約 4%。
-# 開頭重排：前 30 秒先給結論＋最衝突數字，再進細節；每段先講結論。
+# 開頭重排：前 30 秒直接講結論＋最衝突數字，再進細節；每段結論在前。
+# Mo 2026-12-16：旁白禁止「先講結論」式 meta 宣告，直接講內容；
+# hook 不能只有事實，要加疑問／評論製造張力，問題片中必須回答。
 # 標題前置：數字與衝突放標題前段，手機列表一眼看懂跟自己有關。
 OPENING_CONCLUSION_RULE = (
-    "開頭重排（留存規則）：前 30 秒口播必須先給本集結論和最衝突的一個數字，"
-    "讓觀眾立刻知道跟自己有什麼關係，再進片頭銜接與細節；禁止先寒暄、"
-    "先鋪陳背景才講結論。每個段落同樣先講結論、再給證據與限制。"
+    "開頭重排（留存規則）：前 30 秒口播直接講本集結論和最衝突的一個數字，"
+    "讓觀眾立刻知道跟自己有什麼關係，再進細節；禁止先寒暄、"
+    "先鋪陳背景。每個段落同樣結論在前、再給證據與限制。"
+    + META_BAN_RULE + HOOK_FORMULA_RULE
 )
 TITLE_FRONTLOAD_RULE = (
     "標題前置（CTR 規則）：標題前 15 字內必須出現關鍵數字或明確衝突"
     "（例如金額、百分比、漲跌對比），不要把數字埋在標題後段；"
     "縮圖大字最多 5 字、手機 360px 可讀。"
+    + HOOK_FORMULA_RULE
 )
 _TITLE_FRONTLOAD_CHARS = 15
 _CONFLICT_MARKERS = ("跌", "漲", "爆", "洗", "破", "守", "反", "卻", "但", "誰", "？", "?")
@@ -547,12 +558,18 @@ def build_packaging_check(title, full_script, selection=None):
         block_reasons.append(f"標題 {title_chars} 字，超過 50 字上限")
     frontload = check_title_frontload(title)
     opening_first = check_opening_conclusion_first(full_script)
-    growth_warnings = [r["reason"] for r in (frontload, opening_first) if not r["ok"]]
+    meta_check = check_no_meta_announcements(full_script)
+    hook_check = check_hook_formula(selection.get("hook") or title)
+    if not meta_check["ok"]:
+        block_reasons.append(meta_check["reason"])
+    growth_warnings = [r["reason"] for r in (frontload, opening_first, hook_check) if not r["ok"]]
     return {
         "title": title,
         "title_chars": title_chars,
         "title_frontload": frontload,
         "opening_conclusion_first": opening_first,
+        "meta_announcements": meta_check,
+        "hook_formula": hook_check,
         "growth_warnings": growth_warnings,
         "brand_prefix": f"【{BRAND_NAME}】",
         "series_subtitle": DAILY_SERIES_SUBTITLE,
@@ -594,6 +611,12 @@ def load_cached_script():
         return None
 
     cached_script = str(cached.get("full_script") or "")
+    # meta 宣告句守衛（Mo 2026-12-16）：快取旁白含「先講結論」等
+    # 宣告句式一律拒絕重用，改走正常產稿（新 prompt 已禁用）。
+    meta_found = find_meta_announcements(cached_script)
+    if meta_found:
+        print(f"[REUSE_SCRIPT] 快取旁白含 meta 宣告句 {meta_found}，拒絕重用並重新產稿。")
+        return None
     cached_slides = cached.get("visual_slides")
     if not isinstance(cached_slides, list) or not cached_slides:
         print("[REUSE_SCRIPT] 快取缺少有效投影片清單，改走正常產稿。")
@@ -918,6 +941,7 @@ def generate_script(mdata, dca_data, config):
 17. 簡報與口播同步：每個 [SLIDE_n] 後的口播直到下一錨點，只講該頁標題與同一主題的證據。先講清楚該頁主題，再說明事件、數據、機制與影響；不得把無關新聞、其他幣種或指標塞入同一頁。下一錨點出現時立即切換主題。
 18. 輸出格式：只輸出雙人繁體中文純文字逐字稿，不要 Markdown、JSON、旁白說明或未要求的標題。
 19. 數據算術與期間正規化（強制）：凡比較不同長度的累計期間（例如 30 日與 7 日），不得只比較累計總額就推論速度變快或變慢；必須先換算同單位的每日平均（期間總變化 ÷ 天數），並清楚區分「累計變化」與「每日變化率」。若 30 日與 7 日資料來自同一序列、同一統計口徑且端點相容，才可用 30 日總變化減去最近 7 日總變化推算前 23 日變化；再分別計算前 23 日與最近 7 日每日平均。必須核對加減乘除、百分比、比率、單位換算、期間長度與方向是否一致；若每日平均與累計變化方向不同，必須明確說明，不可寫成「減速」「加速」「腰斬」等相反結論。所有衍生數字須能由輸入資料重算；無法確認口徑或端點時，刪除衍生結論並說明限制，不得猜算。
+21. Meta 宣告句與 Hook 公式（強制，Mo 2026-12-16）：{META_BAN_RULE}{HOOK_FORMULA_RULE}
 20. 單頁主題與時長（強制）：每個 [SLIDE_n] 只能涵蓋一個核心主題及其直接證據；當敘事從市場數據轉到另一則新聞、另一項協議、不同資產或不同因果機制時，必須新增投影片錨點，不得讓同一頁承載多個不相關主題。每頁口播以約 90～150 秒為目標；若同一主題需要更長篇幅，應依證據、機制、反方限制拆成不同子頁，並給每頁不同且具體的標題與合適版型。禁止為達最低頁數製造重複內容；若候選素材不足，只保留真正有證據支持的主題。"""
 
 
@@ -978,7 +1002,9 @@ def generate_script(mdata, dca_data, config):
   "smart_money_intent": "有證據才提出資金意圖，否則留空",
   "bull_case": "有證據才提出多方論點，否則留空",
   "bear_case": "有證據才提出空方論點，否則留空",
-  "opening_hook": "若適合才提供開場鉤子，不適合可留空",
+  "opening_hook": "必填開場鉤子：衝突數字／事實＋一句疑問或評論（例：60.7%比特幣在虧損——這是底部，還是還沒跌完？），問題必須在片中真的回答",
+  "hook_title": "Hook 卡主標：事實大字（衝突數字＋事件，12字內）",
+  "hook_subtitle": "Hook 卡副標：疑問或評論一句（與 opening_hook 同一問題，片中必須回答）",
   "narrative_flow": "本集動態敘事流程與篇幅分配",
   "evidence_notes": "本集證據清單，標示資料來源、日期/期間、口徑與限制",
   "counter_evidence": "最強反方證據或替代解釋",
@@ -1336,6 +1362,13 @@ def generate_script(mdata, dca_data, config):
     fill_story_slide_bodies(visual_plan, editorial_lead, slide_news_details, slide_24h_conditions)
     fill_slide_bodies_from_narration(visual_plan, full_script)
     opening_hook = editorial_brief.get("opening_hook") or _opening_hook(full_script)
+    hook_title = str(editorial_brief.get("hook_title") or "").strip()
+    hook_subtitle = str(editorial_brief.get("hook_subtitle") or "").strip()
+    if not hook_title or not hook_subtitle:
+        from media.branding import split_hook_title as _split_hook
+        _main, _sub = _split_hook(opening_hook or ai_title)
+        hook_title = hook_title or _main
+        hook_subtitle = hook_subtitle or _sub
 
     result = {
         "script_structure_version": 5,
@@ -1366,6 +1399,8 @@ def generate_script(mdata, dca_data, config):
         "visual_style": visual_style,
 
         "opening_hook": opening_hook,
+        "hook_title": hook_title,
+        "hook_subtitle": hook_subtitle,
         "catchphrases": catchphrases,
         # 品牌與分檔／包裝 QA：上游（build_and_upload.py）依此決定是否發布。
         "brand_name": BRAND_NAME,

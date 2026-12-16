@@ -810,6 +810,7 @@ def render_main_story(story, production_core=None):
         width=MAIN_W, height=MAIN_H,
         get_system_font_path=media_engine.get_system_font_path,
         hook_title=hook_title,
+        hook_subtitle=str(story.get("hook_subtitle") or "").strip(),
         stat_line=hook_stat,
         intro_input_args=[
             "-loop", "1", "-framerate", str(FPS),

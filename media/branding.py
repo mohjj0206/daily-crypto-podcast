@@ -715,14 +715,15 @@ def prepare_intro_audio(
 
 
 
-# 片頭縮短（Mo 2026-12-16 核准）：19.5 秒（Hook 3＋品牌 12＋導讀 4.5）
-# 太長、觀眾沒耐心。日報總片頭約 5 秒（0–3 秒 Hook 主題大字、
-# 3–5 秒貓狗品牌閃現＋音樂標誌音、5 秒進正文，導讀不再佔卡）；
-# 喵懂幣圈／好書深潛等長片總片頭不超過 8 秒（Hook 3＋品牌 5）。
+# 片頭長度（Mo 2026-12-16 定版）：19.5 秒（Hook 3＋品牌 12＋導讀 4.5）
+# 太長、觀眾沒耐心；5 秒版小樣 Mo 又嫌太短，定版總片頭 10 秒：
+# 0–4 秒 Hook 卡（主標衝突數字／事實大字＋副標疑問／評論）、
+# 4–10 秒貓狗品牌動畫＋音樂、10 秒進正文，導讀不再佔卡。
+# 日報與喵懂幣圈／好書深潛等長片統一 10 秒，保持品牌一致。
 # 品牌辨識（同一貓狗、同一音樂）與片尾不變。
-HOOK_CARD_SECONDS = 3.0
-DAILY_INTRO_SECONDS = 5.0
-LONGFORM_INTRO_SECONDS = 8.0
+HOOK_CARD_SECONDS = 4.0
+DAILY_INTRO_SECONDS = 10.0
+LONGFORM_INTRO_SECONDS = 10.0
 
 
 def intro_plan(total_seconds):
@@ -746,12 +747,32 @@ def intro_plan(total_seconds):
 HOOK_CARD_REPORTING_LINE = "以太喵 × 比特汪｜報導與整理公開研究新聞，不構成投資建議"
 
 
+
+def split_hook_title(text):
+    """Hook 兩段拆分：主標（事實）＋副標（疑問／評論）。
+
+    支援「事實——疑問」「事實｜疑問」與「事實，疑問？」寫法；
+    拆不出副標時回傳 (原文, "")，不硬湊。
+    """
+    raw = str(text or "").strip()
+    for sep in ("——", "—", "｜", "|"):
+        if sep in raw:
+            main, _, sub = raw.partition(sep)
+            if main.strip() and sub.strip():
+                return main.strip(), sub.strip()
+    match = re.match(r"^(.+?[！!])\s*(.+[？?])$", raw)
+    if match:
+        return match.group(1).rstrip("！!").strip(), match.group(2).strip()
+    return raw, ""
+
+
 def create_hook_card_frame(
     width,
     height,
     get_system_font_path,
     *,
     title,
+    subtitle="",
     stat_line="",
     reporting_line=HOOK_CARD_REPORTING_LINE,
     title_font_size=None,
@@ -808,6 +829,22 @@ def create_hook_card_frame(
         (draw.textbbox((0, 0), line, font=title_font)[2] for line in title_lines),
         default=0,
     )
+    # 副標（Mo 2026-12-16 hook 公式）：疑問／評論小一號字放主標下方，
+    # 按實測寬度縮字級保單行、不切字。
+    subtitle_text = str(subtitle or "").strip()
+    subtitle_font_size = int(max(40, height * 0.055))
+    subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+    while (
+        subtitle_text
+        and draw.textbbox((0, 0), subtitle_text, font=subtitle_font)[2] > title_max_width
+        and subtitle_font_size > 36
+    ):
+        subtitle_font_size = max(36, subtitle_font_size - 2)
+        subtitle_font = ImageFont.truetype(font_path, subtitle_font_size)
+    subtitle_measured_width = (
+        draw.textbbox((0, 0), subtitle_text, font=subtitle_font)[2]
+        if subtitle_text else 0
+    )
     title_gap = int(title_font_size * 1.18)
     title_y = int(height * 0.16)
     title_bboxes = []
@@ -835,8 +872,18 @@ def create_hook_card_frame(
     gap_title_avatar = int(height * 0.05)
     gap_avatar_stat = int(height * 0.06)
 
+    subtitle_y = (
+        title_y + len(title_lines) * title_gap + int(height * 0.02)
+        if subtitle_text else None
+    )
+
     def _layout_positions():
-        avatar_y = title_y + len(title_lines) * title_gap + gap_title_avatar
+        content_bottom = (
+            subtitle_y + int(height * 0.045)
+            if subtitle_y is not None
+            else title_y + len(title_lines) * title_gap
+        )
+        avatar_y = content_bottom + gap_title_avatar
         stat_y = avatar_y + avatar_size + gap_avatar_stat
         return avatar_y, stat_y
 
@@ -900,6 +947,16 @@ def create_hook_card_frame(
             (avatar_x, avatar_y, avatar_x + avatar_size - 1, avatar_y + avatar_size - 1),
             outline=border, width=max(3, int(height * 0.004)),
         )
+    subtitle_bbox = None
+    if subtitle_text:
+        draw.text(
+            (width // 2, subtitle_y), subtitle_text,
+            fill="#fbbf24", font=subtitle_font, anchor="mm",
+        )
+        subtitle_bbox = draw.textbbox(
+            (width // 2, subtitle_y), subtitle_text,
+            font=subtitle_font, anchor="mm",
+        )
     if stat_line:
         draw.text(
             (width // 2, stat_y), str(stat_line),
@@ -921,6 +978,8 @@ def create_hook_card_frame(
         issues.append("title_truncated_by_wrap")
     if title_measured_width > title_max_width:
         issues.append("title_overflows_frame")
+    if subtitle_text and subtitle_measured_width > title_max_width:
+        issues.append("subtitle_overflows_frame")
     for name, box in bottom_boxes.items():
         if box[0] < inset or box[2] > width - inset:
             issues.append(f"{name}_line_overflows_frame")
@@ -932,7 +991,9 @@ def create_hook_card_frame(
             issues.append("reporting_line_overlaps_brand_line")
     if bottom_boxes["brand"][3] > frame_inner_bottom - 8:
         issues.append("brand_line_cut_by_frame")
-    named_boxes = [("title", box) for box in title_bboxes] + [
+    named_boxes = [("title", box) for box in title_bboxes] + (
+        [("subtitle", subtitle_bbox)] if subtitle_bbox else []
+    ) + [
         (name, box) for name, box in bottom_boxes.items()
     ]
     for first in range(len(named_boxes)):
@@ -959,6 +1020,9 @@ def create_hook_card_frame(
         "title_height_ratio": round(title_font_size / float(height), 3),
         "avatar_group_width_ratio": round(group_width / float(width), 3),
         "avatar_size_px": int(avatar_size),
+        "subtitle": subtitle_text,
+        "subtitle_font_size": subtitle_font_size if subtitle_text else None,
+        "subtitle_bbox": list(subtitle_bbox) if subtitle_bbox else None,
         "stat_line": str(stat_line),
         "stat_line_bbox": (
             [int(value) for value in bottom_boxes["stat"]]
@@ -1047,6 +1111,7 @@ def render_intro_with_hook_card(
     get_system_font_path,
     hook_title,
     stat_line,
+    hook_subtitle="",
     intro_input_args,
     intro_filter,
     duration=15.0,
@@ -1059,16 +1124,18 @@ def render_intro_with_hook_card(
 ):
     """片頭前 HOOK_CARD_SECONDS 秒是全幅 Hook 卡，之後接品牌閃現。
 
-    duration 是片頭總長（日報 DAILY_INTRO_SECONDS=5、長片
-    LONGFORM_INTRO_SECONDS=8）：Hook 卡 3 秒 + 品牌閃現
-    (duration - 3) 秒，兩段同規格再接合；導讀卡已取消。
+    duration 是片頭總長（日報與長片統一 10 秒）：Hook 卡 4 秒
+    （主標事實大字＋副標 hook_subtitle 疑問／評論）+ 品牌動畫
+    (duration - 4) 秒，兩段同規格再接合；導讀卡已取消。
     下游音訊／字幕／章節一律以同一個總長為錨點。
     """
     plan = intro_plan(duration)
     duration = plan["total_seconds"]
+    if not hook_subtitle:
+        hook_title, hook_subtitle = split_hook_title(hook_title)
     _, hook_audit = create_hook_card_frame(
         width, height, get_system_font_path,
-        title=hook_title, stat_line=stat_line,
+        title=hook_title, subtitle=hook_subtitle, stat_line=stat_line,
         reporting_line=reporting_line,
         output_path="hook_card.png",
     )

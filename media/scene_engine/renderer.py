@@ -22,9 +22,9 @@ import re
 import subprocess
 
 W, H, FPS = 1920, 1080, 30
-# 日報片頭總長 5 秒（Hook 3＋品牌閃現 2，導讀卡取消，Mo 2026-12-16）
-from media.branding import DAILY_INTRO_SECONDS as INTRO_TOTAL
-INTRO_BRAND = INTRO_TOTAL - 3.0
+# 日報片頭總長 10 秒（Hook 4＋品牌動畫 6，導讀卡取消，Mo 2026-12-16 定版）
+from media.branding import DAILY_INTRO_SECONDS as INTRO_TOTAL, HOOK_CARD_SECONDS
+INTRO_BRAND = INTRO_TOTAL - HOOK_CARD_SECONDS
 BRIDGE = 0.0
 WORK_DIR = "scene_engine_work"
 
@@ -483,7 +483,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         sdata.get("editorial_lead") or sdata.get("core_conflict")
         or (slide_titles[0] if slide_titles else "今日加密貨幣市場深度解析"))
     intro_topic = script_writer.clean_slide_title(str(intro_topic)).strip()[:30]
-    hook_title = hook_card_title(intro_topic)
+    hook_title = hook_card_title(str(sdata.get("hook_title") or intro_topic))
+    hook_subtitle = str(sdata.get("hook_subtitle") or "").strip()
     if has_intro:
         create_intro_frame(
             W, H, media_engine.get_system_font_path,
@@ -515,7 +516,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         render_intro_with_hook_card(
             width=W, height=H,
             get_system_font_path=media_engine.get_system_font_path,
-            hook_title=hook_title, stat_line=hook_stat,
+            hook_title=hook_title, hook_subtitle=hook_subtitle, stat_line=hook_stat,
             intro_input_args=["-loop", "1", "-framerate", str(FPS),
                               "-i", "intro_frame.png", "-i", "info.mp4"],
             intro_filter=intro_filter, duration=INTRO_TOTAL, fps=FPS,

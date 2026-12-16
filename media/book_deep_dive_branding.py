@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-# 好書深潛片頭 8 秒（Mo 2026-12-16 縮短；與來源片頭同長，置換才對齊）
+# 好書深潛片頭 10 秒（Mo 2026-12-16 定版，與日報／喵懂幣圈統一）
 from media.branding import LONGFORM_INTRO_SECONDS
 
 INTRO_SECONDS = LONGFORM_INTRO_SECONDS
