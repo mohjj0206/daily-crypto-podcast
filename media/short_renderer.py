@@ -701,12 +701,12 @@ body {{
   background:linear-gradient(90deg,transparent,#38bdf8,transparent); content:"";
 }}
 .avatar {{
-  position:absolute; bottom:24px; width:198px; height:198px; z-index:3;
+  position:absolute; bottom:28px; width:320px; height:320px; z-index:3;
   object-fit:cover; border:3px solid #fbbf24; border-radius:50%;
   box-shadow:0 0 20px rgba(251,191,36,.28);
 }}
 .avatar-placeholder {{
-  position:absolute; bottom:24px; left:24px; width:198px; height:198px; z-index:3;
+  position:absolute; bottom:28px; left:24px; width:320px; height:320px; z-index:3;
   display:grid; place-items:center; border:3px solid #fbbf24; border-radius:50%;
   color:#fbbf24; background:#2A3D55; font-size:78px;
 }}
@@ -801,7 +801,7 @@ body {{
 .short-stage .eyebrow {{ display:none !important; }}
 .short-stage .symbol {{
   margin:0 0 18px !important; color:#fff !important;
-  font-size:42px !important; line-height:1.25 !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
+  font-size:56px !important; line-height:1.25 !important; text-shadow:0 3px 18px rgba(0,0,0,.9) !important;
   /* 不以 5 秒固定動畫隱藏主題；整段口播期間維持資訊脈絡。 */
   animation:none !important; opacity:1 !important; transform:none !important;
 }}
@@ -812,7 +812,7 @@ body {{
 }}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:340px !important; margin:14px 0 0 !important; padding:0 !important;
+  min-height:780px !important; margin:14px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 /* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
@@ -827,7 +827,7 @@ body {{
      深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
      對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
   border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
-  font-size:42px !important; font-weight:900 !important; line-height:1.35 !important;
+  font-size:58px !important; font-weight:900 !important; line-height:1.35 !important;
   text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
@@ -840,7 +840,7 @@ body {{
 /* 淺卡上的數字高亮：深橘字（舊 #fff2b3 淺黃在淺卡上不可讀）。 */
 .short-stage .points .hl {{ color:#9A3412 !important; }}
 .short-stage .beat-index {{
-  flex:0 0 54px; display:grid; place-items:center; width:54px; height:54px;
+  flex:0 0 76px; display:grid; place-items:center; width:76px; height:76px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
 }}
 .short-stage .beat-copy {{ display:block; min-width:0; word-break:keep-all; overflow-wrap:normal; line-break:strict; }}
