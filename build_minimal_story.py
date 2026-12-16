@@ -51,9 +51,9 @@ from media.story_slides import (
     resolve_story_layout_variant, resolve_story_visual_asset, assign_story_layouts,
 )
 from media.branding import (
+    LONGFORM_INTRO_SECONDS,
     build_intro_animation_filter,
     create_intro_frame as create_brand_intro_frame,
-    create_topic_bridge_video,
     prepare_intro_audio,
     probe_video_frame_count,
     render_intro_with_hook_card,
@@ -763,12 +763,13 @@ def render_main_story(story, production_core=None):
             "Mini Story 主片缺少共用品牌片頭素材 info.mp4／info.mp3；"
             "為避免無品牌影片被當成正式成品，不繼續輸出。"
         )
-    intro_animation_duration = 15.0
-    topic_bridge_duration = 4.5
+    # 長片片頭總長 8 秒（Hook 3＋品牌閃現 5，導讀卡取消，Mo 2026-12-16）
+    intro_animation_duration = LONGFORM_INTRO_SECONDS
+    topic_bridge_duration = 0.0
     intro_duration = prepare_intro_audio(
         "info.mp3", "intro_cut.mp3",
         target_duration=intro_animation_duration + topic_bridge_duration,
-        fade_duration=1.5,
+        fade_duration=0.8,
         sample_rate=24000, channels=1, bitrate="64k",
         loop_source=True,
     )
@@ -786,7 +787,7 @@ def render_main_story(story, production_core=None):
     )
     source_frame_count = probe_video_frame_count("info.mp4")
     intro_filter, intro_geometry = build_intro_animation_filter(
-        MAIN_W, MAIN_H, intro_animation_duration, FPS, source_frame_count
+        MAIN_W, MAIN_H, intro_animation_duration - 3.0, FPS, source_frame_count
     )
     print(f"[Mini Story Intro] contain safe area: {intro_geometry}")
     # 開頭 Hook：與每日晨報同一做法，片頭前 3 秒是本集主題鉤子卡，之後才接
@@ -818,18 +819,6 @@ def render_main_story(story, production_core=None):
         duration=intro_animation_duration, fps=FPS,
         crf=media_engine.VIDEO_CRF, preset="medium",
         reporting_line="以太喵 × 比特汪｜整理公開研究與數據，不構成投資建議",
-    )
-    create_topic_bridge_video(
-        topic_title,
-        "以太喵 × 比特汪｜先看核心問題，再逐步拆解證據與影響",
-        media_engine.get_system_font_path,
-        output_path="topic_bridge.mp4",
-        frame_path="topic_bridge.png",
-        width=MAIN_W,
-        height=MAIN_H,
-        duration=topic_bridge_duration,
-        fps=FPS,
-        crf=media_engine.VIDEO_CRF,
     )
 
     # 1. 所有頁面的 TTS 一次送入共用 worker pool；完成後再依頁面還原，
@@ -1842,7 +1831,6 @@ def render_main_story(story, production_core=None):
     concat_list = "story_video_concat.txt"
     concat_entries = [
         ("intro.mp4", intro_animation_duration),
-        ("topic_bridge.mp4", topic_bridge_duration),
     ] + [
         (fn, frame_count / FPS)
         for fn, frame_count in zip(slide_videos, story_slide_frame_counts)
@@ -2760,7 +2748,7 @@ def write_metadata(story, main_result, production_core=None):
         lines.append(f"• {slide['big']}｜{head}")
     lines.append("")
     lines.append("⏱️ 章節（依實際語音秒數）")
-    cursor = float(main_result.get("intro_duration_seconds", 15.0))
+    cursor = float(main_result.get("intro_duration_seconds", LONGFORM_INTRO_SECONDS))
     # YouTube chapters must begin at 00:00; the first story page follows the intro.
     lines.append("00:00 主題動畫片頭")
     for item in main_result["pages"]:
