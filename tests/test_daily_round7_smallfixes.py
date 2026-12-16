@@ -249,11 +249,24 @@ class VoiceSubscribeCtaTests(unittest.TestCase):
         dialogues = [("男", "記得訂閱《幣看深潛》，我們下次見！")]
         self.assertEqual(ensure_voice_subscribe_cta(dialogues), dialogues)
 
+    def test_laomo_follows_skips_cta_and_farewell(self):
+        # 老莫接續時交棒句後直接老莫：不插入訂閱 CTA、不補下次見
+        # （2026-12-16 晚間日報 v1 老莫前 CTA 硬傷）。
+        from media.branding import ensure_voice_subscribe_cta
+
+        dialogues = [
+            ("女", "兩邊證據都有，所以這個問題我們不自己下結論。"),
+            ("男", "交給老莫。他看盤不看喊話。"),
+        ]
+        self.assertEqual(
+            ensure_voice_subscribe_cta(dialogues, laomo_follows=True),
+            dialogues)
+
     def test_daily_main_renderer_wires_voice_cta(self):
         source = open(
             os.path.join(ROOT, "media/main_renderer.py"), encoding="utf-8",
         ).read()
-        self.assertIn("dialogues = ensure_voice_subscribe_cta(dialogues)", source)
+        self.assertIn("laomo_follows=bool(sdata.get(\"laomo_segment\"))", source)
 
 
 class AuditCountingTests(unittest.TestCase):
