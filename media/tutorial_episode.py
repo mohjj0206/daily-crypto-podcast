@@ -11,7 +11,7 @@ from scripts.orchestrator import require_publish_ready
 
 
 def render_tutorial_episode(
-    tutorial, chart_path, intro_seconds=15, outro_seconds=12, outro_pause=1.5, *, dependencies
+    tutorial, chart_path, intro_seconds=8, outro_seconds=12, outro_pause=1.5, *, dependencies
 ):
     import base64
     import os
