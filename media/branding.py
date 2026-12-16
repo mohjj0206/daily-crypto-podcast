@@ -849,6 +849,29 @@ RESUME_FADE_LEAD_SECONDS = 0.8
 TRANSITION_ZOOM_AMOUNT = 0.05
 
 
+def _extract_frame_at(ffmpeg, source_clip, at_seconds, frame_path):
+    """抽指定秒數幀；at 落在 clip 尾端/EOF 時 ffmpeg 回 0 卻不產檔
+    （run 49777953545：key_dur 恰在幕邊界，resume 抽幀無檔案，
+    下一步 loop 圖才爆 No such file）。往前退抽最近可用幀，
+    全部失敗才大聲 raise，不讓缺檔流到下一步。"""
+    at = max(0.0, float(at_seconds))
+    candidates = []
+    for cand in (at, at - 0.1, at - 0.5, at - 1.0, 0.0):
+        cand = round(max(0.0, cand), 3)
+        if cand not in candidates:
+            candidates.append(cand)
+    for cand in candidates:
+        subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-ss", f"{cand:.3f}",
+             "-i", source_clip, "-frames:v", "1", frame_path],
+            check=True)
+        if os.path.isfile(frame_path) and os.path.getsize(frame_path) > 0:
+            return frame_path
+    raise RuntimeError(
+        f"抽幀失敗：source={source_clip} at={at:.3f}s，"
+        f"候選 {candidates} 皆無輸出檔案")
+
+
 def make_opening_transition_clip(source_clip, at_seconds, duration,
                                  output_path, *, width=1920, height=1080,
                                  fps=30, ffmpeg="ffmpeg"):
@@ -876,10 +899,7 @@ def make_opening_transition_clip(source_clip, at_seconds, duration,
     # 先抽末幀成圖再 loop 推鏡；直接對影片加 -frames:v 1 會讓
     # 輸出只剩一幀、轉場被吃掉（2026-12-16 test run 實測）。
     frame_path = str(output_path) + ".frame.png"
-    subprocess.run(
-        [ffmpeg, "-y", "-v", "error", "-ss",
-         f"{max(0.0, float(at_seconds)):.3f}", "-i", source_clip,
-         "-frames:v", "1", frame_path], check=True)
+    _extract_frame_at(ffmpeg, source_clip, at_seconds, frame_path)
     subprocess.run(
         [ffmpeg, "-y", "-v", "error", "-loop", "1", "-i", frame_path,
          "-vf", vf, "-t", f"{duration:.3f}", "-r", str(fps),
@@ -909,10 +929,7 @@ def make_resume_clip(source_clip, at_seconds, duration, output_path, *,
         f":s={width}x{height}:fps={fps},"
         f"fade=t=in:st=0:d={fade:.3f},format=yuv420p")
     frame_path = str(output_path) + ".frame.png"
-    subprocess.run(
-        [ffmpeg, "-y", "-v", "error", "-ss",
-         f"{max(0.0, float(at_seconds)):.3f}", "-i", source_clip,
-         "-frames:v", "1", frame_path], check=True)
+    _extract_frame_at(ffmpeg, source_clip, at_seconds, frame_path)
     subprocess.run(
         [ffmpeg, "-y", "-v", "error", "-loop", "1", "-i", frame_path,
          "-vf", vf, "-t", f"{duration:.3f}", "-r", str(fps),
