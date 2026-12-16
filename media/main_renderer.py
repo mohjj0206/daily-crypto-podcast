@@ -701,7 +701,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
     # outro animation; do not leave the programme ending on an unfinished
     # analysis sentence. 第七輪小修（結尾 CTA 段，僅此處）：收尾口播一律
     # 含語音訂閱 CTA，不只結尾卡文字（media.branding.ensure_voice_subscribe_cta）。
-    dialogues = ensure_voice_subscribe_cta(dialogues)
+    dialogues = ensure_voice_subscribe_cta(
+        dialogues, laomo_follows=bool(sdata.get("laomo_segment")))
     # Daily 與 Mini Story 在進入媒體執行前，先轉成同一份節目中立 ProductionPlan。
     production_plan = ProductionPlan.from_daily(sdata, dialogues, title=today_str)
     # 同集 B-Roll 輪換從乾淨狀態開始，避免跨集重複。
