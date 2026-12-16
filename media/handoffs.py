@@ -2,11 +2,13 @@
 
 影片跟影片之間的交接不管台詞或節奏都要平滑，不可硬切：
 1. 片頭→簡報：片頭結束主持接話平滑進簡報，字幕不突兀。
-2. 簡報→老莫：貓狗丟話給老莫，畫面轉場進老莫房間，
-   老莫接話不重複自介。
-3. 老莫→結尾：老莫段落結尾不說「下次見」（講到下次見就是
-   影片要結束，後面不能還有內容），改交棒句，貓狗接回收束
-   ＋CTA＋片尾；下次見只在真正片尾出現。
+2. 老莫非常駐（Mo 2026-12-16 16:03 定版，取代每集固定段落）：
+   只有幣價劇烈震盪或市場爭議分歧點才加入，位置放影片最後面：
+   正片結束→老莫分析→固定片尾→結束。分析完直接接片尾，
+   老莫「下次見」在此成立。
+3. 正片結束台詞依後面有無老莫決定：有老莫時貓狗用交棒句
+   （「最後，請老莫來看一下」），無老莫時正常收束進片尾。
+   告別句只准真正片尾，段落中間禁止。
 所有交接台詞依當集主題輪替（seed 決定性選擇，同集重跑同句、
 跨集不罐頭），管線自動插入，劇本作者不需自己寫。
 """
@@ -34,12 +36,12 @@ RESUME_FALLBACKS = (
 
 # ── 簡報→老莫丟話（貓狗）＋老莫接話（不重複自介） ─────────────
 LAOMO_TOSS_LINES = (
-    ("男", "數據看完了，老莫，你怎麼看？"),
-    ("女", "喵，數字攤完了，換老莫下判斷。"),
-    ("男", "汪，我看得頭暈，老莫幫我們抓重點。"),
-    ("女", "簡報到這裡，老莫，換你說說看法。"),
-    ("男", "好，證據都在桌上了，老莫你來判。"),
-    ("女", "喵，查帳查完了，老莫，結論交給你。"),
+    ("男", "最後，請老莫來看一下。"),
+    ("女", "喵，正片到這裡，最後請老莫下判斷。"),
+    ("男", "汪，今天吵成這樣，最後聽老莫怎麼看。"),
+    ("女", "好，收尾前請老莫來看一下。"),
+    ("男", "最後一段，交給老莫。"),
+    ("女", "喵，數字看完了，最後請老莫判一下。"),
 )
 LAOMO_OPENING_LINES = (
     "嗯，數據我都看了。",
@@ -134,3 +136,40 @@ def check_no_premature_farewell(text, *, is_final_segment=False):
         "reason": "" if not found else
         "非片尾段落出現告別句：" + "、".join(found),
     }
+
+
+# ── 老莫出場觸發（程式化判定，Muse 判斷為輔） ─────────────────
+# 任一成立即加入：單日劇烈震盪、週線大波動、恐懼貪婪極端、
+# ETF 大額流向、大額爆倉、或劇本標記市場爭議分歧點
+# （熊市底部到了沒／牛市頂部到了沒等）。
+LAOMO_TRIGGER_THRESHOLDS = {
+    "btc_24h_abs_pct": 5.0,
+    "btc_7d_abs_pct": 15.0,
+    "fear_greed_low": 10,
+    "fear_greed_high": 90,
+    "etf_flow_abs_usd": 500_000_000,
+    "liquidations_24h_usd": 500_000_000,
+}
+
+
+def should_include_laomo(metrics=None, *, controversy=False):
+    """回傳 (是否加入老莫, 理由清單)。metrics 缺值不觸發。"""
+    m = metrics or {}
+    t = LAOMO_TRIGGER_THRESHOLDS
+    reasons = []
+    if abs(float(m.get("btc_24h_pct") or 0)) >= t["btc_24h_abs_pct"]:
+        reasons.append("單日劇烈震盪")
+    if abs(float(m.get("btc_7d_pct") or 0)) >= t["btc_7d_abs_pct"]:
+        reasons.append("週線大波動")
+    fng = m.get("fear_greed")
+    if fng is not None and (float(fng) <= t["fear_greed_low"]
+                            or float(fng) >= t["fear_greed_high"]):
+        reasons.append("恐懼貪婪極端值")
+    if abs(float(m.get("etf_flow_usd") or 0)) >= t["etf_flow_abs_usd"]:
+        reasons.append("ETF大額流向")
+    if float(m.get("liquidations_24h_usd") or 0) >= \
+            t["liquidations_24h_usd"]:
+        reasons.append("大額爆倉")
+    if controversy:
+        reasons.append("市場爭議分歧點")
+    return bool(reasons), reasons
