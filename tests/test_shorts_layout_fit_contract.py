@@ -7,19 +7,19 @@ from media import short_renderer
 class DailyShortsAdaptiveLayoutContractTests(unittest.TestCase):
     def test_adaptive_geometry_overrides_important_stylesheet_rules(self):
         source = inspect.getsource(short_renderer.render_short_video)
-        self.assertIn('panel.style.setProperty("top", "25%", "important")', source)
-        self.assertIn('panel.style.setProperty("max-height", "47%", "important")', source)
-        self.assertIn('panel.style.setProperty("top", "22%", "important")', source)
-        self.assertIn('panel.style.setProperty("max-height", "52%", "important")', source)
-        self.assertIn('panel.style.setProperty("top", "20%", "important")', source)
-        self.assertIn('panel.style.setProperty("max-height", "54%", "important")', source)
+        self.assertIn('panel.style.setProperty("top", "14%", "important")', source)
+        self.assertIn('panel.style.setProperty("max-height", "62%", "important")', source)
+        self.assertIn('panel.style.setProperty("top", "12%", "important")', source)
+        self.assertIn('panel.style.setProperty("max-height", "66%", "important")', source)
+        self.assertIn('panel.style.setProperty("top", "11%", "important")', source)
+        self.assertIn('panel.style.setProperty("max-height", "68%", "important")', source)
 
     def test_compact_pass_overrides_important_content_rules_without_dropping_beats(self):
         source = inspect.getsource(short_renderer.render_short_video)
         for declaration in (
             'panel.style.setProperty("padding", "14px 16px", "important")',
             'symbol.style.setProperty("font-size", "24px", "important")',
-            'min-height:210px !important',
+            'min-height:340px !important',
             'point.style.setProperty("padding", "8px 10px", "important")',
             'point.style.setProperty("line-height", "1.18", "important")',
             'panel.style.setProperty("padding", "8px 12px", "important")',
