@@ -19,7 +19,7 @@ class OpeningOrderTests(unittest.TestCase):
         plan = opening_plan([6.0, 6.0, 20.0, 20.0])
         self.assertEqual(plan["order"], ("hook", "key_point",
                                          "transition", "brand_intro",
-                                         "briefing"))
+                                         "resume", "briefing"))
         self.assertEqual(plan["order"], OPENING_ORDER)
         self.assertEqual(plan["hook_seconds"], HOOK_CARD_SECONDS)
         self.assertEqual(plan["brand_seconds"], BRAND_INTRO_SECONDS)
