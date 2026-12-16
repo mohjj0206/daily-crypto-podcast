@@ -63,3 +63,22 @@ def test_laomo_trigger():
     assert should_include_laomo({}, controversy=True)[0]
     assert not should_include_laomo(
         {"btc_24h_pct": 1.2, "fear_greed": 45})[0]
+
+
+def test_resume_fade_lead_before_voice_and_subtitle():
+    """Mo 2026-12-16 16:13：淡入未完就卡字幕不合格。
+
+    接話段前置 RESUME_FADE_LEAD_SECONDS 靜音淡入，淡入完成才
+    出聲＋字幕；renderer 音訊/字幕/畫面共用 resume_total 單一
+    時間軸，字幕不重疊（validate_caption_timeline 已擋重疊）。
+    """
+    from media.branding import RESUME_FADE_LEAD_SECONDS
+    assert RESUME_FADE_LEAD_SECONDS >= 0.6
+    src = open("media/scene_engine/renderer.py", encoding="utf-8").read()
+    assert "opening_resume_lead.mp3" in src
+    assert "timeline.advance(resume_lead)" in src
+    assert "resume_total = resume_lead + resume_dur" in src
+    # 畫面/偏移一律 resume_total，不再用 resume_dur 當段長
+    assert "trans_dur + intro_dur + resume_dur" not in src
+    branding = open("media/branding.py", encoding="utf-8").read()
+    assert "fade = min(RESUME_FADE_LEAD_SECONDS, duration)" in branding
