@@ -12,6 +12,7 @@ from scripts.narration_rules import (
     KEY_POINT_RULE,
     META_BAN_RULE,
     OPENING_TRANSITION_RULE,
+    HANDOFF_RULE,
     check_hook_formula,
     check_no_meta_announcements,
     find_meta_announcements,
@@ -200,7 +201,7 @@ OPENING_CONCLUSION_RULE = (
     "讓觀眾立刻知道跟自己有什麼關係，再進細節；禁止先寒暄、"
     "先鋪陳背景。每個段落同樣結論在前、再給證據與限制。"
     + META_BAN_RULE + HOOK_FORMULA_RULE + KEY_POINT_RULE
-    + OPENING_TRANSITION_RULE
+    + OPENING_TRANSITION_RULE + HANDOFF_RULE
 )
 TITLE_FRONTLOAD_RULE = (
     "標題前置（CTR 規則）：標題前 15 字內必須出現關鍵數字或明確衝突"
