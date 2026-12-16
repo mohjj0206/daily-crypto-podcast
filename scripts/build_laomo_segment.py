@@ -113,6 +113,10 @@ def normalize_spec(spec: dict) -> dict:
         raise ValueError("lines 不可為空")
     cards = spec.get("screen_cards") or []
     outfit = str(spec.get("outfit") or "grey").strip().lower()
+    # 別名正規化（2026-12-16 正式 JSON 用 gray_tshirt，run 49787111455 爆）：
+    # 劇本端寫法不該讓組裝整支失敗，映射到庫內衣服名。
+    outfit = {"gray": "grey", "gray_tshirt": "grey",
+              "grey_tshirt": "grey", "tshirt": "grey"}.get(outfit, outfit)
     if outfit not in ("grey", "hoodie"):
         raise ValueError(f"outfit 只支援 grey/hoodie，收到 {outfit!r}")
     pitch = float(spec.get("pitch") or DEFAULT_PITCH)
@@ -158,8 +162,17 @@ def normalize_spec(spec: dict) -> dict:
         for ln in c.get("lines") or []:
             if isinstance(ln, str):
                 clines.append({"text": ln, "color": "white"})
+            elif isinstance(ln, (list, tuple)):
+                # [text, color] 寫法（2026-12-16 正式 JSON）
+                color = str(ln[1] if len(ln) > 1 else "white").lower()
+                color = {"gray": "muted", "grey": "muted"}.get(color, color)
+                if color not in COLORS:
+                    raise ValueError(f"screen_cards[{ci}] 未知 color {color!r}")
+                clines.append({"text": str(ln[0] if ln else ""),
+                               "color": color})
             else:
                 color = str(ln.get("color") or "white").lower()
+                color = {"gray": "muted", "grey": "muted"}.get(color, color)
                 if color not in COLORS:
                     raise ValueError(f"screen_cards[{ci}] 未知 color {color!r}")
                 clines.append({"text": str(ln.get("text") or ""), "color": color})
