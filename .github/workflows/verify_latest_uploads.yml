@@ -22,8 +22,9 @@ jobs:
           yt = build_youtube_client()
           ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
           pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=10).execute()["items"]
+          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=25).execute()["items"]
           for it in items:
               vid = it["contentDetails"]["videoId"]
-              print(f"::notice title=upload::{vid} {it['snippet']['title']}")
+              v=yt.videos().list(part="status,snippet",id=vid).execute()["items"][0]
+            print(f"::notice title=upload::{vid} {v['status']['privacyStatus']} thumb={'maxres' in v['snippet'].get('thumbnails',{})} {it['snippet']['title']}")
           PY
