@@ -135,16 +135,10 @@ SCENES = [
    ("好，今天就看到這裡。", 0.55, "settle"),
    ("我是老莫，我們下次見。", 0.9, "nod")]),
 ]
-# 交接定版（Mo 2026-12-16 15:50）：穿插進日報時老莫段落不是片尾，
-# 禁止「下次見」，改交棒句貓狗接回收束；下次見只准真正片尾。
-# LAOMO_INSERT=1 時結尾換交棒句（需重新合成該句音檔，勿用舊句檔）。
-if os.environ.get("LAOMO_INSERT") == "1":
-    _last = SCENES[-1]
-    SCENES[-1] = (_last[0], _last[1], _last[2], _last[3],
-                  _last[4][:-2] + [
-                      ("好，我的看法就到這。", 0.55, "settle"),
-                      ("交回給你們，結尾你們來。", 0.9, "nod")])
-
+# 交接定版（Mo 2026-12-16 16:03）：老莫非常駐，只在劇烈震盪或
+# 爭議分歧點出場，位置在正片結束後、固定片尾前；分析完直接接
+# 片尾，「下次見」在此成立。觸發判定見 media/handoffs.py
+# should_include_laomo。
 def find_font(bold=True):
     cands = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold
              else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
