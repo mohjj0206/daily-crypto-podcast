@@ -414,8 +414,12 @@ def main():
         _gate_reasons = list(
             main_render.get("presentation_gate_reasons") or [])
         if _gate_reasons:
-            if is_test:
-                print("[Presentation Gate] test mode 警告（正式版將擋公開）："
+            # 斷言擋的是「公開」：unlisted/private 是給 Mo 驗收的
+            # 預覽上傳，擋掉只會讓驗收無片可看（2026-12-17 日報
+            # 重跑被擋、Mo 等不到不公開連結）。public 才阻擋。
+            if is_test or youtube_uploader.env_privacy_status() != "public":
+                print("[Presentation Gate] 警告（公開時將阻擋，"
+                      "不公開驗收上傳放行）："
                       + "；".join(_gate_reasons))
             else:
                 publish_block_reasons.extend(
