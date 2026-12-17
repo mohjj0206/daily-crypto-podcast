@@ -104,7 +104,7 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     if paired and (len(paired) >= 2 or len(prices) == 1):
         series = []
         for i, (price, pct) in enumerate(paired[:3]):
-            label = ASSET_ZH.get(price.asset, price.asset or "價格")
+            label = f"{ASSET_ZH.get(price.asset, price.asset or '')}價格"
             series.append({"label": label, "value": price.value,
                            "display": price.label_zh, "pct": pct.value,
                            "pct_display": pct.label_zh,
@@ -114,7 +114,7 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
                 "title_zh": f"{period}價格與漲跌".strip(),
                 "series": series, "source_note": source_note}
     if "percent" in groups:
-        series = [{"label": ASSET_ZH.get(n.asset, n.asset or "漲跌幅"),
+        series = [{"label": n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}漲跌幅",
                    "value": n.value, "display": n.label_zh,
                    "highlight": i == 0}
                   for i, n in enumerate(groups["percent"][:3])]
@@ -123,7 +123,7 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
                 "title_zh": f"{period}漲跌幅比較".strip(),
                 "series": series, "source_note": source_note}
     if "share" in groups:
-        series = [{"label": ASSET_ZH.get(n.asset, n.asset or "佔比"),
+        series = [{"label": n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}佔比",
                    "value": n.value, "display": n.label_zh,
                    "highlight": i == 0}
                   for i, n in enumerate(groups["share"][:3])]
@@ -138,14 +138,12 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
         series = []
         seen_labels: set[str] = set()
         for n in amounts:
-            label = (n.context_zh or n.subject
-                     or ASSET_ZH.get(n.asset, n.asset or "金額"))
-            # 泛用項目名（市值/流出）加資產名區分，禁止「市值（2）」
-            # 這類佔位編號上畫面（2026-12-18 自檢缺陷）。
-            asset_zh = ASSET_ZH.get(n.asset, "") if n.asset else ""
-            if asset_zh and label in ("市值", "總市值", "流出", "流入",
-                                      "淨流出", "淨流入", "金額", "持有金額"):
-                label = f"{asset_zh}{label}"
+            # 意義標籤鐵則（Mo 2026-12-18）：每行必須講清是什麼錢；
+            # 抽不到意義（context_zh 空）就不上卡，不用資產名/泛用詞湊。
+            label = (n.context_zh or "").strip()
+            if not label or label in ("市值", "總市值", "流出", "流入",
+                                      "淨流出", "淨流入", "金額", "數量"):
+                continue
             if label in seen_labels:
                 continue  # 同標籤重複條只留第一條，不編號湊數
             seen_labels.add(label)
@@ -154,7 +152,7 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
                            "highlight": not series})
         if len(series) < 2:
             return None
-        return {"chart_type": "amount_compare", "title_zh": "金額對比",
+        return {"chart_type": "amount_compare", "title_zh": "資金流向對比",
                 "series": series, "source_note": source_note}
     if "vote" in groups:
         series = [{"label": "贊成" if i == 0 else "反對" if i == 1 else f"第{i + 1}方",
@@ -165,14 +163,15 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
                 "series": series, "source_note": source_note}
     for key, group in groups.items():
         if key.startswith("count:"):
-            series = [{"label": ASSET_ZH.get(n.asset, n.asset or "數量"),
-                       "value": n.value, "display": n.label_zh,
-                       "highlight": i == 0}
-                      for i, n in enumerate(group[:3])]
+            series = [{"label": n.context_zh, "value": n.value,
+                       "display": n.label_zh, "highlight": not series}
+                      for n in group[:3] if (n.context_zh or "").strip()]
+            if len(series) < 2:
+                return None
             return {"chart_type": "bar_compare", "title_zh": "數量比較",
                     "series": series, "source_note": source_note}
     if len(prices) >= 2:
-        series = [{"label": ASSET_ZH.get(n.asset, n.asset or "價格"),
+        series = [{"label": n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}價格",
                    "value": n.value, "display": n.label_zh,
                    "highlight": i == 0}
                   for i, n in enumerate(prices[:3])]
@@ -198,10 +197,12 @@ def _is_impactful(n: SemanticNumber) -> bool:
 
 def _bignum_spec(n: SemanticNumber, segment: dict) -> dict:
     asset_zh = ASSET_ZH.get(n.asset, "") if n.asset else ""
-    if n.kind == KIND_INDEX and n.context_zh:
+    if n.context_zh:
         title = n.context_zh
+    elif asset_zh and _KIND_ZH.get(n.kind) not in ("金額", "數量"):
+        title = f"{asset_zh}{_KIND_ZH.get(n.kind, '')}"
     else:
-        title = f"{asset_zh} {_KIND_ZH.get(n.kind, '')}".strip() or "關鍵數字"
+        title = "關鍵數字"
     sub_parts = []
     if n.period and n.period in _PERIOD_ZH:
         sub_parts.append(_PERIOD_ZH[n.period])
@@ -300,9 +301,11 @@ def presentation_spec_for_scene(scene: dict) -> dict:
     series = []
     for n in numbers[:3]:
         if isinstance(n, dict) and n.get("label_zh"):
-            asset_zh = ASSET_ZH.get(n.get("asset"), "") if n.get("asset") else ""
+            meaning = (n.get("context_zh") or "").strip()
+            if not meaning:
+                continue  # 無意義數字不上卡（Mo 2026-12-18）
             series.append({
-                "label": asset_zh or title or "關鍵數字",
+                "label": meaning,
                 "value": n.get("value"), "display": n.get("label_zh"),
                 "highlight": not series})
     if not series and bignum.get("value") is not None:
@@ -405,16 +408,25 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     # 同分/接近時優先選沒用過的；實體專屬素材（如塞勒照片）仍可
     # 勝出，但有同等實體替代時選較少用的。
     recent_penalty: dict[str, float] = {}
+    recent_ids: set[str] = set()
     for age, entry in enumerate(reversed((asset_history or [])[-3:])):
         weight = (3.0, 2.0, 1.0)[age]
         for aid in entry.get("asset_ids") or []:
             recent_penalty[aid] = recent_penalty.get(aid, 0.0) + weight
+            recent_ids.add(aid)
+    # 跨集去重（Mo 2026-12-18）：近 3 集用過先硬排除，配不到才
+    # 放行（素材庫只有 37 項、每集用約 20 項，硬排除到底會全降級；
+    # 放行時仍降權）。今日即時抓的新素材（fresh_daily）優先。
 
     def rank_matches(matches):
         """依相關分數扣跨集重用懲罰排序（決定性，同輸入同輸出）。"""
         return sorted(
             matches,
-            key=lambda m: (-(m.score - 3.0 * recent_penalty.get(m.item.id, 0.0)),
+            key=lambda m: (-(m.score
+                             - 3.0 * recent_penalty.get(m.item.id, 0.0)
+                             + (6.0 if "fresh_daily" in
+                                (getattr(m.item, "categories", []) or [])
+                                else 0.0)),
                            recent_penalty.get(m.item.id, 0.0), m.item.id))
 
     def _match_text(text: str) -> str:
@@ -437,9 +449,14 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         exclude = {aid for aid, count in usage.items() if count >= max_reuse}
         if prev_asset_id:
             exclude.add(prev_asset_id)
-        matches = library.match(_match_text(text), exclude_ids=exclude,
+        matches = library.match(_match_text(text),
+                                exclude_ids=exclude | recent_ids,
                                 limit=12,
                                 min_score=3 if allow_weak else 6)
+        if not matches:  # 近 3 集全排除配不到才放行舊素材
+            matches = library.match(_match_text(text), exclude_ids=exclude,
+                                    limit=12,
+                                    min_score=3 if allow_weak else 6)
         if not matches:
             return None
         matches = [m for m in matches if _institution_ok(m.item, text)]
@@ -457,7 +474,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         return best
 
     def category_match(text: str, slide_title: str = "",
-                       exclude_ids=()) -> Match | None:
+                       exclude_ids=(), _allow_recent: bool = False) -> Match | None:
         """同主題類別擴大匹配：未用素材中類別與本幕主題相符者。
 
         特定人物/機構（person/entity_specific）未被旁白提及時不靠
@@ -472,6 +489,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return None
         excluded = {aid for aid, c in usage.items() if c >= max_reuse}
         excluded |= set(exclude_ids or ())
+        if not _allow_recent:
+            excluded |= recent_ids
         keyword_scores = {
             m.item.id: m.score for m in library.match(
                 _match_text(f"{slide_title} {text}"),
@@ -500,10 +519,14 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             score = (4.0 * len(overlap)
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
                      + (1.0 if item.type == "video" else 0.0)
+                     + (6.0 if "fresh_daily" in item_categories else 0.0)
                      - 3.0 * recent_penalty.get(item.id, 0.0))
             candidates.append((-score, recent_penalty.get(item.id, 0.0),
                                item.id, item, sorted(overlap)))
         if not candidates:
+            if not _allow_recent and recent_ids:
+                return category_match(text, slide_title, exclude_ids,
+                                      _allow_recent=True)
             return None
         candidates.sort(key=lambda c: c[:3])
         _, _, _, item, overlap = candidates[0]
@@ -877,6 +900,12 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "bignum_count": sum(1 for s in scenes if s["scene_type"] == "bignum"),
         "needs_material_count": sum(1 for s in scenes if s["needs_material"]),
         "asset_usage": dict(usage),
+        "fresh_asset_count": sum(
+            1 for sc in scenes if sc.get("asset")
+            and "fresh_daily" in (sc["asset"].get("categories") or [])),
+        "recent_reused_count": sum(
+            1 for sc in scenes if sc.get("asset_id") in recent_ids),
+        "library_size": len(library) if library is not None else 0,
         "duplicate_asset_ids": duplicates,
         "presentation_combos": used_combos,
         "presentation_coverage": (
