@@ -85,6 +85,9 @@ def _validate_bundle(bundle):
 
 def main():
     bundle = _validate_bundle(_load_bundle())
+    # 舊產物閘門：bundle 產出戳記傳給上傳入口判定（無戳記的舊 bundle 公開會被擋）
+    if bundle.get("produced_at"):
+        os.environ["ARTIFACT_PRODUCED_AT"] = str(bundle["produced_at"])
     privacy = _privacy_status()
     print(f"=== 一鍵發佈預覽成片至 YouTube（隱私：{privacy}）===")
 
