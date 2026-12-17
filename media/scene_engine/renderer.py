@@ -76,9 +76,12 @@ def _text_spec(scene, slide_title):
     lines = []
     for n in numbers[:3]:
         label = n.get("label_zh") if isinstance(n, dict) else getattr(n, "label_zh", "")
-        asset = n.get("asset") if isinstance(n, dict) else getattr(n, "asset", None)
-        if label:
-            lines.append(f"{asset} {label}" if asset else str(label))
+        meaning = (n.get("context_zh") if isinstance(n, dict)
+                   else getattr(n, "context_zh", "")) or ""
+        # 意義＋數字（Mo 2026-12-18）：抽不到意義就不上卡，
+        # 不再出現「BTC 2.816億」「1.379億」這種無法解讀的行。
+        if label and str(meaning).strip():
+            lines.append(f"{meaning} {label}")
     # 標題用編輯標題（slide_title），不用素材描述（「手機交易 App：手指
     # 滑動比特幣 K 線」是素材說明不是節目標題，2026-12-14 實幀抓到）。
     title = (scene.get("chart_spec") or {}).get("title_zh") \
@@ -438,6 +441,25 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     _asset_hist_path = os.environ.get(
         "ASSET_HISTORY_PATH", "assets/asset_usage_history.json")
     _asset_history = _asset_hist.load_history(_asset_hist_path)
+    # 今日即時素材優先、靜態庫備援（Mo 2026-12-18）：規劃前依當天
+    # 分鏡主題抓新素材落檔併入庫；失敗走原庫，不擋片。
+    try:
+        from media.scene_engine.fresh_materials import fetch_fresh_items
+        from media.scene_engine.library import LibraryItem
+        _recent = {aid for e in _asset_history[-3:]
+                   for aid in e.get("asset_ids") or []}
+        for _raw in fetch_fresh_items(
+                slide_titles, os.path.join(WORK_DIR, "fresh_materials"),
+                recent_ids=_recent):
+            library.items.append(LibraryItem(
+                id=_raw["id"], type="video", file=_raw["file"],
+                title_zh=_raw["title_zh"], keywords=_raw["keywords"],
+                entities=[], categories=_raw["categories"],
+                source_url=_raw["source_url"], creator=_raw["creator"],
+                license=_raw["license"], credit_line=_raw["credit_line"],
+                duration_sec=_raw["duration_sec"], path=_raw["file"]))
+    except Exception as _e:
+        print(f"[FreshMaterials] 即時素材略過（走備援庫）：{_e}")
     _plan = plan_episode(groups, library, presentation_history=_history,
                          asset_history=_asset_history)
     scenes = _plan["scenes"]
