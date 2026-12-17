@@ -36,6 +36,8 @@ concurrency:
   group: video-production-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  FRESH_RENDER_IN_THIS_RUN: '1'
 jobs:
   tutorial:
     runs-on: ubuntu-24.04
