@@ -44,6 +44,8 @@ concurrency:
   group: video-production-book-deep-dive
   cancel-in-progress: false
 
+env:
+  FRESH_RENDER_IN_THIS_RUN: '1'
 jobs:
   book-deep-dive:
     runs-on: ubuntu-24.04
