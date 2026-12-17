@@ -800,6 +800,12 @@ def write_subtitle_srt(subtitle_events, srt_path, *, time_offset=0.0):
     """
     events = []
     for event in subtitle_events or []:
+        if isinstance(event, (list, tuple)):
+            # Some timelines hand over (start, end, text) tuples.
+            if len(event) >= 3:
+                event = {"start_seconds": event[0], "end_seconds": event[1], "text": event[2]}
+            else:
+                continue
         text = str((event or {}).get("text") or "").strip()
         if not text:
             continue
