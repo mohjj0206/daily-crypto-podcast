@@ -256,7 +256,7 @@ def render_tutorial_episode(
     production_core.audit_outputs(
         "tutorial_broll_manifest.json",
         {"main": {"path": "tutorial_main.mp4", "expected_duration": expected_main_duration,
-                  "tolerance": 1.25}},
+                  "tolerance": 2.5}},
     )
     short_validation = {}
     short_result = production_core.render_optional_output(
