@@ -768,12 +768,18 @@ def master_final_audio(input_path, output_path, *, target_lufs=TARGET_LOUDNESS_L
     return verification
 
 
+def _normalize_subtitle_event(event):
+    if isinstance(event, (list, tuple)) and len(event) >= 3:
+        return {"start_seconds": event[0], "end_seconds": event[1], "text": event[2]}
+    return event if isinstance(event, dict) else {}
+
+
 def _event_seconds(event, kind):
     """Read a start/end time (seconds) from a subtitle event dict."""
     keys = ("start_seconds", "start", "start_time") if kind == "start" else ("end_seconds", "end", "end_time")
     for key in keys:
         try:
-            return float((event or {}).get(key))
+            return float(_normalize_subtitle_event(event).get(key))
         except (TypeError, ValueError):
             continue
     return None
@@ -800,12 +806,7 @@ def write_subtitle_srt(subtitle_events, srt_path, *, time_offset=0.0):
     """
     events = []
     for event in subtitle_events or []:
-        if isinstance(event, (list, tuple)):
-            # Some timelines hand over (start, end, text) tuples.
-            if len(event) >= 3:
-                event = {"start_seconds": event[0], "end_seconds": event[1], "text": event[2]}
-            else:
-                continue
+        event = _normalize_subtitle_event(event)
         text = str((event or {}).get("text") or "").strip()
         if not text:
             continue
@@ -869,10 +870,11 @@ def _verify_embedded_subtitle_alignment(video_path, subtitle_events, expected_ev
         return {"status": "failed", "reason": "embedded_subtitle_unreadable"}
     if not embedded:
         return {"status": "failed", "reason": "embedded_subtitle_missing"}
+    normalized = [_normalize_subtitle_event(event) for event in (subtitle_events or [])]
     intended = [
         (float(event.get("start_seconds")), float(event.get("end_seconds")))
-        for event in (subtitle_events or [])
-        if str((event or {}).get("text") or "").strip()
+        for event in normalized
+        if str(event.get("text") or "").strip()
         and event.get("start_seconds") is not None
         and event.get("end_seconds") is not None
     ]
