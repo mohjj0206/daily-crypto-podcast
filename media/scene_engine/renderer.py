@@ -388,7 +388,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     speech_end_t = timeline.cursor
     validate_caption_timeline(
         subtitle_timeline, hook_dur, speech_end_t, tolerance=0.025,
-        allowed_gaps=[(hook_dur + key_dur + trans_dur,
+        # 片頭已有品牌字幕，只允許接話淡入的短靜音空窗
+        allowed_gaps=[(hook_dur + key_dur + trans_dur + intro_dur,
                        hook_dur + key_dur + trans_dur + intro_dur
                        + resume_lead)]
         if has_intro else [])
