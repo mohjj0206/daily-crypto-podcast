@@ -5,6 +5,8 @@ on:
       assemble_run_id: {description: '組裝 run id', required: true, type: string}
       daily_run_id: {description: '日報 run id（Shorts）', required: true, type: string}
       main_video_id: {description: '已有主片ID（只補Shorts）', required: false, default: '', type: string}
+      skip_shorts: {description: '只上主片不重上Shorts', required: false, default: 'false', type: choice, options: ['false','true']}
+      unlist_video_id: {description: '上傳後轉不公開的舊版ID', required: false, default: '', type: string}
       privacy_status: {description: '隱私', required: false, default: 'public', type: choice, options: [public, unlisted, private]}
 jobs:
   publish:
@@ -29,6 +31,8 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           MAIN_VIDEO_ID: ${{ inputs.main_video_id }}
+          SKIP_SHORTS: ${{ inputs.skip_shorts }}
+          UNLIST_VIDEO_ID: ${{ inputs.unlist_video_id }}
           MAIN_MP4: assemble_artifact/daily_with_laomo.mp4
           SHORTS_MP4: daily_artifact/daily_short.mp4
           THUMB_PATH: assets/laomo/thumbnail-2026-12-16-evening-v2.jpg
@@ -44,7 +48,7 @@ jobs:
             03:20 背離：幣離開交易所
             04:30 今晚宏觀變數
             05:39 老莫分析：底部到了嗎
-            07:42 結尾
+            08:16 結尾
 
             本內容為公開資訊整理與個人觀點分享，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。
 
