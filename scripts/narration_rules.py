@@ -8,6 +8,8 @@
 3. Hook 公式：開頭 hook 與標題不能只有事實描述，必須是
    「衝突數字／事實 ＋ 疑問或評論」，製造張力讓觀眾想知道答案；
    提出的問題必須在片中真的回答，不可標題黨。
+4. 自我學習（Mo 2026-12-17）：每日收集熱門加密影片手法落地，
+   排除直播型；學結構不學誇大（見 docs/CHANNEL_GROWTH_RULES.md §7）。
 """
 import re
 
@@ -142,3 +144,106 @@ def check_beginner_friendly(text):
     """範圍型指標首次出現未講判讀區間就警告；一般名詞不查。"""
     from media.indicator_ranges import check_glossary_first_use
     return check_glossary_first_use(text)
+
+
+# ── 自我學習落地（2026-12-17 熱門影片拆解，排除直播型）─────────
+# 學到的結構：衝突數字＋歷史錨點＋真問題、先反駁自己的標題、
+# 三方原話不做單一因果、概念拆層、結尾給驗證／失效條件、
+# 留言只問一題二選一。不學：末日恐慌標題、喊單、直播導流。
+
+SELF_LEARNING_RULE = (
+    "自我學習結構（2026-12-17）：開頭用已驗證衝突數字＋歷史錨點＋"
+    "真問題；先講清楚已知／未知／推測，不把恐慌寫成確定結論；"
+    "同一事件至少呈現反方或分歧（三方原話：警告方／技術方／市場方，"
+    "各標出處日期），不做單一因果；概念先拆層再談影響"
+    "（例：錢包被偷≠比特幣網路被攻破）；一個生活比喻貫穿全片"
+    "（鎖／房子樓層／水／帳本），雙主持一人講比喻一人追問；"
+    "結尾給驗證清單與失效條件（什麼情況會改變看法），不給買賣點；"
+    "標題禁用末日恐慌與喊單詞（歸零、血洗、一切都結束、入市機會、"
+    "抄底、核彈級、最後警告等）；留言只問一題具體二選一，"
+    "不問買賣、不放導流連結。"
+)
+
+HYPE_PHRASES = (
+    "歸零", "血洗", "一切都結束", "入市機會", "抄底", "核彈級",
+    "最後警告", "末日", "崩盤了", "完蛋了", "going to 0",
+    "final warning", "just crashed",
+)
+
+
+def check_title_no_hype(title):
+    """標題末日恐慌／喊單詞檢查（阻擋級）。"""
+    text = str(title or "").lower()
+    flagged = [p for p in HYPE_PHRASES if p.lower() in text]
+    return {
+        "ok": not flagged,
+        "flagged_phrases": flagged,
+        "reason": ("標題含恐慌／喊單詞：" + "、".join(flagged)) if flagged else "",
+    }
+
+
+_CRITERION_MARKERS = ("看三個", "看兩個", "證據", "訊號", "條件", "判準",
+                      "為什麼", "怎麼判斷", "觀察", "數據")
+_HISTORICAL_MARKERS = ("上次", "以來", "歷史", "去年", "2022", "2020",
+                       "2018", "最慘", "最高", "最低", "紀錄")
+
+
+def check_opening_evidence_structure(opening_text):
+    """開頭：衝突數字＋（歷史錨點）＋問題＋判準預告。警告級。"""
+    text = str(opening_text or "")[:800]
+    has_number = bool(_NUMBER_RE.search(text))
+    has_question = any(m in text for m in _QUESTION_MARKERS)
+    has_criterion = any(m in text for m in _CRITERION_MARKERS)
+    has_anchor = any(m in text for m in _HISTORICAL_MARKERS)
+    missing = []
+    if not has_number:
+        missing.append("衝突數字")
+    if not has_question:
+        missing.append("真問題")
+    if not has_criterion:
+        missing.append("判準預告")
+    return {
+        "ok": not missing,
+        "has_number": has_number, "has_question": has_question,
+        "has_criterion": has_criterion, "has_historical_anchor": has_anchor,
+        "reason": ("開頭缺" + "、".join(missing)) if missing else "",
+    }
+
+
+_INVALIDATION_MARKERS = ("改變看法", "失效", "觀察條件", "驗證條件",
+                         "如果出現", "什麼情況", "接下來看", "下一個驗證")
+
+
+def check_invalidation_condition(full_text):
+    """結論須附失效／驗證條件，不給買賣點。警告級。"""
+    text = str(full_text or "")
+    ok = any(m in text for m in _INVALIDATION_MARKERS)
+    return {"ok": ok,
+            "reason": "" if ok else "缺失效／驗證條件（什麼情況會改變看法）"}
+
+
+_COUNTERPOINT_MARKERS = ("反方", "另一派", "分歧", "冷靜派", "懷疑派",
+                         "緊急派", "不過", "但是", "另一種解釋", "不一定")
+
+
+def check_counterpoint(full_text):
+    """至少呈現反方／分歧，不做單一因果。警告級。"""
+    text = str(full_text or "")
+    ok = any(m in text for m in _COUNTERPOINT_MARKERS)
+    return {"ok": ok, "reason": "" if ok else "缺反方／分歧觀點"}
+
+
+def check_comment_question(text):
+    """置頂留言：一題具體問題、無買賣字眼、無連結。"""
+    body = str(text or "")
+    problems = []
+    if "？" not in body and "?" not in body:
+        problems.append("缺具體問題")
+    if body.count("？") + body.count("?") > 1:
+        problems.append("問題超過一題")
+    if any(w in body for w in ("買入", "賣出", "進場", "抄底", "清倉")):
+        problems.append("含買賣字眼")
+    if "http://" in body or "https://" in body:
+        problems.append("含導流連結")
+    return {"ok": not problems,
+            "reason": "留言問題不合格：" + "、".join(problems) if problems else ""}
