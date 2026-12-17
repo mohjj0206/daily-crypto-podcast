@@ -21,8 +21,18 @@
   ]
 }
 
-規則（Mo 2026-12-16 定版，程式強制）：
-- 圖層：白牆背景 -> 電視螢幕卡 -> 人物（含手，前層蓋電視）-> 字幕。
+規則（Mo 2026-12-16 定版、2026-12-17 下一版優化，程式強制）：
+- 圖層順序固定 LAYER_ORDER：白牆 -> 電視卡 -> 人物（含手，永遠
+  壓在電視卡與電視框之上）-> 字幕；暈影/反光不得蓋手。
+- 動作流暢：片段銜接 CROSSFADE_SECONDS 交叉淡化（前段延續幀與
+  後段開頭幀 smoothstep 混合，不凍結、不硬切跳針）；同片段講述
+  手勢相位連續（plan_clip_positions 同 clip 接續播放不回跳）。
+- 電視字放大：標題/行字/頁尾字級下限（CARD_*_FONT_MIN），量測
+  溢出才縮小且不低於下限；卡行數上限 CARD_MAX_LINES。
+- 圖卡多樣化：帶 spec 數據的卡自動從老莫 25 種技巧子集選型
+  （assign_card_techniques），同集卡型不重複、資料不足不硬上；
+  範圍指標（恐懼貪婪/MVRV 等）必帶範圍條＋方向標籤＋現值標記，
+  純文字卡帶 indicator 也畫範圍條，不再單調文字卡。
 - 同集同衣服；動作調配（Mo 2026-12-17）：主姿勢正視前方＋手勢＋
   身體律動佔絕大多數（正視講述 ≥80%）；滑手機只偶爾一次，整段
   最多 TAP_PHONE_MAX_COUNT 次、每次 ≤TAP_PHONE_MAX_SECONDS 秒
@@ -98,6 +108,19 @@ GESTURE_MAX_SECONDS = 4.8    # 單一動作上限，超過切下一個不循環�
 # 講述輪替：皆正視鏡頭（explain/open 臉朝鏡頭、palm_up 攤手講述、
 # point_screen 指螢幕）；nod/think_down 會低頭，不進講述輪替。
 TALK_ROTATION = ("explain_left", "palm_up", "open_hands", "point_screen")
+
+# ---- 下一版優化常數（Mo 2026-12-17，v4 不改、下一版生效）----
+LAYER_ORDER = ("wall", "tv_card", "person", "subtitle")  # 手永遠在電視之上
+CROSSFADE_SECONDS = 0.22   # 片段銜接交叉淡化（約 7 幀@30fps）
+CARD_TITLE_FONT, CARD_TITLE_FONT_MIN = 60, 48
+CARD_LINE_FONT, CARD_LINE_FONT_MIN = 56, 44
+CARD_FOOTER_FONT, CARD_SOURCE_FONT = 42, 30
+CARD_MAX_LINES = 5
+RANGE_BAR_HEIGHT = 186     # 範圍條帶高度（標題/方向標籤/色帶/現值）
+# 同片段講述手勢相位連續：這些手勢共用同一支片段，銜接時接續
+# 播放不回跳起點；tap_phone/point_screen 動作語意明確，固定窗起點。
+CONTINUITY_GESTURES = ("explain_left", "open_hands", "nod",
+                       "palm_up", "settle", "think_down")
 
 
 def voice_chain(pitch: float) -> str:
@@ -208,14 +231,23 @@ def normalize_spec(spec: dict) -> dict:
                     f"screen_cards[{ci}] 未知 indicator "
                     f"{indicator.get('key')!r}")
             spec.setdefault("indicator", indicator)
+        if len(clines) > CARD_MAX_LINES:
+            raise ValueError(
+                f"screen_cards[{ci}] 行數 {len(clines)} 超過上限 "
+                f"{CARD_MAX_LINES}（電視字放大後放不下，拆卡或刪行）")
         norm_cards.append({"title": str(c.get("title") or "老莫分析"),
                            "kind": str(c.get("kind") or ""),
                            "highlight": int(c.get("highlight", -1)),
                            "technique": technique,
                            "spec": spec,
+                           "indicator": indicator,
                            "lines": clines})
+    # 圖卡多樣化：數據卡自動選型、同集不重複、資料不足不硬上
+    assign_card_techniques(norm_cards)
     if not norm_cards:
-        norm_cards = [{"title": "老莫分析", "kind": "", "highlight": -1, "lines": []}]
+        norm_cards = [{"title": "老莫分析", "kind": "", "highlight": -1,
+                       "technique": None, "spec": {}, "indicator": None,
+                       "lines": []}]
         for ln in lines:
             ln["card"] = 0
     elif len(norm_cards) > 1:
@@ -291,6 +323,8 @@ def gesture_schedule(timeline) -> list:
                 _c, cs, ce, _o = GESTURES[g]
                 cap = min(GESTURE_MAX_SECONDS, ce - cs)
                 piece_end = min(settle_start, t + cap)
+                if settle_start - piece_end < 0.35:
+                    piece_end = settle_start  # 尾巴太短併入本段不跳針
                 emit(t, piece_end, g, line)
                 t = piece_end
             emit(settle_start, seg_end, "settle", line)
@@ -300,6 +334,8 @@ def gesture_schedule(timeline) -> list:
                 _c, cs, ce, _o = GESTURES[g]
                 cap = min(GESTURE_MAX_SECONDS, ce - cs)  # 不循環重播
                 piece_end = min(seg_end, t + cap)
+                if seg_end - piece_end < 0.35:
+                    piece_end = seg_end  # 尾巴太短併入本段不跳針
                 emit(t, piece_end, g, line)
                 t = piece_end
         if line.get("is_last_chunk", True) and line["pause_after"] > 0.05:
@@ -320,6 +356,115 @@ def gesture_clip(gesture: str, outfit: str):
     clip = GESTURES[gesture]
     assert clip[3] == outfit, f"同集衣服必須同一套：{gesture} 是 {clip[3]}"
     return clip
+
+
+def smoothstep(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def crossfade_alpha(frame_index: int, total_frames: int) -> float:
+    """銜接交叉淡化權重（新段幀佔比）：0->1 smoothstep，單調遞增。
+    第 0 幀全為前段延續幀，最後一幀全為新段，之後不再混合。"""
+    if total_frames <= 1:
+        return 1.0
+    return smoothstep(frame_index / (total_frames - 1))
+
+
+def plan_clip_positions(segments, outfit: str) -> list:
+    """為每段決定 (clip, 起始秒, speed)（動作相位對齊，Mo 2026-12-17）。
+
+    - 同 clip 的講述手勢（CONTINUITY_GESTURES）接續上一段播放位置，
+      律動連續不回跳；只有會超出片段窗尾（含交叉淡化延續幀）才
+      回到窗起點，跳點由交叉淡化吸收。
+    - tap_phone/point_screen 固定窗起點（動作語意不可漂移），且不
+      更新講述連續位置。
+    - settle 長段（結尾正視）固定窗起點，避免接停頓段進度低頭。
+    """
+    plans = []
+    clip_pos: dict[str, float] = {}
+    for start, end, gesture, _line in segments:
+        dur = max(0.0, end - start)
+        clip, cs, ce, _o = gesture_clip(gesture, outfit)
+        speed = 0.75 if gesture == "think_down" else 1.0
+        need = dur * speed + CROSSFADE_SECONDS
+        if gesture in CONTINUITY_GESTURES \
+                and not (gesture == "settle" and dur >= 1.5):
+            # 連續範圍＝同 clip 全部手勢窗的聯集（explain_left 播到
+            # open_hands 區是同一段連續動作，不算跳針）
+            windows = [v for v in list(GESTURES.values())
+                       + list(HOODIE_FALLBACK.values()) if v[0] == clip]
+            lo = min(v[1] for v in windows)
+            hi = max(v[2] for v in windows)
+            pos = clip_pos.get(clip, cs)
+            if pos < lo or pos + need > hi:
+                pos = cs
+            clip_pos[clip] = pos + dur * speed
+        else:
+            pos = cs
+        plans.append((clip, pos, speed))
+    return plans
+
+
+def fit_font_size(text: str, max_width: float, start: int, floor: int,
+                  measure) -> int:
+    """字級由 start 往下量測縮小，永不低於 floor（電視字放大下限）。
+    measure(text, size) -> 像素寬。溢出到 floor 仍過寬時回 floor，
+    由呼叫端記錄（不靜默縮到看不見）。"""
+    size = start
+    while size > floor and measure(text, size) > max_width:
+        size -= 2
+    return max(size, floor)
+
+
+def _card_has_chart_data(card: dict) -> bool:
+    """技巧卡數據門檻：series 至少 2 個數值點或 events 至少 2 筆。
+    資料不足不硬上圖表（回 False，維持文字/範圍條卡）。"""
+    spec = card.get("spec") or {}
+    series = [x for x in spec.get("series") or []
+              if isinstance(x, dict)
+              and isinstance(x.get("value"), (int, float))]
+    events = [x for x in spec.get("events") or [] if isinstance(x, dict)]
+    return len(series) >= 2 or len(events) >= 2
+
+
+def assign_card_techniques(cards: list) -> list:
+    """圖卡多樣化（Mo 2026-12-17）：老莫 25 種技巧子集自動選型。
+
+    - 未指定 technique 但帶足夠 spec 數據的卡：choose_for_line 選型。
+    - 同集卡型不重複：已用技巧從可用子集扣除；劇本明寫重複卡型
+      時改選其他技巧，選不到就降為文字/範圍條卡（不重複、不失敗）。
+    - 資料不足（series<2 且 events<2）不硬上，維持原卡。
+    """
+    from media.presentation_capability import choose_for_line, line_techniques
+    used: list[str] = []
+    for card in cards:
+        tech = card.get("technique")
+        if tech and tech not in used:
+            used.append(tech)
+            continue
+        if tech and tech in used:
+            print(f"[laomo] 卡型 {tech} 同集重複，改選其他技巧",
+                  file=sys.stderr)
+            card["technique"] = None
+            tech = None
+        if not tech and _card_has_chart_data(card):
+            remaining = tuple(t for t in line_techniques("laomo")
+                              if t not in used)
+            try:
+                pick = choose_for_line(
+                    "laomo", dict(card.get("spec") or {}),
+                    used_this_episode=[f"{t}/full" for t in used],
+                    techniques=remaining)
+            except (RuntimeError, ValueError) as e:
+                print(f"[laomo] 技巧選型失敗維持文字卡：{e}",
+                      file=sys.stderr)
+                continue
+            card["technique"] = pick["chart_type"]
+            used.append(pick["chart_type"])
+            print(f"[laomo] 電視卡自動選型 {pick['chart_type']}"
+                  f"（{pick['reason']}）")
+    return cards
 
 
 def subtitle_chunks(text: str, max_chars: int = SUBTITLE_MAX_CHARS) -> list[str]:
@@ -445,76 +590,155 @@ def _font(sz: int, bold: bool = True):
     raise FileNotFoundError("找不到 CJK 字型，請安裝 fonts-noto-cjk")
 
 
+def _measure(text: str, size: int) -> float:
+    from PIL import Image, ImageDraw
+    return ImageDraw.Draw(Image.new("RGB", (8, 8))).textlength(
+        text, font=_font(size))
+
+
+def card_font_sizes(card: dict) -> dict:
+    """電視卡字級（Mo 2026-12-17 放大）：標題 60、行字 56 起，
+    量測溢出才縮小，下限標題 48/行字 44，永不縮到看不見。"""
+    title = fit_font_size(card["title"], SW - 380, CARD_TITLE_FONT,
+                          CARD_TITLE_FONT_MIN, _measure)
+    line = CARD_LINE_FONT
+    for ln in card["lines"]:
+        line = min(line, fit_font_size(ln["text"], SW - 150,
+                                       CARD_LINE_FONT,
+                                       CARD_LINE_FONT_MIN, _measure))
+    return {"title": title, "line": line,
+            "footer": CARD_FOOTER_FONT, "source": CARD_SOURCE_FONT}
+
+
+def trim_technique_image(img, size):
+    """技巧圖去白邊放大：1920x1080 技巧幀含大面積安全邊，直接
+    contain 進電視區字會縮到看不見。先裁到內容 bbox 再 contain
+    放進目標區，標籤字級有效放大約一倍。"""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    bg = a[4, 4]
+    mask = (np.abs(a - bg).max(2) > 18)
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return img.resize(size)
+    x0, x1 = max(0, xs.min() - 24), min(img.width, xs.max() + 24)
+    y0, y1 = max(0, ys.min() - 24), min(img.height, ys.max() + 24)
+    cropped = img.crop((int(x0), int(y0), int(x1), int(y1)))
+    scale = min(size[0] / cropped.width, size[1] / cropped.height)
+    resized = cropped.resize(
+        (max(1, round(cropped.width * scale)),
+         max(1, round(cropped.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGB", size, NAVY)
+    canvas.paste(resized, ((size[0] - resized.width) // 2,
+                           (size[1] - resized.height) // 2))
+    return canvas
+
+
 def screen_card_image(card: dict, reveal: float = 1.0):
+    """電視卡（1200x700，透視貼上螢幕）：技巧圖/範圍條/放大文字行。
+    版面由上而下：標題列 -> 技巧圖（若有）-> 文字行 -> 範圍條
+    （indicator 必畫，含方向標籤與現值標記）或 kind 頁尾圖。"""
     from PIL import Image, ImageDraw
     from media.presentation_capability import count_up_text
     img = Image.new("RGB", (SW, SH), NAVY)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, SW, 96], fill=(9, 18, 40))
-    d.text((48, 24), card["title"], font=_font(46), fill=WHITE)
-    d.text((SW - 300, 34), "幣圈報報整理", font=_font(26, False), fill=MUTED)
+    sizes = card_font_sizes(card)
+    d.rectangle([0, 0, SW, 112], fill=(9, 18, 40))
+    d.text((44, (112 - sizes["title"]) // 2 - 4), card["title"],
+           font=_font(sizes["title"]), fill=WHITE)
+    src = "幣圈報報整理"
+    d.text((SW - 44 - _measure(src, sizes["source"]), 40), src,
+           font=_font(sizes["source"], False), fill=MUTED)
+
+    indicator = card.get("indicator") or (card.get("spec") or {}).get(
+        "indicator")
+    line_h = sizes["line"] + 30
+    lines_h = line_h * len(card["lines"])
+    range_h = RANGE_BAR_HEIGHT if indicator else 0
+    footer_h = 0 if (card.get("technique") or indicator) else 120
+    y = 132
     if card.get("technique"):
-        # 數據幕：技巧庫繪製（逐項揭示/count-up 由 emphasis 驅動），
-        # 貼進標題下方電視區；reveal 完成後數字與查證值一致。
         from media.presentation_capability import render_technique
         spec = dict(card.get("spec") or {})
+        spec.pop("indicator", None)  # 範圍條在卡面全寬大字另畫
+        spec.pop("indicators", None)
         spec.setdefault("title_zh", card["title"])
         spec.setdefault("source_note", "幣圈報報整理")
-        tech_h = SH - 330 if card["lines"] else SH - 220
-        tech = render_technique(
-            spec, card["technique"], size=(SW - 72, tech_h),
-            emphasis=0.3 + 0.7 * min(1.0, max(0.0, reveal)))
-        img.paste(tech, (36, 116))
+        tech_h = max(230, SH - y - lines_h - range_h - 28)
+        tech = trim_technique_image(render_technique(
+            spec, card["technique"], size=(1920, 1080),
+            emphasis=0.3 + 0.7 * min(1.0, max(0.0, reveal))),
+            (SW - 72, tech_h))
+        img.paste(tech, (36, y))
         d = ImageDraw.Draw(img)
-    # 技巧卡行文字放圖下方不壓圖；純文字卡照原版面
-    y = (116 + (SH - 330) + 24) if card.get("technique") else 150
+        y += tech_h + 18
+    if not card.get("technique") and card["lines"]:
+        avail = SH - y - range_h - footer_h - 24
+        line_h = max(line_h, min(132, avail // len(card["lines"])))
+        y += max(0, (avail - line_h * len(card["lines"])) // 2)
     n = max(len(card["lines"]), 1)
     for i, ln in enumerate(card["lines"]):
         p = min(1.0, max(0.0, reveal * n - i))
         if p > 0:
-            x = 48 + int((1 - p) * 60)
+            x = 44 + int((1 - p) * 60)
             if i == card["highlight"]:
-                d.rounded_rectangle([36, y - 10, SW - 36, y + 72], 14, fill=CARD)
-                d.rectangle([36, y - 10, 46, y + 72], fill=AMBER)
-            # 數字 count-up（Mo 2026-12-16）：揭示中數字滾動，
-            # p=1 時原文呈現，查證數字一字不差。
-            d.text((x + 16, y), count_up_text(ln["text"], p),
-                   font=_font(40), fill=COLORS[ln["color"]])
-        y += 92
-    gy = SH - 92
-    kind = "" if card.get("technique") else card["kind"]
-    if kind == "gauge":
-        d.arc([60, gy - 40, 220, gy + 90], 180, 360, fill=RED, width=14)
-        d.line([140, gy + 25, 86, gy - 18], fill=WHITE, width=8)
-        d.text((250, gy - 6), "恐懼指數", font=_font(34), fill=RED)
-    elif kind == "flow":
-        d.text((60, gy - 6), "交易所", font=_font(34), fill=MUTED)
-        d.line([230, gy + 16, 420, gy + 16], fill=GREEN, width=10)
-        d.polygon([(420, gy + 2), (420, gy + 30), (452, gy + 16)], fill=GREEN)
-        d.text((480, gy - 6), "冷錢包（囤幣）", font=_font(34), fill=GREEN)
-    elif kind == "trend":
-        d.line([(60, gy + 40), (200, gy + 10), (340, gy + 34), (480, gy + 22),
-                (620, gy + 26)], fill=GREEN, width=8, joint="curve")
-        d.text((660, gy - 6), "磨底 → 緩步修復", font=_font(34), fill=GREEN)
-    elif kind == "rings":
-        for r, c in [(52, CYAN), (36, AMBER), (20, GREEN)]:
-            d.ellipse([140 - r, gy + 20 - r, 140 + r, gy + 20 + r],
-                      outline=c, width=7)
-        d.text((230, gy - 6), "內圈 · 中圈 · 外圈", font=_font(34), fill=MUTED)
-    elif kind == "water":
-        d.rectangle([60, gy - 30, 110, gy + 50], outline=MUTED, width=5)
-        d.rectangle([64, gy + 8, 106, gy + 46], fill=CYAN)
-        d.text((140, gy - 6), "穩定幣水位", font=_font(34), fill=CYAN)
-    elif kind == "half":
-        d.pieslice([60, gy - 44, 190, gy + 86], 90, 270, fill=AMBER)
-        d.text((230, gy - 6), "主流解讀：只同意一半", font=_font(34), fill=AMBER)
-    elif kind == "bars":
-        for i, hgt in enumerate([46, 70, 34]):
-            d.rectangle([60 + i * 70, gy + 50 - hgt, 104 + i * 70, gy + 50],
-                        fill=[RED, RED, AMBER][i])
-        d.text((300, gy - 6), "股跌 · 恐慌升 · 殖利率高", font=_font(34), fill=MUTED)
-    elif kind == "check":
-        d.text((60, gy - 14), "✓ 條件先講明，看到就調整", font=_font(36), fill=AMBER)
+                d.rounded_rectangle(
+                    [32, y - 8, SW - 32, y + sizes["line"] + 14], 14,
+                    fill=CARD)
+                d.rectangle([32, y - 8, 44, y + sizes["line"] + 14],
+                            fill=AMBER)
+            d.text((x + 18, y), count_up_text(ln["text"], p),
+                   font=_font(sizes["line"]), fill=COLORS[ln["color"]])
+        y += line_h
+    if indicator:
+        from media.indicator_ranges import draw_range_bar
+        ry = SH - range_h - 14
+        d.rectangle([24, ry - 10, SW - 24, SH - 12], fill=(9, 18, 40))
+        draw_range_bar(img, (48, ry, SW - 48, SH - 18),
+                       indicator["key"], float(indicator["value"]),
+                       title_size=38, label_size=28)
+        d = ImageDraw.Draw(img)
+    elif footer_h:
+        gy = SH - 104
+        kind = card["kind"]
+        ff = _font(sizes["footer"])
+        if kind == "gauge":
+            d.arc([60, gy - 46, 240, gy + 100], 180, 360, fill=RED, width=16)
+            d.line([150, gy + 27, 90, gy - 22], fill=WHITE, width=9)
+            d.text((270, gy - 8), "恐懼指數", font=ff, fill=RED)
+        elif kind == "flow":
+            d.text((60, gy - 8), "交易所", font=ff, fill=MUTED)
+            d.line([260, gy + 18, 470, gy + 18], fill=GREEN, width=11)
+            d.polygon([(470, gy + 2), (470, gy + 34), (506, gy + 18)],
+                      fill=GREEN)
+            d.text((530, gy - 8), "冷錢包（囤幣）", font=ff, fill=GREEN)
+        elif kind == "trend":
+            d.line([(60, gy + 46), (220, gy + 10), (380, gy + 38),
+                    (540, gy + 24), (700, gy + 30)], fill=GREEN, width=9,
+                   joint="curve")
+            d.text((740, gy - 8), "磨底 → 緩步修復", font=ff, fill=GREEN)
+        elif kind == "rings":
+            for r, c in [(58, CYAN), (40, AMBER), (22, GREEN)]:
+                d.ellipse([150 - r, gy + 22 - r, 150 + r, gy + 22 + r],
+                          outline=c, width=8)
+            d.text((250, gy - 8), "內圈 · 中圈 · 外圈", font=ff, fill=MUTED)
+        elif kind == "water":
+            d.rectangle([60, gy - 34, 118, gy + 56], outline=MUTED, width=6)
+            d.rectangle([65, gy + 8, 113, gy + 51], fill=CYAN)
+            d.text((150, gy - 8), "穩定幣水位", font=ff, fill=CYAN)
+        elif kind == "half":
+            d.pieslice([60, gy - 50, 205, gy + 95], 90, 270, fill=AMBER)
+            d.text((250, gy - 8), "主流解讀：只同意一半", font=ff, fill=AMBER)
+        elif kind == "bars":
+            for i, hgt in enumerate([52, 80, 38]):
+                d.rectangle([60 + i * 80, gy + 56 - hgt, 110 + i * 80,
+                             gy + 56], fill=[RED, RED, AMBER][i])
+            d.text((330, gy - 8), "股跌 · 恐慌升 · 殖利率高", font=ff,
+                   fill=MUTED)
+        elif kind == "check":
+            d.text((60, gy - 10), "✓ 條件先講明，看到就調整", font=ff,
+                   fill=AMBER)
     glare = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
     ImageDraw.Draw(glare).polygon(
         [(SW * 0.55, 0), (SW * 0.85, 0), (SW * 0.45, SH), (SW * 0.2, SH)],
@@ -576,16 +800,39 @@ def _clean_chair(frame_rgb):
     return Image.fromarray(a.astype(np.uint8))
 
 
+def person_mask_array(rgb, quad_mask):
+    """人物（含手）像素遮罩（Mo 2026-12-17 手圖層最高）。
+
+    電視螢幕是深藍、電視框近黑；手/皮膚/貓面/衣服是暖色或中亮。
+    舊版把暗部一律當電視，陰影中的手與手邊緣被卡片/框吃掉。
+    新規則：暖色像素（R 明顯大於 B）永遠是人物，即使很暗；
+    其餘非深藍、非近黑像素也是人物；遮罩再膨脹 3px 把手邊緣
+    與陰影 fringe 一起蓋回卡上。回傳 bool 陣列（與 quad 同形）。
+    """
+    import numpy as np
+    o = np.asarray(rgb).astype(np.int16)
+    r, g, b = o[:, :, 0], o[:, :, 1], o[:, :, 2]
+    warm = (r > b + 18) & (r >= 34)
+    tv = ((b > r + 12) & (o.max(2) < 110)) | (o.max(2) < 42)
+    person = (quad_mask > 0) & (~tv | warm)
+    for _ in range(3):  # 膨脹 3px：手邊緣/陰影不被電視框壓住
+        p = np.pad(person, 1)
+        person = (p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1]
+                  | p[1:-1, :-2] | p[1:-1, 2:])
+    return person & (quad_mask > 0)
+
+
 def _person_over_screen(frame, original, screen_mask):
-    """人物前層：把原片段進入螢幕區的人物像素蓋回電視卡上，羽化 2px。"""
+    """人物前層（圖層 person > tv_card）：原片段人物像素蓋回電視
+    卡與電視框之上，羽化 2px。呼叫端須在暈影/字幕之前、卡片之後。"""
     import numpy as np
     from PIL import Image, ImageFilter
-    o = np.asarray(original.crop(SCREEN_BBOX)).astype(np.int16)
-    tv = ((o[:, :, 2] > o[:, :, 0] + 12) & (o.max(2) < 95)) | (o.max(2) < 42)
-    fg = np.asarray(screen_mask.crop(SCREEN_BBOX)) > 0
-    m = Image.fromarray(((fg & ~tv) * 255).astype(np.uint8)).filter(
-        ImageFilter.GaussianBlur(2))
-    frame.paste(original.crop(SCREEN_BBOX), SCREEN_BBOX[:2], m)
+    crop = original.crop(SCREEN_BBOX)
+    quad = np.asarray(screen_mask.crop(SCREEN_BBOX))
+    m = Image.fromarray(
+        (person_mask_array(np.asarray(crop), quad) * 255).astype(
+            np.uint8)).filter(ImageFilter.GaussianBlur(2))
+    frame.paste(crop, SCREEN_BBOX[:2], m)
     return frame
 
 
@@ -697,75 +944,82 @@ def render_video(plan: dict, timeline, total: float, narration: Path,
     for s0, e0, g0, _ln in segments:
         print(f"[laomo] action {s0:7.2f}-{e0:7.2f} {g0}", flush=True)
 
-    clip_pos: dict[str, float] = {}
+    # 動作流暢（Mo 2026-12-17）：相位對齊排程 + 銜接交叉淡化。
+    # 每段多解 CROSSFADE 秒延續幀，下一段開頭與之 smoothstep 混合
+    # （前段動作繼續動、新段淡入，不凍結不硬切）；總幀數不變，
+    # 音訊同步不受影響。圖層：wall -> tv_card -> person（含手）
+    # -> 暈影 -> subtitle，手永遠壓在電視卡/框之上。
+    plans = plan_clip_positions(segments, plan["outfit"])
+    xf_frames = max(2, int(round(CROSSFADE_SECONDS * FPS)))
     frame_bytes = 1216 * 672 * 3
-    for start, end, gesture, line in segments:
+    prev_tail: list = []
+
+    def compose_base(raw: bytes, t_now: float, ci: int):
+        local = t_now - card_start[ci]
+        slide = smoothstep((local - 0.2) / 0.6)
+        reveal = smoothstep((local - 0.5) / 1.6)  # 逐項揭示 <=2s
+        native = _clean_chair(Image.frombytes("RGB", (1216, 672), raw))
+        original = native.resize((W, H), Image.BILINEAR)
+        frame = original.copy()
+        card_img = warped_card(ci, round(slide * 10) / 10,
+                               round(reveal * 16) / 16)
+        frame.paste(card_img.crop(SCREEN_BBOX), SCREEN_BBOX[:2],
+                    screen_mask.crop(SCREEN_BBOX))
+        return _person_over_screen(frame, original, screen_mask)
+
+    for seg_i, ((start, end, gesture, line), (clip, pos, speed)) in \
+            enumerate(zip(segments, plans)):
         dur = end - start
         if dur <= 0:
             continue
-        clip, cs, ce, _o = gesture_clip(gesture, plan["outfit"])
         clip_path = clips_dir / f"{clip}.mp4"
         if not clip_path.exists():
             raise FileNotFoundError(f"片段庫缺檔：{clip_path}")
-        pos = clip_pos.get(gesture, cs)
-        if pos + dur > ce:
-            pos = cs
-        if gesture == "settle" and dur >= 1.5:
-            pos = cs  # 結尾正視段從片段起點播，不接停頓段進度
-        clip_pos[gesture] = pos + dur
-        speed = 0.75 if gesture == "think_down" else 1.0
-        vf = f"fps={FPS},scale=1216:672" + (f",setpts=PTS/{speed}" if speed != 1 else "")
+        vf = f"fps={FPS},scale=1216:672" + (
+            f",setpts=PTS/{speed}" if speed != 1 else "")
+        n_frames = int(round(dur * FPS))
+        tail_n = xf_frames if seg_i < len(segments) - 1 else 0
         dec = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-stream_loop", "-1",
-             "-ss", str(pos), "-t", str(dur * speed + 0.5),
+             "-ss", str(pos),
+             "-t", str((dur + CROSSFADE_SECONDS) * speed + 0.5),
              "-i", str(clip_path), "-vf", vf,
              "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
             stdout=subprocess.PIPE)
         assert dec.stdout is not None
-        # 字幕＝本塊文字（逐塊合成、時間軸實測對齊，不按字數估算）
-        chunks = [line["text"]]
-        bounds = [(start, end)]
         ci = line["card"]
         last = None
-        for k in range(int(round(dur * FPS))):
+        tail: list = []
+        for k in range(n_frames + tail_n):
             raw = dec.stdout.read(frame_bytes)
             if len(raw) >= frame_bytes:
                 last = raw
             if last is None:
                 break
             t_now = start + k / FPS
-            local = t_now - card_start[ci]
-            slide = min(1.0, max(0.0, (local - 0.2) / 0.6))
-            slide = slide * slide * (3 - 2 * slide)
-            # 逐項揭示 ≤2s（Mo 2026-12-16）：滑入後 1.6s smoothstep
-            # 逐項出現＋數字 count-up，不再 6 秒慢慢浮現。
-            _rp = min(1.0, max(0.0, (local - 0.5) / 1.6))
-            reveal = _rp * _rp * (3 - 2 * _rp)
-            native = _clean_chair(Image.frombytes("RGB", (1216, 672), last))
-            original = native.resize((W, H), Image.BILINEAR)
-            frame = original.copy()
-            card_img = warped_card(ci, round(slide * 10) / 10,
-                                   round(reveal * 16) / 16)
-            frame.paste(card_img.crop(SCREEN_BBOX), SCREEN_BBOX[:2],
-                        screen_mask.crop(SCREEN_BBOX))
-            frame = _person_over_screen(frame, original, screen_mask).convert("RGBA")
+            base = compose_base(last, t_now, ci)
+            if k >= n_frames:  # 延續幀留給下一段交叉淡化
+                tail.append(base)
+                continue
+            if prev_tail and k < len(prev_tail):
+                base = Image.blend(prev_tail[k], base,
+                                   crossfade_alpha(k, len(prev_tail)))
+            frame = base.convert("RGBA")
             frame.alpha_composite(vig_rgba)
-            sub_text = chunks[-1]
-            for (a, b), chunk in zip(bounds, chunks):
-                if a <= t_now < b:
-                    sub_text = chunk
-                    break
+            sub_text = line["text"]
             if sub_text not in sub_cache:
                 sub_cache[sub_text] = subtitle_image(sub_text)
             frame.alpha_composite(sub_cache[sub_text])
             if t_now > total - 0.8:  # 結尾輕淡出，接片尾不硬切
                 f = max(0.0, (total - t_now) / 0.8)
-                frame = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)),
-                                    frame, f)
+                frame = Image.blend(
+                    Image.new("RGBA", (W, H), (0, 0, 0, 255)), frame, f)
             enc.stdin.write(frame.convert("RGB").tobytes())
         dec.kill()
         dec.wait()
-        print(f"[laomo] seg {gesture} card={ci} {dur:.2f}s", flush=True)
+        prev_tail = tail
+        print(f"[laomo] seg {gesture} card={ci} {dur:.2f}s "
+              f"clip={clip}@{pos:.2f}", flush=True)
     enc.stdin.close()
     if enc.wait() != 0:
         raise RuntimeError("ffmpeg 編碼老莫段失敗")
