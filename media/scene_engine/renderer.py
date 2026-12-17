@@ -324,7 +324,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                     "end_seconds": round(_te, 3),
                     "text": trans_text,
                 })
-            timeline.advance(intro_dur)  # 插入的品牌片頭，無字幕
+            # 片頭字幕補品牌行，避免 10 秒字幕空窗（2026-12-18 自檢）。
+            _is = timeline.cursor
+            timeline.advance(intro_dur)
+            evs.append(
+                f"Dialogue: 0,{media_engine.fmt_ass_t(_is)},"
+                f"{media_engine.fmt_ass_t(_is + intro_dur)},Default,,0,0,0,,"
+                "{\\q2\\an2\\pos(960,1062)}幣圈報報")
+            subtitle_timeline.append({
+                "segment": len(subtitle_timeline) + 1,
+                "start_seconds": round(_is, 3),
+                "end_seconds": round(_is + intro_dur, 3),
+                "text": "幣圈報報",
+            })
             if resume_file:
                 timeline.advance(resume_lead)  # 淡入中，無聲無字幕
                 _rs, _re = timeline.append(resume_role, resume_dur)
