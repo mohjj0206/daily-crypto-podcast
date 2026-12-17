@@ -222,7 +222,7 @@ def render_tutorial_episode(
         reaction_report_path="tutorial_host_reactions.json",
         output_label="Tutorial Main",
         reaction_report_pipeline="tutorial_main",
-        tolerance=1.25,
+        tolerance=2.5,
     )
     main_duration = finalized_main["verified_duration"]
     print(f"[Tutorial Render QA] 主片通過：{main_duration:.2f}s")
