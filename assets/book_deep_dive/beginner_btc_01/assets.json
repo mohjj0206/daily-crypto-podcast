@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "pipeline": "book_deep_dive",
+ "episode_id": "beginner_btc_01",
+ "source_sha256": null,
+ "assets": [
+  {
+   "id": "beginner_supply_curve",
+   "file": "assets/book_deep_dive/beginner_btc_01/supply_curve.png",
+   "chapter": 1,
+   "anchor_text": "關鍵來了：記帳獎勵每四年左右砍半一次，這叫減半。二零零九年每頁獎勵五十顆，後來變二十五、十二點五、六點二五，二零二四年減半後只剩三點一二五顆。",
+   "duration_seconds": 20,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "data",
+   "research_notes": "自製供給曲線圖，數據依減半排程計算。"
+  },
+  {
+   "id": "beginner_history_timeline",
+   "file": "assets/book_deep_dive/beginner_btc_01/history_timeline.png",
+   "chapter": 2,
+   "anchor_text": "把時間軸拉開看：二零一二、二零一六、二零二零、二零二四，四次減半，全部照著二零零九年寫好的時間表發生。價格漲過、跌過、被罵過，但發行規則一次都沒有被喊停，也沒有被偷改。",
+   "duration_seconds": 20,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "timeline",
+   "research_notes": "自製歷史時間軸。"
+  },
+  {
+   "id": "beginner_halving_bars",
+   "file": "assets/book_deep_dive/beginner_btc_01/halving_bars.png",
+   "chapter": 6,
+   "anchor_text": "第二步，搜尋比特幣減半倒數。畫面上會看到距離下次減半還剩多少個區塊，換算日期大約在二零二八年。",
+   "duration_seconds": 18,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "data",
+   "research_notes": "自製減半獎勵圖。"
+  },
+  {
+   "id": "beginner_practice_steps",
+   "file": "assets/book_deep_dive/beginner_btc_01/practice_steps.png",
+   "chapter": 6,
+   "anchor_text": "觀念講完，來實作，拿手機跟著我做。第一步，打開瀏覽器搜尋比特幣區塊瀏覽器，隨便選一個公開的數據站，畫面上會看到已挖出數量，約兩千萬顆出頭。",
+   "duration_seconds": 22,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "process",
+   "research_notes": "自製實作步驟示意圖，非網站截圖，圖上已標示步驟示意。"
+  }
+ ]
+}

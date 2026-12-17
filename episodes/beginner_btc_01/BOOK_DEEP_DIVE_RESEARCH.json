@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "episode_id": "beginner_btc_01",
+ "research_as_of": "2026-12-18",
+ "book": {
+  "title_zh": "比特幣新手10堂課 第1堂：比特幣是什麼？為什麼總量只有2,100萬顆",
+  "title_original": "Bitcoin Beginner Course Lesson 1",
+  "author": "幣圈報報編輯部（以太喵主講）",
+  "publisher": "幣圈報報",
+  "publication_date": "2026-12-18",
+  "editorial_focus": "台灣新手從零認識比特幣：是什麼、2100萬顆與減半、堅持精神與完整歷史、三大誤解、量子威脅與凍結中本聰幣爭議、實作三步自己查公開帳本。教育分享，非投資建議。"
+ },
+ "editorial_policy": {
+  "format": "beginner_course",
+  "series_title": "比特幣新手10堂課",
+  "intro_title": "課程簡介",
+  "intro_lines": [
+   "第1堂：比特幣是什麼？",
+   "總量2,100萬顆與堅持精神"
+  ],
+  "yt_title": "比特幣新手10堂課 第1堂｜比特幣是什麼？為什麼總量只有2,100萬顆，17年沒改過",
+  "closing_title": "第1堂複習：三個重點帶回家",
+  "target_minutes": 20,
+  "target_minutes_range": [
+   15,
+   20
+  ],
+  "split_at_minutes": 30,
+  "accepted_duration_minutes": {
+   "min": 14,
+   "max": null
+  },
+  "narration_target_chars": {
+   "min": 5000,
+   "max": 7000
+  },
+  "estimated_chars_per_second": 4.1,
+  "branding_seconds_reserved": 31.5,
+  "host_a": "比特汪",
+  "host_b": "以太喵",
+  "paraphrase_and_commentary_only": true,
+  "no_long_copyrighted_excerpts": true,
+  "duration_acceptance": "minimum_only_no_upper_limit",
+  "pacing": "新手節奏：情境鋪墊開頭、概念先比喻、比特汪複述確認、段落過場、好書深潛聽書語速約240-250字/分，寧可略長不要趕。"
+ },
+ "claims": [
+  {
+   "claim": "比特幣總量上限約2,100萬顆，區塊獎勵每210,000個區塊減半，約2140年發行完畢。",
+   "classification": "protocol_rule",
+   "source_ids": [
+    "halving_ref",
+    "supply_ref"
+   ]
+  },
+  {
+   "claim": "2024年第四次減半後區塊獎勵為3.125 BTC，下一次減半約2028年、獎勵1.5625 BTC。",
+   "classification": "protocol_rule",
+   "source_ids": [
+    "halving_ref"
+   ]
+  },
+  {
+   "claim": "約170萬顆早期P2PK幣公鑰暴露於鏈上，量子威脅下有凍結/限流草案（BIP-361、Hourglass），皆為草案未生效；2026-12九位開發者將抗量子簽名列最優先、對凍結不表態。",
+   "classification": "post_publication_technical_research",
+   "source_ids": [
+    "quantum_debate",
+    "quantum_debate2"
+   ]
+  },
+  {
+   "claim": "比特幣固定供給不保證價格上漲；共識消散時價值可歸零。",
+   "classification": "editorial_analysis",
+   "source_ids": [
+    "supply_ref"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "halving_ref",
+   "title": "Bitcoin halving dates",
+   "publisher": "coinwatchnow（引 bitcoin.org）",
+   "url": "https://coinwatchnow.com/articles/bitcoin-halving-dates/",
+   "source_type": "reference",
+   "used_for": [
+    "減半日期與獎勵",
+    "2100萬上限"
+   ],
+   "limitations": "二手整理，規則本身以協議為準。"
+  },
+  {
+   "id": "supply_ref",
+   "title": "Why is the Bitcoin supply limited?",
+   "publisher": "Blockstream Help Center",
+   "url": "https://help.blockstream.com/education/economics/bitcoin-economics/why-is-the-bitcoin-supply-limited",
+   "source_type": "reference",
+   "used_for": [
+    "供給上限機制",
+    "減半排程"
+   ],
+   "limitations": "教育文件。"
+  },
+  {
+   "id": "quantum_debate",
+   "title": "Freeze Satoshi's Coins? Inside Bitcoin's BIP-361 Debate",
+   "publisher": "Vault Capital",
+   "url": "https://vaultcapital.com.br/en/blog/freeze-satoshis-coins-inside-bitcoins-bip-361-debate",
+   "source_type": "research_summary",
+   "used_for": [
+    "BIP-361草案狀態",
+    "九位開發者聲明",
+    "兩派論點"
+   ],
+   "limitations": "整理至2026-12-08，草案狀態可能變動。"
+  },
+  {
+   "id": "quantum_debate2",
+   "title": "Freezing Satoshi-Era Bitcoin: The Quantum Proposals",
+   "publisher": "bittery.io",
+   "url": "https://bittery.io/posts/satoshi-era-bitcoin-freeze-debate-explained",
+   "source_type": "research_summary",
+   "used_for": [
+    "Hourglass限流方案",
+    "各方立場"
+   ],
+   "limitations": "彙整性說明。"
+  }
+ ],
+ "fact_check_notes": [
+  "中本聰持有量約110萬顆為統計估計，口播須用『估計』措辭。",
+  "量子威脅為未來風險，不得宣稱已可破解；凍結方案全為草案、未生效。",
+  "教育分享非投資建議，不喊買賣、不預測價格。",
+  "實作段查公開數據，不涉及任何個人帳號。"
+ ]
+}

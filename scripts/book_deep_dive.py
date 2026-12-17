@@ -552,6 +552,14 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("bitcoin hardware wallet self custody spot bitcoin ETF futures brokerage trading", "process_flow"),
             ("post quantum cryptography NIST cybersecurity research long term investing risk management", "timeline_steps"),
         ),
+        "beginner_btc_01": (
+            ("bitcoin coin macro photography blockchain network nodes ledger bookkeeping", "process_flow"),
+            ("2008 financial crisis wall street newspaper printing press pizza bitcoin history timeline", "timeline_steps"),
+            ("railway fork diverging tracks crowd debate conference padlock chain security", "comparison"),
+            ("gold bars vault calculator coins budgeting stone inscription rules", "evidence"),
+            ("quantum computer laboratory golden chandelier balance scale justice", "comparison"),
+            ("person checking blockchain explorer laptop countdown timer magnifying glass screen", "process_flow"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
@@ -611,10 +619,12 @@ def build_part_package(part: dict, research: dict, *, episode_number: int) -> di
     part_title = str(part.get("part_title") or book_title)
     episode_id = str(part.get("episode_id") or research.get("episode_id") or EPISODE_ID)
     visuals = _episode_visuals(episode_id)
+    _policy = (research or {}).get("editorial_policy") or {}
+    _intro_title = str(_policy.get("intro_title") or "書本簡介")
     if part.get("book_intro"):
         slides = [{
-            "big": "書本簡介", "chapter_title": "書本簡介",
-            "lines": [book_title, "作者、出版背景、內容主軸與閱讀價值"],
+            "big": _intro_title, "chapter_title": _intro_title,
+            "lines": list(_policy.get("intro_lines") or [book_title, "作者、出版背景、內容主軸與閱讀價值"]),
             "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
             "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
             "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": part["book_intro"],
@@ -651,9 +661,9 @@ def build_part_package(part: dict, research: dict, *, episode_number: int) -> di
         "topic_title": part_title[:40],
         "topic_summary": str(book.get("editorial_focus") or f"從《{book_title}》出發，理解加密產業、金融制度與全球監管的交會。"),
         "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
-        "yt_title": f"好書深潛 EP{episode_number}｜{book_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{book_title}",
+        "yt_title": str(_policy.get("yt_title") or (f"好書深潛 EP{episode_number}｜{book_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{book_title}")),
         "opening": part.get("opening") or [],
-        "closing_title": f"讀完《{book_title}》，今天應該帶走什麼？",
+        "closing_title": str(_policy.get("closing_title") or f"讀完《{book_title}》，今天應該帶走什麼？"),
         "closing": part.get("closing") or [],
         "slides": slides,
     }
@@ -729,9 +739,11 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
             f"字元範圍（目標 {target_minutes} 分鐘）；請在腳本階段補寫或精簡，不得靠拉長停頓充時。"
         )
 
+    _policy = editorial_policy
+    _intro_title = str(_policy.get("intro_title") or "書本簡介")
     slides = [{
-        "big": "書本簡介", "chapter_title": "書本簡介",
-        "lines": [str((research.get("book") or {}).get("title_zh") or "本集選書"), "作者、出版背景、內容主軸與閱讀價值"],
+        "big": _intro_title, "chapter_title": _intro_title,
+        "lines": list(_policy.get("intro_lines") or [str((research.get("book") or {}).get("title_zh") or "本集選書"), "作者、出版背景、內容主軸與閱讀價值"]),
         "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
         "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
         "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": book_intro,
@@ -772,9 +784,9 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "topic_title": topic[:40],
         "topic_summary": str(book.get("editorial_focus") or f"從《{book_title}》出發，理解加密產業、金融制度與全球監管的交會。"),
         "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
-        "yt_title": f"好書深潛 EP{episode_number}｜{book_title}",
+        "yt_title": str(_policy.get("yt_title") or f"好書深潛 EP{episode_number}｜{book_title}"),
         "opening": opening,
-        "closing_title": f"讀完《{book_title}》，今天應該帶走什麼？",
+        "closing_title": str(_policy.get("closing_title") or f"讀完《{book_title}》，今天應該帶走什麼？"),
         "closing": closing,
         "slides": slides,
     }
