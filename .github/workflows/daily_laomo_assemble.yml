@@ -51,6 +51,9 @@ on:
       - 'scripts/assemble_daily_laomo.py'
       - 'assets/laomo/sample_laomo_segment.json'
       - 'tests/test_laomo_assembly.py'
+      - 'tests/test_laomo_next.py'
+      - 'media/presentation_capability.py'
+      - 'media/indicator_ranges.py'
 
 concurrency:
   group: daily-laomo-assemble-${{ github.ref }}
@@ -76,7 +79,7 @@ jobs:
           ffmpeg -version | head -1
 
       - name: Unit tests (plan rules)
-        run: python3 -m unittest tests.test_laomo_assembly -v
+        run: python3 -m unittest tests.test_laomo_assembly tests.test_laomo_next -v
 
       - name: Download daily artifact
         if: ${{ inputs.daily_run_id != '' }}
@@ -168,6 +171,17 @@ jobs:
               -of default=noprint_wrappers=1 out/daily_with_laomo.mp4
           } | tee out/acceptance.txt >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Extract acceptance frames (hand layer / TV font / cards)
+        run: |
+          set -euo pipefail
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/laomo_segment.mp4)
+          for pct in 15 45 75; do
+            T=$(python3 -c "print(f'{$DUR * $pct / 100:.2f}')")
+            ffmpeg -y -v error -ss "$T" -i out/laomo_segment.mp4 \
+              -frames:v 1 "out/laomo-frame-${pct}pct.png"
+          done
+          ls -la out/laomo-frame-*.png
+
       - name: Upload final video and reports
         uses: actions/upload-artifact@v4
         with:
@@ -178,4 +192,5 @@ jobs:
             out/laomo_segment.mp4
             out/laomo_segment.mp4.report.json
             out/acceptance.txt
+            out/laomo-frame-*.png
           retention-days: 7
