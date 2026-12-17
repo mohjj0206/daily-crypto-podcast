@@ -9,6 +9,7 @@ if os.environ.get("MAIN_VIDEO_ID"):
         tags=["比特幣","BTC","Shorts","幣圈報報"], privacy_status=os.environ.get("YT_PRIVACY_STATUS","public"))
     print(f"::notice title=shorts::{sid}")
     raise SystemExit(0)
+skip_shorts = os.environ.get("SKIP_SHORTS") == "true"
 res = upload_episode_outputs(
     yt,
     main_video_path=os.environ["MAIN_MP4"],
@@ -20,11 +21,15 @@ res = upload_episode_outputs(
     is_test=False, privacy_status=os.environ.get("YT_PRIVACY_STATUS","public"),
     publish_engagement=True,
     engagement_comment="六成比特幣在虧損，你覺得這是底部，還是還沒跌完？留言講你的看法。",
-    short_video_path=os.environ["SHORTS_MP4"],
+    short_video_path=None if skip_shorts else os.environ["SHORTS_MP4"],
     short_title=os.environ["SHORTS_TITLE"],
     short_description="{main_video_url}\n六成比特幣在虧損，ETF連四天流出，底部到了嗎？完整分析在正片。\n本內容為公開資訊整理，不構成投資建議。\n#Shorts #比特幣 #BTC #幣圈報報",
     short_tags=["比特幣","BTC","Shorts","幣圈報報"],
 )
 print("RESULT", res)
+unlist_id = os.environ.get("UNLIST_VIDEO_ID", "")
+if unlist_id and res.get("main_video_id") and unlist_id != res["main_video_id"]:
+    yt.videos().update(part="status", body={"id": unlist_id, "status": {"privacyStatus": "unlisted", "selfDeclaredMadeForKids": False}}).execute()
+    print(f"::notice title=unlisted_old::{unlist_id}")
 with open(os.environ.get("GITHUB_STEP_SUMMARY","/dev/null"),"a") as f:
-    f.write(f"主片 https://www.youtube.com/watch?v={res['main_video_id']}\nShorts https://youtube.com/shorts/{res['short_video_id']}\n")
+    f.write(f"主片 https://www.youtube.com/watch?v={res['main_video_id']}\nShorts https://youtube.com/shorts/{res.get('short_video_id')}\n")
