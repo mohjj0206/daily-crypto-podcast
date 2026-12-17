@@ -434,6 +434,11 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             overlap = item_categories & set(categories)
             if not overlap:
                 continue
+            # 只靠 leverage_risk 類別、關鍵字零命中者不配（台積電段
+            # 配到金庫磚牆、冷錢包的根源）：寧可降級圖卡，不硬湊無關素材。
+            if overlap == {"leverage_risk"} and \
+                    keyword_scores.get(item.id, 0.0) <= 0:
+                continue
             score = (4.0 * len(overlap)
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
                      + (1.0 if item.type == "video" else 0.0)
