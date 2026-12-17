@@ -302,6 +302,109 @@ def _amount_context(text: str, start: int, end: int) -> str:
     return ""
 
 
+
+# 意義標籤（Mo 2026-12-18）：圖卡每行必須是「意義＋數字」——是什麼錢、
+# 誰的、哪段時間。只寫資產名＋數字（BTC 2.816億／1.379億）觀眾無法
+# 解讀。意義只從數字所在子句抽（主體＋動作＋期間），抽不到回空字串，
+# 上層不上卡，絕不拿泛用詞（金額／數量／市值）充數。
+_SUBJECTS = ("比特幣選擇權", "美國現貨比特幣ETF", "現貨比特幣ETF", "比特幣ETF", "以太幣ETF",
+             "富達", "貝萊德", "灰度", "ARK", "交易所", "大戶", "巨鯨",
+             "機構", "散戶", "穩定幣", "泰達幣", "以太幣", "比特幣",
+             "聯準會", "歐洲央行", "英國央行", "日本央行", "美國政府",
+             "上市公司", "礦工", "長期持有者", "短期持有者")
+_ACTIONS = (("淨流出", "淨流出"), ("淨流入", "淨流入"), ("流出", "流出"),
+            ("流入", "流入"), ("搬走", "淨流出"), ("提領", "提領"),
+            ("加了", "增持"), ("增持", "增持"), ("買進", "買進"),
+            ("買入", "買進"), ("賣出", "賣出"), ("拋售", "拋售"),
+            ("清算", "清算"), ("爆倉", "爆倉"), ("差距拉開到", "差距"),
+            ("差距", "差距"), ("總市值", "總市值"), ("市值", "市值"),
+            ("供給", "供給"), ("持有", "持有"), ("募資", "募資"),
+            ("損失", "損失"), ("成交額", "成交額"), ("買盤", "買盤"), ("撤了", "流出"), ("鎖倉", "鎖倉"),
+            ("選擇權到期", "選擇權到期"), ("偷走", "被偷損失"),
+            ("還剩", "池中剩餘"), ("到期", "到期金額"))
+_SPANS = (("五天合計", "五天合計"), ("連續第五天", "連五天"),
+          ("連五天", "連五天"), ("五天", "五天"), ("一週", "一週"),
+          ("單日", "單日"), ("24小時", "24小時"), ("七天", "七天"),
+          ("30天", "30天"), ("今年以來", "今年以來"))
+
+
+def meaning_context(text: str, start: int, end: int, kind: str,
+                    asset: str | None) -> str:
+    """從數字所在子句組意義標籤；抽不到回 ''（上層不上卡）。"""
+    clause_start = max(text.rfind(c, 0, start) for c in "。；;！？\n") + 1
+    # 子句再切逗號：主體/動作只看數字前同一逗號段，避免前段主體串台；
+    # 但「五天合計10.59億」前段的 ETF 主體在前一逗號段，需回看全句。
+    seg_start = max(clause_start,
+                    max(text.rfind(c, clause_start, start) for c in "，、") + 1)
+    seg = text[seg_start:start]
+    clause = text[clause_start:start]
+    after = text[end:end + 10]
+    asset_zh = ASSET_ZH.get(asset, "") if asset else ""
+
+    if kind == KIND_INDEX:
+        return ""
+    if kind in (KIND_PRICE_USD, KIND_DATE_PRICE):
+        return f"{asset_zh}價格" if asset_zh else ""
+    if kind == KIND_PERCENT_CHANGE:
+        if not asset_zh:
+            return ""
+        span = next((lab for w, lab in _SPANS if w in seg or w in clause), "")
+        direction = "漲幅" if not any(w in seg for w in _DOWN_WORDS) else "跌幅"
+        return f"{asset_zh}{span}{direction}"
+    if kind == KIND_PERCENT_SHARE:
+        return f"{asset_zh}佔比" if asset_zh else "佔比"
+    if kind == KIND_PERCENT_POINT:
+        subj = next((x for x in _SUBJECTS if x in seg), "")
+        return f"{subj}利率變化" if subj else "利率變化"
+
+    # 金額／數量：主體（最近者）＋期間＋動作
+    subject = ""
+    best_key = (-1, 0)
+    for cand in _SUBJECTS:
+        pos = seg.rfind(cand)
+        key = (pos + len(cand), len(cand)) if pos >= 0 else (-1, 0)
+        if key > best_key:
+            best_key, subject = key, cand
+    if not subject:  # 回看全句（如五天合計的主體在前段 ETF）
+        for cand in _SUBJECTS:
+            pos = clause.rfind(cand)
+            key = (pos + len(cand), len(cand)) if pos >= 0 else (-1, 0)
+            if key > best_key:
+                best_key, subject = key, cand
+    action = next((lab for w, lab in _ACTIONS if w in seg), "")
+    if not action and "買盤" in after[:6]:
+        action = "買盤"
+    span = "" if action in ("市值", "總市值", "供給", "持有") else \
+        next((lab for w, lab in _SPANS if w in seg), "")
+    date_m = re.search(r"(\d{1,2})月(\d{1,2})日", clause)
+    subject = subject.replace("美國現貨比特幣ETF", "現貨比特幣ETF")
+    if subject in ("富達", "貝萊德", "灰度", "ARK") and action in ("流出", "流入", "淨流出", "淨流入"):
+        subject += "ETF"
+    if action == "市值" and subject in ("", "穩定幣"):
+        subject = asset_zh or subject
+    if action == "差距":
+        return "市值差距" if "市值" in clause else "差距"
+    if not action:
+        # 「泰達幣1,716億美元」主體緊貼數字且同句有市值語境
+        if subject and "市值" in clause and seg.rstrip().endswith(subject):
+            action = "市值"
+        else:
+            return ""
+    parts = []
+    if date_m and span == "單日":
+        parts.append(f"{int(date_m.group(1))}/{int(date_m.group(2))}")
+    if subject:
+        parts.append(subject)
+    if span and span not in "".join(parts):
+        parts.append(span)
+    parts.append(action)
+    label = "".join(parts)
+    # 只有動作、沒有主體也沒有期間 = 無法解讀（裸「流出」），不上卡
+    if label == action:
+        return ""
+    return label
+
+
 def _fmt(value: float) -> str:
     if value == int(value) and abs(value) < 1e15:
         return f"{int(value):,}"
@@ -415,7 +518,9 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             asset=_attribute_asset(norm, m.start(), m.end(), mentions),
             period=_period_near(norm, m.start(), m.end()),
             raw=norm[m.start():m.end()], confidence=conf,
-            start=m.start(), end=m.end(), subject=subject))
+            start=m.start(), end=m.end(), subject=subject,
+            context_zh=meaning_context(norm, m.start(), m.end(), kind,
+                _attribute_asset(norm, m.start(), m.end(), mentions))))
 
     # 4) 美元：價格 vs 金額
     usd_patterns = [
@@ -462,8 +567,10 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
                 period=_period_near(norm, m.start(), m.end()) if kind == KIND_AMOUNT_USD else None,
                 raw=norm[m.start():m.end()], confidence=conf,
                 start=m.start(), end=m.end(), qualifier=qualifier,
-                context_zh=_amount_context(norm, m.start(), m.end())
-                if kind == KIND_AMOUNT_USD else ""))
+                context_zh=meaning_context(norm, m.start(), m.end(),
+                                           kind, asset)
+                if kind == KIND_AMOUNT_USD else
+                meaning_context(norm, m.start(), m.end(), kind, asset)))
 
     # 5) 幣量／數量：85.3萬枚、3萬人、120家公司、5,000個地址
     for m in re.finditer(
@@ -481,7 +588,10 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
             asset=_attribute_asset(norm, m.start(), m.end(), mentions),
             period=_period_near(norm, m.start(), m.end()),
             raw=norm[m.start():m.end()], confidence=0.9,
-            start=m.start(), end=m.end(), qualifier=qualifier))
+            start=m.start(), end=m.end(), qualifier=qualifier,
+            context_zh=meaning_context(
+                norm, m.start(), m.end(), KIND_COUNT,
+                _attribute_asset(norm, m.start(), m.end(), mentions))))
 
     # 6) 倍數
     for m in re.finditer(rf"({_NUM})\s*倍", norm):
