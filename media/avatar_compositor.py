@@ -252,7 +252,7 @@ def mux_speaker_avatars(
     _scale_ass_font_sizes(subtitle_path, 0.80)
     subtitle = escape_filter_path(subtitle_path)
     filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
-    avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.135))) * 1.2))
+    avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.165))) * 1.2))
     avatar_size = max(2, avatar_size - avatar_size % 2)
     # Center enlarged hosts inside the physical lower 20% footer.
     footer_top = round(int(video_height) * 0.80)
