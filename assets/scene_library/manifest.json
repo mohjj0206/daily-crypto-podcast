@@ -1493,8 +1493,7 @@
       "sha256": "6388f7f53f55f6b068e6a8e0e16c88e47b7903635db3102aad3d2fb564e157ac",
       "verified_frames": "目視：黑白歷史照片，金庫牆面堆滿金條，無浮水印",
       "categories": [
-        "central_bank",
-        "leverage_risk"
+        "central_bank"
       ]
     },
     {
@@ -1863,7 +1862,6 @@
       "height": 1279,
       "sha256": "f3c69a68b2fd73763e858d5a6a3da6e2395bb7c6581cc0e24a86b1cd81ea8bdb",
       "categories": [
-        "leverage_risk",
         "sentiment",
         "central_bank"
       ]
