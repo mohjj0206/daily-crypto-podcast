@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
+from scripts.stale_artifact_gate import assert_public_fresh, stamp_fields
 from scripts.text import clean_slide_title
 from scripts.youtube_metadata import REPORTING_POSITIONING, with_reporting_disclaimer
 from media.ffmpeg_utils import verify_media_output
@@ -91,6 +92,7 @@ def write_publish_bundle(
         "first_comment": first_comment,
         "qa_report_path": qa_report_path,
         "chapters": validate_chapters(chapters),
+        **stamp_fields(),
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)
@@ -869,6 +871,7 @@ def _insert_video(youtube, path, title, description, tags, asset="影片", priva
     privacy = str(privacy_status or "unlisted").strip().lower()
     if privacy not in {"public", "unlisted", "private"}:
         raise ValueError(f"不支援的 YouTube 隱私狀態：{privacy!r}")
+    assert_public_fresh(path, privacy, asset=asset)
     safe_title = _safe_title(title)
     safe_description = _safe_description(description)
     safe_tags = _safe_tags(tags)
