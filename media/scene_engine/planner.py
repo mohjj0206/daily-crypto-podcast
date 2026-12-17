@@ -136,17 +136,24 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
         if len(amounts) < 2:
             return None
         series = []
-        seen_labels: dict[str, int] = {}
-        for i, n in enumerate(amounts):
+        seen_labels: set[str] = set()
+        for n in amounts:
             label = (n.context_zh or n.subject
                      or ASSET_ZH.get(n.asset, n.asset or "金額"))
+            # 泛用項目名（市值/流出）加資產名區分，禁止「市值（2）」
+            # 這類佔位編號上畫面（2026-12-18 自檢缺陷）。
+            asset_zh = ASSET_ZH.get(n.asset, "") if n.asset else ""
+            if asset_zh and label in ("市值", "總市值", "流出", "流入",
+                                      "淨流出", "淨流入", "金額", "持有金額"):
+                label = f"{asset_zh}{label}"
             if label in seen_labels:
-                seen_labels[label] += 1
-                label = f"{label}（{seen_labels[label]}）"
-            else:
-                seen_labels[label] = 1
+                continue  # 同標籤重複條只留第一條，不編號湊數
+            seen_labels.add(label)
             series.append({"label": label, "value": n.value,
-                           "display": n.label_zh, "highlight": i == 0})
+                           "display": n.label_zh,
+                           "highlight": not series})
+        if len(series) < 2:
+            return None
         return {"chart_type": "amount_compare", "title_zh": "金額對比",
                 "series": series, "source_note": source_note}
     if "vote" in groups:
@@ -313,7 +320,8 @@ def presentation_spec_for_scene(scene: dict) -> dict:
     categories = scene_categories(scene.get("text") or "", slide_title)
     label = (_CATEGORY_ZH.get(categories[0]) if categories else "") \
         or slide_title or "本集重點"
-    series = [{"label": label if i == 0 else f"重點 {i + 1}",
+    # 標籤用主題名，不用「重點 2/3」佔位字（2026-12-18 自檢缺陷）。
+    series = [{"label": label,
                "value": None, "display": clause,
                "text": clauses[i + 1] if i + 1 < len(clauses) else "",
                "highlight": i == 0}
@@ -329,6 +337,51 @@ def _estimate_duration(segment: dict) -> float:
     if duration:
         return float(duration)
     return max(2.0, len(str(segment.get("text") or "")) / 4.0)
+
+
+# 具名機構守衛（2026-12-18 自檢）：旁白點名特定央行/機構時，
+# 素材只能是該機構本身，禁止同類別其他機構建築/人物亂配
+# （歐央行配聯準會講台、英央行配華盛頓、日央行配台北101）。
+_INSTITUTIONS = {
+    "ecb": (("歐洲央行", "ecb", "拉加德"), ("歐洲央行", "ecb", "法蘭克福")),
+    "boe": (("英國央行", "英格蘭銀行", "英國意外", "英國利率", "英國不升息"), ("英格蘭銀行", "英國央行", "倫敦")),
+    "boj": (("日本央行", "日本銀行", "植田"), ("日本央行", "日本銀行", "boj", "東京")),
+    "fed": (("聯準會", "美聯儲", "華許"), ("聯準會", "美聯儲", "federal reserve")),
+    "sec": (("sec", "證券交易委員會"), ("sec", "證券交易委員會")),
+    "capitol": (("美國國會", "國會大廈"), ("國會", "capitol", "congress")),
+}
+# 具名機構段禁止出現的其他地標/人物素材標記
+_FOREIGN_LANDMARKS = ("台北101", "華盛頓紀念碑", "白宮", "鮑爾", "powell",
+                      "財政部", "金條", "金庫")
+
+
+def _named_institutions(text: str) -> set[str]:
+    low = str(text or "").lower()
+    return {k for k, (triggers, _) in _INSTITUTIONS.items()
+            if any(t.lower() in low for t in triggers)}
+
+
+def _institution_ok(item, text: str) -> bool:
+    named = _named_institutions(text)
+    if not named:
+        return True
+    marks = " ".join([str(getattr(item, "id", "")),
+                      " ".join(getattr(item, "entities", []) or []),
+                      " ".join(getattr(item, "keywords", []) or [])]).lower()
+    # 素材屬於被點名機構 -> 放行
+    for k in named:
+        if any(m.lower() in marks for m in _INSTITUTIONS[k][1]):
+            return True
+    # 素材屬於其他具名機構或外國地標/舊主席 -> 擋下
+    for k, (_, asset_marks) in _INSTITUTIONS.items():
+        if k not in named and any(m.lower() in marks for m in asset_marks):
+            return False
+    if any(m.lower() in marks for m in _FOREIGN_LANDMARKS):
+        return False
+    # 其他央行類素材（美元鈔票/金條/他國央行建築）不配具名機構段
+    if "central_bank" in (getattr(item, "categories", []) or []):
+        return False
+    return True
 
 
 def plan_episode(segments: list[dict], library: Library | None, *,
@@ -389,6 +442,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                                 min_score=3 if allow_weak else 6)
         if not matches:
             return None
+        matches = [m for m in matches if _institution_ok(m.item, text)]
+        if not matches:
+            return None
         matches = rank_matches(matches)
         # 實體命中優先；否則分數接近時偏好影片（動態素材為主體）
         entity = [m for m in matches if m.has_entity_hit]
@@ -433,6 +489,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 continue
             overlap = item_categories & set(categories)
             if not overlap:
+                continue
+            if not _institution_ok(item, f"{slide_title} {text}"):
                 continue
             # 只靠 leverage_risk 類別、關鍵字零命中者不配（台積電段
             # 配到金庫磚牆、冷錢包的根源）：寧可降級圖卡，不硬湊無關素材。
