@@ -341,9 +341,10 @@ def _record_tutorial_card(browser, index, card, duration, chart_markup, broll_pa
 from media.avatar_compositor import mux_tutorial_avatars as _mux_tutorial_avatars_impl
 
 
-def _mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end):
+def _mux_tutorial_avatars(video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end, reaction_intervals=None):
     return _mux_tutorial_avatars_impl(
         video_path, audio_path, output_path, speaker_intervals, intro_dur, speech_end,
+        reaction_intervals=reaction_intervals,
         create_speaker_avatars=create_speaker_avatars,
         video_fps=VIDEO_FPS,
         video_crf=VIDEO_CRF,
