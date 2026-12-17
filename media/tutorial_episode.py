@@ -4,6 +4,7 @@
 from media.production_plan import ProductionPlan
 from media.tts import CHANNEL_TTS_PROFILE, write_voice_delivery_audit
 from media.episode_assembly import assemble_episode_segments
+from media.ffmpeg_utils import concat_media
 from media.timeline import NarrationTimeline
 from media.storyboard import normalize_scene
 from media.broll_policy import format_broll_attribution
