@@ -160,3 +160,19 @@
   範圍指標（恐懼貪婪/MVRV 等）必帶範圍條＋兩端方向標籤＋
   「現在在這」現值標記，純文字卡帶 indicator 也畫範圍條，
   不再純文字單調卡。
+
+## 舊產物不得直接公開（Mo 2026-12-17 09:48 CST）
+
+近期功能與簡報技巧大幅更新（34 種呈現技巧、交接、老莫段、
+字幕逐塊對齊等），2026-12-17 09:48 CST 之前產出的影片一律
+視為舊產物：不得直接公開、不得由不公開轉公開；相關影片必須
+以新管線重做並重新檢查（整片看完聽完）後才能發布。
+
+管線閘門 `scripts/stale_artifact_gate.py`：
+- `publish_bundle.json` 寫入產出戳記（produced_at/pipeline_epoch/git_sha）。
+- 所有上傳入口（`youtube_uploader._insert_video`）公開前檢查產出
+  時間；跨 run 下載 artifact 無戳記、或戳記早於紀元，公開擋下。
+  同 run 渲染＋上傳 workflow 帶 `FRESH_RENDER_IN_THIS_RUN=1`。
+- 已上傳舊片轉公開（`scripts/set_youtube_privacy.py`）依上傳時間擋下。
+- 唯一例外 Mo 本人核准：`MO_APPROVED_STALE_PUBLISH=1`。
+- unlisted/private 驗收上傳不受影響。
