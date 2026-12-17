@@ -407,7 +407,7 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
             manifest = pres_mod.render_presentation_frames(
                 scene.get("presentation_spec") or scene["chart_spec"],
                 scene["presentation"], frames_dir,
-                emphasis_at_sec=emph, fps=FPS, ramp_sec=1.2)
+                emphasis_at_sec=emph, fps=FPS, ramp_sec=2.0)
             meta["presentation"] = scene["presentation"]["combo"]
         else:
             manifest = chart_mod.render_chart_frames(
