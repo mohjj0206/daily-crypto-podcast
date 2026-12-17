@@ -275,8 +275,8 @@ def _count_up(display: str, value: float, progress: float) -> str:
         return display  # 文字卡重點（無數字）：不 count-up 成裸 0
     suffix = m.group(2)
     # 揭示剛開始時不得顯示 0.00 億這類假零值（2026-12-17 缺陷）：
-    # count-up 從 25% 起跳，畫面上的數字永遠接近真值量級。
-    progress = 0.25 + 0.75 * progress if progress > 0 else progress
+    # count-up 從 50% 起跳，畫面上的數字永遠接近真值量級。
+    progress = 0.5 + 0.5 * max(progress, 0.0)
     shown = value * progress
     # value 與 display 數值量級不同時（如 value=7e9、display="70 億"）
     # 以 display 數值為準 count-up，避免顯示天文數字。
