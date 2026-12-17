@@ -189,8 +189,12 @@ def choose_presentation(spec: dict, history: list[dict],
             penalty = score.get(combo, 0.0) * 10
             if combo in used:
                 penalty += 1000  # 同集組合不重複（硬規則，歷史權重不可蓋過）
-            if chart_type in {c.split("/")[0] for c in used}:
-                penalty += 5  # 同集同圖表類型也避開，版面換了還是不夠
+            _type_count = sum(1 for c in used_list
+                              if c.split("/")[0] == chart_type)
+            if _type_count:
+                # 同集同類型依次數加重（Mo 2026-12-18：news/quote 卡
+                # 交替重複、版型換了還是每天同一支的感覺）
+                penalty += 8 * _type_count
             if used_list and chart_type == used_list[-1].split("/")[0]:
                 penalty += 50  # 連續幕版型必須明顯不同
             # 適合度微調：同分時選性質最合、版面最穩者（決定性）
