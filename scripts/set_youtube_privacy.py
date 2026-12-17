@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import youtube_uploader
+from scripts.stale_artifact_gate import assert_existing_video_public_fresh
 
 
 def main():
@@ -25,6 +26,8 @@ def main():
         items = cur.get("items") or []
         if not items:
             raise SystemExit(f"{video_id} 找不到影片")
+        assert_existing_video_public_fresh(
+            (items[0].get("snippet") or {}).get("publishedAt"), privacy, video_id)
         status = dict(items[0].get("status") or {})
         title = items[0]["snippet"]["title"]
         print(f"{video_id} before={status.get('privacyStatus')} title={title}")
