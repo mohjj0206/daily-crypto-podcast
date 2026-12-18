@@ -22,8 +22,12 @@ on:
         type: choice
         options: ["horizontal", "vertical"]
   schedule:
-    # 每週日台灣時間 04:00；每次少量採集，避免大量／系統性下載。
-    - cron: "0 20 * * 6"
+    # Mo 2026-12-18：每天多次收集（台灣 01:00/07:00/13:00/19:00），
+    # 收集庫持續累積供所有製片線使用；每次少量、橫直交替。
+    - cron: "0 17 * * *"
+    - cron: "0 23 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 11 * * *"
 
 concurrency:
   group: pixabay-asset-collector
@@ -101,9 +105,9 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
           HF_HOME: ${{ github.workspace }}/.cache/huggingface
-          QUERY_LIMIT: ${{ inputs.query_limit || '4' }}
+          QUERY_LIMIT: ${{ inputs.query_limit || '6' }}
           MAX_ASSETS: ${{ inputs.max_assets || '4' }}
-          ORIENTATION: ${{ inputs.orientation || 'horizontal' }}
+          ORIENTATION: ${{ inputs.orientation || 'auto' }}
         run: |
           python scripts/pixabay_asset_collector.py \
             --query-limit "$QUERY_LIMIT" \
