@@ -35,14 +35,22 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
           tar -xzf .asset-library-cache/library.tar.gz -C .
           python - <<'PY'
-          import json, collections, pathlib
+          import collections, re
           import media_asset_library
-          records = media_asset_library._read_records()
-          c = collections.Counter()
+          records=[r for r in media_asset_library._read_records() if isinstance(r,dict)]
+          def has_cjk(s): return bool(re.search(r'[\u4e00-\u9fff]', str(s or '')))
+          stats=collections.Counter()
+          queries=collections.Counter(); orient=collections.Counter()
           for r in records:
-              if isinstance(r, dict):
-                  c[(str(r.get("provider") or "?"), str(r.get("media_type") or "?"))] += 1
-          total = sum(c.values())
-          parts = [f"total={total}"] + [f"{p}/{m}={n}" for (p,m),n in sorted(c.items())]
-          print("::notice title=INVENTORY::" + " ".join(parts))
+              stats['total']+=1
+              if r.get('keywords'): stats['has_keywords']+=1
+              if has_cjk(r.get('keywords')) or has_cjk(r.get('tags')) or has_cjk(r.get('title')): stats['has_cjk']+=1
+              if r.get('search_query'): stats['has_query']+=1; queries[str(r['search_query'])]+=1
+              if r.get('tags'): stats['has_tags']+=1
+              orient[str(r.get('orientation') or '?')]+=1
+          msg=' '.join(f"{k}={v}" for k,v in sorted(stats.items()))
+          msg+=' orient:'+','.join(f"{k}={v}" for k,v in orient.items())
+          msg+=' distinct_queries='+str(len(queries))
+          msg+=' top_queries:'+';'.join(f"{q}({n})" for q,n in queries.most_common(12))
+          print("::notice title=KEYWORDS::"+msg[:900])
           PY
