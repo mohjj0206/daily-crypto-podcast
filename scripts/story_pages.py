@@ -106,6 +106,10 @@ def build_pages(
         })
 
     layout_counts = assign_story_layouts(pages)
+    # 供 build_minimal_story 把非圖表 slide 版型一併寫入該線
+    # 版型歷史（Mo 2026-12-18），跨集重疊才量測得到。
+    if isinstance(story, dict):
+        story["_slide_layout_counts"] = dict(layout_counts)
     distinct_layouts = len(layout_counts)
     logger(
         "[Minimal Layout QA] 本集版型分布："
