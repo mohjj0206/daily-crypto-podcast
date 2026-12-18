@@ -51,7 +51,9 @@ def pick_technique(spec: dict, used_this_episode=None) -> dict:
     """為一幕數據選 shorts 子集技巧（同 spec 快取，同集去重由
     used_this_episode 傳入已用 combo）。選到資訊卡不可讀技巧就
     加入已用清單重選，直到落入 CARD_TECHNIQUES。"""
-    key = _spec_key(spec)
+    # 快取鍵含已用清單：同 spec 不同幕/不同集不得回同一版型
+    # （Mo 2026-12-18：Shorts 版型同樣禁止固定）。
+    key = _spec_key(spec) + "|" + ",".join(used_this_episode or [])
     if key not in _pick_cache:
         used = list(used_this_episode or [])
         for _ in range(200):
@@ -85,6 +87,22 @@ def info_card_frame(spec: dict, progress: float,
     d.rounded_rectangle([2, 2, size[0] - 2, size[1] - 2], 26,
                         fill=(13, 24, 48, 235),
                         outline=(79, 195, 247, 200), width=3)
+    # 直式版型變體（依輪替 layout）：強調邊上/左/下/四角，
+    # 不是永遠同一張卡（Mo 2026-12-18）。
+    accent = (249, 115, 22, 255)
+    variant = pick.get("layout") or "full"
+    if variant == "top_title_bottom_chart":
+        d.rounded_rectangle([2, 2, size[0] - 2, 14], 6, fill=accent)
+    elif variant == "left_chart_right_list":
+        d.rounded_rectangle([2, 2, 14, size[1] - 2], 6, fill=accent)
+    elif variant == "card_array":
+        for cx, cy in ((2, 2), (size[0] - 42, 2),
+                       (2, size[1] - 14), (size[0] - 42, size[1] - 14)):
+            d.rounded_rectangle([cx, cy, cx + 40, cy + 12], 6,
+                                fill=accent)
+    else:
+        d.rounded_rectangle([2, size[1] - 14, size[0] - 2,
+                             size[1] - 2], 6, fill=accent)
     mask = Image.new("L", inner.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle(
         [0, 0, inner.width - 1, inner.height - 1], 20, fill=255)
