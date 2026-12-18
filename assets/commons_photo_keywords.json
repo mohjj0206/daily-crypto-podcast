@@ -56,6 +56,46 @@
         "businessman speaking conference podium",
         "government capitol building dome"
       ]
+    },
+    {
+      "name": "named_people",
+      "queries": [
+        "Michael Saylor speaking",
+        "Vitalik Buterin portrait",
+        "Kevin Warsh federal reserve",
+        "Tom Lee fundstrat",
+        "Changpeng Zhao binance",
+        "Cathie Wood ark invest"
+      ]
+    },
+    {
+      "name": "central_bank_buildings",
+      "queries": [
+        "European Central Bank Frankfurt building",
+        "Bank of England building London",
+        "Bank of Japan building Tokyo",
+        "Central Bank of the Republic of China Taiwan building",
+        "Federal Reserve Eccles Building",
+        "Securities and Exchange Commission building"
+      ]
+    },
+    {
+      "name": "taiwan_landmarks",
+      "queries": [
+        "Taipei 101 skyline",
+        "Taipei financial district",
+        "Taiwan semiconductor factory",
+        "Taiwan Stock Exchange building",
+        "Taipei city street night"
+      ]
+    },
+    {
+      "name": "cold_wallet_practice",
+      "queries": [
+        "hardware wallet bitcoin",
+        "cryptocurrency wallet device",
+        "seed phrase backup steel"
+      ]
     }
   ]
 }
