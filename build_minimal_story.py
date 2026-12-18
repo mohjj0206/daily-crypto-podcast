@@ -3033,6 +3033,7 @@ def main():
         first_comment=(
             f"你對「{story['yt_title']}」這集的看法是？留言告訴比特汪與以太喵！👇"
         ),
+        meaning_gate_reasons=_meaning_reasons,
     )
 
     if not enable_yt:
