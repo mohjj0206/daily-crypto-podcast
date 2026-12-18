@@ -29,6 +29,8 @@ runs:
           assets/presentation_history_tutorial.json
           assets/presentation_history_laomo.json
           assets/asset_usage_history.json
+          assets/asset_usage_ledger.json
+          assets/video_registry.json
         key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
     - name: Pack and encrypt media asset library
@@ -69,3 +71,10 @@ runs:
       with:
         path: .asset-library-cache/
         key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Upload media library vault (persistent)
+      if: ${{ always() && inputs.test-mode != 'true' && steps.pack_media_library.outputs.ready == 'true' }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      shell: bash
+      run: python3 scripts/media_library_vault.py upload --dir .asset-library-cache
