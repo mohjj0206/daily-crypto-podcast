@@ -14,7 +14,7 @@
   Shorts 直式版型同樣輪替。
 
 ## 收集流程
-- `pixabay_asset_collector.yml`：每天 4 次（台灣 01/07/13/19 時），
+- `pixabay_asset_collector.yml`：每天 6 次（台灣 01/05/09/13/17/21 時），
   橫式/直式交替（`--orientation auto`），每次最多 6 組關鍵字、
   收 4 支影片 + Commons 照片 8 張。
 - 主題：比特幣/以太坊/山寨/穩定幣/交易所/衍生品/基礎設施/
