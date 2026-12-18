@@ -715,7 +715,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         source = Path("scripts/book_deep_dive.py").read_text(encoding="utf-8")
         self.assertIn('"CHATGPT.TXT", "CHATGPT.txt", "CHATGPT_MINI_STORY.json"', source)
         self.assertIn('"ENABLE_YOUTUBE_UPLOAD": "false"', source)
-        self.assertIn('"TEST_MODE": "true"', source)
+        self.assertIn('"TEST_MODE": os.environ.get("TEST_MODE", "true")', source)
         self.assertIn('"PYTHONDONTWRITEBYTECODE": "1"', source)
         self.assertIn('"MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json"', source)
         self.assertIn('TemporaryDirectory(prefix=".book_deep_dive_"', source)
