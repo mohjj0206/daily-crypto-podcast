@@ -117,12 +117,14 @@ class DailyEditorialQualityTests(unittest.TestCase):
         self.assertLess(primary["age_minutes"], 181)
 
     def test_daily_voice_emotions_have_distinct_pitch_and_pause_profiles(self):
-        # 第四輪收緊後情緒表（2026-12-13）：excited +2.0st、serious -1.5st
-        #（舊表 +5.0/-3.5st；第三輪 +3.0/-2.5st 實測跳變反而惡化而收回）。
+        # Mo 2026-12-15 定版：不要改變音調。情緒只留停頓差異
+        # （excited 90ms、serious 180ms），pitch/rate 一律不輸出。
         excited = presentation.build_ssml_inner("[excited]突破新高", uniform_audio_rate=True)
         serious = presentation.build_ssml_inner("[serious]風險仍然存在", uniform_audio_rate=True)
-        self.assertIn('pitch="+2.0st"', excited)
-        self.assertIn('pitch="-1.5st"', serious)
+        self.assertNotIn("pitch=", excited)
+        self.assertNotIn("pitch=", serious)
+        self.assertIn('<break time="90ms"/>', excited)
+        self.assertIn('<break time="180ms"/>', serious)
 
     def test_daily_coin_marks_are_hidden_unless_the_slide_is_about_that_asset(self):
         from media.main_renderer import _daily_coin_context
@@ -141,14 +143,16 @@ class DailyEditorialQualityTests(unittest.TestCase):
         )
 
     def test_daily_tts_uses_ssml_clause_rate_for_emotion(self):
-        # C 方案：audioConfig 只給統一 1.2x 基準，情緒的語速起伏由逐句 SSML 承擔。
-        # 第四輪收緊後 serious 為 92%/-1.5st（舊表 84%/-3.5st）。
+        # Mo 定版：統一語速（profile 1.16）＋自然停頓，逐句 SSML
+        # 不得再帶 rate/pitch 情緒標記。
         from presentation import build_ssml_inner
         self.assertEqual(DAILY_TTS_PROFILE["speaking_rate"], 1.16)
         self.assertNotIn("uniform_audio_rate", DAILY_TTS_PROFILE)
         ssml = build_ssml_inner("[serious]BTC 目前下跌 3.5%")
-        self.assertIn('rate="92%"', ssml)
-        self.assertIn('pitch="-1.5st"', ssml)
+        self.assertNotIn('rate="', ssml)
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn("<prosody", ssml)
+        self.assertIn('<break time="180ms"/>', ssml)
 
     def test_psychology_daily_format_uses_ten_visual_scenes(self):
         slides = presentation.plan_daily_slides(
