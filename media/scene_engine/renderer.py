@@ -441,27 +441,54 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     _asset_hist_path = os.environ.get(
         "ASSET_HISTORY_PATH", "assets/asset_usage_history.json")
     _asset_history = _asset_hist.load_history(_asset_hist_path)
-    # 今日即時素材優先、靜態庫備援（Mo 2026-12-18）：規劃前依當天
-    # 分鏡主題抓新素材落檔併入庫；失敗走原庫，不擋片。
-    try:
-        from media.scene_engine.fresh_materials import fetch_fresh_items
-        from media.scene_engine.library import LibraryItem
-        _recent = {aid for e in _asset_history[-3:]
-                   for aid in e.get("asset_ids") or []}
-        for _raw in fetch_fresh_items(
-                slide_titles, os.path.join(WORK_DIR, "fresh_materials"),
-                recent_ids=_recent):
-            library.items.append(LibraryItem(
-                id=_raw["id"], type="video", file=_raw["file"],
-                title_zh=_raw["title_zh"], keywords=_raw["keywords"],
-                entities=[], categories=_raw["categories"],
-                source_url=_raw["source_url"], creator=_raw["creator"],
-                license=_raw["license"], credit_line=_raw["credit_line"],
-                duration_sec=_raw["duration_sec"], path=_raw["file"]))
-    except Exception as _e:
-        print(f"[FreshMaterials] 即時素材略過（走備援庫）：{_e}")
+    # 自有收集庫優先、即時網路只補缺（Mo 2026-12-18）：先用
+    # 收集庫+種子庫規劃；真實素材占比不足或有缺素材幕，才依
+    # 當天主題即時抓、註冊入收集庫（下次直接用庫存）再重規劃。
     _plan = plan_episode(groups, library, presentation_history=_history,
                          asset_history=_asset_history)
+    if (_plan["stats"].get("needs_material_count", 0) > 0
+            or _plan["stats"].get("real_ratio", 1.0) < 0.6):
+        try:
+            from media.scene_engine.fresh_materials import fetch_fresh_items
+            from media.scene_engine.library import LibraryItem
+            _recent = {aid for e in _asset_history[-3:]
+                       for aid in e.get("asset_ids") or []}
+            _fresh = fetch_fresh_items(
+                slide_titles, os.path.join(WORK_DIR, "fresh_materials"),
+                recent_ids=_recent)
+            for _raw in _fresh:
+                try:
+                    import media_asset_library as _mal
+                    _rec = _mal.register_asset_file(
+                        _raw["file"], media_type="video", provider="Pixabay",
+                        source_id=_raw["id"], title=_raw["title_zh"],
+                        creator=_raw["creator"], source_url=_raw["source_url"],
+                        search_query=_raw["title_zh"],
+                        tags=" ".join(_raw["keywords"]),
+                        orientation="horizontal", duration_seconds=12.0,
+                        license_name="Pixabay Content License",
+                        license_status="commercial_allowed_with_restrictions",
+                        attribution_required=False, auto_reuse=True,
+                        editorial_group="Exchange and market structure")
+                    if _rec:
+                        _raw = dict(_raw, id=f"lib_{_rec['asset_key']}",
+                                    categories=["collected_library",
+                                                "fresh_daily"])
+                except Exception as _re:
+                    print(f"[FreshMaterials] 入庫失敗（仍用本集）：{_re}")
+                library.items.append(LibraryItem(
+                    id=_raw["id"], type="video", file=_raw["file"],
+                    title_zh=_raw["title_zh"], keywords=_raw["keywords"],
+                    entities=[], categories=_raw["categories"],
+                    source_url=_raw["source_url"], creator=_raw["creator"],
+                    license=_raw["license"], credit_line=_raw["credit_line"],
+                    duration_sec=_raw["duration_sec"], path=_raw["file"]))
+            if _fresh:
+                _plan = plan_episode(groups, library,
+                                     presentation_history=_history,
+                                     asset_history=_asset_history)
+        except Exception as _e:
+            print(f"[FreshMaterials] 即時補缺略過（走自有庫）：{_e}")
     scenes = _plan["scenes"]
     print(f"[SceneEngine] 幕計畫 stats：{json.dumps(_plan['stats'], ensure_ascii=False)}")
     if _plan["violations"]:
@@ -526,7 +553,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # planner violations 擋公開。理由隨回傳值交 build_and_upload
     # publish gate 裁決（正式擋上傳留預覽、test 只警告）。
     gate_reasons = verify.presentation_gate_reasons(
-        scenes, _plan["violations"])
+        scenes, _plan["violations"], asset_history=_asset_history,
+        presentation_history=_history)
     if gate_reasons:
         print(f"[SceneEngine] 呈現斷言未過（正式版擋公開）：{gate_reasons}")
     print("[SceneEngine] 幕計畫：" + json.dumps(plan_check, ensure_ascii=False))
