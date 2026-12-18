@@ -361,7 +361,7 @@ def assign_daily_layout(slide, index=0):
         # 數字含千分位逗號（47,795／3,170／1,211）與億／萬／枚單位
         # （5.709億美元、1,211枚）：舊正則認不得逗號與億／萬／枚，
         # 數據頁被誤判成引言（2026-12-13）。
-        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|RSI|倍|點|枚)",
+        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|RSI|倍|點|枚|顆)",
         context, flags=re.I,
     ):
         return "metric_spotlight"
@@ -388,13 +388,18 @@ def alternate_daily_layout(slide, current_layout):
     body = str(slide.get("body") or slide.get("content") or "")
     context = title + " " + body
     numbers = re.findall(
-        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|倍|點|枚)",
+        r"\d[\d,]*(?:\.\d+)?\s*(?:%|％|億美元|萬美元|億元|萬元|億|萬|美元|USD|倍|點|枚|顆)",
         context,
     )
     candidates = []
     if len(numbers) >= 2:
         candidates.append("metric_cards")
-    if any(word in context for word in ("新聞", "報導", "消息", "宣布", "監管", "機構", "協議")):
+    # 央行／記者會是事件型新聞（例：「日本央行今天：預期1.5%」＋植田
+    # 記者會）：只認「新聞／宣布」等詞會漏掉，alternate 找不到候選、
+    # 相鄰版型被迫重複。
+    if any(word in context for word in (
+        "新聞", "報導", "消息", "宣布", "監管", "機構", "協議", "央行", "記者會",
+    )):
         candidates.append("news_highlight")
     if re.search(r"(?:19|20)\d{2}年|\d{1,2}月\d{1,2}日|時間線|歷程|演進", context):
         candidates.append("timeline")
@@ -1707,7 +1712,7 @@ def split_continuation_layout(original_layout, chunk_items):
     elif number_count == 1:
         candidates.append("metric_spotlight")
     joined = " ".join(texts)
-    if re.search(r"時間線|歷程|演進|此前|隨後", joined):
+    if re.search(r"時間線|歷程|演進|此前|隨後|下週|本週|今天|明天|昨天|下個月|本月", joined):
         candidates.append("timeline")
     if re.search(r"流程|第一步|第二步|如何運作", joined):
         candidates.append("process_flow")
@@ -1966,6 +1971,30 @@ def split_long_slide_pages(
                 else:
                     break
             chunked[min(chunk_index, len(page_holds) - 1)].append(item)
+        # 原頁「實際渲染」版型：slide["layout"] 常為空，renderer 以語意
+        # 版型渲染；split 若拿空字串判斷分支（quote），續頁會選到與原頁
+        # 實際渲染相同的 news_highlight，連拆 3 頁全同版型。比照
+        # main_renderer 的解析順序算出原頁版型，續頁再逐頁與前一頁輪替。
+        # 語意版型以原頁完整內文判斷（renderer 看的是整頁 body）：
+        # 只看第一 chunk 會把整頁 news_highlight 誤判 quote_impact，
+        # 續頁又選回 news_highlight 與原頁同分支。
+        first_chunk_body = str(slide.get("body") or "") or "\n".join(
+            str(item.get("text") or "")
+            for item in (chunked[0] if chunked else [])
+        )
+        semantic_layout = assign_daily_layout(
+            {"title": title, "body": first_chunk_body,
+             "chart": slide.get("chart") or "",
+             "role": slide.get("role", "")},
+            index,
+        )
+        prev_page_layout = str(
+            slide.get("layout") or slide.get("layout_type") or ""
+        ).strip() or semantic_layout
+        if prev_page_layout in {
+                "impact_quote", "quote_impact", "quote", "hero", "summary",
+        } and semantic_layout != "quote_impact":
+            prev_page_layout = semantic_layout
         for page_number, (chunk_start, chunk_end) in enumerate(
             zip(boundaries[:-1], boundaries[1:])
         ):
@@ -2005,8 +2034,9 @@ def split_long_slide_pages(
                 # main_renderer 會尊重 _split_visual_variant，不再依內容
                 # 重新推導回同一版型。
                 continuation = split_continuation_layout(
-                    str(slide.get("layout") or slide.get("layout_type") or ""), chosen
+                    prev_page_layout, chosen
                 )
+                prev_page_layout = continuation
                 page["layout"] = continuation
                 page["layout_type"] = continuation
                 page["_layout_type_explicit"] = True
