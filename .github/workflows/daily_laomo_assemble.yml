@@ -126,6 +126,8 @@ jobs:
       # 電視卡選型避開近集卡型；完成後 persist 回 cache。
       - name: Prepare shared production environment
         uses: ./.github/actions/prepare-production-environment
+        with:
+          video-type: laomo
 
       - name: Build laomo segment
         env:
