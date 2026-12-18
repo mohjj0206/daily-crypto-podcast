@@ -39,7 +39,15 @@ runs:
     - name: Restore cross-episode B-roll history
       uses: actions/cache/restore@v4
       with:
-        path: assets/broll_history.json
+        path: |
+          assets/broll_history.json
+          assets/presentation_history.json
+          assets/presentation_history_book.json
+          assets/presentation_history_story.json
+          assets/presentation_history_shorts.json
+          assets/presentation_history_tutorial.json
+          assets/presentation_history_laomo.json
+          assets/asset_usage_history.json
         key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
           broll-history-v1-${{ runner.os }}-
