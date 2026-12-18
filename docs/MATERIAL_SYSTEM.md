@@ -34,8 +34,14 @@
 | 教學 | broll_engine + tutorial_assets；真實截圖另備 | tutorial 子集，分線歷史 |
 | 老莫 | 電視卡技巧子集；素材 broll_engine | laomo 子集 25 種，分線歷史 |
 
-## 庫存量
-收集庫在加密 Actions cache，本機/repo 內看不到實際數量；
-collector summary 每跑印 `library_video_count` 與主題覆蓋，
-日報 planner stats 印 `library_size/collected_asset_count/
-asset_overlap_rate/presentation_overlap_rate`。
+## 庫存量（2026-12-18 實測盤點）
+- 總計 291 項：Pixabay 影片 164 + 圖片 74 = 238 項；
+  Wikimedia Commons 照片 52 項；CoinGecko 圖 1 項。
+- 方向：橫式 255、直式 35（Shorts 直式偏少，收集已橫直交替補）。
+- 關鍵字：291 項全有英文 keywords/tags/search_query
+  （136 種查詢）；中文標籤僅 6 項，中文語意比對靠
+  scene_engine 中文展開層（英文查詢/tags → 中文語意）。
+- 盤點 workflow `media_library_inventory.yml` 每日台灣 06:30
+  自動跑，annotation 回報分類數量；也可手動 dispatch。
+- 日報 planner stats 另印 `library_size/collected_asset_count/
+  asset_overlap_rate/presentation_overlap_rate`。
