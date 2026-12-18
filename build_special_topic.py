@@ -1628,6 +1628,7 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         first_comment=(
             f"你對「{tutorial.get('title', '系統教學')}」還有哪個環節想更深入？留言告訴我們！"
         ),
+        meaning_gate_reasons=list(rendered.get("meaning_gate_reasons") or []),
     )
 
 
