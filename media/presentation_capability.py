@@ -146,13 +146,72 @@ def reset_line_episode(line: str | None = None) -> None:
         _PROCESS_USED.pop(line, None)
 
 
-def record_line_episode(line: str, date_str: str) -> list[dict]:
-    """正式產出後把本集 combo 寫入該線歷史（test 不要呼叫）。"""
+def record_line_episode(line: str, date_str: str,
+                        combos=None) -> list[dict]:
+    """正式產出後把本集 combo 寫入該線歷史（test 不要呼叫）。
+
+    combos 可補傳不經 choose_for_line 的實際版型（例如老莫劇本
+    明寫的 technique，記為 f"{technique}/full"），與程序內已用
+    清單合併去重。寫入成功後清空程序內清單，同一程序產第二支
+    （主片＋Shorts）不會把上一支 combo 重記進下一支。"""
     from media.material_system import record_line_history
-    combos = list(_PROCESS_USED.get(line) or [])
-    if not combos:
+    merged: list[str] = []
+    for combo in list(_PROCESS_USED.get(line) or []) + list(combos or []):
+        combo = str(combo).strip()
+        if combo and combo not in merged:
+            merged.append(combo)
+    if not merged:
         return []
-    return record_line_history(line, date_str, combos)
+    history = record_line_history(line, date_str, merged)
+    _PROCESS_USED.pop(line, None)
+    return history
+
+
+def taipei_now_key(prefix: str = "") -> str:
+    """歷史 episode key：台北時間 ISO 日期時間（同日多支不互相覆蓋）。"""
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone(timedelta(hours=8)))
+    stamp = now.strftime("%Y-%m-%dT%H%M%S")
+    return f"{prefix}-{stamp}" if prefix else stamp
+
+
+def record_line_episode_best_effort(line: str, episode_key: str,
+                                    combos=None,
+                                    is_test=None) -> list[dict]:
+    """產出完成點的歷史寫入（Mo 2026-12-18 收尾接線）。
+
+    best-effort：失敗只印 log、絕不擋片。test 產出不寫，避免
+    測試污染輪替；is_test 未傳時讀 TEST_MODE 環境變數。
+    RECORD_PRESENTATION_HISTORY=true 可強制寫入（好書正式渲染
+    子程序被強制 TEST_MODE=true、由父程序依正式/test 傳入），
+    =false 強制不寫。episode_key 同值重寫會取代舊紀錄（同集
+    重做），不同集必須不同 key（Shorts 一天多支用時間 key）。"""
+    import os
+    flag = os.environ.get("RECORD_PRESENTATION_HISTORY", "") \
+        .strip().lower()
+    if flag in ("0", "false", "no"):
+        print(f"[PresentationHistory] {line} 歷史寫入略過"
+              "（RECORD_PRESENTATION_HISTORY=false）")
+        return []
+    if is_test is None:
+        is_test = os.environ.get("TEST_MODE", "").strip().lower() \
+            in ("1", "true", "yes")
+    if is_test and flag not in ("1", "true", "yes"):
+        print(f"[PresentationHistory] {line} test 產出不寫版型歷史")
+        return []
+    try:
+        history = record_line_episode(line, episode_key, combos=combos)
+    except Exception as err:  # noqa: BLE001 - best-effort 不擋片
+        print(f"[PresentationHistory] {line} 版型歷史寫入失敗"
+              f"（不擋片）：{err}")
+        return []
+    if history:
+        print(f"[PresentationHistory] {line} 本集版型已寫入歷史"
+              f"（{episode_key}，共 {len(history)} 集紀錄）")
+    else:
+        print(f"[PresentationHistory] {line} 本集未用技巧版型，"
+              "無歷史可寫")
+    return history
 
 
 def choose_for_line(line: str, spec: dict, history=None,

@@ -1281,4 +1281,11 @@ window.fitShortLayout = () => {{
             ),
         },
     )
+    # 版型跨集輪替（Mo 2026-12-18）：成片完成後寫入 shorts 歷史，
+    # 下一支 choose_for_line 避開近集 combo。Shorts 一天多支，
+    # key 帶時間不互相覆蓋；test 不寫、失敗不擋片。
+    from media.presentation_capability import (
+        record_line_episode_best_effort, taipei_now_key)
+    record_line_episode_best_effort(
+        "shorts", taipei_now_key("shorts"), is_test=is_test)
     return "short.mp4"

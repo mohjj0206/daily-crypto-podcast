@@ -208,6 +208,16 @@ jobs:
           path: .cache/pixabay_manual_video
           key: pixabay-manual-video-v1-${{ runner.os }}-${{ github.run_id }}
 
+      # 版型/素材跨集歷史保存（Mo 2026-12-18）：prepare 已還原
+      # 全套歷史檔，渲染寫入 book 版型歷史後必須 persist 回
+      # cache，下一集才避得開近集版型。test_mode 不保存。
+      - name: Persist shared production media caches
+        uses: ./.github/actions/persist-production-media
+        with:
+          test-mode: ${{ inputs.test_mode && 'true' || 'false' }}
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          skip-empty-media-library: "true"
+
       - name: Run final Visual Quality 2.0 validation
         if: ${{ success() }}
         env:

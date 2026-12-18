@@ -299,6 +299,15 @@ def render_tutorial_episode(
         production_core.get_broll_manifest()
     )
     require_publish_ready("production_qa_report.json", pipeline="tutorial")
+    # 版型跨集輪替（Mo 2026-12-18）：主片完成後寫入 tutorial
+    # 歷史，下一課 choose_for_line 避開近集 combo。is_test 未傳
+    # 時讀 TEST_MODE；失敗不擋片。
+    from media.presentation_capability import (
+        record_line_episode_best_effort, taipei_now_key)
+    record_line_episode_best_effort(
+        "tutorial",
+        f"tutorial-{tutorial.get('ep_id') or 'EP'}"
+        f"-{taipei_now_key()[:10]}")
     thumb_path = write_tutorial_thumb(tutorial)
     chapters = [f"00:00 片頭"] if has_intro else []
     for start, card in zip(card_starts, cards):

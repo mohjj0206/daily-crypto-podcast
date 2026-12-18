@@ -2998,6 +2998,17 @@ def main():
     require_publish_ready("production_qa_report.json", pipeline="story")
     print("[Minimal 4/4] 輸出 metadata...")
     write_metadata(story, main_result, production_core=production_core)
+    # 版型跨集輪替（Mo 2026-12-18）：主片完成後寫入該線歷史
+    # （story 或 book，依 resolve_story_line），下一集避開近集
+    # combo。好書子程序被強制 TEST_MODE=true，正式/test 由父
+    # 程序以 RECORD_PRESENTATION_HISTORY 傳入；失敗不擋片。
+    from media.presentation_capability import (
+        record_line_episode_best_effort, resolve_story_line)
+    _history_line = resolve_story_line()
+    _episode_key = os.getenv("PRESENTATION_HISTORY_EPISODE_KEY", "").strip() \
+        or f"{_history_line}-{datetime.now(TW_TZ).strftime('%Y-%m-%d')}"
+    record_line_episode_best_effort(
+        _history_line, _episode_key, is_test=IS_TEST)
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     import youtube_uploader

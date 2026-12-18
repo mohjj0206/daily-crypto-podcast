@@ -20,6 +20,11 @@ series 交給 presentation_capability 的 shorts 直式子集
     frame.paste(info_card_frame(card, progress), (72, 1004), ...)
 progress 為該幕 0..1 進度，前 35% 做揭示（≤2 秒規則內由幕長決定，
 組裝端幕長通常 6-10 秒，揭示約 2 秒）。
+
+版型跨集輪替（Mo 2026-12-18）：組裝完成後呼叫
+record_info_card_episode() 把本支 combo 寫入 shorts 歷史，
+下一支 pick_technique/choose_for_line 避開近集版型。獨立
+Shorts 本機組裝腳本不在 repo 內，完成點由組裝端呼叫本函式。
 """
 from __future__ import annotations
 
@@ -108,6 +113,19 @@ def info_card_frame(spec: dict, progress: float,
         [0, 0, inner.width - 1, inner.height - 1], 20, fill=255)
     card.paste(inner, (12, 12), mask)
     return card
+
+
+def record_info_card_episode(episode_key: str = "",
+                             is_test: bool = False) -> list[dict]:
+    """獨立 Shorts 組裝完成後寫入 shorts 版型歷史（best-effort）。
+
+    episode_key 未傳時用台北時間 key（一天兩支不互相覆蓋）；
+    test/小樣傳 is_test=True 不寫。失敗只印 log 不擋片。"""
+    from media.presentation_capability import (
+        record_line_episode_best_effort, taipei_now_key)
+    return record_line_episode_best_effort(
+        "shorts", episode_key or taipei_now_key("shorts"),
+        is_test=is_test)
 
 
 def info_card_frames(spec: dict, steps: int = 4,

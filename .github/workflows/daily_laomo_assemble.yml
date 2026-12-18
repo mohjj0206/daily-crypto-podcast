@@ -122,6 +122,11 @@ jobs:
           echo "daily=$DAILY" >> "$GITHUB_OUTPUT"
           ffprobe -v error -show_entries format=duration -of csv=p=0 "$DAILY"
 
+      # 版型跨集歷史（Mo 2026-12-18）：還原全套歷史檔，老莫
+      # 電視卡選型避開近集卡型；完成後 persist 回 cache。
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
+
       - name: Build laomo segment
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
@@ -156,6 +161,12 @@ jobs:
             --daily "$DAILY" --laomo out/laomo_segment.mp4 \
             --out out/daily_with_laomo.mp4 \
             --outro-duration "$OUTRO_DURATION" --crossfade 0.6
+
+      - name: Persist shared production media caches
+        uses: ./.github/actions/persist-production-media
+        with:
+          test-mode: ${{ (github.event_name == 'push' || inputs.test_mode == true) && 'true' || 'false' }}
+          skip-empty-media-library: "true"
 
       - name: Acceptance report (duration / LUFS / channels)
         run: |

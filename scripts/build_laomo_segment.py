@@ -1076,6 +1076,18 @@ def main() -> int:
     }
     Path(str(out_mp4) + ".report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    # 版型跨集輪替（Mo 2026-12-18）：段落完成後寫入 laomo 歷史，
+    # 下一集 choose_for_line 避開近集卡型。劇本明寫 technique
+    # 不經 choose_for_line，一併記錄（渲染 layout 固定 full）；
+    # test-mode 不寫、失敗不擋片。
+    from media.presentation_capability import (
+        record_line_episode_best_effort, taipei_now_key)
+    _card_combos = [f"{c['technique']}/full"
+                    for c in plan["screen_cards"] if c.get("technique")]
+    record_line_episode_best_effort(
+        "laomo",
+        f"{Path(args.input).stem}-{taipei_now_key()[:10]}",
+        combos=_card_combos, is_test=args.test_mode)
     print("[laomo] done " + json.dumps(report, ensure_ascii=False))
     print(f"[laomo] Azure 用量記帳：{result.azure_chars} 字"
           f"（gTTS {result.gtts_chars} 字、silent {result.silent_chars} 字）")
