@@ -55,7 +55,12 @@ class BookDeepDiveSplitTests(unittest.TestCase):
             policy = research["editorial_policy"]
             self.assertEqual(policy["target_minutes"], 20)
             self.assertEqual(policy["target_minutes_range"], [15, 20])
-            self.assertEqual(policy["split_at_minutes"], 20)
+            if policy.get("format") == "beginner_course":
+                # 新手課一堂一集不拆（duration minimum-only、無上限）：
+                # split_at 拉到 30 避免課程被拆成上/下。
+                self.assertGreaterEqual(policy["split_at_minutes"], 30)
+            else:
+                self.assertEqual(policy["split_at_minutes"], 20)
 
     def test_episode_one_does_not_split(self):
         script, research = _load_episode("crypto_king")
@@ -137,6 +142,7 @@ class BookDeepDiveSplitTests(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "book_deep_dive.yml").read_text(encoding="utf-8")
         self.assertIn("EP03｜下一輪財富浪潮", workflow)
         self.assertIn("- '15'", workflow)
+        self.assertIn("- '16'", workflow)
         self.assertIn("- '20'", workflow)
         self.assertNotIn("- '40'", workflow)
         self.assertIn("default: '20'", workflow)
@@ -144,7 +150,7 @@ class BookDeepDiveSplitTests(unittest.TestCase):
         self.assertIn("resolve_workflow_episode_label", workflow)
         self.assertIn("publish_interval", workflow)
         self.assertIn("--check-publish-interval", workflow)
-        self.assertIn("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || '900' }}", workflow)
+        self.assertIn("BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}", workflow)
 
     def test_catalog_episode_three_is_ready(self):
         entry = next(
