@@ -3015,7 +3015,9 @@ def main():
     _episode_key = os.getenv("PRESENTATION_HISTORY_EPISODE_KEY", "").strip() \
         or f"{_history_line}-{datetime.now(TW_TZ).strftime('%Y-%m-%d')}"
     record_line_episode_best_effort(
-        _history_line, _episode_key, is_test=IS_TEST)
+        _history_line, _episode_key, is_test=IS_TEST,
+        combos=[f"slide-{name}" for name in
+                (story.get("_slide_layout_counts") or {})])
 
     # 輸出標準化發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）使用。
     import youtube_uploader
