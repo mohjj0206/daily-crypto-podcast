@@ -509,6 +509,8 @@ def test_overlong_copy_still_throws_in_real_tsx(fail_loud_self_test):
     而無法執行；場景設定階段（所有文案預算拋錯發生處）是同步純計算，
     harness 執行的是同一份轉譯後的 TSX，不需要瀏覽器。
     """
+    if "找不到 tsc" in (fail_loud_self_test.stdout + fail_loud_self_test.stderr):
+        pytest.skip("tsc (TypeScript compiler) not installed in this environment")
     assert fail_loud_self_test.returncode == 0, (
         "fail-loud 自測未通過：\n" + fail_loud_self_test.stdout + fail_loud_self_test.stderr
     )
