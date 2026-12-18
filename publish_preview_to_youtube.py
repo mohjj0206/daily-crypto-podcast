@@ -90,6 +90,13 @@ def main():
         os.environ["ARTIFACT_PRODUCED_AT"] = str(bundle["produced_at"])
     privacy = _privacy_status()
     print(f"=== 一鍵發佈預覽成片至 YouTube（隱私：{privacy}）===")
+    # 圖卡意義閘門（Mo 2026-12-18，所有 GitHub 產線）：裸數字／
+    # 泛用標籤擋公開；bundle 無閘門紀錄（舊產物）公開同樣擋下。
+    from media.meaning_gate import bundle_block_reasons
+    _meaning_blocks = bundle_block_reasons(bundle, privacy)
+    if _meaning_blocks:
+        raise RuntimeError(
+            "[Meaning Gate] 圖卡意義閘門擋公開：" + "；".join(_meaning_blocks))
 
     youtube = youtube_uploader.build_youtube_client()
     if youtube is None:
