@@ -416,7 +416,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             recent_ids.add(aid)
     # 跨集去重（Mo 2026-12-18）：近 3 集用過先硬排除，配不到才
     # 放行（素材庫只有 37 項、每集用約 20 項，硬排除到底會全降級；
-    # 放行時仍降權）。今日即時抓的新素材（fresh_daily）優先。
+    # 放行時仍降權）。自有收集庫優先（collected_library 加分），
+    # 即時網路素材只補缺、不給優先分（Mo 2026-12-18）。
 
     def rank_matches(matches):
         """依相關分數扣跨集重用懲罰排序（決定性，同輸入同輸出）。"""
@@ -424,7 +425,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             matches,
             key=lambda m: (-(m.score
                              - 3.0 * recent_penalty.get(m.item.id, 0.0)
-                             + (6.0 if "fresh_daily" in
+                             + (3.0 if "collected_library" in
                                 (getattr(m.item, "categories", []) or [])
                                 else 0.0)),
                            recent_penalty.get(m.item.id, 0.0), m.item.id))
@@ -519,7 +520,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             score = (4.0 * len(overlap)
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
                      + (1.0 if item.type == "video" else 0.0)
-                     + (6.0 if "fresh_daily" in item_categories else 0.0)
+                     + (3.0 if "collected_library" in item_categories else 0.0)
                      - 3.0 * recent_penalty.get(item.id, 0.0))
             candidates.append((-score, recent_penalty.get(item.id, 0.0),
                                item.id, item, sorted(overlap)))
@@ -905,6 +906,16 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             and "fresh_daily" in (sc["asset"].get("categories") or [])),
         "recent_reused_count": sum(
             1 for sc in scenes if sc.get("asset_id") in recent_ids),
+        "collected_asset_count": sum(
+            1 for sc in scenes if sc.get("asset")
+            and "collected_library" in (sc["asset"].get("categories") or [])),
+        "asset_overlap_rate": __import__(
+            "media.material_system", fromlist=["overlap_rate"]).overlap_rate(
+            [sc["asset_id"] for sc in scenes if sc.get("asset_id")],
+            asset_history or [], "asset_ids"),
+        "presentation_overlap_rate": __import__(
+            "media.material_system", fromlist=["overlap_rate"]).overlap_rate(
+            used_combos, presentation_history or [], "combos"),
         "library_size": len(library) if library is not None else 0,
         "duplicate_asset_ids": duplicates,
         "presentation_combos": used_combos,
