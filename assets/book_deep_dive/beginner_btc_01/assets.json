@@ -29,18 +29,6 @@
    "paragraph_index": 20
   },
   {
-   "id": "beginner_halving_bars",
-   "file": "assets/book_deep_dive/beginner_btc_01/halving_bars.png",
-   "chapter": 6,
-   "anchor_text": "第二步，搜尋比特幣減半倒數。畫面上會看到距離下次減半還剩多少個區塊，換算日期大約在二零二八年。",
-   "duration_seconds": 12,
-   "position": "left_wide",
-   "fit": "contain",
-   "motion": "data",
-   "research_notes": "自製減半獎勵圖。",
-   "paragraph_index": 3
-  },
-  {
    "id": "beginner_practice_step1",
    "file": "assets/book_deep_dive/beginner_btc_01/practice_step1_supply.png",
    "chapter": 6,
