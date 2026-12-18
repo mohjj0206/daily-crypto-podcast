@@ -1,6 +1,9 @@
-name: Media Library Inventory (one-off)
+name: Media Library Inventory
 on:
   workflow_dispatch:
+  schedule:
+    # 每日盤點素材庫（台灣 06:30），annotation 回報分類數量
+    - cron: "30 22 * * *"
 jobs:
   count:
     runs-on: ubuntu-24.04
