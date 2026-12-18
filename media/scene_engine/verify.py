@@ -112,20 +112,9 @@ def presentation_gate_reasons(scenes, violations=None, asset_history=None,
     # 意義標籤，裸數字行（BTC 2.816億、1.379億、數量 45,931顆）
     # 擋公開。text_spec 行格式「意義 數字」，以行首是否為數字/
     # 資產代號判定；presentation series label 不得為泛用詞。
-    import re as _re
-    generic = {"金額", "數量", "市值", "流出", "流入", "淨流出", "淨流入",
-               "關鍵數字", "BTC", "ETH", "USDT", "比特幣", "以太幣"}
-    bad = []
-    for i, sc in enumerate(scenes):
-        for line in (sc.get("text_spec") or {}).get("lines") or []:
-            head = str(line).strip().split(" ")[0]
-            if head in generic or _re.match(r"^[\d,]+(\.\d+)?$", head):
-                bad.append(i)
-        spec = sc.get("presentation_spec") or sc.get("chart_spec") or {}
-        for row in spec.get("series") or []:
-            if row.get("value") is not None and \
-                    str(row.get("label") or "").strip() in generic | {""}:
-                bad.append(i)
+    # 共用閘門（media/meaning_gate.py）：所有 GitHub 產線同一套判定。
+    from media.meaning_gate import card_reasons
+    bad = [i for i, sc in enumerate(scenes) if card_reasons(sc)]
     if bad:
         reasons.append(
             f"meaningless_number_lines:scenes={sorted(set(bad))}")
