@@ -142,3 +142,34 @@ def _pull_orphan_onto_previous_break(lines):
             adjusted.pop(-2)
             break
     return [line for line in adjusted if line]
+
+
+# 直式版型變體（Mo 2026-12-18：Shorts 版型禁止固定一種）。
+# 依內容性質給可用清單，再選近集最少用者（決定性輪替）。
+SHORTS_LAYOUT_VARIANTS = {
+    "data": ("data_card_bottom", "data_card_center", "vs_split",
+             "ranking_stack", "big_number_top"),
+    "news": ("headline_top", "quote_center", "timeline_vertical",
+             "checklist_stack"),
+    "story": ("full_bleed_caption", "split_host_card", "card_array_2x2",
+              "big_number_top"),
+}
+
+
+def choose_shorts_layout(kind: str, history=None,
+                         used_this_episode=None) -> str:
+    """依內容性質輪替直式版型：近集用過加重避開、同集不重複。"""
+    options = SHORTS_LAYOUT_VARIANTS.get(kind) or \
+        SHORTS_LAYOUT_VARIANTS["data"]
+    used = list(used_this_episode or [])
+    score = {}
+    for age, entry in enumerate(reversed(history or [])):
+        weight = 1.0 / (age + 1)
+        for combo in entry.get("combos") or []:
+            name = str(combo).split("/")[0]
+            score[name] = score.get(name, 0.0) + weight
+    ranked = sorted(
+        options,
+        key=lambda name: (1000 if name in used else 0)
+        + score.get(name, 0.0) * 10 + options.index(name) * 0.1)
+    return ranked[0]
