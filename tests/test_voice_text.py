@@ -38,9 +38,14 @@ class VoiceTextTests(unittest.TestCase):
         self.assertIn("1,234", spoken)
 
     def test_ssml_retains_emotion_and_uniform_rate_contract(self):
+        # Mo 2026-12-15 定版：禁逐句 pitch/rate 情緒標記，統一語速、
+        # 自然停頓；情緒只留停頓差異，不得再輸出 prosody。
         ssml = voice_text.build_ssml_inner("[serious]風險仍然存在。", uniform_audio_rate=True)
-        self.assertIn('pitch="-2.0st"', ssml)
+        self.assertNotIn("pitch=", ssml)
         self.assertNotIn('rate="', ssml)
+        self.assertNotIn("<prosody", ssml)
+        self.assertIn('<break time="180ms"/>', ssml)
+        self.assertIn("風險仍然存在。", ssml)
 
 
 if __name__ == "__main__":
