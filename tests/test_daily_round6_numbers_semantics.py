@@ -138,12 +138,19 @@ def test_price_number_still_tagged_price_change():
 
 
 def test_real_cache_still_extracts_parenthetical_price_change():
-    """真實 cache_last_script.json：現價旁括號內的 +2.82% 仍是 24H 漲跌。"""
+    """真實 cache_last_script.json：抽出的漲跌必須標記為 24H 價格漲跌，
+    且現價／漲幅都實際出現在劇本中。cache 每集更新，不得硬編碼某一集
+    的舊值（舊版寫死 47795/+2.82%，cache 換集即誤報）；括號語意的
+    精確案例由上方合成劇本測試覆蓋。"""
     with open(os.path.join(REPO_ROOT, "cache_last_script.json"), encoding="utf-8") as handle:
         sdata = json.load(handle)
     price, tagged, fng = script_market_numbers_tagged(sdata)
-    assert price == 47795.0
-    assert tagged is not None and tagged.value == 2.82
+    numbers = {
+        float(token.replace(",", ""))
+        for token in re.findall(r"\d[\d,]*(?:\.\d+)?", json.dumps(sdata, ensure_ascii=False))
+    }
+    assert price is not None and price in numbers, f"現價 {price} 不在劇本中"
+    assert tagged is not None and abs(tagged.value) in numbers
     assert tagged.kind == PCT_KIND_PRICE_CHANGE_24H
 
 
