@@ -142,6 +142,7 @@ jobs:
         uses: ./.github/actions/prepare-production-environment
         with:
           asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          video-type: story
 
       - name: Restore CLIP visual model cache
         uses: actions/cache/restore@v4
