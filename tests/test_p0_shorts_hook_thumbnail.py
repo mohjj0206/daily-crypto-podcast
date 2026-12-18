@@ -122,7 +122,7 @@ class HookCardTests(unittest.TestCase):
         _, default_geometry = build_intro_animation_filter(1920, 1080, 15, 24, 120)
         self.assertEqual(default_geometry["box"], 594)
 
-    def test_intro_lead_in_is_three_seconds_of_hook_then_brand_animation(self):
+    def test_intro_lead_in_is_hook_card_seconds_then_brand_animation(self):
         if not os.path.isfile(DEJAVU):
             self.skipTest("DejaVu test font unavailable")
         with tempfile.TemporaryDirectory() as directory:
@@ -142,8 +142,12 @@ class HookCardTests(unittest.TestCase):
                     calls = [call.args[0] for call in run.call_args_list]
                 self.assertEqual(path, "intro.mp4")
                 self.assertEqual(audit["duration_seconds"], HOOK_CARD_SECONDS)
+                # Mo 2026-12-16 定版：Hook 卡 4 秒（HOOK_CARD_SECONDS），
+                # 之後接品牌動畫；舊 3 秒期待已過時。
+                self.assertEqual(HOOK_CARD_SECONDS, 4.0)
                 self.assertTrue(any(
-                    isinstance(args, list) and "-t" in args and "3.000" in args
+                    isinstance(args, list) and "-t" in args
+                    and f"{HOOK_CARD_SECONDS:.3f}" in args
                     for args in calls
                 ))
                 self.assertTrue(any(
@@ -157,7 +161,11 @@ class HookCardTests(unittest.TestCase):
 
         source = Path("media/main_renderer.py").read_text(encoding="utf-8")
         self.assertIn("render_intro_with_hook_card(", source)
-        self.assertIn("hook_card_title(intro_topic)", source)
+        # Hook 標題優先取劇本 hook_title，缺了才退回 intro_topic。
+        self.assertIn(
+            'hook_title = hook_card_title(str(sdata.get("hook_title") or intro_topic))',
+            source,
+        )
         self.assertIn("box_width_ratio=0.40, box_height_ratio=0.62", source)
 
     def test_mini_story_intro_uses_hook_card_before_brand_animation(self):
