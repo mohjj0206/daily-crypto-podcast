@@ -33,6 +33,11 @@ on:
         required: true
         default: false
         type: boolean
+      manual_audio_review_completed:
+        description: '人工試聽已完成（正式渲染上不公開前須已整片看完聽完自檢）'
+        required: true
+        default: false
+        type: boolean
       privacy_status:
         description: 'YouTube 上傳隱私狀態'
         required: true
@@ -174,6 +179,7 @@ jobs:
         id: render
         env:
           TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
+          MANUAL_AUDIO_REVIEW_COMPLETED: ${{ inputs.manual_audio_review_completed && '1' || '0' }}
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
