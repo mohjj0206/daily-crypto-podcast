@@ -92,12 +92,19 @@ class StorySlideTextLayoutTests(unittest.TestCase):
         from pathlib import Path
         source = Path('revideo_engine/src/scenes/episode.tsx').read_text(encoding='utf-8')
         self.assertIn('const wrapForBox =', source)
-        self.assertIn('{wrapForBox(title, 1580, titleFontSize, 2)}', source)
+        # wrapForBox 第五參數 rejectOverflow=true：超行數 fail-loud，
+        # 不靜靜截斷（42px 下限版式）。
+        self.assertIn('{wrapForBox(title, 1580, titleFontSize, 2, true)}', source)
         self.assertIn('const headingRef = createRef<Txt>()', source)
         self.assertIn('const detailRef = detail ? createRef<Txt>() : null', source)
         self.assertIn('textWrap={false}', source)
         self.assertNotIn('const cardText =', source)
-        self.assertIn('Math.min(360, gap ? gap - 40 : 620), 27, 5', source)
+        # 時間軸標籤改用 42px 內文下限（MIN_BODY_FONT_PX）、最多 3 行
+        # 且超限 fail-loud，不再用 27px 小字硬塞 5 行。
+        self.assertIn(
+            'Math.min(360, gap ? gap - 40 : 620), MIN_BODY_FONT_PX, 3, true)',
+            source,
+        )
 
 
 if __name__ == "__main__":
