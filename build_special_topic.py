@@ -1567,6 +1567,16 @@ def run_coin_special():
         "topic_broll_audit.json", topic_episode_report
     )
     require_publish_ready("production_qa_report.json", pipeline="coin_special")
+    # 圖卡意義閘門（Mo 2026-12-18）：專題 slides 全查並留紀錄；
+    # 本線 upload_video 固定 unlisted，之後改公開前須先清 reasons。
+    from media.meaning_gate import enforce_meaning_gate, slides_to_cards
+    _meaning_reasons = enforce_meaning_gate(
+        slides_to_cards(slides), pipeline="coin_special",
+        privacy=youtube_uploader.env_privacy_status())
+    with open("meaning_gate.json", "w", encoding="utf-8") as _mg:
+        json.dump({"pipeline": "coin_special",
+                   "meaning_gate_reasons": _meaning_reasons},
+                  _mg, ensure_ascii=False, indent=2)
     create_thumbnail(coin_code, title, market, topic_icon)
     upload_video(
         coin_code, title, dialogue_end, intro_duration, has_intro, slides, market,
