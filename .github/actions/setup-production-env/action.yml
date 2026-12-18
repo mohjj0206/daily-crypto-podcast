@@ -39,7 +39,7 @@ runs:
       run: |
         if ! command -v ffmpeg >/dev/null 2>&1; then
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
         fi
 
     - name: Create or restore Python environment
