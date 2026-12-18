@@ -560,6 +560,14 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("quantum computer laboratory golden chandelier balance scale justice", "comparison"),
             ("person checking blockchain explorer laptop countdown timer magnifying glass screen", "process_flow"),
         ),
+        "beginner_btc_02": (
+            ("household budget jars savings envelopes rent bills calculator home finance", "process_flow"),
+            ("roller coaster steep drop nervous person checking phone stock chart decline", "comparison"),
+            ("bitcoin price chart crash decline red candlestick bear market graph", "evidence"),
+            ("balance scale weighing decision crossroads signpost person thinking", "comparison"),
+            ("smartphone scam warning phishing message fraud alert elderly phone", "evidence"),
+            ("person checking price chart laptop calculator notebook checklist desk", "process_flow"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
@@ -626,7 +634,11 @@ def build_part_package(part: dict, research: dict, *, episode_number: int) -> di
             "big": _intro_title, "chapter_title": _intro_title,
             "lines": list(_policy.get("intro_lines") or [book_title, "作者、出版背景、內容主軸與閱讀價值"]),
             "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
-            "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
+            "visual_query": (
+            "bitcoin coin calculator notebook budget planning desk beginner learning"
+            if str((research or {}).get("episode_id") or "").startswith("beginner_")
+            else "book cover close up author book publishing literary nonfiction reading desk"
+        ),
             "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": part["book_intro"],
         }]
     else:
@@ -1204,7 +1216,12 @@ def _build_book_chapter_timestamps(slide_titles: list[str], timeline: list[dict]
     chapter_scenes = timeline[1:-1]
     if len(chapter_scenes) != len(slide_titles):
         raise RuntimeError("章節畫面數量與原始章節數量不一致")
-    chapters = [{"time": "00:00", "title": "開場：一本書，看懂加密金融的崛起"}]
+    opening_title = (
+        "開場：買之前先想清楚"
+        if str(EPISODE_ID).startswith("beginner_")
+        else "開場：一本書，看懂加密金融的崛起"
+    )
+    chapters = [{"time": "00:00", "title": opening_title}]
     previous_seconds = -1
     for title, item in zip(slide_titles, chapter_scenes):
         seconds = int(float(item.get("start_seconds") or 0))
@@ -1345,18 +1362,31 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
     from scripts.book_deep_dive_catalog import episode_number as catalog_episode_number
     episode_number = catalog_episode_number(str(report.get("episode_id")))
     part_title = str(package.get("part_title") or "")
-    metadata_lines = [
-        f"好書深潛 EP{episode_number}｜{part_title or book.get('title_zh') or report.get('topic')}",
-        f"原著：{book.get('title_original') or ''}",
-        f"作者：{book.get('author') or ''}",
-        f"出版社：{book.get('publisher') or ''}｜出版日期：{book.get('publication_date') or ''}",
-        "",
-        "本集章節（依實際播報時間軸產生）：",
-    ]
+    _policy = research.get("editorial_policy") or {}
+    if str(EPISODE_ID).startswith("beginner_"):
+        metadata_lines = [
+            str(_policy.get("yt_title") or book.get("title_zh") or report.get("topic") or ""),
+            "比特幣新手10堂課｜台灣新手角度，從零開始",
+            "",
+            "本集章節（依實際播報時間軸產生）：",
+        ]
+    else:
+        metadata_lines = [
+            f"好書深潛 EP{episode_number}｜{part_title or book.get('title_zh') or report.get('topic')}",
+            f"原著：{book.get('title_original') or ''}",
+            f"作者：{book.get('author') or ''}",
+            f"出版社：{book.get('publisher') or ''}｜出版日期：{book.get('publication_date') or ''}",
+            "",
+            "本集章節（依實際播報時間軸產生）：",
+        ]
     metadata_lines.extend(f"{chapter['time']} {chapter['title']}" for chapter in chapters)
     metadata_lines.extend([
         "",
-        "本集以書籍評論、歷史脈絡與延伸分析為主；書中出版時的敘事，與其後發生的事件分開說明。",
+        (
+            "本集為新手教育課程：閒錢原則、歷史跌幅、適合度自評與防詐辨識，附實作檢核表。"
+            if str(EPISODE_ID).startswith("beginner_")
+            else "本集以書籍評論、歷史脈絡與延伸分析為主；書中出版時的敘事，與其後發生的事件分開說明。"
+        ),
         "本節目為教育與資訊分享，不構成投資建議。",
         "",
         "參考資料：",
@@ -1914,7 +1944,12 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
     description = metadata.read_text(encoding="utf-8") if metadata.is_file() else ""
     book = research.get("book") or {}
     episode_title = str(book.get("title_zh") or "好書深潛")
-    main_title = f"好書深潛 EP{episode_number}｜{episode_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{episode_title}"
+    _policy = research.get("editorial_policy") or {}
+    is_beginner = str(EPISODE_ID).startswith("beginner_")
+    if is_beginner:
+        main_title = str(_policy.get("yt_title") or episode_title)
+    else:
+        main_title = f"好書深潛 EP{episode_number}｜{episode_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{episode_title}"
     from youtube_uploader import upload_episode_outputs
 
     result = upload_episode_outputs(
@@ -1923,7 +1958,11 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
         thumb_path=str(thumb),
         main_title=main_title,
         main_description=description,
-        tags=["好書深潛", episode_title, str(book.get("title_original") or ""), "比特幣", "以太坊", "穩定幣", "幣看深潛"],
+        tags=(
+            ["比特幣新手10堂課", "比特幣新手", "比特幣", "閒錢原則", "比特幣風險", "防詐騙", "幣圈報報"]
+            if is_beginner
+            else ["好書深潛", episode_title, str(book.get("title_original") or ""), "比特幣", "以太坊", "穩定幣", "幣看深潛"]
+        ),
         show_dca=False,
         cur_p=0,
         btc_pct=0.0,
@@ -1932,13 +1971,17 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
         short_video_path=str(part_output_dir / "book_deep_dive_short.mp4") if (part_output_dir / "book_deep_dive_short.mp4").is_file() else None,
         short_title=f"{main_title} #Shorts",
         today_str=datetime.now().strftime("%Y%m%d"),
-        short_description=(f"📚 想看完整內容，請觀看本頻道《幣看深潛》EP{episode_number} 正片。\n▶️ 完整正片：{{main_video_url}}\n\n本影片為好書分享與評論，非投資建議。\n#Shorts #好書深潛 #比特幣 #幣看深潛"),
-        short_asset="好書深潛 Shorts",
+        short_description=(
+            "比特幣跌七成，你抱得住嗎？完整檢核表在正片。\n▶️ 完整正片：{main_video_url}\n\n本影片為教育分享，非投資建議。\n#Shorts #比特幣新手10堂課 #比特幣 #幣圈報報"
+            if is_beginner
+            else f"📚 想看完整內容，請觀看本頻道《幣看深潛》EP{episode_number} 正片。\n▶️ 完整正片：{{main_video_url}}\n\n本影片為好書分享與評論，非投資建議。\n#Shorts #好書深潛 #比特幣 #幣看深潛"
+        ),
+        short_asset="比特幣新手10堂課 Shorts" if is_beginner else "好書深潛 Shorts",
         privacy_status=os.environ.get("BOOK_DEEP_DIVE_PRIVACY_STATUS", "unlisted"),
         publish_engagement=False,
         add_to_playlist=False,
-        main_asset="好書深潛主片",
-        main_thumbnail_asset="好書深潛封面",
+        main_asset="比特幣新手10堂課主片" if is_beginner else "好書深潛主片",
+        main_thumbnail_asset="比特幣新手10堂課封面" if is_beginner else "好書深潛封面",
     )
     (part_output_dir / "BOOK_DEEP_DIVE_UPLOAD_RESULT.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
