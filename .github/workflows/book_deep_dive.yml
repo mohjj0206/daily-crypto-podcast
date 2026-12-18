@@ -66,7 +66,7 @@ jobs:
       run:
         shell: bash
     permissions:
-      contents: read
+      contents: write
       packages: read
     steps:
       - name: Checkout repository
