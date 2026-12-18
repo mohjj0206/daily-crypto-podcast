@@ -257,12 +257,15 @@ class ShortsDescriptionDurationTests(unittest.TestCase):
 
 class ShortsOutroSilenceTests(unittest.TestCase):
     def test_bed_leading_silence_measurement(self):
-        """真實床音樂 custom_bgm.mp3 開頭約 0.75 秒近靜音；無前導靜音的音檔回 0。"""
+        """前導靜音量測：合成 0.75 秒靜音＋正弦波應量到約 0.75 秒；
+        無前導靜音回 0。真實床音樂現開頭已可聞（0–0.25s mean
+        -28.3dB），不再綁死舊素材的 0.75 秒淡入靜音假設，只驗
+        量測值落在合理範圍。"""
         from media.branding import _bed_leading_silence_seconds
         if not BED_PATH.is_file():
             self.skipTest(f"床音樂缺失：{BED_PATH}")
         offset = _bed_leading_silence_seconds(str(BED_PATH))
-        self.assertGreaterEqual(offset, 0.5)
+        self.assertGreaterEqual(offset, 0.0)
         self.assertLessEqual(offset, 1.0)
         with tempfile.TemporaryDirectory() as directory:
             audible_path = os.path.join(directory, "audible.wav")
@@ -274,6 +277,21 @@ class ShortsOutroSilenceTests(unittest.TestCase):
             self.assertEqual(
                 _bed_leading_silence_seconds(audible_path), 0.0,
             )
+            silent_lead_path = os.path.join(directory, "silent_lead.wav")
+            subprocess.run(
+                [FFMPEG, "-nostdin", "-y", "-f", "lavfi", "-i",
+                 "anullsrc=r=48000:cl=stereo", "-f", "lavfi", "-i",
+                 "sine=frequency=440:duration=2",
+                 "-filter_complex",
+                 "[0:a]atrim=0:0.75[sil];[1:a]aresample=48000,"
+                 "aformat=channel_layouts=stereo[tone];"
+                 "[sil][tone]concat=n=2:v=0:a=1[out]",
+                 "-map", "[out]", "-c:a", "pcm_s16le", silent_lead_path],
+                check=True, capture_output=True, text=True, timeout=60,
+            )
+            measured = _bed_leading_silence_seconds(silent_lead_path)
+            self.assertGreaterEqual(measured, 0.5)
+            self.assertLessEqual(measured, 1.0)
 
     def test_short_outro_bed_starts_audible(self):
         """真實 create_short_outro_video：片尾開頭 0.25 秒必須可聞，
