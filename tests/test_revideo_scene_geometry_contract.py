@@ -157,21 +157,25 @@ class RevideoSceneGeometryContractTests(unittest.TestCase):
         self.assertIn("if (!isFullBleedManual)", source)
         self.assertIn("全螢幕人工素材延後建立", source)
 
-    def test_fullscreen_broll_media_is_added_after_all_slide_layers(self):
+    def test_fullscreen_broll_media_is_added_before_slide_layers(self):
+        # 2026-12-13 reversal: full-bleed B-roll renders FIRST and slide
+        # text/cards layer on top. The old late-add covered the whole
+        # slide (slides 2/14 never appeared, only B-roll showed).
         source = (
             Path(__file__).resolve().parents[1]
             / "revideo_engine" / "src" / "scenes" / "episode.tsx"
         ).read_text(encoding="utf-8")
         self.assertIn("const isFullBleedBroll", source)
         self.assertIn("(overlay.composition || scene.mediaComposition) === 'full_bleed'", source)
-        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'video')", source)
-        self.assertIn("if (!isFullBleedBroll && scene.media && scene.mediaType === 'image')", source)
-        late_media = source.index("if (isFullBleedBroll)")
+        self.assertIn("else if (scene.media && scene.mediaType === 'video')", source)
+        self.assertIn("else if (scene.media && scene.mediaType === 'image')", source)
+        self.assertNotIn("if (isFullBleedBroll)", source)
+        media_video = source.index(
+            "else if (scene.media && scene.mediaType === 'video')")
         overlay_text = source.index("for (const item of overlay.texts || [])")
         slide_cards = source.index("const cardRefs:")
-        self.assertGreater(late_media, overlay_text)
-        self.assertGreater(late_media, slide_cards)
-        self.assertIn("全螢幕 B-roll 最後加入 scene graph", source)
+        self.assertLess(media_video, overlay_text)
+        self.assertLess(media_video, slide_cards)
 
     def test_timeline_labels_stay_above_subtitle_band(self):
         source = (
