@@ -1,0 +1,10 @@
+{
+  "episode_id": "beginner_btc_02",
+  "status": "script_not_ready",
+  "message": "腳本必須包含【開場】與【結尾】兩段主持人口播",
+  "paragraph_count": 0,
+  "assigned_count": 0,
+  "new_count": 0,
+  "missing_count": 0,
+  "missing_paragraph_ids": []
+}
