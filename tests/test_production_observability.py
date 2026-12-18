@@ -34,18 +34,24 @@ class ProductionObservabilityTests(unittest.TestCase):
         self.assertIn('"duration_seconds": next(', source)
 
     def test_tts_emotion_profiles_change_pitch_and_rate_per_clause(self):
+        # Mo 2026-12-15 定版：逐句 pitch/rate 情緒標記全拿掉，
+        # 統一語速、自然停頓；情緒只留停頓差異。
         excited = presentation.build_ssml_inner("[excited]這次突破令人驚訝！")
         debate = presentation.build_ssml_inner("[debate]難道這代表趨勢反轉了嗎？")
         question = presentation.build_ssml_inner("[analytical]這件事真的重要嗎？", uniform_audio_rate=True)
-        self.assertIn('pitch="+5.0st"', excited)
-        self.assertIn('rate="105%"', excited)
-        self.assertIn('pitch="+4.0st"', debate)
-        self.assertIn('rate="96%"', debate)
-        self.assertIn('pitch="+2.0st"', question)
-        self.assertNotIn("rate=", question)
-        self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
+        for ssml in (excited, debate, question):
+            self.assertNotIn("pitch=", ssml)
+            self.assertNotIn("rate=", ssml)
+            self.assertNotIn("<prosody", ssml)
+            self.assertNotIn("<emphasis", ssml)
+        self.assertIn('<break time="90ms"/>', excited)
+        self.assertIn('<break time="100ms"/>', debate)
+        self.assertIn('<break time="120ms"/>', question)
+        serious = presentation.build_ssml_inner(
             "真正重要的是風險是否已經改變。", uniform_audio_rate=True
-        ))
+        )
+        self.assertIn('<break time="180ms"/>', serious)
+        self.assertNotIn("<emphasis", serious)
 
     def test_emotion_inference_prioritizes_question_and_breakout_over_numeric_data(self):
         self.assertEqual(presentation.infer_emotion("難道 BTC 這次真的突破 100000 美元嗎？"), "debate")
