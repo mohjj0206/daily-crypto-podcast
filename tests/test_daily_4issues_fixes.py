@@ -67,20 +67,15 @@ class ProsodyTest(unittest.TestCase):
     def test_adjacent_pitch_jump_within_3st_and_table_compressed(self):
         from scripts import voice_text
 
-        # 收緊後的情緒表（2026-12-13 第四輪）：跨度 3.5st（excited +2.0st、
-        # serious -1.5st；第三輪加寬到 5.5st 後實測跳變反而惡化——SSML 夾限
-        # 卡在 3.0st 邊緣，Wavenet 自身起伏再疊 ±1–2st 就超標）。
-        # SSML 側相鄰跳變預算改為 ≤2.0st，留 1.0st 給 Wavenet 自身起伏，
-        # 對應實測 ≤3.0st 驗收；聽感自然度由夾限保證，不由跨度保證。
-        pitches = [
-            voice_text._parse_pitch_st(value.get("pitch"))
-            for value in voice_text._EMOTION.values()
-        ]
-        self.assertTrue(all(pitch is not None for pitch in pitches))
-        self.assertLessEqual(max(pitches) - min(pitches), 3.5 + 1e-9)
-        self.assertEqual(voice_text.MAX_ADJACENT_PITCH_JUMP_ST, 2.0)
+        # Mo 2026-12-15 定版：不要改變音調，逐句 pitch/rate 情緒標記
+        # 全部拿掉，統一語速、自然停頓。情緒表 rate/pitch 恆中性，
+        # 只留停頓差異；SSML 不得出現任何 pitch 標記（相鄰跳變為零）。
+        for style in voice_text._EMOTION.values():
+            self.assertEqual(style["rate"], "100%")
+            self.assertEqual(style["pitch"], "+0.0st")
+        breaks = {style["break"] for style in voice_text._EMOTION.values()}
+        self.assertGreater(len(breaks), 1, "情緒停頓差異應保留")
 
-        # 嚴肅→興奮相鄰、問句、數據句：SSML 相鄰音高跳變一律 <=2.0st。
         text = (
             "男：這是一個非常嚴重的風險，市場可能面臨大幅回調……"
             "女：太棒了！比特幣現貨ETF終結六週流出，資金回來了！"
@@ -88,20 +83,10 @@ class ProsodyTest(unittest.TestCase):
             "女：比特幣現價47,795美元，24小時上漲2.82%。"
         )
         ssml = voice_text.build_ssml_inner(text)
-        found = re.findall(r"pitch=\"([+-]?\d+(?:\.\d+)?)st\"", ssml)
-        self.assertGreaterEqual(len(found), 3, f"no pitch marks in SSML: {ssml[:300]}")
-        values = [float(item) for item in found]
-        for prev, current in zip(values, values[1:]):
-            self.assertLessEqual(
-                abs(current - prev), 2.0,
-                f"adjacent pitch jump {prev}st -> {current}st exceeds 2.0st",
-            )
-        # 設計標準差：新自然度準則下預期 ~0.82st，低於舊 2.8st 門檻是預期的，
-        # 不是失敗（2026-12-13 決策：Mo 的耳朵是準則，不是量測值）。
-        mean = sum(values) / len(values)
-        std = math.sqrt(sum((value - mean) ** 2 for value in values) / len(values))
-        print(f"[prosody] design pitch std={std:.2f}st (old >=2.8st gate retired)")
-        self.assertLess(std, 2.8)
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn('rate="', ssml)
+        self.assertNotIn("<prosody", ssml)
+        self.assertIn("<break ", ssml)
 
     def test_clamp_adjacent_pitch(self):
         from scripts.voice_text import clamp_adjacent_pitch
