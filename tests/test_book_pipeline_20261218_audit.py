@@ -26,6 +26,11 @@ class BookPipelineAuditTests(unittest.TestCase):
         self.assertIn("video-type: book", s)
         self.assertIn("test-mode: ${{ inputs.test_mode", s)
 
+    def test_editor_haystack_includes_zh_en_tags(self):
+        s = read("media/broll_query.py")
+        self.assertIn('asset.get("tags_zh")', s)
+        self.assertIn('asset.get("tags_en")', s)
+
     def test_cloud_browser_rule_documented(self):
         s = read("docs/BOOK_DEEP_DIVE_AUTOMATION_PLAYBOOK.md")
         self.assertIn("雲端瀏覽器原則", s)
