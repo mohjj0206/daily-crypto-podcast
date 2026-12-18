@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "description": "Balanced editorial search taxonomy for reusable cinematic crypto, market-structure and macro-finance B-roll. The collector round-robins across groups and rotates queries within each group.",
+  "version": 3,
+  "description": "Mo 2026-12-18 擴充：各國央行/機構、台灣場景、交易所冷錢包實作、鏈上礦場能源、宏觀市場、生活比喻、直式素材；收集庫為唯一素材資料庫，各線共用。",
   "groups": [
     {
       "name": "Bitcoin and mining",
@@ -92,6 +92,82 @@
         "blockchain connected nodes animation",
         "global digital network animation",
         "stock market candlestick chart animation"
+      ]
+    },
+    {
+      "name": "Central banks and institutions",
+      "queries": [
+        "european central bank frankfurt building",
+        "bank of england london building",
+        "bank of japan tokyo building",
+        "federal reserve building washington",
+        "central bank governor press conference",
+        "government treasury building"
+      ]
+    },
+    {
+      "name": "Taiwan scenes",
+      "queries": [
+        "taipei city skyline taiwan",
+        "taipei financial district street",
+        "semiconductor factory cleanroom",
+        "taiwan convenience store street",
+        "bank counter customer service taiwan",
+        "taipei metro commuters"
+      ]
+    },
+    {
+      "name": "Exchange and cold wallet practice",
+      "queries": [
+        "hardware wallet cryptocurrency hand",
+        "writing seed phrase notebook",
+        "smartphone crypto app trading",
+        "person using atm bank",
+        "mobile banking payment phone",
+        "cryptocurrency wallet security"
+      ]
+    },
+    {
+      "name": "Onchain mining and energy",
+      "queries": [
+        "bitcoin mining farm machines",
+        "hydroelectric power plant dam",
+        "solar panel energy farm",
+        "electricity power lines sunset",
+        "computer chip circuit macro",
+        "server room cooling system"
+      ]
+    },
+    {
+      "name": "Macro markets",
+      "queries": [
+        "stock exchange trading floor screens",
+        "gold bars vault",
+        "oil pumpjack field",
+        "us dollar banknotes counting",
+        "bond market financial charts",
+        "cargo port shipping containers"
+      ]
+    },
+    {
+      "name": "Life metaphors",
+      "queries": [
+        "piggy bank saving coins",
+        "people queue waiting line",
+        "moving house cardboard boxes",
+        "padlock key security closeup",
+        "hourglass sand time",
+        "dominoes falling chain"
+      ]
+    },
+    {
+      "name": "Vertical shorts",
+      "queries": [
+        "person smartphone vertical city",
+        "stock chart phone vertical",
+        "bitcoin coin hand closeup",
+        "city night lights vertical",
+        "trading screens person portrait"
       ]
     }
   ]
