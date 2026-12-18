@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "pipeline": "book_deep_dive",
+ "episode_id": "beginner_btc_02",
+ "source_sha256": null,
+ "assets": [
+  {
+   "id": "beginner2_idle_buckets",
+   "file": "assets/book_deep_dive/beginner_btc_02/idle_buckets.png",
+   "chapter": 1,
+   "anchor_text": "第一個概念，先用生活裡的東西想。想像你家有三個水桶：第一桶是生活費，房租、吃飯、帳單，每個月都要用；第二桶是救命錢，突然失業或生病時擋一陣子的；第三桶，才是閒錢。",
+   "duration_seconds": 18,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "process",
+   "research_notes": "自製三水桶圖：生活費/救命錢/閒錢，色彩語意紅藍綠。"
+  },
+  {
+   "id": "beginner2_drop_math",
+   "file": "assets/book_deep_dive/beginner_btc_02/drop_math.png",
+   "chapter": 2,
+   "anchor_text": "十萬元跌百分之五十，剩五萬元，少掉的五萬元，大概是一台機車的頭期款，或是全家一次出國旅遊。跌百分之七十七，剩兩萬三千元，少掉的七萬七千元，接近很多人兩個月的薪水。",
+   "duration_seconds": 18,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "data",
+   "research_notes": "自製物件化金額圖：10萬跌50%/77%剩餘與生活物件對照。"
+  },
+  {
+   "id": "beginner2_drawdown_bars",
+   "file": "assets/book_deep_dive/beginner_btc_02/drawdown_bars.png",
+   "chapter": 3,
+   "anchor_text": "二零一一年，從三十三美元跌到兩美元多，回撤百分之九十三。二零一三到二零一五年，從一千一百多美元跌到一百七十二美元，回撤百分之八十五。",
+   "duration_seconds": 22,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "data",
+   "research_notes": "自製回撤條圖，資料 blockchain.com 每日價格 2026-12-09 整理，含現在一輪。"
+  },
+  {
+   "id": "beginner2_volatility",
+   "file": "assets/book_deep_dive/beginner_btc_02/volatility_compare.png",
+   "chapter": 3,
+   "anchor_text": "用年化波動率來比，就是價格一年上下晃動的幅度：到二零二六年十月為止的一年，比特幣約百分之四十三，美國標普五百指數約百分之十三。簡單說，比特幣晃動的幅度，大約是美股大盤的三倍多。",
+   "duration_seconds": 16,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "comparison",
+   "research_notes": "自製波動率對照圖，期間與來源標示於圖上。"
+  },
+  {
+   "id": "beginner2_practice_step1",
+   "file": "assets/book_deep_dive/beginner_btc_02/practice_step1_table.png",
+   "chapter": 6,
+   "anchor_text": "觀念講完，來實作，拿手機跟著我做。第一步，查歷史跌幅表。搜尋比特幣歷史回撤，找一張有高點、低點和跌幅的表，像畫面這樣，紅框裡就是四次大跌的幅度。",
+   "duration_seconds": 14,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "process",
+   "research_notes": "公開資料重製表（blockchain.com 每日價格，2026-12-09整理）紅框標示跌幅欄；檢查點唸出93/85/83/77。"
+  },
+  {
+   "id": "beginner2_practice_step2",
+   "file": "assets/book_deep_dive/beginner_btc_02/practice_step2_calc.png",
+   "chapter": 6,
+   "anchor_text": "第二步，算現在離高點多遠。打開任何公開價格網站，找比特幣歷史最高價和現在價格，用現在價格除以最高價，再減一。畫面示範：四萬五千除以十二萬四千七百七十七，約等於負百分之六十四。",
+   "duration_seconds": 16,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "process",
+   "research_notes": "自製計算示範卡，數字標日期來源，紅框標示計算列；檢查點約-64%。"
+  },
+  {
+   "id": "beginner2_practice_step3",
+   "file": "assets/book_deep_dive/beginner_btc_02/practice_step3_checklist.png",
+   "chapter": 6,
+   "anchor_text": "第三步，自我檢核表，跟著畫面一題一題回答：一，這是閒錢嗎？二，跌一半我睡得著嗎？三，我能放兩三年不動嗎？四，我聽過保證獲利的話術嗎？五，我知道一六五是做什麼的嗎？",
+   "duration_seconds": 16,
+   "position": "left_wide",
+   "fit": "contain",
+   "motion": "process",
+   "research_notes": "自製自我檢核表五題，紅框全表；檢查點有一題答不出先停。"
+  }
+ ]
+}
