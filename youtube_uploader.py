@@ -77,6 +77,7 @@ def write_publish_bundle(
     bundle_path="publish_bundle.json",
     qa_report_path="production_qa_report.json",
     chapters=None,
+    meaning_gate_reasons=None,
 ):
     """輸出標準化的發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）讀取。"""
     bundle = {
