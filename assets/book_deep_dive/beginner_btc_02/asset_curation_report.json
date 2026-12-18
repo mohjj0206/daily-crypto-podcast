@@ -4,16 +4,16 @@
   "paragraph_count": 86,
   "assigned_count": 86,
   "approved_count": 86,
-  "new_count": 79,
+  "new_count": 1,
   "missing_count": 0,
   "missing_paragraph_ids": [],
   "manifest": "assets/book_deep_dive/beginner_btc_02/assets.json",
   "visual_plan": "assets/book_deep_dive/beginner_btc_02/paragraph_visual_plan.json",
   "library": {
-    "assets": 294,
-    "videos": 160,
+    "assets": 295,
+    "videos": 161,
     "images": 134,
-    "bytes": 259792222
+    "bytes": 260593406
   },
   "pixabay_videos_collected": 2,
   "wikimedia_commons_collected": 0,

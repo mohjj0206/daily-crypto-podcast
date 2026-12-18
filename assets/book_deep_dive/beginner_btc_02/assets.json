@@ -163,7 +163,7 @@
       "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
     },
     {
-      "id": "beginner_btc_02_c0_p03",
+      "id": "beginner_btc_02_c0_p03-2",
       "type": "other",
       "media_type": "image",
       "media_source": "library",
@@ -3010,15 +3010,52 @@
       "search_query": "cryptocurrency finance technology industry",
       "match_score": 1.0,
       "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
+    },
+    {
+      "id": "beginner_btc_02_c0_p03",
+      "type": "other",
+      "media_type": "image",
+      "media_source": "library",
+      "library_asset_key": "14f39b4437e4631346d192d953040f68",
+      "library_metadata": {
+        "provider": "Pixabay",
+        "source_id": "pixabay-image:photo:3083578",
+        "title": "bitcoin, blockchain, cryptocurrency, crypto, finance, stock exchange, money, electronic money, cash, trade, internet, network, logo, monetary unit, pay, coin, networking, web, currency, monetary units, btc, knot, blender, future, structure, online exchange, crypto currency, 3d, bitcoin mining, digital, decentralized, virtual, anonymous, international, cryptography, block chain, gold, bitcoin, cryptocurrency, crypto, crypto, crypto, crypto, crypto, btc, bitcoin mining",
+        "creator": "nir_design",
+        "source_url": "https://pixabay.com/photos/bitcoin-blockchain-cryptocurrency-3083578/",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license/",
+        "license_status": "commercial_allowed_with_restrictions",
+        "search_query": "bitcoin coin",
+        "tags": "bitcoin, blockchain, cryptocurrency, crypto, finance, stock exchange, money, electronic money, cash, trade, internet, network, logo, monetary unit, pay, coin, networking, web, currency, monetary units, btc, knot, blender, future, structure, online exchange, crypto currency, 3d, bitcoin mining, digital, decentralized, virtual, anonymous, international, cryptography, block chain, gold, bitcoin, cryptocurrency, crypto, crypto, crypto, crypto, crypto, btc, bitcoin mining"
+      },
+      "chapter": 0,
+      "paragraph_index": 3,
+      "anchor_text": "對，本喵先說清楚，這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+      "duration_seconds": 8.0,
+      "source_duration_seconds": null,
+      "play_full_source": false,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "right",
+      "fit": "contain",
+      "motion": "evidence",
+      "auto_generated": true,
+      "asset_origin": "ai_auto",
+      "human_edited": false,
+      "search_query": "Bitcoin BTC cryptocurrency",
+      "match_score": 1.0,
+      "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
     }
   ],
   "curation": {
     "mode": "missing_only",
-    "source_sha256": "6cd540ef639971c29fe5fe2b45af14b7fae2cfd6b5f81c8463ac18c742b16cfa",
+    "source_sha256": "ffbb7a5d02eefcd8d6e640027258ae704834dcf650a5c80c8687e5464d121dd5",
     "paragraph_count": 86,
     "assigned_count": 86,
     "approved_count": 86,
-    "new_count": 79,
+    "new_count": 1,
     "missing_count": 0,
     "missing_paragraph_ids": []
   }

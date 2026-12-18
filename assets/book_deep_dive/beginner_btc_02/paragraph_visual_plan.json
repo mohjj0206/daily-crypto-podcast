@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_02",
-  "source_sha256": "6cd540ef639971c29fe5fe2b45af14b7fae2cfd6b5f81c8463ac18c742b16cfa",
+  "source_sha256": "ffbb7a5d02eefcd8d6e640027258ae704834dcf650a5c80c8687e5464d121dd5",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -80,13 +80,13 @@
       "chapter_title": "開場",
       "paragraph_index": 3,
       "host": "B",
-      "anchor_text": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
-      "narration_text": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+      "anchor_text": "對，本喵先說清楚，這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+      "narration_text": "對，本喵先說清楚，這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+        "headline": "對，本喵先說清楚，這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
         "points": [
           "Bitcoin"
         ],
@@ -104,7 +104,7 @@
         "beginner_btc_02_c0_p03"
       ],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "beginner_btc_02_c0_p04",
@@ -332,13 +332,13 @@
       "chapter_title": "書本簡介",
       "paragraph_index": 5,
       "host": "B",
-      "anchor_text": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
-      "narration_text": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+      "anchor_text": "本喵先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+      "narration_text": "本喵先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
       "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+        "headline": "本喵先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
         "points": [
           "核心概念",
           "制度背景",
@@ -353,11 +353,9 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_02_c1_p05"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_02_c1_p06",
@@ -1710,13 +1708,13 @@
       "chapter_title": "第四幕：適合與不適合持有的人",
       "paragraph_index": 3,
       "host": "B",
-      "anchor_text": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
-      "narration_text": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+      "anchor_text": "本喵提醒你，借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+      "narration_text": "本喵提醒你，借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "第四幕：適合與不適合持有的人",
       "slide_content": {
-        "headline": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+        "headline": "本喵提醒你，借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
         "points": [
           "financial"
         ],
@@ -1730,11 +1728,9 @@
       "entity_queries": [],
       "broll_query": "financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_02_c5_p03"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_02_c5_p04",
@@ -2287,13 +2283,13 @@
       "chapter_title": "第五幕：詐騙辨識入門，先認話術",
       "paragraph_index": 8,
       "host": "B",
-      "anchor_text": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
-      "narration_text": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+      "anchor_text": "本喵直說，朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+      "narration_text": "本喵直說，朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "第五幕：詐騙辨識入門，先認話術",
       "slide_content": {
-        "headline": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+        "headline": "本喵直說，朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2308,11 +2304,9 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_02_c6_p08"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_02_c6_p09",
