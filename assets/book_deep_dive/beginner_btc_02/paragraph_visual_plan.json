@@ -1,0 +1,2921 @@
+{
+  "schema_version": 1,
+  "episode_id": "beginner_btc_02",
+  "source_sha256": "6cd540ef639971c29fe5fe2b45af14b7fae2cfd6b5f81c8463ac18c742b16cfa",
+  "generated_by": "book_deep_dive_asset_curation",
+  "records": [
+    {
+      "id": "beginner_btc_02_c0_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "先講一個正在發生的真實情境。二零二五年十月，比特幣一顆漲到十二萬四千多美元；到二零二六年十二月，只剩四萬五千美元上下。從高點算下來，跌了大約六成四。",
+      "narration_text": "先講一個正在發生的真實情境。二零二五年十月，比特幣一顆漲到十二萬四千多美元；到二零二六年十二月，只剩四萬五千美元上下。從高點算下來，跌了大約六成四。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "先講一個正在發生的真實情境。二零二五年十月，比特幣一顆漲到十二萬四千多美元；到二零二六年十二月，只剩四萬五千美元上下。從高點算下來，跌了大約六成",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c0_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c0_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "等一下，本汪算一下：高點買十萬元，現在只剩三萬六千元？",
+      "narration_text": "等一下，本汪算一下：高點買十萬元，現在只剩三萬六千元？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "等一下，本汪算一下：高點買十萬元，現在只剩三萬六千元？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c0_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c0_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+      "narration_text": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "對，而且這不是歷史故事，是現在進行式。所以這一堂我們先不談怎麼買，先問一個更重要的問題：你，適合持有比特幣嗎？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c0_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c0_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "所以意思是，買之前要先想清楚自己扛不扛得住？",
+      "narration_text": "所以意思是，買之前要先想清楚自己扛不扛得住？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "所以意思是，買之前要先想清楚自己扛不扛得住？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c0_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c0_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "完全正確。扛不住的人，漲的時候追、跌的時候砍，兩邊都受傷。今天我們慢慢算，算完你再自己回答。",
+      "narration_text": "完全正確。扛不住的人，漲的時候追、跌的時候砍，兩邊都受傷。今天我們慢慢算，算完你再自己回答。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "完全正確。扛不住的人，漲的時候追、跌的時候砍，兩邊都受傷。今天我們慢慢算，算完你再自己回答。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c0_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣，更不會保證賺錢。",
+      "narration_text": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣，更不會保證賺錢。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣，更不會保證賺錢。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "Bitcoin Beginner Course Lesson 2 book",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "book",
+          "name": "Bitcoin Beginner Course Lesson 2",
+          "zh_name": "比特幣新手10堂課 第2堂：買之前先想清楚，你適合持有比特幣嗎",
+          "query": "Bitcoin Beginner Course Lesson 2 book"
+        },
+        {
+          "entity_type": "person",
+          "name": "幣圈報報編輯部",
+          "zh_name": "幣圈報報編輯部",
+          "query": "幣圈報報編輯部 portrait"
+        }
+      ],
+      "entity_queries": [
+        "Bitcoin Beginner Course Lesson 2 book",
+        "幣圈報報編輯部 portrait"
+      ],
+      "broll_query": "Bitcoin Beginner Course Lesson 2 book",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "那這一堂到底要學什麼？",
+      "narration_text": "那這一堂到底要學什麼？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "那這一堂到底要學什麼？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "三件事。第一，什麼叫閒錢，錢要先分好桶。第二，比特幣歷史上到底跌過多慘，數字攤開給你看。第三，怎麼一眼認出詐騙的話術。最後帶你做一張自我檢核表，全部不用開戶、不用花錢。",
+      "narration_text": "三件事。第一，什麼叫閒錢，錢要先分好桶。第二，比特幣歷史上到底跌過多慘，數字攤開給你看。第三，怎麼一眼認出詐騙的話術。最後帶你做一張自我檢核表，全部不用開戶、不用花錢。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "三件事。第一，什麼叫閒錢，錢要先分好桶。第二，比特幣歷史上到底跌過多慘，數字攤開給你看。第三，怎麼一眼認出詐騙的話術。最後帶你做一張自我檢核表，",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
+      "narration_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+      "narration_text": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "先說好，這堂課不會給你買賣答案。我們只做一件事：把風險講到你能自己判斷。慢慢聽，不用急。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "為什麼順序這麼重要？因為多數新手是反過來的：先買了，才開始學，跌了才開始怕。我們把順序倒回來，先想清楚，再決定，學費就省下來了。",
+      "narration_text": "為什麼順序這麼重要？因為多數新手是反過來的：先買了，才開始學，跌了才開始怕。我們把順序倒回來，先想清楚，再決定，學費就省下來了。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "為什麼順序這麼重要？因為多數新手是反過來的：先買了，才開始學，跌了才開始怕。我們把順序倒回來，先想清楚，再決定，學費就省下來了。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "所以意思是，今天不買也沒關係，先把自己算清楚？",
+      "narration_text": "所以意思是，今天不買也沒關係，先把自己算清楚？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "所以意思是，今天不買也沒關係，先把自己算清楚？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c1_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "對。不買也是一種決定，而且常常是正確的決定。",
+      "narration_text": "對。不買也是一種決定，而且常常是正確的決定。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "對。不買也是一種決定，而且常常是正確的決定。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c1_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "第一個概念，先用生活裡的東西想。想像你家有三個水桶：第一桶是生活費，房租、吃飯、帳單，每個月都要用；第二桶是救命錢，突然失業或生病時擋一陣子的；第三桶，才是閒錢。",
+      "narration_text": "第一個概念，先用生活裡的東西想。想像你家有三個水桶：第一桶是生活費，房租、吃飯、帳單，每個月都要用；第二桶是救命錢，突然失業或生病時擋一陣子的；第三桶，才是閒錢。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "第一個概念，先用生活裡的東西想。想像你家有三個水桶：第一桶是生活費，房租、吃飯、帳單，每個月都要用；第二桶是救命錢，突然失業或生病時擋一陣子的；",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "所以意思是，只有第三桶的錢，才有資格談買比特幣？",
+      "narration_text": "所以意思是，只有第三桶的錢，才有資格談買比特幣？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "所以意思是，只有第三桶的錢，才有資格談買比特幣？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "對。閒錢的定義很簡單：這筆錢就算兩三年完全不能動，甚至少了一大半，你的生活也不會出問題。做不到這一點，它就不叫閒錢。",
+      "narration_text": "對。閒錢的定義很簡單：這筆錢就算兩三年完全不能動，甚至少了一大半，你的生活也不會出問題。做不到這一點，它就不叫閒錢。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "對。閒錢的定義很簡單：這筆錢就算兩三年完全不能動，甚至少了一大半，你的生活也不會出問題。做不到這一點，它就不叫閒錢。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "那我把下個月房租先拿去買，漲了再補回來，不行嗎？",
+      "narration_text": "那我把下個月房租先拿去買，漲了再補回來，不行嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "那我把下個月房租先拿去買，漲了再補回來，不行嗎？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "這是最危險的想法。房租有到期日，市場不會配合你的到期日。需要用錢的那天如果剛好大跌，你就被迫在最便宜的時候賣掉，這叫被生活逼著認賠。",
+      "narration_text": "這是最危險的想法。房租有到期日，市場不會配合你的到期日。需要用錢的那天如果剛好大跌，你就被迫在最便宜的時候賣掉，這叫被生活逼著認賠。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "這是最危險的想法。房租有到期日，市場不會配合你的到期日。需要用錢的那天如果剛好大跌，你就被迫在最便宜的時候賣掉，這叫被生活逼著認賠。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "用數字感受一下：閒錢十萬元，跌一半剩五萬元，你心痛，但房租照付、飯照吃。換成房租的十萬元跌一半，你下個月就沒地方住。同一筆跌幅，放在不同水桶，後果完全不同。",
+      "narration_text": "用數字感受一下：閒錢十萬元，跌一半剩五萬元，你心痛，但房租照付、飯照吃。換成房租的十萬元跌一半，你下個月就沒地方住。同一筆跌幅，放在不同水桶，後果完全不同。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "用數字感受一下：閒錢十萬元，跌一半剩五萬元，你心痛，但房租照付、飯照吃。換成房租的十萬元跌一半，你下個月就沒地方住。同一筆跌幅，放在不同水桶，後",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "我複述一次：先分桶，生活費和救命錢不准碰，只有閒錢能進場。對嗎？",
+      "narration_text": "我複述一次：先分桶，生活費和救命錢不准碰，只有閒錢能進場。對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "我複述一次：先分桶，生活費和救命錢不准碰，只有閒錢能進場。對嗎？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "完全正確。這是新手第一條保命規則，比選買點重要一百倍。",
+      "narration_text": "完全正確。這是新手第一條保命規則，比選買點重要一百倍。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "完全正確。這是新手第一條保命規則，比選買點重要一百倍。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "救命錢要留多少？常見的參考是三到六個月的生活費，先把這個桶裝滿，再談投資。順序對了，市場怎麼晃，你都有底氣慢慢看，不用被迫做決定。",
+      "narration_text": "救命錢要留多少？常見的參考是三到六個月的生活費，先把這個桶裝滿，再談投資。順序對了，市場怎麼晃，你都有底氣慢慢看，不用被迫做決定。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "救命錢要留多少？常見的參考是三到六個月的生活費，先把這個桶裝滿，再談投資。順序對了，市場怎麼晃，你都有底氣慢慢看，不用被迫做決定。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "所以意思是，閒錢不是剩下的錢，是分完桶之後，第三桶裡的錢？",
+      "narration_text": "所以意思是，閒錢不是剩下的錢，是分完桶之後，第三桶裡的錢？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "所以意思是，閒錢不是剩下的錢，是分完桶之後，第三桶裡的錢？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c2_p11",
+      "episode_id": "beginner_btc_02",
+      "chapter": 2,
+      "chapter_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "對。很多人以為帳戶裡有錢就是閒錢，其實那裡面混著房租、保費和救命錢。先分桶，才知道自己真正的閒錢有多少。",
+      "narration_text": "對。很多人以為帳戶裡有錢就是閒錢，其實那裡面混著房租、保費和救命錢。先分桶，才知道自己真正的閒錢有多少。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：閒錢原則，先把錢分成三個桶",
+      "slide_content": {
+        "headline": "對。很多人以為帳戶裡有錢就是閒錢，其實那裡面混著房租、保費和救命錢。先分桶，才知道自己真正的閒錢有多少。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c2_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "第二個問題更直接：如果買完之後跌百分之五十，你睡得著嗎？先不要急著回答，我們把數字換成生活物件。",
+      "narration_text": "第二個問題更直接：如果買完之後跌百分之五十，你睡得著嗎？先不要急著回答，我們把數字換成生活物件。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "第二個問題更直接：如果買完之後跌百分之五十，你睡得著嗎？先不要急著回答，我們把數字換成生活物件。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "十萬元跌百分之五十，剩五萬元，少掉的五萬元，大概是一台機車的頭期款，或是全家一次出國旅遊。跌百分之七十七，剩兩萬三千元，少掉的七萬七千元，接近很多人兩個月的薪水。",
+      "narration_text": "十萬元跌百分之五十，剩五萬元，少掉的五萬元，大概是一台機車的頭期款，或是全家一次出國旅遊。跌百分之七十七，剩兩萬三千元，少掉的七萬七千元，接近很多人兩個月的薪水。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "十萬元跌百分之五十，剩五萬元，少掉的五萬元，大概是一台機車的頭期款，或是全家一次出國旅遊。跌百分之七十七，剩兩萬三千元，少掉的七萬七千元，接近很",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "所以意思是，跌幅不是百分比，是我生活裡的東西不見了？",
+      "narration_text": "所以意思是，跌幅不是百分比，是我生活裡的東西不見了？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "所以意思是，跌幅不是百分比，是我生活裡的東西不見了？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "對，這樣想才有感覺。還有一個數學陷阱：跌百分之五十之後，要漲百分之一百才能回本；跌百分之七十七，要漲大約百分之三百二十九才回得來。跌得越深，爬回來的路越長。",
+      "narration_text": "對，這樣想才有感覺。還有一個數學陷阱：跌百分之五十之後，要漲百分之一百才能回本；跌百分之七十七，要漲大約百分之三百二十九才回得來。跌得越深，爬回來的路越長。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "對，這樣想才有感覺。還有一個數學陷阱：跌百分之五十之後，要漲百分之一百才能回本；跌百分之七十七，要漲大約百分之三百二十九才回得來。跌得越深，爬回",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "那我跌一半就先賣掉，等更便宜再買回來，不就好了？",
+      "narration_text": "那我跌一半就先賣掉，等更便宜再買回來，不就好了？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "那我跌一半就先賣掉，等更便宜再買回來，不就好了？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "聽起來聰明，做起來最難。因為你不知道跌一半是中途還是底部，賣掉之後漲回去，你敢不敢追？多數新手就是這樣兩邊挨打。先想清楚能不能抱住，比猜底重要。",
+      "narration_text": "聽起來聰明，做起來最難。因為你不知道跌一半是中途還是底部，賣掉之後漲回去，你敢不敢追？多數新手就是這樣兩邊挨打。先想清楚能不能抱住，比猜底重要。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "聽起來聰明，做起來最難。因為你不知道跌一半是中途還是底部，賣掉之後漲回去，你敢不敢追？多數新手就是這樣兩邊挨打。先想清楚能不能抱住，比猜底重要。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "這裡先講一個術語，叫回撤，就是從最高點跌下來的幅度。剛剛說的跌百分之五十、七十七，都是回撤。記住這個詞，下一幕看歷史就用得上。",
+      "narration_text": "這裡先講一個術語，叫回撤，就是從最高點跌下來的幅度。剛剛說的跌百分之五十、七十七，都是回撤。記住這個詞，下一幕看歷史就用得上。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "這裡先講一個術語，叫回撤，就是從最高點跌下來的幅度。剛剛說的跌百分之五十、七十七，都是回撤。記住這個詞，下一幕看歷史就用得上。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 8,
+      "host": "A",
+      "anchor_text": "我整理一下：買之前先假設它跌一半，問自己睡不睡得著、生活會不會亂。睡不著，就代表金額太大，或根本不適合。",
+      "narration_text": "我整理一下：買之前先假設它跌一半，問自己睡不睡得著、生活會不會亂。睡不著，就代表金額太大，或根本不適合。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "我整理一下：買之前先假設它跌一半，問自己睡不睡得著、生活會不會亂。睡不著，就代表金額太大，或根本不適合。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "說得很好。金額可以調小，適合度不能假裝。",
+      "narration_text": "說得很好。金額可以調小，適合度不能假裝。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "說得很好。金額可以調小，適合度不能假裝。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "那如果我先用一萬元練習，跌一半只少五千元，心比較不痛？",
+      "narration_text": "那如果我先用一萬元練習，跌一半只少五千元，心比較不痛？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "那如果我先用一萬元練習，跌一半只少五千元，心比較不痛？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p11",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "對，這叫用小錢買經驗。先用睡得著的金額學流程、學保管、學自己的反應，等真的懂了，再慢慢調整。急著放大金額，是新手最常見的錯誤。",
+      "narration_text": "對，這叫用小錢買經驗。先用睡得著的金額學流程、學保管、學自己的反應，等真的懂了，再慢慢調整。急著放大金額，是新手最常見的錯誤。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "對，這叫用小錢買經驗。先用睡得著的金額學流程、學保管、學自己的反應，等真的懂了，再慢慢調整。急著放大金額，是新手最常見的錯誤。",
+        "points": [
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cryptocurrency wallet digital asset custody",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency wallet digital asset custody",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c3_p12",
+      "episode_id": "beginner_btc_02",
+      "chapter": 3,
+      "chapter_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "paragraph_index": 12,
+      "host": "B",
+      "anchor_text": "再想一個畫面：跌百分之五十的那天，新聞會用崩盤兩個字，朋友會傳訊息問你還好嗎，社群會有人說比特幣完了。這些聲音會一起來，你要先在今天、頭腦清楚的時候，想好那天要怎麼做。",
+      "narration_text": "再想一個畫面：跌百分之五十的那天，新聞會用崩盤兩個字，朋友會傳訊息問你還好嗎，社群會有人說比特幣完了。這些聲音會一起來，你要先在今天、頭腦清楚的時候，想好那天要怎麼做。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第二幕：跌百分之五十，你睡得著嗎",
+      "slide_content": {
+        "headline": "再想一個畫面：跌百分之五十的那天，新聞會用崩盤兩個字，朋友會傳訊息問你還好嗎，社群會有人說比特幣完了。這些聲音會一起來，你要先在今天、頭腦清楚的",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c3_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "現在把歷史攤開。比特幣從高點跌超過七成五，發生過四次。以下數字用公開的每日價格計算，基準日是二零二六年十二月九日的整理。",
+      "narration_text": "現在把歷史攤開。比特幣從高點跌超過七成五，發生過四次。以下數字用公開的每日價格計算，基準日是二零二六年十二月九日的整理。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "現在把歷史攤開。比特幣從高點跌超過七成五，發生過四次。以下數字用公開的每日價格計算，基準日是二零二六年十二月九日的整理。",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "二零一一年，從三十三美元跌到兩美元多，回撤百分之九十三。二零一三到二零一五年，從一千一百多美元跌到一百七十二美元，回撤百分之八十五。",
+      "narration_text": "二零一一年，從三十三美元跌到兩美元多，回撤百分之九十三。二零一三到二零一五年，從一千一百多美元跌到一百七十二美元，回撤百分之八十五。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "二零一一年，從三十三美元跌到兩美元多，回撤百分之九十三。二零一三到二零一五年，從一千一百多美元跌到一百七十二美元，回撤百分之八十五。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "二零一七到二零一八年，從一萬九千多美元跌到三千兩百多美元，回撤百分之八十三。二零二一到二零二二年，從六萬七千多美元跌到一萬五千多美元，回撤百分之七十七。",
+      "narration_text": "二零一七到二零一八年，從一萬九千多美元跌到三千兩百多美元，回撤百分之八十三。二零二一到二零二二年，從六萬七千多美元跌到一萬五千多美元，回撤百分之七十七。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "二零一七到二零一八年，從一萬九千多美元跌到三千兩百多美元，回撤百分之八十三。二零二一到二零二二年，從六萬七千多美元跌到一萬五千多美元，回撤百分之",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "所以意思是，跌七成以上不是意外，是每隔幾年就來一次的常態？",
+      "narration_text": "所以意思是，跌七成以上不是意外，是每隔幾年就來一次的常態？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "所以意思是，跌七成以上不是意外，是每隔幾年就來一次的常態？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "以過去四次來看，是的。而且回到前高點，每次都要等兩年四個月到三年三個月。買在高點的人，要抱著虧損過兩三個春節，才回到原點。",
+      "narration_text": "以過去四次來看，是的。而且回到前高點，每次都要等兩年四個月到三年三個月。買在高點的人，要抱著虧損過兩三個春節，才回到原點。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "以過去四次來看，是的。而且回到前高點，每次都要等兩年四個月到三年三個月。買在高點的人，要抱著虧損過兩三個春節，才回到原點。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "再看現在這一輪：二零二五年十月七日高點十二萬四千七百七十七美元，到二零二六年十二月六日四萬三千美元，回撤百分之六十五點五，而且還沒確認結束。這就是開場說的，現在進行式。",
+      "narration_text": "再看現在這一輪：二零二五年十月七日高點十二萬四千七百七十七美元，到二零二六年十二月六日四萬三千美元，回撤百分之六十五點五，而且還沒確認結束。這就是開場說的，現在進行式。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "再看現在這一輪：二零二五年十月七日高點十二萬四千七百七十七美元，到二零二六年十二月六日四萬三千美元，回撤百分之六十五點五，而且還沒確認結束。這就",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "那波動到底比股票大多少？",
+      "narration_text": "那波動到底比股票大多少？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "那波動到底比股票大多少？",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "用年化波動率來比，就是價格一年上下晃動的幅度：到二零二六年十月為止的一年，比特幣約百分之四十三，美國標普五百指數約百分之十三。簡單說，比特幣晃動的幅度，大約是美股大盤的三倍多。",
+      "narration_text": "用年化波動率來比，就是價格一年上下晃動的幅度：到二零二六年十月為止的一年，比特幣約百分之四十三，美國標普五百指數約百分之十三。簡單說，比特幣晃動的幅度，大約是美股大盤的三倍多。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "用年化波動率來比，就是價格一年上下晃動的幅度：到二零二六年十月為止的一年，比特幣約百分之四十三，美國標普五百指數約百分之十三。簡單說，比特幣晃動",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "歷史每次都回到新高，但過去不保證未來。這句話不是免責口號，是這一幕的重點：你能接受的，必須是跌七成還抱得住的金額。",
+      "narration_text": "歷史每次都回到新高，但過去不保證未來。這句話不是免責口號，是這一幕的重點：你能接受的，必須是跌七成還抱得住的金額。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "歷史每次都回到新高，但過去不保證未來。這句話不是免責口號，是這一幕的重點：你能接受的，必須是跌七成還抱得住的金額。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "我複述一次：四次大跌，九十三、八十五、八十三、七十七，回到高點要兩三年。現在這一輪跌六成多，還沒結束。",
+      "narration_text": "我複述一次：四次大跌，九十三、八十五、八十三、七十七，回到高點要兩三年。現在這一輪跌六成多，還沒結束。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "我複述一次：四次大跌，九十三、八十五、八十三、七十七，回到高點要兩三年。現在這一輪跌六成多，還沒結束。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p11",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "完全正確。把這組數字記住，以後聽到有人說比特幣只漲不跌，你就知道他在騙你，或他自己也不懂。",
+      "narration_text": "完全正確。把這組數字記住，以後聽到有人說比特幣只漲不跌，你就知道他在騙你，或他自己也不懂。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "完全正確。把這組數字記住，以後聽到有人說比特幣只漲不跌，你就知道他在騙你，或他自己也不懂。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c4_p12",
+      "episode_id": "beginner_btc_02",
+      "chapter": 4,
+      "chapter_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "paragraph_index": 12,
+      "host": "B",
+      "anchor_text": "還要注意時間感：大跌通常不是一天跌完，而是跌一整年，中間還會反彈讓你以為結束了，然後再跌。抱得住，靠的不是勇氣，是事前就把金額控制在睡得著的範圍。",
+      "narration_text": "還要注意時間感：大跌通常不是一天跌完，而是跌一整年，中間還會反彈讓你以為結束了，然後再跌。抱得住，靠的不是勇氣，是事前就把金額控制在睡得著的範圍。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第三幕：歷史跌幅攤開看，數字不騙人",
+      "slide_content": {
+        "headline": "還要注意時間感：大跌通常不是一天跌完，而是跌一整年，中間還會反彈讓你以為結束了，然後再跌。抱得住，靠的不是勇氣，是事前就把金額控制在睡得著的範圍",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c4_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "數字看完了，來對號入座。先說不適合的人：錢是借來的、短期要用錢、跌一成就會整天盯盤睡不著、想靠它翻身還債，這四種，先不要碰。",
+      "narration_text": "數字看完了，來對號入座。先說不適合的人：錢是借來的、短期要用錢、跌一成就會整天盯盤睡不著、想靠它翻身還債，這四種，先不要碰。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "數字看完了，來對號入座。先說不適合的人：錢是借來的、短期要用錢、跌一成就會整天盯盤睡不著、想靠它翻身還債，這四種，先不要碰。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "借錢買，聽起來就很可怕。",
+      "narration_text": "借錢買，聽起來就很可怕。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "借錢買，聽起來就很可怕。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+      "narration_text": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "借來的錢有利息和期限，市場跌的時候，債主不會等你。這叫槓桿，新手完全不要碰，記住就好。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "再說相對適合的人：用的是閒錢、打算放好幾年、跌一半生活不受影響、願意花時間學保管和防詐。注意，適合不代表一定賺，只代表你扛得住過程。",
+      "narration_text": "再說相對適合的人：用的是閒錢、打算放好幾年、跌一半生活不受影響、願意花時間學保管和防詐。注意，適合不代表一定賺，只代表你扛得住過程。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "再說相對適合的人：用的是閒錢、打算放好幾年、跌一半生活不受影響、願意花時間學保管和防詐。注意，適合不代表一定賺，只代表你扛得住過程。",
+        "points": [
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cryptocurrency wallet digital asset custody",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency wallet digital asset custody",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "所以意思是，適不適合跟聰不聰明無關，跟錢的性質和時間有關？",
+      "narration_text": "所以意思是，適不適合跟聰不聰明無關，跟錢的性質和時間有關？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "所以意思是，適不適合跟聰不聰明無關，跟錢的性質和時間有關？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "完全正確。還有一種人要特別小心：聽到別人賺錢就急著上車的人。急，是新手最貴的學費。別人賺錢的故事，通常只講賺的那一段。",
+      "narration_text": "完全正確。還有一種人要特別小心：聽到別人賺錢就急著上車的人。急，是新手最貴的學費。別人賺錢的故事，通常只講賺的那一段。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "完全正確。還有一種人要特別小心：聽到別人賺錢就急著上車的人。急，是新手最貴的學費。別人賺錢的故事，通常只講賺的那一段。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；適不適合你，要自己慢慢算清楚。",
+      "narration_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；適不適合你，要自己慢慢算清楚。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；適不適合你，",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 8,
+      "host": "A",
+      "anchor_text": "我複述一次：閒錢、放得久、跌一半睡得著，才談得上適合。缺一項，就先停下來。",
+      "narration_text": "我複述一次：閒錢、放得久、跌一半睡得著，才談得上適合。缺一項，就先停下來。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "我複述一次：閒錢、放得久、跌一半睡得著，才談得上適合。缺一項，就先停下來。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "對。停下來不丟臉，硬上車才貴。",
+      "narration_text": "對。停下來不丟臉，硬上車才貴。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "對。停下來不丟臉，硬上車才貴。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "還有一個簡單的自我測試：想像明天醒來，價格跌了兩成，你的第一個念頭是什麼？如果是完蛋了、快逃，那金額就太大了；如果是先看看發生什麼事，你的心態就比較接近能抱住的人。",
+      "narration_text": "還有一個簡單的自我測試：想像明天醒來，價格跌了兩成，你的第一個念頭是什麼？如果是完蛋了、快逃，那金額就太大了；如果是先看看發生什麼事，你的心態就比較接近能抱住的人。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "還有一個簡單的自我測試：想像明天醒來，價格跌了兩成，你的第一個念頭是什麼？如果是完蛋了、快逃，那金額就太大了；如果是先看看發生什麼事，你的心態就",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p11",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 11,
+      "host": "A",
+      "anchor_text": "那年紀大一點、快退休的人呢？",
+      "narration_text": "那年紀大一點、快退休的人呢？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "那年紀大一點、快退休的人呢？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c5_p12",
+      "episode_id": "beginner_btc_02",
+      "chapter": 5,
+      "chapter_title": "第四幕：適合與不適合持有的人",
+      "paragraph_index": 12,
+      "host": "B",
+      "anchor_text": "時間就是本錢。年紀越大、能等待的時間越短，越要保守。這不是歧視，是數學：跌下去等兩三年，年輕人等得起，退休金等不起。",
+      "narration_text": "時間就是本錢。年紀越大、能等待的時間越短，越要保守。這不是歧視，是數學：跌下去等兩三年，年輕人等得起，退休金等不起。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第四幕：適合與不適合持有的人",
+      "slide_content": {
+        "headline": "時間就是本錢。年紀越大、能等待的時間越短，越要保守。這不是歧視，是數學：跌下去等兩三年，年輕人等得起，退休金等不起。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c5_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "適合度想清楚了，還要防另一種風險：詐騙。在台灣，假投資是最常見的詐騙類型之一，新手最容易中招。",
+      "narration_text": "適合度想清楚了，還要防另一種風險：詐騙。在台灣，假投資是最常見的詐騙類型之一，新手最容易中招。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "適合度想清楚了，還要防另一種風險：詐騙。在台灣，假投資是最常見的詐騙類型之一，新手最容易中招。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "記住四句話術，聽到就停：第一，保證獲利、穩賺不賠。真正的投資沒有人能保證，保證的只有詐騙。",
+      "narration_text": "記住四句話術，聽到就停：第一，保證獲利、穩賺不賠。真正的投資沒有人能保證，保證的只有詐騙。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "記住四句話術，聽到就停：第一，保證獲利、穩賺不賠。真正的投資沒有人能保證，保證的只有詐騙。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "第二，加LINE群組跟老師操作。群組裡貼獲利截圖的人，可能全是演員，只有你是真的。第三，領錢之前要先繳保證金或稅金。正規平台不會要你先轉一筆錢，才能領自己的錢。",
+      "narration_text": "第二，加LINE群組跟老師操作。群組裡貼獲利截圖的人，可能全是演員，只有你是真的。第三，領錢之前要先繳保證金或稅金。正規平台不會要你先轉一筆錢，才能領自己的錢。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "第二，加LINE群組跟老師操作。群組裡貼獲利截圖的人，可能全是演員，只有你是真的。第三，領錢之前要先繳保證金或稅金。正規平台不會要你先轉一筆錢，",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "第四，要你的助記詞或私鑰驗證身分。助記詞就是錢包的鑰匙，任何客服都不會跟你要，要的人就是小偷。",
+      "narration_text": "第四，要你的助記詞或私鑰驗證身分。助記詞就是錢包的鑰匙，任何客服都不會跟你要，要的人就是小偷。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "第四，要你的助記詞或私鑰驗證身分。助記詞就是錢包的鑰匙，任何客服都不會跟你要，要的人就是小偷。",
+        "points": [
+          "cybersecurity",
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cybersecurity",
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cybersecurity data security server cryptocurrency wallet digital asset custody",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cybersecurity data security server cryptocurrency wallet digital asset custody",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "所以意思是，這四句話出現任何一句，我就直接離開？",
+      "narration_text": "所以意思是，這四句話出現任何一句，我就直接離開？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "所以意思是，這四句話出現任何一句，我就直接離開？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "對，先離開，再查證。台灣有一個號碼記起來：一六五，反詐騙專線。不確定是不是詐騙，打去問，不用錢，也不丟臉。",
+      "narration_text": "對，先離開，再查證。台灣有一個號碼記起來：一六五，反詐騙專線。不確定是不是詐騙，打去問，不用錢，也不丟臉。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "對，先離開，再查證。台灣有一個號碼記起來：一六五，反詐騙專線。不確定是不是詐騙，打去問，不用錢，也不丟臉。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "那朋友介紹的平台，總不會騙我吧？",
+      "narration_text": "那朋友介紹的平台，總不會騙我吧？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "那朋友介紹的平台，總不會騙我吧？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+      "narration_text": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "朋友可能也是被騙的那一個，還沒發現而已。查證不傷感情：平台自己查、網址自己打、不要點別人傳來的連結。這三件事，後面實作也會用到。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 9,
+      "host": "A",
+      "anchor_text": "我複述一次：保證獲利、加群組、先繳錢領錢、要助記詞，四句話聽到就停，不確定打一六五。",
+      "narration_text": "我複述一次：保證獲利、加群組、先繳錢領錢、要助記詞，四句話聽到就停，不確定打一六五。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "我複述一次：保證獲利、加群組、先繳錢領錢、要助記詞，四句話聽到就停，不確定打一六五。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "完全正確。防詐不是膽小，是新手的基本功，跟閒錢原則一樣重要。",
+      "narration_text": "完全正確。防詐不是膽小，是新手的基本功，跟閒錢原則一樣重要。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "完全正確。防詐不是膽小，是新手的基本功，跟閒錢原則一樣重要。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c6_p11",
+      "episode_id": "beginner_btc_02",
+      "chapter": 6,
+      "chapter_title": "第五幕：詐騙辨識入門，先認話術",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "最後補一句：詐騙最愛製造急迫感，名額有限、今天最後一天。只要對方催你馬上決定，你就先停一天。真的好機會，不會因為你睡一覺就消失；會消失的，通常是陷阱。",
+      "narration_text": "最後補一句：詐騙最愛製造急迫感，名額有限、今天最後一天。只要對方催你馬上決定，你就先停一天。真的好機會，不會因為你睡一覺就消失；會消失的，通常是陷阱。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第五幕：詐騙辨識入門，先認話術",
+      "slide_content": {
+        "headline": "最後補一句：詐騙最愛製造急迫感，名額有限、今天最後一天。只要對方催你馬上決定，你就先停一天。真的好機會，不會因為你睡一覺就消失；會消失的，通常是",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c6_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "觀念講完，來實作，拿手機跟著我做。第一步，查歷史跌幅表。搜尋比特幣歷史回撤，找一張有高點、低點和跌幅的表，像畫面這樣，紅框裡就是四次大跌的幅度。",
+      "narration_text": "觀念講完，來實作，拿手機跟著我做。第一步，查歷史跌幅表。搜尋比特幣歷史回撤，找一張有高點、低點和跌幅的表，像畫面這樣，紅框裡就是四次大跌的幅度。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "觀念講完，來實作，拿手機跟著我做。第一步，查歷史跌幅表。搜尋比特幣歷史回撤，找一張有高點、低點和跌幅的表，像畫面這樣，紅框裡就是四次大跌的幅度。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "檢查點：你能唸出四個數字，九十三、八十五、八十三、七十七，單位是百分比。唸得出來，代表你真的看懂這張表了。",
+      "narration_text": "檢查點：你能唸出四個數字，九十三、八十五、八十三、七十七，單位是百分比。唸得出來，代表你真的看懂這張表了。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "檢查點：你能唸出四個數字，九十三、八十五、八十三、七十七，單位是百分比。唸得出來，代表你真的看懂這張表了。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "第二步，算現在離高點多遠。打開任何公開價格網站，找比特幣歷史最高價和現在價格，用現在價格除以最高價，再減一。畫面示範：四萬五千除以十二萬四千七百七十七，約等於負百分之六十四。",
+      "narration_text": "第二步，算現在離高點多遠。打開任何公開價格網站，找比特幣歷史最高價和現在價格，用現在價格除以最高價，再減一。畫面示範：四萬五千除以十二萬四千七百七十七，約等於負百分之六十四。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "第二步，算現在離高點多遠。打開任何公開價格網站，找比特幣歷史最高價和現在價格，用現在價格除以最高價，再減一。畫面示範：四萬五千除以十二萬四千七百",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "等一下，我算出來跟你的差一點點，是我算錯嗎？",
+      "narration_text": "等一下，我算出來跟你的差一點點，是我算錯嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "等一下，我算出來跟你的差一點點，是我算錯嗎？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "沒算錯。價格每分鐘都在動，你查的當下跟我查的當下本來就不同。重點是方法：自己會算，就不用聽別人喊便宜或貴。",
+      "narration_text": "沒算錯。價格每分鐘都在動，你查的當下跟我查的當下本來就不同。重點是方法：自己會算，就不用聽別人喊便宜或貴。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "沒算錯。價格每分鐘都在動，你查的當下跟我查的當下本來就不同。重點是方法：自己會算，就不用聽別人喊便宜或貴。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p06",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "第三步，自我檢核表，跟著畫面一題一題回答：一，這是閒錢嗎？二，跌一半我睡得著嗎？三，我能放兩三年不動嗎？四，我聽過保證獲利的話術嗎？五，我知道一六五是做什麼的嗎？",
+      "narration_text": "第三步，自我檢核表，跟著畫面一題一題回答：一，這是閒錢嗎？二，跌一半我睡得著嗎？三，我能放兩三年不動嗎？四，我聽過保證獲利的話術嗎？五，我知道一六五是做什麼的嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "第三步，自我檢核表，跟著畫面一題一題回答：一，這是閒錢嗎？二，跌一半我睡得著嗎？三，我能放兩三年不動嗎？四，我聽過保證獲利的話術嗎？五，我知道一",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p07",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "我把三步複述一次：第一查跌幅表，第二算現在離高點多遠，第三做檢核表。全部不用開戶、不用花錢。",
+      "narration_text": "我把三步複述一次：第一查跌幅表，第二算現在離高點多遠，第三做檢核表。全部不用開戶、不用花錢。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "我把三步複述一次：第一查跌幅表，第二算現在離高點多遠，第三做檢核表。全部不用開戶、不用花錢。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p08",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "對。檢核表有一題答不出來，就先不要急著買，把那一題弄懂再說。這就是今天最重要的收穫。",
+      "narration_text": "對。檢核表有一題答不出來，就先不要急著買，把那一題弄懂再說。這就是今天最重要的收穫。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "對。檢核表有一題答不出來，就先不要急著買，把那一題弄懂再說。這就是今天最重要的收穫。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p09",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 9,
+      "host": "A",
+      "anchor_text": "那我檢核表全部通過，是不是就可以買了？",
+      "narration_text": "那我檢核表全部通過，是不是就可以買了？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "那我檢核表全部通過，是不是就可以買了？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c7_p10",
+      "episode_id": "beginner_btc_02",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "通過只代表你可以開始學怎麼買，不代表現在就是好時機。金額先小、步驟先熟、保管先學好，一步一步來，不要跳級。",
+      "narration_text": "通過只代表你可以開始學怎麼買，不代表現在就是好時機。金額先小、步驟先熟、保管先學好，一步一步來，不要跳級。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第六幕：實作三步，自己查、自己算、自己檢核",
+      "slide_content": {
+        "headline": "通過只代表你可以開始學怎麼買，不代表現在就是好時機。金額先小、步驟先熟、保管先學好，一步一步來，不要跳級。",
+        "points": [
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cryptocurrency wallet digital asset custody",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency wallet digital asset custody",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c7_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c8_p01",
+      "episode_id": "beginner_btc_02",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "複習今天三個重點。第一，只用閒錢：生活費和救命錢分開，跌一半生活也不受影響的錢，才能進場。第二，歷史跌幅攤開看：比特幣四次從高點跌超過七成五，回到高點要等兩三年，現在這一輪也已經跌了六成多。第三，認話術防詐騙：保證獲利、加群組帶單、先繳錢領錢、要助記詞，聽到就停，不確定打一六五。",
+      "narration_text": "複習今天三個重點。第一，只用閒錢：生活費和救命錢分開，跌一半生活也不受影響的錢，才能進場。第二，歷史跌幅攤開看：比特幣四次從高點跌超過七成五，回到高點要等兩三年，現在這一輪也已經跌了六成多。第三，認話術防詐騙：保證獲利、加群組帶單、先繳錢領錢、要助記詞，聽到就停，不確定打一六五。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "複習今天三個重點。第一，只用閒錢：生活費和救命錢分開，跌一半生活也不受影響的錢，才能進場。第二，歷史跌幅攤開看：比特幣四次從高點跌超過七成五，回",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c8_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c8_p02",
+      "episode_id": "beginner_btc_02",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "所以意思是，我現在還不用急著買，先把檢核表做完？",
+      "narration_text": "所以意思是，我現在還不用急著買，先把檢核表做完？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "所以意思是，我現在還不用急著買，先把檢核表做完？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c8_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c8_p03",
+      "episode_id": "beginner_btc_02",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "完全正確。檢核沒過，什麼都不用做，這也是正確的決定。",
+      "narration_text": "完全正確。檢核沒過，什麼都不用做，這也是正確的決定。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "完全正確。檢核沒過，什麼都不用做，這也是正確的決定。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c8_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c8_p04",
+      "episode_id": "beginner_btc_02",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "最後再提醒一次順序：先分桶、再算跌幅、再做檢核，最後才談買不買。順序對了，就算最後決定不買，你也沒有損失，還學會一套判斷方法。",
+      "narration_text": "最後再提醒一次順序：先分桶、再算跌幅、再做檢核，最後才談買不買。順序對了，就算最後決定不買，你也沒有損失，還學會一套判斷方法。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "最後再提醒一次順序：先分桶、再算跌幅、再做檢核，最後才談買不買。順序對了，就算最後決定不買，你也沒有損失，還學會一套判斷方法。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c8_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_02_c8_p05",
+      "episode_id": "beginner_btc_02",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "記住，今天是教育分享，不是投資建議。你的檢核表卡在哪一題，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次見，喵。",
+      "narration_text": "記住，今天是教育分享，不是投資建議。你的檢核表卡在哪一題，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次見，喵。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "記住，今天是教育分享，不是投資建議。你的檢核表卡在哪一題，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次見",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_02_c8_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    }
+  ]
+}
