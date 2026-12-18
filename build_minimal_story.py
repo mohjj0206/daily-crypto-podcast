@@ -2996,6 +2996,13 @@ def main():
         )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
     require_publish_ready("production_qa_report.json", pipeline="story")
+    # 圖卡意義閘門（Mo 2026-12-18）：story／好書共用引擎 slides
+    # 全查（含引流 Shorts 同批 slides），裸數字擋公開。
+    from media.meaning_gate import (
+        enforce_meaning_gate, env_privacy, slides_to_cards)
+    _meaning_reasons = enforce_meaning_gate(
+        slides_to_cards(story.get("slides")),
+        pipeline="story", privacy=env_privacy())
     print("[Minimal 4/4] 輸出 metadata...")
     write_metadata(story, main_result, production_core=production_core)
     # 版型跨集輪替（Mo 2026-12-18）：主片完成後寫入該線歷史
