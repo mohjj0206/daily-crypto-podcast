@@ -63,9 +63,9 @@ def _draw_steps(draw: ImageDraw.ImageDraw, root: Path):
         # (the ₿ glyph is missing from the CJK font and renders as tofu).
         draw.text((cx, cy + 2), "B", font=_font(root, 68),
                   fill="#fff7e8", anchor="mm")
-        for dx in (-13, 13):
-            draw.line((cx + dx, cy - 42, cx + dx, cy + 42),
-                      fill="#fff7e8", width=7)
+        for dx in (-10, 10):
+            draw.line((cx + dx, cy - 40, cx + dx, cy + 40),
+                      fill="#fff7e8", width=5)
 
 
 def _background(root: Path):
