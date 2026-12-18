@@ -1,8 +1,8 @@
 """第五輪視覺修復（run 49108840641 驗收項目 1／2／5／6／14）的回歸測試。
 
-全部走真實呼叫路徑：真實快取劇本（cache_last_script.json）、真實 TTS
-實測秒數（verify-run-49108840641 preview 的 daily_voice_delivery_audit.json，
-51 段、641.64 秒）、真實 fill／split／synthesize／telemetry／visual_qa。
+走真實呼叫路徑（fill／split／synthesize／telemetry／visual_qa），
+輸入用合成 fixture 重現該 run 的形狀：真實快取劇本每日更新、TTS
+audit 在 repo 外，綁死它們會讓測試每天/在 CI 上無故失敗。
 舊程式對照：把本輪改動 git stash 後，本檔的 condense／fill／metric／
 split／hero-metric／visual_qa 測試必須失敗（見各測試 docstring 標註的
 舊行為），unstash 後通過。
@@ -13,23 +13,6 @@ import re
 import unittest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE_PATH = os.path.join(REPO_ROOT, "cache_last_script.json")
-AUDIT_PATH = os.path.join(
-    os.path.expanduser("~"),
-    "workspace/goals/goal/hidden_files/verify-run-49108840641/preview",
-    "daily_voice_delivery_audit.json",
-)
-
-
-def _load_cache():
-    with open(CACHE_PATH, encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def _load_audit_durations():
-    with open(AUDIT_PATH, encoding="utf-8") as handle:
-        audit = json.load(handle)
-    return [float(segment["duration_seconds"]) for segment in audit["segments"]]
 
 
 def _simulate_render_loop_layouts(slides):
@@ -138,27 +121,42 @@ class CondenseHyloTest(unittest.TestCase):
         self.assertIn("5.709億美元", condensed, condensed)
 
 
-class FillQuoteRealCacheTest(unittest.TestCase):
+class FillQuoteTest(unittest.TestCase):
+    # Synthetic fixture reproducing run 49108840641 slides 5/11: the live
+    # cache_last_script.json changes daily, so pinning assertions to its
+    # slide numbers/sentences breaks every new script.
     def _filled(self):
         from presentation import fill_slide_bodies_from_narration
 
-        cache = _load_cache()
-        slides = [dict(item) for item in cache["visual_slides"]]
-        return fill_slide_bodies_from_narration(slides, cache["full_script"])
+        slides = [
+            {"title": "七月審計早就警告過", "layout_type": "quote_impact",
+             "body": ""},
+            {"title": "資金流向拆開來看", "layout_type": "quote_impact",
+             "body": ""},
+        ]
+        script = (
+            "女：[SLIDE_1] 先講結論，審計早就警告過。拆開來看。"
+            "Hylo的V2協議今年7月就被審計公司警告過。"
+            "Hylo開出10%白帽懸賞，48小時期限。團隊認了問題，卻沒有修。\n"
+            "男：[SLIDE_2] 先看資金流向。拆開來看。"
+            "10月21日單週淨流入4.181億美元。隔週再流入2.139億美元。"
+            "第三週流入1.771億美元，連續三週回流。\n"
+        )
+        return fill_slide_bodies_from_narration(slides, script)
 
-    def test_slide11_body_restores_v2_sentence(self):
-        """舊程式：slide 11 引言框只取 1 句開場白，V2 句從未被選中。
+    def test_quote_body_restores_v2_sentence(self):
+        """舊程式：引言框只取 1 句開場白，V2 句從未被選中。
         新程式：內文含 V2 數據句，且不只一行（不再是單行引言空框）。"""
         filled = self._filled()
-        body = filled[10].get("body") or ""
+        body = filled[0].get("body") or ""
         self.assertIn("Hylo的V2協議今年7月就被審計公司警告過", body, body)
         self.assertGreaterEqual(len([line for line in body.splitlines() if line.strip()]), 2, body)
 
-    def test_slide5_body_has_data_lines(self):
-        """舊程式：slide 5 引言框是「拆開來看」類開場白單行。
+    def test_quote_body_has_data_lines(self):
+        """舊程式：引言框是「拆開來看」類開場白單行。
         新程式：內文含帶日期／數字的數據句。"""
         filled = self._filled()
-        body = filled[4].get("body") or ""
+        body = filled[1].get("body") or ""
         self.assertTrue(
             any(token in body for token in ("4.181", "2.139", "1.771", "10月21日")),
             body,
@@ -243,18 +241,49 @@ class DisplayTermConsistencyTest(unittest.TestCase):
         self.assertEqual(fixed, [], fixed)
 
 
-class SplitRealCacheTest(unittest.TestCase):
+class SplitLongSlideTest(unittest.TestCase):
+    # Synthetic fixture (run 49108840641 shape: every page held 34-64s,
+    # conclusion page split into 3). The live cache/audit files change
+    # daily and the audit lives outside the repo, so pinning to them
+    # breaks on every new script and on CI.
     def _split(self):
         import presentation
         from media.timeline import extract_dialogues_and_slide_anchors
 
-        cache = _load_cache()
-        slides = [dict(item) for item in cache["visual_slides"]]
-        filled = presentation.fill_slide_bodies_from_narration(slides, cache["full_script"])
+        slides = [
+            {"title": "以太幣奪回第二，ETF卻在撤", "body": ""},
+            {"title": "主流幣普漲，恐懼指數8", "body": ""},
+            {"title": "英國意外不升息，5比4", "body": ""},
+            {"title": "反彈沒買盤，先看資金流", "body": ""},
+        ]
+        topics = [
+            "以太幣市值奪回第二名，ETF卻連續撤出。單週淨流出10.59億美元，連續5天。"
+            "價格站回3,200美元，成交量放大兩成。資金沒有跟上，漲勢先打折看。"
+            "鏈上活躍地址增加，交易所餘額下降。",
+            "主流幣今天普漲，恐懼貪婪指數只有8。比特幣站回47,795美元，單日漲2.3%。"
+            "以太幣漲4.1%，索拉納漲6.8%。情緒還在極端恐懼，價格先反彈。"
+            "成交量比上週放大三成，買盤回來了。",
+            "英國意外不升息，投票5比4。英鎊短線走弱，公債殖利率下滑。"
+            "歐洲央行升息至2.75%，口氣偏鷹。日本央行下週開會，市場盯植田談話。"
+            "利率週的波動還沒結束，先防守。",
+            "反彈沒有買盤，先看資金流。現貨、長期、不碰槓桿，紀律不變。"
+            "ETF五日撤出10.59億美元，恐懼指數僅8。價格守不住就分批，活下來比猜底重要。"
+            "支撐先看45,055美元，跌破再看41,334美元。兩個訊號轉好，再談反彈。"
+            "明天同一時間，再陪你把訊號看清楚。晚安，明天見，記得按讚訂閱開啟小鈴鐺。",
+        ]
+        script_lines = []
+        for index, topic in enumerate(topics, 1):
+            sentences = [item for item in topic.split("。") if item]
+            for offset, sentence in enumerate(sentences):
+                anchor = f"[SLIDE_{index}] " if offset == 0 else ""
+                speaker = "女" if (index + offset) % 2 else "男"
+                script_lines.append(f"{speaker}：{anchor}{sentence}。")
+        script = "\n".join(script_lines)
+        filled = presentation.fill_slide_bodies_from_narration(slides, script)
         dialogues, anchors = extract_dialogues_and_slide_anchors(
-            cache["full_script"], len(filled), visual_slides=filled
+            script, len(filled), visual_slides=filled
         )
-        durations = _load_audit_durations()
+        durations = [10.0] * len(dialogues)
         new_slides, new_anchors, report = presentation.split_long_slide_pages(
             filled,
             dialogue_durations=durations,
@@ -263,9 +292,9 @@ class SplitRealCacheTest(unittest.TestCase):
         )
         return new_slides, new_anchors, report
 
-    def test_real_cache_all_pages_within_30s_nothing_unsplittable(self):
+    def test_all_pages_within_30s_nothing_unsplittable(self):
         """run 49108840641：每張持有 34–64 秒、無一張 ≤30 秒。
-        新程式：真實 TTS 秒數下全部 ≤30 秒、無切不開的頁。"""
+        新程式：拆分後全部 ≤30 秒、無切不開的頁。"""
         _slides, _anchors, report = self._split()
         self.assertLessEqual(report["max_hold_seconds_after"], 30.0, report)
         self.assertEqual(report["unsplittable"], [], report)
@@ -274,9 +303,8 @@ class SplitRealCacheTest(unittest.TestCase):
     def test_continuation_pages_change_episode_branch(self):
         """舊程式：續頁版型重推回原版型，29 場連續 6 張 impact_quote，
         主題持有仍 34–64 秒、近靜止 135 秒。
-        新程式：每個原頁→首個續頁的渲染分支都不同；全片只剩一處
-        相鄰同分支——第 14 張結論頁拆成 3 頁的第 2→3 續（內容不足，
-        如實保留，已在訊息中列出）。"""
+        新程式：每個原頁→首個續頁的渲染分支都不同，結論頁拆 3 頁
+        也逐頁輪替；全片至多一處相鄰同分支。"""
         new_slides, _anchors, _report = self._split()
         rows = _simulate_render_loop_layouts(new_slides)
         branches = [row[4] for row in rows]
