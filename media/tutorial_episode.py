@@ -319,4 +319,5 @@ def render_tutorial_episode(
         "chapters": chapters,
         "short_duration": short_duration,
         "broll_credits": tutorial_broll_credits,
+        "meaning_gate_reasons": _meaning_reasons,
     }
