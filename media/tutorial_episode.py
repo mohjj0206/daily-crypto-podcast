@@ -34,6 +34,18 @@ def render_tutorial_episode(
     cards = tutorial.get("cards") or presentation.build_tutorial_cards(sections, tutorial)
     if not cards:
         raise RuntimeError("Tutorial script has no spoken lines.")
+    # 圖卡意義閘門（Mo 2026-12-18）：教學卡上卡文字全查，
+    # reasons 隨 rendered 進 publish bundle，公開時複核擋下。
+    from media.meaning_gate import (
+        cards_reasons, env_privacy, tutorial_cards_to_cards)
+    _meaning_reasons = cards_reasons(
+        tutorial_cards_to_cards(cards), "tutorial")
+    if _meaning_reasons:
+        _msg = ("[Meaning Gate] tutorial 圖卡意義閘門未過："
+                + "；".join(_meaning_reasons))
+        if env_privacy() == "public":
+            raise RuntimeError(_msg + "（擋公開）")
+        print(_msg + "（不公開驗收放行，公開前必須修正）")
     production_plan = ProductionPlan.from_tutorial(tutorial, cards)
     production_core.begin_episode(plan=production_plan)
     main_broll_scope = production_core.begin_broll_output("main")
