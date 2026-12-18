@@ -81,6 +81,12 @@ def info_card_frame(spec: dict, progress: float,
     """
     if not spec.get("series"):
         raise ValueError("資訊卡 spec 必須帶查證過的 series 數據")
+    # 圖卡意義閘門（Mo 2026-12-18）：裸數字／泛用標籤不上卡，
+    # 組裝端必須給意義標籤（誰的、期間、流入流出）才准渲染。
+    from media.meaning_gate import series_reasons_for_spec
+    _bad = series_reasons_for_spec(spec)
+    if _bad:
+        raise ValueError("資訊卡意義閘門未過：" + "；".join(_bad))
     pick = pick_technique(spec, used_this_episode)
     p = min(1.0, max(progress, 0.0) / 0.35)
     emphasis = 0.3 + 0.7 * (p * p * (3 - 2 * p))
