@@ -1557,7 +1557,9 @@ def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
             "PYTHONDONTWRITEBYTECODE": "1",
             "TORCH_HOME": str(workspace / ".cache" / "torch"),
             "HF_HOME": str(workspace / ".cache" / "huggingface"),
-            "TEST_MODE": "true",
+            # 正式渲染須傳入父程序 TEST_MODE，否則 Azure 永遠被
+            # test_mode 守門擋下、正式片誤用 Google 聲（2026-12-18）。
+            "TEST_MODE": os.environ.get("TEST_MODE", "true"),
             "TTS_RATE_PROFILE": "book",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
