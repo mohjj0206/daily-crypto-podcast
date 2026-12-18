@@ -218,3 +218,8 @@ jobs:
           python scripts/book_deep_dive.py --validate-only --episode-id crypto_politics
           python scripts/book_deep_dive.py --validate-only --episode-id book-4c76b6c24fee
           python -m unittest discover -s tests -v
+      # pytest-style suites are only imported (not executed) by unittest
+      # discover; run them with pytest so their assertions actually execute.
+      - name: Run pytest-style regression suites
+        run: |
+          python -m pytest -q $(grep -rl '^import pytest' tests/test_*.py)
