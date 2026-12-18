@@ -31,6 +31,10 @@ jobs:
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             media-library-v1-${{ runner.os }}-
+      - name: Restore media library from Releases vault (persistent)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/media_library_vault.py download --dir .asset-library-cache || true
       - name: Unlock and count
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
@@ -56,9 +60,24 @@ jobs:
               if r.get('search_query'): stats['has_query']+=1; queries[str(r['search_query'])]+=1
               if r.get('tags'): stats['has_tags']+=1
               orient[str(r.get('orientation') or '?')]+=1
+              prov[str(r.get('provider') or r.get('source') or '?')]+=1
+              mtype[str(r.get('media_type') or r.get('type') or '?')]+=1
           msg=' '.join(f"{k}={v}" for k,v in sorted(stats.items()))
           msg+=' orient:'+','.join(f"{k}={v}" for k,v in orient.items())
+          msg+=' provider:'+','.join(f"{k}={v}" for k,v in prov.items())
+          msg+=' type:'+','.join(f"{k}={v}" for k,v in mtype.items())
           msg+=' distinct_queries='+str(len(queries))
           msg+=' top_queries:'+';'.join(f"{q}({n})" for q,n in queries.most_common(12))
           print("::notice title=KEYWORDS::"+msg[:900])
           PY
+
+      - name: Pack and upload vault (backfilled tags persist)
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf .asset-library-cache/library.tar.gz assets/media_library assets/coin_icons
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in .asset-library-cache/library.tar.gz -out .asset-library-cache/library.tar.gz.enc -pass env:ASSET_LIBRARY_KEY
+          openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}' > .asset-library-cache/library.tar.gz.enc.hmac
+          rm -f .asset-library-cache/library.tar.gz
+          python scripts/media_library_vault.py upload --dir .asset-library-cache
