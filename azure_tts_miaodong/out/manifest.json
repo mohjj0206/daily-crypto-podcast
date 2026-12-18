@@ -1,0 +1,918 @@
+{
+ "voice": "zh-TW-HsiaoChenNeural",
+ "rate": "+10%",
+ "total_chars": 5041,
+ "synth_chars": 5041,
+ "items": [
+  {
+   "id": "ep02_00",
+   "chars": 110,
+   "hash": "18f9d58fd0554304",
+   "cached": false,
+   "bytes": 534528
+  },
+  {
+   "id": "ep02_01",
+   "chars": 108,
+   "hash": "e4b14afb665cc188",
+   "cached": false,
+   "bytes": 531648
+  },
+  {
+   "id": "ep02_02",
+   "chars": 115,
+   "hash": "d674e63b095fcd92",
+   "cached": false,
+   "bytes": 526464
+  },
+  {
+   "id": "ep02_03",
+   "chars": 108,
+   "hash": "e4966f35b070c027",
+   "cached": false,
+   "bytes": 556992
+  },
+  {
+   "id": "ep02_04",
+   "chars": 101,
+   "hash": "1246a9e39de11054",
+   "cached": false,
+   "bytes": 491328
+  },
+  {
+   "id": "ep02_05",
+   "chars": 109,
+   "hash": "aad93b9f1b0634fb",
+   "cached": false,
+   "bytes": 570816
+  },
+  {
+   "id": "ep02_06",
+   "chars": 107,
+   "hash": "a89c38627b6fa2db",
+   "cached": false,
+   "bytes": 521280
+  },
+  {
+   "id": "ep02_07",
+   "chars": 106,
+   "hash": "d60a088e1d0c6791",
+   "cached": false,
+   "bytes": 532224
+  },
+  {
+   "id": "ep02_08",
+   "chars": 108,
+   "hash": "131b0daaa1ab3eb5",
+   "cached": false,
+   "bytes": 523584
+  },
+  {
+   "id": "ep02_09",
+   "chars": 109,
+   "hash": "45b9c908e9474608",
+   "cached": false,
+   "bytes": 525312
+  },
+  {
+   "id": "ep02_10",
+   "chars": 104,
+   "hash": "839e826ec7482c5a",
+   "cached": false,
+   "bytes": 532800
+  },
+  {
+   "id": "ep02_11",
+   "chars": 116,
+   "hash": "9f75562eced142b9",
+   "cached": false,
+   "bytes": 583488
+  },
+  {
+   "id": "ep02_12",
+   "chars": 107,
+   "hash": "a54665902631646d",
+   "cached": false,
+   "bytes": 546048
+  },
+  {
+   "id": "ep02_13",
+   "chars": 127,
+   "hash": "50a96fa1c449fac7",
+   "cached": false,
+   "bytes": 607680
+  },
+  {
+   "id": "ep02_14",
+   "chars": 115,
+   "hash": "9e982499ced31bfa",
+   "cached": false,
+   "bytes": 563328
+  },
+  {
+   "id": "ep02_15",
+   "chars": 108,
+   "hash": "5d4640f31c36adbf",
+   "cached": false,
+   "bytes": 516096
+  },
+  {
+   "id": "ep02_16",
+   "chars": 114,
+   "hash": "fa5366562e6a22dc",
+   "cached": false,
+   "bytes": 585792
+  },
+  {
+   "id": "ep02_17",
+   "chars": 108,
+   "hash": "20f9e68c0e320321",
+   "cached": false,
+   "bytes": 558144
+  },
+  {
+   "id": "ep02_18",
+   "chars": 111,
+   "hash": "a140a9adea78ea6b",
+   "cached": false,
+   "bytes": 543168
+  },
+  {
+   "id": "ep02_19",
+   "chars": 118,
+   "hash": "5dfa16f734d88583",
+   "cached": false,
+   "bytes": 560448
+  },
+  {
+   "id": "ep02_20",
+   "chars": 121,
+   "hash": "38a16c83e89aa876",
+   "cached": false,
+   "bytes": 587520
+  },
+  {
+   "id": "ep02_21",
+   "chars": 109,
+   "hash": "019678388e46675b",
+   "cached": false,
+   "bytes": 509184
+  },
+  {
+   "id": "ep02_22",
+   "chars": 124,
+   "hash": "4b7ac7b3e3b22f0c",
+   "cached": false,
+   "bytes": 612288
+  },
+  {
+   "id": "ep02_23",
+   "chars": 122,
+   "hash": "92af5a8d318e71b1",
+   "cached": false,
+   "bytes": 653184
+  },
+  {
+   "id": "ep02_24",
+   "chars": 112,
+   "hash": "bcfe8883fe11846b",
+   "cached": false,
+   "bytes": 595584
+  },
+  {
+   "id": "ep02_25",
+   "chars": 112,
+   "hash": "3fb90aa85d172b84",
+   "cached": false,
+   "bytes": 573696
+  },
+  {
+   "id": "ep02_26",
+   "chars": 102,
+   "hash": "558d199feed99936",
+   "cached": false,
+   "bytes": 501120
+  },
+  {
+   "id": "ep02_27",
+   "chars": 111,
+   "hash": "6db86219533f0ffc",
+   "cached": false,
+   "bytes": 565056
+  },
+  {
+   "id": "ep02_28",
+   "chars": 103,
+   "hash": "10da33ea003cb0ec",
+   "cached": false,
+   "bytes": 505728
+  },
+  {
+   "id": "ep02_29",
+   "chars": 112,
+   "hash": "724ecaca730eabd4",
+   "cached": false,
+   "bytes": 519552
+  },
+  {
+   "id": "ep02_30",
+   "chars": 80,
+   "hash": "c06e0fbb2124206b",
+   "cached": false,
+   "bytes": 430848
+  },
+  {
+   "id": "ep03_0_0",
+   "chars": 10,
+   "hash": "415616d3030d053d",
+   "cached": false,
+   "bytes": 63936
+  },
+  {
+   "id": "ep03_0_1",
+   "chars": 28,
+   "hash": "9e58ffeb43d7acb8",
+   "cached": false,
+   "bytes": 140544
+  },
+  {
+   "id": "ep03_0_2",
+   "chars": 24,
+   "hash": "d232adb032274f1a",
+   "cached": false,
+   "bytes": 122688
+  },
+  {
+   "id": "ep03_1_0",
+   "chars": 17,
+   "hash": "f3debf75769ae2ce",
+   "cached": false,
+   "bytes": 95040
+  },
+  {
+   "id": "ep03_1_1",
+   "chars": 13,
+   "hash": "dae8ec56aa78f6e9",
+   "cached": false,
+   "bytes": 82368
+  },
+  {
+   "id": "ep03_1_2",
+   "chars": 23,
+   "hash": "5a61620c3c3fd8ce",
+   "cached": false,
+   "bytes": 119232
+  },
+  {
+   "id": "ep03_2_0",
+   "chars": 20,
+   "hash": "938efc7442e4ebc9",
+   "cached": false,
+   "bytes": 105408
+  },
+  {
+   "id": "ep03_2_1",
+   "chars": 13,
+   "hash": "4d0e293909ddb778",
+   "cached": false,
+   "bytes": 80064
+  },
+  {
+   "id": "ep03_2_2",
+   "chars": 18,
+   "hash": "1dd118c8d88ae8cf",
+   "cached": false,
+   "bytes": 100800
+  },
+  {
+   "id": "ep03_3_0",
+   "chars": 11,
+   "hash": "5f60b5cb4a801c21",
+   "cached": false,
+   "bytes": 67392
+  },
+  {
+   "id": "ep03_3_1",
+   "chars": 20,
+   "hash": "4d00486b8ea3f1fc",
+   "cached": false,
+   "bytes": 107712
+  },
+  {
+   "id": "ep03_3_2",
+   "chars": 16,
+   "hash": "c4c949f2bfe5f828",
+   "cached": false,
+   "bytes": 91584
+  },
+  {
+   "id": "ep03_4_0",
+   "chars": 14,
+   "hash": "24d7b8485ddcb666",
+   "cached": false,
+   "bytes": 81216
+  },
+  {
+   "id": "ep03_4_1",
+   "chars": 21,
+   "hash": "c3ff6e3bb204f92d",
+   "cached": false,
+   "bytes": 82368
+  },
+  {
+   "id": "ep03_4_2",
+   "chars": 25,
+   "hash": "d8f66de16e7fad6e",
+   "cached": false,
+   "bytes": 129024
+  },
+  {
+   "id": "ep03_5_0",
+   "chars": 14,
+   "hash": "b2004ebd1897035f",
+   "cached": false,
+   "bytes": 84096
+  },
+  {
+   "id": "ep03_5_1",
+   "chars": 15,
+   "hash": "10c5beb45e47be29",
+   "cached": false,
+   "bytes": 84096
+  },
+  {
+   "id": "ep03_5_2",
+   "chars": 22,
+   "hash": "ac445e169daef963",
+   "cached": false,
+   "bytes": 114624
+  },
+  {
+   "id": "ep03_6_0",
+   "chars": 10,
+   "hash": "4708c5a13ad8c23d",
+   "cached": false,
+   "bytes": 63360
+  },
+  {
+   "id": "ep03_6_1",
+   "chars": 17,
+   "hash": "db154aa965cb22d9",
+   "cached": false,
+   "bytes": 101952
+  },
+  {
+   "id": "ep03_6_2",
+   "chars": 17,
+   "hash": "6329bb59116d008a",
+   "cached": false,
+   "bytes": 93312
+  },
+  {
+   "id": "ep03_7_0",
+   "chars": 8,
+   "hash": "5c5956d9fa4adcb0",
+   "cached": false,
+   "bytes": 56448
+  },
+  {
+   "id": "ep03_7_1",
+   "chars": 19,
+   "hash": "ba10daec53f82816",
+   "cached": false,
+   "bytes": 100224
+  },
+  {
+   "id": "ep03_7_2",
+   "chars": 20,
+   "hash": "33bf214c15a96e8c",
+   "cached": false,
+   "bytes": 105984
+  },
+  {
+   "id": "ep03_8_0",
+   "chars": 11,
+   "hash": "7dec123fe4a58534",
+   "cached": false,
+   "bytes": 68544
+  },
+  {
+   "id": "ep03_8_1",
+   "chars": 19,
+   "hash": "0e9b2ba013409e9a",
+   "cached": false,
+   "bytes": 103104
+  },
+  {
+   "id": "ep03_8_2",
+   "chars": 22,
+   "hash": "1d9950292e691a55",
+   "cached": false,
+   "bytes": 113472
+  },
+  {
+   "id": "ep03_9_0",
+   "chars": 15,
+   "hash": "116c31987746c64f",
+   "cached": false,
+   "bytes": 84096
+  },
+  {
+   "id": "ep03_9_1",
+   "chars": 20,
+   "hash": "d19783ab51e700a9",
+   "cached": false,
+   "bytes": 103680
+  },
+  {
+   "id": "ep03_9_2",
+   "chars": 18,
+   "hash": "b95a8a5562b69d5f",
+   "cached": false,
+   "bytes": 100224
+  },
+  {
+   "id": "ep03_10_0",
+   "chars": 15,
+   "hash": "2086a8f67428c73d",
+   "cached": false,
+   "bytes": 86976
+  },
+  {
+   "id": "ep03_10_1",
+   "chars": 15,
+   "hash": "7b8201cccec7e94a",
+   "cached": false,
+   "bytes": 85248
+  },
+  {
+   "id": "ep03_10_2",
+   "chars": 27,
+   "hash": "731830f6b6aaaf47",
+   "cached": false,
+   "bytes": 137664
+  },
+  {
+   "id": "ep03_11_0",
+   "chars": 16,
+   "hash": "3c98f7178156f688",
+   "cached": false,
+   "bytes": 94464
+  },
+  {
+   "id": "ep03_11_1",
+   "chars": 14,
+   "hash": "341c832a855641b5",
+   "cached": false,
+   "bytes": 83520
+  },
+  {
+   "id": "ep03_11_2",
+   "chars": 24,
+   "hash": "b4f920cd8de87d1d",
+   "cached": false,
+   "bytes": 114048
+  },
+  {
+   "id": "ep03_12_0",
+   "chars": 7,
+   "hash": "f5f8f925e0b1014a",
+   "cached": false,
+   "bytes": 52416
+  },
+  {
+   "id": "ep03_12_1",
+   "chars": 14,
+   "hash": "501fdcc251d4a8a0",
+   "cached": false,
+   "bytes": 77760
+  },
+  {
+   "id": "ep03_12_2",
+   "chars": 19,
+   "hash": "5da5e123fd55216d",
+   "cached": false,
+   "bytes": 100224
+  },
+  {
+   "id": "ep03_13_0",
+   "chars": 15,
+   "hash": "36d1dab098e7ab46",
+   "cached": false,
+   "bytes": 81792
+  },
+  {
+   "id": "ep03_13_1",
+   "chars": 15,
+   "hash": "34754aacdab26731",
+   "cached": false,
+   "bytes": 84096
+  },
+  {
+   "id": "ep03_13_2",
+   "chars": 22,
+   "hash": "f493c4b9451560d2",
+   "cached": false,
+   "bytes": 122688
+  },
+  {
+   "id": "ep03_14_0",
+   "chars": 11,
+   "hash": "c672349143ef021e",
+   "cached": false,
+   "bytes": 71424
+  },
+  {
+   "id": "ep03_14_1",
+   "chars": 12,
+   "hash": "63ccf54125ac92a5",
+   "cached": false,
+   "bytes": 73152
+  },
+  {
+   "id": "ep03_14_2",
+   "chars": 24,
+   "hash": "47b79a22fa3672bd",
+   "cached": false,
+   "bytes": 122688
+  },
+  {
+   "id": "ep03_15_0",
+   "chars": 10,
+   "hash": "01e981f7321b96f7",
+   "cached": false,
+   "bytes": 65088
+  },
+  {
+   "id": "ep03_15_1",
+   "chars": 20,
+   "hash": "9b4dc5dddea58cf5",
+   "cached": false,
+   "bytes": 109440
+  },
+  {
+   "id": "ep03_15_2",
+   "chars": 16,
+   "hash": "d00e13c3f437f312",
+   "cached": false,
+   "bytes": 88704
+  },
+  {
+   "id": "ep03_16_0",
+   "chars": 14,
+   "hash": "375b3496b41be69b",
+   "cached": false,
+   "bytes": 82368
+  },
+  {
+   "id": "ep03_16_1",
+   "chars": 14,
+   "hash": "a98aaede7c067dff",
+   "cached": false,
+   "bytes": 84096
+  },
+  {
+   "id": "ep03_16_2",
+   "chars": 19,
+   "hash": "3b0e1ddc656c0dca",
+   "cached": false,
+   "bytes": 104832
+  },
+  {
+   "id": "ep03_17_0",
+   "chars": 10,
+   "hash": "dd7ad0dcf280d2d9",
+   "cached": false,
+   "bytes": 70272
+  },
+  {
+   "id": "ep03_17_1",
+   "chars": 17,
+   "hash": "dbb0c6d36c6bae6e",
+   "cached": false,
+   "bytes": 93888
+  },
+  {
+   "id": "ep03_17_2",
+   "chars": 15,
+   "hash": "918a87c73d35319d",
+   "cached": false,
+   "bytes": 89280
+  },
+  {
+   "id": "ep03_18_0",
+   "chars": 16,
+   "hash": "0271dffa054f91ff",
+   "cached": false,
+   "bytes": 91008
+  },
+  {
+   "id": "ep03_18_1",
+   "chars": 8,
+   "hash": "8985e3fd6649d50e",
+   "cached": false,
+   "bytes": 56448
+  },
+  {
+   "id": "ep03_18_2",
+   "chars": 20,
+   "hash": "517fb3f5b41dc68b",
+   "cached": false,
+   "bytes": 108288
+  },
+  {
+   "id": "ep03_19_0",
+   "chars": 15,
+   "hash": "27fc8f6b696a555c",
+   "cached": false,
+   "bytes": 86976
+  },
+  {
+   "id": "ep03_19_1",
+   "chars": 20,
+   "hash": "c5b81dd1d9db3af4",
+   "cached": false,
+   "bytes": 107136
+  },
+  {
+   "id": "ep03_19_2",
+   "chars": 23,
+   "hash": "42d6861ce42d39d0",
+   "cached": false,
+   "bytes": 124992
+  },
+  {
+   "id": "ep03_20_0",
+   "chars": 19,
+   "hash": "f9e2cae6533f2e35",
+   "cached": false,
+   "bytes": 105984
+  },
+  {
+   "id": "ep03_20_1",
+   "chars": 11,
+   "hash": "945398a39d81deab",
+   "cached": false,
+   "bytes": 71424
+  },
+  {
+   "id": "ep03_20_2",
+   "chars": 18,
+   "hash": "db6691f9d1683c0b",
+   "cached": false,
+   "bytes": 93888
+  },
+  {
+   "id": "ep03_21_0",
+   "chars": 16,
+   "hash": "c16feff275c17f14",
+   "cached": false,
+   "bytes": 92160
+  },
+  {
+   "id": "ep03_21_1",
+   "chars": 14,
+   "hash": "cf4ae2f443066aa7",
+   "cached": false,
+   "bytes": 86400
+  },
+  {
+   "id": "ep03_21_2",
+   "chars": 16,
+   "hash": "c49c2aa61fc6eef4",
+   "cached": false,
+   "bytes": 95616
+  },
+  {
+   "id": "ep03_22_0",
+   "chars": 22,
+   "hash": "f69c0da478bf5ed4",
+   "cached": false,
+   "bytes": 89856
+  },
+  {
+   "id": "ep03_22_1",
+   "chars": 13,
+   "hash": "86c98253bc594c27",
+   "cached": false,
+   "bytes": 76608
+  },
+  {
+   "id": "ep03_22_2",
+   "chars": 15,
+   "hash": "e43bde861cb3117c",
+   "cached": false,
+   "bytes": 84672
+  },
+  {
+   "id": "ep03_23_0",
+   "chars": 12,
+   "hash": "9c3c76557466c364",
+   "cached": false,
+   "bytes": 72576
+  },
+  {
+   "id": "ep03_23_1",
+   "chars": 17,
+   "hash": "6fbe52962d9a13f1",
+   "cached": false,
+   "bytes": 90432
+  },
+  {
+   "id": "ep03_23_2",
+   "chars": 21,
+   "hash": "5d1656ca3cc4564d",
+   "cached": false,
+   "bytes": 115200
+  },
+  {
+   "id": "ep03_24_0",
+   "chars": 23,
+   "hash": "0b64e179726c1861",
+   "cached": false,
+   "bytes": 117504
+  },
+  {
+   "id": "ep03_24_1",
+   "chars": 20,
+   "hash": "3bbb65feb7f02e47",
+   "cached": false,
+   "bytes": 105984
+  },
+  {
+   "id": "ep03_24_2",
+   "chars": 22,
+   "hash": "7dc907ad355560ae",
+   "cached": false,
+   "bytes": 114624
+  },
+  {
+   "id": "ep03_25_0",
+   "chars": 12,
+   "hash": "e663a5476ca2f5ef",
+   "cached": false,
+   "bytes": 76608
+  },
+  {
+   "id": "ep03_25_1",
+   "chars": 17,
+   "hash": "5639e296606d51d1",
+   "cached": false,
+   "bytes": 91008
+  },
+  {
+   "id": "ep03_25_2",
+   "chars": 15,
+   "hash": "3631eb267a07bb74",
+   "cached": false,
+   "bytes": 91584
+  },
+  {
+   "id": "ep03_26_0",
+   "chars": 19,
+   "hash": "fa22ad6800171254",
+   "cached": false,
+   "bytes": 101376
+  },
+  {
+   "id": "ep03_26_1",
+   "chars": 13,
+   "hash": "a105e4caaf25b6bd",
+   "cached": false,
+   "bytes": 80064
+  },
+  {
+   "id": "ep03_26_2",
+   "chars": 18,
+   "hash": "b107cf96a9f7eac3",
+   "cached": false,
+   "bytes": 102528
+  },
+  {
+   "id": "ep03_27_0",
+   "chars": 10,
+   "hash": "bb517af7cab555c6",
+   "cached": false,
+   "bytes": 65664
+  },
+  {
+   "id": "ep03_27_1",
+   "chars": 14,
+   "hash": "fbae999fae821db7",
+   "cached": false,
+   "bytes": 85248
+  },
+  {
+   "id": "ep03_27_2",
+   "chars": 19,
+   "hash": "0cfc987a517d2866",
+   "cached": false,
+   "bytes": 107136
+  },
+  {
+   "id": "ep03_28_0",
+   "chars": 16,
+   "hash": "e8bb721687cbf405",
+   "cached": false,
+   "bytes": 95616
+  },
+  {
+   "id": "ep03_28_1",
+   "chars": 14,
+   "hash": "d0af920295b6790d",
+   "cached": false,
+   "bytes": 87552
+  },
+  {
+   "id": "ep03_28_2",
+   "chars": 15,
+   "hash": "506411cf3b281b81",
+   "cached": false,
+   "bytes": 83520
+  },
+  {
+   "id": "ep03_29_0",
+   "chars": 15,
+   "hash": "d1adc5eabfad11c2",
+   "cached": false,
+   "bytes": 85824
+  },
+  {
+   "id": "ep03_29_1",
+   "chars": 10,
+   "hash": "c24bf81e5a8ab057",
+   "cached": false,
+   "bytes": 63936
+  },
+  {
+   "id": "ep03_29_2",
+   "chars": 16,
+   "hash": "2b3f42ce281801a3",
+   "cached": false,
+   "bytes": 90432
+  },
+  {
+   "id": "ep03_30_0",
+   "chars": 13,
+   "hash": "54feedacac9e295f",
+   "cached": false,
+   "bytes": 78336
+  },
+  {
+   "id": "ep03_30_1",
+   "chars": 18,
+   "hash": "237d2c89e415857e",
+   "cached": false,
+   "bytes": 107136
+  },
+  {
+   "id": "ep03_30_2",
+   "chars": 15,
+   "hash": "e73ba49645ac6d1a",
+   "cached": false,
+   "bytes": 89280
+  },
+  {
+   "id": "ep03_31_0",
+   "chars": 17,
+   "hash": "255aaed1ae111d53",
+   "cached": false,
+   "bytes": 99648
+  },
+  {
+   "id": "ep03_31_1",
+   "chars": 13,
+   "hash": "d52778cd634026ff",
+   "cached": false,
+   "bytes": 78336
+  },
+  {
+   "id": "ep03_31_2",
+   "chars": 15,
+   "hash": "3257b1c1ce4d0bf3",
+   "cached": false,
+   "bytes": 89280
+  },
+  {
+   "id": "ep03_32_0",
+   "chars": 19,
+   "hash": "79436d340d12c238",
+   "cached": false,
+   "bytes": 106560
+  },
+  {
+   "id": "ep03_32_1",
+   "chars": 11,
+   "hash": "46c35538a9d7e7ba",
+   "cached": false,
+   "bytes": 72000
+  },
+  {
+   "id": "ep03_32_2",
+   "chars": 14,
+   "hash": "fb40373190b8ef84",
+   "cached": false,
+   "bytes": 83520
+  }
+ ]
+}
