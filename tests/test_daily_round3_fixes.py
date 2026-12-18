@@ -192,16 +192,23 @@ def test_item2_thumb_full_title_no_truncation(tmp_path):
 
 # ---------------------------------------------------------------- 項目 3：價格同步
 def test_item3_script_market_numbers_real_cache():
-    """用真實 cache_last_script.json：script_market_numbers 應回劇本價
-    (47795.0, 2.82, 7)，不是渲染時現價。"""
+    """用真實 cache_last_script.json：script_market_numbers 應回劇本裡
+    寫的數字（不是渲染時現價）。cache 每集更新，斷言改為不變量：
+    回傳的現價／漲幅／恐貪都必須實際出現在劇本文本中，不得硬編碼
+    某一集的舊值（舊版寫死 47795/2.82/7，cache 換集即誤報）。"""
     from media.main_renderer import script_market_numbers
 
     with open(CACHE_LAST_SCRIPT, encoding="utf-8") as handle:
         sdata = json.load(handle)
     price, pct, fng = script_market_numbers(sdata)
-    assert price == 47795.0, f"現價應為劇本價 47795，得到 {price}"
-    assert pct == 2.82, f"漲幅應為劇本值 2.82，得到 {pct}"
-    assert fng == 7, f"恐貪應為劇本值 7，得到 {fng}"
+    text = json.dumps(sdata, ensure_ascii=False)
+    numbers = {
+        float(token.replace(",", ""))
+        for token in re.findall(r"\d[\d,]*(?:\.\d+)?", text)
+    }
+    assert price is not None and price in numbers, f"現價 {price} 不在劇本中"
+    assert pct is not None and abs(pct) in numbers, f"漲幅 {pct} 不在劇本中"
+    assert fng is not None and float(fng) in numbers, f"恐貪 {fng} 不在劇本中"
 
 
 def test_item3_script_market_numbers_chinese_phrasing():
@@ -304,15 +311,17 @@ def test_item5_full_bleed_broll_renders_before_slide_text():
 
 # ---------------------------------------------------------------- 項目 6：Shorts
 def test_item6_short_progress_bar_outside_panel():
-    """Shorts 進度條 top:21%，在 panel（top:25%）上方，不劃穿標題。"""
+    """Shorts 進度條 top:10.5%，在 panel（top:14%）上方，不劃穿標題。
+    （2026-12-16 面板上移修空白：舊 21%/25% 已廢，frame_check 同步 0.105。）"""
     renderer = os.path.join(REPO_ROOT, "media", "short_renderer.py")
     with open(renderer, encoding="utf-8") as handle:
         source = handle.read()
     progress = source[source.find(".short-beat-progress {{"):]
     progress = progress[:progress.find("}}", progress.find("top:")) + 2]
-    assert "top:21%" in progress, f"進度條未移到 21%：{progress[:200]}"
+    assert "top:10.5%" in progress, f"進度條未移到 10.5%：{progress[:200]}"
     assert "top:31%" not in source, "進度條仍在 31%（會劃穿標題）"
-    assert "top:25% !important" in source, "面板 top:25% 規則遺失"
+    assert "top:21%" not in progress, "進度條仍在舊位置 21%"
+    assert "top:14% !important" in source, "面板 top:14% 規則遺失"
 
 
 def test_item6_crop_broll_to_vertical_real_video(tmp_path):
@@ -359,10 +368,9 @@ def test_item6_cta_capped_by_duration():
 
 # ---------------------------------------------------------------- 項目 7：語調
 def test_item7_pitch_plan_clamps_adjacent_jumps():
-    """plan_dialogue_pitches＋build_ssml_inner（帶種子）：
-    excited→serious 交錯的對話，SSML 相鄰句跳變全部 ≤2.0st。
-    這是真正的呼叫路徑（plan → 每句帶入起始音高 → SSML 逐句夾限）。
-    SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏，對應實測 ≤3.0st 驗收。"""
+    """Mo 2026-12-15 定版：禁逐句 pitch/rate 情緒標記、統一語速，
+    只留自然停頓。excited→serious 交錯的對話，SSML 不得出現任何
+    pitch/rate 變化（舊測試要求逐句音高夾限，已與現行規則相反）。"""
     from scripts.voice_text import build_ssml_inner, plan_dialogue_pitches
 
     dialogues = [
@@ -375,22 +383,21 @@ def test_item7_pitch_plan_clamps_adjacent_jumps():
     ]
     plan = plan_dialogue_pitches(dialogues)
     assert len(plan) == len(dialogues), "pitch plan 長度不符"
-    all_pitches = []
     for (_role, text), start_pitch in zip(dialogues, plan):
         ssml = build_ssml_inner(text, prev_pitch_st=start_pitch)
-        pitches = [float(m) for m in re.findall(r'pitch="([+-]?\d+(?:\.\d+)?)st"', ssml)]
-        assert pitches, f"SSML 未含音高：{ssml[:200]}"
-        all_pitches.extend(pitches)
-    for prev, cur in zip(all_pitches, all_pitches[1:]):
-        assert abs(cur - prev) <= 2.0 + 1e-9, f"相鄰跳變 {abs(cur-prev):.2f}st 超過 2.0st"
+        assert "pitch=" not in ssml, f"SSML 仍含逐句音高：{ssml[:200]}"
+        assert "rate=" not in ssml, f"SSML 仍含逐句語速：{ssml[:200]}"
+        assert "<break" in ssml, f"自然停頓遺失：{ssml[:200]}"
 
 
 def test_item7_ssml_seed_applies_first_sentence_pitch():
-    """build_ssml_inner 帶 prev_pitch_st 種子時，excited 第一句為 +2.0st。"""
+    """Mo 2026-12-15：即使帶 prev_pitch_st 種子，excited 第一句也不得
+    產生 pitch 標記（統一音高／語速，只留停頓）。"""
     from scripts.voice_text import build_ssml_inner
 
     ssml = build_ssml_inner("[excited]比特幣ETF終結六週流出！", prev_pitch_st=2.5)
-    assert 'pitch="+2.0st"' in ssml, f"excited 應為 +2.0st：{ssml[:300]}"
+    assert "pitch=" not in ssml, f"excited 仍產生音高標記：{ssml[:300]}"
+    assert "rate=" not in ssml, f"excited 仍產生語速標記：{ssml[:300]}"
 
 
 # ---------------------------------------------------------------- 項目 8：版型多樣
