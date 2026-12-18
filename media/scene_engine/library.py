@@ -322,6 +322,80 @@ def _load_manifest(path: Path, library: Library, seen_ids: set[str],
                 library.items.append(item)
 
 
+def _media_library_items(repo_root: Path, seen_ids, seen_sha):
+    """收集庫（media_library catalog）轉 LibraryItem（Mo 2026-12-18）。
+
+    收集流程每天多次把素材收進加密 media_library；日報過去只讀
+    37 項 scene_library、從未讀收集庫，是素材天天重複根源。
+    現在收集庫為唯一素材資料庫：授權白名單外不上片、帶中文
+    關鍵字展開（旁白中文才配得上）、具名人物/機構標
+    entity_specific（未被點名不靠類別上片，守衛在 planner）。
+    """
+    from media.material_system import (GROUP_MAP, license_allowed,
+                                       zh_keywords_for)
+    catalog = repo_root / "assets" / "media_library" / "catalog"
+    items = []
+    if not catalog.is_dir():
+        return items
+    for rec_path in sorted(catalog.glob("*.json")):
+        try:
+            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(rec, dict) or not rec.get("asset_key"):
+            continue
+        if not rec.get("auto_reuse", True):
+            continue
+        if not license_allowed(rec.get("license", ""),
+                               rec.get("license_status", "")):
+            continue
+        rel = str(rec.get("relative_path") or "")
+        path = repo_root / "assets" / "media_library" / rel
+        if not rel or not path.is_file():
+            continue
+        item_id = f"lib_{rec['asset_key']}"
+        sha = str(rec.get("sha256") or "")
+        if item_id in seen_ids or (sha and sha in seen_sha):
+            continue
+        media_type = str(rec.get("media_type") or "").lower()
+        item_type = "video" if media_type == "video" else "photo"
+        group = str(rec.get("editorial_group") or "")
+        cats, group_zh = GROUP_MAP.get(group, ([], []))
+        query = str(rec.get("search_query") or "")
+        tags = str(rec.get("tags") or "")
+        title = str(rec.get("title") or "")
+        keywords = list(dict.fromkeys(
+            group_zh + zh_keywords_for(query, tags, title, group)
+            + [t for t in tags.replace(",", " ").split() if len(t) > 2][:8]
+            + query.split()))
+        entities = []
+        for name in ("Michael Saylor", "Vitalik Buterin", "Tom Lee",
+                     "Kevin Warsh", "European Central Bank",
+                     "Bank of England", "Bank of Japan",
+                     "Federal Reserve", "United States Capitol"):
+            if name.lower() in f"{query} {title}".lower():
+                entities.append(name)
+        seen_ids.add(item_id)
+        if sha:
+            seen_sha.add(sha)
+        items.append(LibraryItem(
+            id=item_id, type=item_type, file=str(path),
+            title_zh=title or query, keywords=keywords,
+            entities=entities, source_url=str(rec.get("source_url") or ""),
+            creator=str(rec.get("creator") or ""),
+            license=str(rec.get("license") or ""),
+            license_url=str(rec.get("license_url") or ""),
+            attribution_required=bool(rec.get("attribution_required")),
+            duration_sec=rec.get("duration_seconds"),
+            sha256=sha, pinned=bool(rec.get("hand_prepared")),
+            path=str(path.resolve()),
+            categories=list(dict.fromkeys(
+                cats + ["collected_library",
+                        f"orientation_{rec.get('orientation') or 'any'}"])),
+        ))
+    return items
+
+
 def load_library(root) -> Library:
     """載入素材庫。root 可為 repo 根目錄、scene_library 目錄或 manifest 路徑。
 
@@ -357,6 +431,21 @@ def load_library(root) -> Library:
         _load_manifest(candidate, library, seen_ids, seen_sha)
     if not loaded_any:
         library.warnings.append(f"no_manifest_found:{root_path}")
+    # 收集庫併入（唯一素材資料庫）：root 可能是 scene_library 目錄，
+    # repo 根 = 其上兩層；逐一試候選根，找到 catalog 就用。
+    for repo_root in (root_path, root_path.parent, root_path.parent.parent,
+                      Path.cwd()):
+        try:
+            extra = _media_library_items(repo_root.resolve(),
+                                         seen_ids, seen_sha)
+        except Exception as exc:  # 收集庫壞掉不擋片，走種子庫
+            library.warnings.append(f"media_library_skip:{exc}")
+            extra = []
+        if extra:
+            library.items.extend(extra)
+            library.warnings.append(
+                f"media_library_merged:{len(extra)}")
+            break
     return library
 
 
