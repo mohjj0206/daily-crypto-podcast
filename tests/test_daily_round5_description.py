@@ -328,21 +328,25 @@ def test_word_count_39_char_gap_decomposed():
     """39 字差的來源（run 49108840641：pipeline 3,438 vs 驗收 3,477）：
     30 字＝渲染器在劇本外補的結尾致意句（劇本計數看不到）；9 字＝
     段落內空白（驗收 raw len 計入，spoken_char_count 不計）。"""
+    # cache 每集更新，字數改為不變量斷言（舊版硬編碼 run 49108840641
+    # 的 3438/3468/3477，cache 換集即誤報）：三種計數必須一致，
+    # 結尾致意句固定 +30 字，raw len 與口播計數差＝段落內空白數。
     full_script = _load_run_script()
-    assert spoken_char_count(full_script) == 3438
-    assert brief_spoken_chars(full_script) == 3438
-    assert _plain_length(full_script) == 3438
+    base = spoken_char_count(full_script)
+    assert base > 0
+    assert brief_spoken_chars(full_script) == base
+    assert _plain_length(full_script) == base
     dialogues, _ = extract_dialogues_and_slide_anchors(full_script, 14)
-    assert len(dialogues) == 50
-    assert dialogue_char_count(dialogues) == 3438
+    assert dialogue_char_count(dialogues) == base
     final = _final_dialogues(full_script)
-    assert len(final) == 51
-    assert dialogue_char_count(final) == 3468
-    assert _final_spoken_chars(final) == 3468
-    # 驗收的 3,477＝最終口播 3,468＋段落內空白 9（raw len 口徑）。
+    assert len(final) == len(dialogues) + 1
+    assert dialogue_char_count(final) == base + 30
+    assert _final_spoken_chars(final) == base + 30
     raw_len = sum(len(text) for _, text in final)
-    assert raw_len == 3477
-    assert raw_len - dialogue_char_count(final) == 9
+    assert raw_len >= dialogue_char_count(final)
+    assert raw_len - dialogue_char_count(final) == sum(
+        len(text) - spoken_char_count(text) for _, text in final
+    )
     assert dialogue_char_count(final) - dialogue_char_count(dialogues) == 30
     assert spoken_char_count("今天的《幣看深潛》就到這裡，感謝你的收看與陪伴！") == 24
     assert spoken_char_count("我們下次見！") == 6
