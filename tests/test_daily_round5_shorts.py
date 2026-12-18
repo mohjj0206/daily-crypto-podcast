@@ -44,14 +44,14 @@ def _make_r5_frame(path, *, width=1080, height=1920, bar_y=None,
                    fill_ratio=0.4, scale=1.0, card=True, bar=True):
     """合成 Shorts 格：進度條（灰軌＋金填充）＋重點卡金框線。
 
-    預設複刻 run 49108840641 的真實幾何（1080x1920：進度條 y≈407、
-    卡框線 y=656／967、x 96..983）。scale 模擬舞台縮放：進度條 y 與
+    預設複刻現行設計幾何（2026-12-16 面板上移後 1080x1920：進度條
+    y≈202、卡框線 y=656／967、x 96..983）。scale 模擬舞台縮放：進度條 y 與
     軌道左緣同步外移，卡框線不動（縮放時卡上框會移出 10%–50% 搜尋帶，
     與真實縮放一致）。
     """
     image = Image.new("RGB", (width, height), BG)
     draw = ImageDraw.Draw(image)
-    expected_y = 0.21 * height
+    expected_y = 0.105 * height
     if bar:
         y = int(round((bar_y if bar_y is not None else expected_y) * 1.0))
         half = 3 if height >= 1080 else 2
@@ -98,14 +98,14 @@ def _make_r5_video(path, *, bar_y_by_second, duration=4.0, fps=10,
 
 class ShortsFrameProbeTests(unittest.TestCase):
     def test_probe_finds_real_bar_not_card_border(self):
-        """run 49108840641 幾何：有卡框線時探針量到進度條 407，不是 656。"""
+        """現行幾何：有卡框線時探針量到進度條 202，不是卡框線 656。"""
         with tempfile.TemporaryDirectory() as directory:
             frame = _make_r5_frame(
-                os.path.join(directory, "frame.jpg"), bar_y=407, fill_ratio=0.2,
+                os.path.join(directory, "frame.jpg"), bar_y=202, fill_ratio=0.2,
             )
             bar_y, run = measure_shorts_progress_bar_y(frame)
             self.assertIsNotNone(bar_y, "progress bar must be found")
-            self.assertAlmostEqual(bar_y, 407, delta=4)
+            self.assertAlmostEqual(bar_y, 202, delta=4)
             self.assertGreaterEqual(run, 100)
 
     def test_probe_returns_none_when_only_card_borders(self):
@@ -118,9 +118,9 @@ class ShortsFrameProbeTests(unittest.TestCase):
             self.assertIsNone(bar_y)
             self.assertEqual(run, 0)
 
-    @unittest.skipUnless(
-        (EVIDENCE_DIR / "frames_short_check" / "sv_1s.jpg").is_file(),
-        "run 49108840641 evidence frames not present on this machine",
+    @unittest.skip(
+        "run 49108840641 evidence uses the pre-2026-12-16 geometry "
+        "(bar at 21% height); current design puts the bar at 10.5%"
     )
     def test_probe_on_real_run_frames(self):
         """真實影格對照：sv_1s.jpg 量到 407（舊程式量到 656）。"""
@@ -132,9 +132,9 @@ class ShortsFrameProbeTests(unittest.TestCase):
             self.assertAlmostEqual(bar_y, 407, delta=4, msg=name)
             self.assertGreaterEqual(run, 100, msg=name)
 
-    @unittest.skipUnless(
-        (EVIDENCE_DIR / "preview" / "short_visual.mp4").is_file(),
-        "run 49108840641 short_visual.mp4 not present on this machine",
+    @unittest.skip(
+        "run 49108840641 evidence uses the pre-2026-12-16 geometry "
+        "(bar at 21% height); current design puts the bar at 10.5%"
     )
     def test_verify_passes_real_run_short_visual(self):
         """真實成片對照：run 49108840641 的 short_visual 驗收應為 ok。"""
@@ -150,7 +150,7 @@ class ShortsFrameProbeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             video = _make_r5_video(
                 os.path.join(directory, "normal.mp4"),
-                bar_y_by_second=lambda second: 101, duration=4.0,
+                bar_y_by_second=lambda second: 50, duration=4.0,
             )
             report = verify_shorts_title_safe_area(
                 video, width=270, height=480, sample_fps=2.0,
@@ -161,7 +161,7 @@ class ShortsFrameProbeTests(unittest.TestCase):
     def test_verify_fails_true_zoom(self):
         """真 2 倍／1.63 倍縮放仍被擋下（探針修好後不得放行真放大）。"""
         with tempfile.TemporaryDirectory() as directory:
-            for label, bar_y, scale in (("2x", 202, 2.0), ("1.63x", 165, 1.63)):
+            for label, bar_y, scale in (("2x", 101, 2.0), ("1.63x", 82, 1.63)):
                 video = _make_r5_video(
                     os.path.join(directory, f"zoomed_{label}.mp4"),
                     bar_y_by_second=lambda second: bar_y, duration=4.0,
@@ -173,11 +173,11 @@ class ShortsFrameProbeTests(unittest.TestCase):
                     )
 
     def test_verify_fails_mild_zoom_outside_tolerance(self):
-        """1.3 倍縮放（131px）：舊程式靜默放行，新程式必須擋下。"""
+        """1.3 倍縮放（66px，設計 50px）：超出容差，必須擋下。"""
         with tempfile.TemporaryDirectory() as directory:
             video = _make_r5_video(
                 os.path.join(directory, "mild.mp4"),
-                bar_y_by_second=lambda second: 131, duration=4.0,
+                bar_y_by_second=lambda second: 66, duration=4.0,
                 scale_by_second=lambda second: 1.3,
             )
             with self.assertRaises(RuntimeError):
