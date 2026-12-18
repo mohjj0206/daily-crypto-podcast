@@ -566,6 +566,17 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     # 不得無條件塞 BTC/ETH/恐懼貪婪），且不與既有 stat/beats
     # 重複數字；相關數據不足 2 項不顯示，失敗只略過面板不擋片。
     technique_markup = ""
+    # 直式版型變體輪替（Mo 2026-12-18）：依內容性質選版型，
+    # 寫入 stage class 實際影響面板位置，並記入歷史避開近集。
+    try:
+        from media.shorts_layout import choose_shorts_layout
+        from media.presentation_capability import load_line_history
+        _kind = "data" if any(c.isdigit() for c in headline_for_short) else "news"
+        shorts_layout_variant = choose_shorts_layout(
+            _kind, history=load_line_history("shorts"))
+    except Exception:
+        shorts_layout_variant = "data_card_bottom"
+    print(f"[Shorts] 直式版型：{shorts_layout_variant}")
     try:
         from media.presentation_capability import (
             choose_for_line, technique_frames_html)
@@ -861,6 +872,12 @@ body {{
   overflow:hidden; border-radius:99px; background:#707880;
 }}
 .short-beat-progress i {{ display:block; width:0; height:100%; background:#fbbf24; transform-origin:left center; }}
+.short-stage.layout-data_card_center .panel {{ top:34%; }}
+.short-stage.layout-big_number_top .panel {{ top:12%; }}
+.short-stage.layout-headline_top .panel {{ top:14%; }}
+.short-stage.layout-quote_center .panel {{ top:36%; text-align:center; }}
+.short-stage.layout-full_bleed_caption .panel {{ top:auto; bottom:18%; }}
+.short-stage.layout-split_host_card .panel {{ top:46%; }}
 .short-technique {{ position:relative; width:100%; height:190px;
   margin:10px 0 4px; overflow:hidden; border-radius:16px; }}
 .short-technique img {{ position:absolute; inset:0; width:100%;
@@ -875,7 +892,7 @@ body {{
 
 </style></head>
 <body>
-<div class="short-stage{' has-broll' if short_broll_markup else ''}">
+<div class="short-stage layout-{shorts_layout_variant}{' has-broll' if short_broll_markup else ''}">
 {short_broll_markup}
 <header class="brand"></header>
 {avatar_markup}
