@@ -58,27 +58,10 @@ jobs:
           else
             # 從 push 事件本身找改到的腳本，不依賴 git 歷史：合併提交在
             # 容器內可能讀不到上一版（曾因此整輪策展失敗）。
-            episode_id="$(python3 -c '
-              import json, re, sys
-              event = json.load(open(sys.argv[1]))
-              found = []
-              for commit in event.get("commits") or []:
-                  for key in ("added", "modified"):
-                      for path in commit.get(key) or []:
-                          match = re.match(r"episodes/([^/]+)/BOOK_DEEP_DIVE_SCRIPT\.TXT$", path or "")
-                          if match and match.group(1) not in found:
-                              found.append(match.group(1))
-              print(found[0] if found else "")
-            ' "$GITHUB_EVENT_PATH")"
+            episode_id="$(grep -o 'episodes/[^/]*/BOOK_DEEP_DIVE_SCRIPT.TXT' "$GITHUB_EVENT_PATH" | head -n 1 | cut -d/ -f2 || true)"
             if [ -z "$episode_id" ]; then
               # API 提交的 push 事件 commits 可能為空，退回用 HEAD 提交檔案清單解析
-              episode_id="$(git show --name-only --pretty=format: HEAD | python3 -c '
-                import re, sys
-                for line in sys.stdin:
-                    m = re.match(r"episodes/([^/]+)/BOOK_DEEP_DIVE_SCRIPT\.TXT$", line.strip())
-                    if m:
-                        print(m.group(1)); break
-              ')"
+              episode_id="$(git show --name-only --pretty=format: HEAD | grep -o 'episodes/[^/]*/BOOK_DEEP_DIVE_SCRIPT.TXT' | head -n 1 | cut -d/ -f2 || true)"
             fi
           fi
           if [ -z "$episode_id" ]; then
