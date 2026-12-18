@@ -233,22 +233,23 @@ class ShortsSilenceTests(unittest.TestCase):
 
 class ShortsFrameCheckTests(unittest.TestCase):
     def test_progress_bar_y_measures_normal_and_zoomed(self):
-        """進度條探針：正常 y≈21% 高、2 倍縮放 y≈42% 高，量得出來。"""
+        """進度條探針：正常 y≈10.5% 高、2 倍縮放 y≈21% 高，量得出來。
+        （2026-12-16 面板上移，設計位置 21%→10.5%。）"""
         with tempfile.TemporaryDirectory() as directory:
             normal = _make_bar_frame(
-                os.path.join(directory, "normal.jpg"), bar_y=101, width=270, height=480,
+                os.path.join(directory, "normal.jpg"), bar_y=50, width=270, height=480,
             )
             zoomed = _make_bar_frame(
-                os.path.join(directory, "zoomed.jpg"), bar_y=202, width=270, height=480,
+                os.path.join(directory, "zoomed.jpg"), bar_y=101, width=270, height=480,
             )
             plain = os.path.join(directory, "plain.jpg")
             Image.new("RGB", (270, 480), (10, 20, 40)).save(plain)
             bar_y, run = measure_shorts_progress_bar_y(normal, width=270, height=480)
             self.assertIsNotNone(bar_y)
-            self.assertAlmostEqual(bar_y, 101, delta=4)
+            self.assertAlmostEqual(bar_y, 50, delta=4)
             bar_y, _run = measure_shorts_progress_bar_y(zoomed, width=270, height=480)
             self.assertIsNotNone(bar_y)
-            self.assertAlmostEqual(bar_y, 202, delta=4)
+            self.assertAlmostEqual(bar_y, 101, delta=4)
             bar_y, _run = measure_shorts_progress_bar_y(plain, width=270, height=480)
             self.assertIsNone(bar_y)
 
@@ -257,7 +258,7 @@ class ShortsFrameCheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             normal_video = _make_bar_video(
                 os.path.join(directory, "normal.mp4"),
-                bar_y_by_second=lambda second: 101, duration=4.0,
+                bar_y_by_second=lambda second: 50, duration=4.0,
             )
             report = verify_shorts_title_safe_area(
                 normal_video, width=270, height=480, sample_fps=2.0,
@@ -265,7 +266,7 @@ class ShortsFrameCheckTests(unittest.TestCase):
             self.assertEqual(report["status"], "ok")
             zoomed_video = _make_bar_video(
                 os.path.join(directory, "zoomed.mp4"),
-                bar_y_by_second=lambda second: 202 if second < 2 else 101,
+                bar_y_by_second=lambda second: 101 if second < 2 else 50,
                 duration=4.0,
             )
             with self.assertRaises(RuntimeError):
