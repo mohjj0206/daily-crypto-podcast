@@ -25,7 +25,8 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
         self.assertEqual(female["primary_voice"], "cmn-TW-Wavenet-A")
 
     def test_emotion_changes_ssml_pitch_rate_and_pauses_with_uniform_audio_base(self):
-        # C 方案：audioConfig 基準統一 1.2x，情緒起伏由逐句 SSML 承擔。
+        # Mo 2026-12-15 定版：禁逐句 pitch/rate 情緒標記，統一語速、
+        # 自然停頓。情緒標記只改變停頓長度，不改音調／語速。
         from media.tts import emotion_speaking_rate
         for tag in ("[excited]", "[serious]", "[data]", "[analytical]", "[debate]"):
             self.assertEqual(emotion_speaking_rate(f"{tag}測試", 1.2), 1.2)
@@ -33,24 +34,29 @@ class UnifiedVoiceDeliveryTests(unittest.TestCase):
             "[serious]這個風險不能忽略。[debate]難道趨勢真的反轉了嗎？"
             "[excited]市場出現超出預期的突破！",
         )
-        self.assertIn('rate="94%"', ssml)
-        self.assertIn('rate="104%"', ssml)
-        self.assertIn('rate="106%"', ssml)
-        self.assertIn('pitch="-2.0st"', ssml)
-        self.assertIn('pitch="+0.0st"', ssml)
-        self.assertIn('pitch="+0.5st"', ssml)
-        self.assertIn('<break time="220ms"/>', ssml)
-        self.assertIn('<break time="80ms"/>', ssml)
-        self.assertIn('<emphasis level="strong">', presentation.build_ssml_inner(
+        self.assertNotIn('rate="', ssml)
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn("<prosody", ssml)
+        self.assertNotIn("<emphasis", ssml)
+        # serious 180ms / debate 100ms / excited 90ms 停頓差異保留。
+        self.assertIn('<break time="180ms"/>', ssml)
+        self.assertIn('<break time="100ms"/>', ssml)
+        self.assertIn('<break time="90ms"/>', ssml)
+        analytical = presentation.build_ssml_inner(
             "[analytical]真正重要的是資金流向。"
-        ))
+        )
+        self.assertIn('<break time="120ms"/>', analytical)
+        self.assertNotIn("<emphasis", analytical)
 
     def test_punctuation_drives_emotion_without_explicit_tags(self):
         self.assertEqual(presentation.infer_emotion("這次突破太驚人了！"), "excited")
         self.assertEqual(presentation.infer_emotion("結果呢……"), "serious")
         self.assertEqual(presentation.infer_emotion("但是，事情沒有這麼簡單。"), "debate")
         contrast = presentation.build_ssml_inner("價格上漲了，但是成交量沒有跟上。")
-        self.assertIn('<emphasis level="strong">但是</emphasis>', contrast)
+        # 定版後轉折靠自然停頓，不再用 emphasis／pitch 標記。
+        self.assertNotIn("<emphasis", contrast)
+        self.assertNotIn("pitch=", contrast)
+        self.assertIn("但是成交量沒有跟上。", contrast)
 
     def test_mini_story_and_special_topic_pass_the_shared_profile_and_ssml(self):
         mini = Path("build_minimal_story.py").read_text(encoding="utf-8")
