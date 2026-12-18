@@ -398,12 +398,21 @@ def _editor_haystack(asset):
     keywords = asset.get("keywords")
     if isinstance(keywords, (list, tuple, set)):
         keywords = " ".join(str(item) for item in keywords)
+    # 中英文標籤（Mo 2026-12-18）一併進比對面：中文旁白詞與
+    # tags_zh、英文查詢與 tags_en 都能命中，不只靠原始 tags。
+    def _joined(value):
+        if isinstance(value, (list, tuple, set)):
+            return " ".join(str(item) for item in value)
+        return str(value or "")
     parts = [
         asset.get("title") or "",
         asset.get("tags") or "",
         asset.get("search_query") or "",
         keywords or "",
         asset.get("creator") or "",
+        _joined(asset.get("tags_zh")),
+        _joined(asset.get("tags_en")),
+        _joined(asset.get("keywords_zh")),
     ]
     return " ".join(str(part) for part in parts).lower()
 
@@ -423,7 +432,10 @@ def score_editor_keyword_match(asset, terms):
     matched_terms = []
     matched_words = []
     for term in active_terms:
-        if len(term) > 2 and term in haystack:
+        # 中文詞 2 字即完整語意（礦場/錢包），英文短詞仍排除。
+        if (len(term) > 2 or (len(term) == 2 and any(
+                "\u4e00" <= ch <= "\u9fff" for ch in term))) \
+                and term in haystack:
             score += EDITOR_KEYWORD_TERM_POINTS
             matched_terms.append(term)
         # 複合詞修飾詞：中心詞不在場時，修飾詞不計分（"hardware wallet"
