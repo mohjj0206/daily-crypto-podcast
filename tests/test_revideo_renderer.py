@@ -39,11 +39,22 @@ class RevideoRendererTests(unittest.TestCase):
             self.assertIn("REVIDEO_ENABLED: 'true'", content, workflow)
 
     def test_layout_uses_visual_director_output(self):
+        # Content-resolved layout wins over the Visual Director hint
+        # (2026-12-13: the plan often writes quote for every scene and
+        # would flatten all content layouts to impact_quote); the
+        # director layout is only the fallback for missing/"auto".
         scene = {
             "layout": "impact_quote",
             "visual_direction": {"layout": "process_flow", "narrative_role": "mechanism"},
         }
-        self.assertEqual(_layout(scene), "process_flow")
+        self.assertEqual(_layout(scene), "impact_quote")
+        self.assertEqual(_layout({
+            "layout": "auto",
+            "visual_direction": {"layout": "process_flow"},
+        }), "process_flow")
+        self.assertEqual(_layout({
+            "visual_direction": {"layout": "process_flow"},
+        }), "process_flow")
 
     def test_scene_payload_preserves_scene_specific_visual_data(self):
         payload = _scene_payload({
