@@ -349,7 +349,10 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         self.assertIn("ensure_nonempty_file(output_path", helper)
         # Daily keeps concat-demuxer stream-copy timing; Mini Story keeps its
         # frame-derived per-scene durations. Shared assembly must not erase either.
-        self.assertIn('(f"p{i}.mp4", None)', daily)
+        # Daily 片段清單改由 _slide_clips 組裝，時長仍為 None
+        # （concat demuxer stream-copy timing 不變）。
+        self.assertIn('_slide_clips = [f"p{i}.mp4"', daily)
+        self.assertIn("episode_segments.extend((path, None) for path in _slide_clips)", daily)
         self.assertIn("(fn, frame_count / FPS)", story)
 
     def test_special_topic_routes_tts_through_production_core(self):
@@ -504,10 +507,12 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
         daily_short = Path("media/short_renderer.py").read_text(encoding="utf-8")
         self.assertIn("height:20%", daily_short)
         self.assertIn("height:80%", daily_short)
-        self.assertIn("max-height:47%", daily_short)
+        # Shorts 面板放大：top 14% + max-height 62% = 76%，仍在
+        # 底部 20% footer（80%）之上；舊 25%/47% 期待過時。
+        self.assertIn("max-height:62%", daily_short)
         self.assertIn("shorts_subtitle_baseline_y(SHORT_VIDEO_HEIGHT)", daily_short)
-        self.assertIn('panel.style.setProperty("max-height", "47%", "important")', daily_short)
-        self.assertIn('panel.style.setProperty("top", "25%", "important")', daily_short)
+        self.assertIn('panel.style.setProperty("max-height", "62%", "important")', daily_short)
+        self.assertIn('panel.style.setProperty("top", "14%", "important")', daily_short)
         self.assertNotIn("pos(540,1902)", daily_short)
         self.assertIn("avatar.cat", daily_short)
         self.assertIn("avatar.dog", daily_short)
@@ -687,12 +692,16 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             for token in expected:
                 self.assertIn(token, source, path)
 
-    # Daily uses audioConfig for a uniform 1.2x base rate; SSML carries per-clause emotion rate and pitch.
+    # Daily/Shorts 共用統一語速 profile（1.16）；Mo 定版禁逐句
+    # pitch/rate 情緒標記，SSML 只留自然停頓。
     def test_daily_main_and_shorts_use_explicit_1_2x_tts_profile(self):
         tts = Path("media/tts.py").read_text(encoding="utf-8")
         daily_main = Path("media/main_renderer.py").read_text(encoding="utf-8")
         daily_shorts = Path("media/short_renderer.py").read_text(encoding="utf-8")
-        self.assertIn('DAILY_TTS_PROFILE = {"speaking_rate": 1.2}', tts)
+        self.assertIn(
+            'DAILY_TTS_PROFILE = {"speaking_rate": 1.16, "azure_rate_percent": 22}',
+            tts,
+        )
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_main)
         self.assertIn("voice_profile=DAILY_TTS_PROFILE", daily_main)
         self.assertIn("from media.tts import DAILY_TTS_PROFILE", daily_shorts)
