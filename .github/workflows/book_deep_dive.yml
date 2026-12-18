@@ -128,6 +128,8 @@ jobs:
         with:
           asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
           video-type: book
+          # test 渲染不登記 VID，避免測試污染素材使用帳本
+          test-mode: ${{ inputs.test_mode && 'true' || 'false' }}
 
       - name: Restore CLIP visual model cache
         uses: actions/cache/restore@v4
