@@ -1872,6 +1872,19 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
         raise RuntimeError("人工指定素材未通過成片時間軸驗收，禁止發布")
     if qa.get("status") != "passed" or visual.get("status") != "passed":
         raise RuntimeError("影片 QA 或 Visual Quality 2.0 未通過，禁止發布")
+    # 圖卡意義閘門公開複核：缺紀錄（舊產物）或有 reasons 都擋公開，
+    # 不公開驗收上傳放行並警告。
+    _privacy = os.environ.get("BOOK_DEEP_DIVE_PRIVACY_STATUS", "unlisted")
+    _meaning = qa.get("meaning_gate_reasons")
+    if _privacy.strip().lower() == "public" and _meaning is None:
+        raise RuntimeError("[Meaning Gate] QA 無圖卡意義閘門紀錄，擋公開；"
+                           "必須以新管線重做重檢")
+    if _meaning:
+        if _privacy.strip().lower() == "public":
+            raise RuntimeError("[Meaning Gate] 圖卡意義閘門擋公開："
+                               + "；".join(str(r) for r in _meaning))
+        print("[Meaning Gate] book 圖卡意義閘門未過（不公開放行）："
+              + "；".join(str(r) for r in _meaning))
     video = part_output_dir / "book_deep_dive_main.mp4"
     thumb = part_output_dir / "book_deep_dive_thumb.jpg"
     subtitles = part_output_dir / "book_deep_dive_subs.ass"
