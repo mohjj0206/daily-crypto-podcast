@@ -165,7 +165,13 @@ class YouTubeUploaderHelperTests(unittest.TestCase):
         youtube.videos.return_value.list.return_value.execute.return_value = {
             "items": [{"status": {"uploadStatus": "uploaded"}, "processingDetails": {"processingStatus": "succeeded"}}]
         }
-        with mock.patch("youtube_uploader.MediaFileUpload", return_value="media"):
+        # 公開上傳有舊產物閘門（Mo 2026-12-17）：無產出戳記一律擋下。
+        # 比照產線帶上新鮮戳記，測的才是 insert 的 privacy 傳遞。
+        from datetime import datetime, timezone
+
+        fresh_stamp = datetime.now(timezone.utc).isoformat()
+        with mock.patch("youtube_uploader.MediaFileUpload", return_value="media"), \
+                mock.patch.dict(os.environ, {"ARTIFACT_PRODUCED_AT": fresh_stamp}):
             video_id = youtube_uploader._insert_video(
                 youtube, "main.mp4", "Test", "Description", ["BTC"],
                 asset="主片", privacy_status="public",
