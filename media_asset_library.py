@@ -229,6 +229,11 @@ def register_asset_file(
                 record["pinned_id"] = str(pinned_id)
             if search_query and search_query not in (record.get("search_query") or ""):
                 record["search_query"] = ", ".join(filter(None, [record.get("search_query", ""), search_query]))
+            try:
+                from media.asset_tags import enrich_record
+                enrich_record(record)
+            except Exception:
+                pass
             _write_record(record)
             return record
     extension = os.path.splitext(source_path)[1].lower() or (".mp4" if media_type == "video" else ".bin")
@@ -266,6 +271,11 @@ def register_asset_file(
         "last_used_at": "",
         "usage_count": 0,
     }
+    try:
+        from media.asset_tags import enrich_record
+        enrich_record(record)
+    except Exception:
+        pass
     _write_record(record)
     prune_library()
     print(f"[Asset Library] 已收錄 {media_type}：{search_query or title or asset_key} ({size // 1024} KB)")
@@ -299,8 +309,8 @@ def find_assets_many(queries, *, media_type="video", orientation="", limit=50, i
     for query in queries or []:
         key = str(query or "")
         tokens = _tokens(key)
-        if key and tokens:
-            query_tokens[key] = tokens
+        if key and (tokens or any("\u4e00" <= ch <= "\u9fff" for ch in key)):
+            query_tokens[key] = tokens or {"zh"}
     results = {key: [] for key in query_tokens}
     if not results:
         return results
@@ -324,6 +334,11 @@ def find_assets_many(queries, *, media_type="video", orientation="", limit=50, i
         item_base["path"] = path
         for key, tokens in query_tokens.items():
             overlap = len(tokens.intersection(stored))
+            # 中文旁白直接命中 tags_zh（Mo 2026-12-18 中英文標籤）
+            zh_hits = [t for t in record.get("tags_zh") or []
+                       if len(str(t)) >= 2 and str(t) in key]
+            if zh_hits:
+                overlap += len(zh_hits)
             if not overlap:
                 continue
             score = overlap / max(1, len(tokens))
@@ -370,11 +385,22 @@ def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_k
 
 
 def mark_asset_used(record):
-    """Update last-used timestamp and usage count for a just-selected asset."""
+    """Update last-used timestamp and usage count for a just-selected asset.
+
+    同時寫入素材使用帳本（影片ID <-> 素材ID，Mo 2026-12-18）；
+    VIDEO_ID 環境變數由製片流程帶入，未設不擋片。
+    """
     if not record or not record.get("asset_key"):
         return
     record["last_used_at"] = _now()
     record["usage_count"] = int(record.get("usage_count") or 0) + 1
+    try:
+        from media.asset_tags import enrich_record
+        enrich_record(record)
+        from media.video_registry import record_asset_usage
+        record_asset_usage(record.get("asset_id"))
+    except Exception:
+        pass
     _write_record(record)
 
 def prune_library(max_bytes=MAX_LIBRARY_BYTES):

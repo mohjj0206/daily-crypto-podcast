@@ -1,0 +1,1 @@
+{"note":"素材使用帳本：每筆 影片ID <-> 素材ID 對應，由 media/video_registry.record_asset_usage 寫入；分析見 analyze()（常命中/未使用/跨片共用）。","schema_version":1,"usage":[]}

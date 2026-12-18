@@ -22,12 +22,14 @@ on:
         type: choice
         options: ["horizontal", "vertical"]
   schedule:
-    # Mo 2026-12-18：每天多次收集（台灣 01:00/07:00/13:00/19:00），
-    # 收集庫持續累積供所有製片線使用；每次少量、橫直交替。
+    # Mo 2026-12-18：加強收集，每天 6 次（台灣 01/05/09/13/17/21 時），
+    # 橫直交替、直式補強；素材庫持久存 Releases vault 累積不流失。
     - cron: "0 17 * * *"
-    - cron: "0 23 * * *"
+    - cron: "0 21 * * *"
+    - cron: "0 1 * * *"
     - cron: "0 5 * * *"
-    - cron: "0 11 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 13 * * *"
 
 concurrency:
   group: pixabay-asset-collector
@@ -45,7 +47,7 @@ jobs:
       run:
         shell: bash
     permissions:
-      contents: read
+      contents: write
       packages: read
     steps:
       - name: Checkout repository
@@ -57,7 +59,12 @@ jobs:
           python scripts/commons_asset_collector.py --help >/dev/null
           command -v ffmpeg >/dev/null || { echo "::error::容器缺少 FFmpeg，無法製作短版素材。"; exit 1; }
 
-      - name: Restore encrypted media asset library
+      - name: Restore media library from Releases vault (persistent)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/media_library_vault.py download --dir .asset-library-cache || true
+
+      - name: Restore encrypted media asset library (cache fallback)
         uses: actions/cache/restore@v4
         with:
           path: .asset-library-cache/
@@ -105,8 +112,8 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TORCH_HOME: ${{ github.workspace }}/.cache/torch
           HF_HOME: ${{ github.workspace }}/.cache/huggingface
-          QUERY_LIMIT: ${{ inputs.query_limit || '6' }}
-          MAX_ASSETS: ${{ inputs.max_assets || '4' }}
+          QUERY_LIMIT: ${{ inputs.query_limit || '8' }}
+          MAX_ASSETS: ${{ inputs.max_assets || '6' }}
           ORIENTATION: ${{ inputs.orientation || 'auto' }}
         run: |
           python scripts/pixabay_asset_collector.py \
@@ -121,6 +128,9 @@ jobs:
           HF_HOME: ${{ github.workspace }}/.cache/huggingface
         run: |
           python scripts/commons_asset_collector.py --max-assets 8
+
+      - name: Backfill bilingual tags and asset IDs
+        run: python scripts/backfill_asset_tags.py
 
       - name: Pack encrypted media asset library
         id: pack
@@ -145,6 +155,12 @@ jobs:
         with:
           path: .asset-library-cache/
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload media library to Releases vault (persistent)
+        if: ${{ success() && steps.pack.outputs.encrypted == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/media_library_vault.py upload --dir .asset-library-cache
 
       - name: Build browser media library index
         if: ${{ success() }}

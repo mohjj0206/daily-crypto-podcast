@@ -365,7 +365,8 @@ def _media_library_items(repo_root: Path, seen_ids, seen_sha):
         tags = str(rec.get("tags") or "")
         title = str(rec.get("title") or "")
         keywords = list(dict.fromkeys(
-            group_zh + zh_keywords_for(query, tags, title, group)
+            [str(t) for t in rec.get("tags_zh") or []]
+            + group_zh + zh_keywords_for(query, tags, title, group)
             + [t for t in tags.replace(",", " ").split() if len(t) > 2][:8]
             + query.split()))
         entities = []

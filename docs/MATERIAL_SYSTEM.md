@@ -45,3 +45,22 @@
   自動跑，annotation 回報分類數量；也可手動 dispatch。
 - 日報 planner stats 另印 `library_size/collected_asset_count/
   asset_overlap_rate/presentation_overlap_rate`。
+
+## 基礎建設（Mo 2026-12-18 第二批）
+- 持久儲存：加密素材庫改存 GitHub Releases vault（tag
+  `media-library-vault`，`scripts/media_library_vault.py`），
+  不隨 cache 7 天清除消失；Actions cache 只當加速備援。
+  收集流程還原優先 vault、打包後上傳 vault。
+- 中英文標籤：`media/asset_tags.py` 依英文 keywords/tags/query
+  生成 tags_en+tags_zh 寫回 catalog；新素材入庫自動標，
+  既有 291 項由 `scripts/backfill_asset_tags.py` 在收集/盤點
+  流程補齊並實測中文旁白命中。製片中文查詢直接命中 tags_zh。
+- 加強收集：每天 6 次（台灣 01/05/09/13/17/21），單次上限
+  8 組關鍵字/6 支，橫直交替補直式。
+- 素材 ID：`AST-<PX/WC/CG/OT>-<sha前12>`，穩定不變。
+- 影片 ID：`VID-YYYYMMDD-<DAILY/SHORT/BOOK/MEOW/TUT/LAOMO/STORY>-序號`，
+  登錄 `assets/video_registry.json`（現有已知影片已編，
+  未列舊片待 Studio 清單補齊），新片 register_video 自動帶。
+- 使用帳本：`assets/asset_usage_ledger.json` 記錄影片ID<->素材ID，
+  mark_asset_used 自動寫（VIDEO_ID 環境變數帶入）；
+  analyze() 給常命中/未使用/跨片共用分析。

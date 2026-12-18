@@ -16,11 +16,15 @@ jobs:
       run:
         shell: bash
     permissions:
-      contents: read
+      contents: write
       packages: read
     steps:
       - uses: actions/checkout@v4
-      - name: Restore encrypted media asset library
+      - name: Restore media library from Releases vault (persistent)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/media_library_vault.py download --dir .asset-library-cache || true
+      - name: Restore encrypted media asset library (cache fallback)
         uses: actions/cache/restore@v4
         with:
           path: .asset-library-cache/
@@ -37,6 +41,7 @@ jobs:
           [ "$expected" = "$actual" ] || { echo "::error::hmac mismatch"; exit 1; }
           openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
           tar -xzf .asset-library-cache/library.tar.gz -C .
+          python scripts/backfill_asset_tags.py
           python - <<'PY'
           import collections, re
           import media_asset_library
