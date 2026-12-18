@@ -113,12 +113,13 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
     def test_daily_timeline_refreshes_elapsed_after_final_tts_segment(self):
         source = inspect.getsource(main_renderer.render_main_video)
         cursor_line = source.index("speech_end_t = narration_timeline.cursor")
-        refresh_line = source.index(
-            "speech_elapsed = narration_timeline.elapsed", cursor_line
-        )
+        # 現行寫法：最後一句 TTS 後以 speech_total（全部段落總長）刷新
+        # speech_elapsed；總長＝hook＋10 秒片頭＋口播＋片尾（Mo
+        # 2026-12-16 開場順序：hook→重點→片頭→簡報）。
+        refresh_line = source.index("speech_elapsed = speech_total", cursor_line)
         self.assertGreater(refresh_line, cursor_line)
         self.assertIn(
-            "actual_video_duration = intro_video_duration + speech_elapsed + outro_pause + outro_duration",
+            "actual_video_duration = hook_dur + intro_dur + speech_elapsed + outro_pause + outro_duration",
             source,
         )
 
@@ -161,8 +162,10 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
         self.assertIn('point.style.setProperty("line-height", "1.18", "important")', source)
         self.assertIn("min-height:520px !important", source)
         self.assertNotIn('setProperty("min-height", "0px", "important")', source)
-        self.assertIn('panel.style.setProperty("top", "20%", "important")', source)
-        self.assertIn('panel.style.setProperty("max-height", "54%", "important")', source)
+        # 緊湊 fallback：top 11% + max-height 68% = 79%，仍在底部
+        # 20% footer 之上；舊 20%/54% 期待過時。
+        self.assertIn('panel.style.setProperty("top", "11%", "important")', source)
+        self.assertIn('panel.style.setProperty("max-height", "68%", "important")', source)
 
     def test_thumbnail_text_width_reserves_avatar_exclusion_zone(self):
         import inspect
