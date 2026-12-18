@@ -68,7 +68,9 @@ class VisualQuality2Tests(unittest.TestCase):
         end = source.index('\ndef mux_vertical_speaker_avatars(', start)
         compositor = source[start:end]
         self.assertEqual(compositor.count("ass='"), 1)
-        self.assertIn("[0:v]{safe_video},ass=", compositor)
+        # 字幕直接燒在 base 影片上（不再先 crop/pad safe_video），
+        # 且只燒一次、之後才疊主持人。
+        self.assertIn('filters = [f"[0:v]ass=', compositor)
         self.assertIn("[v_sub][cat_idle_scaled]overlay", compositor)
         vertical_start = end
         vertical_end = source.index('\ndef mux_tutorial_avatars(', vertical_start)
