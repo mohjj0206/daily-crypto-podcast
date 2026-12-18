@@ -309,7 +309,10 @@ def _find_candidate(
             -float(item.get("match_score") or 0),
             int(item.get("usage_count") or 0),
         ))
-        for record in candidates:
+        # 跨集/同集硬排除（Mo 2026-12-18）：用過素材先全排除，
+        # 全部候選都用過才降級放行（不硬湊無關素材）。
+        fresh = [r for r in candidates if r.get("asset_key") not in used_keys]
+        for record in (fresh or candidates):
             evidence = _screen(record, search_query)
             if evidence:
                 return record, evidence
