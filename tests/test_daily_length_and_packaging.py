@@ -251,15 +251,17 @@ class ThumbnailPackagingTests(unittest.TestCase):
 
 
 class RenderWorkflowTests(unittest.TestCase):
-    def test_daily_render_runs_weekdays_only_at_utc_2100_sun_thu(self):
+    def test_daily_render_has_no_github_schedule_claude_dispatches(self):
         text = (REPO_ROOT / ".github" / "workflows" / "render.yml").read_text(
             encoding="utf-8"
         )
-        # 台灣週一至週五 05:00 = UTC 週日～週四 21:00（台灣比 UTC 快 8 小時）。
-        self.assertIn("- cron: '0 21 * * 0-4'", text)
-        self.assertNotIn("- cron: '0 21 * * 1-5'", text)
-        self.assertIn("UTC 週日 21:00", text)
-        self.assertIn("台灣週一 05:00", text)
+        # Mo 2026-12-16 取消 GitHub 自動排程：日報渲染改由 Muse 排程
+        # 決定時間並以 workflow_dispatch 觸發，workflow 本身不得再掛
+        # schedule/cron（舊的 UTC 週日～週四 21:00 cron 已移除）。
+        self.assertNotIn("- cron:", text)
+        self.assertNotIn("schedule:", text)
+        self.assertIn("workflow_dispatch:", text)
+        self.assertIn("無 GitHub schedule", text)
 
     def test_saturday_special_topic_schedule_is_untouched(self):
         text = (REPO_ROOT / ".github" / "workflows" / "special_topic.yml").read_text(
