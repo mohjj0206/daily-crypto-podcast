@@ -346,8 +346,11 @@ def _estimate_duration(segment: dict) -> float:
 # 素材只能是該機構本身，禁止同類別其他機構建築/人物亂配
 # （歐央行配聯準會講台、英央行配華盛頓、日央行配台北101）。
 _INSTITUTIONS = {
-    "ecb": (("歐洲央行", "ecb", "拉加德"), ("歐洲央行", "ecb", "法蘭克福")),
-    "boe": (("英國央行", "英格蘭銀行", "英國意外", "英國利率", "英國不升息"), ("英格蘭銀行", "英國央行", "倫敦")),
+    # 觸發詞含旁白常用簡稱（歐英央行＝歐洲央行＋英國央行、歐央行、
+    # 英央行）：漏了簡稱會把被點名的歐/英央行素材也擋下，利率週幕
+    # 配不到任何央行素材而降級文字卡。
+    "ecb": (("歐洲央行", "歐央行", "歐英央行", "ecb", "拉加德"), ("歐洲央行", "ecb", "法蘭克福")),
+    "boe": (("英國央行", "英央行", "歐英央行", "英格蘭銀行", "英國意外", "英國利率", "英國不升息"), ("英格蘭銀行", "英國央行", "倫敦")),
     "boj": (("日本央行", "日本銀行", "植田"), ("日本央行", "日本銀行", "boj", "東京")),
     "fed": (("聯準會", "美聯儲", "華許"), ("聯準會", "美聯儲", "federal reserve")),
     "sec": (("sec", "證券交易委員會"), ("sec", "證券交易委員會")),
@@ -768,6 +771,109 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             violations.append(
                 f"real_ratio_below_min:{real_ratio():.2f}<{min_real_ratio}:"
                 "no_more_matching_material")
+
+    # ---- 約束 3b：連續卡幕再平衡（版型輪替）----
+    # 素材庫配完後仍有 >=3 連續 chart/bignum 時，不硬湊無關素材，
+    # 也不放任整段呆板卡：從「轉成卡也不會形成連續卡」的真實幕借
+    # 一張與卡幕同主題類別的素材拆串，借出幕改進呈現輪替。真實
+    # 占比不因借調下降（優先借時長不長於目標幕者），素材仍一集
+    # 一次、機構守衛與人物/結尾專用限制照舊。
+    def _card_run_around(idx: int) -> int:
+        length = 1
+        j = idx - 1
+        while j >= 0 and scenes[j]["scene_type"] in ("chart", "bignum"):
+            length += 1
+            j -= 1
+        j = idx + 1
+        while j < len(scenes) and scenes[j]["scene_type"] in (
+                "chart", "bignum"):
+            length += 1
+            j += 1
+        return length
+
+    if library is not None and len(library) > 0:
+        for _ in range(len(scenes)):
+            runs = []
+            start = None
+            for i, scene in enumerate(scenes + [None]):
+                is_card = scene is not None and scene["scene_type"] in (
+                    "chart", "bignum")
+                if is_card and start is None:
+                    start = i
+                elif not is_card and start is not None:
+                    if i - start >= 3:
+                        runs.append(list(range(start, i)))
+                    start = None
+            if not runs:
+                break
+            run = runs[0]
+            targets = sorted(
+                run,
+                key=lambda idx: max(idx - run[0], run[-1] - idx))
+            swapped = False
+            for target_idx in targets:
+                target = scenes[target_idx]
+                categories = set(scene_categories(
+                    target["text"], target["slide_title"]))
+                if not categories:
+                    continue
+                keyword_scores = {
+                    m.item.id: m.score for m in library.match(
+                        _match_text(target["text"]), exclude_ids=(),
+                        limit=len(library), min_score=0)}
+                donors = []
+                for donor in scenes:
+                    if donor["index"] in run or donor["index"] == 0:
+                        continue
+                    if not is_real(donor):
+                        continue
+                    if _card_run_around(donor["index"]) > 2:
+                        continue
+                    item = library.get(donor["asset_id"])
+                    if item is None:
+                        continue
+                    item_categories = set(
+                        getattr(item, "categories", []) or [])
+                    if item_categories & {"person", "entity_specific"}:
+                        continue
+                    if "closing" in item_categories and \
+                            "closing" not in categories:
+                        continue
+                    overlap = item_categories & categories
+                    keyword = keyword_scores.get(item.id, 0.0)
+                    if not overlap and keyword < 3:
+                        continue
+                    if overlap == {"leverage_risk"} and keyword <= 0:
+                        continue
+                    if not _institution_ok(item, target["text"]):
+                        continue
+                    # 借出幕本身越能站成卡（數據密度高）、素材對目標
+                    # 越相關、時長越不吃真實占比，越優先借。
+                    donors.append((
+                        -(4.0 * len(overlap) + min(keyword, 8.0)
+                          + 2.0 * donor["_chart_density"]
+                          + (1.0 if item.type == "video" else 0.0)),
+                        max(0.0, donor["duration_sec"]
+                            - target["duration_sec"]),
+                        donor["index"], donor, item, sorted(overlap)))
+                if not donors:
+                    continue
+                donors.sort(key=lambda d: d[:3])
+                _, _, _, donor, item, overlap = donors[0]
+                donor_idx = donor["index"]
+                release_material(donor)
+                convert_to_bignum_or_photo(donor, "card_run_rebalance")
+                assign_material(
+                    target,
+                    Match(item=item,
+                          score=keyword_scores.get(item.id, 0.0),
+                          reasons=[f"category:{','.join(overlap)}"]),
+                    f"card_run_rebalance:swapped_from_scene_{donor_idx}:"
+                    f"category:{','.join(overlap)}")
+                swapped = True
+                break
+            if not swapped:
+                break
 
     # ---- 約束 4（複查）：同一素材一集只用一次（Mo 2026-12-15）----
     # 選材當下已排除已用素材，這裡是最後防線：任何重複（含不連續）
