@@ -53,7 +53,7 @@ def search_commons(query, limit=12):
         "gsrnamespace": 6,
         "gsrlimit": max(1, min(int(limit), 30)),
         "prop": "imageinfo",
-        "iiprop": "url|extmetadata",
+        "iiprop": "url|extmetadata|size",
         "iiurlwidth": 1600,
     })
     pages = (payload.get("query") or {}).get("pages") or []
@@ -100,6 +100,13 @@ def collect(keywords_path, max_assets=8):
         if item.get("provider") == "Wikimedia Commons"
     }
     pinned = register_pinned_photos()
+    # 群組輪替：依日期+小時偏移起點，每天多次收集覆蓋不同主題，
+    # 不重複收同一組（Mo 2026-12-18）。
+    import datetime as _dt
+    _now = _dt.datetime.now(_dt.timezone.utc)
+    if groups:
+        _start = (_now.timetuple().tm_yday * 4 + _now.hour // 6) % len(groups)
+        groups = groups[_start:] + groups[:_start]
     collected, rejected, queries = [], 0, []
     total_limit = max(1, int(max_assets))
     per_group_limit = max(1, (total_limit + max(1, len(groups)) - 1) // max(1, len(groups)))
@@ -123,6 +130,10 @@ def collect(keywords_path, max_assets=8):
                 license_name = _license(meta)
                 source_id = "commons:" + str(page.get("pageid") or "")
                 if not license_name or source_id in existing:
+                    rejected += 1
+                    continue
+                # 解析度下限（Mo 2026-12-18）：寬<1280 不入庫
+                if int(info.get("width") or 0) < 1280:
                     rejected += 1
                     continue
                 image_url = info.get("thumburl") or info.get("url") or ""
