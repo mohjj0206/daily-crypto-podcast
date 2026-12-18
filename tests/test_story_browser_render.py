@@ -4,6 +4,18 @@ import unittest
 from media.story_slides import _slide_html
 
 
+def _launch_chromium_or_skip(test_case, playwright):
+    """Playwright 套件在、但 Chromium 執行檔未下載時 skip 而非 error
+    （環境缺失；validate 的 test profile 會裝 Chromium，仍會真跑）。"""
+    try:
+        return playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+    except Exception as error:  # playwright.sync_api.Error
+        message = str(error)
+        if "Executable doesn't exist" in message or "playwright install" in message:
+            test_case.skipTest("Chromium executable not installed in this environment")
+        raise
+
+
 class StoryBrowserRenderTests(unittest.TestCase):
     def test_long_mixed_language_insight_does_not_overflow_horizontally(self):
         try:
@@ -25,7 +37,7 @@ class StoryBrowserRenderTests(unittest.TestCase):
             slide_duration=8.0,
         )
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = _launch_chromium_or_skip(self, playwright)
             page = browser.new_page(viewport={"width": 1920, "height": 1080})
             page.set_content(document, wait_until="load")
             page.evaluate("window.startRevealTimeline()")
@@ -64,7 +76,7 @@ class StoryBrowserRenderTests(unittest.TestCase):
             slide_duration=8.0,
         )
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = _launch_chromium_or_skip(self, playwright)
             page = browser.new_page(viewport={"width": 1920, "height": 1080})
             page.set_content(document, wait_until="load")
             page.evaluate("window.startRevealTimeline()")
