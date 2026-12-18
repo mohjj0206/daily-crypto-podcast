@@ -94,6 +94,19 @@ def _reserve_budget(name):
     return allowed
 
 
+def _resolution_ok(hit, orientation):
+    """解析度下限（Mo 2026-12-18 品質閘門）：橫式寬>=1280、
+    直式高>=1280，低解析素材不入庫。"""
+    videos = (hit or {}).get("videos") or {}
+    for item in videos.values():
+        w, h = int(item.get("width") or 0), int(item.get("height") or 0)
+        if orientation == "vertical" and h >= 1280:
+            return True
+        if orientation != "vertical" and w >= 1280:
+            return True
+    return False
+
+
 def _best_video_url(hit):
     videos = (hit or {}).get("videos") or {}
     # Large is normally 1080p; medium/small are fallback choices if absent.
@@ -265,6 +278,8 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             source_id = f"pixabay:{video_id}:{orientation}"
             if not video_id or source_id in existing:
                 continue
+            if not _resolution_ok(hit, orientation):
+                continue
             relevance = broll_engine._score_hit_relevance(hit, query)
             if relevance.get("accepted"):
                 candidates.append((float(relevance.get("score") or 0), hit, source_id))
@@ -346,9 +361,16 @@ def main():
     parser.add_argument("--keywords", default=DEFAULT_KEYWORDS)
     parser.add_argument("--query-limit", type=int, default=4)
     parser.add_argument("--max-assets", type=int, default=4)
-    parser.add_argument("--orientation", choices=("horizontal", "vertical"), default="horizontal")
+    parser.add_argument("--orientation", choices=("horizontal", "vertical", "auto"), default="horizontal")
     args = parser.parse_args()
-    collect(args.keywords, args.query_limit, args.max_assets, args.orientation)
+    orientation = args.orientation
+    if orientation == "auto":
+        # 排程每天多次：UTC 小時決定橫/直，確保 9:16 直式素材
+        # 持續累積（Shorts 用），不靠人工派送。
+        import datetime
+        orientation = ("vertical" if datetime.datetime.now(
+            datetime.timezone.utc).hour % 12 >= 6 else "horizontal")
+    collect(args.keywords, args.query_limit, args.max_assets, orientation)
 
 
 if __name__ == "__main__":
