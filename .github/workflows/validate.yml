@@ -217,7 +217,13 @@ jobs:
           python scripts/book_deep_dive.py --validate-only
           python scripts/book_deep_dive.py --validate-only --episode-id crypto_politics
           python scripts/book_deep_dive.py --validate-only --episode-id book-4c76b6c24fee
-          python -m unittest discover -s tests -v
+          set +e
+          python -m unittest discover -s tests > /tmp/unittest.log 2>&1
+          code=$?
+          grep -E '^(FAIL|ERROR):' /tmp/unittest.log | head -50
+          tail -5 /tmp/unittest.log
+          if [ $code -ne 0 ]; then grep -E '^(FAIL|ERROR):' /tmp/unittest.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done; fi
+          exit $code
       # pytest-style suites are only imported (not executed) by unittest
       # discover; run them with pytest so their assertions actually execute.
       - name: Run pytest-style regression suites
