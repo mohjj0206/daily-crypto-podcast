@@ -1,1 +1,780 @@
-{"note":"影片ID登錄（Mo 2026-12-18）：VID-YYYYMMDD-<型態>-<序號>；現有已知影片先編，之後新片由 media/video_registry.register_video 自動登記。未列入的舊片待 Studio 清單補齊。","schema_version":1,"videos":[{"title":"喵懂幣圈 EP01","type":"meow","type_zh":"喵懂幣圈","video_id":"VID-20261214-MEOW-001","youtube_id":"ufGJE2AZ-9w"},{"title":"日報 2026-12-15","type":"daily","type_zh":"日報","video_id":"VID-20261215-DAILY-001","youtube_id":"H55fSfbLZPw"},{"title":"日報 2026-12-16 v4（公開版）","type":"daily","type_zh":"日報","video_id":"VID-20261216-DAILY-001","youtube_id":"4SGi9YSPNqI"},{"title":"日報 2026-12-16 舊版（不公開）","type":"daily","type_zh":"日報","video_id":"VID-20261216-DAILY-002","youtube_id":"T7gj7hSSjzc"},{"title":"日報 2026-12-17","type":"daily","type_zh":"日報","video_id":"VID-20261217-DAILY-001","youtube_id":"1q9aMU_V-EA"},{"title":"引流Shorts 2026-12-16","type":"shorts","type_zh":"短影音","video_id":"VID-20261216-SHORT-001","youtube_id":"-IMM8KVh5QU"},{"title":"獨立Shorts ETF流出 2026-12-16","type":"shorts","type_zh":"短影音","video_id":"VID-20261216-SHORT-002","youtube_id":"-nwJEdaa2A0"},{"title":"獨立Shorts 質押 2026-12-16","type":"shorts","type_zh":"短影音","video_id":"VID-20261216-SHORT-003","youtube_id":"kRSHaJNDr2w"},{"title":"引流Shorts 2026-12-17","type":"shorts","type_zh":"短影音","video_id":"VID-20261217-SHORT-001","youtube_id":"kCDCuiIhliI"},{"title":"獨立Shorts 爆倉 2026-12-17","type":"shorts","type_zh":"短影音","video_id":"VID-20261217-SHORT-002","youtube_id":"OyJbMEmEOQw"},{"title":"獨立Shorts 穩定幣 2026-12-17","type":"shorts","type_zh":"短影音","video_id":"VID-20261217-SHORT-003","youtube_id":"b60BP7ATX7E"}]}
+{
+  "note": "影片ID登錄（Mo 2026-12-18）：VID-YYYYMMDD-<型態>-<序號>。2026-12-18 補編完成86支（Studio總數86項）：2026-12-12盤點58＋12-13 Studio查證3＋12-14..17日誌25。播放清單核對：每日晨報34項(20長+14短)、幣圈小故事19項(11長+8短)、好書深潛4項；舊長片推定daily21/story10與清單20/11差1支已標記於classification_basis。素材帳本套用前確認為空（usage=[]），無引用斷裂。",
+  "schema_version": 1,
+  "videos": [
+    {
+      "video_id": "VID-20261119-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "極度恐慌指數驟降至10！比特幣面臨宏觀打擊與DCA紀律考驗 (2026年11月19日)",
+      "youtube_id": "RQ2mDKxiHQg",
+      "date": "2026-11-19",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "暴跌極度恐慌十二比特幣破產成本逼近空單堆積巨浪如何解讀 (2026年11月21日)",
+      "youtube_id": "4qVvtdgca4Y",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "比特幣重挫失守六萬引爆恐慌換手超賣指標背後的真實籌碼真相 (2026年11月21日)",
+      "youtube_id": "Hj3YnoTNKeg",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-DAILY-003",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "比特幣跌破六萬邊緣觸發恐慌換手？清算帶堆疊與礦工成本防線全解析 (2026年11月22日)",
+      "youtube_id": "e_KwuUaK0Yw",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $59089.00｜恐慌指數 12 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "GU0JAUwWjYQ",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $57602.00｜恐慌指數 12 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "f6Bwp83XsQE",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261121-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $60103.00｜恐慌指數 12 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "ukhgFiDEQvk",
+      "date": "2026-11-21",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261122-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "六萬保衛戰爆恐慌換手與礦工割肉潮！多空踩踏將引爆極限反彈？ (2026年11月22日)",
+      "youtube_id": "_7uKz_AGBm0",
+      "date": "2026-11-22",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261122-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $60053.00｜恐慌指數 11 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "Ap3UcZN0eVE",
+      "date": "2026-11-22",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261123-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "極度恐慌下的六萬鎂保衛戰！比特幣RSI超賣與大戶空頭暗潮拆解 (2026年11月23日)",
+      "youtube_id": "P1JNuJWTUeE",
+      "date": "2026-11-23",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261123-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "極度恐慌11與歷史級超賣疊加！三資產罕見同步暴跌背後隱藏的流動性訊號 (2026年11月23日)",
+      "youtube_id": "uh8PJIRAI80",
+      "date": "2026-11-23",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261123-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $60995.00｜恐慌指數 11 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "N-_X4XPZkBE",
+      "date": "2026-11-23",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261123-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $61423.00｜恐慌指數 11 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "xlT-mSkyowE",
+      "date": "2026-11-23",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261125-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "MVRV逼近1.98估值防線：$58,846極度恐慌下的籌碼換手與機構多空博弈 (2026年11月25日)",
+      "youtube_id": "NBZCq_avefQ",
+      "date": "2026-11-25",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261125-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $58,846｜恐慌指數 13 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "jaelSoJTOOI",
+      "date": "2026-11-25",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261127-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "恐慌指數12極度恐慌，30日現貨放量下殺｜幣看深潛",
+      "youtube_id": "j7gBsYrxkGI",
+      "date": "2026-11-27",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261127-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $0｜恐慌指數 0 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "7abqghX511s",
+      "date": "2026-11-27",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261127-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $61,646｜恐慌指數 12 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "BMMnayhwGao",
+      "date": "2026-11-27",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261127-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "跌到 8 美元被宣判死刑卻奇蹟復活？深度拆解 Solana 速度背後的巨大代價、真實獲利模式與 3 大投資致命盲點！",
+      "youtube_id": "DpA-l2kHdLo",
+      "date": "2026-11-27",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "BTC 現價 $59,784 暴跌後還能買嗎？散戶絕對不能踩的 10 大致命陷阱與 DCA 紀律生存全攻略！",
+      "youtube_id": "FyzkwJApSRA",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "恐慌指數暴跌至10！BTC跌破6萬美元慘現超賣，散戶狂開2.97倍多單對決大戶淨空頭，ETF單月狂撤53億美元背後的驚天籌碼陷阱！｜幣看趨勢",
+      "youtube_id": "bbxR5KFL2Uc",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "以太坊到底在賺什麼？ETH 經濟模型與價值捕捉全拆解 #Shorts",
+      "youtube_id": "I-kecQsxd64",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "別把牛市當實力！散戶必學的 10 大週期生存鐵律與 DCA #Shorts",
+      "youtube_id": "fvJ3sOw0Eww",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC $60,000｜恐慌指數 10 點，這個訊號別忽略！ #Shorts",
+      "youtube_id": "zCNcXSkUmw0",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261128-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "EP05｜穩定幣總市值流向：購買力增加不等於已經買進",
+      "youtube_id": "rjW413AMYdE",
+      "date": "2026-11-28",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261129-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "雲端巨頭融資違約，穩定幣狂撤68億，散戶為何逆勢做多？｜幣看趨勢",
+      "youtube_id": "AyspuutPnFQ",
+      "date": "2026-11-29",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261129-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "恐慌指數11下放量57%，流動性真空還是真實支撐？｜幣看趨勢",
+      "youtube_id": "icqrB7RBYKA",
+      "date": "2026-11-29",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261129-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "恐慌11點下成交量暴增57%：極度恐慌是割肉還是流動性真空？ #Shorts",
+      "youtube_id": "4wx6gv4KRPs",
+      "date": "2026-11-29",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261129-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "自動化債務警訊與穩定幣流出下 全球資金去向追蹤 #Shorts",
+      "youtube_id": "T2UFqVhwFZ0",
+      "date": "2026-11-29",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261130-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "連跌8週後微幅回升：三方資金在博弈什麼？ #Shorts",
+      "youtube_id": "t0PCz1z0g78",
+      "date": "2026-11-30",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261130-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "GTA 6 沒官方發幣，卻讓 307 美元變成 20 萬美元？迷因幣混淆與錢包安全全解析",
+      "youtube_id": "Ta5kdsPQc3I",
+      "date": "2026-11-30",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261201-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "散戶多空比3.19偏多死守，大戶0.896淨空｜幣看深潛",
+      "youtube_id": "2RW8tW65VqM",
+      "date": "2026-12-01",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261201-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "BTC 11月單月挫 25% 創2年最差 #Shorts",
+      "youtube_id": "CXkVaaYfyi4",
+      "date": "2026-12-01",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261204-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "RSA-2048 傳聞如何引爆比特幣恐慌？從 SHA-256、中本聰備援思路到 StarkWare 抗量子 L1 #Shorts",
+      "youtube_id": "sIINv-qqcmU",
+      "date": "2026-12-04",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261204-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "RSA-2048 被攻破了？比特幣為何暴跌、STRK 卻逆勢漲｜中本聰早有 SHA-256 備案？｜幣看深潛",
+      "youtube_id": "6j8fSc8ZIMI",
+      "date": "2026-12-04",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261205-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "比特幣歸零，加密市場會跟著消失嗎？ #Shorts",
+      "youtube_id": "sFSE7Gjs7q0",
+      "date": "2026-12-05",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261205-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "量子電腦會破解加密貨幣嗎？六大主流鏈抗量子進度全解析 #Shorts",
+      "youtube_id": "t9vH9IjfRq8",
+      "date": "2026-12-05",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261205-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "量子電腦會破解加密貨幣嗎？比特幣、以太坊等六大主流鏈抗量子進度與時程",
+      "youtube_id": "gw-NihlFoyk",
+      "date": "2026-12-05",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261205-STORY-002",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "比特幣跌到四萬多美元！數位黃金失靈了嗎？BTC歸零，加密市場還能活？",
+      "youtube_id": "jvqBysDGn90",
+      "date": "2026-12-05",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261205-STORY-003",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "比特幣如果歸零，加密貨幣市場還能存在嗎？",
+      "youtube_id": "v2StwKRQT8g",
+      "date": "2026-12-05",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261206-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "人數看多卻淨空，誰接手強平槓桿籌碼撐反彈｜幣看深潛",
+      "youtube_id": "IH1XZ-AtgMk",
+      "date": "2026-12-06",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261206-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "穩定幣7天僅流出17億 成交量暴增六成 資金去哪？｜幣看趨勢",
+      "youtube_id": "I_a3jm0RmmE",
+      "date": "2026-12-06",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261206-DAILY-003",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "40億美元單日實現虧損，長持成本線失守是投降嗎｜幣看深潛",
+      "youtube_id": "VQ5VLGWafOI",
+      "date": "2026-12-06",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261206-DAILY-004",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "BTC強彈6%穿回4.5萬美元，散戶2.34倍極端看多｜幣看深潛",
+      "youtube_id": "ZRdlPH1ItEc",
+      "date": "2026-12-06",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261206-DAILY-005",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "穩定幣失血55億 散戶2.55倍看多大戶淨空｜幣看趨勢",
+      "youtube_id": "fJqBqfXH8dk",
+      "date": "2026-12-06",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261207-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "穩定幣都在哪些公鏈？誰真正受惠最多？ #Shorts",
+      "youtube_id": "YNzCKjkgXCc",
+      "date": "2026-12-07",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261207-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "穩定幣都在哪些公鏈？Ethereum、TRON、Solana 誰受惠最多？",
+      "youtube_id": "tsLNOpLyeDU",
+      "date": "2026-12-07",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-BOOK-001",
+      "type": "book",
+      "type_zh": "好書深潛",
+      "title": "好書深潛 EP02｜比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局",
+      "youtube_id": "Eeyy47CoDM0",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-BOOK-002",
+      "type": "book",
+      "type_zh": "好書深潛",
+      "title": "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序",
+      "youtube_id": "nUsYuDXtFaQ",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "現貨需求回補，ETF三日8億美元買盤，衍生品主導定價｜幣看深潛",
+      "youtube_id": "bWrFJo-Nfx8",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "宏觀緊縮壓低幣價，頂級交易所加速遷往鏈上結算｜幣看深潛",
+      "youtube_id": "liNWxyRmDvk",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "MVRV 估值溫度計：市值除以實現市值，到底在量什麼？ #Shorts",
+      "youtube_id": "-Wexx2Sorq4",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "好書深潛 EP01｜加密貨幣之王：從矽谷到華爾街，虛擬貨幣如何顛覆金融秩序 #Shorts",
+      "youtube_id": "7PtL2BRkKos",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "好書深潛 EP02｜比特幣從頭學：比特幣投資家帶你看懂華爾街怎麼解讀比特幣及未來的投資布局 #Shorts",
+      "youtube_id": "pq31pVMePHY",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-SHORT-004",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "面對比特幣抗量子升級：遺失私鑰與中本聰百萬枚 BTC 的命運 #Shorts",
+      "youtube_id": "tDMUH9fK338",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-STORY-001",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "比特幣抗量子升級：遺失私鑰與中本聰 110 萬 BTC 怎麼辦？BIP-360、BIP-361 1次看懂",
+      "youtube_id": "C1SCRXprxJ4",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261211-STORY-002",
+      "type": "story",
+      "type_zh": "專題",
+      "title": "MVRV 溫度計怎麼看？市值除以實現市值，冷熱區間1次懂",
+      "youtube_id": "oFZe0xhQopc",
+      "date": "2026-12-11",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261212-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "離開幣圈一天，好好接觸大自然 🌻",
+      "youtube_id": "kWSbiSPdzNE",
+      "date": "2026-12-12",
+      "classification_basis": "2026-12-12 inventory; playlist check 2026-12-18: 每日晨報34項(20長+14短)/幣圈小故事19項(11長+8短)/好書4項; inferred long split daily21/story10 vs playlist 20/11 diff 1 (likely one 2026-12-11 daily not yet in playlist at整理時; MVRV oFZe0xhQopc confirmed in story playlist) - type kept, flagged"
+    },
+    {
+      "video_id": "VID-20261213-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "比特幣ETF終結六週流出！47,795美元反彈，Ledger漏洞快搬幣 (2026年12月13日)",
+      "youtube_id": "-rmfigHYfwU",
+      "date": "2026-12-13",
+      "classification_basis": "Studio查證 2026-12-18 (parent); title from channel-daily-log 2026-12-13"
+    },
+    {
+      "video_id": "VID-20261213-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "Shorts 2026-12-13（Studio查證；本地紀錄含帶兔兔去花海散步與比特幣ETF終結6週流出兩支，ID對應待核）",
+      "youtube_id": "CC-43t9AX5Y",
+      "date": "2026-12-13",
+      "classification_basis": "Studio查證 2026-12-18 (parent); exact title mapping unverified"
+    },
+    {
+      "video_id": "VID-20261213-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "Shorts 2026-12-13（Studio查證；本地紀錄含帶兔兔去花海散步與比特幣ETF終結6週流出兩支，ID對應待核）",
+      "youtube_id": "xtAln--jCzM",
+      "date": "2026-12-13",
+      "classification_basis": "Studio查證 2026-12-18 (parent); exact title mapping unverified"
+    },
+    {
+      "video_id": "VID-20261214-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-14｜槓桿洗掉一百億美元！比特幣47,995美元，華府送流動性",
+      "youtube_id": "v24OV2fRYIY",
+      "date": "2026-12-14",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261214-MEOW-001",
+      "type": "meow",
+      "type_zh": "喵懂幣圈",
+      "title": "喵懂幣圈 EP01｜你的幣在交易所，就不是你的幣？",
+      "youtube_id": "ufGJE2AZ-9w",
+      "date": "2026-12-14",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261214-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-14 pipeline Shorts",
+      "youtube_id": "ChjKsvXk3yI",
+      "date": "2026-12-14",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261214-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-14 引流 Shorts",
+      "youtube_id": "YYW7yPKN_VU",
+      "date": "2026-12-14",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261214-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "喵懂幣圈 EP01 引流 Shorts",
+      "youtube_id": "uzu7N9Jgl2E",
+      "date": "2026-12-14",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-15｜比特幣失守4萬5！恐懼指數只剩5，利率週三連擊",
+      "youtube_id": "H55fSfbLZPw",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜硬體錢包也出事？十一萬客戶住址外洩，釣魚簡訊已來",
+      "youtube_id": "3Dkqu46o1kg",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-15 引流 Shorts",
+      "youtube_id": "5mmTNDGzJ_E",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜以太坊升級啟動，價格卻跌破一千四？機構連賣十一週",
+      "youtube_id": "c6fxeX3a1ZA",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-004",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜比特幣一個月後，六萬還是兩萬六？大跌後名人全表態",
+      "youtube_id": "hWSup6jzpes",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-005",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-15 pipeline Shorts",
+      "youtube_id": "wQcGI_pDZTc",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261215-SHORT-006",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜賽勒又買500顆比特幣？募資84%卻沒買幣",
+      "youtube_id": "y0xna0PZwQM",
+      "date": "2026-12-15",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-16 正式版（不公開，舊產物不得直接公開）｜60.7%比特幣在虧損！11年最慘",
+      "youtube_id": "GnXFTNeWbKg",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-16 舊公開版（現不公開）｜六成比特幣在虧損，ETF連四天流出——底部到了嗎？",
+      "youtube_id": "T7gj7hSSjzc",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-16 引流 Shorts",
+      "youtube_id": "-IMM8KVh5QU",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜ETF四天跑掉7.8億？三天買盤96%全吐回",
+      "youtube_id": "-nwJEdaa2A0",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-16 正式版引流 Shorts（不公開）",
+      "youtube_id": "djWoY8BhrnY",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261216-SHORT-004",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜145萬顆以太幣排隊逃離質押？要等26天",
+      "youtube_id": "kRSHaJNDr2w",
+      "date": "2026-12-16",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-DAILY-001",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-17｜比特幣42,700新低！穩定幣縮到2,780億，錢真的離場？",
+      "youtube_id": "1q9aMU_V-EA",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-DAILY-002",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-16 v4（公開版，含老莫）",
+      "youtube_id": "4SGi9YSPNqI",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-DAILY-003",
+      "type": "daily",
+      "type_zh": "日報",
+      "title": "日報 2026-12-17 第二跑（不公開，處置待 Mo 決定）",
+      "youtube_id": "oMYVGGz3wQc",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-SHORT-001",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜24小時爆倉逾5億美元？比特幣反彈6.6%靠空單回補",
+      "youtube_id": "OyJbMEmEOQw",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-SHORT-002",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "獨立 Shorts｜穩定幣超車以太幣？USDT市值衝上第二名",
+      "youtube_id": "b60BP7ATX7E",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-SHORT-003",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-17 引流 Shorts",
+      "youtube_id": "kCDCuiIhliI",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    },
+    {
+      "video_id": "VID-20261217-SHORT-004",
+      "type": "shorts",
+      "type_zh": "短影音",
+      "title": "日報 2026-12-17 第二跑引流 Shorts（不公開，處置待 Mo 決定）",
+      "youtube_id": "xxRUhpfjdwc",
+      "date": "2026-12-17",
+      "classification_basis": "channel logs / production history 2026-12-14..17"
+    }
+  ]
+}
