@@ -214,8 +214,11 @@ class IntroWithHookCardTests(unittest.TestCase):
                 self.assertEqual(audit["duration_seconds"], HOOK_CARD_SECONDS)
                 self.assertTrue(audit["geometry_ok"], audit["geometry_issues"])
                 self.assertEqual(audit["title"], "比特幣下探 RSI 11.35 超賣")
+                # Mo 2026-12-16 定版 Hook 卡 4 秒，舊 3 秒期待過時。
+                self.assertEqual(HOOK_CARD_SECONDS, 4.0)
                 self.assertTrue(any(
-                    isinstance(args, list) and "-t" in args and "3.000" in args
+                    isinstance(args, list) and "-t" in args
+                    and f"{HOOK_CARD_SECONDS:.3f}" in args
                     for args in calls
                 ))
             finally:
@@ -294,10 +297,15 @@ class TopicBridgeWrapTests(unittest.TestCase):
 class HookAuditWiringTests(unittest.TestCase):
     def test_main_renderer_shares_rewritten_title_and_records_hook_audit(self):
         renderer_source = Path("media/main_renderer.py").read_text(encoding="utf-8")
-        # Hook 卡與導讀卡共用同一改寫後標題，不再各自截斷。
-        self.assertIn("hook_title = hook_card_title(intro_topic)", renderer_source)
-        bridge_call = renderer_source.split("create_topic_bridge_video(")[1]
-        self.assertIn("hook_title,", bridge_call[:200])
+        # Hook 標題優先取劇本 hook_title、缺了退回 intro_topic，經
+        # hook_card_title 改寫後傳入片頭；導讀卡已依 Mo 定版移除
+        # （導讀不再佔卡），不得再呼叫 create_topic_bridge_video。
+        self.assertIn(
+            'hook_title = hook_card_title(str(sdata.get("hook_title") or intro_topic))',
+            renderer_source,
+        )
+        self.assertIn("hook_title=hook_title", renderer_source)
+        self.assertNotIn("create_topic_bridge_video(", renderer_source)
         # Hook 卡 audit 寫進逐頁 layout audit（slide 0，不計入投影片數）。
         self.assertIn('"kind": "hook_card"', renderer_source)
         self.assertIn('"slide": 0', renderer_source)
