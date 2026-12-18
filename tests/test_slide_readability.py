@@ -22,7 +22,9 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("_scale_ass_font_sizes(subtitle_path, 0.80)", compositor)
         self.assertIn("* 1.2", compositor)
         self.assertIn("1,4,2,2,315,315,60,1", daily_subtitles)
-        self.assertIn("1,4,2,2,120,120,{margin_v},1", story_subtitle_builder)
+        # BorderStyle 3（不透明底框）+ Outline 6 + Shadow 0 + Align 2：
+        # 字幕底框提高可讀性，邊距仍 120/120/{margin_v}。
+        self.assertIn("3,6,0,2,120,120,{margin_v},1", story_subtitle_builder)
 
     def test_daily_and_ministory_main_titles_are_reduced_without_changing_layout_families(self):
         daily_renderer = inspect.getsource(slide_renderer.render_animated_slide)
