@@ -93,6 +93,10 @@ def write_publish_bundle(
         "qa_report_path": qa_report_path,
         "chapters": validate_chapters(chapters),
         **stamp_fields(),
+        # 圖卡意義閘門紀錄（Mo 2026-12-18）：呼叫端未傳＝不寫此鍵，
+        # publish_preview 公開時 fail-closed 擋下，不得假裝通過。
+        **({"meaning_gate_reasons": list(meaning_gate_reasons)}
+           if meaning_gate_reasons is not None else {}),
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)
