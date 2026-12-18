@@ -152,10 +152,13 @@ def choose_presentation(spec: dict, history: list[dict],
     used = set(used_list)
     # 近期使用計分：最近一集權重最高，往前遞減
     score: dict[str, float] = {}
+    type_score: dict[str, float] = {}
     for age, entry in enumerate(reversed(history or [])):
         weight = 1.0 / (age + 1)
         for combo in entry.get("combos") or []:
             score[combo] = score.get(combo, 0.0) + weight
+            _t = combo.split("/")[0]
+            type_score[_t] = type_score.get(_t, 0.0) + weight
     candidates = []
     for rank, chart_type in enumerate(options):
         for lrank, layout in enumerate(LAYOUTS):
@@ -186,7 +189,14 @@ def choose_presentation(spec: dict, history: list[dict],
                         spec["series"][0].get("value") or 0)) <= 100):
                 continue
             combo = f"{chart_type}/{layout}"
-            penalty = score.get(combo, 0.0) * 10
+            # 類型層級也輪替（Mo 2026-12-19：真的輪、不是假的寫死）。
+            # 只罰 combo 時前四集同類型只換版面，看起來還是同一支；
+            # 類型歷史罰分讓圖表種類本身跨集換，版面同集分散。
+            penalty = (score.get(combo, 0.0) * 10
+                       + type_score.get(chart_type, 0.0) * 5
+                       + 1.5 * sum(1 for c in used_list
+                                   if "/" in c
+                                   and c.split("/")[1] == layout))
             if combo in used:
                 penalty += 1000  # 同集組合不重複（硬規則，歷史權重不可蓋過）
             _type_count = sum(1 for c in used_list
