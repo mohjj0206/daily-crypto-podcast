@@ -146,7 +146,11 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
                          "license_status": "commercial_allowed_with_restrictions",
                          "search_query": "bitcoin", "tags": ["bitcoin"],
                          "relative_path": "README.md"}
+            # 舊筆的 library 檔案必須真的存在，否則會被「快取過期」
+            # 清理移除、測不到改名路徑（available_library_keys 檢查）。
+            (root / "library_file.png").write_bytes(b"png")
             with patch.object(curation, "ROOT", root), \
+                 patch.object(curation.media_asset_library, "ROOT", str(root)), \
                  patch.object(curation, "configure_episode", lambda episode_id: None), \
                  patch.object(curation, "_find_episode_meta", return_value={}), \
                  patch.object(curation, "_generate_plan", return_value=fake_plan), \
@@ -156,7 +160,7 @@ class BookDeepDiveAssetCurationTests(unittest.TestCase):
                  patch.object(curation, "_find_candidate", return_value=(candidate, {"score": 0.9})), \
                  patch.object(curation.media_asset_library, "_read_records",
                               return_value=[{"asset_key": "c" * 32,
-                                             "relative_path": "files/48fa8ac4d70da38a8724ec56b6a67249.png"}]), \
+                                             "relative_path": "library_file.png"}]), \
                  patch.object(curation.media_asset_library, "mark_asset_used", lambda record: None), \
                  patch.object(curation.media_asset_library, "library_stats", return_value={}):
                 result = curation.curate_episode("demo", "missing_only")
