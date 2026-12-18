@@ -48,13 +48,25 @@ class WorkflowSafetyContractTests(unittest.TestCase):
     def test_all_video_workflows_restore_broll_cache_without_implicit_test_saves(self):
         shared_action = self._read(".github/actions/prepare-production-environment/action.yml")
         self.assertIn("uses: actions/cache/restore@v4", shared_action)
-        self.assertIn("path: assets/broll_history.json", shared_action)
+        # B-roll history is restored as one entry of the multi-path cache
+        # (with the presentation/asset-usage histories), not a lone path.
+        self.assertIn("assets/broll_history.json", shared_action)
         self.assertIn("broll-history-v1-", shared_action)
+        # Saving moved into the shared persist action, which skips every
+        # persistent cache write for test-mode runs; each workflow must
+        # forward its test_mode input so test runs never save implicitly.
+        persist_action = self._read(".github/actions/persist-production-media/action.yml")
+        self.assertIn("uses: actions/cache/save@v4", persist_action)
+        self.assertIn("assets/broll_history.json", persist_action)
+        self.assertIn(
+            "if: " + "$" + "{{ always() && inputs.test-mode != 'true' }}",
+            persist_action,
+        )
         for path in (".github/workflows/render.yml", ".github/workflows/minimal_story.yml", ".github/workflows/special_topic.yml"):
             source = self._read(path)
             self.assertIn("uses: ./.github/actions/prepare-production-environment", source, path)
-            self.assertIn("uses: actions/cache/save@v4", source, path)
-            self.assertIn("if: " + "$" + "{{ always() && inputs.test_mode != true }}", source, path)
+            self.assertIn("uses: ./.github/actions/persist-production-media", source, path)
+            self.assertIn("test-mode: " + "$" + "{{ inputs.test_mode || 'false' }}", source, path)
 
 
     def test_all_production_workflows_persist_adaptive_broll_learning_after_diagnostics(self):
@@ -67,11 +79,18 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             self.assertIn("assets/broll_learning_policy.json", source, path)
             self.assertIn("assets/production_learning_history.json", source, path)
             self.assertIn("production_stage_timings.jsonl", source, path)
-            self.assertIn(
-                "if: " + "$" + "{{ always() && inputs.test_mode != true }}",
-                source,
-                path,
-            )
+            if path.endswith("render.yml"):
+                # Daily deliberately saves even in test mode: the same cache
+                # carries the TTS cache and Azure usage ledger, which must
+                # persist across runs for quota discipline (presentation
+                # history itself is only written by formal renders).
+                self.assertIn("if: " + "$" + "{{ always() }}", source, path)
+            else:
+                self.assertIn(
+                    "if: " + "$" + "{{ always() && inputs.test_mode != true }}",
+                    source,
+                    path,
+                )
             self.assertIn("            history_db", source, path)
             self.assertNotIn("Commit production self-learning history", source, path)
             # The DCA ledger still intentionally rebases its own update; only
