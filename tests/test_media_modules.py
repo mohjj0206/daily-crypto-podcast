@@ -675,16 +675,18 @@ class AvatarModuleTests(unittest.TestCase):
         # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
         self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
         self.assertNotIn("pad=iw:ih*1.25", graph)
-        self.assertIn("overlay=x=48:y=885", graph)
-        self.assertIn("overlay=x=1698:y=885", graph)
-        self.assertIn("scale=174:174,format=rgba[cat_idle_scaled]", graph)
-        self.assertIn("scale=174:174,format=rgba[dog_idle_scaled]", graph)
+        # 主持人放大 1.2 倍（174→214px）置中於底部 20% footer：
+        # y=864+(216-214)//2=865，dog x=1920-214-48=1658。
+        self.assertIn("overlay=x=48:y=865", graph)
+        self.assertIn("overlay=x=1658:y=865", graph)
+        self.assertIn("scale=214:214,format=rgba[cat_idle_scaled]", graph)
+        self.assertIn("scale=214:214,format=rgba[dog_idle_scaled]", graph)
         self.assertIn("[cat_talk_scaled]", graph)
         self.assertIn("[dog_talk_scaled]", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
         self.assertIn("overlay=x=48", graph)
-        self.assertIn("overlay=x=1698", graph)
+        self.assertIn("overlay=x=1658", graph)
         self.assertEqual(command[-1], "final.mp4")
         self.assertEqual(output, "final.mp4")
         self.assertTrue(run.call_args.kwargs["check"])
@@ -1057,28 +1059,38 @@ class TTSModuleTests(unittest.TestCase):
 
     def test_ssml_changes_prosody_for_serious_and_excited_paragraphs(self):
         ssml = build_ssml_inner("[serious]這項風險不能忽略。\n[excited]數據突破歷史新高！")
-        # 2026-12-13 第四輪收緊後 _EMOTION：serious 92%/-1.5st；excited 由 +2.0st
-        # 經相鄰句 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +2.0 為 3.5st 跳變）。
-        # SSML 側預算 2.0st，留 1.0st 給 Wavenet 自身起伏，對應實測 ≤3.0st 驗收。
-        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
-        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
+        # Mo 2026-12-15 定版：禁逐句 pitch/rate，情緒只留停頓差異
+        # （serious 180ms、excited 90ms），統一語速自然停頓。
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn('rate="', ssml)
+        self.assertNotIn("<prosody", ssml)
+        self.assertIn('<break time="180ms"/>', ssml)
+        self.assertIn('<break time="90ms"/>', ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
     def test_ssml_detects_emotion_per_sentence_without_manual_tags(self):
         ssml = build_ssml_inner("這項風險不能忽略。價格突破歷史新高！")
-        self.assertIn('rate="92%" pitch="-1.5st"', ssml)
-        self.assertIn('rate="100%" pitch="+0.5st"', ssml)
+        # 無標記仍逐句推斷情緒，但只反映在停頓（180ms→90ms），
+        # 不得輸出 pitch/rate（Mo 定版）。
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn('rate="', ssml)
+        self.assertLess(
+            ssml.index('<break time="180ms"/>'),
+            ssml.index('<break time="90ms"/>'),
+        )
 
     def test_ssml_switches_explicit_emotion_markers_mid_paragraph(self):
         ssml = build_ssml_inner(
             "[serious]這項風險不能忽略。[excited]但接下來的數據令人驚訝！"
         )
-        serious = 'rate="92%" pitch="-1.5st"'
-        excited = 'rate="100%" pitch="+0.5st"'
+        # 段中切換情緒只切換停頓長度，不切換 pitch/rate（Mo 定版）。
+        serious = '<break time="180ms"/>'
+        excited = '<break time="90ms"/>'
         self.assertEqual(ssml.count(serious), 1)
         self.assertEqual(ssml.count(excited), 1)
         self.assertLess(ssml.index(serious), ssml.index(excited))
+        self.assertNotIn("pitch=", ssml)
         self.assertNotIn("[serious]", ssml)
         self.assertNotIn("[excited]", ssml)
 
@@ -1087,9 +1099,12 @@ class TTSModuleTests(unittest.TestCase):
             "[serious]第一句說明風險。第二句補充風險。"
             "[debate]第三句提出質疑？"
         )
-        # debate 由 +1.5st 經 ≤2.0st 變化率限制壓到 +0.5st（-1.5 → +1.5 為 3.0st 跳變）。
-        self.assertEqual(ssml.count('rate="92%" pitch="-1.5st"'), 2)
-        self.assertEqual(ssml.count('rate="97%" pitch="+0.5st"'), 1)
+        # 明確標記持續到下一個標記：兩句 serious 停頓 180ms，
+        # 切到 debate 後停頓 100ms；全程無 pitch/rate（Mo 定版）。
+        self.assertEqual(ssml.count('<break time="180ms"/>'), 2)
+        self.assertEqual(ssml.count('<break time="100ms"/>'), 1)
+        self.assertNotIn("pitch=", ssml)
+        self.assertNotIn('rate="', ssml)
 
     def test_ssml_infers_emotion_after_explicit_marker_scope_ends_only_on_new_tag(self):
         ssml = build_ssml_inner(
