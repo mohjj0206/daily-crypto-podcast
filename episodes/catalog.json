@@ -54,7 +54,8 @@
       }
     },
     {
-      "episode_id": "beginner_btc_01", "series": "beginner_course",
+      "episode_id": "beginner_btc_01",
+      "series": "beginner_course",
       "episode_number": 101,
       "title_zh": "比特幣新手10堂課 第1堂：比特幣是什麼？為什麼總量只有2,100萬顆",
       "title_original": "Bitcoin Beginner Course Lesson 1",
@@ -64,6 +65,20 @@
         "episode": "episodes/beginner_btc_01",
         "assets": "assets/book_deep_dive/beginner_btc_01",
         "output": "book_deep_dive_output/beginner_btc_01"
+      }
+    },
+    {
+      "episode_id": "beginner_btc_02",
+      "series": "beginner_course",
+      "episode_number": 102,
+      "title_zh": "比特幣新手10堂課 第2堂：買之前先想清楚，你適合持有比特幣嗎",
+      "title_original": "Bitcoin Beginner Course Lesson 2",
+      "author": "幣圈報報編輯部",
+      "status": "ready",
+      "paths": {
+        "episode": "episodes/beginner_btc_02",
+        "assets": "assets/book_deep_dive/beginner_btc_02",
+        "output": "book_deep_dive_output/beginner_btc_02"
       }
     }
   ]
