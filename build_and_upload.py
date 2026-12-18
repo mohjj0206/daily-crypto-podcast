@@ -173,6 +173,9 @@ def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
         tags=["比特幣", "加密貨幣", "BTC", "ETH", "SOL", "技術分析", "均線", "RSI", "幣看深潛"],
         first_comment=first_comment,
         chapters=main_render["chapter_lines"].splitlines(),
+        meaning_gate_reasons=[
+            r for r in (main_render.get("presentation_gate_reasons") or [])
+            if "meaningless" in r],
     )
 
 
