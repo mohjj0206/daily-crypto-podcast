@@ -449,6 +449,14 @@ class BrollLocalLibraryTests(unittest.TestCase):
     def setUp(self):
         from unittest.mock import patch
         self.addCleanup(patch.stopall)
+        # 歷史檔隔離：選用假素材（reelcache1 等）會寫回
+        # assets/broll_history.json，跨集去重下次跑就把自己擋掉、自毒；
+        # mark_asset_used 也會把假 catalog 寫進素材庫，一併擋下。
+        self._history_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._history_dir.cleanup)
+        history_path = os.path.join(self._history_dir.name, "broll_history.json")
+        patch.object(broll_engine, "_history_file", return_value=history_path).start()
+        patch.object(broll_engine.media_asset_library, "mark_asset_used").start()
         patcher = patch.object(
             broll_engine, "score_video_relevance",
             return_value={
@@ -610,11 +618,26 @@ class BrollVisualCandidateRefillTests(unittest.TestCase):
         broll_engine.reset_episode_rotation()
         with (
             tempfile.TemporaryDirectory() as directory,
+            # 自有庫優先：不隔離 find_assets_many，庫裡的 bitcoin mining
+            # 素材先命中，外部候選補位路徑根本測不到；歷史檔也隔離，
+            # 假 id 的寫入不得污染 repo 歷史檔自毒後續測試。
+            patch.object(
+                broll_engine, "_history_file",
+                return_value=os.path.join(directory, "broll_history.json"),
+            ),
+            patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}),
+            patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None),
             patch.object(broll_engine, "_api_key", return_value="test-key"),
             patch.object(broll_engine, "_query_pixabay", return_value=hits),
             patch.object(broll_engine, "_download", side_effect=fake_download),
             patch.object(broll_engine, "score_video_relevance", side_effect=visual_results) as score,
-            patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 4.0]),
+            # Probe by path, not call order: the subject-scale gate probes
+            # each segment too, so a fixed call list is exhausted
+            # (StopIteration). Source/segment = 12s, finished reel = 4s.
+            patch.object(
+                broll_engine, "_probe_media_duration",
+                side_effect=lambda path: 4.0 if os.path.basename(path).startswith("reel_") else 12.0,
+            ),
             patch.object(broll_engine, "_record_history"),
             patch.object(broll_engine, "_save_short_library_clip", return_value=None),
             patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
@@ -678,8 +701,15 @@ class BrollImageGapFillTests(unittest.TestCase):
 
             broll_engine.reset_episode_rotation()
             with (
+                patch.object(
+                    broll_engine, "_history_file",
+                    return_value=os.path.join(directory, "broll_history.json"),
+                ),
                 patch.object(broll_engine, "_api_key", return_value="test-key"),
                 patch.object(broll_engine.media_asset_library, "find_assets", return_value=[]),
+                # Reel 路徑查的是 find_assets_many（自有庫優先），
+                # 不隔離會先命中庫存素材、圖片補尾路徑測不到。
+                patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}),
                 patch.object(broll_engine.media_asset_library, "register_asset_file", return_value=None),
                 patch.object(broll_engine, "_query_pixabay", return_value=[hit]),
                 patch.object(broll_engine, "_download", side_effect=fake_download),
@@ -687,7 +717,16 @@ class BrollImageGapFillTests(unittest.TestCase):
                     "available": True, "accepted": True, "score": 0.28,
                     "frame_scores": [0.27, 0.29, 0.28], "reason": "visual_match",
                 }),
-                patch.object(broll_engine, "_probe_media_duration", side_effect=[12.0, 8.0]),
+                # Actual file is only 4s (metadata says 12s): one 4s video
+                # segment, then the verified image fills the remaining 4s.
+                # A 12s source would now fill the reel with a continuous
+                # second segment from the same source instead. Probe by
+                # path: the subject-scale gate probes segments too, so a
+                # fixed call list is exhausted (StopIteration).
+                patch.object(
+                    broll_engine, "_probe_media_duration",
+                    side_effect=lambda path: 8.0 if os.path.basename(path).startswith("reel_") else 4.0,
+                ),
                 patch.object(broll_engine, "_record_history"),
                 patch.object(broll_engine, "_save_short_library_clip", return_value=None),
                 patch.object(broll_engine.random, "shuffle", side_effect=lambda items: None),
@@ -993,11 +1032,23 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
             )
         )
         daily_dispatch = daily_source.split("  workflow_dispatch:", 1)[1].split("\n\nconcurrency:", 1)[0]
-        self.assertIn("      test_mode:", daily_dispatch)
-        self.assertIn("      enable_youtube_upload:", daily_dispatch)
+        # Only safety/opt-in switches are exposed (test mode, upload and
+        # privacy gates, script reuse, Azure opt-in, manual review) — no
+        # tuning knobs for thresholds/timeouts/counts.
         self.assertEqual(
-            len(re.findall(r"^      [a-z0-9_]+:", daily_dispatch, flags=re.MULTILINE)),
-            2,
+            re.findall(r"^      ([a-z0-9_]+):", daily_dispatch, flags=re.MULTILINE),
+            [
+                "test_mode",
+                "enable_youtube_upload",
+                "reuse_script",
+                "privacy_status",
+                "use_azure",
+                "manual_audio_review_completed",
+            ],
+        )
+        self.assertNotRegex(
+            daily_dispatch,
+            r"^      [a-z0-9_]*(?:chars|minutes|ratio|threshold|timeout|score|seconds|count)[a-z0-9_]*:",
         )
 
 
@@ -1182,7 +1233,14 @@ class BrollContextualFallbackTests(unittest.TestCase):
             image_path = os.path.join(directory, "image.mp4")
             with open(image_path, "wb") as handle:
                 handle.write(b"image")
-            with patch.object(broll_engine, "_api_key", return_value=""), \
+            # 自有庫優先：不隔離 find_assets_many，庫存影片先填滿 reel，
+            # 圖片 fallback 永遠不會被呼叫（call_args 為 None）。
+            with patch.object(
+                     broll_engine, "_history_file",
+                     return_value=os.path.join(directory, "broll_history.json"),
+                 ), \
+                 patch.object(broll_engine.media_asset_library, "find_assets_many", return_value={}), \
+                 patch.object(broll_engine, "_api_key", return_value=""), \
                  patch.object(broll_engine, "fetch_pixabay_image_reel", return_value=image_path) as image, \
                  patch.object(broll_engine, "_probe_media_duration", return_value=7.0), \
                  patch.object(broll_engine, "_write_concat_list"), \
