@@ -133,6 +133,28 @@ def capability_report() -> dict:
     }
 
 
+# 各線本集已用 combo（程序內）：呼叫端忘傳 used 也不會同集
+# 重複同一版型；跨集歷史預設讀該線歷史檔（Mo 2026-12-18：
+# 禁止固定簡報版型，34 種依數據性質輪流、每條線適用）。
+_PROCESS_USED: dict[str, list[str]] = {}
+
+
+def reset_line_episode(line: str | None = None) -> None:
+    if line is None:
+        _PROCESS_USED.clear()
+    else:
+        _PROCESS_USED.pop(line, None)
+
+
+def record_line_episode(line: str, date_str: str) -> list[dict]:
+    """正式產出後把本集 combo 寫入該線歷史（test 不要呼叫）。"""
+    from media.material_system import record_line_history
+    combos = list(_PROCESS_USED.get(line) or [])
+    if not combos:
+        return []
+    return record_line_history(line, date_str, combos)
+
+
 def choose_for_line(line: str, spec: dict, history=None,
                     used_this_episode=None, techniques=None) -> dict:
     """在該線子集內用既有決定性輪替選技巧（重用 choose_presentation
@@ -146,12 +168,19 @@ def choose_for_line(line: str, spec: dict, history=None,
         allowed &= set(techniques)
         if not allowed:
             raise ValueError(f"{line} 子集與限定技巧無交集")
+    if history is None:
+        from media.material_system import load_line_history
+        history = load_line_history(line)
     used = list(used_this_episode or [])
+    for combo in _PROCESS_USED.get(line) or []:
+        if combo not in used:
+            used.append(combo)
     for _ in range(len(_pres.ALL_TECHNIQUES) * len(_pres.LAYOUTS) + 1):
         pick = _pres.choose_presentation(spec, history or [], used)
         if pick["chart_type"] in allowed:
             pick = dict(pick)
             pick["line"] = line
+            _PROCESS_USED.setdefault(line, []).append(pick["combo"])
             return pick
         used.append(pick["combo"])
     raise RuntimeError(f"{line} 子集內無可用技巧（spec 數據性質不合）")
