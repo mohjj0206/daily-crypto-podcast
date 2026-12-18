@@ -588,6 +588,10 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             str(today_fng["value"]) if today_fng else ""])
         _series = short_technique_series(
             _topic_text, mdata, fng_num, _existing_text)
+        # 圖卡意義閘門（Mo 2026-12-18）：無意義標籤的數字不上卡。
+        from media.meaning_gate import is_meaningless_label
+        _series = [s for s in _series
+                   if not is_meaningless_label(s.get("label"))]
         if len(_series) >= 2:
             _spec = {"title_zh": headline_for_short, "series": _series,
                      "source_note": "幣圈報報整理"}
