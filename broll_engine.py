@@ -1604,6 +1604,18 @@ def _save_short_library_clip(source_path, metadata, orient, query, visual_releva
 
 @broll_budget.track_operation
 @_timed_broll_stage("broll_reel_total")
+def _history_library_keys():
+    """近集用過的收集庫素材 key/source_id 集合（跨集硬排除）。"""
+    _load_history()
+    keys = set()
+    for value in _history_used_ids:
+        text = str(value)
+        keys.add(text)
+        if text.startswith("library:"):
+            keys.add(text.split(":", 1)[1])
+    return keys
+
+
 def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/broll_cache"):
     """取得一支 1080p 實景動態影片的本地快取路徑。
 
@@ -1655,7 +1667,7 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             value.split(":", 1)[-1]
             for value in _episode_used_ids
             if str(value).startswith("library:")
-        }
+        } | _history_library_keys()
         record = None
         relevance = None
         visual = None
@@ -1664,7 +1676,8 @@ def fetch_pixabay_broll(keywords, orientation=HORIZONTAL, cache_dir="assets/brol
             if broll_budget.exhausted("video_scores"):
                 _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
-            if candidate.get("asset_key") in excluded_library:
+            if candidate.get("asset_key") in excluded_library or \
+                    str(candidate.get("source_id") or "") in excluded_library:
                 continue
             if is_broll_rejected(
                 candidate.get("asset_key"), candidate.get("source_url"), candidate.get("path"),
@@ -2072,14 +2085,15 @@ def fetch_pixabay_broll_reel(
             str(value).split(":", 1)[-1]
             for value in _episode_used_ids
             if str(value).startswith("library:")
-        }
+        } | _history_library_keys()
         shortlist = []
         for record in cached_items:
             if broll_budget.exhausted("video_scores"):
                 _audit_broll("candidate_processing_stopped", reason="episode_budget_exhausted", budget=broll_budget.snapshot())
                 break
             key = str(record.get("asset_key") or "")
-            if key in selected_library_keys or key in previously_used_library:
+            if key in selected_library_keys or key in previously_used_library \
+                    or str(record.get("source_id") or "") in previously_used_library:
                 continue
             if _is_record_rejected(record, record.get("path")):
                 _audit_broll(
