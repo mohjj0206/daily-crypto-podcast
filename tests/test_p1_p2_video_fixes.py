@@ -687,8 +687,13 @@ class AudioQaTests(unittest.TestCase):
         self.assertIn(
             "silence_gap", [item["code"] for item in report["warnings"]]
         )
-        # Advisory only: audio warnings must not flip publish_ready.
-        self.assertTrue(report["publish_ready"])
+        # 硬閘門（第五輪）：silence_gap 與人工試聽未完成都是 hard
+        # failure，不得自評 publish_ready；舊「advisory only」期待
+        # 已被刻意收緊的 publish gate 取代。
+        self.assertFalse(report["publish_ready"])
+        hard_codes = [item["code"] for item in report["hard_failures"]]
+        self.assertIn("silence_gap", hard_codes)
+        self.assertIn("manual_audio_review_pending", hard_codes)
 
 
 if __name__ == "__main__":
