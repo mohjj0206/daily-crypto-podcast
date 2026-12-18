@@ -1306,7 +1306,14 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
 
     # Replace only the shared Mini Story visual bookends. Its original mixed audio
     # stream is retained unchanged so Book Deep Dive uses exactly the same music.
-    from media.book_deep_dive_branding import apply_brand_assets
+    # Series-specific bookends: beginner course borrows the layout only and
+    # must not carry book-sharing branding (Mo 2026-12-18).
+    if str(EPISODE_ID).startswith("beginner_"):
+        from media.beginner_course_branding import (
+            apply_beginner_brand_assets as apply_brand_assets,
+        )
+    else:
+        from media.book_deep_dive_branding import apply_brand_assets
     branding_audit = apply_brand_assets(workspace, OUTPUT_DIR / "book_deep_dive_main.mp4")
     report["branding_assets"] = branding_audit
     (OUTPUT_DIR / "BOOK_DEEP_DIVE_BRANDING.json").write_text(
