@@ -415,6 +415,16 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
     commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
+    # 跨集去重（Mo 2026-12-18）：其他集數 assets.json 已用的
+    # library 素材一併硬排除，避免好書/教學各集重用同一素材；
+    # 全部候選都用過時 _find_candidate 仍降級放行，不硬湊無關素材。
+    for other_manifest in sorted((ROOT / "assets" / "book_deep_dive").glob("*/assets.json")):
+        if other_manifest.parent.name == episode_id:
+            continue
+        other = _json(other_manifest, {})
+        for item in (other.get("assets") or []) if isinstance(other, dict) else []:
+            if isinstance(item, dict) and item.get("library_asset_key"):
+                used_keys.add(str(item["library_asset_key"]))
     chapter_positions = {}
     for existing in entries:
         if existing.get("chapter") is not None:
