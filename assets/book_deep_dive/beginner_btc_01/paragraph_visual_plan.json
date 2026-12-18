@@ -1,0 +1,3512 @@
+{
+  "schema_version": 1,
+  "episode_id": "beginner_btc_01",
+  "source_sha256": "f8e53de706e2869405ed9bc989696ffa500379eded969c10968c445617db0ee8",
+  "generated_by": "book_deep_dive_asset_curation",
+  "records": [
+    {
+      "id": "beginner_btc_01_c0_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "先問你一個情境。你身邊一定有人提過比特幣：朋友說他買了、新聞說它又漲又跌、網路上有人喊你趕快上車，也有人說那是詐騙。你心裡大概只有一個問題：這東西到底是什麼，我到底要不要懂？",
+      "narration_text": "先問你一個情境。你身邊一定有人提過比特幣：朋友說他買了、新聞說它又漲又跌、網路上有人喊你趕快上車，也有人說那是詐騙。你心裡大概只有一個問題：這東西到底是什麼，我到底要不要懂？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "先問你一個情境。你身邊一定有人提過比特幣：朋友說他買了、新聞說它又漲又跌、網路上有人喊你趕快上車，也有人說那是詐騙。你心裡大概只有一個問題：這東",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "本汪就是那個朋友講半天、我只聽懂「會漲會跌」的人。",
+      "narration_text": "本汪就是那個朋友講半天、我只聽懂「會漲會跌」的人。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "本汪就是那個朋友講半天、我只聽懂「會漲會跌」的人。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "所以這堂課我們不急著買賣，先慢慢來。花十幾分鐘，把比特幣是什麼、為什麼總量有限、它憑什麼十幾年沒被改掉，一件一件講清楚。聽完你不一定要買，但你會知道自己在判斷什麼。",
+      "narration_text": "所以這堂課我們不急著買賣，先慢慢來。花十幾分鐘，把比特幣是什麼、為什麼總量有限、它憑什麼十幾年沒被改掉，一件一件講清楚。聽完你不一定要買，但你會知道自己在判斷什麼。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "所以這堂課我們不急著買賣，先慢慢來。花十幾分鐘，把比特幣是什麼、為什麼總量有限、它憑什麼十幾年沒被改掉，一件一件講清楚。聽完你不一定要買，但你會",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "先講全集最重要的一句話：比特幣全世界最多只有兩千一百萬顆，這個上限寫死在程式裡，十七年來從來沒有改過。",
+      "narration_text": "先講全集最重要的一句話：比特幣全世界最多只有兩千一百萬顆，這個上限寫死在程式裡，十七年來從來沒有改過。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "先講全集最重要的一句話：比特幣全世界最多只有兩千一百萬顆，這個上限寫死在程式裡，十七年來從來沒有改過。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "等一下，台幣不夠用，央行還能再印。比特幣為什麼不能？",
+      "narration_text": "等一下，台幣不夠用，央行還能再印。比特幣為什麼不能？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "等一下，台幣不夠用，央行還能再印。比特幣為什麼不能？",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "因為它沒有央行、沒有董事會，規則是公開的程式，誰想改，都要先說服全世界幾萬台電腦一起點頭。這一堂，我們就從這條規則開始，把比特幣是什麼、為什麼堅持不改，一次講清楚。",
+      "narration_text": "因為它沒有央行、沒有董事會，規則是公開的程式，誰想改，都要先說服全世界幾萬台電腦一起點頭。這一堂，我們就從這條規則開始，把比特幣是什麼、為什麼堅持不改，一次講清楚。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "因為它沒有央行、沒有董事會，規則是公開的程式，誰想改，都要先說服全世界幾萬台電腦一起點頭。這一堂，我們就從這條規則開始，把比特幣是什麼、為什麼堅",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "兩千一百萬，聽起來很多啊。",
+      "narration_text": "兩千一百萬，聽起來很多啊。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "兩千一百萬，聽起來很多啊。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c0_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 0,
+      "chapter_title": "開場",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "跟全世界八十億人比，一人分不到零點零零三顆。稀缺不是形容詞，是除法。",
+      "narration_text": "跟全世界八十億人比，一人分不到零點零零三顆。稀缺不是形容詞，是除法。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "開場",
+      "slide_content": {
+        "headline": "跟全世界八十億人比，一人分不到零點零零三顆。稀缺不是形容詞，是除法。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c0_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣。",
+      "narration_text": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "先聲明：這是教育分享，不是投資建議，我不會叫你買，也不會叫你賣。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "Bitcoin Beginner Course Lesson 1 book",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "book",
+          "name": "Bitcoin Beginner Course Lesson 1",
+          "zh_name": "比特幣新手10堂課 第1堂：比特幣是什麼？為什麼總量只有2,100萬顆",
+          "query": "Bitcoin Beginner Course Lesson 1 book"
+        },
+        {
+          "entity_type": "person",
+          "name": "幣圈報報編輯部",
+          "zh_name": "幣圈報報編輯部",
+          "query": "幣圈報報編輯部 portrait"
+        }
+      ],
+      "entity_queries": [
+        "Bitcoin Beginner Course Lesson 1 book",
+        "幣圈報報編輯部 portrait"
+      ],
+      "broll_query": "Bitcoin Beginner Course Lesson 1 book",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "那這一堂到底要學什麼？",
+      "narration_text": "那這一堂到底要學什麼？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "那這一堂到底要學什麼？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "三件事。第一，比特幣到底是什麼東西。第二，為什麼總量是兩千一百萬顆。第三，它十幾年來被攻擊、被吵架、被質疑，為什麼原則一次都沒有退讓。聽完你再自己判斷，它值不值得你花時間研究。",
+      "narration_text": "三件事。第一，比特幣到底是什麼東西。第二，為什麼總量是兩千一百萬顆。第三，它十幾年來被攻擊、被吵架、被質疑，為什麼原則一次都沒有退讓。聽完你再自己判斷，它值不值得你花時間研究。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "三件事。第一，比特幣到底是什麼東西。第二，為什麼總量是兩千一百萬顆。第三，它十幾年來被攻擊、被吵架、被質疑，為什麼原則一次都沒有退讓。聽完你再自",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "這一堂是新手課的第一堂，我們不談買賣點位，先把地基打好：比特幣是什麼、總量為什麼是兩千一百萬顆、它十幾年來經歷了什麼考驗。最後還會帶你親手查三個公開數據，全部不用開戶、不用花錢，拿手機就能跟著做。",
+      "narration_text": "這一堂是新手課的第一堂，我們不談買賣點位，先把地基打好：比特幣是什麼、總量為什麼是兩千一百萬顆、它十幾年來經歷了什麼考驗。最後還會帶你親手查三個公開數據，全部不用開戶、不用花錢，拿手機就能跟著做。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "這一堂是新手課的第一堂，我們不談買賣點位，先把地基打好：比特幣是什麼、總量為什麼是兩千一百萬顆、它十幾年來經歷了什麼考驗。最後還會帶你親手查三個",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們，我們會一則一則看。",
+      "narration_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們，我們會一則一則看。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們，我們會一則一則看。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c1_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "先說好，這堂課不會給你買賣答案，也不會預測價格。我們只做一件事：把比特幣的規則和歷史講到你能自己判斷。十堂課走完，你會知道怎麼買、怎麼保管、怎麼避開詐騙，但每一堂都建立在今天這堂的地基上，所以慢慢聽，不用急。",
+      "narration_text": "先說好，這堂課不會給你買賣答案，也不會預測價格。我們只做一件事：把比特幣的規則和歷史講到你能自己判斷。十堂課走完，你會知道怎麼買、怎麼保管、怎麼避開詐騙，但每一堂都建立在今天這堂的地基上，所以慢慢聽，不用急。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "先說好，這堂課不會給你買賣答案，也不會預測價格。我們只做一件事：把比特幣的規則和歷史講到你能自己判斷。十堂課走完，你會知道怎麼買、怎麼保管、怎麼",
+        "points": [
+          "Bitcoin",
+          "cryptocurrency",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cryptocurrency",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cryptocurrency wallet digital asset custody financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency wallet digital asset custody financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c1_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "好，情境鋪好了，我們正式開始。第一個概念慢慢來，先用生活裡的東西想，不要急著背術語。",
+      "narration_text": "好，情境鋪好了，我們正式開始。第一個概念慢慢來，先用生活裡的東西想，不要急著背術語。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "好，情境鋪好了，我們正式開始。第一個概念慢慢來，先用生活裡的東西想，不要急著背術語。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "新手第一個誤會：比特幣不是一顆摸得到的硬幣，你在網路上看到的金幣圖只是示意。它同時是三樣東西：一套全世界一起維護的網路、一本公開的帳本，還有帳本裡記帳用的單位，就叫比特幣。",
+      "narration_text": "新手第一個誤會：比特幣不是一顆摸得到的硬幣，你在網路上看到的金幣圖只是示意。它同時是三樣東西：一套全世界一起維護的網路、一本公開的帳本，還有帳本裡記帳用的單位，就叫比特幣。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "新手第一個誤會：比特幣不是一顆摸得到的硬幣，你在網路上看到的金幣圖只是示意。它同時是三樣東西：一套全世界一起維護的網路、一本公開的帳本，還有帳本",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "所以我買的不是東西，是一筆紀錄？",
+      "narration_text": "所以我買的不是東西，是一筆紀錄？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "所以我買的不是東西，是一筆紀錄？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "對。你擁有的，是帳本上寫著你能動用多少的紀錄，加上證明那是你的一把鑰匙。鑰匙後面會講，先記住：沒有實體，只有紀錄。",
+      "narration_text": "對。你擁有的，是帳本上寫著你能動用多少的紀錄，加上證明那是你的一把鑰匙。鑰匙後面會講，先記住：沒有實體，只有紀錄。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "對。你擁有的，是帳本上寫著你能動用多少的紀錄，加上證明那是你的一把鑰匙。鑰匙後面會講，先記住：沒有實體，只有紀錄。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "那我朋友說他有一顆比特幣，是放在哪裡？",
+      "narration_text": "那我朋友說他有一顆比特幣，是放在哪裡？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "那我朋友說他有一顆比特幣，是放在哪裡？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "放在帳本上，記在他的地址名下。他手上拿的，是能動用那筆紀錄的鑰匙。",
+      "narration_text": "放在帳本上，記在他的地址名下。他手上拿的，是能動用那筆紀錄的鑰匙。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "放在帳本上，記在他的地址名下。他手上拿的，是能動用那筆紀錄的鑰匙。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "區塊鏈這個詞聽起來很玄，用村子來想就懂了。想像全村共用一本帳，誰付給誰多少，全部記下來，而且每個村民家裡都有一份完全一樣的副本。",
+      "narration_text": "區塊鏈這個詞聽起來很玄，用村子來想就懂了。想像全村共用一本帳，誰付給誰多少，全部記下來，而且每個村民家裡都有一份完全一樣的副本。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "區塊鏈這個詞聽起來很玄，用村子來想就懂了。想像全村共用一本帳，誰付給誰多少，全部記下來，而且每個村民家裡都有一份完全一樣的副本。",
+        "points": [
+          "Bitcoin",
+          "blockchain"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "blockchain"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency blockchain distributed ledger",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency blockchain distributed ledger",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 8,
+      "host": "A",
+      "anchor_text": "那我想偷偷改我那本，把我的餘額多加一個零呢？",
+      "narration_text": "那我想偷偷改我那本，把我的餘額多加一個零呢？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "那我想偷偷改我那本，把我的餘額多加一個零呢？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p09",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "沒用，因為其他幾萬本都跟你對不起來，大家只認多數人那一版。比特幣的帳本就是這樣，存在全世界幾萬台電腦裡，沒有總部、沒有管理員，想改帳，先過全世界這一關。",
+      "narration_text": "沒用，因為其他幾萬本都跟你對不起來，大家只認多數人那一版。比特幣的帳本就是這樣，存在全世界幾萬台電腦裡，沒有總部、沒有管理員，想改帳，先過全世界這一關。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "沒用，因為其他幾萬本都跟你對不起來，大家只認多數人那一版。比特幣的帳本就是這樣，存在全世界幾萬台電腦裡，沒有總部、沒有管理員，想改帳，先過全世界",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "沒有總部 building",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "building",
+          "name": "沒有總部",
+          "zh_name": "沒有總部",
+          "query": "沒有總部 building"
+        }
+      ],
+      "entity_queries": [
+        "沒有總部 building"
+      ],
+      "broll_query": "沒有總部 building",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p10",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "幾萬本帳，每十分鐘還要同步一次，不會亂掉嗎？",
+      "narration_text": "幾萬本帳，每十分鐘還要同步一次，不會亂掉嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "幾萬本帳，每十分鐘還要同步一次，不會亂掉嗎？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p11",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "規則就是為了這個設計的：新的一頁要附上上一頁的指紋，改任何一頁，後面全部對不起來，立刻被發現。",
+      "narration_text": "規則就是為了這個設計的：新的一頁要附上上一頁的指紋，改任何一頁，後面全部對不起來，立刻被發現。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "規則就是為了這個設計的：新的一頁要附上上一頁的指紋，改任何一頁，後面全部對不起來，立刻被發現。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p12",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 12,
+      "host": "B",
+      "anchor_text": "那帳本怎麼知道哪筆錢是你的？靠一對東西：地址和私鑰。地址像信箱號碼，可以公開給別人寄錢給你；私鑰像信箱鑰匙，只有拿鑰匙的人，才能把裡面的錢拿出來花。",
+      "narration_text": "那帳本怎麼知道哪筆錢是你的？靠一對東西：地址和私鑰。地址像信箱號碼，可以公開給別人寄錢給你；私鑰像信箱鑰匙，只有拿鑰匙的人，才能把裡面的錢拿出來花。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "那帳本怎麼知道哪筆錢是你的？靠一對東西：地址和私鑰。地址像信箱號碼，可以公開給別人寄錢給你；私鑰像信箱鑰匙，只有拿鑰匙的人，才能把裡面的錢拿出來",
+        "points": [
+          "Bitcoin",
+          "cybersecurity"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cybersecurity"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cybersecurity data security server",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p13",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 13,
+      "host": "A",
+      "anchor_text": "鑰匙弄丟了，打客服電話補發一支？",
+      "narration_text": "鑰匙弄丟了，打客服電話補發一支？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "鑰匙弄丟了，打客服電話補發一支？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p13"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p14",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 14,
+      "host": "B",
+      "anchor_text": "沒有客服，這就是重點。私鑰弄丟，帳本上的錢還在，但全世界沒有任何人能幫你打開。自由的代價，就是自己負責。這也是我們後面好幾堂要慢慢教的。",
+      "narration_text": "沒有客服，這就是重點。私鑰弄丟，帳本上的錢還在，但全世界沒有任何人能幫你打開。自由的代價，就是自己負責。這也是我們後面好幾堂要慢慢教的。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "沒有客服，這就是重點。私鑰弄丟，帳本上的錢還在，但全世界沒有任何人能幫你打開。自由的代價，就是自己負責。這也是我們後面好幾堂要慢慢教的。",
+        "points": [
+          "Bitcoin",
+          "cybersecurity"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cybersecurity"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cybersecurity data security server",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p14"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p15",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 15,
+      "host": "B",
+      "anchor_text": "再來講挖礦。礦工不是拿鋤頭挖東西，他們是記帳員。全世界礦工用電腦比賽解一道數學題，誰先解出來，誰就有權把最近約十分鐘的交易寫成新的一頁，掛到帳本最後面。",
+      "narration_text": "再來講挖礦。礦工不是拿鋤頭挖東西，他們是記帳員。全世界礦工用電腦比賽解一道數學題，誰先解出來，誰就有權把最近約十分鐘的交易寫成新的一頁，掛到帳本最後面。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "再來講挖礦。礦工不是拿鋤頭挖東西，他們是記帳員。全世界礦工用電腦比賽解一道數學題，誰先解出來，誰就有權把最近約十分鐘的交易寫成新的一頁，掛到帳本",
+        "points": [
+          "Bitcoin",
+          "bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency bitcoin mining data center",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency bitcoin mining data center",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p15"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p16",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 16,
+      "host": "A",
+      "anchor_text": "白做工嗎？誰要幹這種事？",
+      "narration_text": "白做工嗎？誰要幹這種事？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "白做工嗎？誰要幹這種事？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p16"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p17",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 17,
+      "host": "B",
+      "anchor_text": "有獎勵。寫下新一頁的礦工，可以領到系統新發的比特幣。這就是新幣誕生的方式：不是某家公司印出來賣，而是獎勵給維護帳本的人。算力越大，想改帳的成本就越高，帳本就越安全。",
+      "narration_text": "有獎勵。寫下新一頁的礦工，可以領到系統新發的比特幣。這就是新幣誕生的方式：不是某家公司印出來賣，而是獎勵給維護帳本的人。算力越大，想改帳的成本就越高，帳本就越安全。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "有獎勵。寫下新一頁的礦工，可以領到系統新發的比特幣。這就是新幣誕生的方式：不是某家公司印出來賣，而是獎勵給維護帳本的人。算力越大，想改帳的成本就",
+        "points": [
+          "Bitcoin",
+          "cybersecurity",
+          "bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cybersecurity",
+          "bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cybersecurity data security server bitcoin mining data center",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server bitcoin mining data center",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p17"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p18",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 18,
+      "host": "B",
+      "anchor_text": "關鍵來了：記帳獎勵每四年左右砍半一次，這叫減半。二零零九年每頁獎勵五十顆，後來變二十五、十二點五、六點二五，二零二四年減半後只剩三點一二五顆。",
+      "narration_text": "關鍵來了：記帳獎勵每四年左右砍半一次，這叫減半。二零零九年每頁獎勵五十顆，後來變二十五、十二點五、六點二五，二零二四年減半後只剩三點一二五顆。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "關鍵來了：記帳獎勵每四年左右砍半一次，這叫減半。二零零九年每頁獎勵五十顆，後來變二十五、十二點五、六點二五，二零二四年減半後只剩三點一二五顆。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p19",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 19,
+      "host": "A",
+      "anchor_text": "一直砍半，最後不就變零了？",
+      "narration_text": "一直砍半，最後不就變零了？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "一直砍半，最後不就變零了？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p19"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p20",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 20,
+      "host": "B",
+      "anchor_text": "對，大約二一四零年獎勵趨近於零，新幣發完。把每一期的獎勵全部加起來，數學上剛好逼近兩千一百萬顆，不多不少。這不是口號，是小學加法就能驗算的規則。",
+      "narration_text": "對，大約二一四零年獎勵趨近於零，新幣發完。把每一期的獎勵全部加起來，數學上剛好逼近兩千一百萬顆，不多不少。這不是口號，是小學加法就能驗算的規則。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "對，大約二一四零年獎勵趨近於零，新幣發完。把每一期的獎勵全部加起來，數學上剛好逼近兩千一百萬顆，不多不少。這不是口號，是小學加法就能驗算的規則。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p20"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p21",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 21,
+      "host": "A",
+      "anchor_text": "減半那天，價格會不會直接翻倍？",
+      "narration_text": "減半那天，價格會不會直接翻倍？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "減半那天，價格會不會直接翻倍？",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p21"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c2_p22",
+      "episode_id": "beginner_btc_01",
+      "chapter": 2,
+      "chapter_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "paragraph_index": 22,
+      "host": "B",
+      "anchor_text": "不會，減半只是新供應變少，價格還是由買賣雙方決定。把減半當保證賺錢的訊號，是新手最常見的誤會之一。",
+      "narration_text": "不會，減半只是新供應變少，價格還是由買賣雙方決定。把減半當保證賺錢的訊號，是新手最常見的誤會之一。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：比特幣是什麼，總量為什麼只有兩千一百萬顆",
+      "slide_content": {
+        "headline": "不會，減半只是新供應變少，價格還是由買賣雙方決定。把減半當保證賺錢的訊號，是新手最常見的誤會之一。",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c2_p22"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 1,
+      "host": "A",
+      "anchor_text": "我複述一次：比特幣是一本全世界共用的帳，總量兩千一百萬顆，獎勵每四年砍半，所以越挖越慢。對嗎？",
+      "narration_text": "我複述一次：比特幣是一本全世界共用的帳，總量兩千一百萬顆，獎勵每四年砍半，所以越挖越慢。對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "我複述一次：比特幣是一本全世界共用的帳，總量兩千一百萬顆，獎勵每四年砍半，所以越挖越慢。對嗎？",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "完全正確。概念懂了，接下來看歷史：這套規則是怎麼誕生、又怎麼活過十幾年的。",
+      "narration_text": "完全正確。概念懂了，接下來看歷史：這套規則是怎麼誕生、又怎麼活過十幾年的。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "完全正確。概念懂了，接下來看歷史：這套規則是怎麼誕生、又怎麼活過十幾年的。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "歷史課本汪最怕睡著，喵你講快一點。",
+      "narration_text": "歷史課本汪最怕睡著，喵你講快一點。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "歷史課本汪最怕睡著，喵你講快一點。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "放心，本喵只講改變規則命運的大事，保證你耳朵豎著聽完。",
+      "narration_text": "放心，本喵只講改變規則命運的大事，保證你耳朵豎著聽完。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "放心，本喵只講改變規則命運的大事，保證你耳朵豎著聽完。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "為什麼有人要發明這種東西？回到二零零八年，金融海嘯，美國大銀行一家家倒，政府拿納稅人的錢去救。很多人第一次認真問：為什麼錢的規則，是少數人說了算？",
+      "narration_text": "為什麼有人要發明這種東西？回到二零零八年，金融海嘯，美國大銀行一家家倒，政府拿納稅人的錢去救。很多人第一次認真問：為什麼錢的規則，是少數人說了算？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "為什麼有人要發明這種東西？回到二零零八年，金融海嘯，美國大銀行一家家倒，政府拿納稅人的錢去救。很多人第一次認真問：為什麼錢的規則，是少數人說了算",
+        "points": [
+          "banking",
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "banking",
+          "cryptocurrency"
+        ],
+        "visual_prompt": "banking global finance monetary system cryptocurrency regulation government oversight",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system cryptocurrency regulation government oversight",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 6,
+      "host": "A",
+      "anchor_text": "所以比特幣是那時候氣出來的？",
+      "narration_text": "所以比特幣是那時候氣出來的？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "所以比特幣是那時候氣出來的？",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "可以這樣理解。二零零八年十月，一個化名中本聰的人發表了九頁的白皮書，標題就一句話：比特幣，一種點對點的電子現金系統。不用經過銀行，兩個人可以直接轉帳，規則公開、總量寫死。",
+      "narration_text": "可以這樣理解。二零零八年十月，一個化名中本聰的人發表了九頁的白皮書，標題就一句話：比特幣，一種點對點的電子現金系統。不用經過銀行，兩個人可以直接轉帳，規則公開、總量寫死。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "可以這樣理解。二零零八年十月，一個化名中本聰的人發表了九頁的白皮書，標題就一句話：比特幣，一種點對點的電子現金系統。不用經過銀行，兩個人可以直接",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Satoshi Nakamoto Bitcoin statue",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "person",
+          "name": "Satoshi Nakamoto",
+          "zh_name": "中本聰",
+          "query": "Satoshi Nakamoto Bitcoin statue"
+        }
+      ],
+      "entity_queries": [
+        "Satoshi Nakamoto Bitcoin statue"
+      ],
+      "broll_query": "Satoshi Nakamoto Bitcoin statue",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "二零零九年一月三日，比特幣帳本的第一頁誕生，叫創世區塊。中本聰在裡面塞了一句當天泰晤士報的頭條：財政大臣即將第二次紓困銀行。",
+      "narration_text": "二零零九年一月三日，比特幣帳本的第一頁誕生，叫創世區塊。中本聰在裡面塞了一句當天泰晤士報的頭條：財政大臣即將第二次紓困銀行。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "二零零九年一月三日，比特幣帳本的第一頁誕生，叫創世區塊。中本聰在裡面塞了一句當天泰晤士報的頭條：財政大臣即將第二次紓困銀行。",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Satoshi Nakamoto Bitcoin statue",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "person",
+          "name": "Satoshi Nakamoto",
+          "zh_name": "中本聰",
+          "query": "Satoshi Nakamoto Bitcoin statue"
+        }
+      ],
+      "entity_queries": [
+        "Satoshi Nakamoto Bitcoin statue"
+      ],
+      "broll_query": "Satoshi Nakamoto Bitcoin statue",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p09",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 9,
+      "host": "A",
+      "anchor_text": "把新聞塞進帳本幹嘛？",
+      "narration_text": "把新聞塞進帳本幹嘛？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "把新聞塞進帳本幹嘛？",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p10",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "一來證明這頁帳就是那天寫的，沒辦法造假回溯；二來也是宣言：這套系統，就是為了不再依賴那種說救就救、說印就印的體制而生的。一句話，把出生證明和理念一起刻進了歷史。",
+      "narration_text": "一來證明這頁帳就是那天寫的，沒辦法造假回溯；二來也是宣言：這套系統，就是為了不再依賴那種說救就救、說印就印的體制而生的。一句話，把出生證明和理念一起刻進了歷史。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "一來證明這頁帳就是那天寫的，沒辦法造假回溯；二來也是宣言：這套系統，就是為了不再依賴那種說救就救、說印就印的體制而生的。一句話，把出生證明和理念",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p11",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "更特別的是，中本聰在二零一零年左右慢慢淡出，從此消失。他早期挖的幣，估計約一百一十萬顆，十幾年來一顆都沒有動過。",
+      "narration_text": "更特別的是，中本聰在二零一零年左右慢慢淡出，從此消失。他早期挖的幣，估計約一百一十萬顆，十幾年來一顆都沒有動過。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "更特別的是，中本聰在二零一零年左右慢慢淡出，從此消失。他早期挖的幣，估計約一百一十萬顆，十幾年來一顆都沒有動過。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "Satoshi Nakamoto Bitcoin statue",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "person",
+          "name": "Satoshi Nakamoto",
+          "zh_name": "中本聰",
+          "query": "Satoshi Nakamoto Bitcoin statue"
+        }
+      ],
+      "entity_queries": [
+        "Satoshi Nakamoto Bitcoin statue"
+      ],
+      "broll_query": "Satoshi Nakamoto Bitcoin statue",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p12",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 12,
+      "host": "A",
+      "anchor_text": "創辦人跑了，公司不就倒了？",
+      "narration_text": "創辦人跑了，公司不就倒了？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "創辦人跑了，公司不就倒了？",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p12"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p13",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 13,
+      "host": "B",
+      "anchor_text": "這正是設計的重點：它從一開始就不需要創辦人。沒有總裁，就沒有人能下令增發、凍結你的帳戶，或半夜改規則。比特幣後來能堅持原則，第一步就是創辦人自己先放手。",
+      "narration_text": "這正是設計的重點：它從一開始就不需要創辦人。沒有總裁，就沒有人能下令增發、凍結你的帳戶，或半夜改規則。比特幣後來能堅持原則，第一步就是創辦人自己先放手。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "這正是設計的重點：它從一開始就不需要創辦人。沒有總裁，就沒有人能下令增發、凍結你的帳戶，或半夜改規則。比特幣後來能堅持原則，第一步就是創辦人自己",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p13"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p14",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 14,
+      "host": "B",
+      "anchor_text": "早期比特幣幾乎不值錢。二零一零年五月二十二日，一位工程師用一萬顆比特幣換了兩片披薩，這是史上第一次用比特幣買實物，後來大家叫它披薩日。",
+      "narration_text": "早期比特幣幾乎不值錢。二零一零年五月二十二日，一位工程師用一萬顆比特幣換了兩片披薩，這是史上第一次用比特幣買實物，後來大家叫它披薩日。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "早期比特幣幾乎不值錢。二零一零年五月二十二日，一位工程師用一萬顆比特幣換了兩片披薩，這是史上第一次用比特幣買實物，後來大家叫它披薩日。",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p14"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p15",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 15,
+      "host": "A",
+      "anchor_text": "一萬顆換披薩，現在聽起來心好痛。",
+      "narration_text": "一萬顆換披薩，現在聽起來心好痛。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "一萬顆換披薩，現在聽起來心好痛。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p15"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p16",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 16,
+      "host": "B",
+      "anchor_text": "但那一刻很重要：它證明了這串數字真的能換到東西，價值不是誰規定的，是有人願意收。從披薩開始，比特幣才慢慢從極客玩具，變成全世界在討論的資產。",
+      "narration_text": "但那一刻很重要：它證明了這串數字真的能換到東西，價值不是誰規定的，是有人願意收。從披薩開始，比特幣才慢慢從極客玩具，變成全世界在討論的資產。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "但那一刻很重要：它證明了這串數字真的能換到東西，價值不是誰規定的，是有人願意收。從披薩開始，比特幣才慢慢從極客玩具，變成全世界在討論的資產。",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p16"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p17",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 17,
+      "host": "B",
+      "anchor_text": "二零一四年，當時全世界最大的比特幣交易所 Mt. Gox 倒閉，約八十五萬顆客戶的幣不見了，價格腰斬再腰斬，很多人宣告比特幣死了。",
+      "narration_text": "二零一四年，當時全世界最大的比特幣交易所 Mt. Gox 倒閉，約八十五萬顆客戶的幣不見了，價格腰斬再腰斬，很多人宣告比特幣死了。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "二零一四年，當時全世界最大的比特幣交易所 Mt. Gox 倒閉，約八十五萬顆客戶的幣不見了，價格腰斬再腰斬，很多人宣告比特幣死了。",
+        "points": [
+          "Bitcoin",
+          "cryptocurrency",
+          "banking",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cryptocurrency",
+          "banking",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p17"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p18",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 18,
+      "host": "A",
+      "anchor_text": "結果呢？",
+      "narration_text": "結果呢？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "結果呢？",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p18"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p19",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 19,
+      "host": "B",
+      "anchor_text": "倒的是公司，不是帳本。比特幣網路一天都沒有停，帳照記、幣照發。這件事留下的教訓我們後面會反覆講：幣放在別人手上，就有別人的風險；規則本身，從來沒有出過事。",
+      "narration_text": "倒的是公司，不是帳本。比特幣網路一天都沒有停，帳照記、幣照發。這件事留下的教訓我們後面會反覆講：幣放在別人手上，就有別人的風險；規則本身，從來沒有出過事。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "倒的是公司，不是帳本。比特幣網路一天都沒有停，帳照記、幣照發。這件事留下的教訓我們後面會反覆講：幣放在別人手上，就有別人的風險；規則本身，從來沒",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p19"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p20",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 20,
+      "host": "B",
+      "anchor_text": "把時間軸拉開看：二零一二、二零一六、二零二零、二零二四，四次減半，全部照著二零零九年寫好的時間表發生。價格漲過、跌過、被罵過，但發行規則一次都沒有被喊停，也沒有被偷改。",
+      "narration_text": "把時間軸拉開看：二零一二、二零一六、二零二零、二零二四，四次減半，全部照著二零零九年寫好的時間表發生。價格漲過、跌過、被罵過，但發行規則一次都沒有被喊停，也沒有被偷改。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "把時間軸拉開看：二零一二、二零一六、二零二零、二零二四，四次減半，全部照著二零零九年寫好的時間表發生。價格漲過、跌過、被罵過，但發行規則一次都沒",
+        "points": [
+          "banking",
+          "financial"
+        ],
+        "key_terms": [
+          "banking",
+          "financial"
+        ],
+        "visual_prompt": "banking global finance monetary system financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p21",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 21,
+      "host": "A",
+      "anchor_text": "這跟台幣最大的差別在哪？",
+      "narration_text": "這跟台幣最大的差別在哪？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "這跟台幣最大的差別在哪？",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p21"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c3_p22",
+      "episode_id": "beginner_btc_01",
+      "chapter": 3,
+      "chapter_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "paragraph_index": 22,
+      "host": "B",
+      "anchor_text": "台幣的發行量是政策工具，景氣不好可以多印；比特幣的發行量是數學，沒有會議、沒有投票、沒有緊急狀況可以通融。你可以不喜歡它，但你永遠知道未來還會有多少顆。",
+      "narration_text": "台幣的發行量是政策工具，景氣不好可以多印；比特幣的發行量是數學，沒有會議、沒有投票、沒有緊急狀況可以通融。你可以不喜歡它，但你永遠知道未來還會有多少顆。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：從金融海嘯到四次減半，歷史一次看懂",
+      "slide_content": {
+        "headline": "台幣的發行量是政策工具，景氣不好可以多印；比特幣的發行量是數學，沒有會議、沒有投票、沒有緊急狀況可以通融。你可以不喜歡它，但你永遠知道未來還會有",
+        "points": [
+          "Bitcoin",
+          "banking"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "banking"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c3_p22"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 1,
+      "host": "A",
+      "anchor_text": "所以歷史告訴我：公司會倒、價格會跌，但規則一直照表走。",
+      "narration_text": "所以歷史告訴我：公司會倒、價格會跌，但規則一直照表走。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "所以歷史告訴我：公司會倒、價格會跌，但規則一直照表走。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "對。接下來是最精彩的一段：當自己人想改規則的時候，發生了什麼事。",
+      "narration_text": "對。接下來是最精彩的一段：當自己人想改規則的時候，發生了什麼事。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "對。接下來是最精彩的一段：當自己人想改規則的時候，發生了什麼事。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "比特幣遇過最大的考驗，不是外人攻擊，是自己人吵架。二零一五年到二零一七年，社群為了每一頁帳能記多少交易吵翻天，這叫區塊大小戰爭。一派說把頁面放大，轉帳才便宜；另一派說頁面太大，普通人就沒辦法自己存一份帳本，去中心化會死。",
+      "narration_text": "比特幣遇過最大的考驗，不是外人攻擊，是自己人吵架。二零一五年到二零一七年，社群為了每一頁帳能記多少交易吵翻天，這叫區塊大小戰爭。一派說把頁面放大，轉帳才便宜；另一派說頁面太大，普通人就沒辦法自己存一份帳本，去中心化會死。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "比特幣遇過最大的考驗，不是外人攻擊，是自己人吵架。二零一五年到二零一七年，社群為了每一頁帳能記多少交易吵翻天，這叫區塊大小戰爭。一派說把頁面放大",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 4,
+      "host": "A",
+      "anchor_text": "聽起來兩邊都有道理。",
+      "narration_text": "聽起來兩邊都有道理。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "聽起來兩邊都有道理。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "對，這不是好人壞人的故事，是取捨的故事。重點在結果：想改規則的那一派，說服不了全網。",
+      "narration_text": "對，這不是好人壞人的故事，是取捨的故事。重點在結果：想改規則的那一派，說服不了全網。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "對，這不是好人壞人的故事，是取捨的故事。重點在結果：想改規則的那一派，說服不了全網。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "二零一七年八月，想放大頁面的那一派選擇分叉，另創一條叫比特幣現金的鏈，自己去走自己的路。留在原鏈的人，採用了叫 SegWit 的溫和升級，頁面大小的基本原則不動。",
+      "narration_text": "二零一七年八月，想放大頁面的那一派選擇分叉，另創一條叫比特幣現金的鏈，自己去走自己的路。留在原鏈的人，採用了叫 SegWit 的溫和升級，頁面大小的基本原則不動。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "二零一七年八月，想放大頁面的那一派選擇分叉，另創一條叫比特幣現金的鏈，自己去走自己的路。留在原鏈的人，採用了叫 SegWit 的溫和升級，頁面大",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "所以吵輸的人就搬出去住了？",
+      "narration_text": "所以吵輸的人就搬出去住了？",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "所以吵輸的人就搬出去住了？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "正是這樣。這是比特幣堅持精神最具體的一幕：規則不是不能討論，但改不動就是改不動；不接受的人可以複製程式、帶走理念，唯獨帶不走原來那本帳和那條規則。十幾年來，這樣的分叉發生過好幾次，原鏈的總量上限，一次都沒有讓步。",
+      "narration_text": "正是這樣。這是比特幣堅持精神最具體的一幕：規則不是不能討論，但改不動就是改不動；不接受的人可以複製程式、帶走理念，唯獨帶不走原來那本帳和那條規則。十幾年來，這樣的分叉發生過好幾次，原鏈的總量上限，一次都沒有讓步。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "正是這樣。這是比特幣堅持精神最具體的一幕：規則不是不能討論，但改不動就是改不動；不接受的人可以複製程式、帶走理念，唯獨帶不走原來那本帳和那條規則",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p09",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "堅持原則有另一面，很多人沒想過：既然沒人能增發，也就沒人能凍結你的幣、沒人能沒收你的幣、沒人能因為你欠錢就從帳本上把你的紀錄劃掉。",
+      "narration_text": "堅持原則有另一面，很多人沒想過：既然沒人能增發，也就沒人能凍結你的幣、沒人能沒收你的幣、沒人能因為你欠錢就從帳本上把你的紀錄劃掉。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "堅持原則有另一面，很多人沒想過：既然沒人能增發，也就沒人能凍結你的幣、沒人能沒收你的幣、沒人能因為你欠錢就從帳本上把你的紀錄劃掉。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c4_p10",
+      "episode_id": "beginner_btc_01",
+      "chapter": 4,
+      "chapter_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "二零二四年，美國核准比特幣現貨 ETF，華爾街大機構正式進場買。從披薩到 ETF，十五年，買家從極客變成退休基金，但規則還是同一套：到今天已經挖出約兩千萬顆，剩下不到一百萬顆，照表慢慢發。",
+      "narration_text": "二零二四年，美國核准比特幣現貨 ETF，華爾街大機構正式進場買。從披薩到 ETF，十五年，買家從極客變成退休基金，但規則還是同一套：到今天已經挖出約兩千萬顆，剩下不到一百萬顆，照表慢慢發。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第三幕：區塊大小戰爭與原則不退讓",
+      "slide_content": {
+        "headline": "二零二四年，美國核准比特幣現貨 ETF，華爾街大機構正式進場買。從披薩到 ETF，十五年，買家從極客變成退休基金，但規則還是同一套：到今天已經挖",
+        "points": [
+          "Bitcoin",
+          "bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "bitcoin"
+        ],
+        "visual_prompt": "Wall Street Manhattan financial district architecture",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "building",
+          "name": "Wall Street",
+          "zh_name": "華爾街",
+          "query": "Wall Street Manhattan financial district architecture"
+        }
+      ],
+      "entity_queries": [
+        "Wall Street Manhattan financial district architecture"
+      ],
+      "broll_query": "Wall Street Manhattan financial district architecture",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c4_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "歷史講完了，先停一下消化。新手最常卡住的，其實是三個誤解，我們一個一個慢慢拆。",
+      "narration_text": "歷史講完了，先停一下消化。新手最常卡住的，其實是三個誤解，我們一個一個慢慢拆。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "歷史講完了，先停一下消化。新手最常卡住的，其實是三個誤解，我們一個一個慢慢拆。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "拆三個常見誤解。第一：沒政府背書，所以沒價值。想想黃金，也沒有公司、沒有董事會、不能吃，價值來自稀缺加上全人類幾千年的共識。比特幣想走的是同一條路，只是把稀缺從地底下，搬進數學裡。",
+      "narration_text": "拆三個常見誤解。第一：沒政府背書，所以沒價值。想想黃金，也沒有公司、沒有董事會、不能吃，價值來自稀缺加上全人類幾千年的共識。比特幣想走的是同一條路，只是把稀缺從地底下，搬進數學裡。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "拆三個常見誤解。第一：沒政府背書，所以沒價值。想想黃金，也沒有公司、沒有董事會、不能吃，價值來自稀缺加上全人類幾千年的共識。比特幣想走的是同一條",
+        "points": [
+          "Bitcoin",
+          "gold",
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "gold",
+          "cryptocurrency"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency gold bullion monetary history cryptocurrency regulation government oversight",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency gold bullion monetary history cryptocurrency regulation government oversight",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "第二個誤解：一顆那麼貴，我買不起。不用買一整顆，比特幣最小單位叫聰，一顆等於一億聰，你可以只買幾百元台幣的份量，就像買黃金不用買一整條金磚。",
+      "narration_text": "第二個誤解：一顆那麼貴，我買不起。不用買一整顆，比特幣最小單位叫聰，一顆等於一億聰，你可以只買幾百元台幣的份量，就像買黃金不用買一整條金磚。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "第二個誤解：一顆那麼貴，我買不起。不用買一整顆，比特幣最小單位叫聰，一顆等於一億聰，你可以只買幾百元台幣的份量，就像買黃金不用買一整條金磚。",
+        "points": [
+          "Bitcoin",
+          "gold"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "gold"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency gold bullion monetary history",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency gold bullion monetary history",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "第三個誤解：總量遲早會被改掉。技術上，任何人都能寫一個增發版的程式，但全世界幾萬台電腦不會跟你走，你得到的只是一條沒人認的新鏈，就像二零一七年分叉那樣。",
+      "narration_text": "第三個誤解：總量遲早會被改掉。技術上，任何人都能寫一個增發版的程式，但全世界幾萬台電腦不會跟你走，你得到的只是一條沒人認的新鏈，就像二零一七年分叉那樣。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "第三個誤解：總量遲早會被改掉。技術上，任何人都能寫一個增發版的程式，但全世界幾萬台電腦不會跟你走，你得到的只是一條沒人認的新鏈，就像二零一七年分",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "等一下，我整理一下：沒人背書、可以買一小部分、總量改了沒人理。這三句聽起來，怎麼都像在說同一件事？",
+      "narration_text": "等一下，我整理一下：沒人背書、可以買一小部分、總量改了沒人理。這三句聽起來，怎麼都像在說同一件事？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "等一下，我整理一下：沒人背書、可以買一小部分、總量改了沒人理。這三句聽起來，怎麼都像在說同一件事？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "你抓到重點了。比特幣的價值主張就一句話：規則公開、總量寫死、誰都改不了。相信的人越來越多，它就值錢；哪天大家不信了，它就歸零。沒有中間的保證書，這正是新手第一堂課必須先接受的事實。",
+      "narration_text": "你抓到重點了。比特幣的價值主張就一句話：規則公開、總量寫死、誰都改不了。相信的人越來越多，它就值錢；哪天大家不信了，它就歸零。沒有中間的保證書，這正是新手第一堂課必須先接受的事實。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "你抓到重點了。比特幣的價值主張就一句話：規則公開、總量寫死、誰都改不了。相信的人越來越多，它就值錢；哪天大家不信了，它就歸零。沒有中間的保證書，",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "我慢慢複述一次：第一，沒人背書不代表沒價值，黃金也是靠共識；第二，不用買一整顆，幾百元也能開始學；第三，總量不是改不了，是改了沒人跟。本汪這樣理解對嗎？",
+      "narration_text": "我慢慢複述一次：第一，沒人背書不代表沒價值，黃金也是靠共識；第二，不用買一整顆，幾百元也能開始學；第三，總量不是改不了，是改了沒人跟。本汪這樣理解對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "我慢慢複述一次：第一，沒人背書不代表沒價值，黃金也是靠共識；第二，不用買一整顆，幾百元也能開始學；第三，總量不是改不了，是改了沒人跟。本汪這樣理",
+        "points": [
+          "gold"
+        ],
+        "key_terms": [
+          "gold"
+        ],
+        "visual_prompt": "gold bullion monetary history",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "gold bullion monetary history",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c5_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 5,
+      "chapter_title": "第四幕：新手三大誤解，一次拆完",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "對，而且你剛剛說的每一句，都可以自己查證。這就是新手跟賭徒的差別：新手先懂規則，再決定要不要進場。",
+      "narration_text": "對，而且你剛剛說的每一句，都可以自己查證。這就是新手跟賭徒的差別：新手先懂規則，再決定要不要進場。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第四幕：新手三大誤解，一次拆完",
+      "slide_content": {
+        "headline": "對，而且你剛剛說的每一句，都可以自己查證。這就是新手跟賭徒的差別：新手先懂規則，再決定要不要進場。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c5_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 1,
+      "host": "A",
+      "anchor_text": "誤解拆完，我反而更想問：這套原則以後會不會被新科技打破？",
+      "narration_text": "誤解拆完，我反而更想問：這套原則以後會不會被新科技打破？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "誤解拆完，我反而更想問：這套原則以後會不會被新科技打破？",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "問得好，這正是現在社群吵最兇的一題，我們慢慢講，不下定論。",
+      "narration_text": "問得好，這正是現在社群吵最兇的一題，我們慢慢講，不下定論。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "問得好，這正是現在社群吵最兇的一題，我們慢慢講，不下定論。",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "量子電腦聽起來像科幻片，汪的罐罐會被偷嗎？",
+      "narration_text": "量子電腦聽起來像科幻片，汪的罐罐會被偷嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "量子電腦聽起來像科幻片，汪的罐罐會被偷嗎？",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "你的罐罐安全得很，本喵先講清楚威脅到底在哪，再講為什麼吵成兩派。",
+      "narration_text": "你的罐罐安全得很，本喵先講清楚威脅到底在哪，再講為什麼吵成兩派。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "你的罐罐安全得很，本喵先講清楚威脅到底在哪，再講為什麼吵成兩派。",
+        "points": [
+          "cybersecurity",
+          "quantum"
+        ],
+        "key_terms": [
+          "cybersecurity",
+          "quantum"
+        ],
+        "visual_prompt": "cybersecurity data security server quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cybersecurity data security server quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 5,
+      "host": "B",
+      "anchor_text": "但現在，堅持原則遇到了新考驗：量子電腦。早期比特幣的地址格式把公鑰直接寫在帳本上，約一百七十萬顆早期幣屬於這種，包括中本聰那約一百一十萬顆。未來如果量子電腦夠強，理論上能從公鑰反推出私鑰。",
+      "narration_text": "但現在，堅持原則遇到了新考驗：量子電腦。早期比特幣的地址格式把公鑰直接寫在帳本上，約一百七十萬顆早期幣屬於這種，包括中本聰那約一百一十萬顆。未來如果量子電腦夠強，理論上能從公鑰反推出私鑰。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "但現在，堅持原則遇到了新考驗：量子電腦。早期比特幣的地址格式把公鑰直接寫在帳本上，約一百七十萬顆早期幣屬於這種，包括中本聰那約一百一十萬顆。未來",
+        "points": [
+          "Bitcoin",
+          "cybersecurity",
+          "quantum"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cybersecurity",
+          "quantum"
+        ],
+        "visual_prompt": "Satoshi Nakamoto Bitcoin statue",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "person",
+          "name": "Satoshi Nakamoto",
+          "zh_name": "中本聰",
+          "query": "Satoshi Nakamoto Bitcoin statue"
+        }
+      ],
+      "entity_queries": [
+        "Satoshi Nakamoto Bitcoin statue"
+      ],
+      "broll_query": "Satoshi Nakamoto Bitcoin statue",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "爭議是這樣：中本聰的幣十幾年沒動，如果他不在了，這些幣永遠不會自己搬家。有人提出草案，主張給一段遷移期，之後凍結或限制這些早期幣，避免被量子攻擊者整批偷走，衝擊市場。也有折衷方案，讓早期幣只能慢慢流出。",
+      "narration_text": "爭議是這樣：中本聰的幣十幾年沒動，如果他不在了，這些幣永遠不會自己搬家。有人提出草案，主張給一段遷移期，之後凍結或限制這些早期幣，避免被量子攻擊者整批偷走，衝擊市場。也有折衷方案，讓早期幣只能慢慢流出。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "爭議是這樣：中本聰的幣十幾年沒動，如果他不在了，這些幣永遠不會自己搬家。有人提出草案，主張給一段遷移期，之後凍結或限制這些早期幣，避免被量子攻擊",
+        "points": [
+          "quantum",
+          "financial"
+        ],
+        "key_terms": [
+          "quantum",
+          "financial"
+        ],
+        "visual_prompt": "Satoshi Nakamoto Bitcoin statue",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [
+        {
+          "entity_type": "person",
+          "name": "Satoshi Nakamoto",
+          "zh_name": "中本聰",
+          "query": "Satoshi Nakamoto Bitcoin statue"
+        }
+      ],
+      "entity_queries": [
+        "Satoshi Nakamoto Bitcoin statue"
+      ],
+      "broll_query": "Satoshi Nakamoto Bitcoin statue",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "我整理一下，慢慢說：量子電腦還沒真的能偷幣，但早期幣的公鑰露在外面，所以社群先吵起來：要不要凍結沉睡幣。一邊說保護大家，一邊說凍結就是沒收、違反原則。目前全是草案，什麼都還沒發生。對嗎？",
+      "narration_text": "我整理一下，慢慢說：量子電腦還沒真的能偷幣，但早期幣的公鑰露在外面，所以社群先吵起來：要不要凍結沉睡幣。一邊說保護大家，一邊說凍結就是沒收、違反原則。目前全是草案，什麼都還沒發生。對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "我整理一下，慢慢說：量子電腦還沒真的能偷幣，但早期幣的公鑰露在外面，所以社群先吵起來：要不要凍結沉睡幣。一邊說保護大家，一邊說凍結就是沒收、違反",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "對。你看，這題沒有標準答案，但你已經能把兩邊的道理都說清楚，這就是這堂課的目的。",
+      "narration_text": "對。你看，這題沒有標準答案，但你已經能把兩邊的道理都說清楚，這就是這堂課的目的。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "對。你看，這題沒有標準答案，但你已經能把兩邊的道理都說清楚，這就是這堂課的目的。",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c6_p09",
+      "episode_id": "beginner_btc_01",
+      "chapter": 6,
+      "chapter_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "再用生活比喻想一次：早期幣像把鑰匙的形狀刻在門口的石碑上，今天沒人能照著配鑰匙，但未來工具變強，就可能配得出來。問題是，屋主十幾年沒回家，你能不能先把他的門焊死？這就是整場爭議的核心。",
+      "narration_text": "再用生活比喻想一次：早期幣像把鑰匙的形狀刻在門口的石碑上，今天沒人能照著配鑰匙，但未來工具變強，就可能配得出來。問題是，屋主十幾年沒回家，你能不能先把他的門焊死？這就是整場爭議的核心。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第五幕：量子威脅與凍結爭議，原則的最新考驗",
+      "slide_content": {
+        "headline": "再用生活比喻想一次：早期幣像把鑰匙的形狀刻在門口的石碑上，今天沒人能照著配鑰匙，但未來工具變強，就可能配得出來。問題是，屋主十幾年沒回家，你能不",
+        "points": [
+          "quantum"
+        ],
+        "key_terms": [
+          "quantum"
+        ],
+        "visual_prompt": "quantum computing cryptography cybersecurity research",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "quantum computing cryptography cybersecurity research",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c6_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "觀念和爭議都聽完了，最後我們不空談，拿手機出來，自己查三個數據，查完這堂課才算真的懂。",
+      "narration_text": "觀念和爭議都聽完了，最後我們不空談，拿手機出來，自己查三個數據，查完這堂課才算真的懂。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "觀念和爭議都聽完了，最後我們不空談，拿手機出來，自己查三個數據，查完這堂課才算真的懂。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "觀念講完，來實作，拿手機跟著我做。第一步，打開瀏覽器搜尋比特幣區塊瀏覽器，隨便選一個公開的數據站，畫面上會看到已挖出數量，約兩千萬顆出頭。",
+      "narration_text": "觀念講完，來實作，拿手機跟著我做。第一步，打開瀏覽器搜尋比特幣區塊瀏覽器，隨便選一個公開的數據站，畫面上會看到已挖出數量，約兩千萬顆出頭。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "觀念講完，來實作，拿手機跟著我做。第一步，打開瀏覽器搜尋比特幣區塊瀏覽器，隨便選一個公開的數據站，畫面上會看到已挖出數量，約兩千萬顆出頭。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "第二步，搜尋比特幣減半倒數。畫面上會看到距離下次減半還剩多少個區塊，換算日期大約在二零二八年。",
+      "narration_text": "第二步，搜尋比特幣減半倒數。畫面上會看到距離下次減半還剩多少個區塊，換算日期大約在二零二八年。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "第二步，搜尋比特幣減半倒數。畫面上會看到距離下次減半還剩多少個區塊，換算日期大約在二零二八年。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "第三步，在區塊瀏覽器搜尋欄貼上一個公開已知的早期地址，例如創世區塊的地址。畫面會顯示餘額和每一筆紀錄，你會看到它從二零零九年到今天，從來沒有轉出過。",
+      "narration_text": "第三步，在區塊瀏覽器搜尋欄貼上一個公開已知的早期地址，例如創世區塊的地址。畫面會顯示餘額和每一筆紀錄，你會看到它從二零零九年到今天，從來沒有轉出過。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "第三步，在區塊瀏覽器搜尋欄貼上一個公開已知的早期地址，例如創世區塊的地址。畫面會顯示餘額和每一筆紀錄，你會看到它從二零零九年到今天，從來沒有轉出",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "等一下，我查到了已挖出數量，但每個網站數字差一點點，是我查錯嗎？",
+      "narration_text": "等一下，我查到了已挖出數量，但每個網站數字差一點點，是我查錯嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "等一下，我查到了已挖出數量，但每個網站數字差一點點，是我查錯嗎？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "沒查錯。每約十分鐘就多一頁帳、多三點一二五顆，所以你查的當下跟我查的當下，本來就會差幾顆。重點不是小數點，是親眼確認：總量有上限、發行速度寫死、任何人都能查。這三件事確認完，今天的地基就打好了。",
+      "narration_text": "沒查錯。每約十分鐘就多一頁帳、多三點一二五顆，所以你查的當下跟我查的當下，本來就會差幾顆。重點不是小數點，是親眼確認：總量有上限、發行速度寫死、任何人都能查。這三件事確認完，今天的地基就打好了。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "沒查錯。每約十分鐘就多一頁帳、多三點一二五顆，所以你查的當下跟我查的當下，本來就會差幾顆。重點不是小數點，是親眼確認：總量有上限、發行速度寫死、",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p07",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 7,
+      "host": "A",
+      "anchor_text": "那我以後看到有人說比特幣可以隨便增發，我就叫他自己去查？",
+      "narration_text": "那我以後看到有人說比特幣可以隨便增發，我就叫他自己去查？",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "那我以後看到有人說比特幣可以隨便增發，我就叫他自己去查？",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p07"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p08",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "對，叫他查給你看。查不到的說法，先打問號。這是新手保護自己的第一招：不聽口號，只看公開數據。",
+      "narration_text": "對，叫他查給你看。查不到的說法，先打問號。這是新手保護自己的第一招：不聽口號，只看公開數據。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "對，叫他查給你看。查不到的說法，先打問號。這是新手保護自己的第一招：不聽口號，只看公開數據。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p08"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p09",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 9,
+      "host": "A",
+      "anchor_text": "我把三步複述一次：第一查已挖出數量，第二看減半倒數，第三查早期地址。全部不用開戶、不用花錢，查完我自己就知道總量和規則是真的。",
+      "narration_text": "我把三步複述一次：第一查已挖出數量，第二看減半倒數，第三查早期地址。全部不用開戶、不用花錢，查完我自己就知道總量和規則是真的。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "我把三步複述一次：第一查已挖出數量，第二看減半倒數，第三查早期地址。全部不用開戶、不用花錢，查完我自己就知道總量和規則是真的。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c7_p10",
+      "episode_id": "beginner_btc_01",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作三步，自己查給自己看",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "對，這就是今天最重要的收穫：比特幣不用你相信任何人，帳本公開，你查得到、驗得證。慢慢來，我們一堂一堂往下走。",
+      "narration_text": "對，這就是今天最重要的收穫：比特幣不用你相信任何人，帳本公開，你查得到、驗得證。慢慢來，我們一堂一堂往下走。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第六幕：實作三步，自己查給自己看",
+      "slide_content": {
+        "headline": "對，這就是今天最重要的收穫：比特幣不用你相信任何人，帳本公開，你查得到、驗得證。慢慢來，我們一堂一堂往下走。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c7_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p01",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "複習今天三個重點。第一，比特幣是一套網路加一本公開帳本，總量兩千一百萬顆寫死在程式裡，靠減半慢慢發完。第二，從金融海嘯、白皮書、披薩日、交易所倒閉、區塊大小戰爭到 ETF，十七年來規則一次沒改，改不動的人只能分叉離開。第三，沒人能增發，也沒人能凍結你的幣，自由的另一面是自己負責，連量子威脅下的凍結爭議，都是這條原則在接受考驗。",
+      "narration_text": "複習今天三個重點。第一，比特幣是一套網路加一本公開帳本，總量兩千一百萬顆寫死在程式裡，靠減半慢慢發完。第二，從金融海嘯、白皮書、披薩日、交易所倒閉、區塊大小戰爭到 ETF，十七年來規則一次沒改，改不動的人只能分叉離開。第三，沒人能增發，也沒人能凍結你的幣，自由的另一面是自己負責，連量子威脅下的凍結爭議，都是這條原則在接受考驗。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "複習今天三個重點。第一，比特幣是一套網路加一本公開帳本，總量兩千一百萬顆寫死在程式裡，靠減半慢慢發完。第二，從金融海嘯、白皮書、披薩日、交易所倒",
+        "points": [
+          "Bitcoin",
+          "cryptocurrency",
+          "banking",
+          "quantum"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "cryptocurrency",
+          "banking",
+          "quantum",
+          "bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p01"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p02",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "所以意思是，我現在還不用急著買，先把觀念弄懂？",
+      "narration_text": "所以意思是，我現在還不用急著買，先把觀念弄懂？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "所以意思是，我現在還不用急著買，先把觀念弄懂？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p03",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "完全正確。觀念沒弄懂之前，什麼都不用做。",
+      "narration_text": "完全正確。觀念沒弄懂之前，什麼都不用做。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "完全正確。觀念沒弄懂之前，什麼都不用做。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p03"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p04",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值，理由就是今天講的——規則寫死、十七年不改、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；適不適合你持有，要自己慢慢算清楚。",
+      "narration_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值，理由就是今天講的——規則寫死、十七年不改、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；適不適合你持有，要自己慢慢算清楚。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "也講清楚我們頻道的立場：我們支持比特幣的長期價值，理由就是今天講的——規則寫死、十七年不改、公開可查。但長期價值不等於價格不會大跌，更不是保證獲",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p04"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p05",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "今天本汪學到最重要的一句：不用相信任何人，自己查。帳本公開，這句話我喜歡。",
+      "narration_text": "今天本汪學到最重要的一句：不用相信任何人，自己查。帳本公開，這句話我喜歡。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "今天本汪學到最重要的一句：不用相信任何人，自己查。帳本公開，這句話我喜歡。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p05"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_01_c8_p06",
+      "episode_id": "beginner_btc_01",
+      "chapter": 8,
+      "chapter_title": "結尾",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "記住，今天是教育分享，不是投資建議。今天哪一段你還霧煞煞，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把第一堂聽完，我們下次見，喵。",
+      "narration_text": "記住，今天是教育分享，不是投資建議。今天哪一段你還霧煞煞，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把第一堂聽完，我們下次見，喵。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "結尾",
+      "slide_content": {
+        "headline": "記住，今天是教育分享，不是投資建議。今天哪一段你還霧煞煞，或是想先聽哪個主題，留言告訴我們，我們一則一則看。謝謝你陪我們把第一堂聽完，我們下次見",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_01_c8_p06"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    }
+  ]
+}
