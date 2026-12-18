@@ -70,6 +70,16 @@ jobs:
                               found.append(match.group(1))
               print(found[0] if found else "")
             ' "$GITHUB_EVENT_PATH")"
+            if [ -z "$episode_id" ]; then
+              # API 提交的 push 事件 commits 可能為空，退回用 HEAD 提交檔案清單解析
+              episode_id="$(git show --name-only --pretty=format: HEAD | python3 -c '
+                import re, sys
+                for line in sys.stdin:
+                    m = re.match(r"episodes/([^/]+)/BOOK_DEEP_DIVE_SCRIPT\.TXT$", line.strip())
+                    if m:
+                        print(m.group(1)); break
+              ')"
+            fi
           fi
           if [ -z "$episode_id" ]; then
             echo "::error::無法從觸發事件解析 Episode ID。"
