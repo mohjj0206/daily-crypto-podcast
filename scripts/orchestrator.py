@@ -768,8 +768,23 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
     # 錯誤訊息帶上 hard failure 代碼，否則 job log 只看到「沒通過」，
     # 查不到是哪一項擋下的。
     stored_failures = _report_hard_failures(report)
+    # test_mode 成片本來就是給人試聽的預覽：人工試聽待辦不擋預覽完成，
+    # 只擋正式發布（run 50228515782：test 渲染完成卻被此閘門判失敗，
+    # Mo 看不到預覽、正式版也無從帶入試聽完成訊號）。其他硬傷照擋。
+    if str(os.environ.get("TEST_MODE") or "").strip().lower() in {"1", "true", "yes", "on"}:
+        stored_failures = [
+            item for item in stored_failures
+            if item["code"] != "manual_audio_review_pending"
+        ]
     failure_codes = ", ".join(item["code"] for item in stored_failures)
-    if report.get("technical_status") != "passed" or main.get("status") != "passed":
+    _test_preview_ok = (
+        str(os.environ.get("TEST_MODE") or "").strip().lower() in {"1", "true", "yes", "on"}
+        and not stored_failures
+        and main.get("status") == "passed"
+    )
+    if not _test_preview_ok and (
+        report.get("technical_status") != "passed" or main.get("status") != "passed"
+    ):
         raise RuntimeError(
             "Publishing blocked: the main video has not passed the shared production QA gate"
             + (" (" + failure_codes + "). " if failure_codes else ". ")
