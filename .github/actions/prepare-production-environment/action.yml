@@ -1,6 +1,14 @@
 name: Prepare shared production environment
 description: Restore shared analytics, production-learning, B-roll and encrypted media-library caches.
 inputs:
+  video-type:
+    description: Video type for VID registration (daily/shorts/book/meow/tutorial/laomo/story).
+    required: false
+    default: "story"
+  test-mode:
+    description: Skip VID registration for test runs.
+    required: false
+    default: "false"
   asset-library-key:
     description: Optional encryption key for the reusable media asset library.
     required: false
@@ -48,6 +56,8 @@ runs:
           assets/presentation_history_tutorial.json
           assets/presentation_history_laomo.json
           assets/asset_usage_history.json
+          assets/asset_usage_ledger.json
+          assets/video_registry.json
         key: broll-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
           broll-history-v1-${{ runner.os }}-
@@ -65,6 +75,20 @@ runs:
         restore-keys: |
           media-library-v1-${{ runner.os }}-
     
+    - name: Download media library vault (persistent, overrides stale cache)
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      shell: bash
+      run: |
+        python3 scripts/media_library_vault.py download --dir .asset-library-cache || echo "::warning::vault 下載失敗，改用 cache 素材庫"
+    - name: Register video ID and usage ledger
+      if: ${{ inputs.test-mode != 'true' }}
+      env:
+        VIDEO_TYPE_INPUT: ${{ inputs.video-type }}
+      shell: bash
+      run: |
+        VID="$(python3 -c "from media.video_registry import register_video; print(register_video('$VIDEO_TYPE_INPUT'))" 2>/dev/null || true)"
+        if [ -n "$VID" ]; then echo "VIDEO_ID=$VID" >> "$GITHUB_ENV"; echo "VIDEO_TYPE=$VIDEO_TYPE_INPUT" >> "$GITHUB_ENV"; echo "已登記 $VID"; fi
     - name: Unlock reusable media assets
       env:
         ASSET_LIBRARY_KEY: ${{ inputs.asset-library-key }}
