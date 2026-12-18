@@ -1,0 +1,48 @@
+name: Media Library Inventory (one-off)
+on:
+  workflow_dispatch:
+jobs:
+  count:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore encrypted media asset library
+        uses: actions/cache/restore@v4
+        with:
+          path: .asset-library-cache/
+          key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            media-library-v1-${{ runner.os }}-
+      - name: Unlock and count
+        env:
+          ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
+        run: |
+          mkdir -p .asset-library-cache assets/media_library
+          expected="$(cat .asset-library-cache/library.tar.gz.enc.hmac)"
+          actual="$(openssl dgst -sha256 -hmac "$ASSET_LIBRARY_KEY" .asset-library-cache/library.tar.gz.enc | awk '{print $NF}')"
+          [ "$expected" = "$actual" ] || { echo "::error::hmac mismatch"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -in .asset-library-cache/library.tar.gz.enc -out .asset-library-cache/library.tar.gz -pass env:ASSET_LIBRARY_KEY
+          tar -xzf .asset-library-cache/library.tar.gz -C .
+          python - <<'PY'
+          import json, collections, pathlib
+          import media_asset_library
+          records = media_asset_library._read_records()
+          c = collections.Counter()
+          for r in records:
+              if isinstance(r, dict):
+                  c[(str(r.get("provider") or "?"), str(r.get("media_type") or "?"))] += 1
+          total = sum(c.values())
+          parts = [f"total={total}"] + [f"{p}/{m}={n}" for (p,m),n in sorted(c.items())]
+          print("::notice title=INVENTORY::" + " ".join(parts))
+          PY
