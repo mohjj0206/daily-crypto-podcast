@@ -1373,7 +1373,17 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
             f"成片長度 {duration / 60:.2f} 分鐘，低於 {min_seconds / 60:.1f} 分鐘正式驗收下限；"
             "停止發布。"
         )
+    # 圖卡意義閘門（Mo 2026-12-18）：好書 slides（含引流 Shorts
+    # 同批）全查，reasons 寫進 QA，publish 公開前複核擋下。
+    from media.meaning_gate import cards_reasons, slides_to_cards
+    _meaning_reasons = cards_reasons(
+        slides_to_cards((package.get("story") or {}).get("slides")), "book")
+    if _meaning_reasons:
+        print("[Meaning Gate] book 圖卡意義閘門未過："
+              + "；".join(_meaning_reasons)
+              + "（不公開驗收放行，公開前必須修正）")
     qa = {
+        "meaning_gate_reasons": _meaning_reasons,
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "part_number": package.get("part_number"),
