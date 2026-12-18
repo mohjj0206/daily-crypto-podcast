@@ -329,7 +329,12 @@ def _extract_title_keywords(title, max_chars=30):
     for segment in re.split(r"[，。！？、；：\s]+", text):
         if not segment:
             continue
-        for token in re.findall(r"[A-Za-z]{2,}|[0-9]+%?|[\u4e00-\u9fff]+", segment):
+        # 小數是一個 token：「10.6%」不得切成「10」＋「6%」，否則
+        # 關鍵詞「6%」在口播「10.57%」永遠找不到而誤擋發布
+        # （2026-12-18 日報標題「以太幣漲10.6%…」實例）。
+        for token in re.findall(
+                r"[A-Za-z]{2,}|[0-9]+(?:\.[0-9]+)?%?|[\u4e00-\u9fff]+",
+                segment):
             if token in _TITLE_STOPWORDS:
                 continue
             keyword = token if len(token) <= 6 else token[:6]
@@ -403,10 +408,41 @@ def _title_keyword_matches_opening(keyword, opening):
     stripped_opening = _strip_title_modifiers(opening)
     if stripped_keyword and stripped_keyword in stripped_opening:
         return True
+    # 數字關鍵詞容忍標題四捨五入：標題「10.6%」vs 口播「10.57%」
+    # 是同一個數字，差在最後一位小數的半個單位內即算命中；
+    # 差更多（如標題 20.6% vs 口播 10.57%）仍擋。
+    numeric = re.fullmatch(r"([0-9]+(?:\.([0-9]+))?)(%?)", keyword)
+    if numeric:
+        target = float(numeric.group(1))
+        decimals = len(numeric.group(2) or "")
+        tolerance = 0.5 * (10 ** -decimals) + 1e-9
+        for found in re.findall(r"[0-9]+(?:\.[0-9]+)?%?", opening):
+            if bool(numeric.group(3)) != found.endswith("%"):
+                continue
+            if abs(float(found.rstrip("%")) - target) <= tolerance:
+                return True
+        return False
     for drop in range(1, 4):
         stem = stripped_keyword[drop:]
         if len(stem) >= 4 and stem in stripped_opening:
             return True
+    # 中文關鍵詞容忍口播插入時間/數字等短語：標題「以太幣漲」vs
+    # 口播「以太幣24小時漲10.57%」字元依序出現、跨度在關鍵詞長
+    # +8 字內即算命中（2026-12-18 實例）；方向反義已在上方擋下，
+    # 文不對題的詞字元不會依序擠在小窗內。
+    if len(stripped_keyword) >= 3 and all(
+            "\u4e00" <= ch <= "\u9fff" for ch in stripped_keyword):
+        window = len(stripped_keyword) + 8
+        for start, ch in enumerate(stripped_opening):
+            if ch != stripped_keyword[0]:
+                continue
+            pos = start
+            for want in stripped_keyword[1:]:
+                pos = stripped_opening.find(want, pos + 1, start + window)
+                if pos < 0:
+                    break
+            else:
+                return True
     return False
 
 

@@ -110,7 +110,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     from media.production_core import ProductionCore
     from media.scene_engine import charts as chart_mod
     from media.scene_engine import compose, verify
-    from media.scene_engine.library import load_library
+    from media.scene_engine.library import load_library, prune_missing_files
     from media.scene_engine.planner import (
         plan_episode, presentation_spec_for_scene)
     from media.subtitles import (
@@ -428,6 +428,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         group["slide_title"] = slide_titles[group["slide"] - 1] \
             if 0 < group["slide"] <= len(slide_titles) else ""
     library = load_library("assets/scene_library")
+    # 規劃前先剔除檔案不存在的素材（manifest 有、檔案被淘汰/未還原）：
+    # planner 選中不存在的檔案會在 compose ffprobe 炸掉整集
+    # （2026-12-18 run 50199338176）。
+    _dropped = prune_missing_files(library)
+    if _dropped:
+        print(f"[SceneEngine] 素材檔案不存在先剔除 {len(_dropped)} 項："
+              f"{_dropped[:10]}")
     # 呈現輪替歷史（近 14 集）：repo 內 assets/presentation_history.json，
     # workflow 以 actions/cache 跨 run 保存；正式 render 才寫入本集，
     # test render 只讀不寫，避免測試污染輪替。
@@ -484,6 +491,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                     license=_raw["license"], credit_line=_raw["credit_line"],
                     duration_sec=_raw["duration_sec"], path=_raw["file"]))
             if _fresh:
+                # 即時素材入庫會觸發收集庫容量淘汰刪檔，library 是
+                # 入庫前載入的、含已被刪檔的項目；重規劃前必須剔除，
+                # 否則 planner 可能選中已刪素材（run 50199338176 根因）。
+                _dropped = prune_missing_files(library)
+                if _dropped:
+                    print(f"[SceneEngine] 入庫淘汰後剔除不存在素材 "
+                          f"{len(_dropped)} 項：{_dropped[:10]}")
                 _plan = plan_episode(groups, library,
                                      presentation_history=_history,
                                      asset_history=_asset_history)

@@ -397,6 +397,31 @@ def _media_library_items(repo_root: Path, seen_ids, seen_sha):
     return items
 
 
+def prune_missing_files(library: Library) -> list[str]:
+    """移除檔案已不存在的素材，回傳被移除的 id。
+
+    規劃只能用「現在真的在磁碟上」的素材：收集庫容量管理
+    （media_asset_library.prune_library）在即時素材入庫時會淘汰
+    最久未用素材並刪檔，若 library 是入庫前載入的，裡面就留著
+    已刪檔的項目，planner 選中後 compose ffprobe 直接炸掉整集
+    （2026-12-18 run 50199338176：lib_2c6373… 入庫淘汰 19 支後
+    仍被選中）。入庫後重規劃前必須先呼叫本函式。
+    """
+    kept: list[LibraryItem] = []
+    removed: list[str] = []
+    for item in library.items:
+        candidate = item.path or item.file
+        if candidate and Path(candidate).is_file():
+            kept.append(item)
+        else:
+            removed.append(item.id)
+    if removed:
+        library.items = kept
+        library.warnings.append(
+            f"missing_files_dropped:{len(removed)}:{','.join(removed[:10])}")
+    return removed
+
+
 def load_library(root) -> Library:
     """載入素材庫。root 可為 repo 根目錄、scene_library 目錄或 manifest 路徑。
 
