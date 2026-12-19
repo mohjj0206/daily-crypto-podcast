@@ -71,9 +71,12 @@ def clean_caption_text(text):
                 char in "-_" and previous.isascii() and following.isascii()
                 and previous.isalnum() and following.isalnum()
             )
+            # 數字正負號不是標點（2026-12-19：「摔破 -2」字幕變「摔破 2」，
+            # 意義反轉）：-／+／－／＋ 後接數字一律保留，含中文前綴與句首。
+            numeric_sign = char in "-+－＋" and following.isdigit()
             # The full-width Chinese colon is meaningful subtitle punctuation (label/value separator), not disposable noise.
             visible_separator = char == "："
-            cleaned.append(char if numeric_separator or identifier_separator or visible_separator else " ")
+            cleaned.append(char if numeric_separator or identifier_separator or visible_separator or numeric_sign else " ")
         else:
             cleaned.append(char)
     return re.sub(r"\s+", " ", "".join(cleaned)).strip()

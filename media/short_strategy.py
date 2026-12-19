@@ -2,10 +2,69 @@
 import re
 
 
-# 成片目標約 60 秒：重點摘要、最後 10 秒引導看正片，再接 3 秒無聲品牌片尾。
-SHORT_TARGET_SECONDS = 60.0
-SHORT_CTA_SECONDS = 10.0
-SHORT_BRAND_OUTRO_SECONDS = 3.0
+# 引流 Shorts 硬上限（2026-12-19 連續三跑 46.3/47.4/55.7s 超標後定版）：
+# 成片 ≤45 秒＝旁白 ≤40 秒＋品牌片尾 1.8 秒＋緩衝。旁白字數依實測語速
+# 換算（250 字≈53.9s → 約 4.6 字/秒），硬上限 185 字、目標 170 字。
+SHORT_TARGET_SECONDS = 45.0
+SHORT_MAX_TOTAL_SECONDS = 45.0
+SHORT_MAX_NARRATION_SECONDS = 40.0
+SHORT_TARGET_CHARS = 170
+SHORT_MAX_NARRATION_CHARS = 185
+SHORT_CHARS_PER_SECOND = 4.6
+SHORT_CTA_SECONDS = 6.0
+SHORT_BRAND_OUTRO_SECONDS = 1.8
+SHORT_DURATION_GATE_MARKER = "SHORTS_DURATION_GATE_SKIPPED"
+
+
+def short_script_char_count(script):
+    """口播字數：去掉主持人標記與空白後計數（與 TTS 實際唸的接近）。"""
+    text = re.sub(r"(?m)^\s*(?:男|女)\s*[：:]\s*", "", str(script or ""))
+    return len(re.sub(r"\s+", "", text))
+
+
+def estimate_short_narration_seconds(script):
+    """依實測語速預估旁白秒數（生成後、TTS 前的縮稿判定）。"""
+    return short_script_char_count(script) / SHORT_CHARS_PER_SECOND
+
+
+def short_script_within_budget(script):
+    return (
+        short_script_char_count(script) <= SHORT_MAX_NARRATION_CHARS
+        and estimate_short_narration_seconds(script)
+        <= SHORT_MAX_NARRATION_SECONDS
+    )
+
+
+_CONFLICT_NUMBER_RE = re.compile(
+    r"[-+－＋]?\d[\d,，]*(?:\.\d+)?\s*"
+    r"(?:%|％|億美元|萬美元|億|萬|倍|顆|枚|天|小時|週|年)?"
+)
+
+
+def extract_conflict_number(*texts):
+    """第一幀大衝突數字：優先帶正負號／百分比／單位者，其次一般數字。
+
+    只從既有稿件文字取（不編造）；找不到回空字串，呼叫端不顯示假數字。
+    純年份（19xx/20xx 無單位）不算衝突數字。
+    """
+    candidates = []
+    for text in texts:
+        for match in _CONFLICT_NUMBER_RE.finditer(str(text or "")):
+            token = re.sub(r"\s+", "", match.group(0))
+            digits = re.sub(r"[^\d.]", "", token)
+            if not digits or digits == ".":
+                continue
+            has_sign = token[0] in "-+－＋"
+            has_unit = bool(re.search(r"[%％億萬倍顆枚天週年]|小時", token))
+            if not has_sign and not has_unit and re.fullmatch(
+                    r"(?:19|20)\d{2}", digits):
+                continue
+            score = (2 if has_sign else 0) + (2 if has_unit else 0)
+            candidates.append((score, token.replace("－", "-").replace("＋", "+")))
+    if not candidates:
+        return ""
+    candidates.sort(key=lambda item: -item[0])
+    return candidates[0][1]
 
 # P0：Shorts 直式面板的安全區預算。1080 寬的畫面上一支短片最多 3 個重點，
 # 每個重點顯示文案最多 36 字（約 3 行 × 11 單位），避免 4 個重點把面板撐爆；
@@ -112,10 +171,10 @@ def ensure_short_channel_stance(script, bitcoin_topic):
     line = "男：本汪支持比特幣長期發展，也鼓勵理性長期持有；風險仍要看證據。"
     return (text + "\n" + line).strip() if text else line
 
-def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=60.0, cta_seconds=10.0):
+def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=45.0, cta_seconds=6.0):
     """Build timed, non-overlapping visual beats for a short-form story.
 
-    一分鐘左右的成片，最後約 10 秒固定留給引導觀眾看正片。
+    ≤45 秒成片，最後約 6 秒固定留給引導觀眾看正片。
     短於 16 秒的測試片段仍平均分配，避免引導卡吃掉整個鉤子。
     """
     candidates = [("hook", hook), ("conflict", conflict), ("context", context),

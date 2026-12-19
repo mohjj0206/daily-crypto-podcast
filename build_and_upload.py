@@ -19,7 +19,8 @@ from scripts.research_context import build_research_context
 from scripts.notebooklm_studio import attach_notebooklm_studio_pages, write_studio_report
 from scripts.visual_director import apply_visual_direction, write_visual_direction_report
 from scripts.production import is_test_mode, youtube_upload_enabled
-from scripts.youtube_metadata import with_reporting_disclaimer
+from scripts.youtube_metadata import (
+    build_funnel_short_description, with_reporting_disclaimer)
 from scripts.orchestrator import require_publish_ready
 from media.broll_policy import format_broll_attribution
 from media.ffmpeg_utils import verify_media_output
@@ -55,6 +56,13 @@ def require_shorts_produced(short_report):
     """
     report = dict(short_report or {})
     if report.get("shorts_produced"):
+        return True
+    # 時長閘門擋下（>45s）：不上傳 Shorts、明列 log，主片照常公開，
+    # 不把整支日報打成失敗（2026-12-19 定版）。
+    _gate_text = json.dumps(report, ensure_ascii=False)
+    if "SHORTS_DURATION_GATE_SKIPPED" in _gate_text:
+        print("::warning::[Shorts Duration Gate] Shorts 超過 45 秒上限，"
+              "本次不上傳 Shorts；主片照常公開。詳見 daily_shorts_status.json")
         return True
     safety = dict(report.get("safety_check") or {})
     render = report.get("short_render")
@@ -154,12 +162,13 @@ def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
         youtube_uploader.probe_media_duration_seconds(short_video_path)
         if short_video_path else None
     )
-    short_description = with_reporting_disclaimer(
+    # 說明第一行必須主片連結，免責在連結之後（2026-12-19 定版）。
+    short_description = build_funnel_short_description(
+        main_video_url,
         f"{youtube_uploader.build_short_description_intro(today_str, short_duration)}\n\n"
-        f"▶️ 完整市場解析：{main_video_url}\n\n"
         + broll_credits
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
-        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
+        "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛",
     )
     return youtube_uploader.write_publish_bundle(
         pipeline_type="daily",
@@ -455,6 +464,7 @@ def main():
                         today_str=today_str,
                         short_title=youtube_uploader.build_daily_short_title(sdata),
                         description=standalone_description,
+                        max_duration_seconds=45.0,
                         asset="Daily Shorts（主片失敗時獨立發布）",
                         privacy_status=youtube_uploader.env_privacy_status(),
                     )
@@ -620,6 +630,7 @@ def main():
             short_title=short_title,
             today_str=today_str,
             short_description_suffix=broll_credits,
+            short_max_duration_seconds=45.0,
             short_asset="Daily Shorts",
             engagement_comment=first_comment,
             privacy_status=youtube_uploader.env_privacy_status(),

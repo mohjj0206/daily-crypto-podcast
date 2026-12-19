@@ -109,8 +109,9 @@ def main():
     short_path = bundle.get("short_video_path") if _upload_shorts_enabled() else None
     short_description = str(bundle.get("short_description") or "").strip()
     if short_path and "{main_video_url}" not in short_description and "{short_main_url}" not in short_description:
+        # 說明第一行必須主片連結（2026-12-19 定版），不再附加在尾巴。
         short_description = (
-            f"{short_description}\n\n▶️ 完整主片：{{short_main_url}}".strip()
+            f"▶️ 完整市場解析（主片）：{{main_video_url}}\n\n{short_description}".strip()
         )
 
     result = youtube_uploader.upload_episode_outputs(

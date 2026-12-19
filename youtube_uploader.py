@@ -9,7 +9,9 @@ import presentation
 from scripts.production import is_test_mode, youtube_upload_enabled
 from scripts.stale_artifact_gate import assert_public_fresh, stamp_fields
 from scripts.text import clean_slide_title
-from scripts.youtube_metadata import REPORTING_POSITIONING, with_reporting_disclaimer
+from scripts.youtube_metadata import (
+    REPORTING_POSITIONING, build_funnel_short_description,
+    with_reporting_disclaimer)
 from media.ffmpeg_utils import verify_media_output
 from media.short_strategy import short_topic_headline, shorten_short_beat_text
 from google.oauth2.credentials import Credentials
@@ -522,6 +524,7 @@ def upload_episode_outputs(
     main_asset="主片",
     main_thumbnail_asset="封面縮圖",
     short_description=None,
+    short_max_duration_seconds=None,
     short_tags=None,
     short_upload_asset="Shorts",
     playlist_title=None,
@@ -579,6 +582,7 @@ def upload_episode_outputs(
                 short_title=short_title,
                 description_suffix=short_description_suffix,
                 description=short_description,
+                max_duration_seconds=short_max_duration_seconds,
                 tags=short_tags,
                 asset=short_upload_asset,
                 privacy_status=privacy_status,
@@ -644,13 +648,24 @@ def build_daily_short_title(sdata):
 def upload_short_video(
     youtube, short_path, main_video_id, cur_p, fng_num, today_str,
     short_title=None, description_suffix="", *, description=None, tags=None,
-    asset="Shorts", privacy_status="unlisted",
+    asset="Shorts", privacy_status="unlisted", max_duration_seconds=None,
 ):
     verify_media_output(
         short_path,
         require_audio=True,
         expected_dimensions=(1080, 1920),
     )
+    # 上傳前時長閘門（日報引流 ≤45s）：超標不上傳 Shorts，明列 log；
+    # 呼叫端（upload_episode_outputs）已保證主片不受影響。
+    if max_duration_seconds:
+        _duration = probe_media_duration_seconds(short_path)
+        if _duration and _duration > float(max_duration_seconds):
+            print(
+                f"::warning::[Shorts Duration Gate] 成片 {_duration:.2f}s "
+                f"超過 {float(max_duration_seconds):g}s 上限，不上傳 Shorts。")
+            raise RuntimeError(
+                f"SHORTS_DURATION_GATE_SKIPPED: 成片 {_duration:.2f}s "
+                f"超過 {float(max_duration_seconds):g}s 上限，不上傳 Shorts。")
     main_video_url = (
         f"https://www.youtube.com/watch?v={main_video_id}"
         if is_real_video_id(main_video_id) else ""
@@ -659,12 +674,13 @@ def upload_short_video(
     if not short_title:
         raise RuntimeError("上傳 Shorts 前必須提供與短片主題一致的標題。")
     if description is None:
-        short_description = with_reporting_disclaimer(
+        # 說明第一行主片連結，免責在連結之後（2026-12-19 定版）。
+        short_description = build_funnel_short_description(
+            main_video_url,
             f"{build_short_description_intro(today_str, probe_media_duration_seconds(short_path))}\n\n"
-            + (f"▶️ 完整市場解析：{main_video_url}\n\n" if main_video_url else "")
             + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
             + (str(description_suffix or "").strip() + "\n" if description_suffix else "")
-            + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛"
+            + "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛",
         )
     else:
         short_description = (
@@ -921,11 +937,11 @@ def upload_tutorial_video(youtube, rendered, tutorial, is_test, broll_credits=""
         + (("\n\n" + credits) if credits else "")
     )
     short_title = f"{ep_id} 精華｜{tutorial.get('title', '系統教學')} #Shorts"
-    short_description = with_reporting_disclaimer(
-        "完整教學：{main_video_url}\n\n"
+    short_description = build_funnel_short_description(
+        "{main_video_url}",
         "結構示意，不構成投資建議。"
         + (("\n\n" + credits) if credits else "")
-        + "\n#Shorts #幣看深潛 #比特幣"
+        + "\n#Shorts #幣看深潛 #比特幣",
     )
     short_path = rendered.get("short_path")
     if short_path and not os.path.isfile(short_path):

@@ -22,7 +22,14 @@ from media.tts import DAILY_TTS_PROFILE
 from media.short_output import finalize_short_output
 from media.browser_capture import BrowserVideoCapture
 from media.storyboard import normalize_scene
-from media.short_strategy import build_short_beats, ensure_short_channel_stance, short_topic_headline
+from media.short_strategy import (
+    SHORT_DURATION_GATE_MARKER, SHORT_MAX_NARRATION_CHARS,
+    SHORT_MAX_NARRATION_SECONDS, SHORT_MAX_TOTAL_SECONDS,
+    SHORT_TARGET_CHARS, build_short_beats, ensure_short_channel_stance,
+    estimate_short_narration_seconds, extract_conflict_number,
+    short_script_char_count, short_script_within_budget,
+    shorten_short_beat_text, short_topic_headline,
+)
 from media.shorts_layout import SHORTS_SUBTITLE_BASELINE_RATIO, shorts_subtitle_baseline_y, wrap_short_display_lines
 
 
@@ -200,7 +207,8 @@ def _short_manifest_extra(*, outro_path, outro_duration, subtitle_timeline,
 def _build_reuse_short_script(headline, core_conflict, target_chars):
     """Build the reuse-path (cached-headline) Shorts script within a char budget.
 
-    Test mode targets ~45 chars / 15s speech; formal mode ~250 chars / 63s.
+    Test mode targets ~45 chars / 15s speech; formal mode ≤185 chars /
+    ≤40s narration so the finished Short stays ≤45s incl. outro.
     The full version (headline hook + conflict excerpt + CTA) is used when it
     fits; otherwise fall back to the condensed version (headline hook + CTA
     only) so the TTS duration stays under the limit without cutting speech.
@@ -265,17 +273,18 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     create_speaker_avatars = dependencies["create_speaker_avatars"]
     is_test = config["is_test"]
     today_str = config["today_str"]
-    short_target_chars = 45 if is_test else 250
-    short_duration_limit = 15.0 if is_test else 63.0
+    short_target_chars = 45 if is_test else SHORT_TARGET_CHARS
+    # 旁白硬上限：正式 ≤40s（+1.8s 片尾 ≤45s 成片）；測試 ≤15s。
+    short_duration_limit = 15.0 if is_test else SHORT_MAX_NARRATION_SECONDS
 
     # Shorts 主題與標題共用 short_topic_headline（見 media/short_strategy）：
     # editorial_lead → core_conflict → 第一張投影片標題。run 49131675876
     # 的文不對題就是口播取前者、標題取後者；改成同一來源後標題與口播
     # 結構上同一主題（選項 b：標題跟口播走）。
-    headline_for_short = (
+    # 標題不硬切殘字（2026-12-19 第一幀文字被截）：句讀處斷句縮短。
+    headline_for_short = shorten_short_beat_text(
         short_topic_headline(sdata, script_writer.clean_slide_title)
-        or "今日市場焦點"
-    )[:22]
+        or "今日市場焦點", max_chars=24)
     today_fng = mdata.get("today_fng")
     fng_num = mdata.get("fng_num")
     slide_news_items = sdata.get("slide_news") or []
@@ -311,23 +320,61 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 {short_news}
 
 規格：
-1. 正式模式總長約250字，1.2倍速口播約52至58秒，加上品牌片尾後整支大約60秒；不要超過60秒口播。測試模式總長約45字，控制在15秒內。
+1. 正式模式總長約170字、絕對不得超過185字（口播約37至40秒，加上品牌片尾後整支不超過45秒，這是硬上限）。測試模式總長約45字，控制在15秒內。
 2. 這是整集的重點摘要，要說成一段順的微型故事，不可把長片某一段原句照搬下來。
 3. 第一位主持人在開頭3秒內用反直覺問題或數據落差當鉤子。
 4. 全片只聚焦 1 個最值得觀眾理解的核心事件或數據矛盾；BTC／ETH 報價、均線、RSI 或恐慌指數只有在直接解釋這個核心問題時才可使用，不得為了每日例行格式全部塞入。
 5. 口播要形成完整微型敘事：先提出具體問題，再用本次資料中的證據解釋，最後指出一個實際影響或仍待驗證的關鍵。
-6. 最後約10秒、大約45個字，固定引導觀眾去看今天的正片，要清楚說出「正片」或「完整版」。不得宣稱主片有固定片長，不得誇大、製造假危機或承諾價格方向。
+6. 最後約6秒、大約25個字，固定引導觀眾去看今天的正片，要清楚說出「正片」或「完整版」，答案不要講完、留好奇缺口。不得宣稱主片有固定片長，不得誇大、製造假危機或承諾價格方向。
 7. 以「男：」與「女：」自然交替，至少各說一次；只輸出逐字稿，不要標題、註解或 Markdown。"""
 
+    def _finalize_short_script(script):
+        if not is_test:
+            script = ensure_short_channel_stance(script, bitcoin_topic)
+        return script
+
     if script_writer.reuse_script_enabled():
-        raw_short_script = _build_reuse_short_script(
-            headline_for_short, short_core_conflict, short_target_chars
-        )
+        raw_short_script = _finalize_short_script(_build_reuse_short_script(
+            headline_for_short, short_core_conflict,
+            SHORT_MAX_NARRATION_CHARS if not is_test else short_target_chars,
+        ))
         print("[REUSE_SCRIPT] Shorts 使用快取頭條，不呼叫 Gemini。")
     else:
-        raw_short_script = script_writer.call_gemini(short_prompt)
+        raw_short_script = _finalize_short_script(
+            script_writer.call_gemini(short_prompt))
+        # 稿長硬上限（2026-12-19 三跑超時）：生成後量測預估時長，
+        # 超標自動縮稿重生成（最多 2 次）；縮稿只刪冗句、不改數字事實。
+        shrink_attempts = 0
+        while (not is_test and not short_script_within_budget(raw_short_script)
+               and shrink_attempts < 2):
+            shrink_attempts += 1
+            print(
+                f"[Shorts Duration Gate] 稿長 {short_script_char_count(raw_short_script)} 字"
+                f"／預估 {estimate_short_narration_seconds(raw_short_script):.1f}s 超標"
+                f"（≤{SHORT_MAX_NARRATION_CHARS} 字／≤{SHORT_MAX_NARRATION_SECONDS:g}s），"
+                f"第 {shrink_attempts} 次縮稿重生成。")
+            shrink_prompt = (
+                "把下面這段雙人短影音逐字稿縮短到總長 160 字以內"
+                "（含主持人標記外的口播字數），保留：開頭衝突數字鉤子、"
+                "核心證據一句、結尾引導看正片一句（答案不講完）。"
+                "數字與事實一字不改、不新增任何數字或事件；"
+                "「男：」「女：」交替、兩人都要說話；只輸出逐字稿。\n\n"
+                + raw_short_script)
+            raw_short_script = _finalize_short_script(
+                script_writer.call_gemini(shrink_prompt))
     if not is_test:
-        raw_short_script = ensure_short_channel_stance(raw_short_script, bitcoin_topic)
+        print(
+            f"[Shorts Duration Gate] 稿長 {short_script_char_count(raw_short_script)} 字"
+            f"／預估旁白 {estimate_short_narration_seconds(raw_short_script):.1f}s"
+            f"（上限 {SHORT_MAX_NARRATION_CHARS} 字／{SHORT_MAX_NARRATION_SECONDS:g}s，"
+            f"成片上限 {SHORT_MAX_TOTAL_SECONDS:g}s）。")
+        if not short_script_within_budget(raw_short_script):
+            raise RuntimeError(
+                f"{SHORT_DURATION_GATE_MARKER}: 縮稿後仍 "
+                f"{short_script_char_count(raw_short_script)} 字／預估 "
+                f"{estimate_short_narration_seconds(raw_short_script):.1f}s，"
+                f"超過 ≤{SHORT_MAX_TOTAL_SECONDS:g}s 成片上限，"
+                "不上傳 Shorts（主片照常公開）。")
     cc = OpenCC("s2twp")
     short_dialogues = []
     for line in raw_short_script.splitlines():
@@ -357,10 +404,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "字幕、主持人動畫與重點畫面使用實際音檔秒數。"
     )
     if short_audio_duration <= 0 or short_audio_duration > short_duration_limit:
+        # 渲染前時長閘門：實測旁白超標就不渲染/不上傳 Shorts，
+        # 主片照常公開（build_and_upload 依 marker 放行主片）。
         raise RuntimeError(
-            f"Short-video speech duration {short_audio_duration:.2f}s exceeds "
-            f"the {short_duration_limit:g}s limit; refusing to cut off speech."
-        )
+            f"{SHORT_DURATION_GATE_MARKER}: 實測旁白 "
+            f"{short_audio_duration:.2f}s 超過 {short_duration_limit:g}s 上限"
+            f"（成片上限 {SHORT_MAX_TOTAL_SECONDS:g}s），不上傳 Shorts，"
+            "主片照常公開；不剪斷口播硬塞。")
 
     def _concat_short_audio(manifest_path, output_path):
         # Preserve the Daily Shorts lossless PCM path; MP3 stream-copy can
@@ -540,12 +590,13 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         headline_for_short, short_core_conflict, short_summary,
         "想看完整推演，請觀看今天的正片",
         total_duration=short_audio_duration,
-        cta_seconds=10.0,
+        cta_seconds=6.0,
     )
 
     def _beat_markup(text):
         cleaned = script_writer.clean_slide_text(text)
-        parts = wrap_short_display_lines(cleaned, 11, max_lines=3) or [cleaned]
+        # 4 行預算、完整呈現不截斷（卡片高度已預留，見 .points）。
+        parts = wrap_short_display_lines(cleaned, 11, max_lines=4) or [cleaned]
         return "<br>".join(
             highlight_key_numbers(part, short_highlight_state) for part in parts
         )
@@ -553,8 +604,17 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_highlights = [_beat_markup(item["text"]) for item in short_beats]
     headline_markup = "<br>".join(
         html.escape(line)
-        for line in (wrap_short_display_lines(headline_for_short, 8, max_lines=2) or [headline_for_short])
+        for line in (wrap_short_display_lines(headline_for_short, 11, max_lines=3) or [headline_for_short])
     )
+    # 第一幀大衝突數字（2026-12-19 新規則）：從標題/核心矛盾/口播取
+    # 已查證數字大字呈現；取不到就不顯示，絕不編造。
+    conflict_number = extract_conflict_number(
+        headline_for_short, short_core_conflict, short_summary,
+        " ".join(text for _, text in short_dialogues))
+    conflict_number_markup = (
+        f'<div class="price conflict-number">{html.escape(conflict_number)}</div>'
+        if conflict_number else "")
+    print(f"[Shorts] 第一幀衝突數字：{conflict_number or '（無，略過）'}")
     highlights_markup = "".join(
         f'<li class="short-beat" data-beat="{html.escape(item["role"])}" '
         f'data-start="{item["start_seconds"]:.3f}" data-end="{item["end_seconds"]:.3f}">'
@@ -825,9 +885,14 @@ body {{
   text-shadow:0 3px 18px rgba(0,0,0,.95) !important;
   animation:none !important; opacity:1 !important; transform:none !important;
 }}
+/* 第一幀大衝突數字：設計寬 720 下 96px，數字完整不截斷。 */
+.short-stage .conflict-number {{
+  font-size:96px !important; font-weight:950 !important; line-height:1.05 !important;
+  white-space:nowrap !important; overflow:visible !important;
+}}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:520px !important; margin:14px 0 0 !important; padding:0 !important;
+  min-height:430px !important; margin:14px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 /* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
@@ -905,6 +970,7 @@ body {{
 <main class="panel">
   <div class="eyebrow">TODAY'S CRYPTO STORY</div>
   <div class="symbol">{headline_markup}</div>
+  {conflict_number_markup}
   {technique_markup}
   <ul class="points">{highlights_markup}</ul>
 </main>

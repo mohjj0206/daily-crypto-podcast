@@ -236,7 +236,11 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa, mastering_
     # Shorts 無產出（run 49108840641：short_visual 僅 6.43s 無音軌，
     # publishable_short_file=false，但 run 結論仍是 success）。
     shorts_block = shorts if isinstance(shorts, dict) else None
-    if _shorts_produced(shorts_block) is False:
+    # 時長閘門擋下（>45s 不上傳 Shorts、主片照常公開，2026-12-19
+    # 定版）不是製作失敗，不列 hard failure；其餘無產出照擋。
+    _shorts_gate_skipped = "SHORTS_DURATION_GATE_SKIPPED" in str(
+        (shorts_block or {}).get("reason") or "")
+    if _shorts_produced(shorts_block) is False and not _shorts_gate_skipped:
         hard_failures.append({
             "code": "shorts_not_produced",
             "message": "Shorts 無產出（short 渲染未交出成片），run 不可報 success",

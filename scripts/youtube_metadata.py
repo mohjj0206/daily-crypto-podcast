@@ -25,6 +25,42 @@ def with_reporting_disclaimer(description):
     return (DESCRIPTION_DISCLAIMER + "\n\n" + text).strip() if text else DESCRIPTION_DISCLAIMER
 
 
+def build_funnel_short_description(main_video_url, body=""):
+    """引流 Shorts 說明：第一行必須是主片連結，免責移到連結之後。
+
+    2026-12-19 缺陷：第一行是免責聲明、主片連結在第三段，觀眾點不進
+    主片。main_video_url 可為真實網址或 {main_video_url} 佔位符；
+    無連結時退回免責開頭（獨立 Shorts 不假裝有主片）。
+    """
+    url = str(main_video_url or "").strip()
+    rest = str(body or "").strip()
+    if not url:
+        return with_reporting_disclaimer(rest)
+    parts = [f"▶️ 完整市場解析（主片）：{url}", DESCRIPTION_DISCLAIMER]
+    if rest and DESCRIPTION_DISCLAIMER not in rest:
+        parts.append(rest)
+    elif rest:
+        parts.append(rest.replace(DESCRIPTION_DISCLAIMER, "").strip())
+    return "\n\n".join(part for part in parts if part).strip()
+
+
+def _complete_clause(text, limit=120):
+    """說明欄重點行：不硬截殘字（2026-12-19「核心問題…正以W」）。
+
+    limit 內完整呈現；超長只在句讀處斷句，找不到合格斷點就整段保留，
+    寧可長一點也不留半句殘字。
+    """
+    value = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(value) <= limit:
+        return value
+    cut = value[:limit]
+    for boundary in ("。", "！", "？", "；", "，", "、", "："):
+        index = cut.rfind(boundary)
+        if index >= 40:
+            return cut[: index + 1].rstrip("，、；： ")
+    return value
+
+
 
 def _generate_yt_title(mdata, editorial_brief, full_script, is_test):
     """生成適合手機閱讀的 24–42 字主題型標題，不以固定行情數據湊標題。"""
@@ -89,13 +125,13 @@ def _generate_yt_highlights(mdata, editorial_brief, slide_titles, is_test):
     core_conflict = editorial_brief.get("core_conflict", "")
     editorial_lead = editorial_brief.get("editorial_lead", "")
     if core_conflict:
-        highlights.append(f"核心問題：{core_conflict[:60]}")
+        highlights.append(f"核心問題：{_complete_clause(core_conflict)}")
     elif editorial_lead:
-        highlights.append(f"本集主軸：{editorial_lead[:60]}")
+        highlights.append(f"本集主軸：{_complete_clause(editorial_lead)}")
 
     for title in slide_titles or []:
         if title and not any(title[:18] in item for item in highlights):
-            highlights.append(f"本集拆解：{title[:50]}")
+            highlights.append(f"本集拆解：{_complete_clause(title, 80)}")
         if len(highlights) == 3:
             break
 
