@@ -918,6 +918,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     # 只給有 value 者，19 幕 presentation=None 反覆白底關鍵數字卡）。
     # 同集組合不重複、連續幕版型不同；真實素材幕不套圖表呈現。
     used_combos: list[str] = []
+    used_overlay: list[str] = []
     card_idx = [sc["index"] for sc in scenes
                 if sc["scene_type"] in ("chart", "bignum")]
     section_no = 0
@@ -982,6 +983,15 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                     spec["bg_asset_id"] = picked.id
                     scene["bg_asset_id"] = picked.id
                     usage[picked.id] = usage.get(picked.id, 0) + 1
+            from presentation_techniques import (
+                choose_overlay_techniques)
+            _overlay = choose_overlay_techniques(
+                presentation_history or [], count=1,
+                used_this_episode=used_overlay)
+            pres = dict(pres)
+            pres["overlay_techniques"] = _overlay
+            scene["overlay_techniques"] = _overlay
+            used_overlay.extend(_overlay)
             scene["presentation"] = pres
             scene["presentation_spec"] = spec
             used_combos.append(pres["combo"])
@@ -1025,6 +1035,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "library_size": len(library) if library is not None else 0,
         "duplicate_asset_ids": duplicates,
         "presentation_combos": used_combos,
+        "overlay_techniques": used_overlay,
         "presentation_coverage": (
             len(used_combos) / len(card_scenes) if card_scenes else 1.0),
         "distinct_presentation_combos": len(set(used_combos)),
