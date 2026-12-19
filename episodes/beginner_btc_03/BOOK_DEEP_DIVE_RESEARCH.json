@@ -1,1 +1,202 @@
-{"book":{"author":"幣圈報報編輯部（以太喵主講）","editorial_focus":"台灣新手第一步：為什麼先用台灣交易所、MAX是什麼與如何查證（現代財富科技、金管會洗錢防制登記、台幣信託官方說法）、開戶前證件準備（身分證正反面彩色照、第二證件、手持自拍、台灣手機、本人台幣活存、個人資料）、實名認證等級0/1/2全流程與審核天數、常見退件卡關與防詐（官方網址、客服三管道、165）、實作三步查證與準備清單。教育分享，非投資建議。","publication_date":"2026-12-19","publisher":"幣圈報報","title_original":"Bitcoin Beginner Course Lesson 3","title_zh":"比特幣新手10堂課 第3堂：台灣交易所開戶：MAX實名認證全流程"},"claims":[{"claim":"MAX官方實名審核（幫助中心2026-11-24更新）：僅接受18歲以上法定成年人，持有臺灣身分證或晶片居留證（ARC/APRC）。等級0查看市場及活動；等級1電話驗證、身分辨識（臉部辨識、身分證及第二證件）、與身分證一同拍照、填寫個人相關資訊，可發送/接收數位資產；等級2再綁定臺灣手機號碼與本人新臺幣銀行帳號，可買入/賣出虛擬資產。","classification":"official_requirements","source_ids":["max_kyc_official"]},{"claim":"證件要求（官方）：身分證件正反面須本人、最新換補領版本、彩色照片，不接受黑白/掃描/影印；第二證件為有效期內護照、有照片健保卡或駕照，非臺灣國籍僅接受護照；手持身分證自拍不可遮擋臉部五官或證件資訊（特別是證件號碼）；個人資訊含行業、年收入、通訊/戶籍地址，戶籍地址須與身分證背面完全相同；銀行驗證須本人戶名新臺幣活存帳戶。","classification":"official_requirements","source_ids":["max_kyc_official"]},{"claim":"審核天數（官方）：身分驗證3至5個工作天，依上傳先後審核，特殊情形可能延長；身分審核完成後隔一個工作日送審銀行，銀行審核1至2個工作天，驗證完成後2個工作天啟用入金功能。","classification":"official_requirements","source_ids":["max_kyc_official"]},{"claim":"MAX官網（2026-12-19查閱）：官方網址max.maicoin.com，營運公司現代財富科技股份有限公司（MaiCoin集團），自2018年起在台灣服務；官網稱新台幣資產由遠東國際商業銀行信託保管、通過ISO 27001資訊安全認證、符合台灣洗錢防制要求；客服專線(02)2722-1314。","classification":"official_website","source_ids":["max_official_site"]},{"claim":"金管會完成洗錢防制登記業者名單（2026-11-30更新版整理）：現代財富科技股份有限公司品牌MaiCoin/MAX，2025-09-22完成登記，核准業務含交換、交易平台、移轉、保管。登記為防洗錢監管納入，不等於保證資產安全或獲利。","classification":"regulatory_list","source_ids":["fsc_vasp_list"]},{"claim":"MaiCoin ONE帳號2025-01-16上線：註冊一次可同時使用MaiCoin與MAX；等級二銀行驗證需分別於各平台完成（官方公告）。","classification":"official_announcement","source_ids":["maicoin_one"]},{"claim":"防詐（官方公告2024-12-23等）：官方網址https://max.maicoin.com/；官方客服僅客服專線(02)2722-1314、客服信箱max@maicoin.com、官方網頁右下角文字客服；官方絕不索取登入密碼、2FA驗證碼、私鑰或助記詞；可疑詐騙撥打165反詐騙專線。","classification":"fraud_prevention","source_ids":["max_antiscam_official","max_scam_types"]},{"claim":"雙層驗證（官方說明2025-11-03修改）：第一層用戶名稱及密碼，第二層手機驗證碼，可用簡訊或身分驗證器App（如Google驗證器）。","classification":"official_requirements","source_ids":["max_2fa_official"]}],"editorial_policy":{"accepted_duration_minutes":{"max":null,"min":13},"branding_seconds_reserved":31.5,"closing_title":"第3堂複習：三個重點帶回家","duration_acceptance":"minimum_only_no_upper_limit","estimated_chars_per_second":4.6,"format":"beginner_course","host_a":"比特汪","host_b":"以太喵","intro_lines":["第3堂：MAX實名認證全流程","證件準備、審核天數與防詐"],"intro_title":"課程簡介","narration_target_chars":{"max":4600,"min":4000},"no_long_copyrighted_excerpts":true,"pacing":"新手節奏：生活比喻開場、概念先比喻術語後到、比特汪所以意思是複述、好書深潛聽書語速約240-250字/分，目標約16分鐘（口播約4,278字）。","paraphrase_and_commentary_only":true,"series_title":"比特幣新手10堂課","split_at_minutes":30,"target_minutes":20,"target_minutes_range":[15,20],"yt_title":"比特幣新手10堂課 第3堂｜台灣交易所開戶：MAX實名認證全流程，證件要準備什麼？審核要等幾天？"},"episode_id":"beginner_btc_03","fact_check_notes":["流程/證件/天數全照MAX官方幫助中心2026-11-24更新頁口播並標日期；官網事實2026-12-19查閱，信託/認證為官方說法並明示可自行核對。","金管會登記整理自2026-11-30更新名單之公開整理，口播明示登記不等於保證獲利或資產安全。","實作段畫面為依官方公開資訊重製之示意圖並標示來源日期，非真實帳號截圖；無任何個人帳號、餘額或地址。","教育分享非投資建議，不推薦開戶、不喊買賣；不預告下一堂。"],"research_as_of":"2026-12-19","schema_version":1,"sources":[{"id":"max_kyc_official","limitations":"官方幫助中心頁面，2026-11-24修改；流程可能調整，操作以App/官網當下顯示為準。","publisher":"MAX Exchange / MaiCoin 官方幫助中心","source_type":"official_help_center","title":"個人戶實名審核項目","url":"https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE","used_for":["申請資格18歲/身分證或居留證","等級0/1/2功能與要件","證件/第二證件/自拍/個人資料/銀行要求","身分驗證3-5工作天、銀行審核與啟用入金天數"]},{"id":"max_official_site","limitations":"官方網站自述，2026-12-19查閱；用戶數/信託/認證為官方說法。","publisher":"MAX Exchange（現代財富科技股份有限公司）","source_type":"official_website","title":"MAX Exchange 官方網站","url":"https://max.maicoin.com/","used_for":["官方網址與營運公司","2018年起在台灣服務","台幣遠東銀行信託、ISO 27001、洗錢防制","客服專線(02)2722-1314"]},{"id":"fsc_vasp_list","limitations":"金管會證期局名單2026-11-30更新版之公開整理，2026-12-08查核；最新名單以金管會公告為準。","publisher":"金融監督管理委員會證券期貨局（公開整理：cex-compare.com）","source_type":"regulatory_list_summary","title":"金管會 VASP 洗錢防制登記交易所名單 (2026-11-30 更新)","url":"https://cex-compare.com/zh-TW/insights/fsc-vasp-registered-exchanges/","used_for":["現代財富科技MaiCoin/MAX 2025-09-22完成登記","核准業務交換/交易平台/移轉/保管"]},{"id":"maicoin_one","limitations":"官方公告2025-01-16。","publisher":"MAX Exchange / MaiCoin 官方幫助中心","source_type":"official_announcement","title":"2025/01/16 MaiCoin ONE 帳號全新上線","url":"https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035525-2025-01-16-maicoin-one-%E5%B8%B3%E8%99%9F%E5%85%A8%E6%96%B9%E4%B8%8A%E7%B7%9F","used_for":["註冊一次雙平台","等級二銀行驗證分別完成"]},{"id":"max_antiscam_official","limitations":"官方公告2024-12-23，客服管道以官網最新公告為準。","publisher":"MAX Exchange / MaiCoin 官方幫助中心","source_type":"official_announcement","title":"2024/12/23防範假冒網站詐騙公告","url":"https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035459-2024-12-23-%E3%80%90%E9%87%8D%E8%A6%81%E5%AE%89%E5%85%A8%E6%8F%90%E9%86%92%E3%80%91-%E9%98%B2%E7%AF%84%E5%81%88%E5%86%92%E7%B6%B2%E7%AB%99%E8%A9%90%E9%A8%99%E5%85%AC%E5%91%8A","used_for":["官方網址max.maicoin.com","客服三管道專線/信箱/網頁文字客服","165反詐騙專線"]},{"id":"max_scam_types","limitations":"官方防詐宣導頁。","publisher":"MAX Exchange / MaiCoin 官方幫助中心","source_type":"official_help_center","title":"常見的虛擬貨幣詐騙","url":"https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000016154-%E5%B8%B8%E8%A6%8B%E7%9A%84%E8%99%9B%E6%93%AC%E8%B2%A8%E5%AF%A3%E8%A9%90","used_for":["官方絕不索取密碼/2FA驗證碼/私鑰/助記詞","核對網址、用官方App或書籤登入"]},{"id":"max_2fa_official","limitations":"官方說明2025-11-03修改。","publisher":"MAX Exchange / MaiCoin 官方幫助中心","source_type":"official_help_center","title":"關於雙層驗證","url":"https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017521-%E9%97%9C%E6%96%BC%E9%9B%99%E5%B1%A4%E9%A9%97%E8%AD%89","used_for":["雙層驗證定義","簡訊或身分驗證器App"]}]}
+{
+ "book": {
+  "author": "幣圈報報編輯部（以太喵主講）",
+  "editorial_focus": "台灣新手第一步：為什麼先用台灣交易所、MAX是什麼與如何查證、開戶前證件準備、實名認證全流程與審核天數、常見退件與防詐、實作三步查證。教育分享，非投資建議。",
+  "publication_date": "2026-12-19",
+  "publisher": "幣圈報報",
+  "title_original": "Bitcoin Beginner Course Lesson 3",
+  "title_zh": "比特幣新手10堂課 第3堂：台灣交易所開戶：MAX實名認證全流程"
+ },
+ "claims": [
+  {
+   "claim": "MAX官方實名審核（幫助中心2026-11-24更新）：僅接受18歲以上法定成年人，持有臺灣身分證或晶片居留證（ARC/APRC）。等級0查看市場及活動；等級1電話驗證、身分辨識（臉部辨識、身分證及第二證件）、與身分證一同拍照、填寫個人相關資訊，可發送/接收數位資產；等級2再綁定臺灣手機號碼與本人新臺幣銀行帳號，可買入/賣出虛擬資產。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_kyc_official"
+   ]
+  },
+  {
+   "claim": "證件要求（官方）：身分證件正反面須本人、最新換補領版本、彩色照片，不接受黑白/掃描/影印；第二證件為有效期內護照、有照片健保卡或駕照，非臺灣國籍僅接受護照；手持身分證自拍不可遮擋臉部五官或證件資訊（特別是證件號碼）；個人資訊含行業、年收入、通訊/戶籍地址，戶籍地址須與身分證背面完全相同；銀行驗證須本人戶名新臺幣活存帳戶。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_kyc_official"
+   ]
+  },
+  {
+   "claim": "審核天數（官方）：身分驗證3至5個工作天，依上傳先後審核，特殊情形可能延長；身分審核完成後隔一個工作日送審銀行，銀行審核1至2個工作天，驗證完成後2個工作天啟用入金功能。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_kyc_official"
+   ]
+  },
+  {
+   "claim": "MAX官網（2026-12-19查閱）：官方網址max.maicoin.com，營運公司現代財富科技股份有限公司（MaiCoin集團），自2018年起在台灣服務；官網稱新台幣資產由遠東國際商業銀行信託保管、通過ISO 27001資訊安全認證、符合台灣洗錢防制要求；客服專線(02)2722-1314。",
+   "classification": "official_website",
+   "source_ids": [
+    "max_official_site"
+   ]
+  },
+  {
+   "claim": "金管會完成洗錢防制登記業者名單（2026-11-30更新版整理）：現代財富科技股份有限公司品牌MaiCoin/MAX，2025-09-22完成登記，核准業務含交換、交易平台、移轉、保管。登記為防洗錢監管納入，不等於保證資產安全或獲利。",
+   "classification": "regulatory_list",
+   "source_ids": [
+    "fsc_vasp_list"
+   ]
+  },
+  {
+   "claim": "MaiCoin ONE帳號2025-01-16上線：註冊一次可同時使用MaiCoin與MAX；等級二銀行驗證需分別於各平台完成（官方公告）。",
+   "classification": "official_announcement",
+   "source_ids": [
+    "maicoin_one"
+   ]
+  },
+  {
+   "claim": "防詐（官方公告2024-12-23等）：官方網址https://max.maicoin.com/；官方客服僅客服專線(02)2722-1314、客服信箱max@maicoin.com、官方網頁右下角文字客服；官方絕不索取登入密碼、2FA驗證碼、私鑰或助記詞；可疑詐騙撥打165反詐騙專線。",
+   "classification": "fraud_prevention",
+   "source_ids": [
+    "max_antiscam_official",
+    "max_scam_types"
+   ]
+  },
+  {
+   "claim": "雙層驗證（官方說明2025-11-03修改）：第一層用戶名稱及密碼，第二層手機驗證碼，可用簡訊或身分驗證器App（如Google驗證器）。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_2fa_official"
+   ]
+  }
+ ],
+ "editorial_policy": {
+  "accepted_duration_minutes": {
+   "max": null,
+   "min": 13
+  },
+  "branding_seconds_reserved": 31.5,
+  "closing_title": "第3堂複習：三個重點帶回家",
+  "duration_acceptance": "minimum_only_no_upper_limit",
+  "estimated_chars_per_second": 4.6,
+  "format": "beginner_course",
+  "host_a": "比特汪",
+  "host_b": "以太喵",
+  "intro_lines": [
+   "第3堂：MAX實名認證全流程",
+   "證件準備、審核天數與防詐"
+  ],
+  "intro_title": "課程簡介",
+  "narration_target_chars": {
+   "max": 4600,
+   "min": 4000
+  },
+  "no_long_copyrighted_excerpts": true,
+  "pacing": "新手節奏：生活比喻開場、概念先比喻術語後到、比特汪所以意思是複述、好書深潛聽書語速約240-250字/分，目標約16分鐘（口播約4,278字）。",
+  "paraphrase_and_commentary_only": true,
+  "series_title": "比特幣新手10堂課",
+  "split_at_minutes": 30,
+  "target_minutes": 20,
+  "target_minutes_range": [
+   15,
+   20
+  ],
+  "yt_title": "比特幣新手10堂課 第3堂｜台灣交易所開戶：MAX實名認證全流程，證件要準備什麼？審核要等幾天？"
+ },
+ "episode_id": "beginner_btc_03",
+ "fact_check_notes": [
+  "流程/證件/天數全照MAX官方幫助中心2026-11-24更新頁口播並標日期；官網事實2026-12-19查閱，信託/認證為官方說法並明示可自行核對。",
+  "金管會登記整理自2026-11-30更新名單之公開整理，口播明示登記不等於保證獲利或資產安全。",
+  "實作段畫面為依官方公開資訊重製之示意圖並標示來源日期，非真實帳號截圖；無任何個人帳號、餘額或地址。",
+  "教育分享非投資建議，不推薦開戶、不喊買賣；不預告下一堂。"
+ ],
+ "research_as_of": "2026-12-19",
+ "schema_version": 1,
+ "sources": [
+  {
+   "id": "max_kyc_official",
+   "limitations": "官方幫助中心頁面，2026-11-24修改；流程可能調整，操作以App/官網當下顯示為準。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "個人戶實名審核項目",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE",
+   "used_for": [
+    "申請資格18歲/身分證或居留證",
+    "等級0/1/2功能與要件",
+    "證件/第二證件/自拍/個人資料/銀行要求",
+    "身分驗證3-5工作天、銀行審核與啟用入金天數"
+   ]
+  },
+  {
+   "id": "max_official_site",
+   "limitations": "官方網站自述，2026-12-19查閱；用戶數/信託/認證為官方說法。",
+   "publisher": "MAX Exchange（現代財富科技股份有限公司）",
+   "source_type": "official_website",
+   "title": "MAX Exchange 官方網站",
+   "url": "https://max.maicoin.com/",
+   "used_for": [
+    "官方網址與營運公司",
+    "2018年起在台灣服務",
+    "台幣遠東銀行信託、ISO 27001、洗錢防制",
+    "客服專線(02)2722-1314"
+   ]
+  },
+  {
+   "id": "fsc_vasp_list",
+   "limitations": "金管會證期局名單2026-11-30更新版之公開整理，2026-12-08查核；最新名單以金管會公告為準。",
+   "publisher": "金融監督管理委員會證券期貨局（公開整理：cex-compare.com）",
+   "source_type": "regulatory_list_summary",
+   "title": "金管會 VASP 洗錢防制登記交易所名單 (2026-11-30 更新)",
+   "url": "https://cex-compare.com/zh-TW/insights/fsc-vasp-registered-exchanges/",
+   "used_for": [
+    "現代財富科技MaiCoin/MAX 2025-09-22完成登記",
+    "核准業務交換/交易平台/移轉/保管"
+   ]
+  },
+  {
+   "id": "maicoin_one",
+   "limitations": "官方公告2025-01-16。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_announcement",
+   "title": "2025/01/16 MaiCoin ONE 帳號全新上線",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035525-2025-01-16-maicoin-one-%E5%B8%B3%E8%99%9F%E5%85%A8%E6%96%B9%E4%B8%8A%E7%B7%9F",
+   "used_for": [
+    "註冊一次雙平台",
+    "等級二銀行驗證分別完成"
+   ]
+  },
+  {
+   "id": "max_antiscam_official",
+   "limitations": "官方公告2024-12-23，客服管道以官網最新公告為準。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_announcement",
+   "title": "2024/12/23防範假冒網站詐騙公告",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035459-2024-12-23-%E3%80%90%E9%87%8D%E8%A6%81%E5%AE%89%E5%85%A8%E6%8F%90%E9%86%92%E3%80%91-%E9%98%B2%E7%AF%84%E5%81%88%E5%86%92%E7%B6%B2%E7%AB%99%E8%A9%90%E9%A8%99%E5%85%AC%E5%91%8A",
+   "used_for": [
+    "官方網址max.maicoin.com",
+    "客服三管道專線/信箱/網頁文字客服",
+    "165反詐騙專線"
+   ]
+  },
+  {
+   "id": "max_scam_types",
+   "limitations": "官方防詐宣導頁。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "常見的虛擬貨幣詐騙",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000016154-%E5%B8%B8%E8%A6%8B%E7%9A%84%E8%99%9B%E6%93%AC%E8%B2%A8%E5%AF%A3%E8%A9%90",
+   "used_for": [
+    "官方絕不索取密碼/2FA驗證碼/私鑰/助記詞",
+    "核對網址、用官方App或書籤登入"
+   ]
+  },
+  {
+   "id": "max_2fa_official",
+   "limitations": "官方說明2025-11-03修改。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "關於雙層驗證",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017521-%E9%97%9C%E6%96%BC%E9%9B%99%E5%B1%A4%E9%A9%97%E8%AD%89",
+   "used_for": [
+    "雙層驗證定義",
+    "簡訊或身分驗證器App"
+   ]
+  }
+ ]
+}
