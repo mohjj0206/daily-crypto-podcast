@@ -166,7 +166,7 @@ def main():
     cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst]
     if os.path.exists(bgm) and not silent:
         cmd += ["-stream_loop", "-1", "-i", bgm, "-filter_complex",
-                "[1:a]volume=0.08[bg];[0:a][bg]amix=inputs=2:duration=first[a]",
+                "[1:a]volume=0.08[bg];[0:a][bg]amix=inputs=2:duration=first,loudnorm=I=-14:TP=-1.5[a]",
                 "-map", "0:v", "-map", "[a]"]
     cmd += ["-c:v", "copy", "-c:a", "aac", "-shortest", OUT]
     subprocess.run(cmd, check=True, capture_output=True)
