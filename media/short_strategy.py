@@ -58,9 +58,8 @@ def extract_conflict_number(*texts):
                 continue
             has_sign = token[0] in "-+－＋"
             has_unit = bool(re.search(r"[%％億萬倍顆枚天週年]|小時", token))
-            if not has_sign and not has_unit and re.fullmatch(
-                    r"(?:19|20)\d{2}", digits):
-                continue
+            if re.fullmatch(r"(?:19|20)\d{2}", digits):
+                continue  # 年份（含「2026年」）不是衝突數字
             score = (2 if has_sign else 0) + (2 if has_unit else 0)
             candidates.append((score, token.replace("－", "-").replace("＋", "+")))
     if not candidates:

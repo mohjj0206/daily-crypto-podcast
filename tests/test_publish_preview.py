@@ -99,9 +99,10 @@ class PublishPreviewPreflightTests(unittest.TestCase):
         self.assertEqual(kwargs["tags"], ["Mini Story", "BTC"])
         self.assertEqual(kwargs["short_video_path"], "story_short.mp4")
         self.assertEqual(kwargs["short_title"], "故事精華 #Shorts")
+        # 2026-12-19 定版：說明第一行必須主片連結。
         self.assertEqual(
             kwargs["short_description"],
-            "故事短片說明\n\n▶️ 完整主片：{short_main_url}",
+            "▶️ 完整市場解析（主片）：{main_video_url}\n\n故事短片說明",
         )
         self.assertEqual(kwargs["short_tags"], ["Mini Story", "BTC"])
         self.assertEqual(kwargs["privacy_status"], "private")

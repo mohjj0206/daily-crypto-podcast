@@ -892,7 +892,7 @@ body {{
 }}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:430px !important; margin:14px 0 0 !important; padding:0 !important;
+  min-height:520px !important; margin:14px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 /* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
