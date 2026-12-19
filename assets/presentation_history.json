@@ -7,5 +7,14 @@
       "index_gauge/full",
       "amount_compare/full"
     ]
+  },
+  {
+    "date": "2026年12月19日",
+    "combos": [
+      "gauge_arc/full",
+      "column_compare/left_chart_right_list",
+      "chart_emphasis_trio/overlay",
+      "fixed_subtitle_sync/overlay"
+    ]
   }
 ]

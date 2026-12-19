@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "date": "book-beginner_btc_03",
+    "combos": [
+      "slide-process_flow",
+      "slide-evidence",
+      "slide-timeline_steps",
+      "slide-comparison",
+      "slide-quote"
+    ]
+  }
+]
