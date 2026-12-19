@@ -1,21 +1,21 @@
 {
   "episode_id": "beginner_btc_03",
   "mode": "missing_only",
-  "paragraph_count": 87,
-  "assigned_count": 87,
-  "approved_count": 87,
-  "new_count": 0,
+  "paragraph_count": 88,
+  "assigned_count": 88,
+  "approved_count": 88,
+  "new_count": 6,
   "missing_count": 0,
   "missing_paragraph_ids": [],
   "manifest": "assets/book_deep_dive/beginner_btc_03/assets.json",
   "visual_plan": "assets/book_deep_dive/beginner_btc_03/paragraph_visual_plan.json",
   "library": {
-    "assets": 289,
+    "assets": 287,
     "videos": 163,
-    "images": 126,
-    "bytes": 260901707
+    "images": 124,
+    "bytes": 260806854
   },
-  "pixabay_videos_collected": 0,
+  "pixabay_videos_collected": 2,
   "wikimedia_commons_collected": 0,
   "wiki_entities_collected": 0
 }

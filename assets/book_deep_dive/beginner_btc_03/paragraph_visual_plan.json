@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "67a6a3ca6003c770e259e1ee3f6b8f92cf8d9c227f3ba92a30b747e55aba94e5",
+  "source_sha256": "27483ae4ed42b62cb8f7516e1e46afe29d76b3a40be8d93e310c824d4276095b",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -1243,13 +1243,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "第二證件擇一：有效期限內的護照、有照片的健保卡，或是駕照。健保卡如果沒有照片，或照片模糊到看不清五官，官方說不符合規定。",
-      "narration_text": "第二證件擇一：有效期限內的護照、有照片的健保卡，或是駕照。健保卡如果沒有照片，或照片模糊到看不清五官，官方說不符合規定。",
+      "anchor_text": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
+      "narration_text": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "第二證件擇一：有效期限內的護照、有照片的健保卡，或是駕照。健保卡如果沒有照片，或照片模糊到看不清五官，官方說不符合規定。",
+        "headline": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1311,13 +1311,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 6,
       "host": "B",
-      "anchor_text": "手拿身分證和自己的臉一起入鏡，臉的五官和證件資訊都不能被手遮住，特別是證件號碼。光線充足、四個角完整，審核才不容易被退件。",
-      "narration_text": "手拿身分證和自己的臉一起入鏡，臉的五官和證件資訊都不能被手遮住，特別是證件號碼。光線充足、四個角完整，審核才不容易被退件。",
+      "anchor_text": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
+      "narration_text": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "手拿身分證和自己的臉一起入鏡，臉的五官和證件資訊都不能被手遮住，特別是證件號碼。光線充足、四個角完整，審核才不容易被退件。",
+        "headline": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1345,13 +1345,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "個人資料也要填完整：目前從事的行業、年收入、通訊地址和戶籍地址。官方特別提醒，戶籍地址要和身分證背面寫的完全相同，缺一不可。",
-      "narration_text": "個人資料也要填完整：目前從事的行業、年收入、通訊地址和戶籍地址。官方特別提醒，戶籍地址要和身分證背面寫的完全相同，缺一不可。",
+      "anchor_text": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
+      "narration_text": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "個人資料也要填完整：目前從事的行業、年收入、通訊地址和戶籍地址。官方特別提醒，戶籍地址要和身分證背面寫的完全相同，缺一不可。",
+        "headline": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1412,13 +1412,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 9,
       "host": "B",
-      "anchor_text": "要綁定台灣手機號碼收驗證碼，還要綁定本人戶名的新台幣活存帳戶。注意，是本人戶名，家人或朋友的帳戶都不行。",
-      "narration_text": "要綁定台灣手機號碼收驗證碼，還要綁定本人戶名的新台幣活存帳戶。注意，是本人戶名，家人或朋友的帳戶都不行。",
+      "anchor_text": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
+      "narration_text": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "要綁定台灣手機號碼收驗證碼，還要綁定本人戶名的新台幣活存帳戶。注意，是本人戶名，家人或朋友的帳戶都不行。",
+        "headline": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1446,13 +1446,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 10,
       "host": "B",
-      "anchor_text": "拍照小技巧：把證件平放在桌面上，手機平行拍，不要斜拍造成字變形；拍完放大檢查，每個字都看得清楚再上傳，這一步多花一分鐘，省下退件好幾天。",
-      "narration_text": "拍照小技巧：把證件平放在桌面上，手機平行拍，不要斜拍造成字變形；拍完放大檢查，每個字都看得清楚再上傳，這一步多花一分鐘，省下退件好幾天。",
+      "anchor_text": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
+      "narration_text": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "拍照小技巧：把證件平放在桌面上，手機平行拍，不要斜拍造成字變形；拍完放大檢查，每個字都看得清楚再上傳，這一步多花一分鐘，省下退件好幾天。",
+        "headline": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1479,6 +1479,40 @@
       "chapter": 4,
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
+      "narration_text": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "slide_content": {
+        "headline": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c4_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c4_p12",
+      "episode_id": "beginner_btc_03",
+      "chapter": 4,
+      "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "paragraph_index": 12,
       "host": "A",
       "anchor_text": "我複述清單：身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶，還有個人資料。對嗎？",
       "narration_text": "我複述清單：身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶，還有個人資料。對嗎？",
@@ -1507,11 +1541,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c4_p12",
+      "id": "beginner_btc_03_c4_p13",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
-      "paragraph_index": 12,
+      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "完全正確，本喵的清單你全背下來了。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
       "narration_text": "完全正確，本喵的清單你全背下來了。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
