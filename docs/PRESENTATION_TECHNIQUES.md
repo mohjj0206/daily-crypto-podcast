@@ -79,3 +79,24 @@ violations 非空擋公開；test mode 只警告。小樣腳本標
 避開參考影片缺點：字幕不遮步驟列/來源小字；主持不遮內容；文件小字不密（標籤字≥28px，過密改物件化或拆幕）；裝飾插圖無資訊增量不用；同一圖解靠內部高亮推進不停留過久。
 
 各版型套用：日報數據幕物件化+雙主持縮角落；好書深潛條列逐步揭露同步聽書旁白；喵懂幣圈春聯邊框/A版窗式、框內簡報主體、貓小隻右下角動畫零去背；短影音 hook 壓暗大字+單一物件化數字；新手課程四步流程高亮+截圖逐步揭露；老莫 TV 卡物件化逐步揭露、字幕不遮步驟列。
+
+## 2026-12-19 輪替修真（Mo：全部技巧輪流用，學新不得忘舊）
+
+盤點：圖表技巧 34 種（ALL_TECHNIQUES）＋2026-12-18 七項定版
+規則（常駐）＋2026-12-19 新增疊加技巧 10 項
+（presentation_techniques.LEARNED_TECHNIQUES，只增不刪）。
+各線歷史檔盤點（2026-12-19）：日報僅 1 集紀錄（2026-12-14，
+bar_compare/price_change/index_gauge/amount_compare），
+book/shorts/story/tutorial/laomo 歷史檔皆空——歷史只存
+Actions cache 不回 repo，cache 過期即歸零，決定性排序便
+每次選同幾項，這是「固定那幾項」根因。
+
+機制：choose_presentation 類型層級歷史罰分＋長期未用加權
+（從未用/越久未用罰分越低）＋總次數拉平分布；歷史保留
+14→40 集；新手（beginner=book 子集）/喵懂（miaodong=
+tutorial 子集）各有獨立歷史檔；疊加技巧
+choose_overlay_techniques 同樣依歷史輪替。成效差只降頻，
+技巧永不移除。模擬證據：tests/
+test_presentation_rotation_all_lines.py（8 版型各連跑 6 集，
+日報 10 集覆蓋 34/34，相鄰同 combo ≤1/8，單一技巧 ≤4 次；
+疊加 10 項 4 集內全輪到）。

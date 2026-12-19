@@ -153,12 +153,16 @@ def choose_presentation(spec: dict, history: list[dict],
     # 近期使用計分：最近一集權重最高，往前遞減
     score: dict[str, float] = {}
     type_score: dict[str, float] = {}
+    type_count: dict[str, int] = {}
+    last_used_age: dict[str, int] = {}
     for age, entry in enumerate(reversed(history or [])):
         weight = 1.0 / (age + 1)
         for combo in entry.get("combos") or []:
             score[combo] = score.get(combo, 0.0) + weight
             _t = combo.split("/")[0]
             type_score[_t] = type_score.get(_t, 0.0) + weight
+            type_count[_t] = type_count.get(_t, 0) + 1
+            last_used_age.setdefault(_t, age)
     candidates = []
     for rank, chart_type in enumerate(options):
         for lrank, layout in enumerate(LAYOUTS):
@@ -192,8 +196,17 @@ def choose_presentation(spec: dict, history: list[dict],
             # 類型層級也輪替（Mo 2026-12-19：真的輪、不是假的寫死）。
             # 只罰 combo 時前四集同類型只換版面，看起來還是同一支；
             # 類型歷史罰分讓圖表種類本身跨集換，版面同集分散。
+            # 長期未用加權（Mo 2026-12-19：全部技巧輪流用，
+            # 學新忘舊/固定那幾項禁止）：從未用或越久沒用，
+            # 罰分越低，確保每個技巧遲早被排到；總次數也計入，
+            # 分布拉平，不讓熱門技巧長期霸榜。成效差只降頻
+            # （歷史罰分自然調節），技巧永不從庫中移除。
+            _stale = last_used_age.get(chart_type, 99)
+            _stale_bonus = min(_stale, 12) * 1.2
             penalty = (score.get(combo, 0.0) * 10
                        + type_score.get(chart_type, 0.0) * 5
+                       + type_count.get(chart_type, 0) * 0.35
+                       - _stale_bonus
                        + 1.5 * sum(1 for c in used_list
                                    if "/" in c
                                    and c.split("/")[1] == layout))
@@ -228,7 +241,7 @@ def load_history(path) -> list[dict]:
 
 
 def record_history(path, date_str: str, combos: list[str],
-                   keep: int = 14) -> list[dict]:
+                   keep: int = 40) -> list[dict]:
     history = [h for h in load_history(path) if h.get("date") != date_str]
     history.append({"date": date_str, "combos": list(combos)})
     history = history[-keep:]

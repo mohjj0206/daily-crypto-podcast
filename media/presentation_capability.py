@@ -119,7 +119,15 @@ def resolve_story_line(line=None) -> str:
     return "story"
 
 
+# 版型別名（Mo 2026-12-19 輪替擴及所有版型）：新手課程走
+# 好書左視覺右條列子集、喵懂幣圈走教學子集，各自有獨立
+# 歷史檔（presentation_history_beginner.json /
+# _miaodong.json），不與好書/教學互相污染輪替。
+LINE_ALIASES = {"beginner": "book", "miaodong": "tutorial"}
+
+
 def line_techniques(line: str) -> tuple[str, ...]:
+    line = LINE_ALIASES.get(line, line)
     if line not in LINE_TECHNIQUES:
         raise ValueError(f"未知產線 {line!r}，可用：{sorted(LINE_TECHNIQUES)}")
     return LINE_TECHNIQUES[line]

@@ -184,7 +184,7 @@ def load_line_history(line: str) -> list[dict]:
 
 
 def record_line_history(line: str, date_str: str, combos: list[str],
-                        keep: int = 14) -> list[dict]:
+                        keep: int = 40) -> list[dict]:
     history = [h for h in load_line_history(line)
                if h.get("date") != date_str]
     history.append({"date": date_str, "combos": list(combos)})

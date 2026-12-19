@@ -73,3 +73,61 @@ def validate_scene(scene: dict) -> list[str]:
     if scene.get("transition") not in (None, "hard_cut"):
         v.append("轉場須硬切克制")
     return v
+
+# 2026-12-19 學自一起學投資/投資家富士的新增技巧（Mo：只增不刪、
+# 不取代舊技巧、全部輪流用）。與 34 種圖表技巧並用：圖表技巧由
+# choose_presentation 輪替，這 10 項疊加技巧由 choose_overlay_
+# techniques 依歷史輪替，長期未用優先，確保每項都被排到。
+LEARNED_TECHNIQUES = {
+    "full_frame_material": "滿版素材打底（一句旁白一畫面）",
+    "indicator_big_title": "指標中央大標命名（英文名＋中文譯名）",
+    "chart_emphasis_trio": "圖表強調三工具（紅框/紅箭頭/黃結論框）",
+    "split_screen_compare": "左右分屏對照（過去vs現在）",
+    "metaphor_scene": "場景比喻字面化",
+    "simplified_redraw": "重畫簡化圖（只留關鍵數字逐個彈出）",
+    "table_crop_circle": "表格裁切放大＋紅圈圈關鍵值",
+    "new_element_per_line": "每句新元素進場（3-6秒一景）",
+    "fixed_subtitle_sync": "字幕固定樣式置底關鍵詞同步",
+    "storyboard_alignment": "分鏡逐句對齊檢查",
+}
+
+
+def choose_overlay_techniques(history, count: int = 3,
+                              used_this_episode=None) -> list[str]:
+    """疊加技巧輪替：歷史越久未用/從未用越優先，同集不重複。
+
+    history 同 presentation 歷史格式，combos 可含技巧名本身或
+    combo 字串。決定性選擇，GitHub 可重現。"""
+    last_age: dict[str, int] = {}
+    total: dict[str, int] = {}
+    for age, entry in enumerate(reversed(history or [])):
+        for combo in entry.get("combos") or []:
+            name = str(combo).split("/")[0]
+            if name in LEARNED_TECHNIQUES:
+                last_age.setdefault(name, age)
+                total[name] = total.get(name, 0) + 1
+    used = set(used_this_episode or [])
+    ranked = sorted(
+        (t for t in LEARNED_TECHNIQUES if t not in used),
+        key=lambda t: (-min(last_age.get(t, 99), 99),
+                       total.get(t, 0), t))
+    return ranked[:count]
+
+
+def technique_inventory(history=None) -> dict:
+    """技巧盤點：總數、每項使用次數/最近使用集數、從未用清單。
+
+    34 圖表技巧在 scene_engine.presentation.ALL_TECHNIQUES，
+    此處盤點疊加技巧；合併盤點見 docs/PRESENTATION_TECHNIQUES.md。
+    """
+    counts = {t: 0 for t in LEARNED_TECHNIQUES}
+    last = {}
+    for age, entry in enumerate(reversed(history or [])):
+        for combo in entry.get("combos") or []:
+            name = str(combo).split("/")[0]
+            if name in counts:
+                counts[name] += 1
+                last.setdefault(name, age)
+    return {"total": len(LEARNED_TECHNIQUES), "counts": counts,
+            "episodes_since_last_use": last,
+            "never_used": [t for t, c in counts.items() if c == 0]}
