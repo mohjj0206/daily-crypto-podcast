@@ -80,6 +80,27 @@ def _comparable_groups(numbers: list[SemanticNumber]) -> dict[str, list[Semantic
 
 
 def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
+    """組 chart_spec 並過濾泛用／裸數字 series 標籤（意義閘門自癒）。
+
+    標籤講不出意義的條目直接不上卡（Mo 2026-12-18），而不是組完
+    才被 presentation gate 整集擋公開（2026-12-19 run
+    50439615566 scene 61）。過濾後條目不足以成圖就回 None 降級。
+    """
+    spec = _chart_spec_raw(numbers, segment)
+    if not spec:
+        return None
+    from media.meaning_gate import is_meaningless_label
+    series = [row for row in spec.get("series") or []
+              if not is_meaningless_label(row.get("label"))]
+    minimum = 1 if spec.get("chart_type") in ("index_gauge", "price_change") else 2
+    if len(series) < minimum:
+        return None
+    spec = dict(spec)
+    spec["series"] = series
+    return spec
+
+
+def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     """由語意數字組 chart_spec；組不出來回 None（降級，不編數字）。"""
     source_note = audience_source_note(segment)
     index_nums = [n for n in numbers if n.kind == KIND_INDEX]
@@ -299,17 +320,21 @@ def presentation_spec_for_scene(scene: dict) -> dict:
     title = str(bignum.get("title_zh") or "").strip() or slide_title
     numbers = scene.get("numbers") or []
     series = []
+    from media.meaning_gate import is_meaningless_label
     for n in numbers[:3]:
         if isinstance(n, dict) and n.get("label_zh"):
             meaning = (n.get("context_zh") or "").strip()
-            if not meaning:
-                continue  # 無意義數字不上卡（Mo 2026-12-18）
+            if is_meaningless_label(meaning):
+                continue  # 無意義／泛用標籤數字不上卡（Mo 2026-12-18）
             series.append({
                 "label": meaning,
                 "value": n.get("value"), "display": n.get("label_zh"),
                 "highlight": not series})
-    if not series and bignum.get("value") is not None:
-        series = [{"label": title or "關鍵數字",
+    if not series and bignum.get("value") is not None \
+            and not is_meaningless_label(title):
+        # 標題本身講不出意義（如「關鍵數字」）就不組數字卡，
+        # 落到下方文字卡，不讓泛用標籤擋整集公開。
+        series = [{"label": title,
                    "value": bignum.get("value"),
                    "display": bignum.get("display"), "highlight": True}]
     if series:
