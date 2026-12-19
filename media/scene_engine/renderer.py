@@ -74,18 +74,26 @@ def _text_spec(scene, slide_title):
     """幕上文字：只用旁白抽到的數字，標題取素材實體或圖表標題。"""
     numbers = scene.get("numbers") or []
     lines = []
+    from media.meaning_gate import is_meaningless_line
     for n in numbers[:3]:
         label = n.get("label_zh") if isinstance(n, dict) else getattr(n, "label_zh", "")
         meaning = (n.get("context_zh") if isinstance(n, dict)
                    else getattr(n, "context_zh", "")) or ""
         # 意義＋數字（Mo 2026-12-18）：抽不到意義就不上卡，
         # 不再出現「BTC 2.816億」「1.379億」這種無法解讀的行。
+        # 意義本身是泛用詞（「市值 1,827億」）同樣不上卡，
+        # 在來源過濾，不讓 presentation gate 擋整集公開
+        # （2026-12-19 run 50439615566 scene 61）。
         if label and str(meaning).strip():
-            lines.append(f"{meaning} {label}")
+            line = f"{meaning} {label}"
+            if not is_meaningless_line(line):
+                lines.append(line)
     # 標題用編輯標題（slide_title），不用素材描述（「手機交易 App：手指
     # 滑動比特幣 K 線」是素材說明不是節目標題，2026-12-14 實幀抓到）。
     title = (scene.get("chart_spec") or {}).get("title_zh") \
         or slide_title or ""
+    if is_meaningless_line(title):
+        title = slide_title if not is_meaningless_line(slide_title) else ""
     kicker = "" if str(title) == (slide_title or "") else (slide_title or "")
     return {"kicker": kicker[:18], "title": str(title)[:24],
             "lines": lines}
