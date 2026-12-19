@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "27483ae4ed42b62cb8f7516e1e46afe29d76b3a40be8d93e310c824d4276095b",
+  "source_sha256": "2cdfd9a654c0ee6b9f59f15b8ffd5301381f1cc424494ad5a3f359ccad9369ae",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -805,13 +805,13 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "ＭＡＸ的官方網站是 max.maicoin.com，營運公司是現代財富科技股份有限公司，屬於ＭａｉＣｏｉｎ集團。官方網站寫著，從二零一八年開始在台灣提供服務。",
-      "narration_text": "ＭＡＸ的官方網站是 max.maicoin.com，營運公司是現代財富科技股份有限公司，屬於ＭａｉＣｏｉｎ集團。官方網站寫著，從二零一八年開始在台灣提供服務。",
+      "anchor_text": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
+      "narration_text": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "ＭＡＸ的官方網站是 max.maicoin.com，營運公司是現代財富科技股份有限公司，屬於ＭａｉＣｏｉｎ集團。官方網站寫著，從二零一八年開始在",
+        "headline": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
         "points": [
           "核心概念",
           "制度背景",
@@ -905,13 +905,13 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "這裡要講清楚：完成洗錢防制登記，代表它被納入台灣的防洗錢監管，不是金管會保證你的錢不會虧，更不是保證獲利。登記是入場券，不是保險。",
-      "narration_text": "這裡要講清楚：完成洗錢防制登記，代表它被納入台灣的防洗錢監管，不是金管會保證你的錢不會虧，更不是保證獲利。登記是入場券，不是保險。",
+      "anchor_text": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
+      "narration_text": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "這裡要講清楚：完成洗錢防制登記，代表它被納入台灣的防洗錢監管，不是金管會保證你的錢不會虧，更不是保證獲利。登記是入場券，不是保險。",
+        "headline": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
         "points": [
           "cryptocurrency"
         ],
@@ -972,29 +972,27 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 6,
       "host": "B",
-      "anchor_text": "ＭＡＸ官網二零二六年十二月查閱時寫著，新台幣資產由遠東國際商業銀行信託保管，也通過ＩＳＯ二七零零一資訊安全認證。這是官方說法，你可以自己上官網核對。",
-      "narration_text": "ＭＡＸ官網二零二六年十二月查閱時寫著，新台幣資產由遠東國際商業銀行信託保管，也通過ＩＳＯ二七零零一資訊安全認證。這是官方說法，你可以自己上官網核對。",
+      "anchor_text": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
+      "narration_text": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "ＭＡＸ官網二零二六年十二月查閱時寫著，新台幣資產由遠東國際商業銀行信託保管，也通過ＩＳＯ二七零零一資訊安全認證。這是官方說法，你可以自己上官網核",
+        "headline": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
         "points": [
           "banking",
-          "cybersecurity",
           "cryptocurrency"
         ],
         "key_terms": [
           "banking",
-          "cybersecurity",
           "cryptocurrency"
         ],
-        "visual_prompt": "banking global finance monetary system cybersecurity data security server cryptocurrency wallet digital asset custody",
+        "visual_prompt": "banking global finance monetary system cryptocurrency wallet digital asset custody",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "banking global finance monetary system cybersecurity data security server cryptocurrency wallet digital asset custody",
+      "broll_query": "banking global finance monetary system cryptocurrency wallet digital asset custody",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "beginner_btc_03_c3_p06"
@@ -1009,13 +1007,13 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "查證的方法很簡單：自己輸入官方網址，不要點別人傳來的連結；到金管會證期局網站，找完成洗錢防制登記的名單，核對公司名字。這兩步做完，你才算真的認識這個平台。",
-      "narration_text": "查證的方法很簡單：自己輸入官方網址，不要點別人傳來的連結；到金管會證期局網站，找完成洗錢防制登記的名單，核對公司名字。這兩步做完，你才算真的認識這個平台。",
+      "anchor_text": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
+      "narration_text": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "查證的方法很簡單：自己輸入官方網址，不要點別人傳來的連結；到金管會證期局網站，找完成洗錢防制登記的名單，核對公司名字。這兩步做完，你才算真的認識",
+        "headline": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1043,13 +1041,13 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 8,
       "host": "B",
-      "anchor_text": "補一個官方資訊：二零二五年一月起，ＭａｉＣｏｉｎ ＯＮＥ帳號上線，註冊一次就能同時使用ＭａｉＣｏｉｎ和ＭＡＸ兩個平台；但等級二的銀行驗證，兩個平台要分別完成。",
-      "narration_text": "補一個官方資訊：二零二五年一月起，ＭａｉＣｏｉｎ ＯＮＥ帳號上線，註冊一次就能同時使用ＭａｉＣｏｉｎ和ＭＡＸ兩個平台；但等級二的銀行驗證，兩個平台要分別完成。",
+      "anchor_text": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
+      "narration_text": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "補一個官方資訊：二零二五年一月起，ＭａｉＣｏｉｎ ＯＮＥ帳號上線，註冊一次就能同時使用ＭａｉＣｏｉｎ和ＭＡＸ兩個平台；但等級二的銀行驗證，兩個平",
+        "headline": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
         "points": [
           "banking"
         ],
@@ -1075,6 +1073,108 @@
       "chapter": 3,
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
+      "narration_text": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "slide_content": {
+        "headline": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c3_p09"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p10",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "所以意思是，廣告說自己合法不算，名單上有才算？",
+      "narration_text": "所以意思是，廣告說自己合法不算，名單上有才算？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "slide_content": {
+        "headline": "所以意思是，廣告說自己合法不算，名單上有才算？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c3_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p11",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "對，本喵就是這個意思。",
+      "narration_text": "對，本喵就是這個意思。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "slide_content": {
+        "headline": "對，本喵就是這個意思。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c3_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p12",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "paragraph_index": 12,
       "host": "A",
       "anchor_text": "我整理一下：公司查得到、登記查得到、官網自己輸入，這樣才註冊。對嗎？",
       "narration_text": "我整理一下：公司查得到、登記查得到、官網自己輸入，這樣才註冊。對嗎？",
@@ -1104,11 +1204,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c3_p10",
+      "id": "beginner_btc_03_c3_p13",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 10,
+      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
       "narration_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
