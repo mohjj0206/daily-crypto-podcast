@@ -419,9 +419,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                  min_real_ratio: float = 0.6,
                  max_reuse: int = 1,
                  presentation_history: list[dict] | None = None,
-                 asset_history: list[dict] | None = None) -> dict:
-    """回傳 {scenes, stats, violations}。scenes 為幕計畫 list[dict]。"""
+                 asset_history: list[dict] | None = None,
+                 today_str: str | None = None) -> dict:
+    """回傳 {scenes, stats, violations}。scenes 為幕計畫 list[dict]。
+
+    today_str：同日未公開嘗試的 history entry 不計入跨集輪替與
+    overlap（2026-12-19 二次擋下根因，見 material_system.
+    exclude_same_day）。renderer 拿不到 publish 結果、history 又在
+    gate 前寫入，故在規劃與 gate 計算層排除同日，是最小正確修法。
+    """
     segments = list(segments or [])
+    if today_str:
+        from media.material_system import exclude_same_day
+        asset_history = exclude_same_day(asset_history, today_str)
+        presentation_history = exclude_same_day(
+            presentation_history, today_str)
     # 同一分鏡（slide）的主題文字：抽象旁白（「費率貼地的好處是…」）本身
     # 沒有具體關鍵字時，用同主題上下文選材，而不是硬湊無關影片或降級
     # 靜態大字（Mo 2026-12-14 否決硬湊素材）。
@@ -472,7 +484,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         return text + " " + " ".join(tags) if tags else text
 
     def pick_match(text: str, prev_asset_id: str | None,
-                   *, allow_weak: bool = False):
+                   *, allow_weak: bool = False,
+                   strict_non_recent: bool = False):
         if library is None or len(library) == 0:
             return None
         exclude = {aid for aid, count in usage.items() if count >= max_reuse}
@@ -482,7 +495,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                                 exclude_ids=exclude | recent_ids,
                                 limit=12,
                                 min_score=3 if allow_weak else 6)
-        if not matches:  # 近 3 集全排除配不到才放行舊素材
+        if not matches and not strict_non_recent:
+            # 近 3 集全排除配不到才放行舊素材（strict 時不放行，
+            # overlap 預算自癒專用：寧可降級也不再用 recent）
             matches = library.match(_match_text(text), exclude_ids=exclude,
                                     limit=12,
                                     min_score=3 if allow_weak else 6)
@@ -503,7 +518,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         return best
 
     def category_match(text: str, slide_title: str = "",
-                       exclude_ids=(), _allow_recent: bool = False) -> Match | None:
+                       exclude_ids=(), _allow_recent: bool = False,
+                       strict_non_recent: bool = False) -> Match | None:
         """同主題類別擴大匹配：未用素材中類別與本幕主題相符者。
 
         特定人物/機構（person/entity_specific）未被旁白提及時不靠
@@ -553,7 +569,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             candidates.append((-score, recent_penalty.get(item.id, 0.0),
                                item.id, item, sorted(overlap)))
         if not candidates:
-            if not _allow_recent and recent_ids:
+            if not _allow_recent and recent_ids and not strict_non_recent:
                 return category_match(text, slide_title, exclude_ids,
                                       _allow_recent=True)
             return None
@@ -564,7 +580,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
 
     def pick_expanded(text: str, segment: dict,
                       prev_asset_id: str | None,
-                      exclude_ids=()) -> tuple[Match | None, str]:
+                      exclude_ids=(),
+                      strict_non_recent: bool = False) -> tuple[Match | None, str]:
         """降級前擴大匹配：弱關鍵字 -> 同分鏡主題 -> 類別標籤。
 
         素材庫未用完前不應大量降級 bignum（Mo 2026-12-15）；每一層
@@ -581,23 +598,27 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return match.has_entity_hit or not (
                 cats & {"person", "entity_specific"})
 
-        weak = pick_match(text, prev_asset_id, allow_weak=True)
+        weak = pick_match(text, prev_asset_id, allow_weak=True,
+                          strict_non_recent=strict_non_recent)
         if usable(weak):
             return weak, "downgrade_weak_match"
         topic_text = slide_texts.get(segment.get("slide"), "")
         if topic_text and topic_text != text:
-            weak = pick_match(topic_text, prev_asset_id, allow_weak=True)
+            weak = pick_match(topic_text, prev_asset_id, allow_weak=True,
+                              strict_non_recent=strict_non_recent)
             if usable(weak):
                 return weak, "topic_inherit"
         match = category_match(text, slide_title,
                                exclude_ids={prev_asset_id, *exclude_ids}
-                               - {None})
+                               - {None},
+                               strict_non_recent=strict_non_recent)
         if match:
             return match, "category_match"
         if topic_text and topic_text != text:
             match = category_match(topic_text, slide_title,
                                    exclude_ids={prev_asset_id, *exclude_ids}
-                                   - {None})
+                                   - {None},
+                                   strict_non_recent=strict_non_recent)
             if match:
                 return match, "topic_category_match"
         return None, ""
@@ -938,6 +959,85 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                     "no_more_matching_material")
             run_start = None
 
+    # ---- 約束 6：素材 overlap 預算自癒（2026-12-19 二次擋下）----
+    # 近 3 集重用 >25% 會被 publish gate 擋公開；過去 planner 配不到
+    # 非 recent 就放行 recent、renderer 又只在缺素材/占比不足時補
+    # fresh，overlap 超標無人自癒、整集渲完才被擋。這裡在規劃層
+    # 保證預算：超標時逐幕把 recent 幕換成非 recent 弱匹配/類別
+    # 素材（strict，不放行 recent）；換不到才降級為有意義標籤的
+    # bignum 卡（不連續成串、真實占比留緩衝、第一幕不降級）。
+    # 門檻不放寬；真的降不下來明列 violation 交 gate 裁決。
+    from media.material_system import ASSET_OVERLAP_MAX as _OVERLAP_MAX
+    overlap_budget_actions: list[str] = []
+
+    def _overlap_now() -> tuple[int, int]:
+        ids = [s["asset_id"] for s in scenes if s.get("asset_id")]
+        return sum(1 for a in ids if a in recent_ids), len(ids)
+
+    _recent_before, _total_before = _overlap_now()
+    asset_overlap_before_budget = (
+        _recent_before / _total_before if _total_before else 0.0)
+    if recent_ids:
+        for _ in range(len(scenes) + 1):
+            recent_n, total_n = _overlap_now()
+            if not total_n or recent_n / total_n <= _OVERLAP_MAX:
+                break
+            candidates = [s for s in scenes
+                          if s.get("asset_id") in recent_ids]
+            # 實體命中幕最後動（換掉會失去具名畫面）；其餘短幕優先
+            # （降級時真實占比損失最小）。
+            candidates.sort(key=lambda s: (
+                "entity_hit" in (s.get("reason") or ""),
+                s["duration_sec"], s["index"]))
+            progressed = False
+            for scene in candidates:
+                neighbors = {scenes[j]["asset_id"]
+                             for j in (scene["index"] - 1,
+                                       scene["index"] + 1)
+                             if 0 <= j < len(scenes)
+                             and scenes[j]["asset_id"]}
+                best, how = pick_expanded(
+                    scene["text"], scene["_segment"], None,
+                    exclude_ids=neighbors, strict_non_recent=True)
+                if best and best.item.id not in recent_ids:
+                    release_material(scene)
+                    assign_material(
+                        scene, best,
+                        f"overlap_budget_replace:{how}:"
+                        f"{','.join(best.reasons)}")
+                    overlap_budget_actions.append(
+                        f"scene{scene['index']}:replace:{best.item.id}")
+                    progressed = True
+                    break
+            if progressed:
+                continue
+            for scene in candidates:
+                if scene["index"] == 0:
+                    continue  # 第一幕必須真實素材，不降級
+                idx = scene["index"]
+                if any(0 <= j < len(scenes) and scenes[j]["scene_type"]
+                       in ("chart", "bignum")
+                       for j in (idx - 1, idx + 1)):
+                    continue  # 降級會形成連續卡串，換下一幕
+                total_dur = sum(s["duration_sec"] for s in scenes) or 1.0
+                if (real_ratio()
+                        - scene["duration_sec"] / total_dur
+                        < min_real_ratio + 0.05):
+                    continue  # 真實占比緩衝不足，不降級
+                convert_to_bignum_or_photo(scene, "overlap_budget_downgrade")
+                overlap_budget_actions.append(
+                    f"scene{idx}:downgrade_bignum")
+                progressed = True
+                break
+            if not progressed:
+                break
+        recent_n, total_n = _overlap_now()
+        if total_n and recent_n / total_n > _OVERLAP_MAX:
+            violations.append(
+                f"asset_overlap_above_budget:{recent_n}/{total_n}"
+                f"={recent_n / total_n:.2f}>{_OVERLAP_MAX}:"
+                "no_non_recent_material")
+
     # ---- 呈現輪替（Mo 2026-12-14 19:52；2026-12-15 全覆蓋）：
     # 所有 chart/bignum 幕都進輪替，含無 value 的降級文字卡（舊邏輯
     # 只給有 value 者，19 幕 presentation=None 反覆白底關鍵數字卡）。
@@ -1047,6 +1147,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             and "fresh_daily" in (sc["asset"].get("categories") or [])),
         "recent_reused_count": sum(
             1 for sc in scenes if sc.get("asset_id") in recent_ids),
+        "asset_overlap_before_budget": asset_overlap_before_budget,
+        "overlap_budget_actions": overlap_budget_actions,
         "collected_asset_count": sum(
             1 for sc in scenes if sc.get("asset")
             and "collected_library" in (sc["asset"].get("categories") or [])),
@@ -1078,9 +1180,11 @@ def plan_scenes(segments: list[dict], library: Library | None, *,
                 min_real_ratio: float = 0.6,
                 max_reuse: int = 1,
                 presentation_history: list[dict] | None = None,
-                asset_history: list[dict] | None = None) -> list[dict]:
+                asset_history: list[dict] | None = None,
+                today_str: str | None = None) -> list[dict]:
     """幕計畫 list[dict]（需要 stats/violations 時用 plan_episode）。"""
     return plan_episode(segments, library, min_real_ratio=min_real_ratio,
                         max_reuse=max_reuse,
                         presentation_history=presentation_history,
-                        asset_history=asset_history)["scenes"]
+                        asset_history=asset_history,
+                        today_str=today_str)["scenes"]
