@@ -131,3 +131,80 @@ def technique_inventory(history=None) -> dict:
     return {"total": len(LEARNED_TECHNIQUES), "counts": counts,
             "episodes_since_last_use": last,
             "never_used": [t for t, c in counts.items() if c == 0]}
+
+# 2026-12-19 學習模組四函式併入（Mo 同意繼續處理 repo 做完）：
+# storyboard_alignment_check / draw_emphasis / simplified_redraw_plan /
+# keyword_sync_reveal，學自一起學投資與投資家富士。
+RED = (230, 40, 40)
+YELLOW = (255, 210, 0)
+
+
+def storyboard_alignment_check(scenes, max_scene_sec=6.0, min_scene_sec=2.5):
+    """scenes: [{narration, visual, duration}]。回傳問題清單（空=合格）。
+    規則：一句旁白一畫面（每景恰一句）、3-6 秒一景、畫面不得空、
+    相鄰版型不得相同（輪替）。"""
+    problems = []
+    prev_layout = None
+    for i, s in enumerate(scenes):
+        text = (s.get("narration") or "").strip()
+        if not text:
+            problems.append(f"scene{i}: 無旁白")
+        if text.count("。") + text.count("！") + text.count("？") > 1:
+            problems.append(f"scene{i}: 一景多句，違反一句一畫面")
+        if not (s.get("visual") or "").strip():
+            problems.append(f"scene{i}: 無畫面元素")
+        d = float(s.get("duration") or 0)
+        if d > max_scene_sec:
+            problems.append(f"scene{i}: {d:.1f}s 超過 {max_scene_sec}s 一景上限")
+        if 0 < d < min_scene_sec:
+            problems.append(f"scene{i}: {d:.1f}s 太短看不清")
+        layout = s.get("layout")
+        if layout and layout == prev_layout:
+            problems.append(f"scene{i}: 版型與上一景相同未輪替")
+        prev_layout = layout
+    return problems
+
+
+def keyword_sync_reveal(narration, keywords, duration):
+    """依關鍵詞在旁白中的位置比例，算出揭露時刻（秒）。
+    字幕黃字與畫面元素在同一時刻出現＝同步。"""
+    out = []
+    n = max(len(narration), 1)
+    for kw in keywords:
+        pos = narration.find(kw)
+        if pos < 0:
+            continue
+        out.append({"keyword": kw, "at_sec": round(duration * pos / n, 2)})
+    return sorted(out, key=lambda x: x["at_sec"])
+
+
+def simplified_redraw_plan(points, keep=3):
+    """簡化重畫：只留關鍵數字（首、極值、尾），其餘捨棄；
+    回傳逐個彈出順序（每 0.8 秒一個）。"""
+    if len(points) <= keep:
+        chosen = list(points)
+    else:
+        idx = {0, len(points) - 1,
+               max(range(len(points)), key=lambda i: points[i][1]),
+               min(range(len(points)), key=lambda i: points[i][1])}
+        chosen = [points[i] for i in sorted(idx)][:keep + 1]
+    return [{"label": l, "value": v, "pop_at_sec": round(0.8 * i, 2)}
+            for i, (l, v) in enumerate(chosen)]
+
+
+def draw_emphasis(draw, kind, box, text="", font=None):
+    """圖表三強調。box=(x0,y0,x1,y1)。
+    range_box 紅框區間；arrow 紅箭頭指向；conclusion 黃結論框。"""
+    x0, y0, x1, y1 = box
+    if kind == "range_box":
+        draw.rectangle(box, outline=RED, width=6)
+    elif kind == "arrow":
+        draw.line([(x0, y1), (x1, y0)], fill=RED, width=8)
+        draw.polygon([(x1, y0), (x1 - 34, y0 + 6), (x1 - 6, y0 + 34)], fill=RED)
+    elif kind == "conclusion":
+        draw.rectangle(box, fill=YELLOW)
+        if text and font:
+            draw.text(((x0 + x1) / 2, (y0 + y1) / 2), text,
+                      fill=(20, 20, 20), font=font, anchor="mm")
+    else:
+        raise ValueError(kind)
