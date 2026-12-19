@@ -37,7 +37,14 @@ WORK_DIR = "scene_engine_work"
 
 
 def _run(cmd, cwd=None):
-    subprocess.run(cmd, check=True, capture_output=True, text=True, cwd=cwd)
+    # stderr 必須帶進例外：capture 後只丟 CalledProcessError 會把
+    # ffmpeg 真正的錯誤訊息吞掉（2026-12-20 run 261 教訓）。
+    result = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"command failed ({result.returncode}): {cmd!r}\n"
+            f"stderr tail:\n{(result.stderr or '')[-3000:]}")
+    return result
 
 
 def _probe(path):
@@ -786,9 +793,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 _src, max(0.0, _at - 0.05), trans_dur, _trans_clip,
                 width=W, height=H, fps=FPS)
             _combined = os.path.join(WORK_DIR, "opening_insert.mp4")
+            _norm = (f"scale={W}:{H},setsar=1,fps={FPS},"
+                     "format=yuv420p,setpts=PTS-STARTPTS")
             _run(["ffmpeg", "-y", "-v", "error", "-i", _trans_clip,
                   "-i", "intro_body.mp4", "-filter_complex",
-                  "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]",
+                  f"[0:v]{_norm}[a];[1:v]{_norm}[b];"
+                  "[a][b]concat=n=2:v=1:a=0[v]", "-map", "[v]",
                   "-r", str(FPS), "-c:v", "libx264", "-preset",
                   "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
                   "-an", _combined])
@@ -806,9 +816,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             make_resume_clip(_src, _at, resume_total, _resume_clip,
                              width=W, height=H, fps=FPS)
             _combined2 = os.path.join(WORK_DIR, "opening_insert2.mp4")
+            _norm2 = (f"scale={W}:{H},setsar=1,fps={FPS},"
+                      "format=yuv420p,setpts=PTS-STARTPTS")
             _run(["ffmpeg", "-y", "-v", "error", "-i", _insert_clip,
                   "-i", _resume_clip, "-filter_complex",
-                  "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]",
+                  f"[0:v]{_norm2}[a];[1:v]{_norm2}[b];"
+                  "[a][b]concat=n=2:v=1:a=0[v]", "-map", "[v]",
                   "-r", str(FPS), "-c:v", "libx264", "-preset",
                   "ultrafast", "-crf", "18", "-pix_fmt", "yuv420p",
                   "-an", _combined2])
