@@ -569,7 +569,7 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("person checking price chart laptop calculator notebook checklist desk", "process_flow"),
         ),
         "beginner_btc_03": (
-            ("taiwan bank counter customer identity verification documents smartphone", "evidence"),
+            ("bitcoin coin dark background finance", "evidence"),
             ("taipei city skyline taiwan flag government building official documents", "comparison"),
             ("person holding identity card passport documents desk preparation", "evidence"),
             ("smartphone registration form verification steps waiting clock", "comparison"),
