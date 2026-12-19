@@ -510,6 +510,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         print(f"[SceneEngine] 幕計畫 violations：{_plan['violations']}")
     _combos = [sc["presentation"]["combo"] for sc in scenes
                if sc.get("presentation")]
+    _combos += [f"{t}/overlay" for sc in scenes
+                for t in (sc.get("overlay_techniques") or [])]
     print(f"[SceneEngine] 呈現輪替：{_combos}（歷史 {len(_history)} 集）")
     _used_assets = [sc["asset_id"] for sc in scenes if sc.get("asset_id")]
     print(f"[SceneEngine] 素材使用（每項應只出現一次）：{_used_assets}")
