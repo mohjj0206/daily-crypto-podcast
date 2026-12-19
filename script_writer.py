@@ -642,6 +642,40 @@ def build_packaging_check(title, full_script, selection=None):
     }
 
 
+def repair_title_for_opening(ai_title, candidates, editorial_title, full_script):
+    """選用標題關鍵詞不在開頭口播時，改用其他合格候選／總編輯標題。
+
+    包裝標題在寫稿前選定，Gemini 寫稿未必把鉤子原句放進開頭
+    （2026-12-19 run 50439615566：標題「恐慌指數摜破12！空頭真的
+    勝券在握了嗎？」開頭口播沒有這兩組關鍵詞，整集被 publish
+    gate 擋下未公開）。不放寬一致性閘門：依序試其他包裝候選與
+    總編輯標題，第一個通過一致性＋無誇大＋無聳動者採用；全不
+    過就保留原標題，讓閘門照常擋下（文不對題不得公開）。
+    回傳 (title, repaired_from_or_None)。
+    """
+    def _passes(title):
+        title = str(title or "").strip()
+        return bool(title) and \
+            check_title_content_consistency(title, full_script)["ok"] and \
+            check_title_overpromise(title)["ok"] and \
+            check_title_no_hype(title)["ok"]
+
+    if _passes(ai_title):
+        return ai_title, None
+    pool = []
+    for item in candidates or []:
+        if isinstance(item, dict):
+            pool.append(item.get("title"))
+        else:
+            pool.append(item)
+    pool.append(editorial_title)
+    for title in pool:
+        title = str(title or "").strip()
+        if title and title != ai_title and _passes(title):
+            return title, ai_title
+    return ai_title, None
+
+
 def load_cached_script():
     if not reuse_script_enabled() or not os.path.isfile(SCRIPT_CACHE_PATH):
         return None
@@ -1179,6 +1213,7 @@ def generate_script(mdata, dca_data, config):
 【反方證據與替代解釋】{editorial_brief.get('counter_evidence') or '依現有資料審慎檢查，不可捏造反方。'}
 【尚未確認的關鍵未知】{editorial_brief.get('unknowns') or '只標示會實質影響結論的未知，不補造數據。'}
 【開場鉤子】{editorial_brief.get('opening_hook')}
+【包裝標題與鉤子｜硬性】本集標題已定為「{packaging_selection.get('title')}」，鉤子句是「{packaging_selection.get('hook')}」。開頭前兩句口播（約 30 秒內）必須原句或近原句講出鉤子句的關鍵詞與衝突數字（例如標題寫「恐慌指數摜破12」，開頭就要講「恐慌指數摜破12」這組詞），讓觀眾點進來立刻聽到標題承諾的內容；鉤子的疑問必須在片中真的回答。不得只講同義改寫、不得把鉤子關鍵詞拖到後段才出現。
 【開頭重排｜留存規則】{OPENING_CONCLUSION_RULE}
 【雙主播口頭禪】{catchphrase_line}
 【雙主持人互動節奏｜HOST_PERSONA_BIBLE 第 4 節】
@@ -1402,6 +1437,12 @@ def generate_script(mdata, dca_data, config):
     ai_title = silence_gap_leaks(sanitize_text(packaging_selection.get("title") or editorial_brief.get("title") or editorial_lead or "加密市場焦點調查"))
     if not ai_title:
         ai_title = editorial_lead or "加密市場焦點調查"
+    ai_title, _repaired_from = repair_title_for_opening(
+        ai_title, packaging_selection.get("candidates"),
+        editorial_brief.get("title"), full_script)
+    if _repaired_from:
+        print(f"[Packaging] 選用標題關鍵詞未進開頭口播，改用通過一致性"
+              f"檢查的標題：{_repaired_from} -> {ai_title}")
     video_title = f"【{BRAND_NAME}】{ai_title} ({today_str})"
 
     slide_24h_conditions = _pad_slide_week(editorial_brief.get("slide_week"), mdata)
