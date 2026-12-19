@@ -568,6 +568,14 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("smartphone scam warning phishing message fraud alert elderly phone", "evidence"),
             ("person checking price chart laptop calculator notebook checklist desk", "process_flow"),
         ),
+        "beginner_btc_03": (
+            ("taiwan bank counter customer identity verification documents smartphone", "process_flow"),
+            ("taipei city skyline taiwan flag government building official documents", "evidence"),
+            ("person holding identity card passport documents desk preparation", "process_flow"),
+            ("smartphone registration form verification steps waiting clock", "process_flow"),
+            ("phishing scam warning smartphone fraud alert security lock", "evidence"),
+            ("person checking official website laptop checklist notebook desk", "process_flow"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
