@@ -55,6 +55,8 @@ runs:
           assets/presentation_history_shorts.json
           assets/presentation_history_tutorial.json
           assets/presentation_history_laomo.json
+          assets/presentation_history_miaodong.json
+          assets/presentation_history_beginner.json
           assets/asset_usage_history.json
           assets/asset_usage_ledger.json
           assets/video_registry.json
