@@ -85,7 +85,7 @@ PHOTO_MAX_RATIO = 0.45
 
 
 def presentation_gate_reasons(scenes, violations=None, asset_history=None,
-                              presentation_history=None):
+                              presentation_history=None, today_str=None):
     """正式產出三斷言（Mo 2026-12-16）：回傳擋公開理由 list，空=通過。
 
     1. presentation 覆蓋率 100%：chart/bignum 幕全用技巧，
@@ -127,7 +127,7 @@ def presentation_gate_reasons(scenes, violations=None, asset_history=None,
         [s["asset_id"] for s in scenes if s.get("asset_id")],
         [(s.get("presentation") or {}).get("combo") for s in scenes
          if (s.get("presentation") or {}).get("combo")],
-        asset_history, presentation_history))
+        asset_history, presentation_history, today_str=today_str))
     return reasons
 
 
