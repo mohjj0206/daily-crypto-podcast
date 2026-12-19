@@ -16,5 +16,18 @@
       "chart_emphasis_trio/overlay",
       "fixed_subtitle_sync/overlay"
     ]
+  },
+  {
+    "date": "2026年12月20日",
+    "combos": [
+      "number_impact/full",
+      "ranking_list/left_chart_right_list",
+      "vs_cards/top_title_bottom_chart",
+      "checklist_card/full",
+      "full_frame_material/overlay",
+      "indicator_big_title/overlay",
+      "metaphor_scene/overlay",
+      "new_element_per_line/overlay"
+    ]
   }
 ]
