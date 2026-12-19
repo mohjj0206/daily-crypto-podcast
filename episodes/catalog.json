@@ -80,6 +80,20 @@
         "assets": "assets/book_deep_dive/beginner_btc_02",
         "output": "book_deep_dive_output/beginner_btc_02"
       }
+    },
+    {
+      "episode_id": "beginner_btc_03",
+      "series": "beginner_course",
+      "episode_number": 103,
+      "title_zh": "比特幣新手10堂課 第3堂：台灣交易所開戶：MAX實名認證全流程",
+      "title_original": "Bitcoin Beginner Course Lesson 3",
+      "author": "幣圈報報編輯部",
+      "status": "ready",
+      "paths": {
+        "episode": "episodes/beginner_btc_03",
+        "assets": "assets/book_deep_dive/beginner_btc_03",
+        "output": "book_deep_dive_output/beginner_btc_03"
+      }
     }
   ]
 }
