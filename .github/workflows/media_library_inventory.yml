@@ -52,7 +52,7 @@ jobs:
           records=[r for r in media_asset_library._read_records() if isinstance(r,dict)]
           def has_cjk(s): return bool(re.search(r'[\u4e00-\u9fff]', str(s or '')))
           stats=collections.Counter()
-          queries=collections.Counter(); orient=collections.Counter()
+          queries=collections.Counter(); orient=collections.Counter(); prov=collections.Counter(); mtype=collections.Counter()
           for r in records:
               stats['total']+=1
               if r.get('keywords'): stats['has_keywords']+=1
