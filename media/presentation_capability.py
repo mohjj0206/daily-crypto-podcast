@@ -27,6 +27,14 @@ from media.scene_engine import presentation as _pres
 
 ALL_TECHNIQUES = dict(_pres.ALL_TECHNIQUES)
 
+# 2026-12-19 疊加技巧接正式產線（Mo：全部技巧輪流用）：10 項
+# LEARNED_TECHNIQUES 與四函式由 presentation_techniques 提供，
+# choose_for_line 每幕選 1 項疊加並記入該線歷史，長期未用優先。
+from presentation_techniques import (  # noqa: E402
+    LEARNED_TECHNIQUES, choose_overlay_techniques,
+    draw_emphasis, keyword_sync_reveal, simplified_redraw_plan,
+    storyboard_alignment_check, technique_inventory)
+
 # 各線適合子集（型態區別不混用；子集外技巧不是不能畫，是版面不合）
 LINE_TECHNIQUES: dict[str, tuple[str, ...]] = {
     # 日報：全 34 種（scene_engine 既有輪替）
@@ -248,6 +256,15 @@ def choose_for_line(line: str, spec: dict, history=None,
             pick = dict(pick)
             pick["line"] = line
             _PROCESS_USED.setdefault(line, []).append(pick["combo"])
+            _used_overlay = [c.split("/")[0] for c in
+                             _PROCESS_USED.get(line) or []
+                             if c.endswith("/overlay")]
+            _overlay = choose_overlay_techniques(
+                history or [], count=1,
+                used_this_episode=_used_overlay)
+            pick["overlay_techniques"] = _overlay
+            for _t in _overlay:
+                _PROCESS_USED[line].append(f"{_t}/overlay")
             return pick
         used.append(pick["combo"])
     raise RuntimeError(f"{line} 子集內無可用技巧（spec 數據性質不合）")
