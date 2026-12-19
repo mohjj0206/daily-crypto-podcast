@@ -116,6 +116,8 @@ jobs:
             assets/production_learning_history.json
             assets/broll_learning_policy.json
             assets/presentation_history.json
+            assets/presentation_history_beginner.json
+            assets/presentation_history_miaodong.json
             assets/asset_usage_history.json
             assets/thumb_expression_history.json
             azure_usage.jsonl
@@ -283,6 +285,8 @@ jobs:
             ai_provider_usage.jsonl
             azure_usage.jsonl
             assets/presentation_history.json
+            assets/presentation_history_beginner.json
+            assets/presentation_history_miaodong.json
             assets/asset_usage_history.json
             assets/thumb_expression_history.json
             scene_plan.json
@@ -352,6 +356,8 @@ jobs:
             assets/production_learning_history.json
             assets/broll_learning_policy.json
             assets/presentation_history.json
+            assets/presentation_history_beginner.json
+            assets/presentation_history_miaodong.json
             assets/asset_usage_history.json
             assets/thumb_expression_history.json
             azure_usage.jsonl
