@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "1b44a84477b0ccf18ee6ded2cd28e39fb2d2c485177af1a25b77e4bf4cdbd4d9",
+  "source_sha256": "f55f2733cfeaec59dafdb87243024983ec193e030573a5f04303d1d537020bec",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -464,42 +464,40 @@
       "id": "beginner_btc_03_c2_p01",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "先用生活比喻想。交易所，就是買賣比特幣的市場櫃檯。台灣交易所的櫃檯，就開在你家門口：用新台幣、講中文、客服打得到電話。",
-      "narration_text": "先用生活比喻想。交易所，就是買賣比特幣的市場櫃檯。台灣交易所的櫃檯，就開在你家門口：用新台幣、講中文、客服打得到電話。",
+      "anchor_text": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
+      "narration_text": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "visual_title": "第一幕：為什麼先用台灣交易所",
       "slide_content": {
-        "headline": "先用生活比喻想。交易所，就是買賣比特幣的市場櫃檯。台灣交易所的櫃檯，就開在你家門口：用新台幣、講中文、客服打得到電話。",
+        "headline": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
         "points": [
-          "Bitcoin",
-          "cryptocurrency",
-          "financial"
+          "cryptocurrency"
         ],
         "key_terms": [
-          "Bitcoin",
-          "cryptocurrency",
-          "financial"
+          "cryptocurrency"
         ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform financial market price volatility trading",
+        "visual_prompt": "cryptocurrency exchange trading platform",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform financial market price volatility trading",
+      "broll_query": "cryptocurrency exchange trading platform",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
+      "existing_asset_ids": [
+        "beginner_btc_03_c2_p01"
+      ],
       "asset_status": "acquired_and_approved",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "beginner_btc_03_c2_p02",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 2,
       "host": "A",
       "anchor_text": "所以意思是，新手先在家門口把手續辦熟，再去遠的地方？",
@@ -532,7 +530,7 @@
       "id": "beginner_btc_03_c2_p03",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 3,
       "host": "B",
       "anchor_text": "對。你的錢本來就在台灣的銀行，用新台幣進出最直覺，不用先換匯、不用先懂英文介面，出問題也有台灣客服可以問。",
@@ -567,7 +565,7 @@
       "id": "beginner_btc_03_c2_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 4,
       "host": "B",
       "anchor_text": "更重要的是身分驗證。台灣交易所照台灣的洗錢防制規定，要求你用台灣身分證和本人銀行帳戶開戶。這聽起來麻煩，其實是保護：帳戶綁定本人，別人很難冒用。",
@@ -602,7 +600,7 @@
       "id": "beginner_btc_03_c2_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 5,
       "host": "A",
       "anchor_text": "那為什麼不能隨便找一個網路上看到的平台註冊？",
@@ -635,16 +633,16 @@
       "id": "beginner_btc_03_c2_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 6,
       "host": "B",
-      "anchor_text": "因為假平台最愛騙新手。名字取得很像、畫面做得很像，你把證件和錢交出去，就再也拿不回來。先選查得到公司、查得到登記的台灣平台，是第一道防線。",
-      "narration_text": "因為假平台最愛騙新手。名字取得很像、畫面做得很像，你把證件和錢交出去，就再也拿不回來。先選查得到公司、查得到登記的台灣平台，是第一道防線。",
+      "anchor_text": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
+      "narration_text": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "visual_title": "第一幕：為什麼先用台灣交易所",
       "slide_content": {
-        "headline": "因為假平台最愛騙新手。名字取得很像、畫面做得很像，你把證件和錢交出去，就再也拿不回來。先選查得到公司、查得到登記的台灣平台，是第一道防線。",
+        "headline": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
         "points": [
           "cryptocurrency"
         ],
@@ -668,7 +666,7 @@
       "id": "beginner_btc_03_c2_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 7,
       "host": "B",
       "anchor_text": "記住一個原則：能用新台幣、能查到台灣公司、能打客服電話的平台，才值得新手第一步。查不到這三樣，先停下來，不要註冊。",
@@ -701,7 +699,7 @@
       "id": "beginner_btc_03_c2_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 8,
       "host": "B",
       "anchor_text": "還有一個現實考量：稅務和資金來源證明。錢從台灣銀行進、回到台灣銀行，紀錄清清楚楚，將來要說明資金來源時，你拿得出完整紀錄，這對新手是很大的安心感。",
@@ -736,16 +734,16 @@
       "id": "beginner_btc_03_c2_p09",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 9,
-      "host": "A",
-      "anchor_text": "我複述一次：先台灣交易所，是因為台幣進出方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
-      "narration_text": "我複述一次：先台灣交易所，是因為台幣進出方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
+      "host": "B",
+      "anchor_text": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
+      "narration_text": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "visual_title": "第一幕：為什麼先用台灣交易所",
       "slide_content": {
-        "headline": "我複述一次：先台灣交易所，是因為台幣進出方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
+        "headline": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
         "points": [
           "cryptocurrency"
         ],
@@ -769,8 +767,74 @@
       "id": "beginner_btc_03_c2_p10",
       "episode_id": "beginner_btc_03",
       "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
       "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "先在家門口練熟，再走遠路。",
+      "narration_text": "先在家門口練熟，再走遠路。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：為什麼先用台灣交易所",
+      "slide_content": {
+        "headline": "先在家門口練熟，再走遠路。",
+        "points": [
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cryptocurrency exchange trading platform",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency exchange trading platform",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c2_p10"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p11",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
+      "paragraph_index": 11,
+      "host": "A",
+      "anchor_text": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
+      "narration_text": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：為什麼先用台灣交易所",
+      "slide_content": {
+        "headline": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
+        "points": [
+          "cryptocurrency"
+        ],
+        "key_terms": [
+          "cryptocurrency"
+        ],
+        "visual_prompt": "cryptocurrency exchange trading platform",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency exchange trading platform",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c2_p11"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p12",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：為什麼先用台灣交易所",
+      "paragraph_index": 12,
       "host": "B",
       "anchor_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
       "narration_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
