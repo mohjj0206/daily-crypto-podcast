@@ -5,14 +5,16 @@ import re
 # 引流 Shorts 硬上限（2026-12-19 連續三跑 46.3/47.4/55.7s 超標後定版）：
 # 成片 ≤45 秒＝旁白 ≤40 秒＋品牌片尾 1.8 秒＋緩衝。旁白字數依實測語速
 # 換算（250 字≈53.9s → 約 4.6 字/秒），硬上限 185 字、目標 170 字。
-SHORT_TARGET_SECONDS = 45.0
+# 注意：SHORT_TARGET/CTA/BRAND_OUTRO 是喵懂・好書引流線共用規格
+# （60s／CTA 10s），不得改動；日報 ≤45s 用下方 SHORT_MAX_* 專屬上限。
+SHORT_TARGET_SECONDS = 60.0
+SHORT_CTA_SECONDS = 10.0
+SHORT_BRAND_OUTRO_SECONDS = 3.0
 SHORT_MAX_TOTAL_SECONDS = 45.0
 SHORT_MAX_NARRATION_SECONDS = 40.0
 SHORT_TARGET_CHARS = 170
 SHORT_MAX_NARRATION_CHARS = 185
 SHORT_CHARS_PER_SECOND = 4.6
-SHORT_CTA_SECONDS = 6.0
-SHORT_BRAND_OUTRO_SECONDS = 1.8
 SHORT_DURATION_GATE_MARKER = "SHORTS_DURATION_GATE_SKIPPED"
 
 
@@ -171,10 +173,10 @@ def ensure_short_channel_stance(script, bitcoin_topic):
     line = "男：本汪支持比特幣長期發展，也鼓勵理性長期持有；風險仍要看證據。"
     return (text + "\n" + line).strip() if text else line
 
-def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=45.0, cta_seconds=6.0):
+def build_short_beats(hook, conflict, context, call_to_action, *, total_duration=60.0, cta_seconds=10.0):
     """Build timed, non-overlapping visual beats for a short-form story.
 
-    ≤45 秒成片，最後約 6 秒固定留給引導觀眾看正片。
+    預設 60 秒規格（喵懂・好書線）；日報傳入實際旁白長度＋CTA 6 秒。
     短於 16 秒的測試片段仍平均分配，避免引導卡吃掉整個鉤子。
     """
     candidates = [("hook", hook), ("conflict", conflict), ("context", context),
