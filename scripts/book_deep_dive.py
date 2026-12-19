@@ -570,9 +570,9 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
         ),
         "beginner_btc_03": (
             ("taiwan bank counter customer identity verification documents smartphone", "process_flow"),
-            ("taipei city skyline taiwan flag government building official documents", "evidence"),
-            ("person holding identity card passport documents desk preparation", "process_flow"),
-            ("smartphone registration form verification steps waiting clock", "process_flow"),
+            ("taipei city skyline taiwan flag government building official documents", "comparison"),
+            ("person holding identity card passport documents desk preparation", "evidence"),
+            ("smartphone registration form verification steps waiting clock", "comparison"),
             ("phishing scam warning smartphone fraud alert security lock", "evidence"),
             ("person checking official website laptop checklist notebook desk", "process_flow"),
         ),
