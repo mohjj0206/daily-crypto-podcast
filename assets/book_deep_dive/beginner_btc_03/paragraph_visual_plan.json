@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "e7ebdefe72cd3abbc4d4756c89d5b18566732ef5bd4d8e13447194468235a8e4",
+  "source_sha256": "de5de83787b164cbad569bb7f84be9e36fac8ea11637c5b96bf18c3297a0b3a1",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -80,13 +80,13 @@
       "chapter_title": "開場",
       "paragraph_index": 3,
       "host": "B",
-      "anchor_text": "下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
-      "narration_text": "下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
+      "anchor_text": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
+      "narration_text": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
+        "headline": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
         "points": [
           "cryptocurrency"
         ],
@@ -100,11 +100,9 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency exchange trading platform",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c0_p03"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c0_p04",
@@ -400,13 +398,13 @@
       "chapter_title": "書本簡介",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "對。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
-      "narration_text": "對。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
+      "anchor_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
+      "narration_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "對。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
+        "headline": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
         "points": [
           "核心概念",
           "制度背景",
@@ -739,13 +737,13 @@
       "chapter_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
       "paragraph_index": 10,
       "host": "B",
-      "anchor_text": "完全正確。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
-      "narration_text": "完全正確。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
+      "anchor_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
+      "narration_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
       "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
       "slide_content": {
-        "headline": "完全正確。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
+        "headline": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
         "points": [
           "cryptocurrency"
         ],
@@ -1077,13 +1075,13 @@
       "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "paragraph_index": 10,
       "host": "B",
-      "anchor_text": "說得很好。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
-      "narration_text": "說得很好。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
+      "anchor_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
+      "narration_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
       "slide_content": {
-        "headline": "說得很好。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
+        "headline": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1480,13 +1478,13 @@
       "chapter_title": "第三幕：開戶前準備，證件先備齊再開始",
       "paragraph_index": 12,
       "host": "B",
-      "anchor_text": "完全正確。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
-      "narration_text": "完全正確。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
+      "anchor_text": "完全正確，本喵的清單你全背下來了。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
+      "narration_text": "完全正確，本喵的清單你全背下來了。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
       "slide_content": {
-        "headline": "完全正確。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
+        "headline": "完全正確，本喵的清單你全背下來了。東西先備齊再開始，流程會順很多；邊填邊找證件，最容易填錯和被退件。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1782,13 +1780,13 @@
       "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
       "paragraph_index": 9,
       "host": "B",
-      "anchor_text": "完全正確。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
-      "narration_text": "完全正確。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
+      "anchor_text": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
+      "narration_text": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "第四幕：實名認證全流程，等級一到等級二",
       "slide_content": {
-        "headline": "完全正確。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
+        "headline": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2319,13 +2317,13 @@
       "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
       "paragraph_index": 12,
       "host": "B",
-      "anchor_text": "完全正確。這三句背起來，你就擋掉大多數假網站和假客服。",
-      "narration_text": "完全正確。這三句背起來，你就擋掉大多數假網站和假客服。",
+      "anchor_text": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
+      "narration_text": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
       "visual_title": "第五幕：常見卡關與防詐，慢就是快",
       "slide_content": {
-        "headline": "完全正確。這三句背起來，你就擋掉大多數假網站和假客服。",
+        "headline": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2720,13 +2718,13 @@
       "chapter_title": "第六幕：實作跟著做，三步查證與準備",
       "paragraph_index": 12,
       "host": "B",
-      "anchor_text": "對。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
-      "narration_text": "對。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
+      "anchor_text": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
+      "narration_text": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "第六幕：實作跟著做，三步查證與準備",
       "slide_content": {
-        "headline": "對。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
+        "headline": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
         "points": [
           "核心概念",
           "制度背景",
