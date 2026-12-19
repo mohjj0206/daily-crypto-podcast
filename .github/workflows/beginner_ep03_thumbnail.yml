@@ -22,6 +22,8 @@ jobs:
         run: pip install -q -r requirements-youtube.txt
       - name: Set thumbnail
         env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
           VIDEO_ID: ${{ inputs.video_id }}
           THUMB_PATH: assets/thumbnails/beginner_ep03_thumbnail.jpg
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
