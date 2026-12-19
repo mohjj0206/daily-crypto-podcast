@@ -1225,7 +1225,7 @@ def _build_book_chapter_timestamps(slide_titles: list[str], timeline: list[dict]
     if len(chapter_scenes) != len(slide_titles):
         raise RuntimeError("章節畫面數量與原始章節數量不一致")
     opening_title = (
-        "開場：買之前先想清楚"
+        "開場：新手第一步"
         if str(EPISODE_ID).startswith("beginner_")
         else "開場：一本書，看懂加密金融的崛起"
     )
