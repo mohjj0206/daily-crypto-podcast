@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "de5de83787b164cbad569bb7f84be9e36fac8ea11637c5b96bf18c3297a0b3a1",
+  "source_sha256": "67a6a3ca6003c770e259e1ee3f6b8f92cf8d9c227f3ba92a30b747e55aba94e5",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -228,6 +228,41 @@
       "chapter": 1,
       "chapter_title": "書本簡介",
       "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是把工具準備好，買不買、買多少，永遠是你自己的決定。",
+      "narration_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是把工具準備好，買不買、買多少，永遠是你自己的決定。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是",
+        "points": [
+          "Bitcoin",
+          "financial"
+        ],
+        "key_terms": [
+          "Bitcoin",
+          "financial"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [
+        "beginner_btc_03_c1_p02"
+      ],
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+    },
+    {
+      "id": "beginner_btc_03_c1_p03",
+      "episode_id": "beginner_btc_03",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 3,
       "host": "A",
       "anchor_text": "那這一堂到底要學什麼？",
       "narration_text": "那這一堂到底要學什麼？",
@@ -257,11 +292,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c1_p03",
+      "id": "beginner_btc_03_c1_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 1,
       "chapter_title": "書本簡介",
-      "paragraph_index": 3,
+      "paragraph_index": 4,
       "host": "B",
       "anchor_text": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有最容易卡關和被騙的地方。",
       "narration_text": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有最容易卡關和被騙的地方。",
@@ -290,11 +325,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c1_p04",
+      "id": "beginner_btc_03_c1_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 1,
       "chapter_title": "書本簡介",
-      "paragraph_index": 4,
+      "paragraph_index": 5,
       "host": "A",
       "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
       "narration_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
@@ -324,11 +359,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c1_p05",
+      "id": "beginner_btc_03_c1_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 1,
       "chapter_title": "書本簡介",
-      "paragraph_index": 5,
+      "paragraph_index": 6,
       "host": "B",
       "anchor_text": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
       "narration_text": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
@@ -358,11 +393,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c1_p06",
+      "id": "beginner_btc_03_c1_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 1,
       "chapter_title": "書本簡介",
-      "paragraph_index": 6,
+      "paragraph_index": 7,
       "host": "A",
       "anchor_text": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
       "narration_text": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
@@ -392,11 +427,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "beginner_btc_03_c1_p07",
+      "id": "beginner_btc_03_c1_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 1,
       "chapter_title": "書本簡介",
-      "paragraph_index": 7,
+      "paragraph_index": 8,
       "host": "B",
       "anchor_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
       "narration_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",

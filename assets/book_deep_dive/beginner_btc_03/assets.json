@@ -347,7 +347,7 @@
       "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
     },
     {
-      "id": "beginner_btc_03_c1_p02",
+      "id": "beginner_btc_03_c1_p02-2",
       "type": "other",
       "media_type": "video",
       "media_source": "library",
@@ -365,7 +365,7 @@
         "tags": "ipad, imac, tablet, desktop, iphone, monitor, computer, display, mobile, network, technology, banking, paying, payment, people, retail, system, transaction, business, app, hand, buy, electronics, high-definition, industry, movie, search, analytics, youtube, office space, small business, ecommerce, e-learning, online shopping, information, data, digital marketing"
       },
       "chapter": 1,
-      "paragraph_index": 2,
+      "paragraph_index": 3,
       "anchor_text": "那這一堂到底要學什麼？",
       "duration_seconds": 4.0,
       "source_duration_seconds": 4.0,
@@ -402,7 +402,7 @@
         "tags": "bitcoin, cryptocurrency, currency, 3d render, digital art, finance, gold coin, business, exchange, crypto, mining, concept, e-commerce"
       },
       "chapter": 1,
-      "paragraph_index": 3,
+      "paragraph_index": 4,
       "anchor_text": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有最容易卡關和被騙的地方。",
       "duration_seconds": 8.0,
       "source_duration_seconds": null,
@@ -439,7 +439,7 @@
         "tags": "research, cleanroom, microscope, laboratory, technology, scientist, circuit board, robotics, cleanroom suit, industry, computing, electronics, analysis, technological advancement, research facility, chip manufacturing, infrastructure, optical system, manufacturing, philippines"
       },
       "chapter": 1,
-      "paragraph_index": 4,
+      "paragraph_index": 5,
       "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
       "duration_seconds": 8.0,
       "source_duration_seconds": null,
@@ -476,7 +476,7 @@
         "tags": "ipad, imac, tablet, desktop, iphone, monitor, computer, display, mobile, network, technology, banking, paying, payment, people, retail, system, transaction, business, app, hand, buy, electronics, high-definition, industry, movie, search, analytics, youtube, office space, small business, ecommerce, e-learning, online shopping, information, data, digital marketing"
       },
       "chapter": 1,
-      "paragraph_index": 5,
+      "paragraph_index": 6,
       "anchor_text": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
       "duration_seconds": 4.0,
       "source_duration_seconds": 4.0,
@@ -513,7 +513,7 @@
         "tags": "research, cleanroom, microscope, laboratory, technology, scientist, circuit board, robotics, cleanroom suit, industry, computing, electronics, analysis, technological advancement, research facility, chip manufacturing, infrastructure, optical system, manufacturing, philippines"
       },
       "chapter": 1,
-      "paragraph_index": 6,
+      "paragraph_index": 7,
       "anchor_text": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
       "duration_seconds": 8.0,
       "source_duration_seconds": null,
@@ -2955,7 +2955,7 @@
         "tags": "ipad, imac, tablet, desktop, iphone, monitor, computer, display, mobile, network, technology, banking, paying, payment, people, retail, system, transaction, business, app, hand, buy, electronics, high-definition, industry, movie, search, analytics, youtube, office space, small business, ecommerce, e-learning, online shopping, information, data, digital marketing"
       },
       "chapter": 1,
-      "paragraph_index": 7,
+      "paragraph_index": 8,
       "anchor_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
       "duration_seconds": 4.0,
       "source_duration_seconds": 4.0,
@@ -3194,15 +3194,52 @@
       "search_query": "cryptocurrency finance technology industry",
       "match_score": 1.0,
       "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
+    },
+    {
+      "id": "beginner_btc_03_c1_p02",
+      "type": "other",
+      "media_type": "video",
+      "media_source": "library",
+      "library_asset_key": "3f56b0fe4861afe1a786d169ec056463",
+      "library_metadata": {
+        "provider": "Pixabay",
+        "source_id": "pixabay:191303:horizontal",
+        "title": "forex, trading, market, money, currency, exchange, investment, finance, broker, leverage, margin, volatility, trend, analysis, chart, candlestick, risk, reward, strategy, position, long, short, liquidity, economic indicators",
+        "creator": "Peterroyce",
+        "source_url": "https://pixabay.com/videos/id-191303/",
+        "license": "Pixabay Content License",
+        "license_url": "https://pixabay.com/service/license/",
+        "license_status": "commercial_allowed_with_restrictions",
+        "search_query": "cryptocurrency exchange trading platform financial market price volatility trading",
+        "tags": "forex, trading, market, money, currency, exchange, investment, finance, broker, leverage, margin, volatility, trend, analysis, chart, candlestick, risk, reward, strategy, position, long, short, liquidity, economic indicators"
+      },
+      "chapter": 1,
+      "paragraph_index": 2,
+      "anchor_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是把工具準備好，買不買、買多少，永遠是你自己的決定。",
+      "duration_seconds": 4.0,
+      "source_duration_seconds": 4.0,
+      "play_full_source": false,
+      "start_seconds": null,
+      "source_start_seconds": 0,
+      "source_end_seconds": null,
+      "position": "left_wide",
+      "fit": "contain",
+      "motion": "evidence",
+      "auto_generated": true,
+      "asset_origin": "ai_auto",
+      "human_edited": false,
+      "search_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "match_score": 0.5,
+      "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過"
     }
   ],
   "curation": {
     "mode": "missing_only",
-    "source_sha256": "de5de83787b164cbad569bb7f84be9e36fac8ea11637c5b96bf18c3297a0b3a1",
-    "paragraph_count": 86,
-    "assigned_count": 86,
-    "approved_count": 86,
-    "new_count": 7,
+    "source_sha256": "67a6a3ca6003c770e259e1ee3f6b8f92cf8d9c227f3ba92a30b747e55aba94e5",
+    "paragraph_count": 87,
+    "assigned_count": 87,
+    "approved_count": 87,
+    "new_count": 1,
     "missing_count": 0,
     "missing_paragraph_ids": []
   }
