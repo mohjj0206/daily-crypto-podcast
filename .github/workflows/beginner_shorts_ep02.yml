@@ -1,0 +1,53 @@
+name: Beginner Shorts EP02 Redo
+
+on:
+  workflow_dispatch:
+    inputs:
+      privacy_status:
+        description: '隱私狀態'
+        required: false
+        default: unlisted
+        type: choice
+        options: [unlisted, public, private]
+
+jobs:
+  render-upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          pip install -q pillow
+          pip install -q -r requirements-youtube.txt
+      - name: Render Shorts (Azure HsiaoChen, fixed type scale)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          SHORTS_OUT: beginner_ep02_shorts_v2.mp4
+        run: python scripts/beginner_shorts_ep02.py
+      - name: Upload unlisted
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          SHORTS_PATH: beginner_ep02_shorts_v2.mp4
+          SHORTS_TITLE: '十萬跌到剩兩萬三，你還睡得著嗎？買比特幣前先想清楚 #Shorts'
+          SHORTS_DESCRIPTION: |-
+            完整第2堂主片：https://www.youtube.com/watch?v=ApP9u_GxTwI
+            比特幣新手10堂課 第2堂｜買之前先想清楚：閒錢原則與歷史跌幅。
+            教育分享，非投資建議。幣圈報報 · 以太喵陪你慢慢學。
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/upload_shorts_file.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep02-shorts-v2
+          path: beginner_ep02_shorts_v2.mp4
