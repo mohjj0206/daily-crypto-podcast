@@ -426,6 +426,28 @@ def _title_keyword_matches_opening(keyword, opening):
         stem = stripped_keyword[drop:]
         if len(stem) >= 4 and stem in stripped_opening:
             return True
+    # 標題關鍵詞是整段截前 6 字，尾字常是被截斷的半個詞
+    # （「億空單清算推」尾字「推」來自「推上」）：容忍去掉尾端
+    # 至多 2 字後、至少 4 字的詞幹以字元依序小窗命中口播
+    # （2026-12-20 日報標題誤擋發布實例）。
+    for drop in range(1, 3):
+        stem = stripped_keyword[:-drop]
+        if len(stem) < 4:
+            continue
+        if stem in stripped_opening:
+            return True
+        if all("\u4e00" <= ch <= "\u9fff" for ch in stem):
+            window = len(stem) + 8
+            for start, ch in enumerate(stripped_opening):
+                if ch != stem[0]:
+                    continue
+                pos = start
+                for want in stem[1:]:
+                    pos = stripped_opening.find(want, pos + 1, start + window)
+                    if pos < 0:
+                        break
+                else:
+                    return True
     # 中文關鍵詞容忍口播插入時間/數字等短語：標題「以太幣漲」vs
     # 口播「以太幣24小時漲10.57%」字元依序出現、跨度在關鍵詞長
     # +8 字內即算命中（2026-12-18 實例）；方向反義已在上方擋下，
