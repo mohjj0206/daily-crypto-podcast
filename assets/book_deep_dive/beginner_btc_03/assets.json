@@ -5,18 +5,6 @@
  "source_sha256": null,
  "assets": [
   {
-   "id": "beginner3_taiwan_first",
-   "file": "assets/book_deep_dive/beginner_btc_03/taiwan_first.png",
-   "chapter": 1,
-   "anchor_text": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
-   "duration_seconds": 18,
-   "position": "right",
-   "fit": "contain",
-   "motion": "evidence",
-   "research_notes": "自製三理由圖：台幣進出/中文客服/身分綁本人。",
-   "paragraph_index": 1
-  },
-  {
    "id": "beginner3_max_verify",
    "file": "assets/book_deep_dive/beginner_btc_03/max_verify.png",
    "chapter": 2,
