@@ -126,14 +126,33 @@ def zh_keywords_for(*texts: str) -> list[str]:
     return out
 
 
+def exclude_same_day(history: list[dict] | None,
+                     today_str: str | None) -> list[dict]:
+    """排除同日 history entry（2026-12-19 日報二次擋下根因）。
+
+    history 在正式 render 時、publish gate 裁決前就寫入並經
+    actions/cache 跨 run 保存；同日被 gate 擋下未公開的嘗試會成為
+    「近 3 集」之一，重跑等於跟自己未公開的嘗試比 overlap，越重跑
+    越擋。overlap 語意是跟已公開的前集比，同日嘗試不計入（門檻
+    不變）。today_str 為空時原樣回傳（舊呼叫端行為不變）。
+    """
+    hist = list(history or [])
+    if not today_str:
+        return hist
+    return [h for h in hist if str(h.get("date") or "") != str(today_str)]
+
+
 def overlap_rate(current, history: list[dict], key: str,
-                 recent: int = 3) -> float:
-    """本集項目與近 recent 集的交集比例（0..1）。"""
+                 recent: int = 3, exclude_date: str | None = None) -> float:
+    """本集項目與近 recent 集的交集比例（0..1）。
+
+    exclude_date：同日未公開嘗試不計入（見 exclude_same_day）。
+    """
     cur = [str(c) for c in (current or []) if str(c)]
     if not cur:
         return 0.0
     past: set[str] = set()
-    for entry in (history or [])[-recent:]:
+    for entry in exclude_same_day(history, exclude_date)[-recent:]:
         past.update(str(v) for v in entry.get(key) or [])
     if not past:
         return 0.0
@@ -148,13 +167,16 @@ PRESENTATION_OVERLAP_MAX = 0.60
 
 
 def overlap_gate_reasons(asset_ids, combos, asset_history=None,
-                         presentation_history=None) -> list[str]:
+                         presentation_history=None,
+                         today_str: str | None = None) -> list[str]:
     reasons = []
-    a = overlap_rate(asset_ids, asset_history or [], "asset_ids")
+    a = overlap_rate(asset_ids, asset_history or [], "asset_ids",
+                     exclude_date=today_str)
     if a > ASSET_OVERLAP_MAX:
         reasons.append(
             f"asset_overlap_too_high:{a:.2f}>{ASSET_OVERLAP_MAX}")
-    p = overlap_rate(combos, presentation_history or [], "combos")
+    p = overlap_rate(combos, presentation_history or [], "combos",
+                     exclude_date=today_str)
     if p > PRESENTATION_OVERLAP_MAX:
         reasons.append(
             f"presentation_overlap_too_high:{p:.2f}>"
