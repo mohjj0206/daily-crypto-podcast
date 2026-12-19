@@ -460,13 +460,22 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # 收集庫+種子庫規劃；真實素材占比不足或有缺素材幕，才依
     # 當天主題即時抓、註冊入收集庫（下次直接用庫存）再重規劃。
     _plan = plan_episode(groups, library, presentation_history=_history,
-                         asset_history=_asset_history)
+                         asset_history=_asset_history,
+                         today_str=today_str)
+    # overlap 超標也要補 fresh（2026-12-19 二次擋下：real_ratio
+    # 0.895、needs_material 0，舊條件不觸發補缺，overlap 0.37 整集
+    # 渲完才被 gate 擋）。planner 預算自癒已先降級/換材保底，
+    # before_budget 仍超標代表自有庫非 recent 不足，抓 fresh 重規劃
+    # 讓真實素材回來，而不是靠降級卡湊過閘門。
     if (_plan["stats"].get("needs_material_count", 0) > 0
-            or _plan["stats"].get("real_ratio", 1.0) < 0.6):
+            or _plan["stats"].get("real_ratio", 1.0) < 0.6
+            or _plan["stats"].get("asset_overlap_before_budget", 0.0)
+            > 0.25):
         try:
             from media.scene_engine.fresh_materials import fetch_fresh_items
             from media.scene_engine.library import LibraryItem
-            _recent = {aid for e in _asset_history[-3:]
+            from media.material_system import exclude_same_day as _excl
+            _recent = {aid for e in _excl(_asset_history, today_str)[-3:]
                        for aid in e.get("asset_ids") or []}
             _fresh = fetch_fresh_items(
                 slide_titles, os.path.join(WORK_DIR, "fresh_materials"),
@@ -508,7 +517,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                           f"{len(_dropped)} 項：{_dropped[:10]}")
                 _plan = plan_episode(groups, library,
                                      presentation_history=_history,
-                                     asset_history=_asset_history)
+                                     asset_history=_asset_history,
+                                     today_str=today_str)
         except Exception as _e:
             print(f"[FreshMaterials] 即時補缺略過（走自有庫）：{_e}")
     scenes = _plan["scenes"]
@@ -578,7 +588,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     # publish gate 裁決（正式擋上傳留預覽、test 只警告）。
     gate_reasons = verify.presentation_gate_reasons(
         scenes, _plan["violations"], asset_history=_asset_history,
-        presentation_history=_history)
+        presentation_history=_history, today_str=today_str)
     if gate_reasons:
         print(f"[SceneEngine] 呈現斷言未過（正式版擋公開）：{gate_reasons}")
     print("[SceneEngine] 幕計畫：" + json.dumps(plan_check, ensure_ascii=False))
