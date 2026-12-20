@@ -1,0 +1,238 @@
+name: Daily Crypto Report v2 (30fps VTuber Engine + 老莫分析 v2 + Shorts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_json:
+        description: '節目分鏡與腳本 JSON 路徑'
+        required: false
+        default: 'video_engine_v2/episodes/sample_verified.json'
+        type: string
+      laomo_json:
+        description: '老莫分析 v2 段落 JSON 路徑（留白則略過老莫段）'
+        required: false
+        default: ''
+        type: string
+      thumb_path:
+        description: '自訂封面圖路徑'
+        required: false
+        default: ''
+        type: string
+      privacy_status:
+        description: 'YouTube 上傳隱私狀態（預設 unlisted）'
+        required: false
+        default: 'unlisted'
+        type: choice
+        options:
+          - unlisted
+          - private
+          - public
+      upload_youtube:
+        description: '是否透過既有 YouTube OAuth 上傳正片與導流 Shorts'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: daily-report-v2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-v2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve run config
+        id: cfg
+        run: |
+          set -euo pipefail
+          TRIGGER=""
+          if [ "${{ github.event_name }}" = "push" ]; then
+            EPISODE_JSON="$(jq -r '.episode_json' "$TRIGGER")"
+            LAOMO_JSON="$(jq -r '.laomo_json // empty' "$TRIGGER")"
+            THUMB_PATH="$(jq -r '.thumb_path // empty' "$TRIGGER")"
+            PRIVACY="$(jq -r '.privacy_status // "unlisted"' "$TRIGGER")"
+            UPLOAD="$(jq -r '.upload_youtube // false' "$TRIGGER")"
+          else
+            EPISODE_JSON="${{ inputs.episode_json }}"
+            LAOMO_JSON="${{ inputs.laomo_json }}"
+            THUMB_PATH="${{ inputs.thumb_path }}"
+            PRIVACY="${{ inputs.privacy_status }}"
+            UPLOAD="${{ inputs.upload_youtube }}"
+          fi
+          case "$PRIVACY" in unlisted|private|public) ;; *) PRIVACY="unlisted" ;; esac
+          {
+            echo "episode_json=$EPISODE_JSON"
+            echo "laomo_json=$LAOMO_JSON"
+            echo "thumb_path=$THUMB_PATH"
+            echo "privacy_status=$PRIVACY"
+            echo "upload_youtube=$UPLOAD"
+          } >> "$GITHUB_OUTPUT"
+          echo "Config: episode=$EPISODE_JSON laomo=$LAOMO_JSON thumb=$THUMB_PATH privacy=$PRIVACY upload=$UPLOAD"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install system media, Playwright Chromium & CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk jq
+          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium || true
+          pip install --upgrade pip
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Install Python dependencies
+        run: |
+          pip install edge-tts numpy pillow pytest
+          if [ -f requirements-youtube.txt ]; then pip install -r requirements-youtube.txt; fi
+
+      - name: Run engine unit tests
+        run: python -m pytest -q tests/test_video_engine_v2.py tests/test_laomo_v2.py
+
+      - name: Render main daily episode
+        run: |
+          mkdir -p output_v2
+          python -m video_engine_v2.cli \
+            --episode "${{ steps.cfg.outputs.episode_json }}" \
+            --out output_v2/main_daily.mp4 \
+            --work-dir output_v2/_work_v2 \
+            --contact-sheet output_v2/contact_sheet_v2.jpg
+
+      - name: Render 老莫分析 v2 segment
+        if: ${{ steps.cfg.outputs.laomo_json != '' }}
+        run: |
+          python -m video_engine_v2.laomo_v2 \
+            --input "${{ steps.cfg.outputs.laomo_json }}" \
+            --output output_v2/laomo_v2.mp4 \
+            --clips-dir assets/laomo_v2/clips \
+            --contact-sheet output_v2/laomo_contact.jpg
+
+      - name: Assemble 正片 → 老莫分析 v2 → 固定片尾
+        run: |
+          if [ -s output_v2/laomo_v2.mp4 ]; then
+            python -m video_engine_v2.assemble_full \
+              --main-mp4 output_v2/main_daily.mp4 \
+              --laomo-mp4 output_v2/laomo_v2.mp4 \
+              --outro-seconds 10 \
+              --out output_v2/daily_report_v2_full.mp4 \
+              --report output_v2/assembly_report.json
+          else
+            cp output_v2/main_daily.mp4 output_v2/daily_report_v2_full.mp4
+          fi
+
+      - name: Render companion 9:16 YouTube Shorts
+        run: |
+          python -m video_engine_v2.shorts_builder \
+            --main-mp4 output_v2/main_daily.mp4 \
+            --timeline output_v2/_work_v2/timeline.json \
+            --episode "${{ steps.cfg.outputs.episode_json }}" \
+            --out output_v2/shorts_v2.mp4 \
+            --contact-sheet output_v2/shorts_contact_v2.jpg
+
+      - name: Upload rendered artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-report-v2-${{ github.run_id }}
+          path: |
+            output_v2/daily_report_v2_full.mp4
+            output_v2/main_daily.mp4
+            output_v2/laomo_v2.mp4
+            output_v2/shorts_v2.mp4
+            output_v2/contact_sheet_v2.jpg
+            output_v2/laomo_contact.jpg
+            output_v2/shorts_contact_v2.jpg
+            output_v2/assembly_report.json
+            output_v2/_work_v2/qa.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload assembled episode & companion Shorts to YouTube (unlisted)
+        if: ${{ steps.cfg.outputs.upload_youtube == 'true' }}
+        env:
+          YT_PRIVACY_STATUS: ${{ steps.cfg.outputs.privacy_status }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          EPISODE_JSON: ${{ steps.cfg.outputs.episode_json }}
+          THUMB_PATH: ${{ steps.cfg.outputs.thumb_path }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from google.oauth2.credentials import Credentials
+          from googleapiclient.discovery import build
+          from googleapiclient.http import MediaFileUpload
+
+          VALID = ("public", "unlisted", "private")
+          privacy = str(os.environ.get("YT_PRIVACY_STATUS") or "unlisted").strip().lower()
+          if privacy not in VALID:
+              privacy = "unlisted"
+
+          ep = json.loads(Path(os.environ["EPISODE_JSON"]).read_text(encoding="utf-8"))
+          title = ep.get("youtube_title") or ep.get("title") or "幣圈報報｜以太喵 × 比特汪 每日加密快報"
+          desc = ep.get("youtube_description") or "幣圈報報｜以太喵 × 比特汪 每日市場解析。"
+          thumb = os.environ.get("THUMB_PATH") or ""
+
+          creds = Credentials(
+              token=None,
+              refresh_token=os.environ["YT_REFRESH_TOKEN"],
+              token_uri="https://oauth2.googleapis.com/token",
+              client_id=os.environ["YT_CLIENT_ID"],
+              client_secret=os.environ["YT_CLIENT_SECRET"],
+          )
+          yt = build("youtube", "v3", credentials=creds)
+
+          def upload_one(mp4_path, vid_title, vid_desc, thumb_path=None):
+              body = {
+                  "snippet": {
+                      "title": vid_title[:100],
+                      "description": vid_desc,
+                      "categoryId": "25",
+                      "defaultLanguage": "zh-TW",
+                  },
+                  "status": {
+                      "privacyStatus": privacy,
+                      "selfDeclaredMadeForKids": False,
+                  },
+              }
+              media = MediaFileUpload(mp4_path, chunksize=-1, resumable=True)
+              resp = yt.videos().insert(part="snippet,status", body=body, media_body=media).execute()
+              vid = resp["id"]
+              if thumb_path and Path(thumb_path).is_file():
+                  yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb_path)).execute()
+              return vid
+
+          main_id = upload_one("output_v2/daily_report_v2_full.mp4", title, desc, thumb)
+          short_id = None
+          if Path("output_v2/shorts_v2.mp4").is_file():
+              short_title = ep.get("shorts_title") or (title[:80] + " #Shorts")
+              short_desc = (
+                  f"完整日報解析請看正片：https://youtu.be/{main_id}\n\n"
+                  f"{desc}\n#Shorts #幣圈報報 #加密貨幣"
+              )
+              short_id = upload_one("output_v2/shorts_v2.mp4", short_title, short_desc)
+
+          main_url = f"https://youtu.be/{main_id}"
+          short_url = f"https://youtu.be/{short_id}" if short_id else "(shorts not uploaded)"
+          print(f"MAIN_UNLISTED_URL {main_url}")
+          print(f"SHORTS_UNLISTED_URL {short_url}")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fp:
+                  fp.write("## YouTube 上傳結果（" + privacy + "）\n")
+                  fp.write(f"- 完整正片（含老莫分析 v2）：{main_url}\n")
+                  fp.write(f"- 9:16 導流 Shorts：{short_url}\n")
+          PY

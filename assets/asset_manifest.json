@@ -1,0 +1,175 @@
+{
+  "version": "2.0.0",
+  "description": "Reusable 30fps VTuber sprites & 3D cinematic B-roll asset library for 幣圈報報 (以太喵 × 比特汪).",
+  "mode_default": "library",
+  "api_hook": {
+    "env_url": "VIDEO_GEN_API_URL",
+    "env_key": "VIDEO_GEN_API_KEY",
+    "fallback_to_library": true
+  },
+  "vtuber": {
+    "sprite_dir": "assets/vtuber_v2",
+    "resolution": [
+      768,
+      768
+    ],
+    "mouth_states": [
+      "m0",
+      "m1",
+      "m2",
+      "m3"
+    ],
+    "eye_states": [
+      "open",
+      "blink"
+    ],
+    "hosts": {
+      "cat": {
+        "name": "以太喵",
+        "role": "捧哏 / 冷靜拆解、數據吐槽、風險把關",
+        "voice": "zh-TW-HsiaoChenNeural",
+        "accent_rgb": [
+          56,
+          189,
+          248
+        ],
+        "poses": [
+          "neutral",
+          "point_explain",
+          "excited_pump",
+          "shocked_lean",
+          "thinking_chin",
+          "smirk_roast"
+        ]
+      },
+      "dog": {
+        "name": "比特汪",
+        "role": "逗哏 / 熱血開場、拋梗吐槽、直覺反應",
+        "voice": "zh-TW-YunJheNeural",
+        "accent_rgb": [
+          251,
+          191,
+          36
+        ],
+        "poses": [
+          "neutral",
+          "point_explain",
+          "excited_pump",
+          "shocked_lean",
+          "thinking_chin",
+          "smirk_roast"
+        ]
+      }
+    }
+  },
+  "broll_3d": [
+    {
+      "id": "broll1_shatter",
+      "path": "assets/broll_3d/broll1_shatter.mp4",
+      "tags": [
+        "crash",
+        "liquidation",
+        "fear",
+        "shatter",
+        "short_squeeze",
+        "shock"
+      ],
+      "mood": "dramatic_red",
+      "description": "3D crystal shattering in neon darkness — ideal for liquidations, crashes, and extreme fear hooks."
+    },
+    {
+      "id": "broll2_wallstreet",
+      "path": "assets/broll_3d/broll2_wallstreet.mp4",
+      "tags": [
+        "wallstreet",
+        "etf",
+        "institutional",
+        "macro",
+        "sec",
+        "regulation",
+        "finance"
+      ],
+      "mood": "cinematic_blue",
+      "description": "Wall Street financial district atmospheric 3D aerial — ideal for ETF flows, BlackRock/Fidelity, and SEC rulings."
+    },
+    {
+      "id": "broll3_vault",
+      "path": "assets/broll_3d/broll3_vault.mp4",
+      "tags": [
+        "vault",
+        "custody",
+        "etf",
+        "whales",
+        "accumulation",
+        "security",
+        "settlement"
+      ],
+      "mood": "golden_tech",
+      "description": "High-security glowing digital vault — ideal for institutional custody, staking, and large capital flows."
+    },
+    {
+      "id": "metaphor_bull_vs_bear",
+      "path": "assets/broll_3d/metaphor_bull_vs_bear.mp4",
+      "tags": [
+        "bull_vs_bear",
+        "divergence",
+        "volatility",
+        "tugofwar",
+        "rebound",
+        "short_squeeze",
+        "market"
+      ],
+      "mood": "neon_clash",
+      "description": "Neon rain Wall Street giant glowing bull colliding with bear — ideal for multi-force clashes, short squeezes, and ETF divergence."
+    },
+    {
+      "id": "metaphor_l2_train",
+      "path": "assets/broll_3d/metaphor_l2_train.mp4",
+      "tags": [
+        "maglev",
+        "speed",
+        "l2",
+        "ethereum",
+        "solana",
+        "tokenization",
+        "bridge",
+        "upgrade"
+      ],
+      "mood": "cyber_cyan",
+      "description": "Futuristic neon maglev express racing across glowing rails — ideal for instant settlement, L2 scaling, and tokenized stock bridges."
+    },
+    {
+      "id": "metaphor_nokia_vs_eth",
+      "path": "assets/broll_3d/metaphor_nokia_vs_eth.mp4",
+      "tags": [
+        "disruption",
+        "legacy_vs_crypto",
+        "nokia",
+        "tradfi",
+        "evolution",
+        "tokenization"
+      ],
+      "mood": "tech_contrast",
+      "description": "Legacy hardware dissolving into futuristic digital network — ideal for TradFi-to-blockchain disruption."
+    }
+  ],
+  "laomo_v2": {
+    "clip_dir": "assets/laomo_v2/clips",
+    "outfit": "grey",
+    "module": "video_engine_v2/laomo_v2.py",
+    "segment_spec": "",
+    "clips": [
+      "count-fingers-grey.mp4",
+      "explain-grey.mp4",
+      "lean-in-grey.mp4",
+      "nod-grey.mp4",
+      "open-hands-grey.mp4",
+      "point-screen-grey.mp4",
+      "settle-camera-grey.mp4",
+      "tap-grey.mp4"
+    ],
+    "placement": "after main show, immediately before fixed channel outro"
+  },
+  "provenance": "Transplanted 2026-12-20 from mohjj0206/daily-crypto-podcast-grokbot (GROK BOT copy) with channel-rule adaptations; see docs/VIDEO_ENGINE_V2.md",
+  "broll_note": "Generated metaphor B-roll, not real footage; label as generated illustration when used."
+}

@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #050812; font-family: "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const W = 1920, H = 1080;
+
+const SP = {};
+const SP_NAMES = [];
+for (const who of ["cat", "dog"]) {
+  for (const m of ["m0", "m1", "m2", "m3"]) {
+    for (const e of ["open", "blink"]) {
+      SP_NAMES.push(who + "_" + m + "_" + e);
+    }
+  }
+}
+
+window.initEngine = function() {
+  const base = (window.SPRITE_BASE_URL || "file:///workspace/daily-crypto-podcast-grokbot/assets/vtuber_v2").replace(/\/$/, "");
+  return Promise.all(SP_NAMES.map(name => new Promise(res => {
+    const img = new Image();
+    img.onload = () => { SP[name] = img; res(); };
+    img.onerror = () => res();
+    img.src = base + "/" + name + ".png";
+  })));
+};
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function easeOutCubic(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+function easeOutQuart(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 4); }
+function easeOutBack(x) {
+  x = clamp(x, 0, 1);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+function getFrameIdx(gt) {
+  const tl = window.TIMELINE;
+  const fps = (tl && tl.fps) || 30;
+  return Math.max(0, Math.floor(gt * fps));
+}
+function getMouth(who, gt) {
+  const tl = window.TIMELINE;
+  if (!tl) return 0;
+  const arr = who === "cat" ? tl.mouth_cat : tl.mouth_dog;
+  if (!arr || !arr.length) return 0;
+  return arr[clamp(getFrameIdx(gt), 0, arr.length - 1)] || 0;
+}
+function getRMS(who, gt) {
+  const tl = window.TIMELINE;
+  if (!tl) return 0;
+  const arr = who === "cat" ? tl.rms_cat : tl.rms_dog;
+  if (!arr || !arr.length) return 0;
+  return arr[clamp(getFrameIdx(gt), 0, arr.length - 1)] || 0;
+}
+
+function drawCyberBg(gt, accent, speed, tintTop) {
+  const g = ctx.createRadialGradient(W*0.5, H*0.40, 80, W*0.5, H*0.5, W*0.78);
+  g.addColorStop(0, tintTop || "#101c38");
+  g.addColorStop(1, "#040710");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = accent || "rgba(56, 189, 248, 0.10)";
+  ctx.lineWidth = 1.5;
+  const off = (gt * (speed || 46)) % 96;
+  for (let x = -96; x < W + 96; x += 96) {
+    ctx.beginPath(); ctx.moveTo(x + off * 0.45, 0); ctx.lineTo(x + off * 0.45, H); ctx.stroke();
+  }
+  for (let y = -96; y < H + 96; y += 96) {
+    ctx.beginPath(); ctx.moveTo(0, y + off); ctx.lineTo(W, y + off); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawParticles(gt, color, n) {
+  ctx.save();
+  ctx.fillStyle = color || "rgba(96, 165, 250, 0.32)";
+  for (let i = 0; i < (n || 32); i++) {
+    const px = ((i * 197.3 + gt * (34 + (i % 5) * 14)) % (W + 120)) - 60;
+    const py = ((i * 131.7 - gt * (22 + (i % 4) * 12)) % (H + 120) + H + 120) % (H + 120) - 60;
+    ctx.beginPath();
+    ctx.arc(px, py, 2 + (i % 4) * 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawEQ(gt, rd, rc, yBase) {
+  ctx.save();
+  const bars = 48;
+  const bw = W / bars;
+  for (let i = 0; i < bars; i++) {
+    const w = Math.sin(gt * 7.2 + i * 0.48) * 0.5 + 0.5;
+    const e = (i < bars / 2 ? rd : rc) * 1.15 + 0.10;
+    const h = (20 + w * 155) * e;
+    ctx.fillStyle = i < bars / 2 ? "rgba(251, 191, 36, 0.20)" : "rgba(56, 189, 248, 0.20)";
+    ctx.fillRect(i * bw + 7, yBase - h, bw - 14, h);
+  }
+  ctx.restore();
+}
+
+function drawVignette() {
+  const g = ctx.createRadialGradient(W/2, H/2, W*0.30, W/2, H/2, W*0.70);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, "rgba(0,0,0,0.52)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+// =========================================================================
+// UPGRADED LIVE2D-STYLE VTUBER PUPPET V3.2
+// - Slower smoothed 4-5 frame hold mouth states (non-jittery!)
+// - Pronounced ±8-12° torso lean/tilt, rhythmic bounce, gesture paw overlays
+// - Active physical listener reactions (turns/leans toward speaker + rhythmic nods)
+// =========================================================================
+function drawPawGesture(kind, facing, rgb, size, gt) {
+  ctx.save();
+  ctx.fillStyle = "rgba(" + rgb + ", 0.92)";
+  ctx.strokeStyle = "#050812";
+  ctx.lineWidth = 6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (kind === "point_explain") {
+    const px = facing * (size * 0.43 + Math.sin(gt * 9.5) * 14);
+    const py = size * 0.04 + Math.cos(gt * 6.0) * 8;
+    // Expressive glowing pointing arrow + paw pad
+    ctx.beginPath();
+    ctx.moveTo(px - facing * 42, py - 20);
+    ctx.lineTo(px + facing * 14, py);
+    ctx.lineTo(px - facing * 42, py + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(px - facing * 52, py, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (kind === "excited_pump") {
+    // Dual animated fist-pump bounce arcs on both shoulders
+    for (const side of [-1, 1]) {
+      const bx = side * size * 0.39;
+      const by = size * 0.05 - Math.abs(Math.sin(gt * 11 + side)) * 34;
+      ctx.beginPath();
+      ctx.arc(bx, by, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(" + rgb + ", 0.85)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(bx, by - 14, 34, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+      ctx.strokeStyle = "#050812";
+      ctx.lineWidth = 6;
+    }
+  } else if (kind === "thinking_chin") {
+    // Floating animated thought orbs
+    for (let i = 0; i < 3; i++) {
+      const ox = -facing * (size * 0.30 + i * 24);
+      const oy = -size * 0.24 - i * 22 + Math.sin(gt * 5 + i) * 7;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 9 + i * 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (kind === "smirk_roast") {
+    // Animated 4-point roast glint star
+    const gx = facing * size * 0.34;
+    const gy = -size * 0.24 + Math.sin(gt * 7) * 6;
+    const r = 24 + Math.sin(gt * 10) * 6;
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4 + gt * 1.8;
+      const rr = i % 2 === 0 ? r : r * 0.32;
+      if (i === 0) ctx.moveTo(gx + Math.cos(ang) * rr, gy + Math.sin(ang) * rr);
+      else ctx.lineTo(gx + Math.cos(ang) * rr, gy + Math.sin(ang) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPuppetV3(who, cx, cy, size, gt, lt, opts) {
+  opts = opts || {};
+  const pose = opts.pose || "neutral";
+  const reaction = opts.reaction || "";
+  const facing = who === "dog" ? 1 : -1;
+
+  const mIdx = getMouth(who, gt);
+  const rms = getRMS(who, gt);
+  const otherWho = who === "cat" ? "dog" : "cat";
+  const otherRms = getRMS(otherWho, gt);
+  const talking = mIdx > 0 || rms > 0.11;
+  const listening = !talking && otherRms > 0.09;
+
+  // Natural staggered 5-frame (~0.167s) eye blink
+  const blinkOffset = who === "cat" ? 0.60 : 1.05;
+  const blinkPeriod = who === "cat" ? 2.85 : 3.10;
+  const bPhase = (lt - blinkOffset + blinkPeriod * 10) % blinkPeriod;
+  const isBlink = (bPhase >= 0 && bPhase < 0.167);
+
+  const key = who + "_m" + mIdx + "_" + (isBlink ? "blink" : "open");
+  const img = SP[key] || SP[who + "_m0_open"];
+  if (!img) return;
+
+  // Pronounced, expressive torso sway, ±8-12 deg tilt, rhythmic bounce & breathing
+  const breathe = Math.sin(gt * 2.8 + (who === "cat" ? 0 : 1.4)) * 0.020;
+  let dx = 0, dy = 0, tilt = 0, sx = 1.0, sy = 1.0 + breathe;
+
+  if (talking) {
+    if (pose === "point_explain") {
+      dx = facing * (34 + Math.sin(gt * 5.0) * 14);
+      dy = -Math.abs(Math.sin(gt * 7.0)) * (14 + rms * 16);
+      tilt = facing * (0.14 + Math.sin(gt * 5.5) * 0.05); // ~8-11 deg forward lean!
+      sx = 1.05 + rms * 0.035;
+      sy = 1.03 - rms * 0.02;
+    } else if (pose === "excited_pump") {
+      dx = Math.sin(gt * 7.5) * 24;
+      dy = -Math.abs(Math.sin(gt * 10.0)) * (22 + rms * 24);
+      tilt = Math.sin(gt * 6.8) * 0.18; // ±10.3 deg enthusiastic sway!
+      sx = 1.06 + rms * 0.04;
+      sy = 1.06 + Math.abs(Math.sin(gt * 10.0)) * 0.04;
+    } else if (pose === "shocked_lean") {
+      const recoil = easeOutBack(clamp(lt * 3.8, 0, 1));
+      dx = -facing * 42 * recoil + Math.sin(gt * 30) * 5;
+      dy = -16 * recoil;
+      tilt = -facing * (0.19 * recoil) + Math.sin(gt * 20) * 0.03; // ~-11 deg recoil!
+      sx = 0.96;
+      sy = 1.08;
+    } else if (pose === "thinking_chin") {
+      dx = -facing * 18;
+      dy = Math.sin(gt * 3.2) * 9;
+      tilt = -facing * 0.15 + Math.sin(gt * 2.8) * 0.04; // ~-9 deg head tilt!
+      sx = 1.01;
+      sy = 1.02 + breathe;
+    } else if (pose === "smirk_roast") {
+      dx = facing * (26 + Math.sin(gt * 4.8) * 12);
+      dy = Math.sin(gt * 6.2) * 11;
+      tilt = -facing * 0.14 + Math.sin(gt * 5.2) * 0.045; // ~-8 deg sly tilt!
+      sx = 1.05;
+      sy = 1.02;
+    } else {
+      dx = Math.sin(gt * 3.8 + (who === "cat" ? 0 : 2)) * 18;
+      dy = -Math.abs(Math.sin(gt * 7.2)) * (11 + rms * 16);
+      tilt = Math.sin(gt * 4.8 + (who === "cat" ? 0 : 2)) * (0.09 + rms * 0.05); // ~±8 deg!
+      sx = 1.02 + rms * 0.035;
+      sy = 1.01 + breathe + rms * 0.025;
+    }
+  } else if (listening) {
+    // Active physical two-host reaction: turns/leans toward speaker & nods rhythmically!
+    const nod = Math.sin(gt * 6.2 + (who === "cat" ? 0.5 : 0));
+    dx = facing * (24 + otherRms * 16);
+    dy = Math.max(0, nod) * (13 + otherRms * 12);
+    tilt = facing * (0.10 + nod * 0.045);
+    if (pose === "shocked_lean") {
+      dx = -facing * 32;
+      tilt = -facing * 0.16;
+      dy = -10;
+    } else if (pose === "smirk_roast") {
+      tilt = -facing * 0.12;
+      dx = facing * 14;
+    }
+  } else {
+    dx = Math.sin(gt * 1.8) * 8;
+    dy = Math.sin(gt * 2.5) * 7;
+    tilt = Math.sin(gt * 1.9) * 0.04;
+  }
+
+  ctx.save();
+  ctx.translate(cx + dx, cy + dy);
+
+  const rgb = who === "cat" ? "56, 189, 248" : "251, 191, 36";
+  const haloR = size * (0.43 + (talking ? rms * 0.08 : 0.02));
+  const hg = ctx.createRadialGradient(0, -size * 0.04, haloR * 0.35, 0, -size * 0.04, haloR * 1.25);
+  hg.addColorStop(0, "rgba(" + rgb + "," + (talking ? 0.32 + rms * 0.40 : 0.16) + ")");
+  hg.addColorStop(1, "rgba(" + rgb + ",0)");
+  ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.arc(0, -size * 0.04, haloR * 1.25, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = "rgba(" + rgb + "," + (talking ? 0.72 + rms * 0.28 : 0.35) + ")";
+  ctx.lineWidth = talking ? (5.5 + rms * 7) : 3.5;
+  ctx.beginPath(); ctx.arc(0, -size * 0.04, haloR * 0.86, 0, Math.PI * 2); ctx.stroke();
+
+  // Shock burst rays when shocked_lean
+  if ((talking || listening) && pose === "shocked_lean") {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 82, 82, 0.85)";
+    ctx.lineWidth = 6;
+    for (let i = 0; i < 4; i++) {
+      const bx = -facing * (size * 0.33 + i * 16);
+      const by = -size * 0.36 + i * 18;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - facing * 28, by - 16);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Pivot around lower torso for natural Live2D upper-body swing
+  ctx.translate(0, size * 0.40);
+  ctx.rotate(tilt);
+  ctx.scale(sx, sy);
+  ctx.translate(0, -size * 0.40);
+  ctx.drawImage(img, -size / 2, -size / 2, size, size);
+
+  // Expressive gesture paw/hand overlays drawn with the character
+  if (talking) {
+    drawPawGesture(pose, facing, rgb, size, gt);
+  }
+
+  // Reactive comic badge
+  if (reaction) {
+    const pop = easeOutBack(clamp((lt - 0.10) * 3.8, 0, 1));
+    ctx.save();
+    const bx = who === "cat" ? size * 0.34 : -size * 0.34;
+    const by = -size * 0.35 + Math.sin(gt * 9.5) * 8;
+    ctx.translate(bx, by);
+    ctx.scale(pop, pop);
+    ctx.font = "900 70px 'Noto Sans CJK TC'";
+    ctx.textAlign = "center";
+    ctx.fillStyle = (reaction === "!" || reaction === "🔥") ? "#ff3b5c" : (reaction === "❄️" || reaction === "💦" ? "#38bdf8" : "#fbbf24");
+    ctx.strokeStyle = "#060913";
+    ctx.lineWidth = 10;
+    ctx.strokeText(reaction, 0, 0);
+    ctx.fillText(reaction, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// =========================================================================
+// BORDERLESS 30FPS MOTION-GRAPHICS SCENES
+// =========================================================================
+
+function render_v2_color_bars(t, gt, params) {
+  const cols = ["#e5e7eb", "#facc15", "#22d3ee", "#4ade80", "#e879f9", "#ef4444", "#3b82f6"];
+  const bw = W / cols.length;
+  for (let i = 0; i < cols.length; i++) {
+    ctx.fillStyle = cols[i];
+    ctx.fillRect(i * bw, 0, bw + 1, H);
+  }
+  // Animated CRT scanlines + glitch tear
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+  if (t > 0.15) {
+    const tearY = ((gt * 1400) % H);
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    ctx.fillRect(0, tearY, W, 24);
+  }
+  const stamp = (params && params.stamp) || "SIGNAL INTERRUPT // 2026.12.20";
+  ctx.font = "900 64px 'Noto Sans CJK TC'";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#050812";
+  ctx.fillRect(W/2 - 560, H/2 - 58, 1120, 112);
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(stamp, W/2, H/2 + 22);
+}
+
+function render_v2_studio_banter(t, gt, params) {
+  params = params || {};
+  const mood = params.mood || "cyber";
+  const accent = mood === "red" ? "rgba(239,68,68,0.12)" : (mood === "green" ? "rgba(52,211,153,0.12)" : "rgba(56,189,248,0.11)");
+  const tint = mood === "red" ? "#241022" : (mood === "green" ? "#0b2424" : "#101c38");
+  drawCyberBg(gt, accent, 42, tint);
+  drawParticles(gt, mood === "red" ? "rgba(248,113,113,0.3)" : "rgba(96,165,250,0.32)", 34);
+
+  const rd = getRMS("dog", gt);
+  const rc = getRMS("cat", gt);
+  drawEQ(gt, rd, rc, H - 150);
+
+  // Dynamic camera focus subtly zooms toward active speaker
+  const focus = params.focus || (rd > rc + 0.06 ? "dog" : (rc > rd + 0.06 ? "cat" : "both"));
+  const dogSize = focus === "dog" ? 560 : (focus === "cat" ? 480 : 520);
+  const catSize = focus === "cat" ? 560 : (focus === "dog" ? 480 : 520);
+
+  // Optional floating borderless headline/callout at top center (NO box/card!)
+  if (params.kicker || params.headline) {
+    const p = easeOutBack(clamp(t * 2.8, 0, 1));
+    ctx.save();
+    ctx.translate(W/2, 130);
+    ctx.scale(p, p);
+    ctx.textAlign = "center";
+    if (params.kicker) {
+      ctx.font = "800 32px 'Noto Sans CJK TC'";
+      ctx.fillStyle = params.kicker_color || "#38bdf8";
+      ctx.fillText(params.kicker, 0, -44);
+    }
+    if (params.headline) {
+      ctx.font = "900 70px 'Noto Sans CJK TC'";
+      ctx.strokeStyle = "#040710";
+      ctx.lineWidth = 12;
+      ctx.strokeText(params.headline, 0, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(params.headline, 0, 28);
+    }
+    ctx.restore();
+  }
+
+  // Subtle floor light beam under hosts
+  const floorG = ctx.createLinearGradient(0, H - 240, 0, H);
+  floorG.addColorStop(0, "rgba(56,189,248,0)");
+  floorG.addColorStop(1, "rgba(15,23,42,0.88)");
+  ctx.fillStyle = floorG;
+  ctx.fillRect(0, H - 240, W, 240);
+
+  // Draw BOTH hosts on stage with expressive poses & active listener reactions
+  drawPuppetV3("dog", 510, 585, dogSize, gt, t, {
+    pose: params.dog_pose || "neutral",
+    reaction: params.dog_react || "",
+  });
+  drawPuppetV3("cat", 1410, 585, catSize, gt, t, {
+    pose: params.cat_pose || "neutral",
+    reaction: params.cat_react || "",
+  });
+
+  // Minimal floating name tags (no clunky boxes)
+  ctx.save();
+  ctx.font = "900 34px 'Noto Sans CJK TC'";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText("比特汪", 510, 888);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText("以太喵", 1410, 888);
+  ctx.restore();
+
+  drawVignette();
+}
+
+function render_v2_ticker_pulse(t, gt, params) {
+  params = params || {};
+  drawCyberBg(gt, "rgba(52, 211, 153, 0.11)", 50, "#0b202d");
+  drawParticles(gt, "rgba(52, 211, 153, 0.30)", 34);
+
+  const items = params.items || [
+    { sym: "BTC", price: 47067, prefix: "$", dec: 0, pct: 3.18, color: "#fbbf24" },
+    { sym: "ETH", price: 1559.61, prefix: "$", dec: 2, pct: 2.98, color: "#38bdf8" },
+    { sym: "SOL", price: 60.21, prefix: "$", dec: 2, pct: 4.45, color: "#a78bfa" },
+    { sym: "DOGE", price: 0.0501, prefix: "$", dec: 4, pct: 4.89, color: "#4ade80" },
+  ];
+
+  // Top title
+  ctx.save();
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText(params.title || "2026/12/20 即時加密行情 // LIVE PULSE", 110, 118);
+  ctx.restore();
+
+  // Borderless horizontal kinetic momentum rows (NO boxes!)
+  const startY = 235;
+  const rowH = 165;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const rowP = easeOutQuart(clamp((t - i * 0.14) / 0.85, 0, 1));
+    const y = startY + i * rowH;
+
+    // Glowing momentum beam across screen
+    const beamW = (420 + Math.abs(it.pct) * 125) * rowP;
+    const bg = ctx.createLinearGradient(110, y, 110 + beamW, y);
+    bg.addColorStop(0, it.pct >= 0 ? "rgba(34,197,94,0.38)" : "rgba(239,68,68,0.38)");
+    bg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(110, y - 54, beamW, 108);
+
+    // Leading laser edge
+    ctx.fillStyle = it.color;
+    ctx.fillRect(110, y - 54, 10, 108);
+
+    ctx.save();
+    ctx.globalAlpha = rowP;
+    ctx.font = "900 68px 'Noto Sans CJK TC'";
+    ctx.fillStyle = it.color;
+    ctx.fillText(it.sym, 148, y + 22);
+
+    const curVal = it.price * (0.2 + 0.8 * rowP);
+    const valStr = it.prefix + (it.dec === 0 ? Math.round(curVal).toLocaleString("en-US") : curVal.toFixed(it.dec));
+    ctx.font = "900 78px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(valStr, 430, y + 24);
+
+    const curPct = it.pct * rowP;
+    const pctStr = (curPct >= 0 ? "+" : "") + curPct.toFixed(2) + "%";
+    ctx.font = "900 66px 'Noto Sans CJK TC'";
+    ctx.fillStyle = it.pct >= 0 ? "#4ade80" : "#ff5252";
+    ctx.fillText(pctStr, 1040, y + 22);
+    ctx.restore();
+  }
+
+  // Expressive co-host anchor on right side (open on stage, NO circle mask!)
+  const host = params.host || "dog";
+  drawPuppetV3(host, 1610, 580, 470, gt, t, {
+    pose: params.pose || "excited_pump",
+    reaction: params.reaction || "",
+  });
+
+  drawVignette();
+}
+
+function render_v2_fear_gauge(t, gt, params) {
+  params = params || {};
+  const valTarget = params.value != null ? params.value : 12;
+  const syncT = params.sync_t || 1.1;
+  const prog = easeOutCubic(clamp(t / syncT, 0, 1));
+
+  drawCyberBg(gt, "rgba(239, 68, 68, 0.13)", 55, "#230e1e");
+  drawParticles(gt, "rgba(248, 113, 113, 0.34)", 36);
+
+  const cx = 680, cy = 620, R = 360;
+  // Background semi-circle arc
+  ctx.save();
+  ctx.lineWidth = 54;
+  ctx.lineCap = "round";
+  const arcG = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
+  arcG.addColorStop(0, "#ef4444");
+  arcG.addColorStop(0.35, "#f97316");
+  arcG.addColorStop(0.65, "#facc15");
+  arcG.addColorStop(1, "#22c55e");
+  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = arcG;
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, Math.PI * 2); ctx.stroke();
+
+  // Animated sweeping needle from 55 down to valTarget
+  const curVal = 55 + (valTarget - 55) * prog;
+  const ang = Math.PI + (curVal / 100) * Math.PI;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(ang) * (R - 35), cy + Math.sin(ang) * (R - 35));
+  ctx.stroke();
+
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
+
+  // Giant rolling Fear & Greed number
+  ctx.textAlign = "center";
+  ctx.font = "900 185px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ff4d6d";
+  ctx.shadowColor = "rgba(255,77,109,0.65)";
+  ctx.shadowBlur = 32;
+  ctx.fillText(String(Math.round(curVal)), cx, cy - 85);
+  ctx.shadowBlur = 0;
+
+  ctx.font = "900 54px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(params.label || "極度恐慌 EXTREME FEAR", cx, cy + 95);
+
+  ctx.font = "800 36px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(params.sub || "前日 10  →  今日 12  |  價格卻逆勢反彈 +3%+", cx, cy + 165);
+  ctx.restore();
+
+  // Right side: reactive VTuber host commenting
+  drawPuppetV3(params.host || "cat", 1510, 575, 500, gt, t, {
+    pose: params.pose || "smirk_roast",
+    reaction: params.reaction || "💦",
+  });
+
+  drawVignette();
+}
+
+function render_v2_surge_chart(t, gt, params) {
+  params = params || {};
+  const isRed = params.theme === "red";
+  const mainCol = isRed ? "#ff4d6d" : "#4ade80";
+  const glowCol = isRed ? "rgba(255, 77, 109, 0.35)" : "rgba(74, 222, 128, 0.35)";
+  drawCyberBg(gt, isRed ? "rgba(239,68,68,0.12)" : "rgba(52,211,153,0.12)", 64, isRed ? "#240e1c" : "#0b2420");
+  drawParticles(gt, glowCol, 38);
+
+  const shake = t < 0.22 ? (1 - t / 0.22) * 9 : 0;
+  ctx.save();
+  ctx.translate(Math.sin(gt * 90) * shake, Math.cos(gt * 78) * shake);
+
+  const syncT = params.sync_t || 1.1;
+  const prog = easeOutCubic(clamp(t / syncT, 0, 1));
+
+  // Borderless glowing laser trajectory
+  const pts = isRed
+    ? [[100, 240], [340, 280], [580, 260], [820, 410], [1080, 520], [1380, 680], [1760, 790]]
+    : [[100, 770], [360, 735], [620, 760], [880, 620], [1160, 480], [1460, 310], [1760, 210]];
+  const segs = pts.length - 1;
+  const curF = prog * segs;
+  let hx = pts[0][0], hy = pts[0][1];
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], H - 110);
+  ctx.lineTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < segs; i++) {
+    if (curF >= i + 1) { ctx.lineTo(pts[i+1][0], pts[i+1][1]); hx = pts[i+1][0]; hy = pts[i+1][1]; }
+    else if (curF > i) {
+      const f = curF - i;
+      hx = pts[i][0] + (pts[i+1][0] - pts[i][0]) * f;
+      hy = pts[i][1] + (pts[i+1][1] - pts[i][1]) * f;
+      ctx.lineTo(hx, hy);
+    }
+  }
+  ctx.lineTo(hx, H - 110);
+  ctx.closePath();
+  const fg = ctx.createLinearGradient(0, 180, 0, H - 110);
+  fg.addColorStop(0, glowCol);
+  fg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = fg;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < segs; i++) {
+    if (curF >= i + 1) ctx.lineTo(pts[i+1][0], pts[i+1][1]);
+    else if (curF > i) ctx.lineTo(hx, hy);
+  }
+  ctx.strokeStyle = mainCol;
+  ctx.lineWidth = 12;
+  ctx.shadowColor = mainCol;
+  ctx.shadowBlur = 24;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.arc(hx, hy, 16, 0, Math.PI * 2); ctx.fill();
+
+  // Giant 30fps rolling hero stat
+  const targetNum = params.num != null ? params.num : 3.13;
+  const dec = params.dec != null ? params.dec : 2;
+  const curNum = targetNum * prog;
+  const formatted = (params.prefix || "$") + (dec === 0 ? Math.round(curNum).toLocaleString("en-US") : curNum.toFixed(dec)) + (params.suffix || " 億");
+
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(params.kicker || "空軍血洗 // 24H 空單爆倉", 130, 210);
+
+  ctx.font = "900 180px 'Noto Sans CJK TC'";
+  ctx.fillStyle = mainCol;
+  ctx.shadowColor = mainCol;
+  ctx.shadowBlur = 32;
+  ctx.fillText(formatted, 130, 405);
+  ctx.shadowBlur = 0;
+
+  ctx.font = "900 54px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(params.sub || "BTC 衝破 $47,000・ETH 站回 $1,559", 130, 495);
+
+  ctx.restore();
+  drawVignette();
+}
+
+function render_v2_etf_tugofwar(t, gt, params) {
+  params = params || {};
+  drawCyberBg(gt, "rgba(56, 189, 248, 0.11)", 52, "#0d1630");
+  drawParticles(gt, "rgba(148, 163, 184, 0.3)", 36);
+
+  const syncT = params.sync_t || 1.15;
+  const prog = easeOutQuart(clamp(t / syncT, 0, 1));
+
+  // Header
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 42px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText(params.title || "美國現貨 ETF 單週資金冰火兩重天（12/14–12/18）", W/2, 115);
+  ctx.restore();
+
+  // Left: Crimson BTC ETF Outflow beam
+  const leftW = 780 * prog;
+  const lg = ctx.createLinearGradient(W/2 - 40, 0, W/2 - 40 - leftW, 0);
+  lg.addColorStop(0, "rgba(239, 68, 68, 0.85)");
+  lg.addColorStop(1, "rgba(239, 68, 68, 0.12)");
+  ctx.fillStyle = lg;
+  ctx.fillRect(W/2 - 40 - leftW, 330, leftW, 130);
+
+  // Right: Emerald ETH ETF Inflow beam
+  const rightW = 460 * prog;
+  const rg = ctx.createLinearGradient(W/2 + 40, 0, W/2 + 40 + rightW, 0);
+  rg.addColorStop(0, "rgba(52, 211, 153, 0.85)");
+  rg.addColorStop(1, "rgba(52, 211, 153, 0.12)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(W/2 + 40, 330, rightW, 130);
+
+  // Center VS clash energy core
+  ctx.save();
+  const pulse = 1 + Math.sin(gt * 9) * 0.08;
+  ctx.translate(W/2, 395);
+  ctx.scale(pulse, pulse);
+  ctx.fillStyle = "#050812";
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#facc15";
+  ctx.fillText("VS", 0, 15);
+  ctx.restore();
+
+  // Rolling numbers left & right
+  const btcVal = (params.btc_out != null ? params.btc_out : 902.4) * prog;
+  const ethVal = (params.eth_in != null ? params.eth_in : 47.7) * prog;
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 46px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#fca5a5";
+  ctx.fillText("BTC 現貨 ETF", 460, 275);
+  ctx.font = "900 128px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ff4d6d";
+  ctx.fillText("-$" + btcVal.toFixed(1) + "M", 460, 610);
+  ctx.font = "800 36px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(params.btc_sub || "IBIT -$433.2M ・ FBTC -$394.7M", 460, 690);
+
+  ctx.font = "900 46px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#86efac";
+  ctx.fillText("ETH 現貨 ETF", 1460, 275);
+  ctx.font = "900 128px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#4ade80";
+  ctx.fillText("+$" + ethVal.toFixed(1) + "M", 1460, 610);
+  ctx.font = "800 36px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(params.eth_sub || "終結連 11 週流出・ETHA +$100.4M", 1460, 690);
+  ctx.restore();
+
+  // Bottom insight ribbon
+  if (params.footer) {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "900 42px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#facc15";
+    ctx.fillText(params.footer, W/2, 835);
+    ctx.restore();
+  }
+  drawVignette();
+}
+
+function render_v2_headline_zoom(t, gt, params) {
+  params = params || {};
+  drawCyberBg(gt, "rgba(250, 204, 21, 0.11)", 38, "#111827");
+  drawParticles(gt, "rgba(250, 204, 21, 0.25)", 26);
+
+  const zoom = 0.94 + easeOutCubic(clamp(t / 2.6, 0, 1)) * 0.08;
+  const hiProg = easeOutQuart(clamp((t - 0.35) / 0.85, 0, 1));
+
+  ctx.save();
+  ctx.translate(W/2, H/2 - 20);
+  ctx.scale(zoom, zoom);
+  ctx.rotate(-0.018);
+
+  // Clean newsprint ribbon (floating editorial typography, NOT a PowerPoint box)
+  ctx.textAlign = "left";
+  ctx.font = "900 36px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(params.source || "THE BLOCK / COINDESK // 2026.12.19", -760, -210);
+
+  // Animated glowing highlighter sweep under the key phrase
+  const hiW = 1480 * hiProg;
+  ctx.fillStyle = params.hi_color || "rgba(250, 204, 21, 0.34)";
+  ctx.fillRect(-770, -45, hiW, 118);
+
+  ctx.font = "900 84px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(params.line1 || "SEC 核發「不行動函」放行", -760, -90);
+  ctx.fillStyle = "#fde047";
+  ctx.fillText(params.line2 || "美股直接上鏈代幣化・幾秒結算！", -760, 42);
+
+  ctx.font = "800 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(params.line3 || "Bullish 42 億美元收購 Equiniti ・ 單週第 3 度加密友善動作", -760, 165);
+  ctx.restore();
+
+  drawVignette();
+}
+
+function render_v2_tokenization_bridge(t, gt, params) {
+  params = params || {};
+  drawCyberBg(gt, "rgba(56, 189, 248, 0.13)", 65, "#081b2e");
+  drawParticles(gt, "rgba(56, 189, 248, 0.36)", 40);
+
+  const prog = easeOutQuart(clamp(t / 1.2, 0, 1));
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText(params.title || "DIGITAL SHARE BRIDGE // 美股上鏈高速橋", W/2, 120);
+
+  // Glowing horizontal plasma bridge rails
+  const yRail = 500;
+  const gRail = ctx.createLinearGradient(240, yRail, 1680, yRail);
+  gRail.addColorStop(0, "#fbbf24");
+  gRail.addColorStop(0.5, "#38bdf8");
+  gRail.addColorStop(1, "#4ade80");
+  ctx.strokeStyle = gRail;
+  ctx.lineWidth = 14;
+  ctx.shadowColor = "#38bdf8";
+  ctx.shadowBlur = 26;
+  ctx.beginPath();
+  ctx.moveTo(280, yRail);
+  ctx.lineTo(280 + 1360 * prog, yRail);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Streaming light packets racing across the bridge
+  for (let i = 0; i < 6; i++) {
+    const px = 280 + (((gt * 580 + i * 230) % 1360));
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(px, yRail, 11, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Left node: TradFi
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "900 68px 'Noto Sans CJK TC'";
+  ctx.fillText("傳統美股", 360, 420);
+  ctx.font = "800 42px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#fca5a5";
+  ctx.fillText("原本 T+2 數個工作日", 360, 610);
+
+  // Right node: On-chain
+  ctx.fillStyle = "#4ade80";
+  ctx.font = "900 68px 'Noto Sans CJK TC'";
+  ctx.fillText("鏈上代幣股票", 1540, 420);
+  ctx.font = "900 48px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#4ade80";
+  ctx.fillText("雙向轉換只要幾秒！", 1540, 610);
+
+  // Bottom badges
+  ctx.font = "900 40px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(params.sub || "投票權與股息完整保留 ・ 免重註冊證券法 ・ 2027 年初上線", W/2, 790);
+  ctx.restore();
+  drawVignette();
+}
+
+function render_v2_kpi_slam(t, gt, params) {
+  params = params || {};
+  const col = params.color || "#38bdf8";
+  drawCyberBg(gt, "rgba(56,189,248,0.12)", 56, "#0b1530");
+  drawParticles(gt, "rgba(96,165,250,0.34)", 36);
+
+  const syncT = params.sync_t || 0.85;
+  const prog = easeOutBack(clamp(t / syncT, 0, 1));
+  const roll = easeOutCubic(clamp(t / syncT, 0, 1));
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 46px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(params.kicker || "", W/2, 260);
+
+  ctx.translate(W/2, 520);
+  ctx.scale(0.85 + 0.15 * prog, 0.85 + 0.15 * prog);
+  let mainTxt = params.text || "";
+  if (params.num != null) {
+    const v = params.num * roll;
+    const dec = params.dec != null ? params.dec : 1;
+    mainTxt = (params.prefix || "") + (dec === 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + (params.suffix || "");
+  }
+  ctx.font = "900 190px 'Noto Sans CJK TC'";
+  ctx.fillStyle = col;
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 34;
+  ctx.fillText(mainTxt, 0, 40);
+  ctx.shadowBlur = 0;
+
+  ctx.font = "900 50px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(params.sub || "", 0, 170);
+  ctx.restore();
+  drawVignette();
+}
+
+function render_v2_outro_card(t, gt, params) {
+  params = params || {};
+  drawCyberBg(gt, "rgba(56, 189, 248, 0.14)", 48, "#0e1d3d");
+  drawParticles(gt, "rgba(251, 191, 36, 0.34)", 40);
+  drawEQ(gt, 0.35, 0.35, H - 110);
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = "900 84px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("幣圈報報｜以太喵 × 比特汪", W/2, 185);
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(params.cta || "按讚・訂閱・開啟小鈴鐺，明天同一時間繼續幫你盯盤！", W/2, 275);
+  ctx.restore();
+
+  drawPuppetV3("dog", 580, 650, 480, gt, t, { pose: "excited_pump", reaction: "🔥" });
+  drawPuppetV3("cat", 1340, 650, 480, gt, t, { pose: "point_explain", reaction: "💡" });
+  drawVignette();
+}
+
+
+function render_v2_brand_intro(t, gt, params) {
+  params = params || {};
+  // Continuous 30fps Ken Burns energy zoom + sweeping neon light rays (ZERO static frames!)
+  const zoom = 1.0 + t * 0.045;
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W/2, -H/2);
+  drawCyberBg(gt, "rgba(56, 189, 248, 0.16)", 95, "#0d1f42");
+  drawParticles(gt, "rgba(251, 191, 36, 0.42)", 48);
+  ctx.restore();
+
+  // Animated diagonal neon light sweep across screen
+  const sweepX = -400 + ((t * 950) % (W + 900));
+  const sg = ctx.createLinearGradient(sweepX - 180, 0, sweepX + 180, H);
+  sg.addColorStop(0, "rgba(56,189,248,0)");
+  sg.addColorStop(0.5, "rgba(56,189,248,0.22)");
+  sg.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = sg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Pulsing live audio spectrum bars
+  drawEQ(gt * 1.4, 0.55 + Math.sin(t * 7) * 0.25, 0.55 + Math.cos(t * 6) * 0.25, H - 70);
+
+  // Hosts slide in dynamically from left & right
+  const slide = easeOutBack(clamp(t / 0.85, 0, 1));
+  drawPuppetV3("dog", 260 + 180 * slide, 620, 460, gt, t, { pose: "excited_pump", reaction: "🔥" });
+  drawPuppetV3("cat", W - 260 - 180 * slide, 620, 460, gt, t, { pose: "point_explain", reaction: "💡" });
+
+  // Kinetic title slam
+  const slam = easeOutBack(clamp((t - 0.18) / 0.55, 0, 1));
+  ctx.save();
+  ctx.translate(W/2, 340);
+  ctx.scale(slam, slam);
+  ctx.textAlign = "center";
+  ctx.font = "900 132px 'Noto Sans CJK TC'";
+  ctx.strokeStyle = "#040710";
+  ctx.lineWidth = 18;
+  ctx.strokeText("幣圈報報", 0, 0);
+  const tg = ctx.createLinearGradient(-320, -80, 320, 40);
+  tg.addColorStop(0, "#38bdf8");
+  tg.addColorStop(0.5, "#ffffff");
+  tg.addColorStop(1, "#facc15");
+  ctx.fillStyle = tg;
+  ctx.fillText("幣圈報報", 0, 0);
+
+  ctx.font = "900 44px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#facc15";
+  ctx.fillText(params.subtitle || "DAILY CRYPTO REPORT // 以太喵 × 比特汪", 0, 88);
+  ctx.restore();
+
+  drawVignette();
+}
+
+const SCENES = {
+  v2_brand_intro: render_v2_brand_intro,
+  v2_color_bars: render_v2_color_bars,
+  v2_studio_banter: render_v2_studio_banter,
+  v2_ticker_pulse: render_v2_ticker_pulse,
+  v2_fear_gauge: render_v2_fear_gauge,
+  v2_surge_chart: render_v2_surge_chart,
+  v2_etf_tugofwar: render_v2_etf_tugofwar,
+  v2_headline_zoom: render_v2_headline_zoom,
+  v2_tokenization_bridge: render_v2_tokenization_bridge,
+  v2_kpi_slam: render_v2_kpi_slam,
+  v2_outro_card: render_v2_outro_card,
+};
+
+window.renderFrameJpeg = function(sceneName, localT, globalT, params) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.shadowBlur = 0;
+  const fn = SCENES[sceneName] || render_v2_studio_banter;
+  fn(localT, globalT, params || {});
+  return canvas.toDataURL("image/jpeg", 0.90).split(",")[1];
+};
+</script>
+</body>
+</html>

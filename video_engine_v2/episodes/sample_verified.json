@@ -1,0 +1,22 @@
+{
+  "title": "幣圈報報 v2 引擎小樣（2026-12-20 查證數據）",
+  "date": "2026-12-20",
+  "youtube_title": "小樣勿發布",
+  "youtube_description": "引擎驗證小樣，數據來源：2026-12-20 日報查證（CoinDesk 等）。",
+  "shorts_hook_title": "3.13億空單清算！",
+  "shorts_hook_sub": "ETF 只回 1,260 萬，誰在買？",
+  "shots": [
+    {"id":"s01","kind":"html","scene":"v2_studio_banter","sfx":"whoosh","params":{"mood":"cyber","kicker":"幣圈報報 // 2026.12.20","headline":"空單清算 vs 極度恐慌","dog_pose":"shocked_lean","dog_react":"!","cat_pose":"smirk_roast","cat_react":"😏"}},
+    {"id":"s02","kind":"html","scene":"v2_surge_chart","sfx":"slam","sync_keyword":"三點一三","sync_sfx":"subdrop","params":{"theme":"green","kicker":"24H 空單清算（2026-12-20 日報查證）","num":3.13,"dec":2,"prefix":"$","suffix":" 億","sub":"比特幣推上 47,000 美元"}},
+    {"id":"s03","kind":"html","scene":"v2_fear_gauge","sfx":"whoosh","sync_keyword":"十二","sync_sfx":"slam","params":{"value":12,"label":"極度恐慌 EXTREME FEAR","sub":"恐懼貪婪指數 12（2026-12-20）","host":"cat","pose":"point_explain","reaction":"💦"}},
+    {"id":"s04","kind":"broll","broll_id":"metaphor_bull_vs_bear","sfx":"whoosh","overlay_label":"生成示意 B-roll（非實拍）"}
+  ],
+  "beats": [
+    {"id":"b01","shot":"s01","speaker":"dog","text":"喵姐，比特幣衝上四萬七，空軍是不是被抬出去了？"},
+    {"id":"b02","shot":"s01","speaker":"cat","text":"先別急著開香檳，數字攤開看，誰在買還沒答案。"},
+    {"id":"b03","shot":"s02","speaker":"cat","text":"二十四小時空單清算三點一三億美元，這一腳，真的把價格推上四萬七。"},
+    {"id":"b04","shot":"s03","speaker":"dog","text":"可是恐懼貪婪指數只有十二，市場還在發抖耶。"},
+    {"id":"b05","shot":"s03","speaker":"cat","text":"對，價格在漲，情緒沒跟上，這就是今天最大的反差。"},
+    {"id":"b06","shot":"s04","speaker":"dog","text":"ETF 只回一千兩百六十萬，那到底是誰在買？留言告訴我們。"}
+  ]
+}

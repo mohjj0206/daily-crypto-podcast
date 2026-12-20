@@ -1,0 +1,91 @@
+{
+  "version": "2.0.0",
+  "guidelines": {
+    "style": "相聲雙人搭檔（逗哏 × 捧哏）：比特汪偏逗哏（拋梗、熱血、誇張比喻），以太喵偏捧哏（冷面吐槽、數據打臉、適時接『他喵的』與貓狗雙關），偶爾互換角色製造反差。",
+    "relevance_rule": "所有笑話與冷笑話必須緊扣當日行情、資金流向或新聞事實（適時加入，絕不為講笑話而偏題）。",
+    "max_jokes_per_5min": 6,
+    "min_jokes_per_5min": 4
+  },
+  "pairs": [
+    {
+      "id": "xk_extreme_fear_heater",
+      "regime": "extreme_fear",
+      "kind": "cold_joke",
+      "setup_speaker": "dog",
+      "setup": "恐慌指數掉到十二，這溫度比寒流來還冷，本汪毛都豎起來了！",
+      "punchline_speaker": "cat",
+      "punchline": "別怕，這時候進場就像冬天洗冷水澡——洗完不是清醒，就是直接送急診，他喵的還是先看數據再決定要不要脫衣服。",
+      "listener_reaction": "💦"
+    },
+    {
+      "id": "xk_short_squeeze_bbq",
+      "regime": "short_squeeze",
+      "kind": "topical_joke",
+      "setup_speaker": "dog",
+      "setup": "一天爆掉三億多美元空單，空軍兄弟今天是不是集體烤肉了？",
+      "punchline_speaker": "cat",
+      "punchline": "何止烤肉，連烤肉架都被多軍端走了。你知道空軍最討厭什麼動物嗎？不是牛，是『半夜不睡覺突然拉盤的莊家』！",
+      "listener_reaction": "🔥"
+    },
+    {
+      "id": "xk_etf_diet_cold_joke",
+      "regime": "etf_divergence",
+      "kind": "cold_joke",
+      "setup_speaker": "dog",
+      "setup": "以太幣 ETF 終結連十一週流出轉正，這代表華爾街終於愛上以太喵了嗎？",
+      "punchline_speaker": "cat",
+      "punchline": "醒醒啦比特汪！這就像你原本每週胖十公斤，這週只胖兩公斤，就到處炫耀自己瘦身成功——他喵的只是別人少賣，不是大家搶著買！",
+      "listener_reaction": "😏"
+    },
+    {
+      "id": "xk_sec_stock_bridge",
+      "regime": "regulation_bullish",
+      "kind": "cold_joke",
+      "setup_speaker": "dog",
+      "setup": "以後買美股轉上鏈只要幾秒鐘，那傳統券商的 T+2 結算要幹嘛？",
+      "punchline_speaker": "cat",
+      "punchline": "拿來給散戶『冷靜兩天順便後悔』啊！現在幾秒就轉好，以後手滑連反悔的時間都不給你，理智牽繩記得先綁緊。",
+      "listener_reaction": "❄️"
+    },
+    {
+      "id": "xk_doge_rebound_pun",
+      "regime": "rally",
+      "kind": "cat_dog_pun",
+      "setup_speaker": "dog",
+      "setup": "你看今天狗狗幣反彈將近五趴，這就是汪星人的力量！",
+      "punchline_speaker": "cat",
+      "punchline": "比特汪你尾巴搖太快了，小心掃到旁邊的停損線！反彈歸反彈，罐罐錢還是要守好，別聽到汪兩聲就把倉位全梭進去。",
+      "listener_reaction": "!"
+    },
+    {
+      "id": "xk_btc_900m_outflow",
+      "regime": "etf_divergence",
+      "kind": "topical_joke",
+      "setup_speaker": "dog",
+      "setup": "比特幣 ETF 一週流出九億美元，大戶是在提早領年終獎金嗎？",
+      "punchline_speaker": "cat",
+      "punchline": "對啊，人家華爾街提早打包過聖誕，散戶還在螢幕前加班盯 K 線，他喵的這個落差真值得拆開來看。",
+      "listener_reaction": "💦"
+    },
+    {
+      "id": "xk_panic_bottom_joke",
+      "regime": "extreme_fear",
+      "kind": "cold_joke",
+      "setup_speaker": "dog",
+      "setup": "每次恐慌指數跌到個位數，網路上就一堆人喊加密貨幣要歸零了。",
+      "punchline_speaker": "cat",
+      "punchline": "比特幣被宣布『死亡』的次數比本喵掉毛的次數還多，結果每次喊歸零的人，隔天又偷偷打開看盤軟體。",
+      "listener_reaction": "😏"
+    },
+    {
+      "id": "xk_discipline_closing",
+      "regime": "macro_wait",
+      "kind": "cat_dog_pun",
+      "setup_speaker": "dog",
+      "setup": "好啦本汪承認，今天這盤面一邊極度恐慌、一邊又偷拉，確實很容易被甩下車。",
+      "punchline_speaker": "cat",
+      "punchline": "所以說嘛，本喵負責踩煞車、你負責把人話講完；睡得著覺的倉位，才是能留著買罐罐的好倉位。",
+      "listener_reaction": "🔥"
+    }
+  ]
+}
