@@ -8,6 +8,7 @@ Fails loudly if a page cannot be captured (never falls back to diagrams).
 """
 import datetime
 import pathlib
+import shutil
 import sys
 
 OUT = pathlib.Path("assets/book_deep_dive/beginner_btc_03")
@@ -61,7 +62,9 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     failures = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        exe = next((shutil.which(n) for n in ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable") if shutil.which(n)), None)
+        print(f"chromium executable: {exe}")
+        browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"]) if exe else pw.chromium.launch(args=["--no-sandbox"])
         page = browser.new_page(viewport={"width": 1280, "height": 900}, locale="zh-TW")
         for filename, url, scroll_texts, highlight_texts, label in SHOTS:
             target = OUT / filename
