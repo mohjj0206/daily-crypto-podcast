@@ -48,6 +48,57 @@ def trim_wav_silence(wav_path: str | Path, thresh: float = 0.012, pad_ms: int = 
     return len(trimmed) / sr, s / sr
 
 
+def estimate_word_boundaries(text: str, duration: float) -> list[dict[str, Any]]:
+    """Azure 備援無 WordBoundary 時，以字數比例估算逐字時間。
+
+    只供字幕高亮節奏，不冒充實測邊界；總長與音檔實測一致。
+    """
+    chars = [c for c in str(text or "") if not c.isspace()]
+    if not chars or duration <= 0:
+        return []
+    step = float(duration) / len(chars)
+    return [{"t": round(i * step, 3), "dur": round(step, 3), "w": c}
+            for i, c in enumerate(chars)]
+
+
+def azure_tts_fallback(text: str, voice: str, mp3_path: str) -> bool:
+    """edge_tts 被服務端關連線時的 Azure 備援（同正式管線聲線）。
+
+    2026-12-21 v2 run 50679294387：edge_tts ConnectionClosed
+    BeforeAudio 重試 8 次仍失敗、整支無 artifact。無 key 回
+    False 由呼叫端拋原錯誤，不靜默產無聲片。
+    """
+    import html as _html
+    import urllib.request
+    key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
+    region = (os.environ.get("AZURE_SPEECH_REGION", "").strip()
+              or "eastasia")
+    if not key:
+        return False
+    ssml = ("<speak version='1.0' xml:lang='zh-TW'>"
+            f"<voice name='{voice}'>"
+            f"<prosody rate='+10%'>"
+            f"{_html.escape(str(text), quote=False)}"
+            "</prosody></voice></speak>")
+    req = urllib.request.Request(
+        f"https://{region}.tts.speech.microsoft.com"
+        "/cognitiveservices/v1",
+        data=ssml.encode("utf-8"), method="POST",
+        headers={"Ocp-Apim-Subscription-Key": key,
+                 "Content-Type": "application/ssml+xml",
+                 "X-Microsoft-OutputFormat":
+                     "audio-24khz-96kbitrate-mono-mp3",
+                 "User-Agent": "daily-crypto-podcast-v2"})
+    with urllib.request.urlopen(req, timeout=60) as response:
+        audio = response.read()
+    if not audio:
+        return False
+    with open(mp3_path, "wb") as fp:
+        fp.write(audio)
+    print(f"[v2 TTS] edge_tts 失敗，Azure 備援成功 voice={voice}")
+    return True
+
+
 async def gen_tts_beats(beats: list[dict[str, Any]], out_dir: str | Path) -> dict[str, tuple[str, float, list[dict[str, Any]]]]:
     os.makedirs(out_dir, exist_ok=True)
     sem = asyncio.Semaphore(2)
@@ -59,10 +110,11 @@ async def gen_tts_beats(beats: list[dict[str, Any]], out_dir: str | Path) -> dic
         if not (os.path.exists(wav) and os.path.exists(wb_json)):
             async with sem:
                 wbs = []
-                for attempt in range(8):
+                tts_spoken = build_tts_text(
+                    normalize_display_text(b.get("tts_text") or b["text"]))
+                for attempt in range(3):
                     try:
                         wbs = []
-                        tts_spoken = build_tts_text(normalize_display_text(b.get("tts_text") or b["text"]))
                         comm = edge_tts.Communicate(
                             tts_spoken,
                             VOICES[b["speaker"]],
@@ -81,7 +133,12 @@ async def gen_tts_beats(beats: list[dict[str, Any]], out_dir: str | Path) -> dic
                                     })
                         break
                     except Exception:
-                        if attempt == 7:
+                        if attempt == 2:
+                            if azure_tts_fallback(
+                                    tts_spoken, VOICES[b["speaker"]],
+                                    mp3):
+                                wbs = []
+                                break
                             raise
                         await asyncio.sleep(0.8 * (attempt + 1))
                 subprocess.run(
@@ -89,6 +146,9 @@ async def gen_tts_beats(beats: list[dict[str, Any]], out_dir: str | Path) -> dic
                     check=True,
                 )
                 dur, lead_trim = trim_wav_silence(wav)
+                if not wbs:
+                    wbs = estimate_word_boundaries(tts_spoken, dur)
+                    lead_trim = 0.0
                 for w in wbs:
                     w["t"] = round(max(0.0, w["t"] - lead_trim), 3)
                 with open(wb_json, "w", encoding="utf-8") as fp:
