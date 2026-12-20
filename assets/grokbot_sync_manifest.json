@@ -1,0 +1,478 @@
+{
+ "source_repo": "mohjj0206/daily-crypto-podcast-grokbot",
+ "source_branch": "feat/vtuber-30fps-engine-v2",
+ "source_commit": "2aceff1",
+ "base_commit": "f23239f",
+ "synced": "2026-12-20",
+ "approved_by": "Mo 2026-12-20 19:01 CST 同意複製並執行",
+ "files": [
+  {
+   "path": ".github/workflows/daily_report_v2.yml",
+   "status": "modified",
+   "bytes": 9635
+  },
+  {
+   "path": ".github/workflows/grokbot-book-ep03-long.yml",
+   "status": "added",
+   "bytes": 5184
+  },
+  {
+   "path": ".github/workflows/grokbot-eth-ep01-long.yml",
+   "status": "added",
+   "bytes": 2042
+  },
+  {
+   "path": "assets/book_ep03_long/ai_depin.jpg",
+   "status": "added",
+   "bytes": 423021
+  },
+  {
+   "path": "assets/book_ep03_long/antifragile_storm.jpg",
+   "status": "added",
+   "bytes": 382089
+  },
+  {
+   "path": "assets/book_ep03_long/book_cover_real.jpg",
+   "status": "added",
+   "bytes": 369899
+  },
+  {
+   "path": "assets/book_ep03_long/hero_stage.jpg",
+   "status": "added",
+   "bytes": 264727
+  },
+  {
+   "path": "assets/book_ep03_long/rwa_tokenization.jpg",
+   "status": "added",
+   "bytes": 366945
+  },
+  {
+   "path": "assets/book_ep03_long/stablecoin_rails.jpg",
+   "status": "added",
+   "bytes": 268806
+  },
+  {
+   "path": "assets/book_ep03_long/taiwan_vasp.jpg",
+   "status": "added",
+   "bytes": 489474
+  },
+  {
+   "path": "assets/book_ep03_long/thumb_book_ep03_long.jpg",
+   "status": "added",
+   "bytes": 301882
+  },
+  {
+   "path": "assets/book_ep03_long/wallstreet_etf.jpg",
+   "status": "added",
+   "bytes": 527651
+  },
+  {
+   "path": "assets/book_ep03_long/web3_wallet.jpg",
+   "status": "added",
+   "bytes": 402649
+  },
+  {
+   "path": "assets/eth_ep01_long/charging_bull.jpg",
+   "status": "added",
+   "bytes": 696456
+  },
+  {
+   "path": "assets/eth_ep01_long/cold_wallet_trezor.jpg",
+   "status": "added",
+   "bytes": 471180
+  },
+  {
+   "path": "assets/eth_ep01_long/eth_burn_furnace.mp4",
+   "status": "added",
+   "bytes": 5428132
+  },
+  {
+   "path": "assets/eth_ep01_long/eth_crystal_core.mp4",
+   "status": "added",
+   "bytes": 4036371
+  },
+  {
+   "path": "assets/eth_ep01_long/eth_l2_highway.mp4",
+   "status": "added",
+   "bytes": 8594072
+  },
+  {
+   "path": "assets/eth_ep01_long/eth_wallstreet_vault.mp4",
+   "status": "added",
+   "bytes": 5871470
+  },
+  {
+   "path": "assets/eth_ep01_long/ethereum_coin.jpg",
+   "status": "added",
+   "bytes": 539753
+  },
+  {
+   "path": "assets/eth_ep01_long/mining_facility.jpg",
+   "status": "added",
+   "bytes": 1081121
+  },
+  {
+   "path": "assets/eth_ep01_long/nyse_building.jpg",
+   "status": "added",
+   "bytes": 683968
+  },
+  {
+   "path": "assets/eth_ep01_long/semiconductor_wafer.jpg",
+   "status": "added",
+   "bytes": 442106
+  },
+  {
+   "path": "assets/eth_ep01_long/thumb_eth_ep01_long.jpg",
+   "status": "added",
+   "bytes": 316610
+  },
+  {
+   "path": "assets/eth_ep01_long/us_treasury_building.jpg",
+   "status": "added",
+   "bytes": 504693
+  },
+  {
+   "path": "assets/eth_ep01_long/vitalik_buterin.jpg",
+   "status": "added",
+   "bytes": 334930
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/cat_solo_curious.mp4",
+   "status": "added",
+   "bytes": 2164051
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/cat_solo_emphasize.mp4",
+   "status": "added",
+   "bytes": 2721845
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/cat_solo_explain.mp4",
+   "status": "added",
+   "bytes": 2399628
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/cat_solo_roast.mp4",
+   "status": "added",
+   "bytes": 2269474
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/cat_solo_shocked.mp4",
+   "status": "added",
+   "bytes": 2761244
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dog_solo_analyze.mp4",
+   "status": "added",
+   "bytes": 2445938
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dog_solo_deadpan.mp4",
+   "status": "added",
+   "bytes": 2291714
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dog_solo_excited.mp4",
+   "status": "added",
+   "bytes": 3484279
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dog_solo_summarize.mp4",
+   "status": "added",
+   "bytes": 3006015
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dog_solo_warn.mp4",
+   "status": "added",
+   "bytes": 2225287
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_cat_talks_explain.mp4",
+   "status": "added",
+   "bytes": 3130101
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_cat_talks_roast.mp4",
+   "status": "added",
+   "bytes": 2524314
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_cat_talks_serious.mp4",
+   "status": "added",
+   "bytes": 2732434
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_dog_talks_excited.mp4",
+   "status": "added",
+   "bytes": 3428554
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_dog_talks_explain.mp4",
+   "status": "added",
+   "bytes": 2803423
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/dual_dog_talks_warn.mp4",
+   "status": "added",
+   "bytes": 2449773
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_blink_overlay.png",
+   "status": "added",
+   "bytes": 502900
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_explain_open.png",
+   "status": "added",
+   "bytes": 576713
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_listen_calm.png",
+   "status": "added",
+   "bytes": 525000
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_mouth_m0.png",
+   "status": "added",
+   "bytes": 522673
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_mouth_m1.png",
+   "status": "added",
+   "bytes": 520569
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_mouth_m2.png",
+   "status": "added",
+   "bytes": 521793
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_mouth_m3.png",
+   "status": "added",
+   "bytes": 520542
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_point_emphasis.png",
+   "status": "added",
+   "bytes": 534871
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_react_surprise.png",
+   "status": "added",
+   "bytes": 559809
+  },
+  {
+   "path": "assets/vtuber_v2/poses/cat_shrug_roast.png",
+   "status": "added",
+   "bytes": 579415
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_blink_overlay.png",
+   "status": "added",
+   "bytes": 521114
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_explain_open.png",
+   "status": "added",
+   "bytes": 635190
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_listen_calm.png",
+   "status": "added",
+   "bytes": 538788
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_mouth_m0.png",
+   "status": "added",
+   "bytes": 538181
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_mouth_m1.png",
+   "status": "added",
+   "bytes": 531266
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_mouth_m2.png",
+   "status": "added",
+   "bytes": 531315
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_mouth_m3.png",
+   "status": "added",
+   "bytes": 529207
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_point_emphasis.png",
+   "status": "added",
+   "bytes": 593787
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_react_surprise.png",
+   "status": "added",
+   "bytes": 584067
+  },
+  {
+   "path": "assets/vtuber_v2/poses/dog_shrug_roast.png",
+   "status": "added",
+   "bytes": 623666
+  },
+  {
+   "path": "assets/vtuber_v3_clips/anchor_duo_studio.png",
+   "status": "added",
+   "bytes": 3187874
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip01_cat_welcome_dog_nod.mp4",
+   "status": "added",
+   "bytes": 3960729
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip02_dog_roast_cat_laugh.mp4",
+   "status": "added",
+   "bytes": 4190740
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip03_cat_shock_dog_smirk.mp4",
+   "status": "added",
+   "bytes": 3840422
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip04_cat_point_explain_dog_think.mp4",
+   "status": "added",
+   "bytes": 2979913
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip05_dog_hype_cat_wink.mp4",
+   "status": "added",
+   "bytes": 4035875
+  },
+  {
+   "path": "assets/vtuber_v3_clips/clip06_duo_outro_wave.mp4",
+   "status": "added",
+   "bytes": 4286800
+  },
+  {
+   "path": "assets/vtuber_v3_clips/manifest.json",
+   "status": "added",
+   "bytes": 8741
+  },
+  {
+   "path": "episodes/2026-12-20/episode_20261220.json",
+   "status": "modified",
+   "bytes": 24997
+  },
+  {
+   "path": "episodes/2026-12-20/laomo_segment_2026-12-20.json",
+   "status": "modified",
+   "bytes": 7856
+  },
+  {
+   "path": "tests/test_text_tracks.py",
+   "status": "added",
+   "bytes": 10365
+  },
+  {
+   "path": "tests/test_video_engine_v2_vtuber_clips.py",
+   "status": "added",
+   "bytes": 10829
+  },
+  {
+   "path": "video_engine_v2/audio.py",
+   "status": "modified",
+   "bytes": 10331
+  },
+  {
+   "path": "video_engine_v2/book_ep03_long_script.json",
+   "status": "added",
+   "bytes": 91167
+  },
+  {
+   "path": "video_engine_v2/book_visuals.py",
+   "status": "added",
+   "bytes": 18716
+  },
+  {
+   "path": "video_engine_v2/build_book_ep03_long.py",
+   "status": "added",
+   "bytes": 20737
+  },
+  {
+   "path": "video_engine_v2/build_book_ep03_shorts.py",
+   "status": "added",
+   "bytes": 30114
+  },
+  {
+   "path": "video_engine_v2/build_eth_ep01_long.py",
+   "status": "added",
+   "bytes": 28022
+  },
+  {
+   "path": "video_engine_v2/episodes/sample_daily_report.json",
+   "status": "modified",
+   "bytes": 25487
+  },
+  {
+   "path": "video_engine_v2/eth_ep01_long_script.json",
+   "status": "added",
+   "bytes": 118453
+  },
+  {
+   "path": "video_engine_v2/eth_visuals.py",
+   "status": "added",
+   "bytes": 13499
+  },
+  {
+   "path": "video_engine_v2/laomo_v2.py",
+   "status": "modified",
+   "bytes": 57302
+  },
+  {
+   "path": "video_engine_v2/pipeline.py",
+   "status": "modified",
+   "bytes": 15797
+  },
+  {
+   "path": "video_engine_v2/scenes_v2.html",
+   "status": "modified",
+   "bytes": 30919
+  },
+  {
+   "path": "video_engine_v2/shorts_builder.py",
+   "status": "modified",
+   "bytes": 8155
+  },
+  {
+   "path": "video_engine_v2/speaker_vtuber.py",
+   "status": "added",
+   "bytes": 5326
+  },
+  {
+   "path": "video_engine_v2/subtitle_bar.py",
+   "status": "added",
+   "bytes": 4109
+  },
+  {
+   "path": "video_engine_v2/subtitles.py",
+   "status": "modified",
+   "bytes": 4563
+  },
+  {
+   "path": "video_engine_v2/text_tracks.py",
+   "status": "added",
+   "bytes": 18269
+  },
+  {
+   "path": "video_engine_v2/vtuber_clip_library.py",
+   "status": "added",
+   "bytes": 15686
+  }
+ ],
+ "notes": [
+  "Generated images/clips are illustration, not real footage; label as generated when used.",
+  "book_ep03_long/eth_ep01_long/episodes scripts contain unverified claims: fact-check every number/quote before any publish; never publish as-is.",
+  "Book Deep Dive EP03 paused per Mo 2026-12-20: builders/workflows manual-only, do not run/publish until Mo resumes.",
+  "VTuber poses/clips: headphone ear placement not yet frame-verified (one ear front, one behind); studio engine defaults html, clips opt-in VTUBER_STUDIO_ENGINE=clips.",
+  "Uniform TTS rate, no per-beat pitch; laomo person mask OFF by default (no keying).",
+  "Workflows manual-only, no push triggers, upload defaults false/unlisted."
+ ]
+}
