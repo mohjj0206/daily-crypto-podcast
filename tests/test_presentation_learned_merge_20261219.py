@@ -53,7 +53,8 @@ class TestOverlayWiredIntoProduction(unittest.TestCase):
     def test_choose_for_line_picks_and_rotates_overlay(self):
         reset_line_episode("daily")
         hist, seen = [], Counter()
-        for ep in range(10):
+        import math
+        for ep in range(math.ceil(len(LEARNED_TECHNIQUES) / 3) + 2):
             combos = []
             for _ in range(3):
                 pick = choose_for_line("daily", SPEC, history=hist)
@@ -64,7 +65,7 @@ class TestOverlayWiredIntoProduction(unittest.TestCase):
                 combos += [pick["combo"], f"{t}/overlay"]
             hist.append({"date": f"sim-{ep}", "combos": combos})
             reset_line_episode("daily")
-        # 10 集 x 3 幕：10 項疊加全被排到、分布不霸榜
+        # 集數隨技巧池成長（2026-12-20 v2 加入後 32 項）：全被排到、分布不霸榜
         self.assertEqual(set(seen), set(LEARNED_TECHNIQUES))
         self.assertLessEqual(max(seen.values()), 6)
 
