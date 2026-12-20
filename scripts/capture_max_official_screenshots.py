@@ -15,17 +15,17 @@ OUT = pathlib.Path("assets/book_deep_dive/beginner_btc_03")
 TODAY = datetime.date.today().isoformat()
 
 HELP_IDENTITY = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE"
-HELP_SIGNUP_ZH = "https://support.maicoin.com/zh-TW/support/solutions/articles/32000024419"
+HELP_SIGNUP_ZH = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000024419"
 HELP_SIGNUP_EN = "https://support.maicoin.com/en/support/solutions/articles/32000024419"
 HELP_ANTISCAM = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035459-2024-12-23-%E3%80%90%E9%87%8D%E8%A6%88%E5%AE%89%E5%85%A8%E6%8F%90%E9%86%92%E3%80%91-%E9%98%B2%E7%AF%84%E5%81%88%E5%86%92%E7%B6%B2%E7%AB%99%E8%A9%90%E9%A8%99%E5%85%AC%E5%91%8A"
 
 # filename, url, scroll-to-text candidates, highlight-text candidates, source label
 SHOTS = [
-    ("practice_step1_official_site.png", "https://max.maicoin.com/", [], ["註冊", "登入"], "MAX官方網站 max.maicoin.com"),
-    ("practice_step2_help_center.png", "https://max.maicoin.com/signup", [], ["個人戶", "註冊"], "MAX官方註冊頁 max.maicoin.com/signup"),
+    ("practice_step1_official_site.png", "https://apps.apple.com/tw/app/max-%E8%99%9B%E6%93%AC%E8%B2%A8%E5%B9%A3%E4%BA%A4%E6%98%93%E6%89%80/id1370837255", [], ["MAX"], "App Store官方MAX App頁（開發者現代財富科技）"),
+    ("practice_step2_help_center.png", "https://play.google.com/store/apps/details?id=com.maicoin.max&hl=zh_TW", [], ["MAX"], "Google Play官方MAX App頁（開發者現代財富科技）"),
     ("practice_step3_checklist.png", HELP_IDENTITY, ["申請資格", "Eligibility"], ["18", "身分證"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("practice_step4_docs.png", HELP_SIGNUP_ZH, ["身分證正面", "Front of National ID"], ["身分證", "National ID"], "MAX官方幫助中心「註冊教學」"),
-    ("max_verify.png", "https://max.maicoin.com/", ["現代財富", "MaiCoin"], ["現代財富"], "MAX官方網站 max.maicoin.com"),
+    ("max_verify.png", "https://apps.apple.com/tw/app/max-%E8%99%9B%E6%93%AC%E8%B2%A8%E5%B9%A3%E4%BA%A4%E6%98%93%E6%89%80/id1370837255", ["供應商", "MODERNITY"], ["MODERNITY"], "App Store官方MAX App頁開發者資訊"),
     ("docs_checklist.png", HELP_IDENTITY, ["第二證件", "Secondary"], ["第二證件", "健保卡"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("levels.png", HELP_IDENTITY, ["等級", "Level 1"], ["等級 1", "Level 1"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("timeline_wait.png", HELP_IDENTITY, ["3 至 5", "3 to 5", "工作天"], ["工作天"], "MAX官方幫助中心「個人戶實名審核項目」"),
@@ -76,6 +76,9 @@ def main() -> int:
                 try:
                     page.goto(attempt_url, wait_until="domcontentloaded", timeout=45000)
                     page.wait_for_timeout(3500)
+                    body_text = page.inner_text("body")[:2000]
+                    if "正在執行安全驗證" in body_text or "Verify you are human" in body_text:
+                        raise RuntimeError("bot wall page, not real content")
                     for txt in ["接受", "同意", "Accept", "Got it"]:
                         try:
                             page.get_by_text(txt, exact=False).first.click(timeout=800)
