@@ -307,10 +307,13 @@ def build_revideo_text_layout(scene, slide_index):
             focal_width = max(360, panel_width - 96)
             has_metric = bool(focal.get("metricValue"))
             badge_text = _tsx_clean(focal.get("badge") or "重點脈絡", 6)
+            # 徽章底是半透明 accentSoft，實際疊在深色畫布上（無 B-roll 補檔
+            # 時才顯示焦點舞台）；對比須以 canvas 為 backdrop 混色計算，
+            # 不能拿 accent 對 accentSoft 原色比（同色系必然低對比誤報）。
             add("focal_badge", badge_text, panel_x, panel_y - 78, 280, 52,
                 BODY_FONT_FLOOR_PX, _clean(focal.get("accent") or "#e7b65c"),
                 _clean(focal.get("accentSoft") or "rgba(245,197,107,0.16)"),
-                "declared_focal_badge", 800)
+                "declared_focal_badge", 800, backdrop="canvas")
             if has_metric:
                 add("focal_metric_value", _tsx_clean(focal.get("metricValue"), 16),
                     panel_x, panel_y + 8, focal_width, 96, 64,
@@ -322,8 +325,14 @@ def build_revideo_text_layout(scene, slide_index):
                     "native_canvas", 700)
             else:
                 headline_text = _tsx_clean(focal.get("headline") or title, 110)
+                # TSX 框高 160 是容器，文字置中；遙測以實際行數估高
+                # （wrapForBox 最多 3 行、42px、行高 124%），否則容器框
+                # 與上方徽章框必然重疊誤報 overlap。
+                headline_lines = min(3, max(1, _estimate_wrapped_lines(
+                    headline_text, focal_width, BODY_FONT_FLOOR_PX)))
                 add("focal_headline", headline_text, panel_x, panel_y + 18,
-                    focal_width, 160, BODY_FONT_FLOOR_PX, "#fff4d6", CANVAS_FILL,
+                    focal_width, headline_lines * BODY_FONT_FLOOR_PX * 1.24,
+                    BODY_FONT_FLOOR_PX, "#fff4d6", CANVAS_FILL,
                     "native_canvas", 900)
         hero_metric = overlay.get("heroMetric") if isinstance(overlay.get("heroMetric"), dict) else None
         if (
