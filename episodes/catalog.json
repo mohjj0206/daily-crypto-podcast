@@ -94,6 +94,20 @@
         "assets": "assets/book_deep_dive/beginner_btc_03",
         "output": "book_deep_dive_output/beginner_btc_03"
       }
+    },
+    {
+      "episode_id": "beginner_btc_04",
+      "series": "beginner_course",
+      "episode_number": 104,
+      "title_zh": "比特幣新手10堂課 第4堂：綁定銀行、台幣入金、買USDT",
+      "title_original": "Bitcoin Beginner Course Lesson 4",
+      "author": "幣圈報報編輯部",
+      "status": "ready",
+      "paths": {
+        "episode": "episodes/beginner_btc_04",
+        "assets": "assets/book_deep_dive/beginner_btc_04",
+        "output": "book_deep_dive_output/beginner_btc_04"
+      }
     }
   ]
 }
