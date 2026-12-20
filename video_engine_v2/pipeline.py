@@ -28,6 +28,7 @@ from .audio import SR, gen_tts_beats, mix_master_audio
 from .crosstalk_jokes import CrosstalkJokeEngine
 from .lipsync import compute_smoothed_mouth_states
 from .subtitles import write_ass_subtitles
+from .vtuber_clip_library import VTuberClipLibrary, is_studio_shot, studio_engine
 
 FPS = 30
 
@@ -294,15 +295,34 @@ def run_episode(
     ass_path = write_ass_subtitles(wdir / "subtitles.ass", tl["beats"])
 
     # Separate HTML5 30fps jobs vs reusable 3D B-roll / brand intro clips
+    # Studio host shots use html sprites by default; VTuber clip library
+    # (assets/vtuber_v3_clips/) is opt-in via VTUBER_STUDIO_ENGINE=clips
+    # until headphone ear placement passes frame-by-frame acceptance.
     html_jobs: list[dict[str, Any]] = []
     concat_files: list[Path] = []
+    use_clip_studio = studio_engine() == "clips"
+    vtuber_lib = VTuberClipLibrary.load(repo) if use_clip_studio else None
+    if vtuber_lib is not None and not vtuber_lib.available():
+        raise FileNotFoundError(f"VTuber v3 clip library incomplete: {vtuber_lib.dir}")
+    studio_ids = [sh["id"] for sh in tl["shots"] if is_studio_shot(sh)]
+    studio_plan: list[dict[str, Any]] = []
 
-    for sh in tl["shots"]:
+    for shot_index, sh in enumerate(tl["shots"]):
         clip_out = clips_dir / f"{sh['id']}.mp4"
         concat_files.append(clip_out)
         kind = sh.get("kind", "html")
 
-        if kind == "broll":
+        if vtuber_lib is not None and is_studio_shot(sh):
+            info = vtuber_lib.render_shot(
+                sh,
+                tl["beats"],
+                clip_out,
+                clips_dir,
+                shot_index=shot_index,
+                is_last_studio=bool(studio_ids) and sh["id"] == studio_ids[-1],
+            )
+            studio_plan.append(info)
+        elif kind == "broll":
             if sh.get("broll_id"):
                 src = lib.get_broll_by_id(sh["broll_id"])
             else:
@@ -385,6 +405,8 @@ def run_episode(
 
     qa = audit_video(out_path)
     qa["humor_audit"] = humor_audit
+    qa["vtuber_studio_engine"] = "vtuber_v3_clips" if use_clip_studio else "html_sprites"
+    qa["vtuber_studio_plan"] = studio_plan
     if contact_sheet_path:
         make_contact_sheet(out_path, Path(contact_sheet_path))
         qa["contact_sheet"] = str(contact_sheet_path)
