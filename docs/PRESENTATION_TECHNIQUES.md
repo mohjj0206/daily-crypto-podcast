@@ -100,3 +100,19 @@ choose_overlay_techniques 同樣依歷史輪替。成效差只降頻，
 test_presentation_rotation_all_lines.py（8 版型各連跑 6 集，
 日報 10 集覆蓋 34/34，相鄰同 combo ≤1/8，單一技巧 ≤4 次；
 疊加 10 項 4 集內全輪到）。
+
+## 2026-12-20 自學進化 10 輪新增技巧
+Mo 指令：自己找當紅財經/幣圈影片學習、實戰小樣、看片檢討、修硬傷，迭代 10 輪。
+紀錄：~/workspace/goals/goal/hidden_files/self-evolution-10-rounds-2026-12-20.md
+新增疊加技巧（只增不刪，choose_overlay_techniques 輪替）：無框全幅視覺、
+30fps 平滑滾動數字、頭條螢光筆、資金流向粒子、衝突數字對開場、主持說話聲波環錨點。
+鐵則不變：數據查證不編造、來源日期上畫面、主持不遮字幕、品牌資產不換臉。
+
+## 2026-12-20 自學進化 R11-R15 新增技巧
+新增疊加技巧 5 項（只增不刪，choose_overlay_techniques 輪替，
+LEARNED_TECHNIQUES 合計 21 項）：電影感滿版素材
+（實景/生成素材滿版打底）、慢推調色（慢推 8-12%＋統一調色
+顆粒 vignette）、主播窗 punch-in（主播庫片段整幅圓角窗＋
+說話者 punch-in，整幅使用不去背）、音效設計落點
+（whoosh 換場/impact 數字落點/riser 揭曉）、數字落地儀式
+（easeOutExpo 滾動 1.6s＋落點停留＋標籤後出）。
