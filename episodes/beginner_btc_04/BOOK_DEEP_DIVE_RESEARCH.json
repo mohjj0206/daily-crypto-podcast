@@ -1,0 +1,306 @@
+{
+ "schema_version": 1,
+ "episode_id": "beginner_btc_04",
+ "research_as_of": "2026-12-20",
+ "book": {
+  "author": "幣圈報報編輯部（以太喵主講）",
+  "editorial_focus": "台灣新手第一筆錢：USDT是什麼與風險、綁定銀行條件與驗證天數、台幣入金專屬帳號與新戶/一般限額、USDT/TWD下單限價市價與maker/taker費率、為什麼先買USDT一萬元實算、實作五步。教育分享，非投資建議。",
+  "publication_date": "2026-12-21",
+  "publisher": "幣圈報報",
+  "title_original": "Bitcoin Beginner Course Lesson 4",
+  "title_zh": "比特幣新手10堂課 第4堂：綁定銀行、台幣入金、買USDT"
+ },
+ "claims": [
+  {
+   "claim": "USDT為Tether發行之穩定幣，官方說法1 USDT=1 USD、100%儲備支持；非銀行存款、無存款保險或政府保證，1:1為發行方宣稱非保證（Tether官方FAQ，2026-12-20查閱）。",
+   "classification": "issuer_official",
+   "source_ids": [
+    "tether_faq"
+   ]
+  },
+  {
+   "claim": "MAX等級：Lv.1收發數位資產；Lv.2再綁定臺灣手機與本人新臺幣銀行帳號（本人戶名活存，照官方實名審核項目2026-11-24更新），才能台幣買賣與出入金；第三方帳戶驗證失敗；同一時間只能綁一個出入金帳戶。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_signup_official",
+    "max_kyc_official",
+    "max_bankee_faq"
+   ]
+  },
+  {
+   "claim": "銀行驗證天數（官方註冊說明2026-11-24修改）：Lv.1通過後銀行驗證1-3個工作天，期間匯入NT$1驗證不用退回；驗證完成後再等2個工作天啟用出入金。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_signup_official"
+   ]
+  },
+  {
+   "claim": "支援銀行與約定轉帳（官方2026-11-20修改）：官方公布支援綁定銀行清單，部分銀行不支援設定約定轉帳；單筆超過NT$50,000或單月超過NT$200,000需約定轉帳者避開該等銀行；人工退回台幣每筆NT$30處理費。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_supported_banks"
+   ]
+  },
+  {
+   "claim": "專屬入金帳號（官方Bankee FAQ 2026-12-11修改）：App錢包→TWD→入金查看；16碼、前四碼1024、銀行代碼805遠東國際商業銀行，戶名為遠東銀行受託現代財富科技信託財產專戶（MAX）。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "max_bankee_faq"
+   ]
+  },
+  {
+   "claim": "台幣入金限額Lv.2個人戶（官方限額頁2026-12-20查閱、2025-06-20限額調整公告）：新戶單筆NT$100,000、每日NT$100,000、註冊起31天內NT$3,000,000；一般帳戶單筆NT$1,500,000、24小時NT$2,000,000、每月NT$5,000,000；升級須開戶滿31天且單月累計入金NT$500,000，次月1日14:00後生效；超限金額退回已驗證銀行帳戶。",
+   "classification": "official_limits",
+   "source_ids": [
+    "max_limits_official",
+    "max_deposit_limit_notice"
+   ]
+  },
+  {
+   "claim": "交易手續費（官方費率頁2026-12-20查證）：maker-taker模型，VIP0掛單0.08%、吃單0.16%，依成交金額百分比；限價單立即成交亦屬吃單；市價單可能滑價；MAX Token付交易手續費享30%折扣（2025-10-07公告，2025-10-15生效）。",
+   "classification": "official_fees",
+   "source_ids": [
+    "max_fees_official",
+    "max_trading_guidelines",
+    "max_token_announcement"
+   ]
+  },
+  {
+   "claim": "USDT/TWD與BTC/TWD交易對均存在於MAX官方交易頁（2026-12-20查閱）；費率表為全平台同一maker-taker費率、不分交易對。示範試算：NT$10,000吃單手續費NT$16、掛單NT$8；先買USDT再買BTC兩次吃單約NT$32（不含滑價/價差），為依官方費率之示範計算非價格保證。",
+   "classification": "official_website_and_calculation",
+   "source_ids": [
+    "max_usdttwd_official",
+    "max_btctwd_official",
+    "max_fees_official"
+   ]
+  },
+  {
+   "claim": "查不到官方公開數字、口播明說查不到並以App畫面為準：MAX入金手續費是否為0、一般銀行入金到帳分鐘數、USDT/TWD最小下單金額/數量、官方買賣價差固定數字。",
+   "classification": "not_found_official",
+   "source_ids": [
+    "max_limits_official",
+    "max_fees_official"
+   ]
+  },
+  {
+   "claim": "防詐（官方安全公告2026-10-29修改）：仿冒官網與假客服存在，官方網站https://max.maicoin.com；客服電話02-2722-1314、信箱max@maicoin.com；不確定撥165。",
+   "classification": "fraud_prevention",
+   "source_ids": [
+    "max_security_notice",
+    "max_vip_official"
+   ]
+  }
+ ],
+ "editorial_policy": {
+  "accepted_duration_minutes": {
+   "max": null,
+   "min": 13
+  },
+  "branding_seconds_reserved": 31.5,
+  "closing_title": "第4堂複習：三個重點帶回家",
+  "duration_acceptance": "minimum_only_no_upper_limit",
+  "estimated_chars_per_second": 4.6,
+  "format": "beginner_course",
+  "host_a": "比特汪",
+  "host_b": "以太喵",
+  "intro_lines": [
+   "第4堂：綁定銀行、台幣入金、買USDT",
+   "限額、手續費與一萬元實算"
+  ],
+  "intro_title": "課程簡介",
+  "narration_target_chars": {
+   "max": 4600,
+   "min": 4000
+  },
+  "no_long_copyrighted_excerpts": true,
+  "pacing": "新手節奏：生活比喻開場、概念先比喻術語後到、比特汪所以意思是複述、好書深潛聽書語速約240-250字/分，目標約16分鐘（口播約4,511字）。",
+  "paraphrase_and_commentary_only": true,
+  "series_title": "比特幣新手10堂課",
+  "split_at_minutes": 30,
+  "target_minutes": 20,
+  "target_minutes_range": [
+   15,
+   20
+  ],
+  "yt_title": "比特幣新手10堂課 第4堂｜綁定銀行、台幣入金、買USDT，新戶每天只能進10萬？先買USDT划算嗎？"
+ },
+ "fact_check_notes": [
+  "所有數字照MAX官方幫助中心/官方費率限額頁/Tether官方，2026-12-20查證並口播標日期；本人活存照官方實名審核項目2026-11-24更新（第3堂已查證）。",
+  "查不到官方公開數字的項目（入金手續費、到帳分鐘數、最小下單、官方價差）口播明說查不到、以App畫面為準，絕不編造；第三方數字未採用。",
+  "一萬元實算為依官方費率（VIP0掛單0.08%/吃單0.16%）之示範試算，口播明示不含滑價、非價格保證；誠實講先買USDT多一步多一次費用。",
+  "實作段畫面為依官方公開資訊重製之示意圖並標示來源日期，非真實帳號截圖；無任何個人帳號、餘額或地址。",
+  "教育分享非投資建議，不推薦買賣；不預告下一堂。"
+ ],
+ "sources": [
+  {
+   "id": "max_signup_official",
+   "limitations": "官方幫助中心英文頁，2026-11-24修改；流程可能調整，以App/官網當下顯示為準。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "How to sign up on MAX Digital Asset Exchange",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000024419",
+   "used_for": [
+    "等級1/2功能",
+    "本人帳戶第三方驗證失敗",
+    "銀行驗證1-3工作天、NT$1驗證、再等2工作天啟用出入金"
+   ]
+  },
+  {
+   "id": "max_kyc_official",
+   "limitations": "官方幫助中心頁面，2026-11-24更新，第3堂2026-12-19查證。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "個人戶實名審核項目",
+   "url": "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE",
+   "used_for": [
+    "本人戶名新臺幣活存",
+    "等級二綁手機與銀行帳號"
+   ]
+  },
+  {
+   "id": "max_supported_banks",
+   "limitations": "官方幫助中心英文頁，2026-11-20修改。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Supported Banks for Linking to MAX",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000023023",
+   "used_for": [
+    "支援銀行清單",
+    "不支援約定轉帳銀行與5萬/20萬提醒",
+    "人工退回每筆NT$30"
+   ]
+  },
+  {
+   "id": "max_bankee_faq",
+   "limitations": "官方幫助中心英文頁，2026-12-11修改；Bankee專屬條件未擴大宣稱。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Bankee Investment Settlement FAQs",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000034673-bankee-faq",
+   "used_for": [
+    "只能綁一個出入金帳戶",
+    "錢包→TWD→入金路徑",
+    "專屬入金帳號16碼前四碼1024、代碼805、信託專戶戶名"
+   ]
+  },
+  {
+   "id": "max_limits_official",
+   "limitations": "官方限額頁無更新日期，2026-12-20查閱；限額可能變動以入金頁為準。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "Fees, limits & rates - Limits",
+   "url": "https://max.maicoin.com/docs/limits",
+   "used_for": [
+    "新戶/一般入金限額",
+    "升級條件31天+單月50萬次月1日14:00",
+    "超限退回已驗證帳戶"
+   ]
+  },
+  {
+   "id": "max_deposit_limit_notice",
+   "limitations": "官方公告2025-06-20，2025-06-24修改。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_announcement",
+   "title": "2025/06/20 TWD Deposit Limit Adjustment Notice",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000035912-2025-06-20-twd-deposit-limit-adjustment-notice",
+   "used_for": [
+    "新戶限額適用對象與升級條件"
+   ]
+  },
+  {
+   "id": "max_fees_official",
+   "limitations": "官方費率頁，2026-12-20查證（頁面快取2026-11-06，與官方VIP頁互相印證）。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "Fees, limits & rates - Trading Fees",
+   "url": "https://max.maicoin.com/fees",
+   "used_for": [
+    "VIP0掛單0.08%/吃單0.16%",
+    "maker/taker定義",
+    "全平台同一費率表"
+   ]
+  },
+  {
+   "id": "max_trading_guidelines",
+   "limitations": "官方幫助中心英文頁，2026-11-27修改。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "MAX Trading Guidelines",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000034379-max-trading-guidelines",
+   "used_for": [
+    "限價/市價定義",
+    "市價滑價",
+    "撮合價格優先時間優先"
+   ]
+  },
+  {
+   "id": "max_token_announcement",
+   "limitations": "官方公告2025-10-07，2025-10-15生效。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_announcement",
+   "title": "2025/10/07 MAX Token Benefits and Fee Rate Adjustment Announcement",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000036142-2025-10-07-max-token-benefits-and-fee-rate-adjustment-announcement",
+   "used_for": [
+    "MAX Token付交易手續費30%折扣"
+   ]
+  },
+  {
+   "id": "max_usdttwd_official",
+   "limitations": "官方交易頁，2026-12-20查閱；價格即時變動未引用。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "USDT/TWD | MAX Digital Asset Exchange",
+   "url": "https://max.maicoin.com/trades/usdttwd/",
+   "used_for": [
+    "USDT/TWD交易對存在"
+   ]
+  },
+  {
+   "id": "max_btctwd_official",
+   "limitations": "官方交易頁，2026-12-20查閱；價格即時變動未引用。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "BTC/TWD | MAX Digital Asset Exchange",
+   "url": "https://max.maicoin.com/trades/btctwd/",
+   "used_for": [
+    "BTC/TWD交易對存在，台幣可直接買BTC"
+   ]
+  },
+  {
+   "id": "max_security_notice",
+   "limitations": "官方安全公告，2026-10-29修改。",
+   "publisher": "MAX Exchange / MaiCoin 官方幫助中心",
+   "source_type": "official_announcement",
+   "title": "[Security Notice] Beware of Malicious Advertisements and Fake Official Websites",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000037075--security-notice-beware-of-malicious-advertisements-and-fake-official-websites",
+   "used_for": [
+    "仿冒官網假客服",
+    "官方網址max.maicoin.com"
+   ]
+  },
+  {
+   "id": "max_vip_official",
+   "limitations": "官方VIP頁，2026-12-20查閱。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "MAX VIP Program",
+   "url": "https://campaign.maicoin.com/en/vip",
+   "used_for": [
+    "客服電話02-2722-1314、信箱max@maicoin.com",
+    "VIP費率印證"
+   ]
+  },
+  {
+   "id": "tether_faq",
+   "limitations": "Tether官方FAQ，2026-12-20查閱；儲備為發行方宣稱。",
+   "publisher": "Tether 官方網站",
+   "source_type": "issuer_official",
+   "title": "FAQs",
+   "url": "https://tether.to/faqs/",
+   "used_for": [
+    "1 USDT=1 USD、100%儲備宣稱",
+    "非貨幣、依條款贖回"
+   ]
+  }
+ ]
+}
