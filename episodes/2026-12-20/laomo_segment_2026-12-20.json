@@ -1,0 +1,262 @@
+{
+  "outfit": "grey",
+  "pitch": 0.68,
+  "voice": "zh-TW-YunJheNeural",
+  "date": "2026-12-20",
+  "lines": [
+    {
+      "text": "我是老莫。今天12月20日，29項新鮮指標跑出來的結論是分歧盤整，整體分數+0.18、信心偏低。技術面跟資金面偏空，但鏈上估值跟情緒在偏多區，訊號互相打架，現在不是追價也不是殺低的時候。",
+      "card": 0,
+      "gesture": "explain_left",
+      "pause_after": 0.35
+    },
+    {
+      "text": "先看價格跟技術結構，類別分數-0.55。比特幣現價$47,100，近30天跌了24%，離200日均線$68,956偏離超過31%，中期確實是空頭。但週線RSI已經掉到21.1的深度超賣，Mayer倍數剩0.68，往下殺的動能正在鈍化。",
+      "card": 1,
+      "pause_after": 0.35
+    },
+    {
+      "text": "再看鏈上估值，這是今天最強的一塊，分數+0.96。3個數字要一起看：第一，MVRV降到0.919，代表全市場平均持幣成本$49,774已經高於現價；第二，NUPL轉-0.088進入投降區；第三，礦工收入Puell倍數剩0.52，算力帶仍在承壓。這代表籌碼開始出清，但還沒完全落底。",
+      "card": 2,
+      "gesture": "count_fingers",
+      "pause_after": 0.35
+    },
+    {
+      "text": "真正的卡點在資金面，分數-0.29。現貨ETF近5個交易日合計流出$7.29億，12月16日雖然止血微幅流入100萬，但穩定幣總量近30天仍縮水1.56%，新錢還沒進來。好消息是交易所7天淨流出$8.5億、籌碼在往外搬，加上恐懼貪婪指數只剩12的極度恐懼，情緒已接近冰點。",
+      "card": 3,
+      "pause_after": 0.35
+    },
+    {
+      "text": "照慣例先講缺口：今天美股、美元、美債等11項宏觀數據讀不到，SOPR3項也過期，我全部排除、絕不用舊數字硬湊。接下來只看2件事：ETF能不能連續轉為淨流入、穩定幣會不會止跌擴張；沒看到之前，就是分歧整理。我不預測點位，也不叫你買賣。",
+      "card": 4,
+      "gesture": "lean_in",
+      "pause_after": 0.35
+    },
+    {
+      "text": "數據擺在眼前，立場永遠不能壓過證據。我是老莫，我們下次見。",
+      "card": 4,
+      "gesture": "settle",
+      "pause_after": 0.4
+    }
+  ],
+  "screen_cards": [
+    {
+      "eyebrow": "01 / 總覽結論",
+      "title": "訊號背離：分歧盤整",
+      "kind": "rings",
+      "metric_value": "+0.18",
+      "chart_data": {
+        "display": "+0.18",
+        "rings": [
+          {
+            "label": "鏈上 +0.96",
+            "ratio": 0.82,
+            "color": "green"
+          },
+          {
+            "label": "情緒 +0.70",
+            "ratio": 0.68,
+            "color": "cyan"
+          },
+          {
+            "label": "技術 -0.55",
+            "ratio": 0.42,
+            "color": "red"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "整體分數 +0.18｜信心：低（背離明顯）",
+          "color": "amber"
+        },
+        {
+          "text": "新鮮驗證指標：29 / 43 項",
+          "color": "cyan"
+        },
+        {
+          "text": "偏多：鏈上估值 (+0.96)、情緒 (+0.70)",
+          "color": "green"
+        },
+        {
+          "text": "偏空：價格技術 (-0.55)、資金面 (-0.29)",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "eyebrow": "02 / 價格與技術結構",
+      "title": "均線空頭 vs 週線深度超賣",
+      "kind": "trend",
+      "metric_value": "$47,105",
+      "chart_data": {
+        "points": [
+          0.88,
+          0.82,
+          0.74,
+          0.61,
+          0.46,
+          0.33,
+          0.38
+        ],
+        "ref_y": 0.22,
+        "ref_label": "200DMA $68,956 (-31.7%)",
+        "label": "BTC $47,105  (30d -24.0%)"
+      },
+      "lines": [
+        {
+          "text": "BTC 現價 $47,105（24h +3.0% / 30d -24.0%）",
+          "color": "white"
+        },
+        {
+          "text": "低於 200日均線 $68,956（偏離 -31.7%）",
+          "color": "red"
+        },
+        {
+          "text": "50/200DMA 處於死亡交叉狀態",
+          "color": "red"
+        },
+        {
+          "text": "週線 RSI(14) 21.1 超賣｜Mayer 0.68 低估",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "eyebrow": "03 / 鏈上估值與籌碼",
+      "title": "進入歷史低估與籌碼出清區",
+      "kind": "bars",
+      "chart_data": {
+        "max_abs": 2,
+        "items": [
+          {
+            "label": "MVRV 0.919",
+            "value": 1.2,
+            "display": "+1.20",
+            "color": "green"
+          },
+          {
+            "label": "NUPL -0.088",
+            "value": 1.6,
+            "display": "+1.60",
+            "color": "green"
+          },
+          {
+            "label": "Z-Score -0.13",
+            "value": 1.6,
+            "display": "+1.60",
+            "color": "green"
+          },
+          {
+            "label": "Puell 0.52",
+            "value": 0.6,
+            "display": "+0.60",
+            "color": "cyan"
+          },
+          {
+            "label": "Hash Ribbons",
+            "value": -0.5,
+            "display": "-0.50",
+            "color": "red"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "MVRV 0.919（<1 低估，平均成本 $49,774）",
+          "color": "green"
+        },
+        {
+          "text": "NUPL -0.088｜全市場進入投降區",
+          "color": "green"
+        },
+        {
+          "text": "MVRV Z-Score -0.13｜落入綠色底部區",
+          "color": "green"
+        },
+        {
+          "text": "礦工 Puell 0.52｜Hash Ribbons 仍承壓",
+          "color": "amber"
+        }
+      ]
+    },
+    {
+      "eyebrow": "04 / 資金面與市場情緒",
+      "title": "場內提幣沉澱，場外資金尚未回流",
+      "kind": "gauge",
+      "metric_color": "red",
+      "chart_data": {
+        "value": 12,
+        "min": 0,
+        "max": 100,
+        "display": "12",
+        "label": "恐懼貪婪指數（極度恐懼）"
+      },
+      "lines": [
+        {
+          "text": "現貨 ETF 近 5 日淨流出 -$728.9M",
+          "color": "red"
+        },
+        {
+          "text": "穩定幣 $281.0B（7日 -0.37% / 30日 -1.56%）",
+          "color": "red"
+        },
+        {
+          "text": "交易所 7 日淨流出 -$0.85B（減少 2,224 BTC）",
+          "color": "green"
+        },
+        {
+          "text": "恐懼貪婪指數 12（極度恐懼，7 日前為 7）",
+          "color": "amber"
+        }
+      ]
+    },
+    {
+      "eyebrow": "05 / 排除清單與觀察條件",
+      "title": "讀不到就排除，只看驗證證據",
+      "kind": "check",
+      "chart_data": {
+        "items": [
+          {
+            "tag": "排除未驗證",
+            "text": "宏觀 11 項限流/逾時",
+            "color": "amber"
+          },
+          {
+            "tag": "排除過期",
+            "text": "SOPR 3 項（12/12）",
+            "color": "amber"
+          },
+          {
+            "tag": "轉強條件",
+            "text": "ETF 連續轉淨流入",
+            "color": "green"
+          },
+          {
+            "tag": "轉強條件",
+            "text": "穩定幣供應止跌擴張",
+            "color": "green"
+          }
+        ]
+      },
+      "lines": [
+        {
+          "text": "排除：美股/DXY/美債/M2 等 11 項未驗證",
+          "color": "amber"
+        },
+        {
+          "text": "排除：SOPR 系列 3 項過期（不臆測補估）",
+          "color": "amber"
+        },
+        {
+          "text": "轉強：ETF 連續流入 ＋ 穩定幣供應回升",
+          "color": "green"
+        },
+        {
+          "text": "原則：不給點位、不叫買賣，立場不壓過數據",
+          "color": "cyan"
+        }
+      ]
+    }
+  ]
+}
