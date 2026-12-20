@@ -1,0 +1,457 @@
+{
+  "title": "礦工日收剩2,000萬！以太幣升級定檔1月26日，誰先撐不住？ (2026年12月21日)",
+  "date": "2026-12-21",
+  "youtube_title": "礦工日收剩2,000萬！以太幣升級定檔1月26日，誰先撐不住？ (2026年12月21日)",
+  "youtube_description": "礦工日收剩2,000萬！以太幣升級定檔1月26日，誰先撐不住？ (2026年12月21日)\n\n資料來源：\n- Ethereum Glamsterdam upgrade mainnet January 26 2027 epoch 505600 (TradingView/Odaily 2026-12-19; Chainstack docs)\n- Bitcoin miners daily revenue $20M lowest since early 2023 (Cointelegraph via CryptoBriefing 2026-12-20, Axel Adler Jr.)\n- Texas PUCT ERCOT transmission rules 85% 15 years 75MW (adopted 2026-12-17, effective 2027-01-06)\n- France passes 2027 budget without stablecoin swap tax (Cointelegraph 2026-12-18)\n- OpenAI elliptic curve manuscript does not break Bitcoin keys (2026-12-19/20 reports)\n- Bitcoin ETFs weekly outflows $902M, Ether funds end 11-week slump (CryptoPotato/SoSoValue 2026-12-20)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "礦工日收剩2,000萬！",
+  "shorts_hook_sub": "以太幣升級定檔1月26日，誰先撐不住？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "礦工日收2,000萬，升級定檔1月26日",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "BTC 46,850，ETH七天漲5.25%",
+        "line2": "BTC 46,850美元（24小時-0.25%，7天-2.31%）"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "ETF一週：BTC出9.02億，ETH入4,783萬",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "格拉姆斯特丹升級：2027年1月26日",
+        "line2": "主網啟動紀元505,600（共識規格1.7.0）"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "Gas目標2億，新地址用量204,600",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "礦工手續費只佔收入0.67%",
+        "line2": "礦工7日平均日收入約2,000萬美元"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "德州：85%輸電費，付15年",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "法國預算拿掉三項加密措施",
+        "line2": "穩定幣兌換收益課稅未納入2027年預算"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "896頁論文，未破解比特幣私鑰",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "恐懼指數13，資金費率近零",
+        "line2": "恐懼與貪婪指數13（昨天12）"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "23日PCE，25日選擇權到期",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "24小時盯ETF、價格、恐懼指數",
+        "line2": "週一BTC ETF流向（上週淨流出9.02億美元）"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.21",
+        "headline": "分批紀律，不追單日情緒",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.21",
+        "line1": "你先盯哪一個數字？",
+        "line2": "礦工日收約2,000萬美元（7日平均）"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "比特幣礦工七天平均日收入只剩約2,000萬美元，回到2023年初水準；同一時間，以太坊下一次升級卻定檔2027年1月26日，誰的壓力比較大？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，一邊是電費帳單追著跑，一邊是升級日期訂好了，這不是選邊站，是兩邊都在考試。"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天三段拆：先看比特幣和以太幣為什麼走勢分家，再看礦工收入和德州電網新規，最後看896頁數學論文、法國預算，還有聖誕節前要盯的兩個日期。"
+    },
+    {
+      "id": "b04",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先攤盤面。台北時間今天清晨4點27分左右的快照，比特幣46,850美元，24小時跌0.25%，七天跌2.31%；以太幣1,555美元，24小時漲0.55%，七天漲5.25%。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "索拉納60.44美元，24小時漲1.07%，七天漲4.45%；瑞波幣0.789美元，24小時跌0.11%。加密總市值約1.74兆美元，比特幣市佔54.3%，以太幣市佔10.9%，24小時總成交量約396億美元。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，比特幣像週一還沒睡醒，以太幣已經先去買早餐；但一週差距約7.6個百分點，說誰全面領漲，還太早。"
+    },
+    {
+      "id": "b07",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "資金面確實分家。美國比特幣現貨ETF上週淨流出約9.02億美元，前一週才淨流入約5.71億美元；以太幣ETF上週淨流入約4,783萬美元，結束連續11週淨流出。"
+    },
+    {
+      "id": "b08",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "注意單位：9.02億是比特幣ETF一整週的淨流出，4,783萬是以太幣ETF一整週的淨流入，兩邊不是同一個量級。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，所以以太幣相對強，有資金和升級題材撐著；但比特幣ETF的錢還沒真正回來，市場底氣就少一截。週一新的ETF數字，是第一個驗證點。"
+    },
+    {
+      "id": "b10",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "升級這邊，以太坊核心開發者12月17日在共識規格1.7.0版寫入主網時間表，格拉姆斯特丹升級預定2027年1月26日啟動，紀元編號505,600。"
+    },
+    {
+      "id": "b11",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "它已在12月15日先上最後一個公開測試網胡迪。節點營運者到時要同時升級執行層和共識層軟體；截至12月18日，基金會還沒列出相容的主網版本清單。"
+    },
+    {
+      "id": "b12",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，日期先訂，工具還在打包。對一般持幣的人來說，不用搬幣、不用換地址，先別被升級兩個字嚇到。"
+    },
+    {
+      "id": "b13",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "這次升級啟動時，每個區塊的Gas預設目標是2億。另一個跟錢包有關的變化是：轉以太幣到從未用過的新地址，Gas用量約從21,000升到204,600；轉到既有地址，維持21,000。"
+    },
+    {
+      "id": "b14",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "這是Gas用量變多，不等於手續費直接變十倍，實際付多少還要看當時Gas價格。汪，門牌新刻一塊要多付工錢，老門牌不用重刻。"
+    },
+    {
+      "id": "b15",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，應用團隊也要提前測試新的Gas規則，因為合約儲存成本上升，原本算得剛剛好的合約，啟動後可能跑不動。"
+    },
+    {
+      "id": "b16",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "換到比特幣礦工。鏈上分析師阿克塞爾・阿德勒二世指出，過去七天礦工平均日收入約2,000萬美元，是2023年初以來低點；2022年熊市底部約1,300萬美元。"
+    },
+    {
+      "id": "b17",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "更關鍵的是組成：交易手續費只佔礦工收入約0.67%，幾乎全靠每塊3.125顆比特幣的區塊獎勵。幣價不漲、手續費又低，礦工就只能自己吸收電費和機器成本。"
+    },
+    {
+      "id": "b18",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，以前還能靠小費補貼，現在小費只剩零錢，店租卻照樣要付。"
+    },
+    {
+      "id": "b19",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "礦工的成本壓力還加一層。德州公共事業委員會12月17日通過新規，2027年1月6日生效：新建或擴建75兆瓦以上的大型用電戶，輸電費至少按合約峰值需求的85%計算，連續付15年，就算實際用電更少也一樣。"
+    },
+    {
+      "id": "b20",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "計費方式也從夏季4個尖峰時段，改成全年12個月每月各算一個尖峰。以前礦工夏天尖峰關機省輸電費的招數，效果會被削弱。"
+    },
+    {
+      "id": "b21",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，簡單說，德州要大型礦場和人工智慧資料中心，先為自己預訂的電網容量買單，不能訂了不用就走人。"
+    },
+    {
+      "id": "b22",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "政策面有一個相對鬆口氣的消息。法國國會通過2027年預算，沒有納入三項原先提出的加密措施：加密貨幣換穩定幣的收益課稅、自託管錢包申報，還有加密未實現收益的退出稅。"
+    },
+    {
+      "id": "b23",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "但不是全面放行。金融機構、加密服務商和平台業者若拒絕提供稅務部門要求的資訊，每次仍可能被罰1萬歐元。"
+    },
+    {
+      "id": "b24",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，而且穩定幣課稅和錢包申報已經出現在另一份獨立提案裡，門檻甚至更低。預算這一關過了，不代表故事結束。"
+    },
+    {
+      "id": "b25",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "週末還有一篇嚇人的標題。人工智慧公司OpenAI在12月19日公布約896頁手稿，宣稱證明了伯奇和斯溫納頓-戴爾猜想的秩的部分，那是關於橢圓曲線的千禧年獎難題。"
+    },
+    {
+      "id": "b26",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "但比特幣錢包靠的是有限域上的橢圓曲線離散對數問題，論文談的是有理數上的曲線和有理點，兩者不是同一道題。手稿也沒有提出找回私鑰或偽造簽章的方法。"
+    },
+    {
+      "id": "b27",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，而且克雷數學研究所仍把問題列為未解，宣稱不等於已被數學界接受。看到橢圓曲線就喊比特幣被破解，是把同姓的人認成親戚。"
+    },
+    {
+      "id": "b28",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "情緒面，恐懼與貪婪指數今天13，昨天12，連續兩天極度恐懼，只比昨天多1點。"
+    },
+    {
+      "id": "b29",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "衍生品也沒有追高熱度。歐易交易所快照裡，比特幣永續合約資金費率約正0.0038%，以太幣約正0.0013%，都是每期結算的費率，接近零。"
+    },
+    {
+      "id": "b30",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，價格沒崩、槓桿沒擠、情緒卻還在地板上。這種盤最怕的不是大家太貪，而是沒人願意先伸手。"
+    },
+    {
+      "id": "b31",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "聖誕節前有兩個日期。12月23日美國東部時間上午8點30分，經濟分析局公布11月個人消費支出物價指數，這是聯準會偏好的通膨指標；10月年增3.8%，核心通膨市場預期年增3.3%。"
+    },
+    {
+      "id": "b32",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "12月25日，德瑞比特交易所約98億美元名目價值的比特幣選擇權到期，約佔該交易所比特幣選擇權未平倉的43.7%。名目價值是合約參照的比特幣價值，不等於當天要賠付98億美元。"
+    },
+    {
+      "id": "b33",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，聯準會主席華許12月9日主持會議後，利率目標區間已升到4%到4.25%。通膨數字若再偏熱，資金成本便宜不下來，幣價就得靠自己的買盤。"
+    },
+    {
+      "id": "b34",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "接下來24小時先盯三件事。第一，週一比特幣ETF能不能延續上週五的小幅流入，還是又轉回大額流出。"
+    },
+    {
+      "id": "b35",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "第二，以太幣守不守得住1,522美元這個24小時低點附近，七天相對強勢有沒有延續；比特幣則看46,059美元的24小時低點。"
+    },
+    {
+      "id": "b36",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，第三，恐懼指數13能不能往上爬。數字不動、價格不動，就是市場還在等23日的通膨數據，不用自己編故事。"
+    },
+    {
+      "id": "b37",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "給長期持有的人一句話：礦工收入低、ETF流出、恐懼指數13，這些是壓力訊號，不是叫你一次把子彈打完的訊號。"
+    },
+    {
+      "id": "b38",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "分批、留現金、把錢包備份和私鑰保管做好，比猜聖誕節前漲跌重要。汪，貓有九條命，帳戶通常只有一組私鑰。"
+    },
+    {
+      "id": "b39",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，而且升級不用搬幣、論文沒破解私鑰、法國預算沒新增那三項稅。把事實和標題分開，恐懼就會少一半。"
+    },
+    {
+      "id": "b40",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "今天的衝突很清楚：礦工日收剩約2,000萬美元、德州還要85%電網費付15年；以太幣卻有升級定檔和ETF結束11週流出撐著。"
+    },
+    {
+      "id": "b41",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "你接下來先盯哪一個：週一ETF資金、12月23日通膨，還是12月25日選擇權到期？留言告訴我們，也訂閱幣圈報報，跟上市場變化。"
+    },
+    {
+      "id": "b42",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "汪，我先去盯電費單，女主持盯升級日期，我們下集見。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-21",
+    "slide_count_cache": 14,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
