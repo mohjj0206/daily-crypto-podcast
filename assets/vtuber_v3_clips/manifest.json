@@ -1,0 +1,278 @@
+{
+  "library": "vtuber_v3_clips",
+  "version": 3,
+  "title": "幣圈報報｜以太喵（左）× 比特汪（右）30fps 卡通動漫級流暢動畫動作庫",
+  "approved_showcase": "vtuber_brand_showcase_v3.mp4 (33.6s, approved by channel owner 2026-12-20)",
+  "anchor_image": "anchor_duo_studio.png",
+  "anchor_note": "Locked-camera duo studio anchor plate (1920x1080). Every clip starts on this exact plate, so any clip can hard-cut into any other clip with zero jump.",
+  "source": "AI image-to-video generated from anchor_duo_studio.png (native 24fps 1920x1088 + AAC), re-encoded: crop=1920:1080:0:4, fps=30 (same 24→30 cadence as the approved showcase), libx264 crf 20 preset slow, yuv420p, no audio, +faststart.",
+  "defaults": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "audio": false,
+    "seating": "cat_left_dog_right",
+    "extension_mode": "boomerang"
+  },
+  "rules": [
+    "No 2D mouth patches or static PNG pose swaps: mouths, expressions and gestures are part of the generated motion.",
+    "No TV no-signal / SMPTE color-bar / test-pattern cutaways.",
+    "Never bob the hosts; the clips are locked-camera.",
+    "Extension beyond clip length uses forward/reverse boomerang (every join is frame-continuous), never a hard loop jump."
+  ],
+  "clips": [
+    {
+      "id": "intro_welcome",
+      "file": "clip01_cat_welcome_dog_nod.mp4",
+      "beat_tags": [
+        "intro_welcome",
+        "intro",
+        "welcome",
+        "greeting",
+        "opening",
+        "hello"
+      ],
+      "speaker_emphasis": "cat",
+      "speakers": [
+        "cat",
+        "duo"
+      ],
+      "mood": "friendly welcome; 以太喵 greets viewers, 比特汪 nods along",
+      "description": "開場歡迎：以太喵點頭微笑打招呼，比特汪點頭附和",
+      "poses_hint": [
+        "explain_open"
+      ],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 3960729,
+      "sha256": "6e74d6db89af2eec8a83fb127f999c030c47f10ea97ae2070ded8dc47d03a3ec",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    },
+    {
+      "id": "roast_laugh",
+      "file": "clip02_dog_roast_cat_laugh.mp4",
+      "beat_tags": [
+        "roast_laugh",
+        "roast",
+        "laugh",
+        "joke",
+        "cold_joke",
+        "crosstalk",
+        "smirk",
+        "tease",
+        "punchline"
+      ],
+      "speaker_emphasis": "dog",
+      "speakers": [
+        "dog",
+        "cat",
+        "duo"
+      ],
+      "mood": "playful 相聲 roast and laughter",
+      "description": "吐槽爆笑：比特汪大動作吐槽，以太喵捧哏大笑",
+      "poses_hint": [
+        "smirk_roast",
+        "shrug_roast"
+      ],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 4190740,
+      "sha256": "097d590b96cf061c594a2e7e8b48e5e7b6fdcdc819e1cd1488e242a122730f66",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    },
+    {
+      "id": "shocked_react",
+      "file": "clip03_cat_shock_dog_smirk.mp4",
+      "beat_tags": [
+        "shocked_react",
+        "shocked",
+        "shock",
+        "surprise",
+        "surprised",
+        "disbelief",
+        "alert",
+        "skeptical"
+      ],
+      "speaker_emphasis": "cat",
+      "speakers": [
+        "cat",
+        "duo"
+      ],
+      "mood": "shocked / incredulous reaction",
+      "description": "驚訝對戲：以太喵舉爪驚訝，比特汪壞笑",
+      "poses_hint": [
+        "shocked_lean",
+        "react_surprise"
+      ],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 3840422,
+      "sha256": "cc1b64223fbb7bf6b13e54263db27d3875578fb63a3c236ede6c874da3beaebc",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    },
+    {
+      "id": "explain_think",
+      "file": "clip04_cat_point_explain_dog_think.mp4",
+      "beat_tags": [
+        "explain_think",
+        "explain",
+        "analysis",
+        "data",
+        "point",
+        "think",
+        "thinking",
+        "focus",
+        "deep_dive"
+      ],
+      "speaker_emphasis": "cat",
+      "speakers": [
+        "cat",
+        "dog",
+        "duo"
+      ],
+      "mood": "focused professional explanation",
+      "description": "專業解說：以太喵指點解說，比特汪托腮思考",
+      "poses_hint": [
+        "point_explain",
+        "point_emphasis",
+        "thinking_chin"
+      ],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 2979913,
+      "sha256": "623b6eaaee0273a736d8db8ab0e6d8d93a2a4609e89dea3ca55a3b59662726f5",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    },
+    {
+      "id": "celebrate_cheer",
+      "file": "clip05_dog_hype_cat_wink.mp4",
+      "beat_tags": [
+        "celebrate_cheer",
+        "celebrate",
+        "cheer",
+        "hype",
+        "bullish",
+        "pump",
+        "excited",
+        "confident",
+        "wink"
+      ],
+      "speaker_emphasis": "dog",
+      "speakers": [
+        "dog",
+        "duo"
+      ],
+      "mood": "excited celebration / hype",
+      "description": "歡呼：比特汪雙爪歡呼搖尾，以太喵自信眨眼",
+      "poses_hint": [
+        "excited_pump"
+      ],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 4035875,
+      "sha256": "295d9b741aeafe0d3266c780f976d565f69634bc99dc8757421bb1d21bb6c820",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    },
+    {
+      "id": "outro_wave",
+      "file": "clip06_duo_outro_wave.mp4",
+      "beat_tags": [
+        "outro_wave",
+        "outro",
+        "wave",
+        "goodbye",
+        "bye",
+        "farewell",
+        "subscribe",
+        "cta",
+        "thanks"
+      ],
+      "speaker_emphasis": "duo",
+      "speakers": [
+        "duo",
+        "cat",
+        "dog"
+      ],
+      "mood": "friendly goodbye wave",
+      "description": "結尾：雙主播一起揮手道別",
+      "poses_hint": [],
+      "duration": 6.033,
+      "frames": 181,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "resolution": "1920x1080",
+      "has_audio": false,
+      "bytes": 4286800,
+      "sha256": "35310bfa9f4feacead7eca0a76379d438a7127e5d11f578865ab9656d8af2e1f",
+      "loop": {
+        "starts_on_anchor": true,
+        "ends_on_anchor": false,
+        "seamless_hard_loop": false,
+        "extension_mode": "boomerang",
+        "boomerang_cycle_frames": 360,
+        "note": "Clip begins on anchor_duo_studio.png and ends mid-gesture; extend by playing forward then reversed (dropping duplicated turnaround frames) so every join is continuous."
+      }
+    }
+  ]
+}
