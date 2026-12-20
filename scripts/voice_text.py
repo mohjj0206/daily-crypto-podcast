@@ -298,9 +298,12 @@ def sanitize_text(text, normalize_numerals=True, for_display=False):
     if not for_display:
         # 純發音規則：只在口播文字套用，顯示文字（display_text）跳過。
         cleaned = re.sub(r"(?<![A-Za-z])AI(?![A-Za-z])", "自動化", cleaned)
-    cleaned = re.sub(r"(?:新台幣|台幣)", "美元", cleaned)
-    cleaned = re.sub(r"NT\$\s*", "$", cleaned)
-    cleaned = re.sub(r"\bTWD\b", "USD", cleaned, flags=re.I)
+        # 幣別正規化同屬口播層規則：顯示文字必須保留劇本幣別——
+        # 新手課程講台幣入金／USDT/TWD，顯示成美元入金是事實錯誤
+        # （2026-12-20 EP104 test 抽幀抓到）。
+        cleaned = re.sub(r"(?:新台幣|台幣)", "美元", cleaned)
+        cleaned = re.sub(r"NT\$\s*", "$", cleaned)
+        cleaned = re.sub(r"\bTWD\b", "USD", cleaned, flags=re.I)
     cleaned = re.sub(r"(公開資訊\s*){2,}", "公開資訊", cleaned)
     cleaned = re.sub(r"第\s*\d+\s*則\s*新聞", "最新消息", cleaned)
     cleaned = re.sub(r"新聞\s*\d+[、：:，]?", "最新消息", cleaned)
