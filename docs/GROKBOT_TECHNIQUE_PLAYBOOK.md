@@ -1,0 +1,92 @@
+# GROK BOT 技巧拆解 Playbook（2026-12-20）
+
+Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下次成品
+要看得出差異。本文件逐項拆解手法與參數，寫成我們可重用規則；
+程式參數在 `media/v2_overlay.py` 的 `V2_PARAMS`，技巧入
+`presentation_techniques.LEARNED_TECHNIQUES` overlay 輪替池
+（只增不刪、全部輪替）。學手法不抄未查證內容；sprite 未逐幀
+驗收（耳機一前一後）不換正式主播；禁止去背；事實查證優先。
+
+## 1. 節奏骨架：beat 驅動，不是 slide 驅動
+- 手法：劇本拆 beat（每 beat 一句話/一個數據點），TTS 逐 beat
+  合成並拿 WordBoundary 時間，畫面元素揭露時刻綁 beat 內的
+  關鍵詞位置（syncT），不是整幕固定秒數。
+- 參數：元素進場 easeOutQuart/easeOutBack，單元素 0.55–0.85s
+  落地；多列 stagger 每列延遲 0.14s；數字滾動 easeOutCubic
+  同步口播到 syncT 才停。
+- 我們套法：scene emphasis_at_sec 已綁關鍵數字位置比例；
+  v2_wordboundary_highlight 高亮條標關鍵數字。下一步：Azure
+  WordBoundary 事件接字幕逐字高亮（未全接，誠實註明）。
+
+## 2. 主持活起來：pose + 聽者反應 + 口型平滑
+- 手法：6 pose（neutral/point_explain/excited_pump/shocked_lean/
+  thinking_chin/smirk_roast），軀幹 pivot 傾斜 ±8–12°、節奏
+  bounce、呼吸縮放；聽者不僵住：前傾、跟說話者能量點頭、
+  漫畫徽章彈出（easeOutBack，延遲 0.10s）。
+- 口型：RMS 包絡 5 幀 Hanning 平滑 + hysteresis 門檻 + 最小
+  hold 4 幀（峰值 5 幀，133–167ms），4 嘴型狀態；眨眼交錯
+  （貓週期 2.85s/狗 3.10s，眨眼 5 幀，offset 錯開）。
+- 我們套法：v2_banter_listener_badge、v2_lipsync_blink_ring
+  套現有主播窗；正式主播仍用定版庫片段（同貓不換臉），
+  pose 參數供日後補庫 brief：傾斜 8–12°、徽章延遲 0.1s、
+  眨眼週期貓 2.85s 狗 3.10s 交錯。
+
+## 3. 數據場景物件化（不畫裸圖表）
+- surge_chart：上衝折線+箭頭，prog easeOutCubic 到 syncT。
+- fear_gauge：半圓儀表四色段+指針，值查證才畫（我們鐵則）。
+- etf_tugofwar：雙向拉鋸條，流入/流出方向感，長度須對應
+  查證金額比例才可定量，否則只作方向強調不冒充比例。
+- kpi_slam：大數字 easeOutBack 砸落（0.18s 延遲、0.55s 落地）。
+- ticker_pulse/headline_zoom：標題 0.94→1.02 慢 zoom 2.6s，
+  螢光筆 0.35s 後掃 0.85s。
+- 我們套法：v2_surge_chart/v2_fear_gauge/v2_etf_tugofwar 已
+  繪製進 chart/bignum 幕與 Shorts 資訊卡；數字只用查證值。
+
+## 4. 聲音設計：程序化 SFX + BGM ducking + 笑點留白
+- 手法：SFX 全程序合成（whoosh/impact/pop/chime/riser/
+  rimshot 冷笑話鼓點），BGM 在人聲段 duck 到 0.30、無聲段
+  0.88（包絡門檻 0.015、平滑窗），笑點前 BGM dropout 留白
+  再 rimshot；TTS 靜音修剪門檻 0.012、pad 22ms；母帶
+  -14 LUFS EBU R128；片尾音樂在最後一字之後才進。
+- 我們套法：media/audio.py 已有程序化 SFX bank 與增益表；
+  v2_procedural_sfx_wave 視覺落點對齊 SFX cue；新增規則：
+  冷笑話/逗哏落點配 rimshot 類 cue、BGM duck 參數照上表。
+
+## 5. 相聲引擎：笑話要扣題且不重複
+- 手法：依市場 regime（extreme_fear/short_squeeze/
+  etf_divergence/regulation_bullish/rally）選梗，跨集
+  anti-repeat 追蹤，audit_script_humor 檢查密度與相關性。
+- 我們套法：v2_crosstalk_rhythm 氣泡標逗哏/捧哏節奏；
+  寫稿規則：梗扣當天數據、regime 對應、近集不重複同梗。
+
+## 6. 畫面質感：Canvas 動態底 + EQ + vignette
+- 手法：cyber 背景粒子、底部 EQ 條跟 RMS 跳、vignette 壓角，
+  元素永遠在動但不搶主體；30fps 全程。
+- 我們套法：v2_canvas_30fps_scene 角標速度線；管線本來
+  30fps；EQ/粒子全場景底為分階段項目（未全接）。
+
+## 7. Shorts builder：選窗避片頭、9:16 安全框
+- 手法：從主片 beats 選最衝突窗、避片頭片尾、直式重排
+  安全邊、第一幀衝突數字。
+- 我們套法：v2_shorts_9x16_frame 安全框 + 資訊卡 v2 疊加；
+  引流 Shorts 既有規則（≤45s、說明第一行主片連結）不變。
+
+## 8. 老莫 v2：同服裝手勢庫 + 動態電視卡
+- 手法：8 支同服裝手勢片段依旁白情緒排程、電視卡透視貼入
+  螢幕逐行揭露、punch-in、單行字幕。
+- 我們套法：v2_laomo_gesture_tvcard 電視卡框；片段整幅
+  使用、mask 預設關（禁止去背）；觸發條件不變。
+
+## 9. QA audit：成品自己驗
+- 手法：ffprobe/blackdetect/ebur128 + contact sheet 4x4，
+  渲染後自動 audit 才算完成。
+- 我們套法：自檢抽幀+log [V2Overlay] 行+scene_plan
+  overlay_techniques 對照，確認本集實際用到的 v2 技巧；
+  沒用到查根因，不得只宣稱已接。
+
+## 分階段誠實清單
+- 已接（下次成品看得到）：11 項 v2 overlay 輪替繪製進
+  日報/新手數據幕與獨立 Shorts 資訊卡、排程指示更新。
+- 未全接：v2 HTML Canvas 全場景取代 scene engine、Azure
+  WordBoundary 逐字時間軸、sprite 主播（耳位驗收後）、
+  EQ/粒子全場景底。逐步接，不宣稱已全接。
