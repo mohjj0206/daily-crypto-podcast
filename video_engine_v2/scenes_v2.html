@@ -15,7 +15,13 @@ const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 const W = 1920, H = 1080;
 
+// Strict seating constants: 貓左狗右 (Cat LEFT < 960, Dog RIGHT > 960)
+const CAT_SEAT_X = 510;
+const DOG_SEAT_X = 1410;
+
 const SP = {};
+const SP_POSE = {};
+const POSES = ["listen_calm", "explain_open", "point_emphasis", "shrug_roast", "react_surprise"];
 const SP_NAMES = [];
 for (const who of ["cat", "dog"]) {
   for (const m of ["m0", "m1", "m2", "m3"]) {
@@ -27,12 +33,43 @@ for (const who of ["cat", "dog"]) {
 
 window.initEngine = function() {
   const base = (window.SPRITE_BASE_URL || "file:///workspace/daily-crypto-podcast-grokbot/assets/vtuber_v2").replace(/\/$/, "");
-  return Promise.all(SP_NAMES.map(name => new Promise(res => {
-    const img = new Image();
-    img.onload = () => { SP[name] = img; res(); };
-    img.onerror = () => res();
-    img.src = base + "/" + name + ".png";
-  })));
+  const tasks = [];
+  for (const name of SP_NAMES) {
+    tasks.push(new Promise(res => {
+      const img = new Image();
+      img.onload = () => { SP[name] = img; res(); };
+      img.onerror = () => res();
+      img.src = base + "/" + name + ".png";
+    }));
+  }
+  for (const who of ["cat", "dog"]) {
+    for (const pose of POSES) {
+      const key = who + "_" + pose;
+      tasks.push(new Promise(res => {
+        const img = new Image();
+        img.onload = () => { SP_POSE[key] = img; res(); };
+        img.onerror = () => res();
+        img.src = base + "/poses/" + key + ".png";
+      }));
+    }
+    for (let mi = 0; mi < 4; mi++) {
+      const key = who + "_mouth_m" + mi;
+      tasks.push(new Promise(res => {
+        const img = new Image();
+        img.onload = () => { SP_POSE[key] = img; res(); };
+        img.onerror = () => res();
+        img.src = base + "/poses/" + key + ".png";
+      }));
+    }
+    const bkey = who + "_blink_overlay";
+    tasks.push(new Promise(res => {
+      const img = new Image();
+      img.onload = () => { SP_POSE[bkey] = img; res(); };
+      img.onerror = () => res();
+      img.src = base + "/poses/" + bkey + ".png";
+    }));
+  }
+  return Promise.all(tasks);
 };
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -97,20 +134,6 @@ function drawParticles(gt, color, n) {
   ctx.restore();
 }
 
-function drawEQ(gt, rd, rc, yBase) {
-  ctx.save();
-  const bars = 48;
-  const bw = W / bars;
-  for (let i = 0; i < bars; i++) {
-    const w = Math.sin(gt * 7.2 + i * 0.48) * 0.5 + 0.5;
-    const e = (i < bars / 2 ? rd : rc) * 1.15 + 0.10;
-    const h = (20 + w * 155) * e;
-    ctx.fillStyle = i < bars / 2 ? "rgba(251, 191, 36, 0.20)" : "rgba(56, 189, 248, 0.20)";
-    ctx.fillRect(i * bw + 7, yBase - h, bw - 14, h);
-  }
-  ctx.restore();
-}
-
 function drawVignette() {
   const g = ctx.createRadialGradient(W/2, H/2, W*0.30, W/2, H/2, W*0.70);
   g.addColorStop(0, "rgba(0,0,0,0)");
@@ -120,255 +143,123 @@ function drawVignette() {
 }
 
 // =========================================================================
-// UPGRADED LIVE2D-STYLE VTUBER PUPPET V3.2
-// - Slower smoothed 4-5 frame hold mouth states (non-jittery!)
-// - Pronounced ±8-12° torso lean/tilt, rhythmic bounce, gesture paw overlays
-// - Active physical listener reactions (turns/leans toward speaker + rhythmic nods)
+// BROADCAST STUDIO VTUBER ENGINE V4 (ROCK-STEADY ANCHOR + MULTI-POSE HANDS)
+// - ZERO waveform / soundwave / EQ symbols anywhere
+// - ZERO whole-sprite bobbing, bouncing, or cardboard-cutout rotation
+// - Strict 貓左狗右 seating (CAT_SEAT_X < 960, DOG_SEAT_X > 960)
+// - 5 pixel-aligned torso poses per host with genuine hand/arm gestures
+// - Smooth 3-5 frame lip-sync mouth switching & natural periodic eye blink
 // =========================================================================
-function drawPawGesture(kind, facing, rgb, size, gt) {
-  ctx.save();
-  ctx.fillStyle = "rgba(" + rgb + ", 0.92)";
-  ctx.strokeStyle = "#050812";
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+function normalizePoseName(raw) {
+  const map = {
+    listen_calm: "listen_calm",
+    explain_open: "explain_open",
+    point_emphasis: "point_emphasis",
+    shrug_roast: "shrug_roast",
+    react_surprise: "react_surprise",
+    neutral: "explain_open",
+    point_explain: "point_emphasis",
+    smirk_roast: "shrug_roast",
+    thinking_chin: "shrug_roast",
+    shocked_lean: "react_surprise",
+    excited_pump: "react_surprise",
+  };
+  return map[raw] || "explain_open";
+}
 
-  if (kind === "point_explain") {
-    const px = facing * (size * 0.43 + Math.sin(gt * 9.5) * 14);
-    const py = size * 0.04 + Math.cos(gt * 6.0) * 8;
-    // Expressive glowing pointing arrow + paw pad
-    ctx.beginPath();
-    ctx.moveTo(px - facing * 42, py - 20);
-    ctx.lineTo(px + facing * 14, py);
-    ctx.lineTo(px - facing * 42, py + 20);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(px - facing * 52, py, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (kind === "excited_pump") {
-    // Dual animated fist-pump bounce arcs on both shoulders
-    for (const side of [-1, 1]) {
-      const bx = side * size * 0.39;
-      const by = size * 0.05 - Math.abs(Math.sin(gt * 11 + side)) * 34;
-      ctx.beginPath();
-      ctx.arc(bx, by, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(" + rgb + ", 0.85)";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(bx, by - 14, 34, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.strokeStyle = "#050812";
-      ctx.lineWidth = 6;
-    }
-  } else if (kind === "thinking_chin") {
-    // Floating animated thought orbs
-    for (let i = 0; i < 3; i++) {
-      const ox = -facing * (size * 0.30 + i * 24);
-      const oy = -size * 0.24 - i * 22 + Math.sin(gt * 5 + i) * 7;
-      ctx.beginPath();
-      ctx.arc(ox, oy, 9 + i * 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  } else if (kind === "smirk_roast") {
-    // Animated 4-point roast glint star
-    const gx = facing * size * 0.34;
-    const gy = -size * 0.24 + Math.sin(gt * 7) * 6;
-    const r = 24 + Math.sin(gt * 10) * 6;
-    ctx.fillStyle = "#facc15";
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const ang = (i * Math.PI) / 4 + gt * 1.8;
-      const rr = i % 2 === 0 ? r : r * 0.32;
-      if (i === 0) ctx.moveTo(gx + Math.cos(ang) * rr, gy + Math.sin(ang) * rr);
-      else ctx.lineTo(gx + Math.cos(ang) * rr, gy + Math.sin(ang) * rr);
-    }
-    ctx.closePath();
-    ctx.fill();
+function selectDynamicPose(primaryPose, talking, listening, otherRms, lt, gt, who) {
+  const basePose = normalizePoseName(primaryPose);
+  if (talking) {
+    const seq = basePose === "point_emphasis"
+      ? ["point_emphasis", "explain_open", "point_emphasis", "shrug_roast"]
+      : basePose === "shrug_roast"
+      ? ["shrug_roast", "explain_open", "point_emphasis", "shrug_roast"]
+      : basePose === "react_surprise"
+      ? ["react_surprise", "explain_open", "point_emphasis", "react_surprise"]
+      : ["explain_open", "point_emphasis", "explain_open", "shrug_roast"];
+    const phase = Math.floor((lt + (who === "cat" ? 0.0 : 0.4)) / 2.1);
+    const idx = ((phase % seq.length) + seq.length) % seq.length;
+    const prevIdx = (((phase - 1) % seq.length) + seq.length) % seq.length;
+    const localInSlot = (((lt + (who === "cat" ? 0.0 : 0.4)) % 2.1) + 2.1) % 2.1;
+    const blend = clamp(localInSlot / 0.067, 0, 1);
+    return { cur: seq[idx], prev: seq[prevIdx], blend };
   }
+  if (listening) {
+    const reactPose = (basePose === "shrug_roast" || basePose === "react_surprise") ? basePose : "listen_calm";
+    const showReact = otherRms > 0.34 && reactPose !== "listen_calm";
+    return { cur: showReact ? reactPose : "listen_calm", prev: "listen_calm", blend: 1.0 };
+  }
+  return { cur: basePose === "listen_calm" ? "listen_calm" : basePose, prev: "listen_calm", blend: 1.0 };
+}
+
+function drawBroadcastDesk(yTop) {
+  ctx.save();
+  const dg = ctx.createLinearGradient(0, yTop, 0, H);
+  dg.addColorStop(0, "rgba(15, 23, 42, 0.96)");
+  dg.addColorStop(1, "rgba(5, 8, 18, 0.99)");
+  ctx.fillStyle = dg;
+  ctx.fillRect(0, yTop, W, H - yTop);
+  const edge = ctx.createLinearGradient(0, yTop, W, yTop);
+  edge.addColorStop(0, "rgba(56, 189, 248, 0.55)");
+  edge.addColorStop(0.5, "rgba(148, 163, 184, 0.25)");
+  edge.addColorStop(1, "rgba(251, 191, 36, 0.55)");
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, yTop, W, 3);
   ctx.restore();
 }
 
 function drawPuppetV3(who, cx, cy, size, gt, lt, opts) {
   opts = opts || {};
-  const pose = opts.pose || "neutral";
-  const reaction = opts.reaction || "";
-  const facing = who === "dog" ? 1 : -1;
-
+  const pose = opts.pose || "explain_open";
   const mIdx = getMouth(who, gt);
   const rms = getRMS(who, gt);
   const otherWho = who === "cat" ? "dog" : "cat";
   const otherRms = getRMS(otherWho, gt);
-  const talking = mIdx > 0 || rms > 0.11;
-  const listening = !talking && otherRms > 0.09;
+  const talking = mIdx > 0 || rms > 0.10;
+  const listening = !talking && otherRms > 0.08;
 
-  // Natural staggered 5-frame (~0.167s) eye blink
-  const blinkOffset = who === "cat" ? 0.60 : 1.05;
-  const blinkPeriod = who === "cat" ? 2.85 : 3.10;
+  const blinkOffset = who === "cat" ? 0.65 : 1.15;
+  const blinkPeriod = who === "cat" ? 3.10 : 3.45;
   const bPhase = (lt - blinkOffset + blinkPeriod * 10) % blinkPeriod;
   const isBlink = (bPhase >= 0 && bPhase < 0.167);
 
-  const key = who + "_m" + mIdx + "_" + (isBlink ? "blink" : "open");
-  const img = SP[key] || SP[who + "_m0_open"];
-  if (!img) return;
-
-  // Pronounced, expressive torso sway, ±8-12 deg tilt, rhythmic bounce & breathing
-  const breathe = Math.sin(gt * 2.8 + (who === "cat" ? 0 : 1.4)) * 0.020;
-  let dx = 0, dy = 0, tilt = 0, sx = 1.0, sy = 1.0 + breathe;
-
-  if (talking) {
-    if (pose === "point_explain") {
-      dx = facing * (34 + Math.sin(gt * 5.0) * 14);
-      dy = -Math.abs(Math.sin(gt * 7.0)) * (14 + rms * 16);
-      tilt = facing * (0.14 + Math.sin(gt * 5.5) * 0.05); // ~8-11 deg forward lean!
-      sx = 1.05 + rms * 0.035;
-      sy = 1.03 - rms * 0.02;
-    } else if (pose === "excited_pump") {
-      dx = Math.sin(gt * 7.5) * 24;
-      dy = -Math.abs(Math.sin(gt * 10.0)) * (22 + rms * 24);
-      tilt = Math.sin(gt * 6.8) * 0.18; // ±10.3 deg enthusiastic sway!
-      sx = 1.06 + rms * 0.04;
-      sy = 1.06 + Math.abs(Math.sin(gt * 10.0)) * 0.04;
-    } else if (pose === "shocked_lean") {
-      const recoil = easeOutBack(clamp(lt * 3.8, 0, 1));
-      dx = -facing * 42 * recoil + Math.sin(gt * 30) * 5;
-      dy = -16 * recoil;
-      tilt = -facing * (0.19 * recoil) + Math.sin(gt * 20) * 0.03; // ~-11 deg recoil!
-      sx = 0.96;
-      sy = 1.08;
-    } else if (pose === "thinking_chin") {
-      dx = -facing * 18;
-      dy = Math.sin(gt * 3.2) * 9;
-      tilt = -facing * 0.15 + Math.sin(gt * 2.8) * 0.04; // ~-9 deg head tilt!
-      sx = 1.01;
-      sy = 1.02 + breathe;
-    } else if (pose === "smirk_roast") {
-      dx = facing * (26 + Math.sin(gt * 4.8) * 12);
-      dy = Math.sin(gt * 6.2) * 11;
-      tilt = -facing * 0.14 + Math.sin(gt * 5.2) * 0.045; // ~-8 deg sly tilt!
-      sx = 1.05;
-      sy = 1.02;
-    } else {
-      dx = Math.sin(gt * 3.8 + (who === "cat" ? 0 : 2)) * 18;
-      dy = -Math.abs(Math.sin(gt * 7.2)) * (11 + rms * 16);
-      tilt = Math.sin(gt * 4.8 + (who === "cat" ? 0 : 2)) * (0.09 + rms * 0.05); // ~±8 deg!
-      sx = 1.02 + rms * 0.035;
-      sy = 1.01 + breathe + rms * 0.025;
-    }
-  } else if (listening) {
-    // Active physical two-host reaction: turns/leans toward speaker & nods rhythmically!
-    const nod = Math.sin(gt * 6.2 + (who === "cat" ? 0.5 : 0));
-    dx = facing * (24 + otherRms * 16);
-    dy = Math.max(0, nod) * (13 + otherRms * 12);
-    tilt = facing * (0.10 + nod * 0.045);
-    if (pose === "shocked_lean") {
-      dx = -facing * 32;
-      tilt = -facing * 0.16;
-      dy = -10;
-    } else if (pose === "smirk_roast") {
-      tilt = -facing * 0.12;
-      dx = facing * 14;
-    }
-  } else {
-    dx = Math.sin(gt * 1.8) * 8;
-    dy = Math.sin(gt * 2.5) * 7;
-    tilt = Math.sin(gt * 1.9) * 0.04;
-  }
-
-  ctx.save();
-  ctx.translate(cx + dx, cy + dy);
+  const pick = selectDynamicPose(pose, talking, listening, otherRms, lt, gt, who);
+  const curImg = SP_POSE[who + "_" + pick.cur] || SP[who + "_m0_open"];
+  const prevImg = SP_POSE[who + "_" + pick.prev] || curImg;
+  const mouthOv = SP_POSE[who + "_mouth_m" + mIdx];
+  const blinkOv = SP_POSE[who + "_blink_overlay"];
 
   const rgb = who === "cat" ? "56, 189, 248" : "251, 191, 36";
-  const haloR = size * (0.43 + (talking ? rms * 0.08 : 0.02));
-  const hg = ctx.createRadialGradient(0, -size * 0.04, haloR * 0.35, 0, -size * 0.04, haloR * 1.25);
-  hg.addColorStop(0, "rgba(" + rgb + "," + (talking ? 0.32 + rms * 0.40 : 0.16) + ")");
-  hg.addColorStop(1, "rgba(" + rgb + ",0)");
-  ctx.fillStyle = hg;
-  ctx.beginPath(); ctx.arc(0, -size * 0.04, haloR * 1.25, 0, Math.PI * 2); ctx.fill();
 
-  ctx.strokeStyle = "rgba(" + rgb + "," + (talking ? 0.72 + rms * 0.28 : 0.35) + ")";
-  ctx.lineWidth = talking ? (5.5 + rms * 7) : 3.5;
-  ctx.beginPath(); ctx.arc(0, -size * 0.04, haloR * 0.86, 0, Math.PI * 2); ctx.stroke();
+  // Rock-steady torso anchor: ZERO dx, ZERO dy, ZERO rotation, ZERO scale bounce!
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(cy));
 
-  // Shock burst rays when shocked_lean
-  if ((talking || listening) && pose === "shocked_lean") {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 82, 82, 0.85)";
-    ctx.lineWidth = 6;
-    for (let i = 0; i < 4; i++) {
-      const bx = -facing * (size * 0.33 + i * 16);
-      const by = -size * 0.36 + i * 18;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx - facing * 28, by - 16);
-      ctx.stroke();
-    }
-    ctx.restore();
+  const glowR = size * (talking ? 0.60 : 0.48);
+  const aura = ctx.createRadialGradient(0, -size * 0.04, size * 0.10, 0, 0, glowR);
+  aura.addColorStop(0, "rgba(" + rgb + "," + (talking ? 0.24 : 0.07) + ")");
+  aura.addColorStop(1, "rgba(" + rgb + ",0)");
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = listening ? 0.88 : 1.0;
+
+  if (curImg) {
+    // 0-frame pose switch: pixel-aligned poses (0px head/torso drift) => no ghosting, no wobble.
+    ctx.drawImage(curImg, Math.round(-size / 2), Math.round(-size / 2), size, size);
   }
 
-  // Pivot around lower torso for natural Live2D upper-body swing
-  ctx.translate(0, size * 0.40);
-  ctx.rotate(tilt);
-  ctx.scale(sx, sy);
-  ctx.translate(0, -size * 0.40);
-  ctx.drawImage(img, -size / 2, -size / 2, size, size);
-
-  // Expressive gesture paw/hand overlays drawn with the character
-  if (talking) {
-    drawPawGesture(pose, facing, rgb, size, gt);
+  if (talking && mIdx > 0 && mouthOv) {
+    ctx.drawImage(mouthOv, Math.round(-size / 2), Math.round(-size / 2), size, size);
   }
 
-  // Reactive comic badge
-  if (reaction) {
-    const pop = easeOutBack(clamp((lt - 0.10) * 3.8, 0, 1));
-    ctx.save();
-    const bx = who === "cat" ? size * 0.34 : -size * 0.34;
-    const by = -size * 0.35 + Math.sin(gt * 9.5) * 8;
-    ctx.translate(bx, by);
-    ctx.scale(pop, pop);
-    ctx.font = "900 70px 'Noto Sans CJK TC'";
-    ctx.textAlign = "center";
-    ctx.fillStyle = (reaction === "!" || reaction === "🔥") ? "#ff3b5c" : (reaction === "❄️" || reaction === "💦" ? "#38bdf8" : "#fbbf24");
-    ctx.strokeStyle = "#060913";
-    ctx.lineWidth = 10;
-    ctx.strokeText(reaction, 0, 0);
-    ctx.fillText(reaction, 0, 0);
-    ctx.restore();
+  if (isBlink && pick.cur !== "react_surprise" && blinkOv) {
+    ctx.drawImage(blinkOv, Math.round(-size / 2), Math.round(-size / 2), size, size);
   }
+
   ctx.restore();
-}
-
-// =========================================================================
-// BORDERLESS 30FPS MOTION-GRAPHICS SCENES
-// =========================================================================
-
-function render_v2_color_bars(t, gt, params) {
-  const cols = ["#e5e7eb", "#facc15", "#22d3ee", "#4ade80", "#e879f9", "#ef4444", "#3b82f6"];
-  const bw = W / cols.length;
-  for (let i = 0; i < cols.length; i++) {
-    ctx.fillStyle = cols[i];
-    ctx.fillRect(i * bw, 0, bw + 1, H);
-  }
-  // Animated CRT scanlines + glitch tear
-  ctx.fillStyle = "rgba(0,0,0,0.22)";
-  for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
-  if (t > 0.15) {
-    const tearY = ((gt * 1400) % H);
-    ctx.fillStyle = "rgba(255,255,255,0.25)";
-    ctx.fillRect(0, tearY, W, 24);
-  }
-  const stamp = (params && params.stamp) || "SIGNAL INTERRUPT // 2026.12.20";
-  ctx.font = "900 64px 'Noto Sans CJK TC'";
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#050812";
-  ctx.fillRect(W/2 - 560, H/2 - 58, 1120, 112);
-  ctx.fillStyle = "#facc15";
-  ctx.fillText(stamp, W/2, H/2 + 22);
 }
 
 function render_v2_studio_banter(t, gt, params) {
@@ -381,12 +272,9 @@ function render_v2_studio_banter(t, gt, params) {
 
   const rd = getRMS("dog", gt);
   const rc = getRMS("cat", gt);
-  drawEQ(gt, rd, rc, H - 150);
-
-  // Dynamic camera focus subtly zooms toward active speaker
-  const focus = params.focus || (rd > rc + 0.06 ? "dog" : (rc > rd + 0.06 ? "cat" : "both"));
-  const dogSize = focus === "dog" ? 560 : (focus === "cat" ? 480 : 520);
-  const catSize = focus === "cat" ? 560 : (focus === "dog" ? 480 : 520);
+  const catTalking = rc > 0.10 || getMouth("cat", gt) > 0;
+  const dogTalking = rd > 0.10 || getMouth("dog", gt) > 0;
+  const hostSize = 540;
 
   // Optional floating borderless headline/callout at top center (NO box/card!)
   if (params.kicker || params.headline) {
@@ -418,24 +306,25 @@ function render_v2_studio_banter(t, gt, params) {
   ctx.fillStyle = floorG;
   ctx.fillRect(0, H - 240, W, 240);
 
-  // Draw BOTH hosts on stage with expressive poses & active listener reactions
-  drawPuppetV3("dog", 510, 585, dogSize, gt, t, {
-    pose: params.dog_pose || "neutral",
-    reaction: params.dog_react || "",
+  // Strict 貓左狗右: 以太喵 ALWAYS on LEFT (CAT_SEAT_X), 比特汪 ALWAYS on RIGHT (DOG_SEAT_X)
+  drawPuppetV3("cat", CAT_SEAT_X, 600, hostSize, gt, t, {
+    pose: params.cat_pose || "explain_open",
   });
-  drawPuppetV3("cat", 1410, 585, catSize, gt, t, {
-    pose: params.cat_pose || "neutral",
-    reaction: params.cat_react || "",
+  drawPuppetV3("dog", DOG_SEAT_X, 600, hostSize, gt, t, {
+    pose: params.dog_pose || "explain_open",
   });
 
-  // Minimal floating name tags (no clunky boxes)
+  // Rock-steady broadcast desk anchoring lower torso cleanly
+  drawBroadcastDesk(858);
+
+  // Clean speaker name badges (active speaker highlighted, ZERO waveform icons)
   ctx.save();
   ctx.font = "900 34px 'Noto Sans CJK TC'";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText("比特汪", 510, 888);
-  ctx.fillStyle = "#38bdf8";
-  ctx.fillText("以太喵", 1410, 888);
+  ctx.fillStyle = catTalking ? "#38bdf8" : "rgba(56, 189, 248, 0.55)";
+  ctx.fillText("以太喵", CAT_SEAT_X, 905);
+  ctx.fillStyle = dogTalking ? "#fbbf24" : "rgba(251, 191, 36, 0.55)";
+  ctx.fillText("比特汪", DOG_SEAT_X, 905);
   ctx.restore();
 
   drawVignette();
@@ -500,12 +389,12 @@ function render_v2_ticker_pulse(t, gt, params) {
     ctx.restore();
   }
 
-  // Expressive co-host anchor on right side (open on stage, NO circle mask!)
+  // Strict 貓左狗右: dog anchored RIGHT (1610), rock-steady on studio desk
   const host = params.host || "dog";
-  drawPuppetV3(host, 1610, 580, 470, gt, t, {
-    pose: params.pose || "excited_pump",
-    reaction: params.reaction || "",
+  drawPuppetV3(host, host === "cat" ? 310 : 1610, 610, 490, gt, t, {
+    pose: params.pose || "explain_open",
   });
+  drawBroadcastDesk(858);
 
   drawVignette();
 }
@@ -519,7 +408,9 @@ function render_v2_fear_gauge(t, gt, params) {
   drawCyberBg(gt, "rgba(239, 68, 68, 0.13)", 55, "#230e1e");
   drawParticles(gt, "rgba(248, 113, 113, 0.34)", 36);
 
-  const cx = 680, cy = 620, R = 360;
+  const hostWho = params.host || "cat";
+  const hostIsCat = hostWho === "cat";
+  const cx = hostIsCat ? 1240 : 680, cy = 620, R = 360;
   // Background semi-circle arc
   ctx.save();
   ctx.lineWidth = 54;
@@ -566,11 +457,11 @@ function render_v2_fear_gauge(t, gt, params) {
   ctx.fillText(params.sub || "前日 10  →  今日 12  |  價格卻逆勢反彈 +3%+", cx, cy + 165);
   ctx.restore();
 
-  // Right side: reactive VTuber host commenting
-  drawPuppetV3(params.host || "cat", 1510, 575, 500, gt, t, {
-    pose: params.pose || "smirk_roast",
-    reaction: params.reaction || "💦",
+  // Strict 貓左狗右: cat anchored LEFT (410), dog anchored RIGHT (1510)
+  drawPuppetV3(hostWho, hostIsCat ? 410 : 1510, 600, 510, gt, t, {
+    pose: params.pose || "point_emphasis",
   });
+  drawBroadcastDesk(858);
 
   drawVignette();
 }
@@ -885,8 +776,6 @@ function render_v2_outro_card(t, gt, params) {
   params = params || {};
   drawCyberBg(gt, "rgba(56, 189, 248, 0.14)", 48, "#0e1d3d");
   drawParticles(gt, "rgba(251, 191, 36, 0.34)", 40);
-  drawEQ(gt, 0.35, 0.35, H - 110);
-
   ctx.save();
   ctx.textAlign = "center";
   ctx.font = "900 84px 'Noto Sans CJK TC'";
@@ -897,8 +786,10 @@ function render_v2_outro_card(t, gt, params) {
   ctx.fillText(params.cta || "按讚・訂閱・開啟小鈴鐺，明天同一時間繼續幫你盯盤！", W/2, 275);
   ctx.restore();
 
-  drawPuppetV3("dog", 580, 650, 480, gt, t, { pose: "excited_pump", reaction: "🔥" });
-  drawPuppetV3("cat", 1340, 650, 480, gt, t, { pose: "point_explain", reaction: "💡" });
+  // Strict 貓左狗右
+  drawPuppetV3("cat", CAT_SEAT_X + 70, 620, 490, gt, t, { pose: "point_emphasis" });
+  drawPuppetV3("dog", DOG_SEAT_X - 70, 620, 490, gt, t, { pose: "react_surprise" });
+  drawBroadcastDesk(862);
   drawVignette();
 }
 
@@ -924,13 +815,10 @@ function render_v2_brand_intro(t, gt, params) {
   ctx.fillStyle = sg;
   ctx.fillRect(0, 0, W, H);
 
-  // Pulsing live audio spectrum bars
-  drawEQ(gt * 1.4, 0.55 + Math.sin(t * 7) * 0.25, 0.55 + Math.cos(t * 6) * 0.25, H - 70);
-
-  // Hosts slide in dynamically from left & right
-  const slide = easeOutBack(clamp(t / 0.85, 0, 1));
-  drawPuppetV3("dog", 260 + 180 * slide, 620, 460, gt, t, { pose: "excited_pump", reaction: "🔥" });
-  drawPuppetV3("cat", W - 260 - 180 * slide, 620, 460, gt, t, { pose: "point_explain", reaction: "💡" });
+  // Strict 貓左狗右: Cat anchored LEFT, Dog anchored RIGHT (zero waveform bars)
+  drawPuppetV3("cat", CAT_SEAT_X - 50, 620, 490, gt, t, { pose: "point_emphasis" });
+  drawPuppetV3("dog", DOG_SEAT_X + 50, 620, 490, gt, t, { pose: "explain_open" });
+  drawBroadcastDesk(862);
 
   // Kinetic title slam
   const slam = easeOutBack(clamp((t - 0.18) / 0.55, 0, 1));
@@ -959,7 +847,6 @@ function render_v2_brand_intro(t, gt, params) {
 
 const SCENES = {
   v2_brand_intro: render_v2_brand_intro,
-  v2_color_bars: render_v2_color_bars,
   v2_studio_banter: render_v2_studio_banter,
   v2_ticker_pulse: render_v2_ticker_pulse,
   v2_fear_gauge: render_v2_fear_gauge,
