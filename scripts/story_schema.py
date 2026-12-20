@@ -15,7 +15,9 @@ _WRONG_DOG_RE = re.compile(r"位元[汪犬]")
 
 def _clean_text(text):
     """共用文字清理：統一主播名稱，並移除不應出現在節目中的外部品牌字眼。"""
-    cleaned = clean_slide_text(presentation.sanitize_text(str(text or "")))
+    # 顯示／口播共用清理須保留劇本幣別：台幣入金不得轉成美元入金
+    # （2026-12-20 EP104 test 抽幀抓到），故用 display_text。
+    cleaned = clean_slide_text(presentation.display_text(str(text or "")))
     cleaned = _WRONG_DOG_RE.sub("比特汪", cleaned)
     return cleaned.replace("投資家" + "富士", "").strip()
 
