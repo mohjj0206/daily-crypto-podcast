@@ -64,3 +64,24 @@ pipelines. Adaptations for channel rules:
 - 尚未全接：v2 HTML Canvas 全場景取代 scene engine、WordBoundary
   逐字時間軸（現用關鍵詞高亮條近似）、sprite 主播。分階段推進，
   不得宣稱已全接。
+
+## GROK BOT 同步移植（2026-12-20 晚，feat/vtuber-30fps-engine-v2 @2aceff1，92 檔）
+
+Mo 明確同意複製並執行後全量移植，清單見 `assets/grokbot_sync_manifest.json`：
+雙軌阿拉伯數字字幕/TTS 單位（text_tracks）、VTuber clip library＋
+speaker-bound 引擎（speaker_vtuber/subtitle_bar）、poses 20 張、
+speaker-bound clips 16 支、vtuber_v3 clips 6 支、book_ep03_long／
+eth_ep01_long 素材與 35 分鐘 builders、字幕 2 行分頁修復、2 個新測試。
+
+規則適配（不照單全收）：
+- 統一語速、移除逐句 pitch（audio 與三個 builder）。
+- 老莫 person mask 預設關（禁止去背），`LAOMO_PERSON_MASK=1` 才實驗。
+- pipeline audit regex 保留我方修復版（`\s`），不退回 grok 版。
+- studio 引擎預設 html；clips 為 opt-in（`VTUBER_STUDIO_ENGINE=clips`），
+  耳機耳位未逐幀驗收（一前一後）前不換正式主播。2026-12-20 抽幀
+  目視：同貓狗一致，但耳位未符定版、clip05 耳機 logo 異常。
+- 三個 workflow 全 manual-only、無 push trigger、上傳預設 false/unlisted；
+  日報 v2 預設仍 sample_verified，不用未查證 episode JSON 當預設。
+- 好書 EP03 暫停中：builder/workflow 只移植不執行不發布，等 Mo 恢復。
+- book/eth/episode 腳本數據未查證，公開前逐項查證，絕不原樣發布；
+  生成素材標示意非實拍。
