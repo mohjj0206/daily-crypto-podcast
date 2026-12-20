@@ -407,7 +407,7 @@ def build_ass(events, out_path, **options):
 
 # ── 把開場＋各頁整理成統一頁面列表 ────────────────────────
 def _split_summary_lines(summary):
-    return _split_story_summary_lines_impl(summary, presentation.sanitize_text)
+    return _split_story_summary_lines_impl(summary, presentation.display_text)
 
 
 def _resolve_story_broll_query(page):
@@ -418,7 +418,7 @@ def build_pages(story):
     """Compatibility entry point; page transformation lives in scripts.story_pages."""
     return _build_story_pages_impl(
         story,
-        sanitize_text=presentation.sanitize_text,
+        sanitize_text=presentation.display_text,
         assign_story_layouts=assign_story_layouts,
     )
 
