@@ -89,6 +89,13 @@ LEARNED_TECHNIQUES = {
     "new_element_per_line": "每句新元素進場（3-6秒一景）",
     "fixed_subtitle_sync": "字幕固定樣式置底關鍵詞同步",
     "storyboard_alignment": "分鏡逐句對齊檢查",
+    # 2026-12-20 自學進化 10 輪新增（只增不刪，輪替使用）
+    "frameless_fullbleed": "無框全幅視覺（拔矩形圖卡框，數字直接長在畫面裡）",
+    "smooth_rolling_number": "30fps 平滑滾動數字（smoothstep 落地同步口播）",
+    "headline_highlighter": "頭條螢光筆（新聞標題黃底掃過關鍵句，附來源日期）",
+    "fund_flow_particles": "資金流向粒子（節點間流動點，方向=流入/流出）",
+    "conflict_number_hook": "衝突數字對開場（價格 vs 情緒背離，0-5秒丟出）",
+    "speaking_ring_anchor": "主持說話聲波環錨點（音量脈動，不遮字幕）",
 }
 
 
