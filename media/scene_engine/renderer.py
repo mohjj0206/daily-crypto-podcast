@@ -622,6 +622,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             chart_png = os.path.join(scene_dir, "bignum.png")
             os.makedirs(scene_dir, exist_ok=True)
             chart_mod.render_bignum(scene.get("bignum_spec") or {}, chart_png)
+        if chart_png:
+            # GROK BOT v2 手法疊加（2026-12-20 Mo 指示應用到下次
+            # 製作）：overlay 輪替選到的 v2 技巧實際畫進圖卡幕，
+            # 非 v2 技巧 no-op；失敗不擋片。
+            try:
+                from media.v2_overlay import apply_v2_overlay_png
+                apply_v2_overlay_png(
+                    chart_png, scene.get("overlay_techniques"), scene)
+            except Exception as _v2e:
+                print(f"[V2Overlay] 略過：{_v2e}")
         scene.setdefault("subject_box", asset.get("subject_box"))
         scene.setdefault("text_safe_side", asset.get("text_safe_side"))
         scene.setdefault("usable_range_sec", asset.get("usable_range_sec"))
