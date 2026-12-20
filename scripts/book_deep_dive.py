@@ -581,7 +581,7 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("person bank account smartphone identity verification banking app", "process_flow"),
             ("money transfer smartphone mobile banking payment deposit", "evidence"),
             ("cryptocurrency trading screen candlestick chart exchange market", "comparison"),
-            ("calculator money counting bitcoin coin cost comparison", "comparison"),
+            ("calculator money counting bitcoin coin cost comparison", "evidence"),
             ("person smartphone banking app checklist notebook desk learning", "quote"),
         ),
         "book-4c76b6c24fee": (
