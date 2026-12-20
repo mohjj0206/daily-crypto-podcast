@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Capture REAL screenshots of MAX official public pages for beginner lesson 3.
+
+No login, no personal account. Pages: MAX homepage, MAX signup page,
+MAX official help-center articles. Each image gets a bottom source banner
+stating it is a real screenshot with source URL and capture date.
+Fails loudly if a page cannot be captured (never falls back to diagrams).
+"""
+import datetime
+import pathlib
+import sys
+
+OUT = pathlib.Path("assets/book_deep_dive/beginner_btc_03")
+TODAY = datetime.date.today().isoformat()
+
+HELP_IDENTITY = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE"
+HELP_SIGNUP_ZH = "https://support.maicoin.com/zh-TW/support/solutions/articles/32000024419"
+HELP_SIGNUP_EN = "https://support.maicoin.com/en/support/solutions/articles/32000024419"
+HELP_ANTISCAM = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035459-2024-12-23-%E3%80%90%E9%87%8D%E8%A6%88%E5%AE%89%E5%85%A8%E6%8F%90%E9%86%92%E3%80%91-%E9%98%B2%E7%AF%84%E5%81%88%E5%86%92%E7%B6%B2%E7%AB%99%E8%A9%90%E9%A8%99%E5%85%AC%E5%91%8A"
+
+# filename, url, scroll-to-text candidates, highlight-text candidates, source label
+SHOTS = [
+    ("practice_step1_official_site.png", "https://max.maicoin.com/", [], ["註冊", "登入"], "MAX官方網站 max.maicoin.com"),
+    ("practice_step2_help_center.png", "https://max.maicoin.com/signup", [], ["個人戶", "註冊"], "MAX官方註冊頁 max.maicoin.com/signup"),
+    ("practice_step3_checklist.png", HELP_IDENTITY, ["申請資格", "Eligibility"], ["18", "身分證"], "MAX官方幫助中心「個人戶實名審核項目」"),
+    ("practice_step4_docs.png", HELP_SIGNUP_ZH, ["身分證正面", "Front of National ID"], ["身分證", "National ID"], "MAX官方幫助中心「註冊教學」"),
+    ("max_verify.png", "https://max.maicoin.com/", ["現代財富", "MaiCoin"], ["現代財富"], "MAX官方網站 max.maicoin.com"),
+    ("docs_checklist.png", HELP_IDENTITY, ["第二證件", "Secondary"], ["第二證件", "健保卡"], "MAX官方幫助中心「個人戶實名審核項目」"),
+    ("levels.png", HELP_IDENTITY, ["等級", "Level 1"], ["等級 1", "Level 1"], "MAX官方幫助中心「個人戶實名審核項目」"),
+    ("timeline_wait.png", HELP_IDENTITY, ["3 至 5", "3 to 5", "工作天"], ["工作天"], "MAX官方幫助中心「個人戶實名審核項目」"),
+    ("reject_reasons.png", HELP_SIGNUP_ZH, ["手持", "Selfie"], ["手持", "Selfie"], "MAX官方幫助中心「註冊教學」"),
+    ("antiscam.png", HELP_ANTISCAM, [], ["客服", "詐騙"], "MAX官方幫助中心防詐公告"),
+]
+
+
+def annotate(path: pathlib.Path, label: str, url: str) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.open(path).convert("RGB")
+    banner_h = 64
+    canvas = Image.new("RGB", (img.width, img.height + banner_h), (255, 243, 224))
+    canvas.paste(img, (0, 0))
+    draw = ImageDraw.Draw(canvas)
+    font = None
+    for cand in [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    ]:
+        if pathlib.Path(cand).exists():
+            font = ImageFont.truetype(cand, 26)
+            break
+    text = f"真實截圖：{label}｜{TODAY} 擷取｜無個人帳號畫面"
+    draw.text((18, img.height + 16), text, fill=(120, 53, 15), font=font)
+    canvas.save(path)
+
+
+def main() -> int:
+    from playwright.sync_api import sync_playwright
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    failures = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 900}, locale="zh-TW")
+        for filename, url, scroll_texts, highlight_texts, label in SHOTS:
+            target = OUT / filename
+            ok = False
+            urls = [url]
+            if url == HELP_SIGNUP_ZH:
+                urls.append(HELP_SIGNUP_EN)
+            for attempt_url in urls:
+                try:
+                    page.goto(attempt_url, wait_until="domcontentloaded", timeout=45000)
+                    page.wait_for_timeout(3500)
+                    for txt in ["接受", "同意", "Accept", "Got it"]:
+                        try:
+                            page.get_by_text(txt, exact=False).first.click(timeout=800)
+                        except Exception:
+                            pass
+                    for txt in scroll_texts:
+                        try:
+                            page.get_by_text(txt, exact=False).first.scroll_into_view_if_needed(timeout=3000)
+                            page.wait_for_timeout(600)
+                            break
+                        except Exception:
+                            continue
+                    for txt in highlight_texts:
+                        try:
+                            loc = page.get_by_text(txt, exact=False).first
+                            loc.evaluate(
+                                "el => { el.style.outline = '4px solid #dc2626'; el.style.outlineOffset = '3px'; }"
+                            )
+                            break
+                        except Exception:
+                            continue
+                    page.screenshot(path=str(target))
+                    if target.stat().st_size > 20000:
+                        annotate(target, label, attempt_url)
+                        print(f"OK {filename} <- {attempt_url} ({target.stat().st_size} bytes)")
+                        ok = True
+                        break
+                except Exception as exc:  # noqa: BLE001
+                    print(f"FAIL {filename} {attempt_url}: {exc}", file=sys.stderr)
+            if not ok:
+                failures.append(filename)
+        browser.close()
+    if failures:
+        print(f"SCREENSHOT CAPTURE FAILED: {failures}", file=sys.stderr)
+        return 1
+    print("All real official screenshots captured.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
