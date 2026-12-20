@@ -27,6 +27,8 @@ import sys
 import tempfile
 import urllib.request
 from pathlib import Path
+
+from video_engine_v2.text_tracks import build_tts_text, normalize_display_text
 from typing import Any
 
 import numpy as np
@@ -546,25 +548,27 @@ def build_audio(
     cur_t = 0.0
 
     for idx, line in enumerate(plan["lines"]):
-        text = line["text"]
+        display_text = normalize_display_text(line["text"])
+        tts_text = build_tts_text(display_text)
+        text = display_text
         raw_mp3 = audio_dir / f"raw_{idx:02d}.mp3"
         proc_wav = audio_dir / f"line_{idx:02d}.wav"
 
         if test_mode:
-            est = max(1.2, len(text) * 0.17)
+            est = max(1.2, len(tts_text) * 0.17)
             run_cmd([
                 "ffmpeg", "-y", "-v", "error",
                 "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={est:.3f}",
                 "-c:a", "pcm_s16le", str(proc_wav),
             ])
         else:
-            used_azure = azure_tts(text, voice, raw_mp3)
+            used_azure = azure_tts(tts_text, voice, raw_mp3)
             if used_azure:
                 tts_stats["engine"] = "azure"
-                tts_stats["azure_chars"] += len(text)
+                tts_stats["azure_chars"] += len(tts_text)
             else:
-                edge_tts_synth(text, voice, raw_mp3)
-                tts_stats["edge_chars"] += len(text)
+                edge_tts_synth(tts_text, voice, raw_mp3)
+                tts_stats["edge_chars"] += len(tts_text)
 
             run_cmd([
                 "ffmpeg", "-y", "-v", "error",
