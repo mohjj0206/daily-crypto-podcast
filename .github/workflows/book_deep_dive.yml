@@ -168,7 +168,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install playwright
-          python -m playwright install --with-deps chromium || python -m playwright install chromium
+          python -c "import shutil; print([shutil.which(n) for n in ('chromium','chromium-browser','google-chrome','google-chrome-stable')])"
           python scripts/capture_max_official_screenshots.py
 
       - name: Validate book research and complete narration before TTS
