@@ -22,6 +22,33 @@ V2_TECHNIQUES = (
     "v2_shorts_9x16_frame", "v2_laomo_gesture_tvcard",
 )
 
+
+# GROK BOT 手法參數（拆解自 video_engine_v2，見
+# docs/GROKBOT_TECHNIQUE_PLAYBOOK.md；供各線重用與補庫 brief）
+V2_PARAMS = {
+    "fps": 30,
+    "lipsync": {"rms_smooth_frames": 5, "min_hold_frames": 4,
+                "peak_hold_frames": 5, "mouth_states": 4},
+    "blink": {"cat_period_s": 2.85, "dog_period_s": 3.10,
+              "blink_frames": 5, "cat_offset_s": 0.60,
+              "dog_offset_s": 1.05},
+    "pose_tilt_deg": (8, 12),
+    "badge_pop_delay_s": 0.10,
+    "element_ease_s": (0.55, 0.85),
+    "stagger_row_delay_s": 0.14,
+    "kpi_slam": {"delay_s": 0.18, "land_s": 0.55},
+    "headline_zoom": {"from": 0.94, "to": 1.02, "dur_s": 2.6,
+                      "highlight_delay_s": 0.35, "highlight_s": 0.85},
+    "bgm_duck": {"voice_gain": 0.30, "idle_gain": 0.88,
+                 "envelope_thresh": 0.015},
+    "tts_trim": {"thresh": 0.012, "pad_ms": 22},
+    "master_lufs": -14,
+    "poses": ("neutral", "point_explain", "excited_pump",
+              "shocked_lean", "thinking_chin", "smirk_roast"),
+    "joke_regimes": ("extreme_fear", "short_squeeze",
+                     "etf_divergence", "regulation_bullish", "rally"),
+}
+
 _CYAN = (56, 189, 248, 255)
 _ORANGE = (249, 115, 22, 255)
 _YELLOW = (250, 204, 21, 255)
