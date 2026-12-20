@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .text_tracks import normalize_display_text
+
 
 def format_ass_timestamp(sec: float) -> str:
     sec = max(0.0, sec)
@@ -41,8 +43,8 @@ def split_beat_into_cues(beat: dict[str, Any]) -> list[tuple[float, float, str]]
     start = float(beat["start"])
     end = max(start + 0.25, float(beat["end"]) - 0.02)
     dur = end - start
-    spoken = str(beat.get("text", "")).strip()
-    custom_sub = str(beat.get("sub", "")).strip()
+    spoken = normalize_display_text(str(beat.get("text", "")).strip())
+    custom_sub = normalize_display_text(str(beat.get("sub", "")).strip())
 
     # Short punchy beats (< 4.2s) use custom colored sub directly when present
     if dur <= 4.2 and custom_sub:
