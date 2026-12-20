@@ -15,6 +15,8 @@ from typing import Any
 import edge_tts
 import numpy as np
 
+from .text_tracks import build_tts_text, normalize_display_text
+
 SR = 48000
 VOICES = {
     "dog": "zh-TW-YunJheNeural",
@@ -60,8 +62,9 @@ async def gen_tts_beats(beats: list[dict[str, Any]], out_dir: str | Path) -> dic
                 for attempt in range(8):
                     try:
                         wbs = []
+                        tts_spoken = build_tts_text(normalize_display_text(b.get("tts_text") or b["text"]))
                         comm = edge_tts.Communicate(
-                            b["text"],
+                            tts_spoken,
                             VOICES[b["speaker"]],
                             rate="+10%",  # uniform rate only; no per-beat pitch/rate tags (channel rule)
                             boundary="WordBoundary",
