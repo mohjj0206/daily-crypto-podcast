@@ -105,6 +105,12 @@ async function run() {
   });
 
   for (const job of manifest) {
+    if (job.params && job.params.photo_url) {
+      await cdp.send("Runtime.evaluate", {
+        expression: "window.preloadImage ? window.preloadImage(" + JSON.stringify(job.params.photo_url) + ") : Promise.resolve()",
+        awaitPromise: true,
+      });
+    }
     const totalFrames = Math.max(1, Math.round(job.dur * FPS));
     const ff = spawn("ffmpeg", [
       "-y", "-v", "error", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", String(FPS), "-i", "-",

@@ -154,7 +154,10 @@ def _parse_cn_int(cn: str) -> int | None:
     if num > 0 and len(cn) >= 2 and cn[-2] in ("萬", "千", "百"):
         prev_u = {"萬": 1000, "千": 100, "百": 10}[cn[-2]]
         num *= prev_u
-    return total + section + num
+    result = total + section + num
+    if result == 0 and "零" not in cn and "〇" not in cn:
+        return None
+    return result
 
 
 def _parse_cn_number_str(cn: str) -> str | None:
@@ -431,6 +434,8 @@ def build_tts_text(display_text: str) -> str:
         unit = m.group(3).upper()
         prefix = "正" if sign == "+" else ("負" if sign == "-" else "")
         val = float(raw_num)
+        if unit == "T":
+            return f"{prefix}{decimal_str_to_mandarin(_format_decimal_clean(val))}兆美元"
         if unit == "B":
             yi_val = round(val * 10.0, 4)
             return f"{prefix}{decimal_str_to_mandarin(_format_decimal_clean(yi_val))}億美元"
@@ -442,7 +447,7 @@ def build_tts_text(display_text: str) -> str:
             return f"{prefix}{int_to_mandarin(int(exact))}美元"
         return m.group(0)
 
-    s = re.sub(r"([+-])?\$(\d+(?:,\d{3})*(?:\.\d+)?)\s*([BMK])(?![0-9A-Za-z])", _speak_usd_bmk, s, flags=re.IGNORECASE)
+    s = re.sub(r"([+-])?\$(\d+(?:,\d{3})*(?:\.\d+)?)\s*([TBMK])(?![0-9A-Za-z])", _speak_usd_bmk, s, flags=re.IGNORECASE)
 
     def _speak_usd_cn_scale(m: re.Match[str]) -> str:
         sign = m.group(1) or ""
@@ -452,7 +457,7 @@ def build_tts_text(display_text: str) -> str:
         prefix = "正" if sign == "+" else ("負" if sign == "-" else "")
         return f"{prefix}{decimal_str_to_mandarin(num)}{scale}{extra}美元"
 
-    s = re.sub(r"([+-])?\$(\d+(?:,\d{3})*(?:\.\d+)?)\s*(億|萬)(多)?(?:美元)?", _speak_usd_cn_scale, s)
+    s = re.sub(r"([+-])?\$(\d+(?:,\d{3})*(?:\.\d+)?)\s*(兆|億|萬)(多)?(?:美元)?", _speak_usd_cn_scale, s)
 
     def _speak_usd_plain(m: re.Match[str]) -> str:
         sign = m.group(1) or ""

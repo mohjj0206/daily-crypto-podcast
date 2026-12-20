@@ -90,3 +90,16 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
 - 未全接：v2 HTML Canvas 全場景取代 scene engine、Azure
   WordBoundary 逐字時間軸、sprite 主播（耳位驗收後）、
   EQ/粒子全場景底。逐步接，不宣稱已全接。
+
+## 10. Cycle 2+3（grokbot 69102f7，2026-12-20 移植）
+- 新場景 scale_metaphor/editorial_callout/frontier_curve/
+  chapter_rail 已繪製進 media/v2_overlay.py 並入 overlay 輪替池
+  （只增不刪），日報/新手/好書 renderer 與 Shorts 資訊卡共用；
+  自檢看 [V2Overlay] log 與抽幀。參數 sync_t 1.65s、slam 0.45、
+  呼吸 1.2%/2.4Hz。
+- 唯一性守衛：同集素材不得重複，pipeline 硬失敗；先查
+  assets/ASSET_CATALOG.json，挑選器 media/grok_asset_catalog.py
+  pick_asset(tags, used)，生成示意標示意、EP03 素材暫停、
+  主播 clips 未驗收 opt-in。
+- speaker-bound push-in 3.5%、聽者 -24%/說話者 +6%；耳機未
+  逐幀驗收不換正式主播。TTS $T 兆美元修復。

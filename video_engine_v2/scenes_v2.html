@@ -740,9 +740,11 @@ function render_v2_kpi_slam(t, gt, params) {
   drawCyberBg(gt, "rgba(56,189,248,0.12)", 56, "#0b1530");
   drawParticles(gt, "rgba(96,165,250,0.34)", 36);
 
-  const syncT = params.sync_t || 0.85;
-  const prog = easeOutBack(clamp(t / syncT, 0, 1));
-  const roll = easeOutCubic(clamp(t / syncT, 0, 1));
+  const syncT = params.sync_t || 1.65;
+  const slamT = Math.min(0.65, syncT * 0.45);
+  const prog = easeOutBack(clamp(t / slamT, 0, 1));
+  const roll = easeOutQuart(clamp(t / syncT, 0, 1));
+  const breath = 1.0 + Math.sin(t * 2.4) * 0.012;
 
   ctx.save();
   ctx.textAlign = "center";
@@ -751,10 +753,12 @@ function render_v2_kpi_slam(t, gt, params) {
   ctx.fillText(params.kicker || "", W/2, 260);
 
   ctx.translate(W/2, 520);
-  ctx.scale(0.85 + 0.15 * prog, 0.85 + 0.15 * prog);
+  const sc = (0.85 + 0.15 * prog) * breath;
+  ctx.scale(sc, sc);
   let mainTxt = params.text || "";
   if (params.num != null) {
-    const v = params.num * roll;
+    const startVal = params.start_num != null ? params.start_num : 0;
+    const v = startVal + (params.num - startVal) * roll;
     const dec = params.dec != null ? params.dec : 1;
     mainTxt = (params.prefix || "") + (dec === 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec)) + (params.suffix || "");
   }
@@ -845,6 +849,751 @@ function render_v2_brand_intro(t, gt, params) {
   drawVignette();
 }
 
+
+// === Cycle 2 Craft Upgrades (2026-12-20 Noon) ===
+
+function drawChapterRail(gt, params) {
+  const tl = window.TIMELINE;
+  const totalDur = (tl && tl.total_dur) || 40;
+  const prog = clamp(gt / Math.max(1, totalDur), 0, 1);
+
+  // Subtle 3px top editorial progress bar
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.10)";
+  ctx.fillRect(0, 0, W, 4);
+  const pg = ctx.createLinearGradient(0, 0, W * prog, 0);
+  pg.addColorStop(0, "#38bdf8");
+  pg.addColorStop(1, "#facc15");
+  ctx.fillStyle = pg;
+  ctx.fillRect(0, 0, W * prog, 4);
+
+  if (params && params.chapter) {
+    ctx.font = "800 24px 'Noto Sans CJK TC'";
+    const label = String(params.chapter);
+    const tw = ctx.measureText(label).width;
+    const px = 44, py = 26, pw = tw + 36, ph = 42;
+    ctx.fillStyle = "rgba(8, 15, 32, 0.78)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.textAlign = "left";
+    ctx.fillText(label, px + 18, py + 29);
+  }
+  ctx.restore();
+}
+
+function drawIsoBlock(cx, baseY, w, d, h, topCol, leftCol, rightCol, glowCol) {
+  if (h < 2) return;
+  const dx = w * 0.5;
+  const dy = d * 0.32;
+  ctx.save();
+  // Volumetric floor glow
+  const fg = ctx.createRadialGradient(cx, baseY, 10, cx, baseY, w * 1.15);
+  fg.addColorStop(0, glowCol || "rgba(56,189,248,0.28)");
+  fg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = fg;
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + dy * 0.4, w * 0.95, d * 0.52, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Left face
+  ctx.beginPath();
+  ctx.moveTo(cx - dx, baseY - h);
+  ctx.lineTo(cx, baseY + dy - h);
+  ctx.lineTo(cx, baseY + dy);
+  ctx.lineTo(cx - dx, baseY);
+  ctx.closePath();
+  ctx.fillStyle = leftCol;
+  ctx.fill();
+
+  // Right face
+  ctx.beginPath();
+  ctx.moveTo(cx + dx, baseY - h);
+  ctx.lineTo(cx, baseY + dy - h);
+  ctx.lineTo(cx, baseY + dy);
+  ctx.lineTo(cx + dx, baseY);
+  ctx.closePath();
+  ctx.fillStyle = rightCol;
+  ctx.fill();
+
+  // Top face
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY - dy - h);
+  ctx.lineTo(cx + dx, baseY - h);
+  ctx.lineTo(cx, baseY + dy - h);
+  ctx.lineTo(cx - dx, baseY - h);
+  ctx.closePath();
+  ctx.fillStyle = topCol;
+  ctx.fill();
+
+  // Crisp edge highlight
+  ctx.strokeStyle = "rgba(255,255,255,0.26)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render_v2_scale_metaphor(t, gt, params) {
+  params = params || {};
+  const zoom = 1.0 + clamp(t / 5.0, 0, 1) * 0.048;
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W/2, -H/2);
+
+  // Clean low-noise editorial dark background (Vox x Johnny Harris discipline)
+  const bg = ctx.createRadialGradient(W*0.5, H*0.42, 60, W*0.5, H*0.5, W*0.75);
+  bg.addColorStop(0, "#121f3d");
+  bg.addColorStop(1, "#050914");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle floor horizon line
+  const floorY = 760;
+  const fg = ctx.createLinearGradient(0, floorY - 20, 0, H);
+  fg.addColorStop(0, "rgba(56,189,248,0.08)");
+  fg.addColorStop(1, "rgba(5,9,20,0.95)");
+  ctx.fillStyle = fg;
+  ctx.fillRect(0, floorY - 20, W, H - floorY + 20);
+  ctx.strokeStyle = "rgba(148,163,184,0.22)";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(140, floorY); ctx.lineTo(W - 140, floorY); ctx.stroke();
+
+  // Headline
+  const titleP = easeOutCubic(clamp(t / 0.45, 0, 1));
+  ctx.save();
+  ctx.globalAlpha = titleP;
+  ctx.textAlign = "center";
+  ctx.font = "900 58px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText(params.title || "實體尺度對比：市值差有多大？", W/2, 128);
+  if (params.subtitle) {
+    ctx.font = "700 30px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(params.subtitle, W/2, 178);
+  }
+  ctx.restore();
+
+  // Two 3D isometric monoliths growing continuously at 30fps
+  const leftVal = Number(params.left_val ?? 22.0);
+  const rightVal = Number(params.right_val ?? 1.9);
+  const maxVal = Math.max(leftVal, rightVal, 1);
+  const leftMaxH = 380 * (leftVal / maxVal);
+  const rightMaxH = Math.max(58, 380 * (rightVal / maxVal));
+
+  const pL = easeOutQuart(clamp((t - 0.15) / 1.15, 0, 1));
+  const pR = easeOutQuart(clamp((t - 0.55) / 1.15, 0, 1));
+
+  const hL = leftMaxH * pL;
+  const hR = rightMaxH * pR;
+  const curL = leftVal * pL;
+  const curR = rightVal * pR;
+
+  const lx = 560, rx = 1360;
+  drawIsoBlock(lx, floorY, 270, 220, hL, "#fde047", "#ca8a04", "#a16207", "rgba(250,204,21,0.34)");
+  drawIsoBlock(rx, floorY, 210, 180, hR, "#7dd3fc", "#0284c7", "#0369a1", "rgba(56,189,248,0.34)");
+
+  // Animated Arabic-digit counters floating above each monolith
+  const fmtL = (params.left_prefix || "$") + curL.toFixed(params.decimals ?? 1) + (params.left_suffix || "T");
+  const fmtR = (params.right_prefix || "$") + curR.toFixed(params.decimals ?? 1) + (params.right_suffix || "T");
+
+  ctx.textAlign = "center";
+  ctx.font = "900 72px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#fde047";
+  ctx.fillText(fmtL, lx, floorY - hL - 92);
+  ctx.font = "800 34px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(params.left_label || "全球黃金總市值", lx, floorY + 76);
+
+  ctx.font = "900 72px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText(fmtR, rx, floorY - hR - 92);
+  ctx.font = "800 34px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText(params.right_label || "比特幣總市值", rx, floorY + 76);
+
+  // WordBoundary-synced ratio badge slam at center
+  const syncT = Number(params.sync_t ?? 1.05);
+  if (t >= syncT) {
+    const dt = t - syncT;
+    const slam = easeOutBack(clamp(dt / 0.42, 0, 1));
+    // Shockwave ring
+    if (dt < 0.7) {
+      const rp = easeOutCubic(dt / 0.7);
+      ctx.save();
+      ctx.strokeStyle = "rgba(250, 204, 21, " + (0.65 * (1 - rp)).toFixed(3) + ")";
+      ctx.lineWidth = 6 * (1 - rp);
+      ctx.beginPath();
+      ctx.arc(W/2, 470, 60 + rp * 240, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(W/2, 470);
+    ctx.scale(slam, slam);
+    const badge = params.ratio_badge || "11.5x 追趕空間";
+    ctx.font = "900 50px 'Noto Sans CJK TC'";
+    const bw = Math.max(320, ctx.measureText(badge).width + 72);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-bw/2, -52, bw, 104, 22);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#facc15";
+    ctx.textAlign = "center";
+    ctx.fillText(badge, 0, 18);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  drawChapterRail(gt, params);
+  drawVignette();
+}
+
+function render_v2_timeline_scrub(t, gt, params) {
+  params = params || {};
+  const nodes = params.nodes || [
+    { year: "2017", metric: "$20K", label: "散戶狂熱期" },
+    { year: "2021", metric: "$69K", label: "企業試水期" },
+    { year: "2024", metric: "$35B+", label: "現貨ETF進場" },
+    { year: "2026", metric: "$98K+", label: "華爾街定價" },
+  ];
+  const dur = Number(params.dur || 3.8);
+  const scrub = easeOutCubic(clamp((t - 0.12) / Math.max(1.2, dur * 0.72), 0, 1));
+
+  // Dynamic background color-temperature shift (cool blue -> warm gold/amber climax)
+  const r0 = Math.round(14 + scrub * 26);
+  const g0 = Math.round(28 + scrub * 10);
+  const b0 = Math.round(62 - scrub * 24);
+  const bg = ctx.createRadialGradient(W * (0.25 + scrub * 0.5), H * 0.45, 90, W * 0.5, H * 0.5, W * 0.8);
+  bg.addColorStop(0, "rgb(" + r0 + "," + g0 + "," + b0 + ")");
+  bg.addColorStop(1, "#040710");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle camera pan/push
+  const zoom = 1.0 + scrub * 0.04;
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W/2, -H/2);
+
+  // Title
+  ctx.textAlign = "center";
+  ctx.font = "900 56px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText(params.title || "10年演進壓縮：資金結構徹底翻轉", W/2, 145);
+
+  const railY = 560;
+  const x0 = 240, x1 = W - 240;
+  const railW = x1 - x0;
+  const headX = x0 + railW * scrub;
+
+  // Base rail
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+  ctx.lineWidth = 8;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x0, railY); ctx.lineTo(x1, railY); ctx.stroke();
+
+  // Active glowing rail
+  const rg = ctx.createLinearGradient(x0, railY, headX, railY);
+  rg.addColorStop(0, "#38bdf8");
+  rg.addColorStop(1, "#facc15");
+  ctx.strokeStyle = rg;
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(x0, railY); ctx.lineTo(headX, railY); ctx.stroke();
+
+  // Milestones
+  const n = nodes.length;
+  for (let i = 0; i < n; i++) {
+    const frac = n === 1 ? 0.5 : i / (n - 1);
+    const nx = x0 + railW * frac;
+    const reached = clamp((scrub - frac + 0.06) / 0.14, 0, 1);
+    const pop = easeOutBack(reached);
+    const isLast = i === n - 1;
+    const col = isLast ? "#facc15" : "#38bdf8";
+
+    // Vertical light beam when reached
+    if (reached > 0.05) {
+      const bgGrad = ctx.createLinearGradient(nx, railY - 260, nx, railY);
+      bgGrad.addColorStop(0, "rgba(250,204,21,0)");
+      bgGrad.addColorStop(1, isLast ? "rgba(250,204,21,0.30)" : "rgba(56,189,248,0.22)");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(nx - 26, railY - 260 * reached, 52, 260 * reached);
+    }
+
+    // Node circle
+    ctx.beginPath();
+    ctx.arc(nx, railY, 18 + 8 * reached, 0, Math.PI * 2);
+    ctx.fillStyle = reached > 0.1 ? col : "#1e293b";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Year below rail
+    ctx.font = "900 38px 'Noto Sans CJK TC'";
+    ctx.fillStyle = reached > 0.1 ? "#ffffff" : "#64748b";
+    ctx.fillText(nodes[i].year, nx, railY + 72);
+
+    // Floating metric card above rail
+    if (reached > 0.05) {
+      ctx.save();
+      ctx.translate(nx, railY - 170);
+      ctx.scale(pop, pop);
+      ctx.globalAlpha = reached;
+      ctx.fillStyle = isLast ? "rgba(30, 24, 8, 0.92)" : "rgba(10, 19, 38, 0.90)";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isLast ? 4 : 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-155, -86, 310, 152, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = "900 54px 'Noto Sans CJK TC'";
+      ctx.fillStyle = col;
+      ctx.fillText(nodes[i].metric, 0, -10);
+      ctx.font = "800 30px 'Noto Sans CJK TC'";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(nodes[i].label, 0, 42);
+      ctx.restore();
+    }
+  }
+
+  // Playhead glowing orb
+  ctx.save();
+  const og = ctx.createRadialGradient(headX, railY, 4, headX, railY, 44);
+  og.addColorStop(0, "rgba(255,255,255,0.95)");
+  og.addColorStop(0.4, "rgba(250,204,21,0.65)");
+  og.addColorStop(1, "rgba(250,204,21,0)");
+  ctx.fillStyle = og;
+  ctx.beginPath(); ctx.arc(headX, railY, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+  drawChapterRail(gt, params);
+  drawVignette();
+}
+
+function render_v2_dual_contradiction(t, gt, params) {
+  params = params || {};
+  const sweep = easeOutQuart(clamp(t / 0.75, 0, 1));
+  const zoom = 1.0 + clamp(t / 4.5, 0, 1) * 0.045;
+
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W/2, -H/2);
+
+  // Diagonal split polygon: Left (Fear/Surface) vs Right (On-chain Truth)
+  const slant = 140;
+  const midX = W * 0.5;
+
+  // Left half
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(midX + slant, 0);
+  ctx.lineTo(midX - slant, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  const lg = ctx.createLinearGradient(0, 0, midX, H);
+  lg.addColorStop(0, "#240a12");
+  lg.addColorStop(1, "#0a050b");
+  ctx.fillStyle = lg;
+  ctx.fill();
+  ctx.restore();
+
+  // Right half
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(midX + slant, 0);
+  ctx.lineTo(W, 0);
+  ctx.lineTo(W, H);
+  ctx.lineTo(midX - slant, H);
+  ctx.closePath();
+  const rg = ctx.createLinearGradient(midX, 0, W, H);
+  rg.addColorStop(0, "#08282b");
+  rg.addColorStop(1, "#050d1a");
+  ctx.fillStyle = rg;
+  ctx.fill();
+  ctx.restore();
+
+  // Animated diagonal divider beam
+  ctx.save();
+  const xTop = midX + slant;
+  const xBot = midX - slant;
+  const curBotX = xTop + (xBot - xTop) * sweep;
+  const curBotY = H * sweep;
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 8;
+  ctx.shadowColor = "rgba(250,204,21,0.75)";
+  ctx.shadowBlur = 24;
+  ctx.beginPath();
+  ctx.moveTo(xTop, 0);
+  ctx.lineTo(curBotX, curBotY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Left side content (Surface / Panic)
+  const pL = easeOutQuart(clamp((t - 0.15) / 0.85, 0, 1));
+  ctx.save();
+  ctx.globalAlpha = pL;
+  ctx.textAlign = "center";
+  ctx.font = "800 32px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#fca5a5";
+  ctx.fillText(params.left_tag || "表面敘事 // 市場恐慌", 440, 210);
+
+  ctx.font = "900 112px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#f87171";
+  const lNum = Number(params.left_num ?? -15.2);
+  const lVal = (lNum * pL).toFixed(params.left_decimals ?? 1);
+  ctx.fillText((lNum > 0 ? "+" : "") + lVal + (params.left_unit || "%"), 440, 385);
+
+  ctx.font = "800 38px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillText(params.left_caption || "散戶情緒跌入極度恐懼", 440, 468);
+
+  // Smooth 30fps bar
+  const barW = 540;
+  const lPct = clamp(Number(params.left_bar ?? 0.32), 0.05, 1);
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.beginPath(); ctx.roundRect(440 - barW/2, 520, barW, 24, 12); ctx.fill();
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath(); ctx.roundRect(440 - barW/2, 520, barW * lPct * pL, 24, 12); ctx.fill();
+  ctx.restore();
+
+  // Right side content (On-chain Truth)
+  const pR = easeOutQuart(clamp((t - 0.45) / 0.90, 0, 1));
+  ctx.save();
+  ctx.globalAlpha = pR;
+  ctx.textAlign = "center";
+  ctx.font = "800 32px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#6ee7b7";
+  ctx.fillText(params.right_tag || "鏈上真相 // 機構掃貨", 1480, 210);
+
+  ctx.font = "900 112px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#34d399";
+  const rNum = Number(params.right_num ?? 3.13);
+  const rVal = (rNum * pR).toFixed(params.right_decimals ?? 2);
+  ctx.fillText((params.right_prefix || "+$") + rVal + (params.right_unit || "億"), 1480, 385);
+
+  ctx.font = "800 38px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillText(params.right_caption || "現貨 ETF 單週淨流入創高", 1480, 468);
+
+  const rPct = clamp(Number(params.right_bar ?? 0.86), 0.05, 1);
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.beginPath(); ctx.roundRect(1480 - barW/2, 520, barW, 24, 12); ctx.fill();
+  ctx.fillStyle = "#10b981";
+  ctx.beginPath(); ctx.roundRect(1480 - barW/2, 520, barW * rPct * pR, 24, 12); ctx.fill();
+  ctx.restore();
+
+  // Center WordBoundary-synced verdict badge
+  const syncT = Number(params.sync_t ?? 1.05);
+  if (t >= syncT) {
+    const slam = easeOutBack(clamp((t - syncT) / 0.38, 0, 1));
+    ctx.save();
+    ctx.translate(W/2, 680);
+    ctx.scale(slam, slam);
+    const verdict = params.verdict || "真相：籌碼正從散戶流向機構！";
+    ctx.font = "900 44px 'Noto Sans CJK TC'";
+    const vw = Math.max(460, ctx.measureText(verdict).width + 76);
+    ctx.fillStyle = "rgba(9, 14, 28, 0.95)";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-vw/2, -46, vw, 92, 20); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#facc15";
+    ctx.textAlign = "center";
+    ctx.fillText(verdict, 0, 16);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  drawChapterRail(gt, params);
+  drawVignette();
+}
+
+
+// Cycle 3 Upgrade: Documentary Editorial Photo Focus Callout (The Economist + Coffeezilla + Patrick Boyle)
+window._PHOTO_CACHE = window._PHOTO_CACHE || {};
+window.preloadImage = function(url) {
+  if (!url) return Promise.resolve();
+  if (window._PHOTO_CACHE[url] && window._PHOTO_CACHE[url].complete) return Promise.resolve();
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => { window._PHOTO_CACHE[url] = img; resolve(); };
+    img.onerror = () => { resolve(); };
+    img.src = url;
+  });
+};
+
+function render_v2_editorial_callout(t, gt, params) {
+  params = params || {};
+  const zoom = 1.0 + easeOutCubic(clamp(t / 3.8, 0, 1)) * 0.068;
+  const img = params.photo_url ? window._PHOTO_CACHE[params.photo_url] : null;
+
+  // Background real-world documentary photo with silky 30fps Ken Burns
+  ctx.save();
+  if (img && img.naturalWidth > 0) {
+    const scaleCover = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom;
+    const dw = img.naturalWidth * scaleCover;
+    const dh = img.naturalHeight * scaleCover;
+    const panX = Number(params.pan_x || 0) * clamp(t / 3.5, 0, 1);
+    const panY = Number(params.pan_y || 0) * clamp(t / 3.5, 0, 1);
+    ctx.drawImage(img, (W - dw) / 2 + panX, (H - dh) / 2 + panY, dw, dh);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0b132b");
+    bg.addColorStop(1, "#1c2541");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Editorial dark directional gradient scrim (keeps photo crisp while ensuring text legibility)
+  const scrim = ctx.createLinearGradient(0, 0, W, H);
+  scrim.addColorStop(0, "rgba(6, 10, 22, 0.72)");
+  scrim.addColorStop(0.5, "rgba(6, 10, 22, 0.38)");
+  scrim.addColorStop(1, "rgba(6, 10, 22, 0.80)");
+  ctx.fillStyle = scrim;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  // Top-left editorial magazine kicker & headline
+  const intro = easeOutQuart(clamp(t / 0.55, 0, 1));
+  const accent = params.accent || "#facc15";
+  ctx.save();
+  ctx.globalAlpha = intro;
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.roundRect(76, 84, 10, 96, 5); ctx.fill();
+  ctx.font = "800 28px 'Noto Sans CJK TC'";
+  ctx.fillStyle = accent;
+  ctx.fillText(params.kicker || "FIELD REPORT // 現場直擊", 106, 114);
+  ctx.font = "900 54px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,0.85)";
+  ctx.shadowBlur = 16;
+  ctx.fillText(params.headline || "華爾街流動性收縮", 106, 174);
+  ctx.restore();
+
+  // WordBoundary-synced Spotlight Focus Ring + Animated Leader Line + KPI Callout Card
+  const syncT = Number(params.sync_t ?? 0.45);
+  const cp = easeOutQuart(clamp((t - syncT) / 0.55, 0, 1));
+  const fx = Number(params.focus_x ?? 620);
+  const fy = Number(params.focus_y ?? 540);
+  const bx = Number(params.card_x ?? 1160);
+  const by = Number(params.card_y ?? 340);
+
+  if (cp > 0.01) {
+    // Pulsing spotlight ring
+    ctx.save();
+    const pulse = 1.0 + Math.sin(t * 5.0) * 0.06;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 18;
+    ctx.globalAlpha = cp;
+    ctx.beginPath(); ctx.arc(fx, fy, 42 * pulse * cp, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(fx, fy, 11 * cp, 0, Math.PI * 2); ctx.fill();
+
+    // Animated leader line from focus ring to callout card
+    const lx2 = fx + (bx - fx) * cp;
+    const ly2 = fy + (by + 95 - fy) * cp;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(fx + 32, fy - 12);
+    ctx.lineTo(lx2, ly2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Glassmorphic Economist-style KPI Callout Card
+    ctx.save();
+    ctx.globalAlpha = cp;
+    const cardW = 630;
+    const cardH = 260;
+    ctx.fillStyle = "rgba(9, 14, 28, 0.88)";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.roundRect(bx, by, cardW, cardH, 22); ctx.fill(); ctx.stroke();
+
+    ctx.font = "800 28px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(params.kpi_label || "核心指標", bx + 36, by + 56);
+
+    // Smooth 30fps continuous rolling Arabic-numeral counter
+    const kpiNum = Number(params.kpi_num ?? 4.25);
+    const decimals = params.kpi_decimals ?? 2;
+    const curVal = (kpiNum * easeOutCubic(clamp((t - syncT) / 0.85, 0, 1))).toFixed(decimals);
+    ctx.font = "900 94px 'Noto Sans CJK TC'";
+    ctx.fillStyle = accent;
+    ctx.fillText((params.kpi_prefix || "") + curVal + (params.kpi_unit || "%"), bx + 36, by + 168);
+
+    ctx.font = "800 32px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(params.kpi_sub || "真實市場數據即時落地", bx + 36, by + 226);
+    ctx.restore();
+  }
+
+  // Bottom readability scrim for ASS subtitles
+  const bScrim = ctx.createLinearGradient(0, 900, 0, H);
+  bScrim.addColorStop(0, "rgba(0,0,0,0)");
+  bScrim.addColorStop(1, "rgba(0,0,0,0.68)");
+  ctx.fillStyle = bScrim;
+  ctx.fillRect(0, 900, W, 180);
+
+  drawChapterRail(gt, params);
+  drawVignette();
+}
+
+// Cycle 3 Upgrade: 3Blue1Brown x 清流君 30fps Continuous Eased Frontier / Dual-Curve Chart
+function render_v2_frontier_curve(t, gt, params) {
+  params = params || {};
+  const prog = easeOutQuart(clamp(t / 1.15, 0, 1));
+  const zoom = 1.0 + clamp(t / 4.2, 0, 1) * 0.04;
+
+  // Deep 3Blue1Brown dark slate canvas
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 80, W * 0.5, H * 0.5, 1180);
+  bg.addColorStop(0, "#0e1a36");
+  bg.addColorStop(1, "#050914");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2, -H / 2);
+
+  // Subtle math coordinate grid
+  const x0 = 220, y0 = 780, gw = 1480, gh = 540;
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= 6; i++) {
+    const gx = x0 + (gw / 6) * i;
+    ctx.beginPath(); ctx.moveTo(gx, y0 - gh); ctx.lineTo(gx, y0); ctx.stroke();
+  }
+  for (let j = 0; j <= 4; j++) {
+    const gy = y0 - (gh / 4) * j;
+    ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x0 + gw, gy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.65)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0 - gh - 20); ctx.lineTo(x0, y0); ctx.lineTo(x0 + gw + 20, y0);
+  ctx.stroke();
+
+  // Axis labels & title
+  ctx.font = "800 28px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText(params.y_label || "年化報酬 / 資金效率 ↑", x0 + 18, y0 - gh - 26);
+  ctx.textAlign = "right";
+  ctx.fillText(params.x_label || "波動風險 / 流動性壓力 →", x0 + gw, y0 + 48);
+  ctx.textAlign = "left";
+
+  ctx.font = "900 50px 'Noto Sans CJK TC'";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(params.title || "效率前緣：傳統配置 vs 鏈上配置", x0, 128);
+
+  // Curve sampling helper (smooth quadratic / cubic progression)
+  function drawSmoothCurve(pts, color, glow, progress, width) {
+    const steps = 120;
+    const maxStep = Math.max(2, Math.floor(steps * progress));
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 22;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    let lastX = x0, lastY = y0;
+    for (let s = 0; s <= maxStep; s++) {
+      const u = s / steps;
+      const p0 = pts[0], p1 = pts[1], p2 = pts[2], p3 = pts[3];
+      const mu = 1 - u;
+      const cx = mu*mu*mu*p0[0] + 3*mu*mu*u*p1[0] + 3*mu*u*u*p2[0] + u*u*u*p3[0];
+      const cy = mu*mu*mu*p0[1] + 3*mu*mu*u*p1[1] + 3*mu*u*u*p2[1] + u*u*u*p3[1];
+      if (s === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      lastX = cx; lastY = cy;
+    }
+    ctx.stroke();
+    // Glowing leading orb
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(lastX, lastY, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    return [lastX, lastY];
+  }
+
+  // Baseline curve (Traditional 60/40)
+  const basePts = [
+    [x0 + 90,  y0 - 95],
+    [x0 + 420, y0 - 220],
+    [x0 + 880, y0 - 275],
+    [x0 + 1320, y0 - 295],
+  ];
+  const [bxEnd, byEnd] = drawSmoothCurve(basePts, "#60a5fa", "rgba(96,165,250,0.7)", prog, 6);
+
+  // Enhanced curve (Frontier with BTC/ETH allocation)
+  const topPts = [
+    [x0 + 90,  y0 - 115],
+    [x0 + 410, y0 - 355],
+    [x0 + 840, y0 - 465],
+    [x0 + 1320, y0 - 505],
+  ];
+  const [txEnd, tyEnd] = drawSmoothCurve(topPts, "#34d399", "rgba(52,211,153,0.85)", prog, 8);
+
+  // Curve legend labels
+  if (prog > 0.55) {
+    const la = clamp((prog - 0.55) / 0.45, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = la;
+    ctx.font = "800 30px 'Noto Sans CJK TC'";
+    ctx.fillStyle = "#93c5fd";
+    ctx.fillText(params.base_label || "傳統股債 60/40", bxEnd - 240, byEnd + 46);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText(params.top_label || "加入 5% 數位資產前緣", txEnd - 330, tyEnd - 24);
+    ctx.restore();
+  }
+
+  // WordBoundary-synced Sweet-Spot Peak Badge
+  const syncT = Number(params.sync_t ?? 0.95);
+  if (t >= syncT) {
+    const pop = easeOutBack(clamp((t - syncT) / 0.40, 0, 1));
+    const px = x0 + 680;
+    const py = y0 - 418;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(pop, pop);
+    ctx.fillStyle = "#facc15";
+    ctx.shadowColor = "rgba(250,204,21,0.8)";
+    ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+
+    const badge = params.peak_badge || "效率前緣躍升 +27% 年化潛力";
+    ctx.font = "900 36px 'Noto Sans CJK TC'";
+    const bw = Math.max(420, ctx.measureText(badge).width + 64);
+    ctx.fillStyle = "rgba(9, 14, 28, 0.95)";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.roundRect(-bw / 2, -108, bw, 74, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#facc15";
+    ctx.textAlign = "center";
+    ctx.fillText(badge, 0, -58);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  drawChapterRail(gt, params);
+  drawVignette();
+}
+
 const SCENES = {
   v2_brand_intro: render_v2_brand_intro,
   v2_studio_banter: render_v2_studio_banter,
@@ -856,6 +1605,11 @@ const SCENES = {
   v2_tokenization_bridge: render_v2_tokenization_bridge,
   v2_kpi_slam: render_v2_kpi_slam,
   v2_outro_card: render_v2_outro_card,
+  v2_scale_metaphor: render_v2_scale_metaphor,
+  v2_timeline_scrub: render_v2_timeline_scrub,
+  v2_dual_contradiction: render_v2_dual_contradiction,
+  v2_editorial_callout: render_v2_editorial_callout,
+  v2_frontier_curve: render_v2_frontier_curve,
 };
 
 window.renderFrameJpeg = function(sceneName, localT, globalT, params) {

@@ -20,6 +20,9 @@ V2_TECHNIQUES = (
     "v2_surge_chart", "v2_fear_gauge", "v2_etf_tugofwar",
     "v2_crosstalk_rhythm", "v2_procedural_sfx_wave",
     "v2_shorts_9x16_frame", "v2_laomo_gesture_tvcard",
+    # Cycle 2+3 (grokbot 69102f7): editorial scenes
+    "v2_scale_metaphor", "v2_editorial_callout",
+    "v2_frontier_curve", "v2_chapter_rail",
 )
 
 
@@ -45,6 +48,12 @@ V2_PARAMS = {
     "master_lufs": -14,
     "poses": ("neutral", "point_explain", "excited_pump",
               "shocked_lean", "thinking_chin", "smirk_roast"),
+    "scale_metaphor": {"sync_t": 1.65, "slam_frac": 0.45,
+                       "breath_amp": 0.012, "breath_hz": 2.4},
+    "chapter_rail": {"bar_px": 4, "label_px": 24},
+    "uniqueness_guard": "same asset once per episode (hard fail)",
+    "speaker_bound": {"push_in": 0.035, "focus_speaker_gain": 1.06,
+                      "focus_listener_gain": 0.76, "scrim_top_y": 910},
     "joke_regimes": ("extreme_fear", "short_squeeze",
                      "etf_divergence", "regulation_bullish", "rally"),
 }
@@ -222,6 +231,58 @@ def apply_v2_overlay_image(img, technique, scene=None):
         d.text((x0 + int(24 * s), y0 + int(29 * s)), "老莫分析",
                fill=(15, 23, 42, 255), font=_font(int(38 * s)),
                anchor="lm")
+    elif technique == "v2_scale_metaphor":
+        vals = []
+        for n in (scene.get("numbers") or scene.get("series") or []):
+            v = n.get("value") if isinstance(n, dict) else None
+            if isinstance(v, (int, float)): vals.append(abs(float(v)))
+        vals = (vals + [0, 0])[:2]; mx = max(vals) or 1
+        base_y = int(h * 0.82)
+        for i, (v, col) in enumerate(zip(vals, (_YELLOW, _CYAN))):
+            cx = int(w * (0.30 + 0.40 * i)); bw = int(w * 0.11)
+            bh = int(h * 0.52 * (v / mx)) if v else int(h * 0.06)
+            d.polygon([(cx-bw, base_y), (cx, base_y-int(30*s)), (cx+bw, base_y),
+                       (cx+bw, base_y-bh), (cx, base_y-bh-int(30*s)),
+                       (cx-bw, base_y-bh)], fill=col)
+            if v:
+                d.text((cx, base_y-bh-int(64*s)), f"{v:,.4g}", fill=_WHITE,
+                       font=_font(int(52*s)), anchor="mm")
+    elif technique == "v2_editorial_callout":
+        label = str(scene.get("slide_title") or scene.get("title_zh")
+                    or "編輯註解")[:20]
+        x0, y0 = int(w*0.05), int(h*0.16)
+        x1, y1 = int(w*0.46), y0 + int(120*s)
+        d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
+                            outline=_YELLOW, width=max(3, int(5*s)))
+        d.line([(x1, (y0+y1)//2), (int(w*0.62), int(h*0.42))],
+               fill=_YELLOW, width=max(3, int(6*s)))
+        r = int(14*s)
+        d.ellipse([int(w*0.62)-r, int(h*0.42)-r, int(w*0.62)+r,
+                   int(h*0.42)+r], fill=_YELLOW)
+        d.text((x0+int(28*s), (y0+y1)//2), label, fill=_WHITE,
+               font=_font(int(44*s)), anchor="lm")
+    elif technique == "v2_frontier_curve":
+        pts = [(w*0.10 + w*0.78*i/40, h*0.84 - h*0.58*(1-(1-i/40)**2))
+               for i in range(41)]
+        d.line(pts, fill=_CYAN, width=max(4, int(9*s)))
+        v = _scene_value(scene, 0, 100)
+        if v is not None:
+            x, y = pts[int(40*v/100)]; r = int(26*s)
+            d.ellipse([x-r, y-r, x+r, y+r], fill=_YELLOW, outline=_DARK,
+                      width=max(3, int(5*s)))
+            d.text((x, y-int(56*s)), f"{v:.0f}", fill=_WHITE,
+                   font=_font(int(48*s)), anchor="mm")
+    elif technique == "v2_chapter_rail":
+        label = str(scene.get("chapter") or scene.get("slide_title")
+                    or "本章重點")[:16]
+        d.rectangle([0, 0, w, max(4, int(6*s))], fill=_CYAN)
+        d.rectangle([0, 0, int(w*0.38), max(4, int(6*s))], fill=_YELLOW)
+        d.rounded_rectangle([int(40*s), int(28*s),
+                             int(40*s)+int(34*s)*len(label)+int(48*s),
+                             int(92*s)], int(14*s), fill=_DARK,
+                            outline=_CYAN, width=max(2, int(3*s)))
+        d.text((int(64*s), int(60*s)), label, fill=_WHITE,
+               font=_font(int(40*s)), anchor="lm")
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 

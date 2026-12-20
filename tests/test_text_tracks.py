@@ -30,6 +30,10 @@ class TestBuildTtsText:
             ("-$902.4M", "負九億零二百四十萬美元"),
             ("+$47.7M", "正四千七百七十萬美元"),
             ("-$8.43B", "負八十四點三億美元"),
+            ("$22T", "二十二兆美元"),
+            ("$22.0T", "二十二兆美元"),
+            ("$1.9T", "一點九兆美元"),
+            ("+$3.5T", "正三點五兆美元"),
             ("58.6%", "百分之五十八點六"),
             ("12", "十二"),
             ("11週", "十一週"),
@@ -193,3 +197,7 @@ class TestPoseAlignmentZeroDrift:
         html = (REPO_ROOT / "video_engine_v2" / "scenes_v2.html").read_text(encoding="utf-8")
         assert "pick.blend < 1.0" not in html
         assert "ctx.translate(Math.round(cx), Math.round(cy));" in html
+
+    def test_bare_chinese_unit_not_corrupted_to_zero(self) -> None:
+        assert normalize_display_text("S&P 500 百年年化 10.4%") == "S&P 500 百年年化 10.4%"
+        assert normalize_display_text("S&P 500 10年年化 10.4%") == "S&P 500 10年年化 10.4%"

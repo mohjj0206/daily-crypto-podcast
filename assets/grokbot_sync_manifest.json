@@ -1,10 +1,10 @@
 {
  "source_repo": "mohjj0206/daily-crypto-podcast-grokbot",
  "source_branch": "feat/vtuber-30fps-engine-v2",
- "source_commit": "2aceff1",
+ "source_commit": "69102f7",
  "base_commit": "f23239f",
  "synced": "2026-12-20",
- "approved_by": "Mo 2026-12-20 19:01 CST 同意複製並執行",
+ "approved_by": "Mo 2026-12-20 22:18 CST 同意複製並執行這批新增",
  "files": [
   {
    "path": ".github/workflows/daily_report_v2.yml",
@@ -467,12 +467,1002 @@
    "bytes": 15686
   }
  ],
- "notes": [
-  "Generated images/clips are illustration, not real footage; label as generated when used.",
-  "book_ep03_long/eth_ep01_long/episodes scripts contain unverified claims: fact-check every number/quote before any publish; never publish as-is.",
-  "Book Deep Dive EP03 paused per Mo 2026-12-20: builders/workflows manual-only, do not run/publish until Mo resumes.",
-  "VTuber poses/clips: headphone ear placement not yet frame-verified (one ear front, one behind); studio engine defaults html, clips opt-in VTUBER_STUDIO_ENGINE=clips.",
-  "Uniform TTS rate, no per-beat pitch; laomo person mask OFF by default (no keying).",
-  "Workflows manual-only, no push triggers, upload defaults false/unlisted."
+ "notes": "生成示意標示意非實拍;主播clips耳機未逐幀驗收opt-in不換正式主播;好書EP03只移植不製作;eth腳本未查證公開前逐項查證;pipeline保留我方regex與html預設",
+ "cycle3_files": [
+  {
+   "path": "assets/ASSET_CATALOG.json",
+   "status": "added",
+   "bytes": 126612
+  },
+  {
+   "path": "assets/ASSET_CATALOG.md",
+   "status": "added",
+   "bytes": 29587
+  },
+  {
+   "path": "assets/branding/short_outro_frame.png",
+   "status": "added",
+   "bytes": 332508
+  },
+  {
+   "path": "assets/broll_ai_concepts/boj_tokyo.png",
+   "status": "added",
+   "bytes": 1053202
+  },
+  {
+   "path": "assets/broll_ai_concepts/broll1_shatter.mp4",
+   "status": "added",
+   "bytes": 8678620
+  },
+  {
+   "path": "assets/broll_ai_concepts/broll2_wallstreet.mp4",
+   "status": "added",
+   "bytes": 21560427
+  },
+  {
+   "path": "assets/broll_ai_concepts/broll3_vault.mp4",
+   "status": "added",
+   "bytes": 8696739
+  },
+  {
+   "path": "assets/broll_ai_concepts/doj_scales.png",
+   "status": "added",
+   "bytes": 955105
+  },
+  {
+   "path": "assets/broll_ai_concepts/dormant_vault.png",
+   "status": "added",
+   "bytes": 1181154
+  },
+  {
+   "path": "assets/broll_ai_concepts/metaphor_bull_vs_bear.mp4",
+   "status": "added",
+   "bytes": 10071670
+  },
+  {
+   "path": "assets/broll_ai_concepts/metaphor_l2_train.mp4",
+   "status": "added",
+   "bytes": 6425747
+  },
+  {
+   "path": "assets/broll_ai_concepts/metaphor_nokia_vs_eth.mp4",
+   "status": "added",
+   "bytes": 6095378
+  },
+  {
+   "path": "assets/broll_ai_concepts/quantum_shield.png",
+   "status": "added",
+   "bytes": 1451751
+  },
+  {
+   "path": "assets/broll_ai_concepts/short_squeeze.png",
+   "status": "added",
+   "bytes": 1440126
+  },
+  {
+   "path": "assets/channel_character_assets/avatar.png",
+   "status": "added",
+   "bytes": 1933954
+  },
+  {
+   "path": "assets/channel_character_assets/cat_shocked_react.mp4",
+   "status": "added",
+   "bytes": 1004154
+  },
+  {
+   "path": "assets/channel_character_assets/cat_single.png",
+   "status": "added",
+   "bytes": 1814266
+  },
+  {
+   "path": "assets/channel_character_assets/cat_think_nod_smug_ez.mp4",
+   "status": "added",
+   "bytes": 735066
+  },
+  {
+   "path": "assets/channel_character_assets/cat_vtober.mp4",
+   "status": "added",
+   "bytes": 1574102
+  },
+  {
+   "path": "assets/channel_character_assets/dog_shocked_react.mp4",
+   "status": "added",
+   "bytes": 2426180
+  },
+  {
+   "path": "assets/channel_character_assets/dog_single.png",
+   "status": "added",
+   "bytes": 1912211
+  },
+  {
+   "path": "assets/channel_character_assets/dor_vtober.mp4",
+   "status": "added",
+   "bytes": 2426535
+  },
+  {
+   "path": "assets/channel_character_assets/info.mp4",
+   "status": "added",
+   "bytes": 1781061
+  },
+  {
+   "path": "assets/eth_ep01_long/asic_miner.mp4",
+   "status": "added",
+   "bytes": 5749898
+  },
+  {
+   "path": "assets/eth_ep01_long/bank_of_england.jpg",
+   "status": "added",
+   "bytes": 439903
+  },
+  {
+   "path": "assets/eth_ep01_long/datacenter_server_aisle.jpg",
+   "status": "added",
+   "bytes": 473632
+  },
+  {
+   "path": "assets/eth_ep01_long/developer_laptop_coding.jpg",
+   "status": "added",
+   "bytes": 460729
+  },
+  {
+   "path": "assets/eth_ep01_long/electricity_transmission_towers.jpg",
+   "status": "added",
+   "bytes": 1113670
+  },
+  {
+   "path": "assets/eth_ep01_long/eth_crystal_shatter.mp4",
+   "status": "added",
+   "bytes": 2515365
+  },
+  {
+   "path": "assets/eth_ep01_long/federal_reserve_eccles_building.jpg",
+   "status": "added",
+   "bytes": 555072
+  },
+  {
+   "path": "assets/eth_ep01_long/fiber_optic_installation.jpg",
+   "status": "added",
+   "bytes": 864826
+  },
+  {
+   "path": "assets/eth_ep01_long/fire_flames_burn.jpg",
+   "status": "added",
+   "bytes": 367257
+  },
+  {
+   "path": "assets/eth_ep01_long/gold_bar.jpg",
+   "status": "added",
+   "bytes": 819548
+  },
+  {
+   "path": "assets/eth_ep01_long/gold_vault_nara.jpg",
+   "status": "added",
+   "bytes": 654706
+  },
+  {
+   "path": "assets/eth_ep01_long/goldman_sachs_200_west_street.jpg",
+   "status": "added",
+   "bytes": 520411
+  },
+  {
+   "path": "assets/eth_ep01_long/green_circuit_board.jpg",
+   "status": "added",
+   "bytes": 561885
+  },
+  {
+   "path": "assets/eth_ep01_long/highway_interchange_aerial.jpg",
+   "status": "added",
+   "bytes": 980394
+  },
+  {
+   "path": "assets/eth_ep01_long/metaphor_bull_vs_bear.mp4",
+   "status": "added",
+   "bytes": 2933142
+  },
+  {
+   "path": "assets/eth_ep01_long/metaphor_l2_train.mp4",
+   "status": "added",
+   "bytes": 2919417
+  },
+  {
+   "path": "assets/eth_ep01_long/nasdaq_marketsite.jpg",
+   "status": "added",
+   "bytes": 869517
+  },
+  {
+   "path": "assets/eth_ep01_long/physical_bitcoin.jpg",
+   "status": "added",
+   "bytes": 239352
+  },
+  {
+   "path": "assets/eth_ep01_long/rwa_tokenization.jpg",
+   "status": "added",
+   "bytes": 366945
+  },
+  {
+   "path": "assets/eth_ep01_long/server_room.mp4",
+   "status": "added",
+   "bytes": 967187
+  },
+  {
+   "path": "assets/eth_ep01_long/stablecoin_rails.jpg",
+   "status": "added",
+   "bytes": 268806
+  },
+  {
+   "path": "assets/eth_ep01_long/web3_wallet.jpg",
+   "status": "added",
+   "bytes": 402649
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_couplet_present_raw.mp4",
+   "status": "added",
+   "bytes": 2163821
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_explain_point_raw.mp4",
+   "status": "added",
+   "bytes": 2766079
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_roast_smirk_raw.mp4",
+   "status": "added",
+   "bytes": 2416903
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_serious_explain_raw.mp4",
+   "status": "added",
+   "bytes": 2009534
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_shock_react_raw.mp4",
+   "status": "added",
+   "bytes": 2497943
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_welcome_talk_raw.mp4",
+   "status": "added",
+   "bytes": 2425447
+  },
+  {
+   "path": "assets/miaodong_solo_clips/cat_wrap_wave_raw.mp4",
+   "status": "added",
+   "bytes": 1935304
+  },
+  {
+   "path": "assets/miaodong_solo_clips/chain_raw/end_continue_raw.mp4",
+   "status": "added",
+   "bytes": 2952122
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/couplet_present_30.mp4",
+   "status": "added",
+   "bytes": 9814298
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/end_continue_30.mp4",
+   "status": "added",
+   "bytes": 11586985
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/explain_point_30.mp4",
+   "status": "added",
+   "bytes": 11607437
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/roast_smirk_30.mp4",
+   "status": "added",
+   "bytes": 10834430
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/serious_explain_30.mp4",
+   "status": "added",
+   "bytes": 8991820
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/shock_react_30.mp4",
+   "status": "added",
+   "bytes": 11775161
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/welcome_talk_30.mp4",
+   "status": "added",
+   "bytes": 10987968
+  },
+  {
+   "path": "assets/miaodong_solo_clips/f30/wrap_wave_30.mp4",
+   "status": "added",
+   "bytes": 8949685
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/clap.png",
+   "status": "added",
+   "bytes": 567327
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/clap_cut.png",
+   "status": "added",
+   "bytes": 937716
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count1.png",
+   "status": "added",
+   "bytes": 553569
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count1_cut.png",
+   "status": "added",
+   "bytes": 915930
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count1b_cut.png",
+   "status": "added",
+   "bytes": 972105
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count2_cut.png",
+   "status": "added",
+   "bytes": 920959
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count3_cut.png",
+   "status": "added",
+   "bytes": 924741
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/count3b_cut.png",
+   "status": "added",
+   "bytes": 954143
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/facepalm_cut.png",
+   "status": "added",
+   "bytes": 939851
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/hips_cut.png",
+   "status": "added",
+   "bytes": 887471
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/lean_cut.png",
+   "status": "added",
+   "bytes": 943861
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/panic_cut.png",
+   "status": "added",
+   "bytes": 938635
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/point_left_cut.png",
+   "status": "added",
+   "bytes": 918988
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/point_right_cut.png",
+   "status": "added",
+   "bytes": 893025
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/serious_cut.png",
+   "status": "added",
+   "bytes": 931200
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/shock_cut.png",
+   "status": "added",
+   "bytes": 950660
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/skeptic_cut.png",
+   "status": "added",
+   "bytes": 905222
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/think_cut.png",
+   "status": "added",
+   "bytes": 907698
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/thumbsup_cut.png",
+   "status": "added",
+   "bytes": 913127
+  },
+  {
+   "path": "assets/miaodong_solo_clips/sprites/wave_cut.png",
+   "status": "added",
+   "bytes": 958085
+  },
+  {
+   "path": "assets/miaodong_solo_clips/studio/studio_anchor_cat.png",
+   "status": "added",
+   "bytes": 957334
+  },
+  {
+   "path": "assets/miaodong_solo_clips/studio/studio_bg_only.png",
+   "status": "added",
+   "bytes": 436669
+  },
+  {
+   "path": "assets/photos_collected/bridge.jpg",
+   "status": "added",
+   "bytes": 326735
+  },
+  {
+   "path": "assets/photos_collected/campfire.jpg",
+   "status": "added",
+   "bytes": 1047828
+  },
+  {
+   "path": "assets/photos_collected/cards.jpg",
+   "status": "added",
+   "bytes": 569259
+  },
+  {
+   "path": "assets/photos_collected/cbot_floor.jpg",
+   "status": "added",
+   "bytes": 13023158
+  },
+  {
+   "path": "assets/photos_collected/circuit.jpg",
+   "status": "added",
+   "bytes": 369323
+  },
+  {
+   "path": "assets/photos_collected/clifton.jpg",
+   "status": "added",
+   "bytes": 870404
+  },
+  {
+   "path": "assets/photos_collected/codingdavinci.jpg",
+   "status": "added",
+   "bytes": 287140
+  },
+  {
+   "path": "assets/photos_collected/containers.jpg",
+   "status": "added",
+   "bytes": 473816
+  },
+  {
+   "path": "assets/photos_collected/dev.jpg",
+   "status": "added",
+   "bytes": 327213
+  },
+  {
+   "path": "assets/photos_collected/ethlogo.jpg",
+   "status": "added",
+   "bytes": 154274
+  },
+  {
+   "path": "assets/photos_collected/fiber2.jpg",
+   "status": "added",
+   "bytes": 761604
+  },
+  {
+   "path": "assets/photos_collected/fire2.jpg",
+   "status": "added",
+   "bytes": 319469
+  },
+  {
+   "path": "assets/photos_collected/fire3.jpg",
+   "status": "added",
+   "bytes": 504165
+  },
+  {
+   "path": "assets/photos_collected/hackathon.jpg",
+   "status": "added",
+   "bytes": 538488
+  },
+  {
+   "path": "assets/photos_collected/hackathon2.jpg",
+   "status": "added",
+   "bytes": 506309
+  },
+  {
+   "path": "assets/photos_collected/keyboard.jpg",
+   "status": "added",
+   "bytes": 478540
+  },
+  {
+   "path": "assets/photos_collected/nyse_floor.jpg",
+   "status": "added",
+   "bytes": 1026140
+  },
+  {
+   "path": "assets/photos_collected/powerplant.jpg",
+   "status": "added",
+   "bytes": 1033022
+  },
+  {
+   "path": "assets/photos_collected/powerstation.jpg",
+   "status": "added",
+   "bytes": 305430
+  },
+  {
+   "path": "assets/photos_collected/serverroom.jpg",
+   "status": "added",
+   "bytes": 509751
+  },
+  {
+   "path": "assets/photos_collected/shuttle.jpg",
+   "status": "added",
+   "bytes": 370049
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/cat_explain_open.png",
+   "status": "added",
+   "bytes": 578248
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/cat_point_emphasis.png",
+   "status": "added",
+   "bytes": 534878
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/cat_react_surprise.png",
+   "status": "added",
+   "bytes": 559809
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/cat_shrug_roast.png",
+   "status": "added",
+   "bytes": 581039
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/dog_explain_open.png",
+   "status": "added",
+   "bytes": 635503
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/dog_point_emphasis.png",
+   "status": "added",
+   "bytes": 595663
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/dog_react_surprise.png",
+   "status": "added",
+   "bytes": 584647
+  },
+  {
+   "path": "assets/vtuber_pose_backup_v3/dog_shrug_roast.png",
+   "status": "added",
+   "bytes": 625218
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch0_hero.jpg",
+   "status": "added",
+   "bytes": 386760
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch1_worldcomputer.jpg",
+   "status": "added",
+   "bytes": 297648
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch2_evolution.jpg",
+   "status": "added",
+   "bytes": 261363
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch3_burn.jpg",
+   "status": "added",
+   "bytes": 289484
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch4_governance.jpg",
+   "status": "added",
+   "bytes": 285703
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch5_rwa_defi.jpg",
+   "status": "added",
+   "bytes": 252570
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch6_l2_scale.jpg",
+   "status": "added",
+   "bytes": 367553
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/broll_ai/broll_ch8_bull_bear.jpg",
+   "status": "added",
+   "bytes": 340611
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/cat_idle.mp4",
+   "status": "added",
+   "bytes": 858273
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/cat_point.mp4",
+   "status": "added",
+   "bytes": 1072393
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/cat_talk.mp4",
+   "status": "added",
+   "bytes": 1938307
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/dog_idle.mp4",
+   "status": "added",
+   "bytes": 813106
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/dog_talk.mp4",
+   "status": "added",
+   "bytes": 1934595
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/clips/dog_think.mp4",
+   "status": "added",
+   "bytes": 1008143
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/seeds/cat_neutral_navy.png",
+   "status": "added",
+   "bytes": 630004
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/seeds/cat_point_navy.png",
+   "status": "added",
+   "bytes": 684911
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/seeds/dog_neutral_navy.png",
+   "status": "added",
+   "bytes": 649914
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/seeds/dog_think_navy.png",
+   "status": "added",
+   "bytes": 690242
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_excited.png",
+   "status": "added",
+   "bytes": 1096796
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_excited_raw.jpg",
+   "status": "added",
+   "bytes": 290910
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_neutral.png",
+   "status": "added",
+   "bytes": 1002970
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_neutral_raw.jpg",
+   "status": "added",
+   "bytes": 266120
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_point.png",
+   "status": "added",
+   "bytes": 1096762
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_point_raw.jpg",
+   "status": "added",
+   "bytes": 286397
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_serious.png",
+   "status": "added",
+   "bytes": 1108555
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_serious_raw.jpg",
+   "status": "added",
+   "bytes": 287679
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_think.png",
+   "status": "added",
+   "bytes": 1121000
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/cat_think_raw.jpg",
+   "status": "added",
+   "bytes": 288746
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_excited.png",
+   "status": "added",
+   "bytes": 1198096
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_excited_raw.jpg",
+   "status": "added",
+   "bytes": 320394
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_neutral.png",
+   "status": "added",
+   "bytes": 1013250
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_neutral_raw.jpg",
+   "status": "added",
+   "bytes": 274765
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_point.png",
+   "status": "added",
+   "bytes": 1069366
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_point_raw.jpg",
+   "status": "added",
+   "bytes": 293509
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_serious.png",
+   "status": "added",
+   "bytes": 1142032
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_serious_raw.jpg",
+   "status": "added",
+   "bytes": 306599
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_think.png",
+   "status": "added",
+   "bytes": 1071112
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/sprites/dog_think_raw.jpg",
+   "status": "added",
+   "bytes": 290291
+  },
+  {
+   "path": "assets/vtuber_prototype_v1/vtuber_likeness_sheet.png",
+   "status": "added",
+   "bytes": 2258048
+  },
+  {
+   "path": "assets/vtuber_sample_clips/vt1_dog_panic.mp4",
+   "status": "added",
+   "bytes": 4467141
+  },
+  {
+   "path": "assets/vtuber_sample_clips/vt2_cat_smirk.mp4",
+   "status": "added",
+   "bytes": 4058370
+  },
+  {
+   "path": "assets/vtuber_sample_clips/vt3_twoshot.mp4",
+   "status": "added",
+   "bytes": 5719426
+  },
+  {
+   "path": "assets/vtuber_sample_clips/vt4_finale.mp4",
+   "status": "added",
+   "bytes": 7081379
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_anchors/anchor_cat_solo.jpg",
+   "status": "added",
+   "bytes": 256452
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_anchors/anchor_dog_solo.jpg",
+   "status": "added",
+   "bytes": 261667
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/cat_solo_curious.mp4",
+   "status": "added",
+   "bytes": 3760904
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/cat_solo_emphasize.mp4",
+   "status": "added",
+   "bytes": 4647935
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/cat_solo_explain.mp4",
+   "status": "added",
+   "bytes": 4213089
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/cat_solo_roast.mp4",
+   "status": "added",
+   "bytes": 3893298
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/cat_solo_shocked.mp4",
+   "status": "added",
+   "bytes": 4638152
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dog_solo_analyze.mp4",
+   "status": "added",
+   "bytes": 4386750
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dog_solo_deadpan.mp4",
+   "status": "added",
+   "bytes": 4007746
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dog_solo_excited.mp4",
+   "status": "added",
+   "bytes": 6090318
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dog_solo_summarize.mp4",
+   "status": "added",
+   "bytes": 5445957
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dog_solo_warn.mp4",
+   "status": "added",
+   "bytes": 3970391
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_cat_talks_explain.mp4",
+   "status": "added",
+   "bytes": 5452003
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_cat_talks_roast.mp4",
+   "status": "added",
+   "bytes": 4494332
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_cat_talks_serious.mp4",
+   "status": "added",
+   "bytes": 4851676
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_dog_talks_excited.mp4",
+   "status": "added",
+   "bytes": 6021866
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_dog_talks_explain.mp4",
+   "status": "added",
+   "bytes": 5010980
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_raw24/dual_dog_talks_warn.mp4",
+   "status": "added",
+   "bytes": 4449250
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_banter_laugh.mp4",
+   "status": "added",
+   "bytes": 7835562
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_cat_talk_dog_listen.mp4",
+   "status": "added",
+   "bytes": 5642779
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_dog_serious_cat_listen.mp4",
+   "status": "added",
+   "bytes": 4987733
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_dog_shocked_cat_smirk.mp4",
+   "status": "added",
+   "bytes": 6693409
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_dog_talk_cat_listen.mp4",
+   "status": "added",
+   "bytes": 6558246
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_serious_analysis.mp4",
+   "status": "added",
+   "bytes": 4869717
+  },
+  {
+   "path": "assets/vtuber_studio_v3/studio_two_hosts_base.jpg",
+   "status": "added",
+   "bytes": 266374
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/anchor_duo_studio_raw.jpg",
+   "status": "added",
+   "bytes": 316180
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip01_cat_welcome_dog_nod.mp4",
+   "status": "added",
+   "bytes": 6511171
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip02_dog_roast_cat_laugh.mp4",
+   "status": "added",
+   "bytes": 6800093
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip03_cat_shock_dog_smirk.mp4",
+   "status": "added",
+   "bytes": 6156121
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip04_cat_point_explain_dog_think.mp4",
+   "status": "added",
+   "bytes": 4922326
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip05_dog_hype_cat_wink.mp4",
+   "status": "added",
+   "bytes": 6430695
+  },
+  {
+   "path": "assets/vtuber_v3_showcase_sources/clip06_duo_outro_wave.mp4",
+   "status": "added",
+   "bytes": 6975824
+  },
+  {
+   "path": "tests/test_text_tracks.py",
+   "status": "modified",
+   "bytes": 10816
+  },
+  {
+   "path": "video_engine_v2/eth_ep01_long_script.json",
+   "status": "modified",
+   "bytes": 118674
+  },
+  {
+   "path": "video_engine_v2/render_html_v2.mjs",
+   "status": "modified",
+   "bytes": 5345
+  },
+  {
+   "path": "video_engine_v2/scenes_v2.html",
+   "status": "modified",
+   "bytes": 56557
+  },
+  {
+   "path": "video_engine_v2/speaker_vtuber.py",
+   "status": "modified",
+   "bytes": 9600
+  },
+  {
+   "path": "video_engine_v2/text_tracks.py",
+   "status": "modified",
+   "bytes": 18491
+  },
+  {
+   "path": "video_engine_v2/pipeline.py",
+   "status": "integration",
+   "bytes": 19288
+  },
+  {
+   "path": "media/v2_overlay.py",
+   "status": "integration",
+   "bytes": 14868
+  },
+  {
+   "path": "presentation_techniques.py",
+   "status": "integration",
+   "bytes": 13484
+  },
+  {
+   "path": "media/grok_asset_catalog.py",
+   "status": "integration",
+   "bytes": 2445
+  },
+  {
+   "path": "tests/test_grok_cycle3.py",
+   "status": "integration",
+   "bytes": 2153
+  },
+  {
+   "path": "docs/GROKBOT_TECHNIQUE_PLAYBOOK.md",
+   "status": "integration",
+   "bytes": 6134
+  }
  ]
 }

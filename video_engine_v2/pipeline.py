@@ -29,6 +29,7 @@ from .crosstalk_jokes import CrosstalkJokeEngine
 from .lipsync import compute_smoothed_mouth_states
 from .subtitles import write_ass_subtitles
 from .vtuber_clip_library import VTuberClipLibrary, is_studio_shot, studio_engine
+from .speaker_vtuber import DEFAULT_CLIP_DIR as SPEAKER_CLIP_DIR, render_speaker_vtuber_shot, resolve_vtuber_clip
 
 FPS = 30
 
@@ -306,13 +307,64 @@ def run_episode(
         raise FileNotFoundError(f"VTuber v3 clip library incomplete: {vtuber_lib.dir}")
     studio_ids = [sh["id"] for sh in tl["shots"] if is_studio_shot(sh)]
     studio_plan: list[dict[str, Any]] = []
+    used_media_paths: set[str] = set()
+    prev_studio_key: str | None = None
+
+    def _register_unique_media(path_obj: Path, label: str, shot_id: str) -> None:
+        resolved = str(path_obj.resolve())
+        if resolved in used_media_paths:
+            raise ValueError(
+                f"Duplicate {label} asset detected in shot {shot_id}: {path_obj.name} "
+                "(strict channel rule: never reuse the same B-roll/photo/clip in one video)"
+            )
+        used_media_paths.add(resolved)
 
     for shot_index, sh in enumerate(tl["shots"]):
         clip_out = clips_dir / f"{sh['id']}.mp4"
         concat_files.append(clip_out)
         kind = sh.get("kind", "html")
+        shot_beats = [b for b in tl["beats"] if b["shot"] == sh["id"]]
 
-        if vtuber_lib is not None and is_studio_shot(sh):
+        if kind == "speaker_vtuber":
+            speaker = sh.get("speaker") or (shot_beats[0]["speaker"] if shot_beats else "cat")
+            for b in shot_beats:
+                if b.get("speaker") != speaker:
+                    raise ValueError(
+                        f"Speaker mismatch in speaker_vtuber shot {sh['id']}: "
+                        f"shot speaker={speaker!r} vs beat {b['id']} speaker={b.get('speaker')!r}"
+                    )
+            framing = sh.get("framing", "dual")
+            emotion = sh.get("emotion", "explain" if speaker == "cat" else "analyze")
+            studio_key = f"speaker_vtuber:{framing}"
+            if prev_studio_key == studio_key:
+                raise ValueError(f"Consecutive same-background studio shots blocked at {sh['id']} ({studio_key})")
+            prev_studio_key = studio_key
+            src_clip = resolve_vtuber_clip(speaker, framing, emotion, clip_dir=SPEAKER_CLIP_DIR)
+            _register_unique_media(src_clip, "speaker_vtuber", sh["id"])
+            render_speaker_vtuber_shot(
+                speaker=speaker,
+                framing=framing,
+                emotion=emotion,
+                out_mp4=clip_out,
+                dur=sh["dur"],
+                clip_dir=SPEAKER_CLIP_DIR,
+                kicker=sh.get("kicker"),
+                headline=sh.get("headline"),
+                right_badge=sh.get("right_badge"),
+                push_in=float(sh.get("push_in", 0.035)),
+            )
+            studio_plan.append({
+                "shot": sh["id"],
+                "engine": "speaker_vtuber_30fps",
+                "speaker": speaker,
+                "framing": framing,
+                "emotion": emotion,
+                "clip": src_clip.name,
+            })
+        elif vtuber_lib is not None and is_studio_shot(sh):
+            if prev_studio_key == "v2_studio_banter":
+                raise ValueError(f"Consecutive same-background studio shots blocked at {sh['id']}")
+            prev_studio_key = "v2_studio_banter"
             info = vtuber_lib.render_shot(
                 sh,
                 tl["beats"],
@@ -323,10 +375,15 @@ def run_episode(
             )
             studio_plan.append(info)
         elif kind == "broll":
-            if sh.get("broll_id"):
+            prev_studio_key = None
+            if sh.get("broll_path"):
+                p = Path(sh["broll_path"])
+                src = p if p.is_absolute() else (repo / p)
+            elif sh.get("broll_id"):
                 src = lib.get_broll_by_id(sh["broll_id"])
             else:
                 src = lib.find_broll_by_tags(sh.get("broll_tags", ["market"]))
+            _register_unique_media(Path(src), "broll", sh["id"])
             prep_video_clip(
                 src,
                 clip_out,
@@ -345,12 +402,21 @@ def run_episode(
                 "out": str(clip_out),
             })
         else:
+            prev_studio_key = None
+            params = dict(sh.get("params", {}))
+            if params.get("photo_path"):
+                pp = Path(params["photo_path"])
+                abs_pp = pp if pp.is_absolute() else (repo / pp)
+                if not abs_pp.exists():
+                    raise FileNotFoundError(f"Photo asset missing for shot {sh['id']}: {abs_pp}")
+                _register_unique_media(abs_pp, "photo", sh["id"])
+                params["photo_url"] = "file://" + str(abs_pp.resolve())
             html_jobs.append({
                 "id": sh["id"],
                 "scene": sh.get("scene", "v2_studio_banter"),
                 "start": sh["start"],
                 "dur": sh["dur"],
-                "params": sh.get("params", {}),
+                "params": params,
                 "out": str(clip_out),
             })
 
@@ -407,6 +473,8 @@ def run_episode(
     qa["humor_audit"] = humor_audit
     qa["vtuber_studio_engine"] = "vtuber_v3_clips" if use_clip_studio else "html_sprites"
     qa["vtuber_studio_plan"] = studio_plan
+    qa["unique_media_count"] = len(used_media_paths)
+    qa["uniqueness_guard"] = "passed_zero_duplicates"
     if contact_sheet_path:
         make_contact_sheet(out_path, Path(contact_sheet_path))
         qa["contact_sheet"] = str(contact_sheet_path)

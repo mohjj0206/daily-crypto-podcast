@@ -116,6 +116,11 @@ LEARNED_TECHNIQUES = {
     "v2_procedural_sfx_wave": "v2 程序化 SFX/BGM ducking 聲波落點",
     "v2_shorts_9x16_frame": "v2 9:16 Shorts builder 安全框",
     "v2_laomo_gesture_tvcard": "v2 老莫手勢整幅片段+動態電視卡（不去背）",
+    # Cycle 2+3（grokbot 69102f7）編輯場景，只增不刪全部輪替
+    "v2_scale_metaphor": "v2 實體尺度對比等角柱（高度=查證值比例）",
+    "v2_editorial_callout": "v2 編輯註解引線卡（Vox式註解）",
+    "v2_frontier_curve": "v2 效率前沿曲線+查證點",
+    "v2_chapter_rail": "v2 章節路標進度條+章節標籤",
 }
 
 
