@@ -575,10 +575,11 @@ class MiniStoryTranscriptCoverageTests(unittest.TestCase):
                 ):
                     story = build_minimal_story.build_custom_story(material, {})
 
-        # Display normalization rewrites the acronym in the visible slide tag,
-        # but the raw transcript coverage check must still accept its exact source.
+        # Display text keeps the authored acronym (AI is only rewritten to
+        # 自動化 for TTS pronunciation, and 台幣/TWD stay as authored);
+        # the raw transcript coverage check accepts its exact source.
         self.assertTrue(any(
-            "自動化 對密碼學的影響" in " ".join(slide["source_sections"])
+            "AI 對密碼學的影響" in " ".join(slide["source_sections"])
             for slide in story["slides"]
         ))
         self.assertGreaterEqual(len(story["slides"]), 2)
