@@ -163,6 +163,14 @@ jobs:
           python scripts/production_runtime_check.py --revideo
           python scripts/revideo_smoke_test.py
 
+      - name: Capture MAX official real screenshots (beginner lesson 3)
+        if: ${{ steps.resolve_episode.outputs.episode_id == 'beginner_btc_03' }}
+        run: |
+          set -euo pipefail
+          pip install playwright
+          python -m playwright install --with-deps chromium || python -m playwright install chromium
+          python scripts/capture_max_official_screenshots.py
+
       - name: Validate book research and complete narration before TTS
         id: preflight
         env:
