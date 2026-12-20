@@ -47,8 +47,8 @@ jobs:
           SHORTS_PATH: ${{ inputs.shorts_path }}
           SHORTS_TITLE: ${{ inputs.title }}
           SHORTS_DESCRIPTION: ${{ inputs.description }}
-          SHORTS_THUMBNAIL: shorts_upload/ki-young-ju-short-2026-12-20-noon-cover.jpg
-          SHORTS_TAGS: 'Shorts,比特幣,CryptoQuant,標普500,美股,加密貨幣,幣圈報報,以太喵'
+          SHORTS_THUMBNAIL: shorts_upload/dormant-btc-short-2026-12-20-evening-cover.jpg
+          SHORTS_TAGS: 'Shorts,比特幣,沉睡錢包,鏈上數據,加密貨幣,幣圈報報,以太喵'
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
