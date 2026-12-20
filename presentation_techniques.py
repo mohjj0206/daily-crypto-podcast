@@ -102,6 +102,20 @@ LEARNED_TECHNIQUES = {
     "host_window_punchin": "主播窗 punch-in（主播庫片段整幅圓角窗+說話者punch-in）",
     "sound_design_hits": "音效設計落點（whoosh換場/impact數字落點/riser揭曉）",
     "number_landing_ritual": "數字落地儀式（easeOutExpo滾動1.6s+落點停留+標籤後出）",
+    # 2026-12-20 GROK BOT video_engine_v2 學入（Mo：能學的都學、
+    # 應用到下次製作；只增不刪、全部輪替。sprite 未驗收不換主播，
+    # 只學動態手法套現有主播/圖卡，繪製在 media/v2_overlay.py）
+    "v2_canvas_30fps_scene": "v2 30fps Canvas 動態場景框（角標+速度線）",
+    "v2_banter_listener_badge": "v2 雙主持聽者反應漫畫徽章",
+    "v2_lipsync_blink_ring": "v2 口型平滑/眨眼聲波環錨點（套現有主播窗）",
+    "v2_wordboundary_highlight": "v2 逐字字幕同步關鍵詞高亮條",
+    "v2_surge_chart": "v2 surge 上衝折線箭頭數據場景",
+    "v2_fear_gauge": "v2 fear gauge 恐懼貪婪儀表場景（查證值才畫指針）",
+    "v2_etf_tugofwar": "v2 ETF tug-of-war 拉鋸雙向條場景",
+    "v2_crosstalk_rhythm": "v2 相聲逗哏捧哏節奏氣泡",
+    "v2_procedural_sfx_wave": "v2 程序化 SFX/BGM ducking 聲波落點",
+    "v2_shorts_9x16_frame": "v2 9:16 Shorts builder 安全框",
+    "v2_laomo_gesture_tvcard": "v2 老莫手勢整幅片段+動態電視卡（不去背）",
 }
 
 
@@ -123,6 +137,8 @@ def choose_overlay_techniques(history, count: int = 3,
     ranked = sorted(
         (t for t in LEARNED_TECHNIQUES if t not in used),
         key=lambda t: (-min(last_age.get(t, 99), 99),
+                       0 if (t.startswith("v2_")
+                             and last_age.get(t, 99) >= 99) else 1,
                        total.get(t, 0), t))
     return ranked[:count]
 
