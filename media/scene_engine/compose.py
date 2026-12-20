@@ -389,11 +389,18 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         ov_inputs, ov_filters, out_label = overlay_chain("v0", 1)
         vf = ";".join([base] + ov_filters
                       + [f"[{out_label}]format=yuv420p[v]"])
-        _run(["ffmpeg", "-y", "-v", "error", "-i", asset_path]
+        # 素材可用長度不足幕長一半時 stretch 上限 2 倍仍補不滿，
+        # clip 會短於幕長、整集底片跟著短、final validation 才爆
+        # （2026-12-21 run 50679247990 差 13.11s）。stream_loop
+        # 讓短素材循環補滿幕長，trim 只取 need_src 秒，素材夠長
+        # 時不會進到第二圈，行為不變。
+        _run(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1",
+              "-i", asset_path]
              + ov_inputs + ["-filter_complex", vf, "-map", "[v]",
                             "-t", str(dur), "-an", "-c:v", "libx264",
                             "-preset", preset, "-crf", "20", out_path])
         meta["video_stretch"] = round(stretch, 3)
+        meta["video_looped"] = bool(avail < need_src - 0.05)
     elif (kind == "chart" and scene.get("chart_spec")) or (
             kind == "bignum" and scene.get("presentation")):
         # 圖表整張先出現（弱化），講到關鍵數字時 highlight 快速亮起
@@ -423,13 +430,39 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         z = f"1.0+0.055*{_e}"
         vf = (f"tpad=stop_mode=clone:stop_duration={hold:.3f},fps={FPS},"
               f"scale=2560:1440,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':"
-              f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},"
-              f"format=yuv420p[v]")
+              f"y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS}[bg]")
+        # v2 overlay 必須疊在實際上屏的 presentation frames 上：
+        # 先前只畫進 chart.png，而 presentation 幕不使用 chart.png，
+        # log 有 [V2Overlay] 但成片看不到（2026-12-21 自檢）。
+        _techniques = (scene.get("overlay_techniques")
+                       or (scene.get("presentation") or {})
+                       .get("overlay_techniques") or [])
+        _ov_inputs, _ov_filter = [], ""
+        if _techniques:
+            try:
+                from media.v2_overlay import apply_v2_overlay_image
+                _ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                for _tech in _techniques:
+                    _ov_img = apply_v2_overlay_image(
+                        _ov_img, _tech, scene)
+                _ov_path = os.path.join(work_dir, "v2_overlay.png")
+                _ov_img.save(_ov_path)
+                _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
+                              "-i", _ov_path]
+                _ov_filter = (";[1:v]format=rgba[ov];"
+                              "[bg][ov]overlay=0:0,format=yuv420p[v]")
+                meta["v2_overlay_applied"] = list(_techniques)
+            except Exception as _ov_exc:
+                print(f"[V2Overlay] compose 疊加略過：{_ov_exc}")
+        if not _ov_filter:
+            _ov_filter = ";[bg]format=yuv420p[v]"
         _run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS),
-              "-i", os.path.join(frames_dir, "frame_%03d.png"),
-              "-filter_complex", f"[0:v]{vf}", "-map", "[v]",
-              "-t", str(dur), "-an", "-c:v", "libx264",
-              "-preset", preset, "-crf", "20", out_path])
+              "-i", os.path.join(frames_dir, "frame_%03d.png")]
+             + _ov_inputs
+             + ["-filter_complex", f"[0:v]{vf}{_ov_filter}",
+                "-map", "[v]",
+                "-t", str(dur), "-an", "-c:v", "libx264",
+                "-preset", preset, "-crf", "20", out_path])
         meta["chart_frames"] = frame_count
     else:
         if kind == "photo":
@@ -458,6 +491,29 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
              + ov_inputs + ["-filter_complex", vf, "-map", "[v]",
                             "-t", str(dur), "-an", "-c:v", "libx264",
                             "-preset", preset, "-crf", "20", out_path])
+    # 出口時長 guard：任何一幕 clip 短於幕長都會讓整集影音錯位，
+    # 且要到 final validation 才被抓到（2026-12-21 教訓）。不足
+    # 就以末幀 tpad 補齊到幕長並記錄，同步不破壞；補不齊直接
+    # 大聲失敗，不靜默交短片。
+    actual = probe_duration(out_path)
+    meta["clip_duration_sec"] = round(actual, 3)
+    if actual < dur - 0.25:
+        padded_path = out_path + ".padded.mp4"
+        _run(["ffmpeg", "-y", "-v", "error", "-i", out_path,
+              "-vf", f"tpad=stop_mode=clone:stop_duration={dur:.3f},"
+                     f"fps={FPS},format=yuv420p",
+              "-t", f"{dur:.3f}", "-an", "-c:v", "libx264",
+              "-preset", preset, "-crf", "20", padded_path])
+        os.replace(padded_path, out_path)
+        meta["padded_seconds"] = round(dur - actual, 3)
+        actual = probe_duration(out_path)
+        meta["clip_duration_sec"] = round(actual, 3)
+        print(f"[SceneCompose] 幕 clip 時長不足已補齊：{out_path} "
+              f"幕長 {dur:.2f}s 補 {meta['padded_seconds']:.2f}s")
+    if actual < dur - 0.25:
+        raise RuntimeError(
+            f"scene clip duration short after pad: {out_path} "
+            f"expected {dur:.2f}s got {actual:.2f}s")
     try:
         with open(hash_path, "w") as _f:
             _f.write(cache_key)
