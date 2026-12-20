@@ -103,6 +103,9 @@ jobs:
         run: python -m pytest -q tests/test_video_engine_v2.py tests/test_laomo_v2.py tests/test_text_tracks.py tests/test_video_engine_v2_vtuber_clips.py
 
       - name: Render main daily episode
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
           mkdir -p output_v2
           python -m video_engine_v2.cli \
