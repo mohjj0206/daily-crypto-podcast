@@ -1,0 +1,736 @@
+{
+  "title": "幣圈報報｜2026/12/20 完整日報：BTC 衝破 $47K 血洗 $3.13 億空單，恐慌指數竟還在 12？ETF 冰火兩重天＋SEC 放行美股上鏈！",
+  "date": "2026-12-20",
+  "youtube_title": "BTC衝破$47K血洗$3.13億空單！恐慌指數還在12？BTC ETF失血9億 vs ETH終結11連跌＋SEC放行美股上鏈｜幣圈報報 2026/12/20",
+  "youtube_description": "2026年12月20日《幣圈報報》完整日報，以太喵 × 比特汪雙主播用相聲節奏帶你拆解今日三大核心數據！",
+  "thumbnail_path": "/workspace/daily_report_20261220/thumb_20261220.jpg",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "broll",
+      "broll_id": "broll1_shatter",
+      "sfx": "slam",
+      "overlay_label": "BREAKING // 2026.12.20 LIVE"
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_color_bars",
+      "sfx": "beep",
+      "bgm_drop": true,
+      "params": {
+        "stamp": "EXTREME FEAR 12 // 卻大漲 +3%?!"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.20",
+        "headline": "空軍血洗 vs 極度恐慌",
+        "dog_pose": "shocked_lean",
+        "dog_react": "!",
+        "cat_pose": "smirk_roast",
+        "cat_react": "😏"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "brand_intro",
+      "src": "info.mp4",
+      "dur": 5.04
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_ticker_pulse",
+      "sfx": "whoosh",
+      "params": {
+        "title": "2026/12/20 即時加密行情 // COINGECKO LIVE",
+        "host": "dog",
+        "pose": "excited_pump",
+        "reaction": "🔥"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "pop",
+      "params": {
+        "mood": "green",
+        "kicker": "相聲時間 // 狗狗幣領漲 +4.89%",
+        "headline": "理智牽繩先拉好！",
+        "dog_pose": "excited_pump",
+        "dog_react": "🔥",
+        "cat_pose": "point_explain",
+        "cat_react": "!"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_surge_chart",
+      "sfx": "slam",
+      "sync_keyword": "三點一三",
+      "sync_sfx": "subdrop",
+      "params": {
+        "theme": "green",
+        "kicker": "COINDESK 實證 // 24H 空軍大屠殺",
+        "num": 3.13,
+        "dec": 2,
+        "prefix": "$",
+        "suffix": " 億",
+        "sub": "BTC & ETH 空單慘遭連環清算"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "rimshot",
+      "params": {
+        "mood": "green",
+        "kicker": "冷笑話 // 空軍烤肉派對",
+        "headline": "連烤肉架都被端走了",
+        "dog_pose": "thinking_chin",
+        "dog_react": "?",
+        "cat_pose": "smirk_roast",
+        "cat_react": "🔥"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_fear_gauge",
+      "sfx": "whoosh",
+      "sync_keyword": "十二",
+      "sync_sfx": "slam",
+      "params": {
+        "value": 12,
+        "label": "極度恐慌 EXTREME FEAR",
+        "sub": "12/18: 8  →  12/19: 10  →  今日: 12（Pantera 稱恐慌逼近峰值）",
+        "host": "cat",
+        "pose": "point_explain",
+        "reaction": "💦"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "rimshot",
+      "params": {
+        "mood": "red",
+        "kicker": "冷笑話 // 恐慌 12 比寒流還冷",
+        "headline": "冬天洗冷水澡哲學",
+        "dog_pose": "shocked_lean",
+        "dog_react": "💦",
+        "cat_pose": "smirk_roast",
+        "cat_react": "❄️"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "broll",
+      "broll_id": "broll2_wallstreet",
+      "sfx": "whoosh",
+      "overlay_label": "WALL STREET // US SPOT ETF FLOWS (12/14–12/18)"
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_etf_tugofwar",
+      "sfx": "slam",
+      "sync_keyword": "九億",
+      "sync_sfx": "subdrop",
+      "params": {
+        "title": "美國現貨 ETF 單週冰火兩重天（Farside 12/14–12/18）",
+        "btc_out": 902.4,
+        "eth_in": 47.7,
+        "btc_sub": "IBIT -$433.2M ・ FBTC -$394.7M ・ Q4 累計 -$8.43B",
+        "eth_sub": "終結連續 11 週流出！",
+        "footer": "華爾街真的從 BTC 換倉到 ETH 了嗎？先別急著下結論！"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "pop",
+      "params": {
+        "mood": "red",
+        "kicker": "資金落差 // Q4 累計流出 $84.3 億",
+        "headline": "華爾街提早打包過聖誕？",
+        "dog_pose": "thinking_chin",
+        "dog_react": "?",
+        "cat_pose": "smirk_roast",
+        "cat_react": "💦"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_kpi_slam",
+      "sfx": "ding",
+      "sync_keyword": "十一週",
+      "sync_sfx": "slam",
+      "params": {
+        "kicker": "ETH 現貨 ETF 終結連 11 週失血",
+        "num": 47.7,
+        "dec": 1,
+        "prefix": "+$",
+        "suffix": "M",
+        "color": "#4ade80",
+        "sub": "單週淨流入轉正・市場熱議輪動效應"
+      }
+    },
+    {
+      "id": "s15",
+      "kind": "broll",
+      "broll_id": "metaphor_bull_vs_bear",
+      "sfx": "whoosh",
+      "overlay_label": "DEEP DIVE // 拆開產品明細看真相"
+    },
+    {
+      "id": "s16",
+      "kind": "html",
+      "scene": "v2_kpi_slam",
+      "sfx": "slam",
+      "sync_keyword": "五十八",
+      "sync_sfx": "subdrop",
+      "params": {
+        "kicker": "貝萊德 ETHA 單週流入 $100.4M（前一週 $242.7M）",
+        "num": -58.6,
+        "dec": 1,
+        "prefix": "",
+        "suffix": "%",
+        "color": "#ff4d6d",
+        "sub": "買盤力道其實比前一週大減近六成！"
+      }
+    },
+    {
+      "id": "s17",
+      "kind": "broll",
+      "broll_id": "broll3_vault",
+      "sfx": "whoosh",
+      "overlay_label": "FARSIDE DATA // 富達 FETH 賣壓單週少流出 $139.4M"
+    },
+    {
+      "id": "s18",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "rimshot",
+      "params": {
+        "mood": "cyber",
+        "kicker": "冷笑話 // 華爾街瘦身錯覺",
+        "headline": "少賣不等於搶買！",
+        "dog_pose": "shocked_lean",
+        "dog_react": "💦",
+        "cat_pose": "point_explain",
+        "cat_react": "😏"
+      }
+    },
+    {
+      "id": "s19",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "slam",
+      "params": {
+        "source": "THE BLOCK / COINDESK // 2026.12.19 BREAKING",
+        "line1": "SEC 核發「不行動函」放行",
+        "line2": "美股直接上鏈代幣化・幾秒結算！",
+        "line3": "Bullish 42 億美元收購 Equiniti ・ Digital Share Bridge 2027 年初上線"
+      }
+    },
+    {
+      "id": "s20",
+      "kind": "html",
+      "scene": "v2_tokenization_bridge",
+      "sfx": "whoosh",
+      "params": {
+        "title": "DIGITAL SHARE BRIDGE // 傳統美股 × 區塊鏈高速橋",
+        "sub": "投票權與股息完整保留 ・ 免重新註冊證券法 ・ 2027/01/06 預計完成收購"
+      }
+    },
+    {
+      "id": "s21",
+      "kind": "broll",
+      "broll_id": "metaphor_l2_train",
+      "sfx": "whoosh",
+      "overlay_label": "INSTANT SETTLEMENT // 從數個工作日縮短到幾秒鐘"
+    },
+    {
+      "id": "s22",
+      "kind": "html",
+      "scene": "v2_kpi_slam",
+      "sfx": "ding",
+      "sync_keyword": "三次",
+      "sync_sfx": "slam",
+      "params": {
+        "kicker": "SEC 監管風向大轉彎",
+        "num": 3,
+        "dec": 0,
+        "prefix": "單週第 ",
+        "suffix": " 次",
+        "color": "#facc15",
+        "sub": "WisdomTree 代幣化基金 → DeFi 借貸池聲明 → Equiniti 美股代幣化"
+      }
+    },
+    {
+      "id": "s23",
+      "kind": "broll",
+      "broll_id": "metaphor_nokia_vs_eth",
+      "sfx": "whoosh",
+      "overlay_label": "TRADFI → ON-CHAIN // ETH・SOL・XRP 誰最受惠？"
+    },
+    {
+      "id": "s24",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "rimshot",
+      "params": {
+        "mood": "cyber",
+        "kicker": "冷笑話 // T+2 結算的真正用途",
+        "headline": "以後手滑連反悔都不給你！",
+        "dog_pose": "thinking_chin",
+        "dog_react": "?",
+        "cat_pose": "smirk_roast",
+        "cat_react": "❄️"
+      }
+    },
+    {
+      "id": "s25",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "今日三個觀察重點",
+        "headline": "盯緊 $47K、ETF 止血、美股上鏈",
+        "dog_pose": "point_explain",
+        "dog_react": "💡",
+        "cat_pose": "point_explain",
+        "cat_react": "💡"
+      }
+    },
+    {
+      "id": "s26",
+      "kind": "html",
+      "scene": "v2_kpi_slam",
+      "sfx": "ding",
+      "params": {
+        "kicker": "以太喵 × 比特汪 風險守則",
+        "text": "守住罐罐錢",
+        "color": "#38bdf8",
+        "sub": "睡得著覺的倉位，才是能走過極度恐慌的好倉位"
+      }
+    },
+    {
+      "id": "s27",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "pop",
+      "params": {
+        "mood": "green",
+        "kicker": "幣圈報報 // 明天見！",
+        "headline": "按讚訂閱・開啟小鈴鐺",
+        "dog_pose": "excited_pump",
+        "dog_react": "🔥",
+        "cat_pose": "smirk_roast",
+        "cat_react": "💡"
+      }
+    },
+    {
+      "id": "s28",
+      "kind": "channel_outro",
+      "scene": "v2_outro_card",
+      "outro_audio": "outro.mp3",
+      "dur": 10,
+      "params": {
+        "cta": "按讚・訂閱・開啟小鈴鐺｜留言告訴我們你今天看多還是看空！"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪汪！比特幣剛衝破$47,000，$3.13億空單直接被血洗！",
+      "sub": "BTC 衝破 <g>$47,000</g>！<r>$3.13億</r>空單慘遭血洗",
+      "rate": "+15%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b02",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "等等！幣價大反彈，市場恐慌指數竟然還卡在12，極度恐慌？",
+      "sub": "幣價反彈 恐慌指數卻卡在 <r>12（極度恐慌）</r>？",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b03",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "一邊噴、一邊抖，這盤面是在演哪齣啊？",
+      "sub": "一邊噴一邊抖 這盤面演哪齣？",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b04",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "他喵的，這個落差值得拆開來看！進片頭，今天這集3條線全幫你捋清楚。",
+      "sub": "<c>他喵的</c>，這個落差值得拆開來看！",
+      "crosstalk_role": "penggen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b05",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "歡迎回到2026年12月20日的幣圈報報！先看即時盤面，比特幣報$47,067，24小時上漲3.18%。",
+      "sub": "BTC <g>$47,067 (+3.18%)</g> 強勢站回$47,000",
+      "rate": "+13%",
+      "pitch": "+1Hz"
+    },
+    {
+      "id": "b06",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "以太幣同步站回$1,559.61，上漲2.98%；索拉納來到$60.21，漲4.45%，狗狗幣更反彈了4.89%。",
+      "sub": "ETH <g>$1,559 (+2.98%)</g> ・ SOL <g>$60.21 (+4.45%)</g> ・ DOGE <g>+4.89%</g>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b07",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "哈哈你看看，狗狗幣反彈將近5%領漲主流幣，這就是汪星人的力量！",
+      "sub": "DOGE 反彈近 <g>+5%</g>！這就是<y>汪星人的力量</y>",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+3Hz"
+    },
+    {
+      "id": "b08",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "比特汪你尾巴搖太快了，小心掃到旁邊的停損線！反彈歸反彈，本喵還沒把背後的籌碼拆完呢。",
+      "sub": "比特汪你尾巴搖太快 小心掃到<r>停損線</r>！",
+      "crosstalk_role": "penggen",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b09",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "這波急拉並不是單純現貨買盤推上去的。根據 CoinDesk 數據，比特幣衝破$47,000這波急彈，直接引爆高達$3.13億的比特幣與以太幣空單爆倉。",
+      "sub": "急拉引爆 <r>$3.13億</r> BTC 與 ETH 空單連環爆倉",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b10",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "美股回暖點燃第一把火，接著高槓桿空軍被連環強制平倉，直接變成多軍最香的燃料！",
+      "sub": "美股回暖點火 <g>空單爆倉</g>變成上漲燃料",
+      "rate": "+13%",
+      "pitch": "+1Hz"
+    },
+    {
+      "id": "b11",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "1天爆掉$3億多空單，空軍兄弟今天是不是集體烤肉了？",
+      "sub": "1天爆掉3億多 空軍今天<r>集體烤肉</r>了？",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b12",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "何止烤肉，連烤肉架都被多軍端走了。你知道空軍最討厭什麼動物嗎？不是牛，是『半夜不睡覺突然拉盤的莊家』！",
+      "sub": "空軍最討厭什麼動物？<y>半夜突然拉盤的莊家</y>！",
+      "crosstalk_role": "cold_joke",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b13",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "但有趣的地方來了。雖然幣價反彈，今天的加密恐慌與貪婪指數竟然只有12，還是死死鎖在極度恐慌區間。",
+      "sub": "恐慌與貪婪指數僅 <r>12（極度恐慌）</r>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b14",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "從前天的8、昨天的10，今天才爬到12。不過機構 Pantera Capital 剛出來喊話，說這波市場恐慌很可能已經逼近峰值了。",
+      "sub": "前天 8 → 昨天 10 → 今日 <r>12</r>｜Pantera：恐慌逼近峰值",
+      "rate": "+13%",
+      "pitch": "+1Hz"
+    },
+    {
+      "id": "b15",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "恐慌指數12，這溫度比台灣寒流來襲還凍，本汪的毛都豎起來了！",
+      "sub": "恐慌指數 12 比寒流還凍 本汪毛都豎起來了",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b16",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "別怕，這時候進場就像冬天洗冷水澡——洗完不是瞬間清醒，就是直接送急診，他喵的還是先看機構資金再決定要不要脫衣服。",
+      "sub": "冬天洗冷水澡：<c>不是清醒就是送急診</c> 先看資金再說！",
+      "crosstalk_role": "cold_joke",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b17",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "說到機構資金，今天第2條重磅新聞就是華爾街最新1週、12/14–12/18的美國現貨 ETF 成績單。",
+      "sub": "華爾街 12/14–12/18 美國現貨 <c>ETF 資金成績單</c>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b18",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "我的天！美國現貨比特幣 ETF 單週淨流出高達$9.02億！光是貝萊德 IBIT 就流出4.33億，富達 FBTC 也流出3.95億。",
+      "sub": "BTC ETF 單週淨流出 <r>-$902.4M</r>（IBIT -$433M・FBTC -$395M）",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b19",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "而且如果把時間拉長到整個Q4截至12月18日，美國現貨比特幣 ETF 累計已經淨流出$84.26億，這才是最近大盤一直喘不過氣的主因。",
+      "sub": "Q4 至今 BTC ETF 累計失血 <r>-$84.26億</r>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b20",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "1週流出$9億，華爾街大戶是在提早領年終獎金嗎？",
+      "sub": "1週流出9億 華爾街提早領<y>年終獎金</y>？",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b21",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "對啊，人家華爾街提早打包去過聖誕節，散戶還在螢幕前加班盯 K 線，不過更魔幻的是隔壁棚以太幣 ETF 的數字。",
+      "sub": "華爾街提早打包過聖誕 散戶還在<r>加班盯 K 線</r>",
+      "crosstalk_role": "penggen",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b22",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "咦？同1週美國現貨以太幣 ETF 竟然淨流入$4,770萬，正式終結連續11週的淨流出！",
+      "sub": "ETH 現貨 ETF 轉正 <g>+$47.7M</g>！終結連 <g>11週</g>流出",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b23",
+      "shot": "s15",
+      "speaker": "dog",
+      "text": "網路上一堆分析師都在喊，華爾街正在把比特幣賣掉、換倉買進以太幣！以太喵，你是不是要起飛了？",
+      "sub": "市場熱議：機構<y>拋售 BTC 換倉 ETH</y>？",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b24",
+      "shot": "s16",
+      "speaker": "cat",
+      "text": "比特汪，你先別汪，本喵還沒把 Farside Investors 的產品明細講完！貝萊德 ETHA 這週確實流入$1億，但其實比前1週的$2.42億，大減了58.6%！",
+      "sub": "真相：貝萊德 ETHA 流入 $100.4M 反而<r>季減 -58.6%</r>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b25",
+      "shot": "s17",
+      "speaker": "cat",
+      "text": "真正讓以太幣 ETF 總額翻正的原因，是另外10檔基金的流出從2.64億暴縮到5,270萬，光是富達 FETH 單週就少流出$1.39億。白話講，是賣壓突然縮手，不是機構全面搶買。",
+      "sub": "轉正主因：其他10檔基金<g>賣壓大減</g>（富達 FETH 少流出 $139.4M）",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b26",
+      "shot": "s18",
+      "speaker": "dog",
+      "text": "原來如此，我還以為華爾街突然愛上以太喵了呢！",
+      "sub": "還以為華爾街突然愛上以太喵了",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b27",
+      "shot": "s18",
+      "speaker": "cat",
+      "text": "醒醒啦！這就像你原本每週胖10公斤，這週只胖2公斤，就到處炫耀自己瘦身成功——他喵的只是別人少賣，可別把止血當成暴衝訊號！",
+      "sub": "原本每週胖10公斤這週只胖2公斤 <c>他喵的</c>只是別人少賣！",
+      "crosstalk_role": "cold_joke",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b28",
+      "shot": "s19",
+      "speaker": "dog",
+      "text": "好，那今天第3條新聞就真的是貨真價實的大利多了！美國證管會 SEC 企業融資部剛核發一份重磅不行動函，正式放行 Equiniti 的美股代幣化計畫！",
+      "sub": "SEC 核發<y>不行動函</y> 放行 Equiniti 美股代幣化！",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b29",
+      "shot": "s20",
+      "speaker": "cat",
+      "text": "這套系統叫 Digital Share Bridge，允許上市公司把合規註冊的美股直接轉成鏈上代幣化股票，而且可以雙向轉回傳統股票，完全不需要重新註冊證券法。",
+      "sub": "<c>Digital Share Bridge</c>：美股雙向轉鏈上代幣 免重註冊證券法",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b30",
+      "shot": "s20",
+      "speaker": "dog",
+      "text": "更狂的是，原本傳統券商移轉股票要等好幾個工作日，上鏈之後只要幾秒鐘就搞定，而且股東的投票權跟股息通通完整保留！",
+      "sub": "移轉從數個工作日縮短到<g>幾秒鐘</g> 投票權與股息全保留",
+      "rate": "+13%",
+      "pitch": "+1Hz"
+    },
+    {
+      "id": "b31",
+      "shot": "s21",
+      "speaker": "cat",
+      "text": "幕後推手是擁有 CoinDesk 的交易所集團 Bullish，他們正砸下$42億收購 Equiniti，預計2027年1月6日完成交割，明年初就要正式上線。",
+      "sub": "Bullish 砸 <y>$42億</y>收購 Equiniti 2027年初上線",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b32",
+      "shot": "s22",
+      "speaker": "dog",
+      "text": "而且你有注意到嗎？這已經是 SEC 單週第3次對加密產業釋出友善信號了，前面才剛放行 WisdomTree 代幣化基金跟 DeFi 借貸池聲明！",
+      "sub": "SEC <y>單週第3次</y>加密友善放行（WisdomTree・DeFi・美股上鏈）",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b33",
+      "shot": "s23",
+      "speaker": "cat",
+      "text": "雖然這份函件還沒立刻引爆幣價，但長線來看，當真實世界資產與美股開始大規模上鏈，像以太坊、索拉納這類主打結算與流動性的公鏈，才算真正迎來華爾街級別的基本面敘事。",
+      "sub": "美股上鏈啟動 <c>ETH / SOL</c> 迎來華爾街級別結算敘事",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b34",
+      "shot": "s24",
+      "speaker": "dog",
+      "text": "以後買美股轉上鏈只要幾秒鐘，那傳統券商以前的 T+2結算要幹嘛啊？",
+      "sub": "以後幾秒就能轉 那以前的 <y>T+2 結算</y>要幹嘛？",
+      "crosstalk_role": "dougen",
+      "rate": "+14%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b35",
+      "shot": "s24",
+      "speaker": "cat",
+      "text": "拿來給散戶『冷靜2天順便後悔』啊！現在幾秒就轉好，以後手滑連反悔的時間都不給你，比特汪，你的理智牽繩記得先綁緊！",
+      "sub": "原本 T+2 是給散戶<c>冷靜順便後悔</c>的！理智牽繩快綁緊",
+      "crosstalk_role": "cold_joke",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b36",
+      "shot": "s25",
+      "speaker": "dog",
+      "text": "哈哈好啦本汪承認，今天這盤面一邊極度恐慌、一邊空軍爆倉、一邊 ETF 又還在流血，真的超容易被甩下車！幫大家整理3個重點吧。",
+      "sub": "今日3大觀察重點 幫你穩住節奏不被甩下車",
+      "rate": "+13%",
+      "pitch": "+1Hz"
+    },
+    {
+      "id": "b37",
+      "shot": "s25",
+      "speaker": "cat",
+      "text": "第一，盯緊比特幣$47,000能不能站穩，以及恐慌指數能不能慢慢爬出極度恐慌區；第二，看下週美國比特幣 ETF 的流出能不能真正止血；第三，持續追蹤美股代幣化與 RWA 賽道的落地進度。",
+      "sub": "1. 盯 <g>$47K</g> 支撐 ・ 2. 看 <r>BTC ETF</r> 止血 ・ 3. 追 <c>美股上鏈</c>",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b38",
+      "shot": "s26",
+      "speaker": "cat",
+      "text": "最後老話一句，今天節目是市場結構拆解，不是投資建議。把罐罐錢留好，睡得著覺的倉位，才是能走過極度恐慌的好倉位。",
+      "sub": "把<c>罐罐錢</c>留好 睡得著覺的倉位才是好倉位！",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b39",
+      "shot": "s27",
+      "speaker": "dog",
+      "text": "本喵負責踩煞車，本汪負責把人話講完！如果你喜歡這種有數據又有梗的日報，記得按讚訂閱開啟小鈴鐺，留言告訴我們，恐慌指數12你敢不敢撿便宜！",
+      "sub": "按讚訂閱開啟小鈴鐺 留言說說恐慌 12 你敢不敢撿？",
+      "crosstalk_role": "dougen",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    },
+    {
+      "id": "b40",
+      "shot": "s27",
+      "speaker": "cat",
+      "text": "感謝收看今天的幣圈報報，我們明天同一時間見，掰掰！",
+      "sub": "感謝收看<c>幣圈報報</c> 我們明天見，掰掰！",
+      "crosstalk_role": "penggen",
+      "rate": "+13%",
+      "pitch": "+2Hz"
+    }
+  ]
+}
