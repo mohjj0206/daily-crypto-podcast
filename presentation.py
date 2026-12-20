@@ -392,11 +392,7 @@ def alternate_daily_layout(slide, current_layout):
         context,
     )
     candidates = []
-    # 三行以上條列本身就是多指標卡的內容證據（2026-12-21 結論頁：
-    # 只有一組帶單位數字、但三行條列，舊邏輯找不到候選被迫與
-    # 前頁 metric_spotlight 相鄰重複，validate 紅燈）。
-    body_lines = [ln for ln in body.splitlines() if ln.strip()]
-    if len(numbers) >= 2 or len(body_lines) >= 3:
+    if len(numbers) >= 2:
         candidates.append("metric_cards")
     # 央行／記者會是事件型新聞（例：「日本央行今天：預期1.5%」＋植田
     # 記者會）：只認「新聞／宣布」等詞會漏掉，alternate 找不到候選、
@@ -416,6 +412,14 @@ def alternate_daily_layout(slide, current_layout):
     for candidate in candidates:
         if candidate != current_layout:
             return candidate
+    # 最後備援：三行以上條列本身就是多指標卡的內容證據
+    # （2026-12-21 結論頁只有一組帶單位數字、但三行條列，舊邏輯
+    # 找不到候選被迫與前頁 metric_spotlight 相鄰重複，validate
+    # 紅燈）。只在其他候選都與當前版型相同時才用，避免搶走
+    # metric_spotlight 等更合適的改選（12-13 結論頁預算測試）。
+    body_lines = [ln for ln in body.splitlines() if ln.strip()]
+    if len(body_lines) >= 3 and current_layout != "metric_cards":
+        return "metric_cards"
     return current_layout
 
 
