@@ -576,6 +576,14 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("phishing scam warning smartphone fraud alert security lock", "evidence"),
             ("person checking official website laptop checklist notebook desk", "process_flow"),
         ),
+        "beginner_btc_04": (
+            ("dollar banknotes currency exchange digital dollar stablecoin finance", "evidence"),
+            ("person bank account smartphone identity verification banking app", "process_flow"),
+            ("money transfer smartphone mobile banking payment deposit", "process_flow"),
+            ("cryptocurrency trading screen candlestick chart exchange market", "comparison"),
+            ("calculator money counting bitcoin coin cost comparison", "comparison"),
+            ("person smartphone banking app checklist notebook desk learning", "process_flow"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
