@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .pipeline import audit_video
+from .text_tracks import normalize_display_text
 
 
 def _escape_drawtext(text: str) -> str:
@@ -179,9 +180,9 @@ def main() -> None:
     preferred = None
     if args.episode:
         ep = json.loads(Path(args.episode).read_text(encoding="utf-8"))
-        hook_title = ep.get("shorts_hook_title", hook_title)
-        hook_sub = ep.get("shorts_hook_sub", hook_sub)
-        cta = ep.get("shorts_cta", cta)
+        hook_title = normalize_display_text(ep.get("shorts_hook_title", hook_title))
+        hook_sub = normalize_display_text(ep.get("shorts_hook_sub", hook_sub))
+        cta = normalize_display_text(ep.get("shorts_cta", cta))
         preferred = ep.get("shorts_preferred_shots")
 
     qa = build_companion_short(
