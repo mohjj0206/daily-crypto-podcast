@@ -118,6 +118,15 @@ def info_card_frame(spec: dict, progress: float,
     ImageDraw.Draw(mask).rounded_rectangle(
         [0, 0, inner.width - 1, inner.height - 1], 20, fill=255)
     card.paste(inner, (12, 12), mask)
+    # GROK BOT v2 手法疊加（2026-12-20）：overlay 輪替選到的 v2
+    # 技巧實際畫進資訊卡（9:16 Shorts builder/fear gauge 等），
+    # 數字只用 spec 查證 series；失敗不擋片。
+    try:
+        from media.v2_overlay import apply_v2_overlay_image
+        card = apply_v2_overlay_image(
+            card, (pick.get("overlay_techniques") or [None])[0], spec)
+    except Exception as _v2e:
+        print(f"[V2Overlay] Shorts 資訊卡略過：{_v2e}")
     return card
 
 
