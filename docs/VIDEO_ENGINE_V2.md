@@ -46,3 +46,21 @@ pipelines. Adaptations for channel rules:
   front of headband, one behind) and identity are re-verified frame by frame.
 - `assets/broll_3d/` clips are generated metaphor illustration, not real
   footage; label them as generated when used.
+
+## 正式管線接線（2026-12-20，Mo：能學的都學、應用到下次製作）
+
+- 11 項 v2 技巧加入 `presentation_techniques.LEARNED_TECHNIQUES`
+  overlay 輪替池（只增不刪，舊技巧全保留、全部輪替；從未用過的
+  v2 技巧優先排入，確保下次成品實際用到，用過後回正常輪替）。
+- 繪製實作 `media/v2_overlay.py`：日報/新手/好書 scene engine 的
+  chart/bignum 幕（`media/scene_engine/renderer.py`）與獨立 Shorts
+  資訊卡（`media/shorts_info_card.py`）實際疊加；非 v2 技巧 no-op，
+  失敗不擋片。數字只用 scene/spec 查證值，無值不畫數字。
+- 現有管線本來就是 30fps（renderer FPS=30）、程序化 SFX bank
+  （media/audio.py whoosh/impact/riser + ducking 增益）；v2 的
+  口型/眨眼/聽者反應只學手法套現有主播窗，sprite 未逐幀驗收
+  （耳機一前一後）前不換正式主播。老莫 v2 手勢片段整幅使用、
+  mask 預設關（禁止去背），觸發條件不變。
+- 尚未全接：v2 HTML Canvas 全場景取代 scene engine、WordBoundary
+  逐字時間軸（現用關鍵詞高亮條近似）、sprite 主播。分階段推進，
+  不得宣稱已全接。
