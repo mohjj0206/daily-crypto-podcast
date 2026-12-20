@@ -96,6 +96,12 @@ LEARNED_TECHNIQUES = {
     "fund_flow_particles": "資金流向粒子（節點間流動點，方向=流入/流出）",
     "conflict_number_hook": "衝突數字對開場（價格 vs 情緒背離，0-5秒丟出）",
     "speaking_ring_anchor": "主持說話聲波環錨點（音量脈動，不遮字幕）",
+    # 2026-12-20 自學進化 R11-R15 新增（只增不刪，輪替使用）
+    "cinematic_fullbleed_broll": "電影感滿版素材（實景/生成素材滿版打底）",
+    "camera_push_grade": "慢推調色（慢推8-12%+統一調色顆粒vignette）",
+    "host_window_punchin": "主播窗 punch-in（主播庫片段整幅圓角窗+說話者punch-in）",
+    "sound_design_hits": "音效設計落點（whoosh換場/impact數字落點/riser揭曉）",
+    "number_landing_ritual": "數字落地儀式（easeOutExpo滾動1.6s+落點停留+標籤後出）",
 }
 
 

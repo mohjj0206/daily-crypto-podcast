@@ -79,8 +79,12 @@ class TestAllLinesRotate(unittest.TestCase):
                          f"未用: {sorted(set(ALL_TECHNIQUES)-used_types)}")
 
     def test_overlay_learned_techniques_all_rotate(self):
+        # 每集 3 項：集數隨技巧總數伸縮（21 項需 7 集），
+        # 斷言強度不變——上限集數內全部技巧必須被排到。
+        import math
+        episodes = math.ceil(len(LEARNED_TECHNIQUES) / 3)
         hist, seen = [], set()
-        for ep in range(6):
+        for ep in range(episodes):
             picks = choose_overlay_techniques(hist, count=3)
             self.assertEqual(len(set(picks)), 3)
             seen.update(picks)
