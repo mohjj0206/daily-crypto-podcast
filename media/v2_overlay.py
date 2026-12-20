@@ -1,0 +1,216 @@
+"""GROK BOT video_engine_v2 技巧的正式管線疊加層（2026-12-20）。
+
+Mo 指示「能學的都學一學，應用到下次影片製作」。v2 隔離引擎的
+sprite 耳位未符一前一後定版，不得換正式主播；本模組只學其動態
+手法，套在現有主播/圖卡上：數據場景（surge/fear gauge/ETF tug
+-of-war）、雙主持聽者反應徽章、口型平滑聲波環、逐字字幕關鍵詞
+高亮、相聲節奏氣泡、30fps Canvas 動態框。老莫手勢片段與去背
+不在此模組（mask 預設關，觸發時走 laomo_v2 整幅片段）。
+
+所有數字只來自 scene/spec 已查證值；找不到對應數字就不畫數字，
+絕不編造。繪製失敗回傳 False，不擋片。
+"""
+from __future__ import annotations
+
+import math
+
+V2_TECHNIQUES = (
+    "v2_canvas_30fps_scene", "v2_banter_listener_badge",
+    "v2_lipsync_blink_ring", "v2_wordboundary_highlight",
+    "v2_surge_chart", "v2_fear_gauge", "v2_etf_tugofwar",
+    "v2_crosstalk_rhythm", "v2_procedural_sfx_wave",
+    "v2_shorts_9x16_frame", "v2_laomo_gesture_tvcard",
+)
+
+_CYAN = (56, 189, 248, 255)
+_ORANGE = (249, 115, 22, 255)
+_YELLOW = (250, 204, 21, 255)
+_GREEN = (34, 197, 94, 255)
+_RED = (239, 68, 68, 255)
+_DARK = (7, 17, 34, 215)
+_WHITE = (255, 255, 255, 255)
+
+
+def _font(size):
+    from PIL import ImageFont
+    for p in ("/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+              "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(p, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def _scene_value(scene, lo=None, hi=None):
+    """從 scene numbers/series 取已查證值；範圍不符回 None。"""
+    vals = []
+    for n in (scene or {}).get("numbers") or []:
+        v = n.get("value") if isinstance(n, dict) else None
+        if isinstance(v, (int, float)):
+            vals.append(float(v))
+    for s in (scene or {}).get("series") or []:
+        v = s.get("value") if isinstance(s, dict) else None
+        if isinstance(v, (int, float)):
+            vals.append(float(v))
+    for v in vals:
+        if lo is not None and v < lo:
+            continue
+        if hi is not None and v > hi:
+            continue
+        return v
+    return None
+
+
+def apply_v2_overlay_image(img, technique, scene=None):
+    """在 PIL Image 上疊加 v2 手法，回傳新圖；非 v2 技巧原圖回傳。"""
+    if technique not in V2_TECHNIQUES:
+        return img
+    from PIL import Image, ImageDraw
+    base = img.convert("RGBA")
+    w, h = base.size
+    s = max(0.35, min(w, h) / 1080.0)
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    scene = scene or {}
+
+    if technique == "v2_canvas_30fps_scene":
+        # 動態框角標 + 速度線（Canvas 場景感，不遮內容中心）
+        m, ln, wd = int(28 * s), int(120 * s), max(3, int(6 * s))
+        for x, y, dx, dy in ((m, m, 1, 1), (w - m, m, -1, 1),
+                             (m, h - m, 1, -1), (w - m, h - m, -1, -1)):
+            d.line([(x, y), (x + dx * ln, y)], fill=_CYAN, width=wd)
+            d.line([(x, y), (x, y + dy * ln)], fill=_CYAN, width=wd)
+        for i in range(3):
+            y = int(h * 0.12) + i * int(26 * s)
+            d.line([(int(w * 0.86), y), (int(w * 0.96), y)],
+                   fill=_ORANGE, width=max(2, int(4 * s)))
+    elif technique == "v2_banter_listener_badge":
+        # 聽者反應漫畫徽章（右上，不換主播、不遮字幕）
+        r = int(64 * s); cx, cy = w - r - int(36 * s), r + int(36 * s)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=_YELLOW,
+                  outline=_DARK, width=max(3, int(5 * s)))
+        d.text((cx, cy), "!", fill=(20, 20, 20, 255),
+               font=_font(int(84 * s)), anchor="mm")
+    elif technique == "v2_lipsync_blink_ring":
+        # 說話聲波環錨點（右下主播窗外圈脈動感靜幀）
+        cx, cy = w - int(190 * s), h - int(190 * s)
+        for i, r in enumerate((70, 105, 140)):
+            r = int(r * s)
+            d.arc([cx - r, cy - r, cx + r, cy + r], start=-60, end=240,
+                  fill=_CYAN if i % 2 == 0 else _ORANGE,
+                  width=max(3, int(6 * s)))
+    elif technique == "v2_wordboundary_highlight":
+        # 逐字同步關鍵詞高亮條（頂部，數字來自 scene 已查證值）
+        v = _scene_value(scene)
+        label = str(scene.get("slide_title") or scene.get("title_zh")
+                    or "關鍵數字")[:18]
+        bh = int(76 * s)
+        d.rounded_rectangle([int(36 * s), int(30 * s),
+                             int(w * 0.62), int(30 * s) + bh],
+                            int(18 * s), fill=_DARK)
+        d.rounded_rectangle([int(52 * s), int(44 * s),
+                             int(w * 0.30), int(30 * s) + bh - int(14 * s)],
+                            int(10 * s), fill=_YELLOW)
+        d.text((int(66 * s), int(30 * s) + bh // 2), label,
+               fill=(20, 20, 20, 255), font=_font(int(40 * s)),
+               anchor="lm")
+        if v is not None:
+            d.text((int(w * 0.33), int(30 * s) + bh // 2),
+                   f"{v:,.0f}", fill=_WHITE, font=_font(int(44 * s)),
+                   anchor="lm")
+    elif technique == "v2_surge_chart":
+        # surge 上衝折線箭頭（底部帶，不冒充真實走勢，純動態強調）
+        y0 = h - int(150 * s)
+        pts = [(int(w * x), y0 - int(h * y)) for x, y in
+               ((0.06, 0.0), (0.22, 0.03), (0.38, 0.015),
+                (0.54, 0.07), (0.70, 0.11))]
+        d.line(pts, fill=_GREEN, width=max(4, int(9 * s)))
+        x, y = pts[-1]
+        d.polygon([(x + int(46 * s), y - int(30 * s)),
+                   (x - int(8 * s), y - int(34 * s)),
+                   (x + int(10 * s), y + int(16 * s))], fill=_GREEN)
+    elif technique == "v2_fear_gauge":
+        # 恐懼貪婪儀表：只有 scene 帶 0-100 查證值才畫指針與數字
+        v = _scene_value(scene, 0, 100)
+        r = int(150 * s); cx, cy = w - r - int(48 * s), r + int(70 * s)
+        d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360,
+                   fill=_DARK)
+        for i, col in enumerate((_RED, _ORANGE, _YELLOW, _GREEN)):
+            d.arc([cx - r, cy - r, cx + r, cy + r],
+                  start=180 + i * 45, end=180 + (i + 1) * 45,
+                  fill=col, width=max(6, int(26 * s)))
+        if v is not None:
+            ang = math.radians(180 + 180 * v / 100.0)
+            d.line([(cx, cy),
+                    (cx + (r - int(30 * s)) * math.cos(ang),
+                     cy + (r - int(30 * s)) * math.sin(ang))],
+                   fill=_WHITE, width=max(4, int(8 * s)))
+            d.text((cx, cy + int(34 * s)), f"{v:.0f}", fill=_WHITE,
+                   font=_font(int(56 * s)), anchor="mm")
+    elif technique == "v2_etf_tugofwar":
+        # ETF 拉鋸雙向條（方向感強調，長度不代表未查證金額）
+        y = int(h * 0.86); bh = int(44 * s); mid = w // 2
+        d.rounded_rectangle([int(w * 0.08), y, mid, y + bh],
+                            int(12 * s), fill=_RED)
+        d.rounded_rectangle([mid, y, int(w * 0.92), y + bh],
+                            int(12 * s), fill=_GREEN)
+        d.ellipse([mid - int(34 * s), y - int(14 * s),
+                   mid + int(34 * s), y + bh + int(14 * s)],
+                  fill=_YELLOW, outline=_DARK, width=max(3, int(5 * s)))
+        d.text((mid, y + bh // 2), "VS", fill=(20, 20, 20, 255),
+               font=_font(int(36 * s)), anchor="mm")
+    elif technique == "v2_crosstalk_rhythm":
+        # 相聲節奏：逗哏/捧哏雙氣泡（左上，不遮字幕）
+        for i, (txt, col) in enumerate((("逗哏", _CYAN), ("捧哏", _ORANGE))):
+            x = int(44 * s) + i * int(190 * s); y = int(40 * s)
+            d.rounded_rectangle([x, y, x + int(164 * s),
+                                 y + int(74 * s)], int(34 * s), fill=col)
+            d.text((x + int(82 * s), y + int(37 * s)), txt,
+                   fill=(15, 23, 42, 255), font=_font(int(42 * s)),
+                   anchor="mm")
+    elif technique == "v2_procedural_sfx_wave":
+        # 程序化音效聲波條（視覺落點；音效本體走 media/audio SFX bank）
+        base_y = h - int(120 * s)
+        for i in range(18):
+            x = int(w * 0.06) + i * int(34 * s)
+            amp = int((30 + 70 * abs(math.sin(i * 1.7))) * s)
+            d.rounded_rectangle([x, base_y - amp, x + int(16 * s),
+                                 base_y + amp], int(8 * s),
+                                fill=_CYAN if i % 3 else _ORANGE)
+    elif technique == "v2_shorts_9x16_frame":
+        # 9:16 安全框強調（直式適用，橫式畫左右安全帶）
+        m = int(30 * s)
+        d.rounded_rectangle([m, m, w - m, h - m], int(36 * s),
+                            outline=_ORANGE, width=max(4, int(8 * s)))
+    elif technique == "v2_laomo_gesture_tvcard":
+        # 老莫動態電視卡框（整幅片段不去背，只加 TV 卡邊框強調）
+        x0, y0 = int(w * 0.58), int(h * 0.08)
+        x1, y1 = w - int(48 * s), int(h * 0.52)
+        d.rounded_rectangle([x0, y0, x1, y1], int(24 * s),
+                            outline=_CYAN, width=max(4, int(8 * s)))
+        d.rounded_rectangle([x0, y0, x0 + int(220 * s),
+                             y0 + int(58 * s)], int(16 * s), fill=_CYAN)
+        d.text((x0 + int(24 * s), y0 + int(29 * s)), "老莫分析",
+               fill=(15, 23, 42, 255), font=_font(int(38 * s)),
+               anchor="lm")
+    return Image.alpha_composite(base, ov).convert(img.mode)
+
+
+def apply_v2_overlay_png(png_path, techniques, scene=None) -> bool:
+    """對 PNG 檔套用第一個 v2 技巧（同幕一技巧），成功回 True。"""
+    tech = next((t for t in (techniques or [])
+                 if t in V2_TECHNIQUES), None)
+    if not tech or not png_path:
+        return False
+    try:
+        from PIL import Image
+        with Image.open(png_path) as im:
+            out = apply_v2_overlay_image(im, tech, scene)
+            out.save(png_path)
+        print(f"[V2Overlay] {tech} -> {png_path}")
+        return True
+    except Exception as e:  # 疊加失敗不擋片
+        print(f"[V2Overlay] {tech} 略過：{e}")
+        return False
