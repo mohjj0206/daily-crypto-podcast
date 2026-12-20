@@ -1002,7 +1002,7 @@ def fill_slide_bodies_from_narration(slides, full_script):
             continue
 
         spoken = _EMOTION_TAG.sub("", spoken).strip()
-        spoken = sanitize_text(spoken)
+        spoken = display_text(spoken)
         fragments = [
             fragment.strip(" ，、；：。！？!?;")
             for fragment in re.split(r"[，。！？、；：…!?;\n]+", spoken)
@@ -1384,7 +1384,7 @@ def build_tutorial_cards(sections, lesson=None):
 
 def fit_complete_phrase(text, low, high, fallback):
     """只留下完整短語。不夠或過長時改用備援，不從句子中間硬切。"""
-    cleaned = strip_bracket_tags(sanitize_text(text)).strip(" ，、；：。！？")
+    cleaned = strip_bracket_tags(display_text(text)).strip(" ，、；：。！？")
     pieces = []
     for sentence in re.split(r"[。！？\n]", cleaned):
         sentence = sentence.strip(" ，、；：")
@@ -1398,7 +1398,7 @@ def fit_complete_phrase(text, low, high, fallback):
     for piece in pieces:
         if low <= len(piece) <= high:
             return piece
-    backup = strip_bracket_tags(sanitize_text(fallback)).strip(" ，、；：。！？")
+    backup = strip_bracket_tags(display_text(fallback)).strip(" ，、；：。！？")
     if backup and len(backup) <= high:
         return backup
     if backup:
@@ -1440,7 +1440,7 @@ def _is_metric_number_token(token):
 
 def condense_slide_line(text):
     """把一句投影片內文濃縮成 ≤15 字短詞：優先「短詞＋核心數字／對比箭頭」。"""
-    cleaned = strip_bracket_tags(sanitize_text(text)).strip(" ，、；：。！？")
+    cleaned = strip_bracket_tags(display_text(text)).strip(" ，、；：。！？")
     if not cleaned:
         return ""
     clause = next((piece.strip() for piece in _SLIDE_CLAUSE_SPLIT.split(cleaned) if piece.strip()), cleaned)
