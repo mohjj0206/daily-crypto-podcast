@@ -765,7 +765,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         # Hook 漲跌幅以旁白為準（即時 mdata 會與劇本數字不一致：
         # 2026-12-14 Hook +1.09% vs 旁白 +0.39% 實測）。
         from media.scene_engine.numbers import extract_numbers as _extract
-        for _n in _extract("".join(t for _, t in dialogues[:3])):
+        # 盤面句常在第 4 句（slide 2 首句），只看前 3 句會抓不到
+        # 旁白漲跌而退回即時 mdata，符號可能相反（2026-12-21
+        # hook 卡 +0.25% vs 旁白 -0.25%）。搜前 6 句取第一個
+        # BTC percent_change。
+        for _n in _extract("".join(t for _, t in dialogues[:6])):
             if _n.kind == "percent_change" and _n.subject == "price" and _n.asset in ("BTC", None):
                 _pct = _n.value
                 break
