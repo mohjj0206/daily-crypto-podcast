@@ -579,10 +579,10 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
         "beginner_btc_04": (
             ("dollar banknotes currency exchange digital dollar stablecoin finance", "evidence"),
             ("person bank account smartphone identity verification banking app", "process_flow"),
-            ("money transfer smartphone mobile banking payment deposit", "process_flow"),
+            ("money transfer smartphone mobile banking payment deposit", "evidence"),
             ("cryptocurrency trading screen candlestick chart exchange market", "comparison"),
             ("calculator money counting bitcoin coin cost comparison", "comparison"),
-            ("person smartphone banking app checklist notebook desk learning", "process_flow"),
+            ("person smartphone banking app checklist notebook desk learning", "quote"),
         ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
