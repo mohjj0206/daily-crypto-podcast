@@ -2,7 +2,7 @@
  "schema_version": 1,
  "pipeline": "book_deep_dive",
  "episode_id": "beginner_btc_03",
- "source_sha256": "2e60f92de4be9ccc469e04365802d0f6f7f5045b908008492a2f1087fa5230a8",
+ "source_sha256": "0d3fda02cdff8fba027bdd9ab5c180d2e24ec8d0c7ae32c04c12a7a3da6bb321",
  "assets": [
   {
    "id": "beginner3_max_verify",
@@ -13,7 +13,7 @@
    "position": "right",
    "fit": "contain",
    "motion": "evidence",
-   "research_notes": "真實截圖：MAX官網公開頁（CI擷取，來源標示於畫面），無個人帳號。",
+   "research_notes": "真實截圖：App Store官方MAX App頁開發者資訊（CI擷取，來源標示於畫面），無個人帳號。",
    "paragraph_index": 3
   },
   {
@@ -80,24 +80,24 @@
    "id": "beginner3_practice_step1",
    "file": "assets/book_deep_dive/beginner_btc_03/practice_step1_official_site.png",
    "chapter": 6,
-   "anchor_text": "觀念講完，來實作。拿手機跟著本喵做，畫面是ＭＡＸ官網的真實截圖。第一步，自己輸入官方網址 max.maicoin.com，不要搜尋後亂點廣告。",
+   "anchor_text": "觀念講完，來實作。拿手機跟著本喵做，畫面是官方Ａｐｐ商店頁的真實截圖。第一步，在Ａｐｐ Ｓｔｏｒｅ搜尋ＭＡＸ，核對開發者是現代財富科技；網頁版則自己輸入 max.maicoin.com，不要點廣告。",
    "duration_seconds": 16,
    "position": "right",
    "fit": "contain",
    "motion": "evidence",
-   "research_notes": "實作真實截圖1：MAX官網首頁（CI擷取，來源與日期標示於畫面），檢查點網址一字不差。",
+   "research_notes": "實作真實截圖1：App Store官方MAX App頁（CI擷取，來源與日期標示於畫面），核對開發者現代財富科技。",
    "paragraph_index": 1
   },
   {
    "id": "beginner3_practice_step2",
    "file": "assets/book_deep_dive/beginner_btc_03/practice_step2_help_center.png",
    "chapter": 6,
-   "anchor_text": "第二步，看註冊頁真實畫面。點註冊後會看到申請個人戶的入口，新手選個人戶，不要選公司戶。",
+   "anchor_text": "第二步，看Ｇｏｏｇｌｅ Ｐｌａｙ官方頁真實截圖，裡面是ＭＡＸ Ａｐｐ的真實介面。下載後點註冊，新手選個人戶，不要選公司戶。",
    "duration_seconds": 16,
    "position": "right",
    "fit": "contain",
    "motion": "evidence",
-   "research_notes": "實作真實截圖2：MAX官方註冊頁（CI擷取，來源與日期標示於畫面），個人戶入口與註冊欄位。",
+   "research_notes": "實作真實截圖2：Google Play官方MAX App頁與App介面截圖（CI擷取，來源與日期標示於畫面）。",
    "paragraph_index": 4
   },
   {
