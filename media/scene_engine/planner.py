@@ -504,6 +504,14 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if not matches:
             return None
         matches = [m for m in matches if _institution_ok(m.item, text)]
+        # 前任官員照片不得當現任畫面（Mo 2026-12-17：聯準會主席
+        # 是華許，鮑爾舊素材不得充數）。鮑爾素材 entities 含
+        # 「聯準會」會被當實體命中配上通膨幕（2026-12-21
+        # scene30）；旁白未明提鮑爾/Powell 就排除，歷史脈絡
+        # 明提時才可用。
+        if "鮑爾" not in text and "powell" not in text.lower():
+            matches = [m for m in matches
+                       if m.item.id != "jerome_powell"]
         if not matches:
             return None
         matches = rank_matches(matches)
