@@ -1,0 +1,61 @@
+# Manual dispatch only. Script facts must be verified before any publish.
+name: Grok Bot — ETH EP01 35-Min Deep Dive Render & QA
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: grokbot-eth-ep01-long
+  cancel-in-progress: true
+
+jobs:
+  render-and-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout feat/vtuber-30fps-engine-v2
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install System Dependencies (FFmpeg & Noto CJK Fonts)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+
+      - name: Install Python Dependencies
+        run: |
+          pip install --quiet edge-tts pillow numpy
+
+      - name: Render 35-min 1080p30 ETH EP01 Episode & Run Automated QA
+        run: |
+          python3 video_engine_v2/build_eth_ep01_long.py --workers 4 --out-dir out_eth_ep01_long
+
+      - name: Summarize QA Report
+        run: |
+          cat out_eth_ep01_long/qa_report_eth_ep01_long.json
+          echo "### ETH EP01 35-Min QA Report" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat out_eth_ep01_long/qa_report_eth_ep01_long.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload QA Artifacts (Contact Sheet, 60s Highlight, Report, Metadata)
+        uses: actions/upload-artifact@v4
+        with:
+          name: eth-ep01-long-qa
+          path: |
+            out_eth_ep01_long/contact_sheet_eth_ep01_long.jpg
+            out_eth_ep01_long/eth_ep01_long_qa_60s.mp4
+            out_eth_ep01_long/qa_report_eth_ep01_long.json
+            out_eth_ep01_long/youtube_meta_eth_ep01_long.md
+          retention-days: 7
+
+      - name: Upload Final 35-Min MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eth-ep01-long-mp4
+          path: out_eth_ep01_long/eth_ep01_deep_dive_35min.mp4
+          retention-days: 7
