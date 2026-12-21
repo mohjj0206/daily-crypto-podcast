@@ -28,6 +28,8 @@ V2_TECHNIQUES = (
     "v2_sol_cycle_chart", "v2_sol_etf_flows", "v2_sol_timeline",
     # Cycle 5 (grokbot 03d9b01): evolution v5 templates
     "v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk",
+    # Cycle 6 (grokbot b523b4f): evolution v6 templates
+    "v2_hidden_mechanism", "v2_timeline_domino",
 )
 
 
@@ -62,6 +64,7 @@ V2_PARAMS = {
     "sol_visuals": {"chapter_divider": "emblem+chapter", "quote_card": "quote+attribution", "cycle_chart": "verified series only", "etf_flows": "in/out bars verified", "timeline": "dated milestones verified"},
     "storytelling": {"rules": 10, "pre_script_qa": 6},
     "evolution_v5": {"psychology_gauge": "verified 0-100 only", "evidence_board": "spotlight+pin+wire+stamp", "laomo_desk": "TV inset 4pct, whole clip no keying"},
+    "evolution_v6": {"hidden_mechanism": "surface KPI -> xray bridge -> verified bars only", "timeline_domino": "dated nodes verified only, now node highlighted", "vtuber_stabilizer": "static-anchor median lock, opt-in clips, ear check still required"},
     "joke_regimes": ("extreme_fear", "short_squeeze",
                      "etf_divergence", "regulation_bullish", "rally"),
 }
@@ -363,6 +366,36 @@ def apply_v2_overlay_image(img, technique, scene=None):
             d.rounded_rectangle([x0,y0,x1,y1],int(18*s),fill=_DARK,outline=_CYAN,width=max(4,int(8*s)))
             d.rectangle([x0+int(28*s),y0+int(28*s),x1-int(28*s),y1-int(28*s)],outline=_WHITE,width=max(2,int(3*s)))
             d.text(((x0+x1)//2,(y0+y1)//2),label,fill=_WHITE,font=_font(int(48*s)),anchor="mm")
+
+    elif technique in ("v2_hidden_mechanism", "v2_timeline_domino"):
+        # Cycle 6 v6 手法通用化：數字/日期只用 scene 查證值，無值不畫
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "底層機制")[:24]
+        if technique == "v2_hidden_mechanism":
+            # 左表面敘事卡 -> 中央 X 光掃描橋 -> 右查證長條
+            d.rounded_rectangle([int(w*0.06),int(h*0.30),int(w*0.30),int(h*0.66)],int(18*s),fill=_DARK,outline=_RED,width=max(3,int(5*s)))
+            d.text((int(w*0.18),int(h*0.42)),"表面",fill=_WHITE,font=_font(int(52*s)),anchor="mm")
+            v = _scene_value(scene)
+            if v is not None:
+                d.text((int(w*0.18),int(h*0.56)),f"{v:g}",fill=_YELLOW,font=_font(int(56*s)),anchor="mm")
+            for i in range(5):  # xray scan bridge
+                x=int(w*(0.34+0.05*i)); d.line([(x,int(h*0.28)),(x,int(h*0.68))],fill=_CYAN,width=max(2,int(4*s)))
+            vals=[float(n["value"]) for n in (scene.get("numbers") or []) if isinstance(n,dict) and isinstance(n.get("value"),(int,float))][:3]
+            mx=max([abs(x) for x in vals],default=1) or 1
+            for i,val in enumerate(vals):
+                y=int(h*(0.34+0.13*i)); bw=int(w*0.30*abs(val)/mx)
+                d.rounded_rectangle([int(w*0.60),y,int(w*0.60)+max(bw,int(30*s)),y+int(52*s)],int(10*s),fill=_GREEN if val>=0 else _RED)
+                d.text((int(w*0.60),y-int(8*s)),f"{val:g}",fill=_WHITE,font=_font(int(36*s)),anchor="lb")
+            d.text((int(w*0.50),int(h*0.18)),label,fill=_WHITE,font=_font(int(52*s)),anchor="mm")
+        else:  # timeline domino: 4 dated nodes, last = now highlight
+            y=int(h*0.58); d.line([(int(w*0.08),y),(int(w*0.92),y)],fill=_CYAN,width=max(4,int(7*s)))
+            years=[str(n.get("label")) for n in (scene.get("numbers") or []) if isinstance(n,dict) and n.get("label")][:4]
+            for i in range(4):
+                x=int(w*(0.16+0.23*i)); now=(i==3)
+                d.rounded_rectangle([x-int(110*s),y-int(150*s),x+int(110*s),y-int(30*s)],int(16*s),fill=(60,45,5,235) if now else _DARK,outline=_YELLOW if now else _CYAN,width=max(3,int(6*s if now else 4*s)))
+                if i < len(years):
+                    d.text((x,y-int(90*s)),years[i][:10],fill=_YELLOW if now else _WHITE,font=_font(int(44*s)),anchor="mm")
+                r=int(18*s); d.ellipse([x-r,y-r,x+r,y+r],fill=_YELLOW if now else _CYAN,outline=_DARK,width=max(2,int(4*s)))
+            d.text((int(w*0.50),int(h*0.22)),label,fill=_WHITE,font=_font(int(52*s)),anchor="mm")
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 
