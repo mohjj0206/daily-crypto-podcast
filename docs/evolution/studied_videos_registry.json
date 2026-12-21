@@ -276,8 +276,54 @@
           "channel": "邦妮區塊鏈 Bonnie Blockchain"
         }
       ]
+    },
+    {
+      "cycle": "Cycle 6（2026-12-21 晚間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "6YIsxfqqMiU",
+          "channel": "小Lin说"
+        },
+        {
+          "video_id": "x-_WqBv8TFo",
+          "channel": "學吧（LearningPa）"
+        },
+        {
+          "video_id": "01p0X2EdZGI",
+          "channel": "志祺七七"
+        },
+        {
+          "video_id": "KYB0ZlFtgFo",
+          "channel": "柴鼠兄弟 ZRBros"
+        },
+        {
+          "video_id": "uo9gjmDoyn8",
+          "channel": "90後創業家掃地僧"
+        },
+        {
+          "video_id": "8t_7eTxETyg",
+          "channel": "Coin Bureau"
+        },
+        {
+          "video_id": "pjNnDQgAvOw",
+          "channel": "ColdFusion"
+        },
+        {
+          "video_id": "a4EcjsnM6ro",
+          "channel": "fern"
+        },
+        {
+          "video_id": "A5w-dEgIU1M",
+          "channel": "Veritasium"
+        },
+        {
+          "video_id": "ggUduBmvQ_4",
+          "channel": "Wendover Productions"
+        }
+      ]
     }
   ],
-  "total_indexed": 60,
-  "unique_ids": 60
+  "total_indexed": 70,
+  "unique_ids": 70
 }
