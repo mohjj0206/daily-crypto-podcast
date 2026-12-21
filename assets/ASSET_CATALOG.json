@@ -1,9 +1,9 @@
 {
   "description": "幣圈報報 Grok Bot asset library catalog. Check this catalog (and GitHub assets/) before generating any new asset; reuse existing unused assets first. Each B-roll/photo/cutaway asset may appear at most once within a single video.",
-  "generated": "2026-12-21T00:52:36Z",
+  "generated": "2026-12-21T12:58:04Z",
   "branch": "feat/vtuber-30fps-engine-v2",
-  "total_files": 474,
-  "total_bytes": 712531978,
+  "total_files": 480,
+  "total_bytes": 726054062,
   "files": [
     {
       "path": "assets/asset_manifest.json",
@@ -1194,6 +1194,24 @@
       "sha256": "e08b6c1512099fdb72c2bcfa9168dd853962cf64f8a6956cb75e38e202e1a67d",
       "width": 1280,
       "height": 720
+    },
+    {
+      "path": "assets/evolution_c6/c6_liquidity_dam_3d.jpg",
+      "folder": "evolution_c6",
+      "file_type": "jpg",
+      "size_bytes": 730326,
+      "sha256": "30543816ffe5a52893ad8a91067332a3a1b6faf9531ebac92ad68aad77216961",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "path": "assets/evolution_c6/c6_whale_sonar_vault_3d.jpg",
+      "folder": "evolution_c6",
+      "file_type": "jpg",
+      "size_bytes": 486767,
+      "sha256": "0aa5077275d1642554f1768c9fe7146cd404ec55e90e3e5138c00621069049dd",
+      "width": 1920,
+      "height": 1080
     },
     {
       "path": "assets/laomo/audio/sent-00.mp3",
@@ -3574,6 +3592,50 @@
       "file_type": "mp4",
       "size_bytes": 2449773,
       "sha256": "1f559b92773fc479b436ea4065535e507a8ad3647df74bf85877201967ae81a7",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "duration_s": 6.03
+    },
+    {
+      "path": "assets/vtuber_speaker_bound_clips/stabilized/cat_solo_emphasize_stab.mp4",
+      "folder": "vtuber_speaker_bound_clips/stabilized",
+      "file_type": "mp4",
+      "size_bytes": 3216823,
+      "sha256": "835414bf7b3cf985f40c8f6fc880fe05a1d841ee2960973d6fce58f5b646e69e",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "duration_s": 6.03
+    },
+    {
+      "path": "assets/vtuber_speaker_bound_clips/stabilized/dog_solo_analyze_stab.mp4",
+      "folder": "vtuber_speaker_bound_clips/stabilized",
+      "file_type": "mp4",
+      "size_bytes": 2631449,
+      "sha256": "642bfd4afa72c9570a6da24b4b51e8c0e0c36cea8f6e266c8496746530857f53",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "duration_s": 6.03
+    },
+    {
+      "path": "assets/vtuber_speaker_bound_clips/stabilized/dual_cat_talks_explain_stab.mp4",
+      "folder": "vtuber_speaker_bound_clips/stabilized",
+      "file_type": "mp4",
+      "size_bytes": 3685055,
+      "sha256": "c5a9e27790b6aead85199099963c782af4fdb91b6a9ab81ae2d41622a1073dc1",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "duration_s": 6.03
+    },
+    {
+      "path": "assets/vtuber_speaker_bound_clips/stabilized/dual_dog_talks_warn_stab.mp4",
+      "folder": "vtuber_speaker_bound_clips/stabilized",
+      "file_type": "mp4",
+      "size_bytes": 2771664,
+      "sha256": "4431fc5d6fbac637e0a4d282320ab8a8a42abb69b130b21beff33ff3783f07b4",
       "width": 1920,
       "height": 1080,
       "fps": 30.0,
