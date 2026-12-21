@@ -102,6 +102,42 @@ def presentation_gate_reasons(scenes, violations=None, asset_history=None,
         reasons.append(
             f"presentation_coverage_below_100pct:scenes={missing}"
             f"({len(card) - len(missing)}/{len(card)})")
+    # 可見技巧覆蓋率閘門（2026-12-22 整片審計：57 場僅 2 場
+    # presentation、55 場 None，技巧輪替沒發生卻 publish_ready）：
+    # 數據幕（有數字）必有可見技巧（presentation 或 overlay），
+    # 全片可見技巧覆蓋率至少 80%，不足擋公開。
+    def _visible(sc):
+        return bool((sc.get("presentation") or {}).get("combo")
+                    or sc.get("overlay_techniques"))
+    data_missing = [i for i, sc in enumerate(scenes)
+                    if sc.get("numbers") and not _visible(sc)]
+    if data_missing:
+        reasons.append(
+            f"data_scene_without_visible_technique:scenes={data_missing}")
+    if scenes:
+        coverage = sum(1 for sc in scenes if _visible(sc)) / len(scenes)
+        if coverage < 0.8:
+            reasons.append(
+                f"visible_technique_coverage_below_80pct:"
+                f"{coverage:.2f}({sum(1 for sc in scenes if _visible(sc))}"
+                f"/{len(scenes)})")
+    # 標題截斷/重複檢查：text_spec 標題是 slide_title 的截斷
+    # 前綴且切在數字中間（「入4,783萬」→「入4,78」），或標題
+    # 相鄰重複詞（「選擇權選擇權」），擋公開。
+    import re as _re
+    for i, sc in enumerate(scenes):
+        slide_title = str(sc.get("slide_title") or "")
+        shown_title = str((sc.get("text_spec") or {}).get("title") or "")
+        if slide_title and shown_title and shown_title != slide_title \
+                and slide_title.startswith(shown_title) \
+                and _re.search(r"\d$", shown_title):
+            reasons.append(f"title_truncated_mid_number:scene={i}")
+        for title in (slide_title, shown_title):
+            if any(title[j:j + n] == title[j + n:j + 2 * n]
+                   for n in range(2, 7)
+                   for j in range(max(0, len(title) - 2 * n + 1))):
+                reasons.append(f"repeated_phrase_title:scene={i}")
+                break
     total = sum(float(s["duration_sec"]) for s in scenes) or 1.0
     photo = sum(float(s["duration_sec"]) for s in scenes
                 if s["scene_type"] == "photo")
@@ -189,11 +225,22 @@ def check_scene_plan(scenes):
             # Mo 2026-12-15：同一素材一集只用一次
             "no_duplicate_assets": not duplicate_assets,
             "presentation_coverage_100pct": plain_bignum == 0,
+            "visible_technique_coverage_ge_80pct": (
+                sum(1 for sc in scenes
+                    if sc.get("presentation")
+                    or sc.get("overlay_techniques"))
+                / len(scenes) >= 0.8 if scenes else True),
+            "data_scenes_have_visible_technique": all(
+                sc.get("presentation") or sc.get("overlay_techniques")
+                for sc in scenes if sc.get("numbers")),
             "photo_ratio_le_max": photo / total <= PHOTO_MAX_RATIO,
             "presentation_combos_distinct": len(combos) == len(set(combos)),
             "plain_bignum_le_1": plain_bignum <= 1,
             "max_consecutive_card_run_le_2": max_card_run <= 2,
         },
+        "visible_technique_scenes": sum(
+            1 for sc in scenes
+            if sc.get("presentation") or sc.get("overlay_techniques")),
         "presentation_combos": combos,
         "distinct_presentation_combos": len(set(c for c in combos if c)),
         "plain_bignum_count": plain_bignum,
