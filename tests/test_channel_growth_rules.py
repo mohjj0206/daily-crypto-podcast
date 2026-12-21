@@ -46,3 +46,12 @@ def test_packaging_check_growth_warnings_nonblocking():
 def test_rules_text_present():
     assert "前 30 秒" in sw.OPENING_CONCLUSION_RULE
     assert "前 15 字" in sw.TITLE_FRONTLOAD_RULE
+
+
+def test_subscribe_cta_rule_and_check():
+    from scripts.narration_rules import SUBSCRIBE_CTA_RULE, check_subscribe_cta
+    assert "第一個小回報" in SUBSCRIBE_CTA_RULE
+    assert "結尾複習" in SUBSCRIBE_CTA_RULE
+    assert check_subscribe_cta("訂閱我們，結尾再訂閱一次")["ok"]
+    assert not check_subscribe_cta("完全沒提")["ok"]
+    assert check_subscribe_cta("訂閱跟上", is_shorts=True)["ok"]
