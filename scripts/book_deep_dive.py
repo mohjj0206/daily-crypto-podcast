@@ -568,14 +568,19 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("smartphone scam warning phishing message fraud alert elderly phone", "evidence"),
             ("person checking price chart laptop calculator notebook checklist desk", "process_flow"),
         ),
-        # 新手課固定左視覺右條列（evidence），不用 comparison VS 辯論卡
-        # （2026-12-22 第3堂 test 自檢：開場/等級/費用幕 VS 卡與課程無關）。
+        # 第3堂不用 comparison VS 辯論卡（2026-12-22 test 自檢：VS 卡與課程
+        # 無關）；但六幕全 evidence 會被 visual_layout_diversity gate 擋發布
+        # （版型種類 <3，正式 run 50856638518）。改依內容輪替
+        # timeline（審核等待）／evidence（等級表、費用、實作真截圖）／
+        # process（照片準備、防詐核對步驟）；有人工素材的場景 Revideo 不畫
+        # layout 卡片，畫面仍是素材框＋條列疊層，第六幕實作維持左視覺右條列
+        # （assets.json chapter 6 position=left_wide、fit=contain 不裁截圖）。
         "beginner_btc_03": (
-            ("smartphone identity verification waiting clock documents desk", "evidence"),
+            ("smartphone identity verification waiting clock documents desk", "timeline_steps"),
             ("identity card passport documents verification desk preparation", "evidence"),
-            ("person holding identity card smartphone photo verification", "evidence"),
+            ("person holding identity card smartphone photo verification", "process_flow"),
             ("bank account smartphone finance form documents desk", "evidence"),
-            ("phishing scam warning smartphone fraud alert security lock", "evidence"),
+            ("phishing scam warning smartphone fraud alert security lock", "process_flow"),
             ("person checking official website smartphone checklist notebook desk", "evidence"),
         ),
         "beginner_btc_04": (
