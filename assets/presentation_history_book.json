@@ -10,16 +10,6 @@
     ]
   },
   {
-    "date": "book-beginner_btc_03",
-    "combos": [
-      "slide-process_flow",
-      "slide-evidence",
-      "slide-timeline_steps",
-      "slide-comparison",
-      "slide-quote"
-    ]
-  },
-  {
     "date": "book-beginner_btc_05",
     "combos": [
       "slide-process_flow",
@@ -27,6 +17,14 @@
       "slide-comparison",
       "slide-timeline_steps",
       "slide-quote"
+    ]
+  },
+  {
+    "date": "book-beginner_btc_03",
+    "combos": [
+      "slide-evidence",
+      "slide-timeline_steps",
+      "slide-process_flow"
     ]
   }
 ]
