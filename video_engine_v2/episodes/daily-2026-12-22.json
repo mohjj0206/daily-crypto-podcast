@@ -1,0 +1,553 @@
+{
+  "title": "睡6年錢包搬10萬顆以太幣！比特幣跌破4.5萬，是搬家還是要賣？ (2026年12月22日)",
+  "date": "2026-12-22",
+  "youtube_title": "睡6年錢包搬10萬顆以太幣！比特幣跌破4.5萬，是搬家還是要賣？ (2026年12月22日)",
+  "youtube_description": "睡6年錢包搬10萬顆以太幣！比特幣跌破4.5萬，是搬家還是要賣？ (2026年12月22日)\n\n資料來源：\n- Ethereum OG moves $152M after six years dormancy (The Block 2026-12-21, Lookonchain/Arkham)\n- Bitcoin below $45,000, BTC $44,826 -4.39% ETH $1,477 -5.03% snapshot 2026-12-21 20:13 UTC (Binance/Finnhub, Darvas)\n- US spot BTC ETF -$902M week Dec14-18, ETH ETF +$47.83M ending 11-week outflow (Farside via multiple 2026-12-21)\n- Fed Dec 9 hike to 4-4.25% under Chair Kevin Warsh, 10Y yield 4.98% Dec 21 (2026-12-21 reports)\n- TAC TON bridge suspected $4.97M exploit; Metis 25,975 METIS unauthorized mint Dec 20 (2026-12-21)\n- Nov PCE Dec 23; Deribit BTC options expiry ~$9.5B Dec 25 (Cointelegraph via 2026-12-21)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "睡6年錢包搬10萬顆以太幣！",
+  "shorts_hook_sub": "比特幣跌破4.5萬，是搬家還是要賣？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "睡6年搬10萬顆，BTC跌破4.5萬",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "BTC 44,826，ETH 1,477",
+        "line2": "BTC 44,826美元（24小時-4.39%，台北清晨快照）"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "0.31美元買入，搬10萬顆",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "搬家不等於賣家",
+        "line2": "轉出100,000顆ETH（約1.517億美元）"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "老錢包接連醒，量子只是背景",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "ETF一週：BTC出9.02億，ETH入4,783萬",
+        "line2": "美國BTC現貨ETF上週淨流出約9.02億美元"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "恐懼指數14，費率近零",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "華許升息後，殖利率貼近5%",
+        "line2": "聯準會12月9日升息至4%到4.25%"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "兩座跨鏈橋出包",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "保管功課：撤授權、分開存",
+        "line2": "不用的跨鏈橋授權要撤銷"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "23日通膨數據，25日選擇權到期",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "24小時盯去向、關口、ETF",
+        "line2": "20個新地址是否流入交易所"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.22",
+        "headline": "紀律：現貨、分批、不開槓桿",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.22",
+        "line1": "你先盯哪一個數字？",
+        "line2": "100,000顆ETH去向（約1.52億美元）"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "睡了六年多的錢包，突然搬走10萬顆以太幣，價值約1.52億美元；同一天比特幣又跌破4萬5千美元。這到底是搬家，還是準備要賣？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，貓看到搬家公司就先想到跑路，我先把地址看清楚再緊張。"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天拆三件事：老錢包為什麼醒、價格為什麼又軟，還有跨鏈橋那邊出的包，順便盯聖誕節前兩個日期。"
+    },
+    {
+      "id": "b04",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "先講清楚，我們不猜他的動機，我們只追蹤下一步錢往哪裡走，鏈上數據會自己說話。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先攤盤面。台北時間今天清晨4點13分左右，比特幣44,826美元，24小時跌4.39%；以太幣1,477美元，24小時跌5.03%。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "昨天清晨比特幣還在46,850美元，今天直接少了約2,000美元，這不是散步，是下樓梯還踩空一階。"
+    },
+    {
+      "id": "b07",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，而且以太幣跌得比比特幣多，老錢包的新聞一出來，市場先自己嚇自己。"
+    },
+    {
+      "id": "b08",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "這種跌法最怕的不是數字本身，是大家把每個新聞都自動翻譯成利空，連搬家都聽成逃亡。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "老錢包本尊來了。鏈上分析機構Lookonchain引用Arkham數據，說這個地址自2020年6月就沒動，週日把10萬顆以太幣分到20個新地址，約1.517億美元。"
+    },
+    {
+      "id": "b10",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "它當年在以太坊首次代幣發行用約3.16萬美元買了10.2萬顆，平均一顆0.31美元。"
+    },
+    {
+      "id": "b11",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，0.31美元買的貓罐頭，現在變成一棟大樓，難怪大家盯著它的一舉一動。"
+    },
+    {
+      "id": "b12",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "原地址還留著約2,000顆，幾乎整包搬走，所以市場才會這麼敏感，怕它下一步就是交易所。"
+    },
+    {
+      "id": "b13",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "但搬走不等於賣掉。The Block引述的資料只說轉到20個新地址，沒有確認進交易所，也沒有確認出售。"
+    },
+    {
+      "id": "b14",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "分20個地址比較像整理倉庫、換保管方式或換金鑰，不像一口氣倒進市場。"
+    },
+    {
+      "id": "b15",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，我把骨頭從左邊埋到右邊，不代表我要請全社區吃飯。"
+    },
+    {
+      "id": "b16",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "真正的警訊是後續有沒有流向交易所，這一點還沒發生，先不要自己編結局。"
+    },
+    {
+      "id": "b17",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "判斷標準很簡單：進交易所、拆小單、跟做市商地址互動，三個訊號出現再提高警戒也不遲。"
+    },
+    {
+      "id": "b18",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "為什麼最近老錢包一個接一個醒？12月13日有早期比特幣持有者搬了3,901顆，約1.86億美元；12月初也有早期礦工搬約18,450顆比特幣。"
+    },
+    {
+      "id": "b19",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "背景是人工智慧和量子運算對加密安全的討論變多，美國當局本月也呼籲加速後量子密碼升級。"
+    },
+    {
+      "id": "b20",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，但沒有證據說這個以太幣錢包是因為量子才搬。把時間接近寫成因果，是市場最愛的八卦寫法，我們不跟。"
+    },
+    {
+      "id": "b21",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "老錢包醒來本身不是賣壓，它是提醒大家，早期籌碼的保管方式正在被重新檢查。"
+    },
+    {
+      "id": "b22",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "資金面還是分家。美國比特幣現貨ETF在12月14到18日那一週淨流出約9.02億美元；以太幣現貨ETF同一週淨流入約4,783萬美元，結束連續11週淨流出。"
+    },
+    {
+      "id": "b23",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "一個是九億多往外走，一個是四千多萬往裡進，量級差很多，不要講成以太幣大勝。"
+    },
+    {
+      "id": "b24",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，這叫大門還在漏風，小窗戶先關起來了。"
+    },
+    {
+      "id": "b25",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "機構的錢還沒有全面回來，這一點從比特幣ETF那一週的流出就看得出來，不要被單日小流入騙了。"
+    },
+    {
+      "id": "b26",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "情緒面，Alternative.me恐懼與貪婪指數14，還是極度恐懼。資金費率方面，比特幣每8小時約正0.0039%，以太幣約正0.0028%，都接近零。"
+    },
+    {
+      "id": "b27",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "價格跌、情緒怕，但槓桿沒有擠成一團，比較像現貨賣壓和沒人想接，不像多頭排隊爆倉。"
+    },
+    {
+      "id": "b28",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，費率近零是今天少數不吵的數字，安靜得像貓半夜偷吃被抓到。"
+    },
+    {
+      "id": "b29",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "恐懼指數14的意思是大家都很怕，但怕不等於便宜，更不等於明天就會反彈，這句要記好。"
+    },
+    {
+      "id": "b30",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "宏觀那邊也不給糖。聯準會主席華許帶領的聯準會12月9日升息1碼，目標區間來到4%到4.25%，官員預測中位數暗示2027年還可能再升兩次。"
+    },
+    {
+      "id": "b31",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "美國10年期公債殖利率12月21日約4.98%，貼著5%不放。無風險那邊給快5%，風險資產就得拿出更好的理由。"
+    },
+    {
+      "id": "b32",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，華許不是來發聖誕禮物的，他是來檢查暖氣費的。"
+    },
+    {
+      "id": "b33",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "所以幣圈不能只看自己的新聞，債券市場那邊的價格，正在替所有風險資產重新標價。"
+    },
+    {
+      "id": "b34",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "安全面有兩起跨鏈橋事件。TAC暫停它的TON跨鏈橋，疑似損失約497萬美元，團隊開出10%賞金希望對方歸還；Metis在12月20日發現約25,975顆METIS被未授權鑄造，也關閉官方跨鏈橋。"
+    },
+    {
+      "id": "b35",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "兩件事沒有證據顯示有關聯，完整事後報告也還沒出來。"
+    },
+    {
+      "id": "b36",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，橋是拿來過河的，不是拿來印鈔的，這句話今年已經講太多次了。"
+    },
+    {
+      "id": "b37",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "跨鏈橋的風險常常不在幣價，而在你以為資產在這條鏈上，實際上只是別人給你的一張收據。"
+    },
+    {
+      "id": "b38",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "給一般持有者的功課很實際：不用的跨鏈橋授權要撤銷，大額資產分開保管，搬幣前先小額測試地址。"
+    },
+    {
+      "id": "b39",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "老錢包分20個地址提醒我們，保管方式本身就是風險管理；但分太多、記不住金鑰，也會變成自己把自己鎖在門外。"
+    },
+    {
+      "id": "b40",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，骨頭分十個洞埋，結果地圖不見，那不叫安全，叫失蹤。"
+    },
+    {
+      "id": "b41",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "安全不是買最貴的錢包就結束，地址核對、授權清單、備份位置，每一項都要定期檢查一次。"
+    },
+    {
+      "id": "b42",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "接下來兩個日期。12月23日美國公布11月個人消費支出物價指數，這是聯準會盯通膨的重要數據；12月25日Deribit比特幣選擇權到期，名目價值約95億美元。"
+    },
+    {
+      "id": "b43",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "聖誕節流動性本來就薄，數據和到期擠在同一週，價格跳一下不代表趨勢翻面。"
+    },
+    {
+      "id": "b44",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，假期市場像便利商店深夜班，人少，任何一個客人進來都顯得很吵。"
+    },
+    {
+      "id": "b45",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "如果數據比預期熱，殖利率再往上，比特幣四萬五千這一關就會更難守，這是連動關係。"
+    },
+    {
+      "id": "b46",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "未來24小時盯三件事。第一，老錢包那20個地址有沒有往交易所移動；第二，比特幣能不能站回4萬5千美元；第三，美國ETF流向是延續分家還是兩邊一起流出。"
+    },
+    {
+      "id": "b47",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "恐懼指數14如果再往下、資金費率又突然衝高，那才是槓桿開始擠。"
+    },
+    {
+      "id": "b48",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，沒看到交易所入金之前，老錢包先定性為搬家，不定性為逃跑。"
+    },
+    {
+      "id": "b49",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "三個條件只要中兩個，短線氣氛就會變；只中一個，就先當雜訊，不要自己加戲。"
+    },
+    {
+      "id": "b50",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "我們自己的紀律不變：長期看比特幣、現貨為主、不開槓桿，跌的時候分批，不因為一天跌4.39%就改人生計畫。"
+    },
+    {
+      "id": "b51",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "但紀律不是閉著眼睛，ETF流出、殖利率近5%、恐懼指數14，這些都是要承認的壓力。"
+    },
+    {
+      "id": "b52",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，承認天氣冷，跟把房子賣掉，是兩回事。該穿外套穿外套，不要把鑰匙丟進雪地。"
+    },
+    {
+      "id": "b53",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "分批的意思也不是無腦買，是先想好每一批的理由和金額，跌下來才不會手忙腳亂。"
+    },
+    {
+      "id": "b54",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "最後問大家，你先盯哪一個：10萬顆以太幣的去向、比特幣4萬5千美元關口，還是12月23日的通膨數據？"
+    },
+    {
+      "id": "b55",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "留言告訴我們你的選擇和理由，不要只丟一個幣名就跑。"
+    },
+    {
+      "id": "b56",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "汪，我先去把骨頭地圖畫好，免得變成下一個沉睡六年的錢包。"
+    },
+    {
+      "id": "b57",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，我們下次見，記得搬家不等於賣家，數字要看完再下結論。"
+    },
+    {
+      "id": "b58",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "答案沒有標準版，但理由要寫得出來，寫不出理由的部位，通常就是情緒在替你下單。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-22",
+    "slide_count_cache": 14,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
