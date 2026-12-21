@@ -619,3 +619,20 @@ Total files: **463** · Total size: **680.7 MB**
 - `clip06_duo_outro_wave.mp4` (6.98 MB · 1920x1088 · 6.04s · 24.0fps)
 
 Note: gitignored download caches (`assets/media_library/`, `assets/coin_icons/`, `assets/image_cache/`, `assets/broll_cache/`) are excluded.
+
+## sol_ep02_long (EP02 Solana Deep-Dive Reusable Assets)
+
+- `assets/sol_ep02_long/sol_firedancer_engine.jpg` (397,039 bytes)
+- `assets/sol_ep02_long/sol_ftx_phoenix.jpg` (475,140 bytes)
+- `assets/sol_ep02_long/sol_poh_clock.jpg` (319,894 bytes)
+- `assets/sol_ep02_long/sol_sealevel_highway.jpg` (423,485 bytes)
+- `assets/sol_ep02_long/sol_thumb_bg.jpg` (189,312 bytes)
+- `assets/sol_ep02_long/thumb_sol_ep02_long.jpg` (363,778 bytes)
+
+## mci30_vtuber_clips (Cycle 4 MCI True-30fps VTuber & Laomo Clips)
+
+- `assets/mci30_vtuber_clips/cat_solo_shocked_mci30.mp4` (6,552,028 bytes)
+- `assets/mci30_vtuber_clips/dog_solo_deadpan_mci30.mp4` (5,919,643 bytes)
+- `assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4` (6,006,721 bytes)
+- `assets/mci30_vtuber_clips/dual_dog_talks_excited_mci30.mp4` (8,265,713 bytes)
+- `assets/mci30_vtuber_clips/explain-grey_mci30.mp4` (2,871,270 bytes)

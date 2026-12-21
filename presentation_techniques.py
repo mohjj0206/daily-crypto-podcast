@@ -121,6 +121,12 @@ LEARNED_TECHNIQUES = {
     "v2_editorial_callout": "v2 編輯註解引線卡（Vox式註解）",
     "v2_frontier_curve": "v2 效率前沿曲線+查證點",
     "v2_chapter_rail": "v2 章節路標進度條+章節標籤",
+    # Cycle 4（grokbot 55451ab）Solana 場景，只增不刪全部輪替
+    "v2_sol_chapter_divider": "v2 Solana 章節分隔幕（徽章+章節名）",
+    "v2_sol_quote_card": "v2 Solana 引言卡（逐字查證引言才用）",
+    "v2_sol_cycle_chart": "v2 Solana 週期圖（查證 series 才畫）",
+    "v2_sol_etf_flows": "v2 Solana ETF 流向柱（進出查證值）",
+    "v2_sol_timeline": "v2 Solana 時間軸里程碑（日期查證）",
 }
 
 

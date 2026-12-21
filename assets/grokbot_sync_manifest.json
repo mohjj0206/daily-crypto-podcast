@@ -1,10 +1,10 @@
 {
  "source_repo": "mohjj0206/daily-crypto-podcast-grokbot",
  "source_branch": "feat/vtuber-30fps-engine-v2",
- "source_commit": "69102f7",
+ "source_commit": "55451ab",
  "base_commit": "f23239f",
- "synced": "2026-12-20",
- "approved_by": "Mo 2026-12-20 22:18 CST 同意複製並執行這批新增",
+ "synced": "2026-12-21",
+ "approved_by": "Mo 2026-12-21 10:06 CST 同意複製並執行這批新增",
  "files": [
   {
    "path": ".github/workflows/daily_report_v2.yml",
@@ -465,6 +465,96 @@
    "path": "video_engine_v2/vtuber_clip_library.py",
    "status": "added",
    "bytes": 15686
+  },
+  {
+   "path": "assets/ASSET_CATALOG.json",
+   "status": "cycle4",
+   "bytes": 141136
+  },
+  {
+   "path": "assets/ASSET_CATALOG.md",
+   "status": "cycle4",
+   "bytes": 30473
+  },
+  {
+   "path": "assets/mci30_vtuber_clips/cat_solo_shocked_mci30.mp4",
+   "status": "cycle4",
+   "bytes": 6552028
+  },
+  {
+   "path": "assets/mci30_vtuber_clips/dog_solo_deadpan_mci30.mp4",
+   "status": "cycle4",
+   "bytes": 5919643
+  },
+  {
+   "path": "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
+   "status": "cycle4",
+   "bytes": 6006721
+  },
+  {
+   "path": "assets/mci30_vtuber_clips/dual_dog_talks_excited_mci30.mp4",
+   "status": "cycle4",
+   "bytes": 8265713
+  },
+  {
+   "path": "assets/mci30_vtuber_clips/explain-grey_mci30.mp4",
+   "status": "cycle4",
+   "bytes": 2871270
+  },
+  {
+   "path": "assets/sol_ep02_long/sol_firedancer_engine.jpg",
+   "status": "cycle4",
+   "bytes": 397039
+  },
+  {
+   "path": "assets/sol_ep02_long/sol_ftx_phoenix.jpg",
+   "status": "cycle4",
+   "bytes": 475140
+  },
+  {
+   "path": "assets/sol_ep02_long/sol_poh_clock.jpg",
+   "status": "cycle4",
+   "bytes": 319894
+  },
+  {
+   "path": "assets/sol_ep02_long/sol_sealevel_highway.jpg",
+   "status": "cycle4",
+   "bytes": 423485
+  },
+  {
+   "path": "assets/sol_ep02_long/sol_thumb_bg.jpg",
+   "status": "cycle4",
+   "bytes": 189312
+  },
+  {
+   "path": "assets/sol_ep02_long/thumb_sol_ep02_long.jpg",
+   "status": "cycle4",
+   "bytes": 363778
+  },
+  {
+   "path": "docs/STORYTELLING_RESONANCE_RULES.md",
+   "status": "cycle4",
+   "bytes": 13363
+  },
+  {
+   "path": "docs/VIDEO_ENGINE_V2.md",
+   "status": "cycle4",
+   "bytes": 2756
+  },
+  {
+   "path": "video_engine_v2/build_sol_ep02_long.py",
+   "status": "cycle4",
+   "bytes": 27857
+  },
+  {
+   "path": "video_engine_v2/sol_ep02_long_script.json",
+   "status": "cycle4",
+   "bytes": 113938
+  },
+  {
+   "path": "video_engine_v2/sol_visuals.py",
+   "status": "cycle4",
+   "bytes": 15612
   }
  ],
  "notes": "生成示意標示意非實拍;主播clips耳機未逐幀驗收opt-in不換正式主播;好書EP03只移植不製作;eth腳本未查證公開前逐項查證;pipeline保留我方regex與html預設",

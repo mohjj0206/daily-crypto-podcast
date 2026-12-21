@@ -85,3 +85,23 @@ eth_ep01_long 素材與 35 分鐘 builders、字幕 2 行分頁修復、2 個新
 - 好書 EP03 暫停中：builder/workflow 只移植不執行不發布，等 Mo 恢復。
 - book/eth/episode 腳本數據未查證，公開前逐項查證，絕不原樣發布；
   生成素材標示意非實拍。
+## GROK BOT 同步移植 Cycle 4（2026-12-21，feat/vtuber-30fps-engine-v2 @55451ab，18 檔）
+
+Mo 明確同意複製並執行。新增：Brain Bro 說故事共鳴規則
+（docs/STORYTELLING_RESONANCE_RULES.md）、EP02 Solana 深潛腳本/builder/
+sol_visuals、sol_ep02_long 6 張圖、mci30_vtuber_clips 5 支真 30fps 片段、
+ASSET_CATALOG 更新（474 檔）。
+
+學會使用（接進正式製作，不是只 copy）：
+- sol_visuals 五場景手法入 media/v2_overlay.py：v2_sol_chapter_divider /
+  v2_sol_quote_card / v2_sol_cycle_chart / v2_sol_etf_flows /
+  v2_sol_timeline，加入 presentation_techniques overlay 輪替池
+  （只增不刪、未用優先，日報/新手/好書/Shorts 共用，數字只用查證值）。
+- 說故事規則程式化 media/storytelling_resonance.py（10 規則＋6 項
+  pre-script QA），寫稿自檢呼叫 storytelling_qa()。
+- media/grok_asset_catalog.py：mci30 clips 主播 opt-in（抽幀目視耳位
+  兩耳同側未符一前一後，不換正式主播、整幅使用不去背）、
+  sol_ep02_long 圖標生成示意。
+
+規則適配：builder 統一語速 pitch +0Hz；Solana 腳本數據未查證，
+公開前逐項查證、不得原樣發布；生成圖標示意非實拍；無上傳預設變更。

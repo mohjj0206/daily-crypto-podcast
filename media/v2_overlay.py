@@ -23,6 +23,9 @@ V2_TECHNIQUES = (
     # Cycle 2+3 (grokbot 69102f7): editorial scenes
     "v2_scale_metaphor", "v2_editorial_callout",
     "v2_frontier_curve", "v2_chapter_rail",
+    # Cycle 4 (grokbot 55451ab): Solana visuals scenes
+    "v2_sol_chapter_divider", "v2_sol_quote_card",
+    "v2_sol_cycle_chart", "v2_sol_etf_flows", "v2_sol_timeline",
 )
 
 
@@ -54,6 +57,8 @@ V2_PARAMS = {
     "uniqueness_guard": "same asset once per episode (hard fail)",
     "speaker_bound": {"push_in": 0.035, "focus_speaker_gain": 1.06,
                       "focus_listener_gain": 0.76, "scrim_top_y": 910},
+    "sol_visuals": {"chapter_divider": "emblem+chapter", "quote_card": "quote+attribution", "cycle_chart": "verified series only", "etf_flows": "in/out bars verified", "timeline": "dated milestones verified"},
+    "storytelling": {"rules": 10, "pre_script_qa": 6},
     "joke_regimes": ("extreme_fear", "short_squeeze",
                      "etf_divergence", "regulation_bullish", "rally"),
 }
@@ -283,6 +288,52 @@ def apply_v2_overlay_image(img, technique, scene=None):
                             outline=_CYAN, width=max(2, int(3*s)))
         d.text((int(64*s), int(60*s)), label, fill=_WHITE,
                font=_font(int(40*s)), anchor="lm")
+
+    elif technique in ("v2_sol_chapter_divider", "v2_sol_quote_card",
+                       "v2_sol_cycle_chart", "v2_sol_etf_flows",
+                       "v2_sol_timeline"):
+        # Cycle 4 sol_visuals 手法通用化：數字只用 scene 查證值
+        label = str(scene.get("chapter") or scene.get("slide_title")
+                    or scene.get("title_zh") or "Solana 深潛")[:24]
+        vals = []
+        for n in (scene.get("numbers") or scene.get("series") or []):
+            v = n.get("value") if isinstance(n, dict) else None
+            if isinstance(v, (int, float)): vals.append(float(v))
+        if technique == "v2_sol_chapter_divider":
+            d.rectangle([0, int(h*0.42), w, int(h*0.58)], fill=_DARK)
+            d.ellipse([int(w*0.08), int(h*0.44), int(w*0.08)+int(90*s),
+                       int(h*0.44)+int(90*s)], outline=_GREEN,
+                      width=max(3, int(6*s)))
+            d.text((int(w*0.16), int(h*0.50)), label, fill=_WHITE,
+                   font=_font(int(56*s)), anchor="lm")
+        elif technique == "v2_sol_quote_card":
+            x0, y0, x1, y1 = int(w*0.08), int(h*0.18), int(w*0.92), int(h*0.52)
+            d.rounded_rectangle([x0, y0, x1, y1], int(24*s), fill=_DARK,
+                                outline=_CYAN, width=max(3, int(5*s)))
+            d.text(((x0+x1)//2, (y0+y1)//2), label, fill=_WHITE,
+                   font=_font(int(54*s)), anchor="mm")
+        elif technique in ("v2_sol_cycle_chart", "v2_sol_etf_flows"):
+            vals = (vals or [0])[:6]; mx = max(abs(v) for v in vals) or 1
+            base_y = int(h*0.80); bw = int(w*0.09)
+            for i, v in enumerate(vals):
+                cx = int(w*(0.16+0.13*i)); bh = int(h*0.5*abs(v)/mx)
+                col = _GREEN if v >= 0 else _RED
+                d.rectangle([cx-bw//2, base_y-bh, cx+bw//2, base_y], fill=col)
+                if v:
+                    d.text((cx, base_y-bh-int(40*s)), f"{v:,.4g}",
+                           fill=_WHITE, font=_font(int(40*s)), anchor="mm")
+            d.line([(int(w*0.08), base_y), (int(w*0.92), base_y)],
+                   fill=_WHITE, width=max(3, int(4*s)))
+        else:  # timeline
+            y = int(h*0.62)
+            d.line([(int(w*0.08), y), (int(w*0.92), y)], fill=_CYAN,
+                   width=max(4, int(7*s)))
+            for i in range(5):
+                x = int(w*(0.12+0.19*i)); r = int(20*s)
+                d.ellipse([x-r, y-r, x+r, y+r], fill=_YELLOW, outline=_DARK,
+                          width=max(2, int(4*s)))
+            d.text((int(w*0.08), int(h*0.48)), label, fill=_WHITE,
+                   font=_font(int(48*s)), anchor="lm")
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 

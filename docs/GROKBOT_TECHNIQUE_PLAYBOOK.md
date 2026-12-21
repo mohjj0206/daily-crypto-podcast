@@ -103,3 +103,11 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
   主播 clips 未驗收 opt-in。
 - speaker-bound push-in 3.5%、聽者 -24%/說話者 +6%；耳機未
   逐幀驗收不換正式主播。TTS $T 兆美元修復。
+
+## §11 Cycle 4（55451ab，2026-12-21）說故事+Solana 場景
+
+- 說故事共鳴 10 規則＋6 項 QA：media/storytelling_resonance.py，
+  寫稿自檢用；共鳴不編造。
+- sol_visuals 五場景入 v2_overlay 輪替池（見 VIDEO_ENGINE_V2.md）。
+- mci30 clips 耳位未符一前一後，opt-in 整幅不去背，不換正式主播。
+- Solana 腳本未查證，公開前逐項查證。
