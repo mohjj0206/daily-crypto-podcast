@@ -1,0 +1,32 @@
+name: Beginner EP05 Thumbnail
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: 'YouTube video ID'
+        required: true
+        type: string
+
+jobs:
+  set-thumbnail:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Set thumbnail
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          VIDEO_ID: ${{ inputs.video_id }}
+          THUMB_PATH: assets/thumbnails/beginner_ep05_thumbnail.jpg
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/set_thumbnail.py
