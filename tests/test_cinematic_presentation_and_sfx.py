@@ -181,7 +181,7 @@ class TestCinematicOverlayPlanAndTelemetry(unittest.TestCase):
         )
         self.assertEqual(plan["version"], 2)
         self.assertEqual(plan["theme"]["role"], "tension")
-        self.assertEqual(plan["theme"]["accent"], "#e77d67")
+        self.assertEqual(plan["theme"]["accent"], "#f2a18f")
         self.assertTrue(plan["cornerBrackets"])
         self.assertFalse(plan["cinematicScrim"])
 
