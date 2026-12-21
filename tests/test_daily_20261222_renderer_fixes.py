@@ -130,11 +130,13 @@ class TestBeatSelection(unittest.TestCase):
 
 class TestOverlayDrawableOnly(unittest.TestCase):
     def test_choose_only_drawable_v2(self):
+        # 46 項全可繪（21 非 v2 已補繪製）；歷史全是 v2 時
+        # 非 v2 長期未用優先，不再被 v2 插隊餓死。
         hist = [{"combos": [f"{t}/overlay" for t in V2_TECHNIQUES]}]
         picks = choose_overlay_techniques(hist, count=3)
-        self.assertTrue(all(p in V2_TECHNIQUES for p in picks), picks)
-        self.assertEqual(set(drawable_overlay_techniques()),
-                         set(V2_TECHNIQUES))
+        self.assertTrue(all(not p.startswith("v2_") for p in picks),
+                        picks)
+        self.assertEqual(len(drawable_overlay_techniques()), 46)
 
     def test_non_v2_not_applied_pixel_verified(self):
         import tempfile, os
@@ -143,8 +145,12 @@ class TestOverlayDrawableOnly(unittest.TestCase):
             Image.new("RGB", (1920, 1080), (20, 30, 50)).save(path)
             before = open(path, "rb").read()
             self.assertFalse(apply_v2_overlay_png(
-                path, ["full_frame_material"], {"slide_title": "x"}))
+                path, ["not_a_technique"], {"slide_title": "x"}))
             self.assertEqual(open(path, "rb").read(), before)
+            # 非 v2 技巧已補可見繪製，像素驗證通過才 applied
+            self.assertTrue(apply_v2_overlay_png(
+                path, ["full_frame_material"], {"slide_title": "x"}))
+            self.assertNotEqual(open(path, "rb").read(), before)
             self.assertTrue(apply_v2_overlay_png(
                 path, ["v2_banter_listener_badge"], {"slide_title": "x"}))
             self.assertNotEqual(open(path, "rb").read(), before)
@@ -162,3 +168,143 @@ class TestHostLayout(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestOverlayAudit20261222(unittest.TestCase):
+    """技巧審計：內容資格、無插隊/字母序、模擬分布、series 併入。"""
+
+    def test_content_eligibility(self):
+        from presentation_techniques import eligible_overlay_techniques
+        funding = {"text": "比特幣資金費率-0.01%", "slide_title": "資金費率",
+                   "speaker": "female", "scene_type": "chart",
+                   "numbers": [{"label": "資金費率", "value": -0.01,
+                                "display": "-0.01%"}]}
+        eligible = eligible_overlay_techniques(scene=funding)
+        self.assertNotIn("v2_fear_gauge", eligible)
+        self.assertNotIn("v2_sol_etf_flows", eligible)
+        self.assertNotIn("v2_laomo_desk", eligible)
+        self.assertNotIn("v2_shorts_9x16_frame", eligible)
+        self.assertNotIn("split_screen_compare", eligible)
+        self.assertIn("fund_flow_particles", eligible)
+        fear = {"text": "恐懼貪婪指數14", "slide_title": "市場情緒",
+                "speaker": "female", "scene_type": "chart",
+                "numbers": [{"label": "恐懼貪婪指數", "value": 14,
+                             "display": "14"}]}
+        self.assertIn("v2_fear_gauge",
+                      eligible_overlay_techniques(scene=fear))
+
+    def test_simulation_distribution_evidence(self):
+        from presentation_techniques import simulate_overlay_rotation
+        sim = simulate_overlay_rotation(episodes=30, per_episode=3)
+        print(f"[overlay-sim] pool={sim['pool_size']} "
+              f"covered={sim['covered']} min={sim['min_count']} "
+              f"max={sim['max_count']} "
+              f"adjacent_repeat={sim['adjacent_repeat_episodes']}")
+        self.assertEqual(sim["pool_size"], 46)
+        self.assertEqual(sim["covered"], 46)
+        self.assertGreaterEqual(sim["min_count"], 1)
+        self.assertLessEqual(sim["max_count"], 4)
+        self.assertEqual(sim["adjacent_repeat_episodes"], 0)
+
+    def test_all_46_draw_visible_pixels(self):
+        from media.v2_overlay import (
+            DRAWABLE_OVERLAY_TECHNIQUES, apply_v2_overlay_image,
+            changed_pixel_count)
+        scene = {"text": "恐懼貪婪指數14，ETF淨流出9.02億，"
+                         "12月23日選擇權到期95億",
+                 "slide_title": "市場情緒", "speaker": "female",
+                 "numbers": [{"label": "恐懼貪婪指數", "value": 14,
+                              "display": "14"}],
+                 "presentation_spec": {"series": [
+                     {"label": "ETF淨流出", "value": -9.02,
+                      "display": "-9.02億"},
+                     {"label": "選擇權到期", "value": 95,
+                      "display": "95億", "time_label": "12月23日"}]}}
+        for tech in DRAWABLE_OVERLAY_TECHNIQUES:
+            img = Image.new("RGB", (1920, 1080), (20, 30, 50))
+            out = apply_v2_overlay_image(img, tech, scene)
+            self.assertGreater(changed_pixel_count(img, out), 500, tech)
+
+    def test_series_merged_into_overlay(self):
+        from media.v2_overlay import merged_scene_rows
+        rows = merged_scene_rows({
+            "numbers": [{"label": "恐懼貪婪指數", "value": 14,
+                         "display": "14"}],
+            "presentation_spec": {"series": [
+                {"label": "ETF淨流出", "value": -9.02,
+                 "display": "-9.02億"}]},
+            "bignum_spec": {"title_zh": "選擇權到期", "value": 95,
+                            "display": "95億"}})
+        self.assertEqual(len(rows), 3)
+
+
+class TestWholeAudit20261222(unittest.TestCase):
+    """整片審計：覆蓋率閘門、事實符號/語意、標題、QA 未查。"""
+
+    def test_coverage_gate_blocks_2_of_57(self):
+        from media.scene_engine.verify import presentation_gate_reasons
+        scenes = [{"scene_type": "video", "duration_sec": 10,
+                   "asset_id": f"a{i}", "numbers": [{"value": 1}],
+                   "presentation": None, "overlay_techniques": []}
+                  for i in range(57)]
+        scenes[0]["presentation"] = {"combo": "thermometer/full"}
+        scenes[1]["presentation"] = {"combo": "bignum_cards/full"}
+        reasons = presentation_gate_reasons(scenes, [])
+        self.assertTrue(any("visible_technique_coverage" in r
+                            for r in reasons), reasons)
+        self.assertTrue(any("data_scene_without_visible" in r
+                            for r in reasons), reasons)
+
+    def test_sign_and_semantic_labels(self):
+        from media.meaning_gate import semantic_fact_reasons
+        card = {"text": "老錢包把以太幣分到20個新地址，未確認出售",
+                "text_spec": {"title": "比特幣選擇權選擇權到期",
+                              "lines": ["以太幣淨流出 約1.52億美元",
+                                        "比特幣跌幅 -4.39%"]}}
+        reasons = semantic_fact_reasons(card)
+        self.assertTrue(any("move_mislabeled_as_flow" in r
+                            for r in reasons), reasons)
+        self.assertTrue(any("sign_semantic_mismatch" in r
+                            for r in reasons), reasons)
+        self.assertTrue(any("repeated_phrase" in r for r in reasons),
+                        reasons)
+
+    def test_title_not_truncated_mid_number(self):
+        from media.scene_engine.renderer import _text_spec
+        title = "ETF一週：BTC出9.02億，ETH入4,783萬"
+        spec = _text_spec({"numbers": []}, title)
+        self.assertEqual(spec["title"], title)
+        self.assertNotIn("入4,78", spec["title"].replace("4,783", ""))
+
+    def test_thumbnail_sign_not_reversed(self):
+        from media.main_renderer import script_market_numbers_tagged
+        sdata = {"visual_slides": [{
+            "title": "比特幣跌破4.5萬",
+            "body": "比特幣44,826美元（24小時-4.39%），"
+                    "恐懼貪婪指數14"}],
+            "full_script": "比特幣跌4.39%，恐懼貪婪指數14"}
+        _price, pct, _fng = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(pct.value, -4.39)
+
+    def test_qa_not_checked_blocks_publish_ready(self):
+        import json, tempfile, os
+        from scripts.orchestrator import require_publish_ready
+        report = {
+            "pipeline": "daily", "technical_status": "passed",
+            "publish_ready": True,
+            "post_render_quality_status": "warning",
+            "post_render_quality_audits": {"main": {
+                "status": "warning", "dimension_count": 18,
+                "passed_dimension_count": 4,
+                "not_checked_dimensions": [
+                    "narration_slide_content",
+                    "rendered_scene_relevance",
+                    "visual_design_readability"]}},
+            "outputs": {"main": {"status": "passed"}},
+        }
+        with tempfile.TemporaryDirectory() as td:
+            path = os.path.join(td, "production_qa_report.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(report, f)
+            with self.assertRaises(RuntimeError):
+                require_publish_ready(path, pipeline="daily")
