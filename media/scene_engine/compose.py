@@ -320,9 +320,12 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         {k: scene.get(k) for k in
          ("scene_type", "duration_sec", "text_spec", "chart_spec",
           "bignum_spec", "subject_box", "emphasis_at_sec",
-          "usable_range_sec", "presentation", "presentation_spec")},
+          "usable_range_sec", "presentation", "presentation_spec",
+          # overlay 技巧進 cache key：舊 key 不含技巧，換技巧仍
+          # 重用舊 clip，applied 是假證據（2026-12-22 審計）。
+          "overlay_techniques", "slide_title", "text", "numbers")},
         sort_keys=True, ensure_ascii=False, default=str).encode()
-+ b"|compose-v5-smooth30-no-duplicate").hexdigest()
++ b"|compose-v6-overlay46-coverage").hexdigest()
     hash_path = out_path + ".hash"
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 10000:
         try:
@@ -341,6 +344,40 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
     stages = _stage_overlays(spec, side, width, lines, events, work_dir) \
         if kind in ("video", "photo") else []
     preset = os.environ.get("SCENE_ENCODE_PRESET", "veryfast")
+
+    def technique_overlay():
+        """技巧 overlay PNG＋像素驗證 applied（全幕覆蓋）。
+
+        回傳 (path or None, applied list)。只有真的改變像素的
+        技巧才算 applied（2026-12-22 審計：假證據根因）。
+        """
+        techniques = (scene.get("overlay_techniques")
+                      or (scene.get("presentation") or {})
+                      .get("overlay_techniques") or [])
+        if not techniques:
+            return None, []
+        try:
+            from media.v2_overlay import (
+                DRAWABLE_OVERLAY_TECHNIQUES, apply_v2_overlay_image,
+                changed_pixel_count)
+            ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            applied = []
+            for tech in techniques:
+                if tech not in DRAWABLE_OVERLAY_TECHNIQUES:
+                    continue
+                nxt = apply_v2_overlay_image(ov_img, tech, scene)
+                if changed_pixel_count(ov_img, nxt) > 200:
+                    ov_img, applied = nxt, applied + [tech]
+            if not applied:
+                return None, []
+            path = os.path.join(work_dir, "technique_overlay.png")
+            ov_img.save(path)
+            meta["v2_overlay_applied"] = applied
+            meta["overlay_applied"] = applied
+            return path, applied
+        except Exception as exc:
+            print(f"[Overlay] compose 疊加略過：{exc}")
+            return None, []
 
     def overlay_chain(base_label, first_input_idx):
         """逐階段文字 overlay 淡入＋輕微上滑（easing），數字不硬跳。
@@ -387,6 +424,15 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
                 f"crop={W}:{H}:x='(iw-{W})*{scx:.3f}':"
                 f"y='(ih-{H})*{scy:.3f}',fps={FPS}[v0]")
         ov_inputs, ov_filters, out_label = overlay_chain("v0", 1)
+        _tech_path, _applied = technique_overlay()
+        if _tech_path:
+            _tidx = 1 + len(stages)
+            ov_inputs += ["-loop", "1", "-framerate", str(FPS),
+                          "-i", _tech_path]
+            ov_filters += [
+                f"[{_tidx}:v]format=rgba[tov]",
+                f"[{out_label}][tov]overlay=0:0[vpre]"]
+            out_label = "vpre"
         vf = ";".join([base] + ov_filters
                       + [f"[{out_label}]format=yuv420p[v]"])
         # 素材可用長度不足幕長一半時 stretch 上限 2 倍仍補不滿，
@@ -434,37 +480,13 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         # v2 overlay 必須疊在實際上屏的 presentation frames 上：
         # 先前只畫進 chart.png，而 presentation 幕不使用 chart.png，
         # log 有 [V2Overlay] 但成片看不到（2026-12-21 自檢）。
-        _techniques = (scene.get("overlay_techniques")
-                       or (scene.get("presentation") or {})
-                       .get("overlay_techniques") or [])
+        _tech_path, _applied = technique_overlay()
         _ov_inputs, _ov_filter = [], ""
-        if _techniques:
-            try:
-                from media.v2_overlay import (
-                    V2_TECHNIQUES, apply_v2_overlay_image,
-                    changed_pixel_count)
-                _ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                _applied = []
-                for _tech in _techniques:
-                    if _tech not in V2_TECHNIQUES:
-                        continue  # 非可繪 v2 技巧不假裝 applied
-                    _next = apply_v2_overlay_image(
-                        _ov_img, _tech, scene)
-                    # 像素驗證：真的改變足夠像素才算 applied
-                    # （2026-12-22 日報根因：畫不出卻記 applied）。
-                    if changed_pixel_count(_ov_img, _next) > 200:
-                        _ov_img = _next
-                        _applied.append(_tech)
-                if _applied:
-                    _ov_path = os.path.join(work_dir, "v2_overlay.png")
-                    _ov_img.save(_ov_path)
-                    _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
-                                  "-i", _ov_path]
-                    _ov_filter = (";[1:v]format=rgba[ov];"
-                                  "[bg][ov]overlay=0:0,format=yuv420p[v]")
-                    meta["v2_overlay_applied"] = _applied
-            except Exception as _ov_exc:
-                print(f"[V2Overlay] compose 疊加略過：{_ov_exc}")
+        if _tech_path:
+            _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
+                          "-i", _tech_path]
+            _ov_filter = (";[1:v]format=rgba[ov];"
+                          "[bg][ov]overlay=0:0,format=yuv420p[v]")
         if not _ov_filter:
             _ov_filter = ";[bg]format=yuv420p[v]"
         _run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS),
@@ -496,6 +518,19 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         base = (f"[0:v]zoompan=z='{z}':x='{x}':y='{y}':d={frames}:"
                 f"s={W}x{H}:fps={FPS}[v0]")
         ov_inputs, ov_filters, out_label = overlay_chain("v0", 1)
+        _tech_path, _applied = technique_overlay()
+        if _tech_path:
+            _tidx = 1 + len(stages)
+            ov_inputs += ["-loop", "1", "-framerate", str(FPS),
+                          "-i", _tech_path]
+            ov_filters += [
+                f"[{_tidx}:v]format=rgba[tov]",
+                f"[{out_label}][tov]overlay=0:0[vpre]"]
+            out_label = "vpre"
+        elif scene.get("overlay_applied"):
+            # fallback：chart_png 已在 renderer 疊過並像素驗證
+            meta["overlay_applied"] = list(scene["overlay_applied"])
+            meta["v2_overlay_applied"] = list(scene["overlay_applied"])
         vf = ";".join([base] + ov_filters
                       + [f"[{out_label}]format=yuv420p[v]"])
         _run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", img_path]
