@@ -223,13 +223,13 @@ _ROLE_PALETTES = {
         "badge": "核心破題",
     },
     "tension": {
-        "accent": "#e77d67",
+        "accent": "#f2a18f",
         "accentSoft": "rgba(231,125,103,0.18)",
         "glow": "rgba(231,125,103,0.20)",
         "badge": "風險警訊",
     },
     "counterpoint": {
-        "accent": "#e77d67",
+        "accent": "#f2a18f",
         "accentSoft": "rgba(231,125,103,0.18)",
         "glow": "rgba(231,125,103,0.20)",
         "badge": "反方檢驗",
