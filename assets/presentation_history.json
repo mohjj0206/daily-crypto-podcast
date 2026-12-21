@@ -40,5 +40,14 @@
       "v2_canvas_30fps_scene/overlay",
       "v2_chapter_rail/overlay"
     ]
+  },
+  {
+    "date": "2026年12月22日",
+    "combos": [
+      "thermometer/full",
+      "bignum_cards/left_chart_right_list",
+      "v2_crosstalk_rhythm/overlay",
+      "v2_editorial_callout/overlay"
+    ]
   }
 ]
