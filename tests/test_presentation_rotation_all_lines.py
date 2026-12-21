@@ -11,7 +11,8 @@ from media.presentation_capability import (
     reset_line_episode)
 from media.scene_engine.presentation import ALL_TECHNIQUES
 from presentation_techniques import (
-    LEARNED_TECHNIQUES, choose_overlay_techniques)
+    LEARNED_TECHNIQUES, choose_overlay_techniques,
+    drawable_overlay_techniques)
 
 SPECS = [
     {"series": [{"value": v, "time_label": f"d{i}"}
@@ -79,17 +80,19 @@ class TestAllLinesRotate(unittest.TestCase):
                          f"未用: {sorted(set(ALL_TECHNIQUES)-used_types)}")
 
     def test_overlay_learned_techniques_all_rotate(self):
-        # 每集 3 項：集數隨技巧總數伸縮（21 項需 7 集），
-        # 斷言強度不變——上限集數內全部技巧必須被排到。
+        # overlay 只選可繪 v2 技巧並全部輪替（2026-12-22：非 v2
+        # 技巧畫不出卻記 applied）；其餘技巧仍在盤點、不刪除。
         import math
-        episodes = math.ceil(len(LEARNED_TECHNIQUES) / 3)
+        drawable = drawable_overlay_techniques()
+        episodes = math.ceil(len(drawable) / 3)
         hist, seen = [], set()
         for ep in range(episodes):
             picks = choose_overlay_techniques(hist, count=3)
             self.assertEqual(len(set(picks)), 3)
             seen.update(picks)
             hist.append({"date": str(ep), "combos": picks})
-        self.assertEqual(seen, set(LEARNED_TECHNIQUES))
+        self.assertEqual(seen, set(drawable))
+        self.assertLess(len(drawable), len(LEARNED_TECHNIQUES))
 
     def test_beginner_miaodong_have_own_subsets(self):
         self.assertEqual(set(line_techniques("beginner")),
