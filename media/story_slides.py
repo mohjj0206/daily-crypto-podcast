@@ -606,11 +606,13 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
             raise ValueError("不支援的人工素材版型：" + requested_position)
         if len({item[2] for item in manual_windows}) > 1:
             raise ValueError("同一幕的多筆人工素材必須使用相同畫面版型")
-        for previous, current in zip(manual_windows, manual_windows[1:]):
-            if current[0] < previous[1] - 0.05:
-                raise ValueError(
-                    "同一幕的人工素材顯示時間重疊：" + previous[3] + " / " + current[3]
-                )
+        # duration 拉滿該段口播時估計秒數可能略超實際語速：
+        # 以下一素材起點截斷，不再整幕 fail（與 revideo_renderer 同步）。
+        manual_windows = [
+            (start, min(end, manual_windows[index + 1][0]) if index + 1 < len(manual_windows) else end, pos, mid)
+            for index, (start, end, pos, mid) in enumerate(manual_windows)
+        ]
+        _clamped_end = {mid: end for _start, end, _pos, mid in manual_windows}
         panel_items = []
         for manual_index, manual in enumerate(manual_assets):
             manual_path = str(manual.get("path") or "").strip()
@@ -634,6 +636,9 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
                 float(manual.get("duration_seconds") or 8),
                 max(0.5, float(slide_duration) - start_at),
             ))
+            _end_cap = _clamped_end.get(str(manual.get("id") or "unknown"))
+            if _end_cap is not None:
+                duration = max(0.5, min(duration, _end_cap - start_at))
             classes = ["book-manual-image-window"]
             if manual.get("position") == "left":
                 classes.append("book-manual-image--left")
