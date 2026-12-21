@@ -10,8 +10,8 @@ from collections import Counter
 from media.presentation_capability import (
     LEARNED_TECHNIQUES, choose_for_line, reset_line_episode)
 from presentation_techniques import (
-    draw_emphasis, keyword_sync_reveal, simplified_redraw_plan,
-    storyboard_alignment_check)
+    draw_emphasis, drawable_overlay_techniques, keyword_sync_reveal,
+    simplified_redraw_plan, storyboard_alignment_check)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = {"series": [{"value": v} for v in [44, 45, 43, 46, 47]]}
@@ -54,7 +54,8 @@ class TestOverlayWiredIntoProduction(unittest.TestCase):
         reset_line_episode("daily")
         hist, seen = [], Counter()
         import math
-        for ep in range(math.ceil(len(LEARNED_TECHNIQUES) / 3) + 2):
+        for ep in range(math.ceil(
+                len(drawable_overlay_techniques()) / 3) + 2):
             combos = []
             for _ in range(3):
                 pick = choose_for_line("daily", SPEC, history=hist)
@@ -65,8 +66,8 @@ class TestOverlayWiredIntoProduction(unittest.TestCase):
                 combos += [pick["combo"], f"{t}/overlay"]
             hist.append({"date": f"sim-{ep}", "combos": combos})
             reset_line_episode("daily")
-        # 集數隨技巧池成長（2026-12-20 v2 加入後 32 項）：全被排到、分布不霸榜
-        self.assertEqual(set(seen), set(LEARNED_TECHNIQUES))
+        # overlay 只排可繪 v2 技巧（2026-12-22）；全被排到、不霸榜
+        self.assertEqual(set(seen), set(drawable_overlay_techniques()))
         self.assertLessEqual(max(seen.values()), 6)
 
 
