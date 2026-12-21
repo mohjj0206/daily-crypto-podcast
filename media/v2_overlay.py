@@ -399,8 +399,21 @@ def apply_v2_overlay_image(img, technique, scene=None):
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 
+def changed_pixel_count(before, after) -> int:
+    """兩張同尺寸圖的像素差異數（overlay 是否真的畫上去）。"""
+    if before.size != after.size:
+        return 0
+    a = before.convert("RGBA")
+    b = after.convert("RGBA")
+    return sum(1 for x, y in zip(a.getdata(), b.getdata()) if x != y)
+
+
 def apply_v2_overlay_png(png_path, techniques, scene=None) -> bool:
-    """對 PNG 檔套用第一個 v2 技巧（同幕一技巧），成功回 True。"""
+    """對 PNG 檔套用第一個可繪 v2 技巧，像素驗證通過才回 True。
+
+    非 v2 技巧畫不出來：直接回 False，不存檔、不假裝 applied
+    （2026-12-22 日報根因）。
+    """
     tech = next((t for t in (techniques or [])
                  if t in V2_TECHNIQUES), None)
     if not tech or not png_path:
@@ -408,7 +421,11 @@ def apply_v2_overlay_png(png_path, techniques, scene=None) -> bool:
     try:
         from PIL import Image
         with Image.open(png_path) as im:
-            out = apply_v2_overlay_image(im, tech, scene)
+            base = im.copy()
+            out = apply_v2_overlay_image(base, tech, scene)
+            if changed_pixel_count(base, out) <= 200:
+                print(f"[V2Overlay] {tech} 像素驗證未過，不記 applied")
+                return False
             out.save(png_path)
         print(f"[V2Overlay] {tech} -> {png_path}")
         return True
