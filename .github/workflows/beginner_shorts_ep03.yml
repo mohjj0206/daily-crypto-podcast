@@ -36,10 +36,10 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
           SHORTS_PATH: beginner_ep03_shorts.mp4
-          SHORTS_TITLE: '證件少一張就會被退件？MAX實名認證開戶前先看 #Shorts'
+          SHORTS_TITLE: 'MAX開戶等3-5天？證件拍錯重排隊 #Shorts'
           SHORTS_DESCRIPTION: |-
-            完整第3堂主片：https://www.youtube.com/watch?v=xKonlpXeVoY
-            比特幣新手10堂課 第3堂｜台灣交易所開戶：MAX實名認證全流程，證件準備與審核天數。
+            完整第3堂主片：https://www.youtube.com/watch?v=MAIN_VIDEO_ID
+            比特幣新手10堂課 第3堂｜MAX開戶要等幾天？證件拍錯重排隊，實名認證一次做對。
             教育分享，非投資建議。幣圈報報 · 以太喵陪你慢慢學。
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
