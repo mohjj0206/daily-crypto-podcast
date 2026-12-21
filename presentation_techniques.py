@@ -244,6 +244,9 @@ def eligible_overlay_techniques(scene=None, spec=None,
     flow = etf or any(w in text for w in ("資金", "費率", "搬移", "轉移"))
     indicator = fear or any(w in text for w in (
         "指數", "rsi", "mvrv", "指標", "費率"))
+    cold_wallet = bool(ctx.get("is_cold_wallet")) or any(
+        w in text for w in ("冷錢包", "熱錢包", "助記詞", "盲簽",
+                            "地址投毒", "硬體錢包"))
     rules = {
         "v2_fear_gauge": fear and ctx["index_value"] is not None,
         "v2_psychology_gauge": fear and ctx["index_value"] is not None,
@@ -254,6 +257,9 @@ def eligible_overlay_techniques(scene=None, spec=None,
         "v2_sol_cycle_chart": sol and ctx["n_series"] >= 2,
         "v2_sol_timeline": sol and (ctx["has_date"]
                                     or ctx["n_series"] >= 3),
+        "v2_cw_protection_boundary": cold_wallet,
+        "v2_cw_address_anatomy": cold_wallet,
+        "v2_cw_signature_types": cold_wallet,
         "v2_laomo_gesture_tvcard": laomo,
         "v2_laomo_desk": laomo,
         "v2_shorts_9x16_frame": vertical,
@@ -345,10 +351,11 @@ def simulate_overlay_rotation(episodes: int = 30, per_episode: int = 3,
     """
     from collections import Counter
     rich = {"is_solana": True, "is_laomo": True, "is_vertical": True,
-            "is_index": True, "dual_host": True}
+            "is_index": True, "dual_host": True,
+            "is_cold_wallet": True}
     rich.update(context or {})
     scene = {"text": "恐懼貪婪指數14，ETF資金流出，Solana老莫分析，"
-                     "12月23日選擇權到期",
+                     "12月23日選擇權到期，冷錢包盲簽防護",
              "slide_title": "市場情緒", "speaker": "female",
              "scene_type": "chart",
              "numbers": [{"label": "恐懼貪婪指數", "value": 14,
