@@ -60,7 +60,9 @@ def test_technique_frames_html_marks_technique():
 def _scene(scene_type, duration, combo=None):
     scene = {"scene_type": scene_type, "duration_sec": duration,
              "asset_id": "a" if scene_type in ("video", "photo") else None,
-             "numbers": [], "shown_numbers": []}
+             "numbers": [], "shown_numbers": [],
+             # 2026-12-22 覆蓋率閘門：素材幕也要有可見技巧（overlay）
+             "overlay_techniques": ["full_frame_material"]}
     if combo:
         scene["presentation"] = {"combo": combo}
     return scene
