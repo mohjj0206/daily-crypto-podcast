@@ -105,3 +105,14 @@ ASSET_CATALOG 更新（474 檔）。
 
 規則適配：builder 統一語速 pitch +0Hz；Solana 腳本數據未查證，
 公開前逐項查證、不得原樣發布；生成圖標示意非實拍；無上傳預設變更。
+
+## Scriptwriting & Storytelling Standard
+
+- **Scriptwriting & Human-Resonant Storytelling Rules**: See [`docs/STORYTELLING_RESONANCE_RULES.md`](./STORYTELLING_RESONANCE_RULES.md) (10-rule Brain Bro–inspired multi-perspective storytelling standard & 6-point pre-script QA checklist).
+
+## Self-Learning Craft Playbook & Evolution Archive
+
+- **YouTube Craft Playbook (Cycles 1–5)**: See [`docs/YOUTUBE_CRAFT_PLAYBOOK.md`](./YOUTUBE_CRAFT_PLAYBOOK.md) — integrated 7 golden production rules, retired anti-patterns, per-cycle study notes (10 new videos per cycle), and the Brain Bro human-resonant storytelling rules.
+- **Cycle 5 Learning Report (2026-12-21 noon)**: See [`docs/evolution/CYCLE5_20261221_REPORT.md`](./evolution/CYCLE5_20261221_REPORT.md) — studied videos, candidate `v2.5` upgrades, QA results (4.5/10, below the 7.0/10 baseline, so not merged into production) and defects carried to Cycle 6.
+- **Studied-Video Dedup Ledger**: See [`docs/evolution/studied_videos_registry.json`](./evolution/studied_videos_registry.json) — 60 unique studied video IDs (Baseline Rounds 1–10 + Cycles 1–5) used to keep each cycle's research non-overlapping.
+- **Cycle 5 Opt-in Visual Templates (`video_engine_v2/evolution_templates_v5.py`)**: `v2_psychology_gauge` and `v2_evidence_board` (HTML scenes in [`video_engine_v2/scenes_evolution_v5.html`](../video_engine_v2/scenes_evolution_v5.html), rendered by [`video_engine_v2/render_evolution_v5.mjs`](../video_engine_v2/render_evolution_v5.mjs) via `render_html_templates()`), plus `render_laomo_desk_v2()` (Laomo TV card inset ~4% inside the bezel, LIVE tag inside the TV header, native 30fps). Archived as a reusable library only; no production builder imports it, and the sparse `v2_dual_contradiction` split-screen variant is intentionally excluded. Smoke render: `python3 -m video_engine_v2.evolution_templates_v5 --out-dir /tmp/evo_v5_smoke`.

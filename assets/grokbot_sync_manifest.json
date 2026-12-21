@@ -1,10 +1,10 @@
 {
  "source_repo": "mohjj0206/daily-crypto-podcast-grokbot",
  "source_branch": "feat/vtuber-30fps-engine-v2",
- "source_commit": "55451ab",
+ "source_commit": "03d9b01",
  "base_commit": "f23239f",
  "synced": "2026-12-21",
- "approved_by": "Mo 2026-12-21 10:06 CST 同意複製並執行這批新增",
+ "approved_by": "Mo 2026-12-21 16:07 CST 同意複製並執行這批新增",
  "files": [
   {
    "path": ".github/workflows/daily_report_v2.yml",
@@ -555,6 +555,61 @@
    "path": "video_engine_v2/sol_visuals.py",
    "status": "cycle4",
    "bytes": 15612
+  },
+  {
+   "path": "presentation_techniques.py",
+   "status": "added",
+   "bytes": 14234
+  },
+  {
+   "path": "tests/test_grok_cycle5.py",
+   "status": "added",
+   "bytes": 1191
+  },
+  {
+   "path": "media/v2_overlay.py",
+   "status": "added",
+   "bytes": 20211
+  },
+  {
+   "path": "docs/GROKBOT_TECHNIQUE_PLAYBOOK.md",
+   "status": "added",
+   "bytes": 7006
+  },
+  {
+   "path": "docs/YOUTUBE_CRAFT_PLAYBOOK.md",
+   "status": "added",
+   "bytes": 47432
+  },
+  {
+   "path": "docs/evolution/CYCLE5_20261221_REPORT.md",
+   "status": "added",
+   "bytes": 9308
+  },
+  {
+   "path": "docs/evolution/studied_videos_registry.json",
+   "status": "added",
+   "bytes": 6871
+  },
+  {
+   "path": "video_engine_v2/build_sol_ep02_shorts.py",
+   "status": "added",
+   "bytes": 40435
+  },
+  {
+   "path": "video_engine_v2/evolution_templates_v5.py",
+   "status": "added",
+   "bytes": 12684
+  },
+  {
+   "path": "video_engine_v2/render_evolution_v5.mjs",
+   "status": "added",
+   "bytes": 5408
+  },
+  {
+   "path": "video_engine_v2/scenes_evolution_v5.html",
+   "status": "added",
+   "bytes": 70252
   }
  ],
  "notes": "生成示意標示意非實拍;主播clips耳機未逐幀驗收opt-in不換正式主播;好書EP03只移植不製作;eth腳本未查證公開前逐項查證;pipeline保留我方regex與html預設",

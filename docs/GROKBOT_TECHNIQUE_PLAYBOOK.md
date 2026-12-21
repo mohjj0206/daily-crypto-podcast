@@ -111,3 +111,11 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
 - sol_visuals 五場景入 v2_overlay 輪替池（見 VIDEO_ENGINE_V2.md）。
 - mci30 clips 耳位未符一前一後，opt-in 整幅不去背，不換正式主播。
 - Solana 腳本未查證，公開前逐項查證。
+
+## §12 Cycle 5（03d9b01，2026-12-21）v5 模板+Shorts builder
+- v2_psychology_gauge/v2_evidence_board/v2_laomo_desk 入
+  v2_overlay 輪替池（日報/新手/好書/Shorts 共用，只增不刪）；
+  數字只用查證值，老莫整幅不去背。
+- Solana EP02 9:16 companion Shorts builder 已移植；pitch 統一
+  +0Hz、mci30 主播 opt-in（耳位未符不換正式主播）、腳本數字
+  公開前逐項查證。Cycles 1-5 playbook/ledger 入 docs。

@@ -1,0 +1,283 @@
+{
+  "description": "幣圈報報 self-learning studied-video dedup ledger (synced from /workspace/youtube_craft_playbook.md)",
+  "cycles": [
+    {
+      "cycle": "Baseline（Rounds 1–10，2026-12-19，詳見 `/workspace/evolution_10x/evolution_log.md`）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "iKsO0ZlK5GM",
+          "channel": "一起學投資 | Investors TW"
+        },
+        {
+          "video_id": "20BEJouWBgY",
+          "channel": "ColdFusion"
+        },
+        {
+          "video_id": "9pJjtEeq-N4",
+          "channel": "Whiteboard Crypto"
+        },
+        {
+          "video_id": "K8AvTDdhdog",
+          "channel": "志祺七七"
+        },
+        {
+          "video_id": "Oz9zw7-_vhM",
+          "channel": "Johnny Harris"
+        },
+        {
+          "video_id": "H5jPJQ5cVGU",
+          "channel": "The Plain Bagel"
+        },
+        {
+          "video_id": "3QpdU9LS540",
+          "channel": "Bloomberg Originals"
+        },
+        {
+          "video_id": "On-B0WGqOZ0",
+          "channel": "Coin Bureau"
+        },
+        {
+          "video_id": "w3EYKuFGJ5c",
+          "channel": "James Jani"
+        },
+        {
+          "video_id": "y_b2BL8tViw",
+          "channel": "科技浪 ft. 腦哥 Chill塊鏈"
+        }
+      ]
+    },
+    {
+      "cycle": "Cycle 1（2026-12-20 早晨場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "Nj1tPVI7T1k",
+          "channel": "一起學投資 | Investors TW"
+        },
+        {
+          "video_id": "wEk_EUFVfSc",
+          "channel": "腦哥 Chill塊鏈"
+        },
+        {
+          "video_id": "aZHAWKSQXH4",
+          "channel": "志祺七七 ft. 邦妮區塊鏈"
+        },
+        {
+          "video_id": "RYs_mEQ5ZX4",
+          "channel": "Benjamin Cowen"
+        },
+        {
+          "video_id": "2WvyOmQ1zzQ",
+          "channel": "Coin Bureau"
+        },
+        {
+          "video_id": "W15A7Lf0_fI",
+          "channel": "ColdFusion"
+        },
+        {
+          "video_id": "NLtnm_bRzPw",
+          "channel": "Vox"
+        },
+        {
+          "video_id": "x1_a20ZDBlU",
+          "channel": "MagnatesMedia"
+        },
+        {
+          "video_id": "8xzINLykprA",
+          "channel": "Wendover Productions"
+        },
+        {
+          "video_id": "d7SVsqg4Jzk",
+          "channel": "PolyMatter"
+        }
+      ]
+    },
+    {
+      "cycle": "Cycle 2（2026-12-20 午間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "_YEWG7SBqC0",
+          "channel": "邦妮區塊鏈 Bonnie Blockchain"
+        },
+        {
+          "video_id": "8rd4-uNkGhs",
+          "channel": "柴鼠兄弟 ZRBros"
+        },
+        {
+          "video_id": "DyAJtcHJe-A",
+          "channel": "腦哥 Chill塊鏈"
+        },
+        {
+          "video_id": "8TdPg5AFx4M",
+          "channel": "Nick 美股咖啡館"
+        },
+        {
+          "video_id": "dM8DAIAx124",
+          "channel": "Bloomberg Originals"
+        },
+        {
+          "video_id": "q5phNb97WNY",
+          "channel": "Bloomberg Originals"
+        },
+        {
+          "video_id": "JMObz0Dgq7M",
+          "channel": "Johnny Harris"
+        },
+        {
+          "video_id": "BgCgauWVTs0",
+          "channel": "Finematics"
+        },
+        {
+          "video_id": "SbUkmysgXFs",
+          "channel": "How Money Works"
+        },
+        {
+          "video_id": "1HmGLV46L60",
+          "channel": "Economics Explained"
+        }
+      ]
+    },
+    {
+      "cycle": "Cycle 3（2026-12-20 晚間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "84TtdEOZFJw",
+          "channel": "G MONEY（游庭皓）"
+        },
+        {
+          "video_id": "ayGJmKcLBlo",
+          "channel": "清流君"
+        },
+        {
+          "video_id": "Xd_qfASeEFE",
+          "channel": "PanSci 泛科學"
+        },
+        {
+          "video_id": "qsW4PnfQJ80",
+          "channel": "曾博恩 ft. 腦哥"
+        },
+        {
+          "video_id": "bBC-nXj3Ng4",
+          "channel": "3Blue1Brown"
+        },
+        {
+          "video_id": "AfmBdKoqq1o",
+          "channel": "Coffeezilla"
+        },
+        {
+          "video_id": "Y75duRIVflM",
+          "channel": "Patrick Boyle"
+        },
+        {
+          "video_id": "Tt_3e482Pn0",
+          "channel": "The Plain Bagel ft. Ben Felix"
+        },
+        {
+          "video_id": "g6UanVOv7lc",
+          "channel": "The Economist"
+        },
+        {
+          "video_id": "F3QpgXBtDeo",
+          "channel": "Kurzgesagt – In a Nutshell"
+        }
+      ]
+    },
+    {
+      "cycle": "Cycle 4（2026-12-21 早間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "0u4NY-YtVII",
+          "channel": "fern"
+        },
+        {
+          "video_id": "5Wq0yv73NpY",
+          "channel": "PolyMatter"
+        },
+        {
+          "video_id": "inI0SC3Zj4A",
+          "channel": "Patrick Boyle"
+        },
+        {
+          "video_id": "qlKx8uc_ppU",
+          "channel": "Vox"
+        },
+        {
+          "video_id": "i2dYqbJi2-g",
+          "channel": "Coin Bureau"
+        },
+        {
+          "video_id": "LW25UfcDZrc",
+          "channel": "一起學投資 | Investors TW"
+        },
+        {
+          "video_id": "ApR2m1-rrmA",
+          "channel": "志祺七七"
+        },
+        {
+          "video_id": "ySFqJv-htIE",
+          "channel": "邦妮區塊鏈 Bonnie Blockchain"
+        },
+        {
+          "video_id": "E64cTPnojWc",
+          "channel": "柴鼠兄弟 ZRBros"
+        },
+        {
+          "video_id": "FoJp-pM0R5o",
+          "channel": "Bloomberg Television"
+        }
+      ]
+    },
+    {
+      "cycle": "Cycle 5（2026-12-21 午間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "CzbBi0agLNg",
+          "channel": "Coffeezilla"
+        },
+        {
+          "video_id": "-Rr3o1S-SQk",
+          "channel": "How Money Works"
+        },
+        {
+          "video_id": "Qk6AuhfjvTk",
+          "channel": "Economics Explained"
+        },
+        {
+          "video_id": "E7x0GATHDac",
+          "channel": "Finematics"
+        },
+        {
+          "video_id": "E_VKZ6dzauo",
+          "channel": "Johnny Harris"
+        },
+        {
+          "video_id": "B5iIbdCpjCc",
+          "channel": "腦哥 Chill塊鏈"
+        },
+        {
+          "video_id": "7FXOUkCMzDQ",
+          "channel": "游庭皓的財經皓角"
+        },
+        {
+          "video_id": "czBAyrsIKAc",
+          "channel": "清流君"
+        },
+        {
+          "video_id": "fx-TwzI5vhA",
+          "channel": "科技浪"
+        },
+        {
+          "video_id": "NXMxWERiVak",
+          "channel": "邦妮區塊鏈 Bonnie Blockchain"
+        }
+      ]
+    }
+  ],
+  "total_indexed": 60,
+  "unique_ids": 60
+}

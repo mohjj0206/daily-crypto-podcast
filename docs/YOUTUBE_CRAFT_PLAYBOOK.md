@@ -1,0 +1,355 @@
+# 幣圈報報｜YouTube 製片工藝黃金手冊（YouTube Craft Playbook）
+
+> **維護原則（防退化核心）**：只做「整合與精煉」，絕不無腦堆砌。每輪研究 10 支新片後，僅保留能透過 `videoReview` 客觀驗證優於上一代的 2–3 項升級，並主動淘汰冗餘／衝突的舊規則。
+> **最新基準版本**：`video_engine_v2` (v2.3 / Speaker-Bound 30fps VTuber + Editorial Callout + Frontier Curve — 2026-12-20 晚間進化版｜Cycle 3 `videoReview` 已驗收通過）
+> **最新基準評分**：Cycle 3 `videoReview` **`7.0 / 10`**（較 Cycle 2 的 5.5/10 提升 +1.5 分，Pass 1 一次過關）｜歷史參考：Rounds 1–10 終極里程碑 `9.1 / 10`（63.8s / 21鏡 / 3.04s切 / -14.39 LUFS / 0黑幀）
+
+---
+
+## 最新整合版製片黃金法則（精煉固定版）
+
+1. **0–5 秒極速鉤子（Clash-First Hook｜零老派彩條）**：以 3D 電影感開場＋反差數據或具象空間尺度衝擊（`v2_scale_metaphor`）在 5 秒內拋出核心矛盾（絕不先唸開場白、絕不放靜態封面、**嚴禁任何 SMPTE 彩條／TV 無訊號／紅白靜態雜訊過場**）。
+2. **2.5–3.2 秒緊湊切鏡 & 程式碼強制唯一性**：全片維持 **2.5–3.2s/切** 緊湊節奏，禁用靜態 PPT 矩形框；所有數據圖表採用 **30fps 連續緩動插值（`easeOutCubic` / `easeOutQuart`）** 搭配緩推鏡與頂部章節進度條（`drawChapterRail`）。`pipeline.py` 於建置期強制攔截重複 B-roll／照片／VTuber 片段與同背景主播連播。
+3. **虛實無縫混剪（4 媒材強制輪轉＋老莫數據台）**：以「3D 電影 B-roll → 調查證據板／權威語錄（`v2_evidence_board` / `v2_quote_impact`）→ 無框 30fps 動態圖表與情緒儀表（`v2_psychology_gauge` / `v2_flow_chain` / `v2_dual_contradiction` / `v2_scale_metaphor` / `v2_frontier_curve`）→ 說話者綁定 30fps AI 主播（`dual`＋`solo` 混切）＋毫米級透視貼合老莫廣播台（`laomo_desk_v2`，狀態標內嵌電視框、零右上遮擋）→ 數據重擊金句（`v2_kpi_slam`）」交替推進，零單調疲乏。
+4. **嚴格說話者綁定 30fps AI VTuber（貓左狗右・零貼皮・零波紋）**：全面升級採用 `speaker_vtuber.py` 與 `assets/vtuber_speaker_bound_clips/`（16 支 1080p30 solo/dual 原生 AI 片段），建置期強制校驗 `shot.speaker == beat.speaker`；雙人鏡套用平滑亮度焦點（說話半邊 `+6%`／聽者 `-24%`）與微緩推鏡，僅說話者張嘴與手勢、聽者閉嘴自然反應，嚴禁 2D 嘴型補丁、紙片晃動與音波圖示。
+5. **雙軌字幕與 TTS 數字架構（`text_tracks.py`）**：螢幕字幕一律使用阿拉伯數字與標準符號（如 `$22.0T`、`$3.13億`、`-15.2%`、`11.5倍`、`2026年 $98,000`），口播 TTS 軌則自動展開為明確中文讀法（「點」「美元」「億」「萬」「百分之」），確保零漏單位、零誤讀小數。
+6. **語音與視覺毫秒級咬合（WordBoundary ±33ms）＋ 相聲停頓與色彩紀律**：所有滾動數字落地、流向終端徽章、語錄 KPI 與 Slam／Whoosh／Rimshot 音效鎖定 Edge-TTS `WordBoundary` 關鍵字；冷面吐槽前預留 `0.12–0.15s` 呼吸停頓讓包袱落地；單鏡嚴格遵守 Vox × PolyMatter 雙語義色碼與低噪負空間留白。
+7. **硬體級音畫交付標準**：1920×1080 @ 30fps、整合響度 `-14.0 ± 0.5 LUFS`、0 黑幀、手機可讀大字 ASS 字幕（`outro.mp3` 嚴格接在最後一句口播之後）。
+
+---
+
+## 已研究 YouTube 影片去重索引（共 60 支，另有腦哥專項 2 支新片）
+
+### Baseline（Rounds 1–10，2026-12-19，詳見 `/workspace/evolution_10x/evolution_log.md`）
+- `iKsO0ZlK5GM` — 一起學投資 | Investors TW
+- `20BEJouWBgY` — ColdFusion
+- `9pJjtEeq-N4` — Whiteboard Crypto
+- `K8AvTDdhdog` — 志祺七七
+- `Oz9zw7-_vhM` — Johnny Harris
+- `H5jPJQ5cVGU` — The Plain Bagel
+- `3QpdU9LS540` — Bloomberg Originals
+- `On-B0WGqOZ0` — Coin Bureau
+- `w3EYKuFGJ5c` — James Jani
+- `y_b2BL8tViw` — 科技浪 ft. 腦哥 Chill塊鏈
+
+### Cycle 1（2026-12-20 早晨場，10 支）
+- `Nj1tPVI7T1k` — 一起學投資 | Investors TW
+- `wEk_EUFVfSc` — 腦哥 Chill塊鏈
+- `aZHAWKSQXH4` — 志祺七七 ft. 邦妮區塊鏈
+- `RYs_mEQ5ZX4` — Benjamin Cowen
+- `2WvyOmQ1zzQ` — Coin Bureau
+- `W15A7Lf0_fI` — ColdFusion
+- `NLtnm_bRzPw` — Vox
+- `x1_a20ZDBlU` — MagnatesMedia
+- `8xzINLykprA` — Wendover Productions
+- `d7SVsqg4Jzk` — PolyMatter
+
+### Cycle 2（2026-12-20 午間場，10 支）
+- `_YEWG7SBqC0` — 邦妮區塊鏈 Bonnie Blockchain
+- `8rd4-uNkGhs` — 柴鼠兄弟 ZRBros
+- `DyAJtcHJe-A` — 腦哥 Chill塊鏈
+- `8TdPg5AFx4M` — Nick 美股咖啡館
+- `dM8DAIAx124` — Bloomberg Originals
+- `q5phNb97WNY` — Bloomberg Originals
+- `JMObz0Dgq7M` — Johnny Harris
+- `BgCgauWVTs0` — Finematics
+- `SbUkmysgXFs` — How Money Works
+- `1HmGLV46L60` — Economics Explained
+
+### Cycle 3（2026-12-20 晚間場，10 支）
+- `84TtdEOZFJw` — G MONEY（游庭皓）
+- `ayGJmKcLBlo` — 清流君
+- `Xd_qfASeEFE` — PanSci 泛科學
+- `qsW4PnfQJ80` — 曾博恩 ft. 腦哥
+- `bBC-nXj3Ng4` — 3Blue1Brown
+- `AfmBdKoqq1o` — Coffeezilla
+- `Y75duRIVflM` — Patrick Boyle
+- `Tt_3e482Pn0` — The Plain Bagel ft. Ben Felix
+- `g6UanVOv7lc` — The Economist
+- `F3QpgXBtDeo` — Kurzgesagt – In a Nutshell
+
+
+### Cycle 4（2026-12-21 早間場，10 支）
+- `0u4NY-YtVII` — fern
+- `5Wq0yv73NpY` — PolyMatter
+- `inI0SC3Zj4A` — Patrick Boyle
+- `qlKx8uc_ppU` — Vox
+- `i2dYqbJi2-g` — Coin Bureau
+- `LW25UfcDZrc` — 一起學投資 | Investors TW
+- `ApR2m1-rrmA` — 志祺七七
+- `ySFqJv-htIE` — 邦妮區塊鏈 Bonnie Blockchain
+- `E64cTPnojWc` — 柴鼠兄弟 ZRBros
+- `FoJp-pM0R5o` — Bloomberg Television
+
+### Cycle 5（2026-12-21 午間場，10 支）
+- `CzbBi0agLNg` — Coffeezilla
+- `-Rr3o1S-SQk` — How Money Works
+- `Qk6AuhfjvTk` — Economics Explained
+- `E7x0GATHDac` — Finematics
+- `E_VKZ6dzauo` — Johnny Harris
+- `B5iIbdCpjCc` — 腦哥 Chill塊鏈
+- `7FXOUkCMzDQ` — 游庭皓的財經皓角
+- `czBAyrsIKAc` — 清流君
+- `fx-TwzI5vhA` — 科技浪
+- `NXMxWERiVak` — 邦妮區塊鏈 Bonnie Blockchain
+
+---
+
+## Cycle 1 — 2026-12-20 早晨場（08:16 UTC+8）
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 觀看數 / 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | 一起學投資 | Investors TW | 黃金瘋漲、比特幣裝死：『數位黃金』真的失效了？ | 5,595 / 12:17 | https://www.youtube.com/watch?v=Nj1tPVI7T1k | 開場 5 秒雙資產反差對撞 Hook（黃金狂飆 vs BTC 盤整） |
+| 2 | 腦哥 Chill塊鏈 | 比特幣抗量子大進展！幣圈有機會觸底反彈嗎? | 幣圈週報 | 80,108 / 30:47 | https://www.youtube.com/watch?v=wEk_EUFVfSc | 技術催化劑→市場心理→操作節奏的漏斗式週報結構 |
+| 3 | 志祺七七 | 比特幣成了美國戰略儲備！加密貨幣真的會變成新未來嗎？ ft. 邦妮區塊鏈 EP 270 | 455,329 / 27:45 | https://www.youtube.com/watch?v=aZHAWKSQXH4 | 雙人對話「追問升級」節奏（代表觀眾吐槽與層層拆解） |
+| 4 | Benjamin Cowen | Bitcoin: The Calm Before The Storm? | 124,955 / 18:10 | https://www.youtube.com/watch?v=RYs_mEQ5ZX4 | 單一高信噪比週期圖表＋冷靜數據判讀 |
+| 5 | Coin Bureau | Ethereum's Wall Street Takeover | 103,980 / 25:11 | https://www.youtube.com/watch?v=2WvyOmQ1zzQ | 華爾街→L2→ETH 結算層三段式連貫系統視圖 |
+| 6 | ColdFusion | Where Did Bitcoin Come From? – The True Story | 2,902,605 / 23:25 | https://www.youtube.com/watch?v=W15A7Lf0_fI | 紀實時間軸進度指示＋3D 隱喻銜接，快切不迷航 |
+| 7 | Vox | Why can’t prices just stay the same? | 2,514,941 / 07:31 | https://www.youtube.com/watch?v=NLtnm_bRzPw | 嚴格語義色碼（一概念一色）＋負空間降噪排版 |
+| 8 | MagnatesMedia | J.P. Morgan: The Man Who Owned America | 4,380,442 / 18:54 | https://www.youtube.com/watch?v=x1_a20ZDBlU | 2.5D 視差深度＋連續緩推鏡＋重擊音效踩點 |
+| 9 | Wendover Productions | Money’s Mostly Digital, So Why Is Moving It So Hard? | 3,786,575 / 20:18 | https://www.youtube.com/watch?v=8xzINLykprA | 金融管線動態光流（Flow-Rail）視覺化吞吐與瓶頸 |
+| 10 | PolyMatter | China’s Fundamental Economic Problem | 1,503,140 / 14:55 | https://www.youtube.com/watch?v=d7SVsqg4Jzk | 極簡高反差動態字體＋低噪編輯質感，凸顯核心論點 |
+
+### Cycle 1 小樣實測與 `videoReview` 客觀稽核結果
+- **小樣路徑**：`/workspace/daily_evolution/20261220_08/evo_20261220_08.mp4`
+- **硬體規格**：`1920×1080 @ 30fps`｜`37.09s`｜`10 鏡（平均 3.71s/切）`｜`-14.5 LUFS`｜`0 黑幀`
+- **`videoReview` 評分**：`4.0 / 10`（抓出 `s04+s05` 同背景連播與彩條老派問題 → 已於 Cycle 2 徹底修正）。
+
+---
+
+## Cycle 2 — 2026-12-20 午間場（13:11 UTC+8）
+
+> **研究工具說明**：本輪呼叫 TubeAlfred MCP 時回傳 `402 insufficient_credits`（帳戶剩餘 0 點），已改以公開網頁搜尋與 YouTube 頁面擷取（含 7 支完整逐字稿分析）完成 10 支全新影片深度研究。
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | 邦妮區塊鏈 Bonnie Blockchain | 「以太坊」全爭議超精彩分析！別當傻子了！元老級人物現身說法！ | 1:08:46 | https://www.youtube.com/watch?v=_YEWG7SBqC0 | 正反爭議直球對決框架：先講出市場最尖銳的空頭質疑，再用數據反拆 |
+| 2 | 柴鼠兄弟 ZRBros | 5月聯電狂飆救了一票高股息🚀 00919連13季亮燈太強🔴 00403A一進榜破百萬再破記錄 [國民ETF人氣榜2026年6月號] | 21:39 | https://www.youtube.com/watch?v=8rd4-uNkGhs | 高識別章節路標＋紅綠語義色碼排行榜視覺層級 |
+| 3 | 腦哥 Chill塊鏈 | 比特幣下跌的關鍵元凶竟然是他？｜幣圈週報 | 26:43 | https://www.youtube.com/watch?v=DyAJtcHJe-A | 「單一元凶懸疑揭曉」敘事鉤子＋突發總經時效張力 |
+| 4 | Nick 美股咖啡館 | 我剛花了一百多萬買入四檔股票：熊市買股瘋了嗎？ | 19:02 | https://www.youtube.com/watch?v=8TdPg5AFx4M | 第一人稱真金白銀具體金額＋精確回調百分比（-15%）建立代入感 |
+| 5 | Bloomberg Originals | From Bitcoin to DeFi (in 12 Short Years) | 24:13 | https://www.youtube.com/watch?v=dM8DAIAx124 | 12 年歷史高速壓縮時間軸（Milestone Scrub）＋ $3T 里程碑節點推進 |
+| 6 | Bloomberg Originals | Dubai’s Billion-Dollar Crypto Underworld (Correct) | 16:58 | https://www.youtube.com/watch?v=q5phNb97WNY | 冷開場衝突金句 → 雙面反差裂解（表面光鮮 vs 鏈上／真實數據真相） |
+| 7 | Johnny Harris | Gold Explained, Finally | 32:15 | https://www.youtube.com/watch?v=JMObz0Dgq7M | **實體空間尺度隱喻（Giant Cube）**＋打擊樂／Whoosh 音效踩點，讓抽象兆元數字一眼看懂 |
+| 8 | Finematics | Ethereum LAYER 2 SCALING Explained (Rollups, Plasma, Channels, Sidechains) | 10:38 | https://www.youtube.com/watch?v=BgCgauWVTs0 | 極簡深底模組化架構圖＋流暢 30fps 資料節點演進，零多餘裝飾 |
+| 9 | How Money Works | You Suck at Investing. | 11:57 | https://www.youtube.com/watch?v=SbUkmysgXFs | 第二人稱挑釁主張 → 2 秒微喜劇反差吐槽 → 立刻拋出百年歷史硬數據（S&P 500 10.4%） |
+| 10 | Economics Explained | Hyperinflation is Already Here – You Just Haven't Realised It Yet | 19:27 | https://www.youtube.com/watch?v=1HmGLV46L60 | 歷史冷開場（1922 威瑪共和）直接對映當代總經現象的時代鏡像法 |
+
+### 本輪整合進 `video_engine_v2` 的 3 項關鍵升級（修改檔案：`video_engine_v2/scenes_v2.html`）
+1. **新增 `v2_scale_metaphor`（3D 等角空間尺度對比｜源自 Johnny Harris + How Money Works）**：以 30fps `easeOutQuart` 連續長高的兩座 3D 等角發光量體（如黃金 `$22.0T` vs BTC `$1.9T`）具象化抽象兆元市值落差，於 `sync_t` 觸發比例徽章重擊（`11.5x 市值落差`）與擴散震波環。
+2. **新增 `v2_dual_contradiction`（斜向雙面反差裂解｜源自 Bloomberg Originals + 邦妮區塊鏈 + 柴鼠兄弟）**：以動態掃描金色斜線裂解畫面，左側呈現「表面敘事／市場恐慌（`-15.2%`）」、右側呈現「鏈上真相／機構掃貨（`+$3.13億`）」，30fps 平滑進度條與數字滾動後於中央重擊判決條。
+3. **新增 `v2_timeline_scrub`（10 年演進高速時間軸＋背景色溫切換｜源自 Bloomberg Originals + Economics Explained + Finematics）＋ `drawChapterRail`**：以 30fps `easeOutCubic` 驅動發光游標橫掃 `2017 → 2021 → 2024 → 2026` 節點，每個節點依序彈出光柱與數據卡，背景同步由冷藍平滑升溫至金黃高潮，直接解決 Cycle 1 缺乏鏡頭中段巨幅動態轉場的痛點。
+
+### 本輪主動淘汰／修正的過時與衝突規則
+- **徹底淘汰（Golden Rule #1）**：移除「SMPTE 彩條／TV 無訊號／紅白靜態測試條節奏重置」— 頻道主明確判定過時不好笑，`vtuber_clip_library.py` 與本手冊全面禁用。
+- **徹底淘汰（Golden Rule #4）**：移除「靜態 PNG 貼 2D 嘴型補丁、紙片人上下左右晃動、音波／音量條圖示」— 全面升級為 `assets/vtuber_v3_clips/` 30fps AI 流暢雙人動畫片段（嚴格貓左狗右、軀幹定錨）。
+- **徹底淘汰（節奏紀律）**：禁止連續兩鏡使用同背景 `v2_studio_banter`（Cycle 1 `s04+s05` 痛點）— 本輪 10 鏡完全交替「3D B-roll ↔ 動態空間／反差／時間軸圖表 ↔ 30fps AI 主播（3 種不同情緒片段 `roast_laugh` / `shocked_react` / `outro_wave`）」。
+
+### Cycle 2 小樣實測與硬體 QA 結果
+- **小樣路徑**：`/workspace/daily_evolution/20261220_13/evo_20261220_13.mp4`（`26.61 MB`）
+- **聯絡表**：`/workspace/daily_evolution/20261220_13/contact_sheet.jpg`
+- **硬體規格**：`1920×1080 @ 30fps`（`1,326 frames`）｜`44.20s`｜`10 鏡（平均 4.42s/切，0 同背景連播）`｜`-14.3 LUFS`（True Peak `-4.2 dBFS`，LRA `3.9 LU`）｜`0 黑幀`｜`vtuber_v3_clips` 全程啟用
+- **`videoReview` 驗收狀態**：待 `videoReview` 驗收（驗收通過後再 commit/push `scenes_v2.html` 進 `feat/vtuber-30fps-engine-v2`）
+
+- **小樣實測與 `videoReview` 誠實稽核（`/workspace/daily_evolution/20261220_13/evo_20261220_13.mp4`）**：
+  - 規格：`41.13s` / `11 鏡`（平均 `3.74s/切`）/ `1920×1080 @ 30fps` / `-14.3 LUFS` / `0 黑幀`。
+  - **Pass 1 → Pass 2 修正驗證**：Pass 1 抓出 `$22.0T` TTS 誤讀英文「T」、`v2_kpi_slam` 數字跳格、字幕 `0年` 錯字與主播聲道錯配（評分 `4.0/10`）；修正 `text_tracks.py`（支援 `T/兆` 並修復 `_parse_cn_int` 裸量詞 bug，52/52 單測全過）、`scenes_v2.html`（`v2_kpi_slam` 30fps 連續緩動）與 VTuber 說話者對應後，Pass 2 確認 **TTS、阿拉伯數字字幕、30fps 圖表與數字緩動全數過關**，誠實評分升至 **`5.5 / 10`**。
+  - **未完全達標處（列入晚間場 Cycle 3 頭號攻堅）**：`videoReview` 指出既有 `vtuber_v3_clips` 片段表情切換仍偏像靜態姿勢切換、動態流暢度不足，且平均切鏡 `3.74s` 略慢於 `2.5–3.5s` 目標。
+  - **GitHub 收編決策**：僅保留已通過 52 項單測與 `videoReview` 驗證的確定性升級（`text_tracks.py` 兆元/量詞修正、`scenes_v2.html` 新增 3 組 30fps 場景與 `v2_kpi_slam` 平滑插值）於本地工作區待晚間場突破 VTuber 流暢度後一併正式 commit/push。
+
+---
+
+## Cycle 3 — 2026-12-20 晚間場（20:10 UTC+8）
+
+> **研究工具說明**：本輪首次呼叫 TubeAlfred MCP 回傳 `402 insufficient_credits`（餘額 0 點），已立即切換為公開網頁搜尋與 YouTube 頁面擷取（含 9 支完整開場逐字稿與真實片長驗證）完成 10 支全新未重複影片深度研究。
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | G MONEY（游庭皓） | 【財經皓角】第312集 AI流動性危急 只有華許能解？｜游庭皓｜GMoney | 16:12 | https://www.youtube.com/watch?v=84TtdEOZFJw | 開場直指「量縮雙面僵局」＋硬總經數字階梯（利率 4.25% / PCE 3.8% / 點陣圖票委），冷靜拆解流動性（極適合老莫與主線宏觀分析） |
+| 2 | 清流君 | ETF資產配置年賺27%，再平衡與動態相關性｜效率前緣：同時提高報酬和降低風險 | 18:15 | https://www.youtube.com/watch?v=ayGJmKcLBlo | 反直覺「同時拉高報酬＋降低風險」效率前緣曲線視覺化，用數學幾何說服觀眾 |
+| 3 | PanSci 泛科學 | Web 3.0 是什麼？ 下一代網路基礎架構如何去中心化？ | 12:26 | https://www.youtube.com/watch?v=Xd_qfASeEFE | 借力大眾品牌（FIFA / Nike / Adidas）降門檻＋Web1→Web2→Web3 三欄架構演化對比 |
+| 4 | 曾博恩 ft. 腦哥 | 【#博音】EP224 | 未來你買的可能不是股票，而是區塊鏈上的股票 ft. 腦哥 | 46:54 | https://www.youtube.com/watch?v=qsW4PnfQJ80 | 雙人對談「時空反差冷開場」＋生活化具象提問（股票全上鏈／買特斯拉），完美對應以太喵×比特汪吐槽追問節奏 |
+| 5 | 3Blue1Brown | But how does bitcoin actually work? | 25:15 | https://www.youtube.com/watch?v=bBC-nXj3Ng4 | 深黑高對比畫布＋連續 30/60fps 幾何緩動曲線與光點推進，零雜訊視覺數學敘事天花板 |
+| 6 | Coffeezilla | I Accidentally Interviewed SBF And He Hated It | 26:30 | https://www.youtube.com/watch?v=AfmBdKoqq1o | 調查新聞式「衝突高光前置 Hook」＋證據截圖局部聚焦高亮標註（Focus Callout） |
+| 7 | Patrick Boyle | What Happens If AI Breaks the Math Behind Bitcoin? | 37:16 | https://www.youtube.com/watch?v=Y75duRIVflM | 歷史微寓言冷開場（1790 倫敦鎖匠）→ 切回現代「BTC 三天暴跌 30%」冷面英式反諷＋紀實照片疊字 |
+| 8 | The Plain Bagel ft. Ben Felix | Ben Felix Talks Investing in Crypto, Revolutionary Tech, and Academic Research | 1:01:04 | https://www.youtube.com/watch?v=Tt_3e482Pn0 | 逆共識金句冷開場先顛覆預期，再以雙人學者型問答引出實證數據 |
+| 9 | The Economist | Why this crypto crash is different | 8:16 | https://www.youtube.com/watch?v=g6UanVOv7lc | 8 分鐘電影級新聞短片：開場 10 秒拋出 13 倍體量巨變（$3,000億→$4兆），實景空鏡＋編輯部焦點數據卡以 2.5–3.2s 緊湊快切 |
+| 10 | Kurzgesagt – In a Nutshell | How The Stock Exchange Works (For Dummies) | 3:34 | https://www.youtube.com/watch?v=F3QpgXBtDeo | 超高密度 3.5 分鐘視覺隱喻教學：用 $60 兆流動資金池與雙色對比每 2.5–3 秒推進一個概念 |
+
+### 本輪整合進 `video_engine_v2` 的 3 項關鍵升級
+1. **說話者綁定 30fps AI VTuber 引擎＋唯一性／防連播守衛（`video_engine_v2/speaker_vtuber.py` + `video_engine_v2/pipeline.py`）**：
+   - 新增 `render_speaker_vtuber_shot()` 並將 `assets/vtuber_speaker_bound_clips/`（16 支 1080p30 solo/dual 原生 AI 片段）正式接入 `pipeline.py`（`kind: "speaker_vtuber"`），建置期強制校驗 `shot.speaker == beat.speaker`，雙人鏡套用平滑亮度焦點（說話方 `+6%`／聽者 `-24%`）與 30fps 緩推鏡，徹底攻克 Cycle 2 VTuber 動作生硬痛點。
+   - `pipeline.py` 新增 `used_media_paths` 唯一性守衛與 `prev_studio_key` 防同背景連播守衛，任何重複 B-roll／照片／VTuber 片段在渲染前直接報錯攔截。
+2. **新增 `v2_editorial_callout` 實景紀錄片焦點標註鏡（`video_engine_v2/scenes_v2.html` + `video_engine_v2/render_html_v2.mjs`｜源自 The Economist + Coffeezilla + Patrick Boyle）**：
+   - 支援預載真實市場／地標攝影照片，30fps Ken Burns 緩推＋暗調編輯漸層＋WordBoundary 同步脈衝聚光圈、動態引導線與 30fps 連續滾動阿拉伯數字 KPI 卡，讓實景照片升級為經濟學人級別視覺新聞鏡。
+3. **新增 `v2_frontier_curve` 30fps 連續緩動效率前緣雙曲線圖（`video_engine_v2/scenes_v2.html`｜源自 3Blue1Brown + 清流君 + Kurzgesagt）**：
+   - 深黑數學座標網格＋兩條 30fps `easeOutQuart` 發光貝茲曲線與前導光球＋WordBoundary 同步最佳點躍升徽章，強化財經／配置數據的視覺說服力。
+
+### 本輪主動淘汰／合併的冗餘做法
+- **淘汰**：`video_engine_v2` 棚內鏡不再依賴舊版 `vtuber_v3_clips` 通用雙人循環（Cycle 2 實測動作偏靜態姿勢切換）→ 全面改採 `speaker_vtuber.py` + `assets/vtuber_speaker_bound_clips/`（solo × dual 混切＋嚴格說話者亮度焦點）。
+- **合併**：將原本靠人工事後檢查的「B-roll／照片去重」與「防同背景主播連播」合併為 `pipeline.py` 建置期硬性斷言，零人為疏漏。
+
+### Cycle 3 小樣實測與硬體 QA 結果
+- **小樣路徑**：`/workspace/daily_evolution/20261220_20/evo_20261220_20.mp4`（`24.89 MB`）
+- **聯絡表**：`/workspace/daily_evolution/20261220_20/contact_sheet.jpg`（16 格視覺全數複檢通過）
+- **硬體規格**：`1920×1080 @ 30fps`（`1,192 frames`）｜**`39.76s`**｜**`14 鏡（平均 2.84s/切，完美達標 2.5–3.2s/切）`**｜**`-13.85 LUFS`**（True Peak `-2.96 dBFS`，LRA `2.70 LU`）｜**`0 黑幀`**｜**`10 支外部媒體素材 100% 唯一零重複`**（3 支 3D B-roll + 3 張真實紀實攝影 + 4 支 speaker-bound 30fps AI VTuber 片段）
+- **`videoReview` 評分**：**`7.0 / 10`**（較 Cycle 2 的 5.5/10 提升 +1.5 分，Pass 1 一次過關；VTuber 30fps 流暢度與說話者綁定、`v2_editorial_callout`、`v2_frontier_curve`、2.84s/切 節奏、雙軌字幕與 TTS 單位讀法全數達標，無重大瑕疵）→ 已通過驗證的 `video_engine_v2` 升級（含 Cycle 2）正式 commit/push 至 `feat/vtuber-30fps-engine-v2`
+
+---
+
+## 腦哥式共鳴論述法（Human-Resonant Argumentation）— 2026-12-21 專項研究
+
+> **研究緣起**：頻道主指出 AI 論述「都很理性直接，內容都對，但難以引起人類共鳴」——一件事按理由、證據、現況 1 分鐘就能講完，但好的論述者會用各方想法展開成 10 分鐘，兩者給人的共鳴完全不同；並指定研究 **腦哥 Chill塊鏈**（@brainbrocrypto）最新影片。
+> **研究工具說明**：TubeAlfred MCP 回傳 `402 insufficient_credits`（餘額 0 點），改用 YouTube 公開頁面取得頻道影片清單、上架時間與章節；因影片**沒有任何字幕軌**，下載公開音訊後以本機 faster-whisper 轉寫。轉寫有同音錯字與局部漏段（最新一集約 18:06–21:36 的 S&P 報告段漏失），以下引用保留轉寫原樣，時間碼以轉寫段落為準（±數秒）。
+
+### 研究樣本
+| # | 影片 | 上架（台北） | 片長 | URL |
+|---|---|---|---|---|
+| 最新 | 以太坊 3.0 大升級！？ V 神罕見高調喊話 \| 幣圈週報 | 2026-12-20 18:45 | 27:12 | https://www.youtube.com/watch?v=pSg8nFbr2BI |
+| 前一集 | 比特幣抗量子大進展！幣圈有機會觸底反彈嗎? \| 幣圈週報 | 2026-12-13 18:45 | 30:47 | https://www.youtube.com/watch?v=wEk_EUFVfSc |
+| 前兩集 | 這次不一樣？比特幣走向歸零之路！？\| 幣圈週報 | 2026-12-06 18:54 | 42:11 | https://www.youtube.com/watch?v=SBK8pbAvmwU |
+
+### 一、1 分鐘理性版 vs. 腦哥的完整展開
+**最新一集若由 AI 用 1 分鐘講完，大概是：**「幣圈連跌 9 週、恐懼貪婪指數 11（極度恐慌），但出現多項利多：新山寨 ETF 在熊市仍淨流入（SOL 約 6 億、XRP 5.8 億、HYPE 2.7 億美元）、SEC 表明特定去中心化借貸不需監管介入、ETH/BTC 創年度高點、IRS 對外國投資人的質押獎勵釋出利多、Vitalik 提出以太坊 3.0（抗量子／抗 AI／隱私／帳戶抽象）；短線仍有全球升息壓力。結論：2027 可能是 K 型復甦。」——事實全對，但觀眾聽完只「知道」，不會「有感」。
+
+**腦哥用 27 分鐘展開同一個判斷**，順序是：先讓觀眾感覺被理解 → 承認自己也曾經悲觀 → 從籌碼、監管、價格、稅制、技術升級五個角度逐一檢視 → 回到人的信念（V 神為何罕見談價格）→ 最後才給風險提醒。
+
+### 二、結構與修辭拆解（最新一集為主，附跨集印證）
+1. **用「人物的信念宣言」開場，而不是用數據**：`00:00`「以太坊共同創辦人 Vitalik Buterin 罕見的在這個禮拜在推特上跟大家喊話，他說就算以太坊被 AI 的這場…危機給攻破，導致他的身價會直接跌 90%，他都沒有打算要賣出」「我們會一起活過這場 AI 導致的資產恐慌」。先給觀眾一個有情緒張力的人物場景。
+2. **照出觀眾此刻的心情（心理鏡像）**：`00:22`「幣圈已經連續跌了 9 週…社群裡面依然是蔓延著恐慌跟悲觀的情緒」。
+3. **自我揭露，把自己放進觀眾的位置**：`00:30`「我原本也是這樣想的，直到我發現過去這個禮拜，幾乎就等於我在 2022 年底到 2023 年當時感受到的一樣」。觀點轉折被寫成一段親身經歷，而不是一句結論。
+4. **預告問題、延後答案**：`01:06–01:10`「這個禮拜他要告訴我們以太坊 3.0 即將到來，到底什麼是以太坊 3.0？」先埋懸念，直到 `11:37` 章節才揭曉。
+5. **同一組數據給兩種讀法**：`01:55–02:13` 比特幣 ETF 今年淨流出 75 億美元、以太坊約 18 億美元 →「看起來好像是…華爾街投資人對於加密貨幣的資產現在是不待見的情況，你卻能看到新的加密貨幣的 ETF…是正的淨流入」。先承認悲觀解讀合理，再拿出反證。
+6. **區分不同身分的投資人**：`02:30` 左右指出 BTC/ETH ETF 的賣方多是 2024–2025 年帶著牛市樂觀情緒進場的人；而華爾街投資人在熊市反而佈局山寨幣，「對於華爾街的投資的人來講…似乎也能看出是一些投資人在做的操作選擇」。
+7. **用觀眾熟悉的生活經驗解釋制度**：`05:12`「為什麼這篇文章重要？因為像之前 BlockFi 這種中心化的存幣生息的產品…你原本是美元，你放在銀行或者是在任何產品裡面，他們背後都有許多的牌照」——用存錢生息的日常經驗，對照真正去中心化的借貸池。
+8. **把新聞接到觀眾看得到的價格反應**：`07:00` 「即使在現在熊市的行情，山寨幣在這個禮拜走勢卻是相當不錯的…Aave 在過去一個禮拜漲了 10%」；`07:34` 解釋「通常在熊市，比特幣下跌，山寨幣因為市值更小、波動率更大，通常就會跌得更多」，再用 ETH/BTC 創高說明這次不一樣。
+9. **角色刻畫讓人物可信**：`00:59–01:04`「他並不是一個常常講幣價的人，他大部分講的東西都是跟基本面跟安全性、整個區塊鏈底層升級有關的東西」；`12:00` 再次強調這一點，所以 V 神罕見談價格才有份量。
+10. **補背景、降低門檻**：`12:30` 「要知道這件事情，你可能要知道什麼叫做以太坊 2.0」，從 PoW 礦機耗電講到 2022 年 9 月 15 日 The Merge，再進入 3.0。
+11. **跨鏈對照製造張力**：`16:42–17:31` 比特幣社群「像一盤散沙」，以太坊開發者「團結程度…卻是比比特幣的社群來得強得多」，因此在後量子過渡期「會讓市場的投資人感到更加的安心」。
+12. **回到風險、不喊單**：`21:36–22:00` 全球升息「不利於…流動性」，「如果要開槓桿做多做空，還是要謹慎一點」。
+13. **數據回到歷史情緒**：`24:45–25:21` 恐懼貪婪指數「極度恐慌的 11 分，而且如果你去歷史上來看…」，用歷史對照讓數字有情緒重量。
+
+**跨集印證的招牌手法：**
+- **承認自己看錯／誠實示弱**：SBK8pbAvmwU `00:30`「市場已經證明我在五萬五的買進，在短期內不是一個對的決定了，市場總是對的」；`37:30` 「老實說我也看不懂，我問 AI 我還是看不懂」。
+- **帶觀眾一起做功課**：SBK8pbAvmwU `01:02` 「這個週末花了非常多的時間去挖了華語、英文各種關於這上面的討論…會在這個影片裡面用小學生也聽得懂的話分享給大家」。
+- **先講觀眾的直覺，再修正**：SBK8pbAvmwU `05:01` 「你光是聽到加密貨幣，然後聽到密碼學又可能會被攻破，你自然而然就覺得加密貨幣好像危險了…所以大家就開始賣出了」。
+- **替觀眾問出心裡的疑問**：wEk_EUFVfSc `10:30` 「這時候一定有人擔心，那 AI 有沒有可能又想出新的方法…」並正面回答。
+- **承諾用比喻講到人人聽懂**：wEk_EUFVfSc `05:00` 「我待會用更簡單一點的比喻講給大家都聽得懂」。
+- **反諷式歷史對照**：wEk_EUFVfSc `21:30–23:01` 經濟學人 2022 年 12 月 8 日封面式唱衰「對比特幣老韭菜來說…直接反射動作覺得這是見底訊號」，並提到主流媒體已宣告比特幣死亡 515 次。
+- **多方觀點並列後才表態**：SBK8pbAvmwU 章節「幣圈大佬們怎麼看」（`22:51`）→ Star Xu（`31:00`）、CZ「幸運來自低谷的堅持」（`31:30`）、王純（`33:31`）→ 再給反向風險（`34:25` 「市場瘋狂出售」：MetaPlanet 考慮出售 15% 持倉、多位堅定多頭開始質疑）。
+- **以個人故事收尾，而非條列總結**：SBK8pbAvmwU `32:01–33:01` 腦哥回憶剛進幣圈時看著更早做內容的人「他們現在都不見了」、朋友在 FTX 事件後離開，再帶出「如果你真的能夠堅持的留在這個市場…你才能夠…理解到這些真正看過比特幣三輪甚至四輪牛熊週期的 OG 所說的話背後蘊含的是什麼樣的道理」。
+
+### 三、Before / After 改寫示範（以太喵 × 比特汪相聲）
+**Before（AI 1 分鐘理性直述）**
+> 以太喵：本週恐懼貪婪指數為 11，處於極度恐慌。比特幣 ETF 今年淨流出 75 億美元，但 SOL、XRP、HYPE ETF 仍為淨流入。SEC 表示特定去中心化借貸不需監管介入，ETH/BTC 創年度高點。結論是 2027 年可能出現 K 型復甦。
+
+**After（腦哥式共鳴展開，節錄）**
+> 以太喵：你有沒有這種感覺——明明這兩週好像沒有再大跌，但一打開社群，滿滿都是「幣圈完了」？
+> 比特汪：有啊，我連出門遛狗都覺得隔壁的狗在跟我說「要不要停損」。
+> 以太喵：連跌 9 週，會累、會怕，這很正常。可是這禮拜，平常幾乎不談幣價的 V 神，罕見出來喊話：就算以太坊被 AI 危機攻破、身價跌 90%，他也不打算賣，「我們會一起活過這場恐慌」。
+> 比特汪：跌 90% 還不賣？他喵的，這是信仰還是……錢包密碼忘了？
+> 以太喵：先別急著笑。一個平常只談底層安全的人，挑在最恐慌的時候談信念，這件事本身就值得我們多看幾眼。
+> 比特汪：好，那數據呢？比特幣 ETF 今年可是淨流出 75 億美元欸，看起來華爾街根本不想玩了吧？
+> 以太喵：這是最直觀的讀法，而且不能說錯。但如果換個角度看——SOL、XRP、HYPE 這些新推出的 ETF，一年前根本不存在，卻在熊市裡淨流入，SOL 大約 6 億美元。
+> 比特汪：所以是老錢在走，新錢偷偷在換位置？
+> 以太喵：有這個跡象。2024、2025 帶著牛市期待進場的人選擇離開；但有些華爾街資金，反而趁熊市佈局跌更深的山寨幣。同一組數據，悲觀的人看到撤退，耐心的人看到輪動。
+> 比特汪：那我們散戶要看哪一邊？
+> 以太喵：先別選邊。接下來還有 SEC 對 DeFi 的態度、ETH/BTC 創年度高點、以太坊 3.0 的抗量子升級——一塊一塊拼起來，你會發現 2027 年的復甦，可能不是大家一起漲，而是有真實需求的項目先站起來，也就是所謂的 K 型復甦……
+
+### 四、幣圈報報寫稿規則（每一集都適用：深度介紹、好書深潛、喵懂幣圈、每日報表）
+1. **先共鳴、後結論**：每個主題段落開頭先寫出觀眾此刻可能的感受或疑問（恐慌、懷疑、FOMO、看不懂），再進入事實；禁止第一句就丟結論或數字。
+2. **一分鐘論點至少展開成多角度論證**：核心判斷確立後，至少從 3 種視角展開（例：散戶／老韭菜／華爾街或機構／開發者或監管），並明確說出「悲觀的人會怎麼看、樂觀的人會怎麼看」。
+3. **鋼人化反方觀點**：先承認反方或悲觀解讀「不能說錯」，再提出反證；避免單向灌輸。
+4. **把主持人寫成同行者**：允許以太喵或比特汪承認「我原本也這樣想」「這個我也看不懂」，用親身轉折帶出觀點；但仍維持節目內語氣，不對頻道主說話、不做幕後說明。
+5. **生活化類比與角色刻畫**：制度、技術、稅務等抽象內容，先用存錢、租屋、排隊、寵物等日常經驗類比；提到關鍵人物時交代其性格或過往立場，讓他的發言有份量。
+6. **懸念前置、延後揭曉，數據後接情緒意義**：開場埋一個問題（「到底什麼是…？」），在後段回答；每個關鍵數字之後補一句「這代表市場上的人正在經歷什麼」，並用歷史對照（上一輪熊市、312、FTX）增加重量。
+7. **相聲分工服務論證**：捧哏（比特汪）負責替觀眾問出心裡的疑問、吐槽與降溫；逗哏（以太喵）負責鋪陳與推進。笑點必須從論點長出來，不插入無關梗。
+8. **結尾用心態轉變或反思收束**：以故事、歷史回望或「如果是你，你會怎麼想」作結，同時保留風險提醒（例：長期看對不代表短期不會更跌）；避免條列式「總結三點」。
+9. **篇幅服務共鳴，不灌水**：展開的每一段都必須是新視角、新類比、新情緒層次或新證據；重複同一論點換句話說不算展開。深度長片維持 30–40 分鐘目標。
+10. **既有規範不變**：雙軌字幕（字幕阿拉伯數字／TTS 完整中文讀法）、喵懂幣圈對聯不入台詞、不使用 SMPTE／無訊號測試畫面、素材同片不重複。
+
+### 五、寫稿自檢清單（每集出稿前）
+- [ ] 開場 30 秒內有沒有照出觀眾情緒或丟出懸念，而不是直接報數據？
+- [ ] 核心論點是否至少經過 3 種視角？是否有先承認反方合理？
+- [ ] 是否有至少 1 處主持人自我揭露或承認不懂？
+- [ ] 抽象概念是否有生活化類比？
+- [ ] 每個關鍵數據後是否接了「對人的意義」？
+- [ ] 結尾是否是反思或心態轉變，且保留風險提醒？
+
+---
+
+## Cycle 4 — 2026-12-21 早間場（08:10 UTC+8）
+
+> **研究工具說明**：TubeAlfred MCP 仍回傳 `402 insufficient_credits`（可用餘額 0 點），已切換為 YouTube 公開搜尋與頁面 metadata／章節擷取，完成 10 支 100% 未重複新影片（5 英文＋5 中文）深度拆解。
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | fern | The Game That Stole $130,000,000 | 9:32 | https://www.youtube.com/watch?v=0u4NY-YtVII | 驚人金額冷開場＋3D 暗調空間敘事與資金流向視覺追蹤，節奏緊湊有懸念 |
+| 2 | PolyMatter | Zimbabwe’s Currency Crisis: the worthless $100 trillion bill | 11:28 | https://www.youtube.com/watch?v=5Wq0yv73NpY | 極致負空間紀律＋雙色幾何語義與逐步點亮的資訊節點，完全零雜訊 |
+| 3 | Patrick Boyle | Bitcoin on the Balance Sheet: Why Companies Are Turning to Crypto as a Treasury Strategy | 21:05 | https://www.youtube.com/watch?v=inI0SC3Zj4A | 冷面毒舌機構分析＋反諷金句前的微停頓（極度契合比特汪冷面捧哏與老莫定調） |
+| 4 | Vox | Why is everything getting so expensive? | 9:46 | https://www.youtube.com/watch?v=qlKx8uc_ppU | 生活痛點共鳴開場＋實景攝影與編輯級動態數據條無縫銜接 |
+| 5 | Coin Bureau | Wall Street is KILLING Crypto's Biggest Advantage | 18:17 | https://www.youtube.com/watch?v=i2dYqbJi2-g | 0 秒拋出挑釁命題＋每 2 分鐘一組硬數字衝擊（$4.35億當機 / +300% 週末代幣化美股池） |
+| 6 | 一起學投資 | Investors TW | 聯準會沃勒送大禮！ 比特幣直衝8萬2，牛市真的要爆發了嗎？ | 13:44 | https://www.youtube.com/watch?v=LW25UfcDZrc | 催化劑→價格突破→冷靜質疑三段式小弧線，中文財經語調自然不說教 |
+| 7 | 志祺七七 | 台灣史上最大「加密貨幣洗錢案」！黑道如何收購合法幣商，把詐騙集團的錢洗出國外？｜志祺七七 | 14:45 | https://www.youtube.com/watch?v=ApR2m1-rrmA | 調查式 5 章節推進＋多節點資金鏈流向圖，3 秒讓觀眾看懂複雜金流機制 |
+| 8 | 邦妮區塊鏈 Bonnie Blockchain | 比特幣見頂一年後，幣安CEO怎麼看幣圈未來市場？Richard Teng【邦妮區塊鏈】 | 13:29 | https://www.youtube.com/watch?v=ySFqJv-htIE | 開場精華鉤子＋高管權威語錄聚焦卡搭配市場結構數據背書 |
+| 9 | 柴鼠兄弟 ZRBros | 錢往哪裡去？投資理財必學的升息&降息～(央行vs美國聯準會FED) | 夯翻鼠FQ21 | 9:15 | https://www.youtube.com/watch?v=E64cTPnojWc | 雙人一搭一唱相聲默契＋生活化比喻（「24小時超商 vs 收過路費」等級）降門檻 |
+| 10 | Bloomberg Television | Bitcoin Still Recovering From Crash, Digital Asset Treasury Boom | Bloomberg Crypto 10/21/2025 | 23:05 | https://www.youtube.com/watch?v=FoJp-pM0R5o | 機構級廣播數據台視覺（左上名牌＋右上即時狀態膠囊＋側邊數據屏），完美升級老莫分析 |
+
+### 本輪提煉並實作的 3 項可複用升級（候選 `v2.4`，隔離於 `/workspace/daily_evolution/20261221_08/`）
+1. **新增 `v2_flow_chain` 30fps 連續緩動「資金／機制流向鏈圖」（`scenes_v2_c4.html`｜源自 志祺七七 + fern + PolyMatter）**：
+   - 3 節點階梯式 `easeOutQuart` 浮現＋發光貝茲流向連線與連續流動光點粒子＋WordBoundary 同步終端判決徽章，補齊多節點因果金流的動態視覺化。
+2. **新增 `v2_quote_impact` 30fps 編輯級「權威語錄＋市場反差 KPI 卡」（`scenes_v2_c4.html`｜源自 邦妮區塊鏈 + Patrick Boyle + Vox）**：
+   - 實景建築暗調 Ken Burns 底圖＋左側逐行滑入高亮引文與來源署名＋右側 30fps 連續緩動滾動占比與進度條，全面取代舊版靜態感較重的 `v2_headline_zoom`。
+3. **新增 `laomo_desk` 老莫「Bloomberg 廣播數據台＋電視框內數據揭露」（`build_cycle4.py`｜源自 Bloomberg Crypto + Patrick Boyle + 柴鼠兄弟）**：
+   - 採用 repo 既有 `assets/laomo_v2/clips/explain-grey.mp4` 原生實拍片段，於背景電視框精準疊加高對比數據卡（`+300%`／鏈上追蹤要點）、左上分析師名牌與右上即時狀態膠囊，搭配統一語速男聲（pitch +0Hz，我方定版）自然融入主線節奏。
+
+### 本輪主動淘汰／合併的冗餘舊規則
+- **淘汰 `v2_headline_zoom`**：功能已由 `v2_editorial_callout`（實景焦點）與新版 `v2_quote_impact`（權威語錄＋數據反差）完整覆蓋，移出推薦清單避免模板膨脹。
+- **合併「相聲冷面停頓」至黃金法則第 6 條**：將冷面吐槽前 `0.12–0.15s` 呼吸停頓直接併入 WordBoundary 咬合規則，維持黃金法則固定 7 條精煉結構。
+
+### Cycle 4 小樣實測與硬體 QA 結果
+- **小樣路徑**：`/workspace/daily_evolution/20261221_08/cycle4_evolution_sample.mp4`（`27.34 MB`）
+- **聯絡表與關鍵幀**：`contact_sheet.jpg`、`frame_s05_flow_chain.jpg`、`frame_s07_quote_impact.jpg`、`frame_s09_dual_contradiction.jpg`、`frame_s10_laomo_desk.jpg`、`frame_s14_kpi_slam.jpg`（全數目視複檢通過：零重疊、零截斷、零超框）
+- **硬體規格**：`1920×1080 @ 30fps`（`1,371 frames`）｜**`45.70s`**｜**`13 鏡（平均 3.52s/切）`**｜**`-14.5 LUFS`**（True Peak `-3.7 dBFS`，LRA `3.5 LU`）｜**`0 黑幀`**｜**`10 支外部媒體素材 100% 唯一零重複`**（2 支 3D B-roll + 3 張紀實攝影 + 4 支 speaker-bound 30fps AI VTuber 片段 + 1 支 Laomo v2 實拍片段）
+- **`videoReview` 評分**：**Pass 1 `5.5/10` → Pass 2 `6.0/10`（動態圖表 30fps 緩動與 MCI 補幀 VTuber 均已通過；惟 `videoReview` 判定 s10 老莫電視透視與右上膠囊重疊未達 7.0 門檻，依防退化原則暫緩收編進 repo，留待下一輪微調後併入）**（驗證通過後再安全收編 `v2_flow_chain`、`v2_quote_impact` 與 `render_laomo_desk_shot` 進 `/workspace/daily-crypto-podcast-grokbot/video_engine_v2/`）
+
+---
+
+## Cycle 5 — 2026-12-21 午間場（13:18 UTC+8）
+
+> **研究工具說明**：TubeAlfred MCP 仍回傳 `402 insufficient_credits`（可用餘額 0 點），已切換為 YouTube 公開頁面 `ytInitialData` / `ytInitialPlayerResponse` / oEmbed 雙重查核，完成 10 支 100% 未重複新影片（5 英文＋5 中文）深度拆解。
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | Coffeezilla | I UNCOVERED A BILLION DOLLAR FRAUD | 39:14 | https://www.youtube.com/watch?v=CzbBi0agLNg | 調查紀錄片暗調證據板＋聚光聚焦與連線揭露，營造「層層抽絲剝繭」的懸疑張力 |
+| 2 | How Money Works | Can We (Finally) Admit That Crypto Was Really... Dumb? | 15:30 | https://www.youtube.com/watch?v=-Rr3o1S-SQk | 反直覺挑釁開場＋冷面反諷字卡與反差數據對照，快速抓住質疑派與老手注意力 |
+| 3 | Economics Explained | The Psychology of Inflation | 15:59 | https://www.youtube.com/watch?v=Qk6AuhfjvTk | 行為金融心理學框架（「群體恐慌 vs 實際數據」雙軌對比），將抽象總經轉為直覺圖表 |
+| 4 | Finematics | DeFi is BACK! The Renaissance of Ethereum, L2s, and Solana Explained | 12:54 | https://www.youtube.com/watch?v=E7x0GATHDac | 清晰章節切分＋協議資金流向結構圖，讓多層鏈上機制在 3 秒內一目了然 |
+| 5 | Johnny Harris | Why most of our money isn't real | 21:23 | https://www.youtube.com/watch?v=E_VKZ6dzauo | 編輯級實體紙質／格線質感＋平滑推鏡聚焦實景證據＋動態標記線導讀 |
+| 6 | 腦哥 Chill塊鏈 | 一口氣搞懂 ETH 以太坊 | 46:12 | https://www.youtube.com/watch?v=B5iIbdCpjCc | 先照見觀眾情緒焦慮（心理鏡像）再展開多角度拆解與生活比喻，避免乾澀 AI 結論 |
+| 7 | 游庭皓的財經皓角 | 2026/12/4(五)老黃闖關 美股脫險了?幣圈重挫 流動性告急?美股漲勢能持續?【早晨財經速解讀】 | 36:10 | https://www.youtube.com/watch?v=7FXOUkCMzDQ | 宏觀流動性→風險資產聯動的數據台口播節奏，短句落地、高密度資訊不壓迫 |
+| 8 | 清流君 | 【指數化投資】十大原則，必定遵守。盲目存ETF終將賠錢！ | 20:02 | https://www.youtube.com/watch?v=czBAyrsIKAc | 實證數據反拆散戶直覺迷思，以明確量化證據收斂情緒爭議 |
+| 9 | 科技浪 | EP164 - AI 的重大密碼學突破到底是什麽？比特幣完蛋了嗎？大家如何保護自己？ | 1:17:06 | https://www.youtube.com/watch?v=fx-TwzI5vhA | 危機感提問開場＋底層技術與資產安全拆解，把恐慌轉化為可執行的認知框架 |
+| 10 | 邦妮區塊鏈 Bonnie Blockchain | 怎麼投資比特幣？什麼是加密貨幣？全網最完整の新手教戰守則！【邦妮區塊鏈】 | 1:00:33 | https://www.youtube.com/watch?v=NXMxWERiVak | 強共感敘事章節設計＋關鍵數據視覺標註，兼顧新手易懂與資深觀眾留存 |
+
+### 本輪提煉並實作的 3 項可複用升級（候選 `v2.5`，隔離於 `/workspace/daily_evolution/20261221_13/`）
+1. **新增 `v2_evidence_board` 30fps「調查證據板＋聚光連線卡」（`scenes_v2_c5.html`｜源自 Coffeezilla + Johnny Harris + 邦妮區塊鏈）**：
+   - 暗調格線編輯底板＋實景攝影 30fps `easeOutQuart` 聚光放大＋發光錨點與貝茲虛線導引至右側浮動證據卡，搭配滾動 KPI 數字與 WordBoundary 同步印章（`ON-CHAIN PROOF` / `ACCUMULATION`）。
+2. **新增 `v2_psychology_gauge` 30fps「市場情緒 vs 聰明錢雙軌儀表」（`scenes_v2_c5.html`｜源自 Economics Explained + How Money Works + 清流君 + 腦哥）**：
+   - 左側 30fps 連續緩動半圓恐慌指針擺動至極度恐慌紅區（`18`），右側同步推進流動性／機構淨買入動態長條與滾動金額（`$42億`），3 秒內視覺化「散戶割肉 vs 聰明錢掃貨」的強烈張力。
+3. **升級 `render_laomo_desk_v2`「毫米級透視貼合老莫廣播數據台」（`build_cycle5.py`｜徹底修復 Cycle 4 `s10` 兩大缺陷）**：
+   - 改採原生 30fps `assets/laomo_v2/clips/point-screen-grey.mp4`（零補幀卡頓），精準校準牆面深藍電視框內緣四角透視變換（`PIL PERSPECTIVE` 100% 貼合邊框零溢位），移除遮擋電視右上角的懸浮膠囊並將 `LIVE // ON-CHAIN DESK` 狀態標內嵌於電視畫面右上角；左上名牌收斂於左側純牆面安全區（完全遠離老莫貓耳）。
+
+### 本輪主動淘汰／合併的冗餘舊規則
+- **淘汰 `laomo_desk` 右上角獨立懸浮狀態膠囊**：改為內嵌在透視電視畫面頂部，根除實體電視框遮擋與視覺衝突。
+- **合併實景焦點模板規則**：將舊版單一實景標註整合至 `v2_evidence_board`（調查舉證＋印章）與 `v2_quote_impact`（高管語錄＋占比條），維持模板精簡不膨脹。
+
+### Cycle 5 小樣實測與硬體 QA 結果
+- **小樣路徑**：`/workspace/daily_evolution/20261221_13/cycle5_evolution_sample.mp4`（`24.70 MB`）
+- **聯絡表與關鍵幀**：`contact_sheet.jpg`、`frame_s02_psychology_gauge.jpg`、`frame_s05_evidence_board.jpg`、`frame_s06_flow_chain.jpg`、`frame_s08_quote_impact.jpg`、`frame_s09_dual_contradiction.jpg`、`frame_s10_laomo_desk_v2.jpg`、`frame_s11_evidence_board2.jpg`、`frame_s14_kpi_slam.jpg`（全數目視複檢通過：零重疊、零截斷、零透視溢位）
+- **硬體規格**：`1920×1080 @ 30fps`｜**`40.73s`**｜**`14 鏡（平均 2.91s/切）`**｜**`-14.2 LUFS`**（True Peak `-1.4 dBFS`，LRA `2.6 LU`）｜**`0 黑幀`**｜**`10 支外部媒體素材 100% 唯一零重複`**
+- **`videoReview` 評分**：**Pass 1 `5.5/10` → Pass 2 `4.5/10`**（`v2_psychology_gauge`、`v2_evidence_board`、`v2_flow_chain`、`v2_quote_impact`、`v2_dual_contradiction`、`v2_kpi_slam` 全數 30fps 動態圖表與雙軌字幕、2.91s/切節奏皆獲肯定，且 Pass 2 已將老莫電視四邊透視安全內縮 4% 經高清截圖確認零溢位；惟 `videoReview` 指出既有 AI VTuber 片段在角色動作時麥克風／耳機等靜物具輕微 AI 形變、且未達 `7.0/10` 門檻。依防退化原則，本輪核心引擎程式碼維持隔離於 `/workspace/daily_evolution/20261221_13/` 暫緩收編進 repo，列為 Cycle 6 靜物鎖定優化重點；本輪外部媒體 100% 複用既有 GitHub 素材庫，無需新增素材歸檔）

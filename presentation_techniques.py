@@ -127,6 +127,10 @@ LEARNED_TECHNIQUES = {
     "v2_sol_cycle_chart": "v2 Solana 週期圖（查證 series 才畫）",
     "v2_sol_etf_flows": "v2 Solana ETF 流向柱（進出查證值）",
     "v2_sol_timeline": "v2 Solana 時間軸里程碑（日期查證）",
+    # Cycle 5（grokbot 03d9b01）v5 模板，只增不刪全部輪替
+    "v2_psychology_gauge": "v2 心理儀表（查證0-100值才畫指針）",
+    "v2_evidence_board": "v2 證據板（聚光+圖釘+連線+印章）",
+    "v2_laomo_desk": "v2 老莫播報桌電視卡（整幅不去背）",
 }
 
 

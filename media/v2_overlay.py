@@ -26,6 +26,8 @@ V2_TECHNIQUES = (
     # Cycle 4 (grokbot 55451ab): Solana visuals scenes
     "v2_sol_chapter_divider", "v2_sol_quote_card",
     "v2_sol_cycle_chart", "v2_sol_etf_flows", "v2_sol_timeline",
+    # Cycle 5 (grokbot 03d9b01): evolution v5 templates
+    "v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk",
 )
 
 
@@ -59,6 +61,7 @@ V2_PARAMS = {
                       "focus_listener_gain": 0.76, "scrim_top_y": 910},
     "sol_visuals": {"chapter_divider": "emblem+chapter", "quote_card": "quote+attribution", "cycle_chart": "verified series only", "etf_flows": "in/out bars verified", "timeline": "dated milestones verified"},
     "storytelling": {"rules": 10, "pre_script_qa": 6},
+    "evolution_v5": {"psychology_gauge": "verified 0-100 only", "evidence_board": "spotlight+pin+wire+stamp", "laomo_desk": "TV inset 4pct, whole clip no keying"},
     "joke_regimes": ("extreme_fear", "short_squeeze",
                      "etf_divergence", "regulation_bullish", "rally"),
 }
@@ -334,6 +337,32 @@ def apply_v2_overlay_image(img, technique, scene=None):
                           width=max(2, int(4*s)))
             d.text((int(w*0.08), int(h*0.48)), label, fill=_WHITE,
                    font=_font(int(48*s)), anchor="lm")
+
+    elif technique in ("v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk"):
+        # Cycle 5 v5 手法通用化：數字只用 scene 查證值
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "證據")[:24]
+        if technique == "v2_psychology_gauge":
+            v = _scene_value(scene, 0, 100)
+            cx, cy, r = int(w*0.30), int(h*0.62), int(190*s)
+            d.arc([cx-r, cy-r, cx+r, cy+r], 180, 360, fill=_CYAN, width=max(4,int(14*s)))
+            if v is not None:
+                ang = math.radians(180 + 180*v/100)
+                d.line([(cx,cy),(cx+int(r*0.85*math.cos(ang)),cy+int(r*0.85*math.sin(ang)))], fill=_YELLOW, width=max(4,int(10*s)))
+                d.text((cx, cy+int(70*s)), f"{v:.0f}", fill=_WHITE, font=_font(int(72*s)), anchor="mm")
+            d.text((int(w*0.62), int(h*0.50)), label, fill=_WHITE, font=_font(int(52*s)), anchor="lm")
+        elif technique == "v2_evidence_board":
+            x0,y0,x1,y1=int(w*0.08),int(h*0.14),int(w*0.92),int(h*0.72)
+            d.rounded_rectangle([x0,y0,x1,y1],int(20*s),fill=(20,16,12,225),outline=_ORANGE,width=max(3,int(5*s)))
+            for i in range(3):
+                px=int(w*(0.22+0.28*i)); py=int(h*0.30)
+                d.ellipse([px-int(16*s),py-int(16*s),px+int(16*s),py+int(16*s)],fill=_RED)
+                if i<2: d.line([(px,py),(int(w*(0.50+0.28*i)),py)],fill=_YELLOW,width=max(2,int(4*s)))
+            d.text(((x0+x1)//2,int(h*0.58)),label,fill=_WHITE,font=_font(int(54*s)),anchor="mm")
+        else:  # laomo desk: TV frame inset, whole clip, no keying
+            x0,y0,x1,y1=int(w*0.52),int(h*0.12),int(w*0.94),int(h*0.62)
+            d.rounded_rectangle([x0,y0,x1,y1],int(18*s),fill=_DARK,outline=_CYAN,width=max(4,int(8*s)))
+            d.rectangle([x0+int(28*s),y0+int(28*s),x1-int(28*s),y1-int(28*s)],outline=_WHITE,width=max(2,int(3*s)))
+            d.text(((x0+x1)//2,(y0+y1)//2),label,fill=_WHITE,font=_font(int(48*s)),anchor="mm")
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 
