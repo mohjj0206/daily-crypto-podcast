@@ -1,0 +1,177 @@
+{
+ "schema_version": 1,
+ "episode_id": "beginner_btc_05",
+ "research_as_of": "2026-12-21",
+ "book": {
+  "author": "幣圈報報編輯部（以太喵主講、老莫經驗分享）",
+  "editorial_focus": "為什麼用國外交易所（老莫個人經驗分享，非推薦非推銷非投資建議）：選擇多/流動性/費率可能較低的誠實理由、境外平台與台灣監管代價、OKX開戶進階身分驗證KYC流程與準備、安全設定（驗證器/反釣魚碼/防釣魚）、實作五步。教育分享，非投資建議。",
+  "publication_date": "2026-12-22",
+  "publisher": "幣圈報報",
+  "title_original": "Bitcoin Beginner Course Lesson 5",
+  "title_zh": "比特幣新手10堂課 第5堂：為什麼用國外交易所：OKX開戶KYC（老莫經驗分享）"
+ },
+ "claims": [
+  {
+   "claim": "OKX個人帳戶須完成進階身分驗證(KYC)才能交易/充幣/提幣；網頁：頭像>Verification>Individual account>Continue；App：Menu>Account settings>Identity verification（Profile下）；基本資料：居住國家、國籍、姓名、生日、證件號碼/類型、居住地址（OKX官方幫助中心，2026-12-16更新，2026-12-21查證）。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "okx_kyc_official"
+   ]
+  },
+  {
+   "claim": "證件要求（同上官方頁）：有效政府核發證件/駕照/護照，須含姓名、生日、核發與到期日，不接受截圖，清晰照片、四角完整、未過期；自拍整臉在橢圓框內、無口罩眼鏡帽子遮擋；地址證明（如適用）含現居地址、3個月內核發；送出後官方稱24小時內審核並即時通知。該頁為Europe版含SSN欄位，台灣用戶不講SSN，證件種類以自己驗證頁顯示為準、地區要求不同。",
+   "classification": "official_requirements",
+   "source_ids": [
+    "okx_kyc_official"
+   ]
+  },
+  {
+   "claim": "OKX官方安全指南：安全功能含登入密碼、Email驗證、驗證器App(如Google Authenticator產一次性碼)、手機驗證、人臉驗證、Passkey、反釣魚碼；密碼8-32字含數字大小寫特殊字元；Security settings頁啟用；反釣魚碼在Advanced Security設定、幫辨識官方Email；官方提醒確認在OKX.com才輸入敏感資訊、勿點Email/SMS登入連結、可疑訊息用Channel Verification工具查證（2026-12-21查證）。",
+   "classification": "official_security",
+   "source_ids": [
+    "okx_security_official"
+   ]
+  },
+  {
+   "claim": "費率：OKX全球一般用戶現貨掛單0.08%/吃單0.10%（多個2026年9-12月查證來源引官方費率頁，2026-12-21查證）；費率依地區/帳戶等級不同、以自己帳戶費率頁為準，不宣稱台灣帳戶必然此費率。MAX VIP0掛單0.08%/吃單0.16%（MAX官方費率頁，第4堂2026-12-20查證）。示範試算：一萬元等值吃單約10元 vs 16元、掛單約8元 vs 8元，不含匯率/滑價/轉帳費。",
+   "classification": "official_fees_and_calculation",
+   "source_ids": [
+    "okx_fees_reported",
+    "max_fees_official"
+   ]
+  },
+  {
+   "claim": "台灣監管：OKX不在金管會VASP洗錢防制登記名單上（2026-11-30更新名單11家，MAX/BitoPro在列，OKX不在；名單比對報導2026-12-08查核，2026-12-21查證）；口播說法「截至2026年11月底金管會登記名單，OKX不在名單上」並提醒自行查證主管機關公告。出糾紛沒有台灣主管機關申訴管道、只能與境外公司交涉；網站打得開不代表受台灣保護。",
+   "classification": "regulation",
+   "source_ids": [
+    "fsc_vasp_list"
+   ]
+  },
+  {
+   "claim": "老莫經驗分享定位：個人長期使用經驗、非推薦非推銷非投資建議、無推薦碼/折扣/邀請連結、風險自負、只放交易所需金額、長期持有最終回冷錢包。",
+   "classification": "editorial_policy",
+   "source_ids": [
+    "okx_kyc_official"
+   ]
+  },
+  {
+   "claim": "查不到/不編造：台灣用戶實際接受證件清單（身分證/駕照/護照何者）官方公開頁未明列，口播明說以驗證頁顯示為準；審核實際分鐘數不保證，只講官方24小時內；不講推薦碼/折扣/邀請連結。",
+   "classification": "not_found_official",
+   "source_ids": [
+    "okx_kyc_official"
+   ]
+  }
+ ],
+ "editorial_policy": {
+  "accepted_duration_minutes": {
+   "max": null,
+   "min": 13
+  },
+  "branding_seconds_reserved": 31.5,
+  "closing_title": "第5堂複習：三個重點帶回家",
+  "duration_acceptance": "minimum_only_no_upper_limit",
+  "estimated_chars_per_second": 4.6,
+  "format": "beginner_course",
+  "host_a": "比特汪",
+  "host_b": "以太喵",
+  "intro_lines": [
+   "第5堂：為什麼用國外交易所：OKX開戶KYC",
+   "老莫經驗分享：理由、代價與安全設定"
+  ],
+  "intro_title": "課程簡介",
+  "narration_target_chars": {
+   "max": 4600,
+   "min": 4000
+  },
+  "no_long_copyrighted_excerpts": true,
+  "pacing": "新手節奏：生活比喻開場、概念先比喻術語後到、比特汪所以意思是複述、好書深潛聽書語速約240-250字/分，目標約16分鐘（口播約4,133字）。",
+  "paraphrase_and_commentary_only": true,
+  "series_title": "比特幣新手10堂課",
+  "split_at_minutes": 30,
+  "target_minutes": 20,
+  "target_minutes_range": [
+   15,
+   20
+  ],
+  "yt_title": "比特幣新手10堂課 第5堂｜為什麼用國外交易所？OKX開戶KYC全流程，老莫經驗分享：好處與代價都講清楚"
+ },
+ "fact_check_notes": [
+  "KYC流程照OKX官方幫助中心2026-12-16更新頁、安全設定照OKX官方安全指南，2026-12-21查證並口播標日期；Europe版SSN欄位不適用台灣、口播明說證件以驗證頁為準。",
+  "費率OKX全球一般用戶掛單0.08%/吃單0.10%為2026年9-12月多來源引官方費率頁之查證值，口播明說依地區/等級不同、以自己帳戶費率頁為準；一萬元試算為示範、不含匯率滑價轉帳費。",
+  "台灣監管照金管會2026-11-30更新VASP登記名單（11家，OKX不在、MAX在列），口播提醒自行查證主管機關公告。",
+  "查不到官方公開數字的項目（台灣接受證件清單、審核實際分鐘數）口播明說查不到、以驗證頁為準，絕不編造；無推薦碼/折扣/邀請連結。",
+  "實作段畫面為依OKX官方幫助中心2026-12-21查證重製之示意圖並標示，非真實帳號截圖；無任何個人帳號、餘額或地址。",
+  "教育分享與老莫個人經驗分享，非投資建議、非推薦、非推銷；不預告下一堂。"
+ ],
+ "sources": [
+  {
+   "id": "okx_kyc_official",
+   "limitations": "OKX官方幫助中心Europe版頁面，2026-12-16更新，2026-12-21查證；含SSN欄位不適用台灣，證件種類以用戶驗證頁為準。",
+   "publisher": "OKX 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "How do I get my individual account verified?",
+   "url": "https://www.okx.com/cs/help/how-do-i-get-my-individual-account-verified",
+   "used_for": [
+    "進階身分驗證才能交易/充幣/提幣",
+    "網頁/App驗證路徑",
+    "基本資料欄位",
+    "證件與自拍要求",
+    "地址證明3個月內",
+    "官方24小時內審核"
+   ]
+  },
+  {
+   "id": "okx_security_official",
+   "limitations": "OKX官方安全指南，2026-12-21查證；功能可用性依地區/帳戶而異。",
+   "publisher": "OKX 官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Account security enhancement guide",
+   "url": "https://www.okx.com/en-us/help/account-security-enhancement-guide",
+   "used_for": [
+    "安全功能清單",
+    "密碼8-32字規則",
+    "驗證器App",
+    "反釣魚碼Advanced Security",
+    "勿點Email/SMS登入連結",
+    "Channel Verification查證"
+   ]
+  },
+  {
+   "id": "okx_fees_reported",
+   "limitations": "多個2026年9-12月查證來源引OKX官方費率頁之全球一般用戶現貨費率，2026-12-21查證；依地區/帳戶等級不同，以自己帳戶費率頁為準。",
+   "publisher": "OKX 官方費率頁（經查證來源引用）",
+   "source_type": "official_fees_reported",
+   "title": "OKX spot trading fees (general users)",
+   "url": "https://www.okx.com/fees",
+   "used_for": [
+    "全球一般用戶掛單0.08%/吃單0.10%",
+    "一萬元示範試算約10元"
+   ]
+  },
+  {
+   "id": "max_fees_official",
+   "limitations": "MAX官方費率頁，第4堂2026-12-20查證。",
+   "publisher": "MAX Exchange 官方網站",
+   "source_type": "official_website",
+   "title": "Fees, limits & rates - Trading Fees",
+   "url": "https://max.maicoin.com/fees",
+   "used_for": [
+    "VIP0掛單0.08%/吃單0.16%",
+    "一萬元示範試算約16元"
+   ]
+  },
+  {
+   "id": "fsc_vasp_list",
+   "limitations": "金管會VASP洗錢防制登記名單2026-11-30更新（11家），名單比對報導2026-12-08查核，2026-12-21查證；名單會變，以主管機關公告為準。",
+   "publisher": "金融監督管理委員會（名單比對報導）",
+   "source_type": "regulation_list",
+   "title": "虛擬資產服務商洗錢防制登記名單",
+   "url": "https://www.fsc.gov.tw/",
+   "used_for": [
+    "OKX不在登記名單",
+    "MAX在列",
+    "無台灣申訴管道之界線說明"
+   ]
+  }
+ ]
+}
