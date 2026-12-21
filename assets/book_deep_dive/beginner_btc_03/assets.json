@@ -153,11 +153,11 @@
    "file": "assets/book_deep_dive/beginner_btc_03/practice_step2_help_center.png",
    "chapter": 6,
    "anchor_text": "畫面這張是官方幫助中心註冊教學頁對嗎？",
-   "duration_seconds": 4.9,
+   "duration_seconds": 19.2,
    "position": "left_wide",
    "fit": "contain",
    "motion": "evidence",
-   "research_notes": "真實截圖（渲染前由 scripts/capture_max_official_screenshots.py 擷取官方公開頁，無個人帳號；擷取失敗即 fail，不以示意替代）：Google Play官方MAX App頁（開發者現代財富科技股份有限公司），2026-12-21查證。",
+   "research_notes": "真實截圖（渲染前由 scripts/capture_max_official_screenshots.py 擷取官方公開頁，無個人帳號；擷取失敗即 fail，不以示意替代）：MAX官方幫助中心「註冊教學」，2026-12-21查證。與前段同一截圖連續停留至第三步素材出現。",
    "paragraph_index": 3
   },
   {
@@ -933,42 +933,16 @@
    "paragraph_index": 12
   },
   {
-   "type": "other",
-   "media_type": "video",
-   "media_source": "library",
-   "library_asset_key": "14747d8f2a7127d13daaadc22e65cd53",
-   "library_metadata": {
-    "provider": "Pixabay",
-    "source_id": "pixabay:2988:horizontal",
-    "title": "ipad, imac, tablet, desktop, iphone, monitor, computer, display, mobile, network, technology, banking, paying, payment, people, retail, system, transaction, business, app, hand, buy, electronics, high-definition, industry, movie, search, analytics, youtube, office space, small business, ecommerce, e-learning, online shopping, information, data, digital marketing",
-    "creator": "starroom",
-    "source_url": "https://pixabay.com/videos/id-2988/",
-    "license": "Pixabay Content License",
-    "license_url": "https://pixabay.com/service/license/",
-    "license_status": "commercial_allowed_with_restrictions",
-    "search_query": "smartphone banking app payment devices",
-    "tags": "ipad, imac, tablet, desktop, iphone, monitor, computer, display, mobile, network, technology, banking, paying, payment, people, retail, system, transaction, business, app, hand, buy, electronics, high-definition, industry, movie, search, analytics, youtube, office space, small business, ecommerce, e-learning, online shopping, information, data, digital marketing"
-   },
-   "source_duration_seconds": 4.0,
-   "play_full_source": false,
-   "start_seconds": null,
-   "source_start_seconds": 0,
-   "source_end_seconds": null,
-   "motion": "evidence",
-   "auto_generated": true,
-   "asset_origin": "ai_auto",
-   "human_edited": false,
-   "search_query": "smartphone banking app payment devices",
-   "match_score": 1.0,
-   "match_reason": "素材庫 metadata + OpenCLIP 視覺相關性通過",
-   "id": "beginner_btc_03_c6_p02",
+   "id": "beginner3_practice_step2_c6p02",
+   "file": "assets/book_deep_dive/beginner_btc_03/practice_step2_help_center.png",
    "chapter": 6,
-   "paragraph_index": 2,
    "anchor_text": "第二步，註冊帳號。建立帳號最初畫面的步驟，官方幫助中心查不到明文，我不照第三方教學宣稱為官方流程；以官網或Ａｐｐ當下畫面為準，密碼不要跟其他網站共用。",
    "duration_seconds": 19.2,
    "position": "left_wide",
    "fit": "contain",
-   "research_notes": "素材庫 donor（手機/平板銀行 App 裝置畫面；標籤核過，無錯誤/無關素材），關鍵字：smartphone banking app payment devices"
+   "motion": "evidence",
+   "research_notes": "真實截圖（渲染前由 scripts/capture_max_official_screenshots.py 擷取官方公開頁，無個人帳號；擷取失敗即 fail，不以示意替代）：MAX官方幫助中心「註冊教學」，2026-12-21查證。第二步註冊口播全程停此截圖，不用通用填充。",
+   "paragraph_index": 2
   },
   {
    "id": "beginner3_personal_info_check_c6p04",
@@ -1075,6 +1049,6 @@
    "beginner_btc_03_c8_p04",
    "beginner_btc_03_c8_p05"
   ],
-  "note": "2026-12-22 修 test 自檢：position 全 left_wide（左視覺右條列固定）；duration 拉滿該段口播（len/3.9，渲染端 clamp 到下一素材）；錯誤填充 donor（印度鈔票/萊特幣/實驗室/巨大BTC logo/K線/國會/中本聰/桌布）全換自製概念卡或標籤核過的乾淨 donor；anchor 未改，劇本未改。"
+  "note": "2026-12-22 修正式版自檢：position 左右交替（left_wide 44／right_wide 37，diversity gate 要求，非全 left_wide，舊 note 自述已更正）；duration 拉滿該段口播（len/3.9，渲染端 clamp 到下一素材）；實作第二步 c6_p02 手/杯子 donor 填充換官方註冊教學真截圖、與 c6_p03 同圖連續停滿第二步口播；錯誤填充 donor（印度鈔票/萊特幣/實驗室/巨大BTC logo/K線/國會/中本聰/桌布）全換自製概念卡或標籤核過的乾淨 donor；c0/c8 開場結尾無專屬素材，改 process 一條一卡（research opening/closing_lines）；anchor 未改，劇本未改。"
  }
 }
