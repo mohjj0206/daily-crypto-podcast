@@ -675,18 +675,19 @@ class AvatarModuleTests(unittest.TestCase):
         # 投影片底部等所有底部內容）。濾鏡不得再含 crop／pad，字幕與頭像仍在。
         self.assertNotIn("crop=iw:trunc(ih*0.8", graph)
         self.assertNotIn("pad=iw:ih*1.25", graph)
-        # 主持人放大 1.2 倍（174→214px）置中於底部 20% footer：
-        # y=864+(216-214)//2=865，dog x=1920-214-48=1658。
-        self.assertIn("overlay=x=48:y=865", graph)
-        self.assertIn("overlay=x=1658:y=865", graph)
-        self.assertIn("scale=214:214,format=rgba[cat_idle_scaled]", graph)
-        self.assertIn("scale=214:214,format=rgba[dog_idle_scaled]", graph)
+        # 主持人放大到 310px（2026-12-22 日報：214px 太小）：
+        # 底邊留 8px（y=1080-310-8=762），左右邊距 24px，
+        # dog x=1920-310-24=1586，不遮中央字幕。
+        self.assertIn("overlay=x=24:y=762", graph)
+        self.assertIn("overlay=x=1586:y=762", graph)
+        self.assertIn("scale=310:310,format=rgba[cat_idle_scaled]", graph)
+        self.assertIn("scale=310:310,format=rgba[dog_idle_scaled]", graph)
         self.assertIn("[cat_talk_scaled]", graph)
         self.assertIn("[dog_talk_scaled]", graph)
         self.assertIn("between(t,2.000000,4.000000)", graph)
         self.assertIn("between(t,5.000000,6.000000)", graph)
-        self.assertIn("overlay=x=48", graph)
-        self.assertIn("overlay=x=1658", graph)
+        self.assertIn("overlay=x=24", graph)
+        self.assertIn("overlay=x=1586", graph)
         self.assertEqual(command[-1], "final.mp4")
         self.assertEqual(output, "final.mp4")
         self.assertTrue(run.call_args.kwargs["check"])
