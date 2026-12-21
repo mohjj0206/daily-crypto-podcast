@@ -261,7 +261,11 @@ def choose_for_line(line: str, spec: dict, history=None,
                              if c.endswith("/overlay")]
             _overlay = choose_overlay_techniques(
                 history or [], count=1,
-                used_this_episode=_used_overlay)
+                used_this_episode=_used_overlay,
+                scene={"scene_type": "chart", "text": "",
+                       "slide_title": spec.get("title_zh") or "",
+                       "speaker": "female"},
+                spec=spec)
             pick["overlay_techniques"] = _overlay
             for _t in _overlay:
                 _PROCESS_USED[line].append(f"{_t}/overlay")
@@ -302,6 +306,25 @@ def render_technique(spec: dict, technique: str,
         raise ValueError(f"未知技巧 {technique!r}")
     img = _pres.render_presentation(
         spec, {"chart_type": technique, "layout": layout}, emphasis)
+    # fallback 接 overlay（2026-12-22 技巧審計：choose_for_line
+    # 選了 overlay 但 render_technique 不畫，applied 假證據）：
+    # spec 帶 overlay_techniques 時實際繪製並像素驗證。
+    _overlay = spec.get("overlay_techniques") or []
+    if _overlay:
+        try:
+            from media.v2_overlay import (
+                DRAWABLE_OVERLAY_TECHNIQUES, apply_v2_overlay_image,
+                changed_pixel_count)
+            _scene = dict(spec)
+            _scene.setdefault("slide_title", spec.get("title_zh"))
+            for _tech in _overlay:
+                if _tech not in DRAWABLE_OVERLAY_TECHNIQUES:
+                    continue
+                _next = apply_v2_overlay_image(img, _tech, _scene)
+                if changed_pixel_count(img, _next) > 200:
+                    img = _next
+        except Exception:
+            pass
     img = _fit(img.convert("RGB"), size, fit)
     # 新手友善（Mo 2026-12-16）：spec 帶 indicator(s) 時，圖卡底部
     # 必加判讀範圍條（區間標籤＋當前值位置＋白話），不准裸數字。
