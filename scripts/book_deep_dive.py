@@ -568,13 +568,15 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("smartphone scam warning phishing message fraud alert elderly phone", "evidence"),
             ("person checking price chart laptop calculator notebook checklist desk", "process_flow"),
         ),
+        # 新手課固定左視覺右條列（evidence），不用 comparison VS 辯論卡
+        # （2026-12-22 第3堂 test 自檢：開場/等級/費用幕 VS 卡與課程無關）。
         "beginner_btc_03": (
-            ("bitcoin coin dark background finance", "timeline_steps"),
-            ("taipei city skyline taiwan flag government building official documents", "comparison"),
-            ("person holding identity card passport documents desk preparation", "evidence"),
-            ("smartphone registration form verification steps waiting clock", "comparison"),
+            ("smartphone identity verification waiting clock documents desk", "evidence"),
+            ("identity card passport documents verification desk preparation", "evidence"),
+            ("person holding identity card smartphone photo verification", "evidence"),
+            ("bank account smartphone finance form documents desk", "evidence"),
             ("phishing scam warning smartphone fraud alert security lock", "evidence"),
-            ("person checking official website laptop checklist notebook desk", "process_flow"),
+            ("person checking official website smartphone checklist notebook desk", "evidence"),
         ),
         "beginner_btc_04": (
             ("dollar money currency finance", "evidence"),
@@ -699,7 +701,12 @@ def build_part_package(part: dict, research: dict, *, episode_number: int) -> di
         "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
         "yt_title": str(_policy.get("yt_title") or (f"好書深潛 EP{episode_number}｜{book_title}（{suffix}）" if suffix else f"好書深潛 EP{episode_number}｜{book_title}")),
         "opening": part.get("opening") or [],
+        "opening_title": str(_policy.get("opening_title") or ""),
+        "opening_lines": [str(x) for x in (_policy.get("opening_lines") or []) if str(x).strip()],
+        "opening_layout": str(_policy.get("opening_layout") or ""),
         "closing_title": str(_policy.get("closing_title") or f"讀完《{book_title}》，今天應該帶走什麼？"),
+        "closing_lines": [str(x) for x in (_policy.get("closing_lines") or []) if str(x).strip()],
+        "closing_summary": "；".join(str(x) for x in (_policy.get("closing_lines") or []) if str(x).strip()),
         "closing": part.get("closing") or [],
         "slides": slides,
     }
@@ -781,7 +788,11 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "big": _intro_title, "chapter_title": _intro_title,
         "lines": list(_policy.get("intro_lines") or [str((research.get("book") or {}).get("title_zh") or "本集選書"), "作者、出版背景、內容主軸與閱讀價值"]),
         "layout": "evidence", "visual_type": "broll", "composition": "side_panel",
-        "visual_query": "book cover close up author book publishing literary nonfiction reading desk",
+        "visual_query": (
+            "smartphone identity verification documents desk beginner learning"
+            if str(research.get("episode_id") or "").startswith("beginner_")
+            else "book cover close up author book publishing literary nonfiction reading desk"
+        ),
         "motion": "slow_zoom_in", "source_sections": ["書本簡介"], "dialogue": book_intro,
     }]
     episode_id = str(research.get("episode_id") or EPISODE_ID)
@@ -822,7 +833,12 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "broll_keywords": f"{book_title} Bitcoin Ethereum cryptocurrency finance regulation",
         "yt_title": str(_policy.get("yt_title") or f"好書深潛 EP{episode_number}｜{book_title}"),
         "opening": opening,
+        "opening_title": str(_policy.get("opening_title") or ""),
+        "opening_lines": [str(x) for x in (_policy.get("opening_lines") or []) if str(x).strip()],
+        "opening_layout": str(_policy.get("opening_layout") or ""),
         "closing_title": str(_policy.get("closing_title") or f"讀完《{book_title}》，今天應該帶走什麼？"),
+        "closing_lines": [str(x) for x in (_policy.get("closing_lines") or []) if str(x).strip()],
+        "closing_summary": "；".join(str(x) for x in (_policy.get("closing_lines") or []) if str(x).strip()),
         "closing": closing,
         "slides": slides,
     }
