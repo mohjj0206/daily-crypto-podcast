@@ -106,9 +106,13 @@ class CaptionAndLayoutGuardTests(unittest.TestCase):
 
     def test_host_avatar_defaults_to_lower_twenty_percent_safe_area(self):
         from media import avatar_compositor
-        source = inspect.getsource(avatar_compositor.mux_speaker_avatars)
-        self.assertIn("footer_top = round(int(video_height) * 0.80)", source)
-        self.assertIn("avatar_y = footer_top + max(0, (footer_height - avatar_size) // 2)", source)
+        # 2026-12-22 日報：主持 214px 太小，放大 ~310px，底邊
+        # 錨定不溢出、左右不遮中央字幕（host_layout 統一計算）。
+        size, cat_x, dog_x, y = avatar_compositor.host_layout(1920, 1080)
+        self.assertEqual((size, cat_x, dog_x, y), (310, 24, 1586, 762))
+        self.assertLessEqual(y + size, 1080)
+        self.assertLess(cat_x + size, 384)   # 字幕左緣約 384
+        self.assertGreater(dog_x, 1536)      # 字幕右緣約 1536
 
     def test_daily_timeline_refreshes_elapsed_after_final_tts_segment(self):
         source = inspect.getsource(main_renderer.render_main_video)
