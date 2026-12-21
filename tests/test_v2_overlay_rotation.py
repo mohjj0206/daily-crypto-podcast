@@ -38,7 +38,9 @@ class TestV2Rotation(unittest.TestCase):
             seen.update(picks)
             hist.append({"combos": [f"{p}/overlay" for p in picks]})
         self.assertEqual(seen, set(drawable_overlay_techniques()))
-        self.assertTrue(all(t.startswith("v2_") for t in seen))
+        # 46 項全池輪替：非 v2 已補可見繪製，不再餓死
+        self.assertEqual(len(seen), 46)
+        self.assertTrue(any(not t.startswith("v2_") for t in seen))
 
 
 class TestV2Draw(unittest.TestCase):
