@@ -54,10 +54,24 @@ def _probe(path):
 
 
 def _group_segments(dialogues, durations, slide_of_segment):
-    """把過短對話併入前一幕（幕長至少約 5 秒），說話者取時長多數。"""
+    """把過短對話併入前一幕（幕長至少約 5 秒），說話者取時長多數。
+
+    跨主題拆幕（2026-12-22 日報根因）：換 slide（新 beat）或
+    主題類別完全不同時絕不併幕——舊邏輯只看時長，把資金費率
+    的短句併進恐懼指數幕（或反之），planner 只能用一張圖配
+    兩段字幕。拆開後每幕依自己的 beat 選圖，短幕寧可短。
+    """
+    from media.scene_engine.planner import scene_categories
     groups = []
+    last_categories: list[str] = []
     for i, ((role, text), dur) in enumerate(zip(dialogues, durations)):
-        if groups and groups[-1]["duration_sec"] < 5.0:
+        categories = scene_categories(text)
+        cross_topic = bool(
+            groups and (
+                slide_of_segment[i] != groups[-1]["slide"]
+                or (categories and last_categories
+                    and not set(categories) & set(last_categories))))
+        if groups and groups[-1]["duration_sec"] < 5.0 and not cross_topic:
             g = groups[-1]
             g["text"] += text
             g["duration_sec"] += dur
@@ -71,6 +85,8 @@ def _group_segments(dialogues, durations, slide_of_segment):
                 "speaker_seconds": {role: float(dur)},
                 "slide": slide_of_segment[i],
             })
+        if categories:
+            last_categories = categories
     for g in groups:
         role = max(g["speaker_seconds"], key=g["speaker_seconds"].get)
         g["speaker"] = "female" if role in ("女", "F") else "male"
@@ -540,11 +556,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     print(f"[SceneEngine] 呈現輪替：{_combos}（歷史 {len(_history)} 集）")
     _used_assets = [sc["asset_id"] for sc in scenes if sc.get("asset_id")]
     print(f"[SceneEngine] 素材使用（每項應只出現一次）：{_used_assets}")
-    if not is_test and _combos:
-        try:
-            _pres.record_history(_hist_path, today_str, _combos)
-        except OSError as _e:
-            print(f"[SceneEngine] 呈現歷史寫入失敗（不擋片）：{_e}")
+    # 呈現歷史延後到逐幕組裝後才寫：overlay 只記像素驗證真的
+    # 畫上去的技巧，不記 planner 選了但沒畫出來的（2026-12-22
+    # 日報根因：choose_overlay 選非 v2 技巧畫不出卻記 applied）。
     if not is_test and _used_assets:
         try:
             _asset_hist.record_history(_asset_hist_path, today_str,
@@ -657,6 +671,19 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     with ThreadPoolExecutor(max_workers=3) as pool:
         clip_metas = list(pool.map(lambda pair: _prepare_clip(*pair),
                                    list(enumerate(scenes))))
+    if not is_test:
+        _applied_combos = [sc["presentation"]["combo"] for sc in scenes
+                           if sc.get("presentation")]
+        for sc, _meta in zip(scenes, clip_metas):
+            _applied_combos += [
+                f"{t}/overlay"
+                for t in (_meta.get("v2_overlay_applied") or [])]
+        if _applied_combos:
+            try:
+                _pres.record_history(_hist_path, today_str,
+                                     _applied_combos)
+            except OSError as _e:
+                print(f"[SceneEngine] 呈現歷史寫入失敗（不擋片）：{_e}")
     clips, timeline_rows, used_assets = [], [], {}
     cursor = 0.0  # 簡報時間軸（不含 hook/品牌片頭），列時間另加偏移
     for i, scene in enumerate(scenes):
