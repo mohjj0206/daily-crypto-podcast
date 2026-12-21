@@ -587,7 +587,7 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
         "beginner_btc_05": (
             ("global exchange trading market liquidity finance", "comparison"),
             ("taiwan government regulation law building documents", "evidence"),
-            ("calculator money finance counting fees", "comparison"),
+            ("calculator money finance counting fees", "evidence"),
             ("identity card passport documents verification desk", "evidence"),
             ("smartphone security lock authentication password", "process_flow"),
             ("smartphone notebook desk learning checklist", "quote"),
