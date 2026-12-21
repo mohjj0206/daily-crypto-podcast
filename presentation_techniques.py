@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import re
+
 # 1. 數字物件化：數據類型 -> 物件化呈現（先變畫面再講結論，禁用裸座標圖當預設）
 OBJECTIFICATION = {
     "ratio": "waffle_100",        # 比例 -> 100 格方格圖，可數面積
@@ -138,43 +140,238 @@ LEARNED_TECHNIQUES = {
 
 
 def drawable_overlay_techniques() -> tuple:
-    """真正能在圖卡幕上畫出來的 overlay 技巧（v2 繪製層）。
+    """真正能在畫面上畫出來的 overlay 技巧（v2 25＋學入 21＝46）。
 
-    LEARNED_TECHNIQUES 其餘項目是版型/節奏原則（滿版素材、
-    分鏡對齊等），由其他層實現、不是 overlay 繪製；把它們選進
-    overlay 會畫不出來卻被記成 applied（2026-12-22 日報根因）。
-    技巧不刪、仍在盤點內，只是不再冒充 overlay。
+    2026-12-22 技巧審計：21 項非 v2 已在 media/v2_overlay 補齊
+    可見繪製，不再不可選、也不假記 applied；全部同池輪替。
     """
     try:
-        from media.v2_overlay import V2_TECHNIQUES
-        return tuple(t for t in V2_TECHNIQUES if t in LEARNED_TECHNIQUES)
+        from media.v2_overlay import DRAWABLE_OVERLAY_TECHNIQUES
+        return tuple(t for t in DRAWABLE_OVERLAY_TECHNIQUES
+                     if t in LEARNED_TECHNIQUES)
     except Exception:
-        return tuple(t for t in LEARNED_TECHNIQUES
-                     if t.startswith("v2_"))
+        return tuple(LEARNED_TECHNIQUES)
+
+
+# 素材幕（video/photo）只上輕量 overlay，不用大圖表蓋住素材；
+# 圖卡幕（chart/bignum）全池依內容資格選。
+_LIGHT_OVERLAY = {
+    "v2_canvas_30fps_scene", "v2_banter_listener_badge",
+    "v2_lipsync_blink_ring", "v2_wordboundary_highlight",
+    "v2_crosstalk_rhythm", "v2_procedural_sfx_wave",
+    "v2_chapter_rail", "v2_editorial_callout",
+    "full_frame_material", "new_element_per_line",
+    "fixed_subtitle_sync", "storyboard_alignment",
+    "frameless_fullbleed", "headline_highlighter",
+    "speaking_ring_anchor", "cinematic_fullbleed_broll",
+    "camera_push_grade", "host_window_punchin",
+    "sound_design_hits", "indicator_big_title",
+    "chart_emphasis_trio",
+}
+
+
+def _overlay_context(scene=None, spec=None, context=None) -> dict:
+    """由 scene/spec 組內容資格判定用的事實（不編造）。"""
+    scene = scene or {}
+    spec = spec or {}
+    merged = dict(scene)
+    if spec:
+        merged.setdefault("presentation_spec", spec)
+        merged.setdefault("slide_title", spec.get("title_zh"))
+    try:
+        from media.v2_overlay import merged_scene_rows
+        rows = merged_scene_rows(merged)
+    except Exception:
+        rows = list(scene.get("numbers") or []) + list(
+            spec.get("series") or [])
+    vals = [float(r["value"]) for r in rows
+            if isinstance(r.get("value"), (int, float))]
+    text = " ".join(str(x or "") for x in (
+        scene.get("text"), scene.get("slide_title"),
+        scene.get("title_zh"), spec.get("title_zh"),
+        scene.get("chapter"),
+        " ".join(str(r.get("label") or "") for r in rows)))
+    ctx = {
+        "rows": rows, "vals": vals, "text": text,
+        "has_number": bool(vals),
+        "n_series": len(rows),
+        "has_title": bool(str(scene.get("slide_title")
+                              or spec.get("title_zh") or "").strip()),
+        "has_text": bool(str(scene.get("text") or "").strip()),
+        "has_speaker": bool(scene.get("speaker")),
+        "scene_type": scene.get("scene_type") or "",
+        "index_value": next(
+            (v for v in vals if 0 <= v <= 100), None),
+        "has_date": any(r.get("time_label") for r in rows) or bool(
+            re.search(r"\d{1,2}月\d{1,2}日|\d{4}年", text)),
+    }
+    ctx.update(context or {})
+    return ctx
+
+
+def eligible_overlay_techniques(scene=None, spec=None,
+                                context=None) -> list[str]:
+    """內容資格判定（2026-12-22 審計：8 內容不對位、8 空殼）。
+
+    技巧必須與本幕內容對位才可選：恐懼儀表只在 0-100 指數幕、
+    Solana 技巧只在 Solana 幕、老莫技巧只在老莫幕、9:16 框只
+    在直式、ETF 拉鋸只在 ETF/資金流幕、對比/衝突需至少兩值、
+    時間軸需日期或多期資料、無數字不選數字技巧。
+    無 scene/spec/context（舊呼叫/模擬）時全池可選。
+    """
+    pool = list(drawable_overlay_techniques())
+    if scene is None and spec is None and context is None:
+        return pool
+    ctx = _overlay_context(scene, spec, context)
+    if not ctx["text"].strip() and not ctx["has_title"]:
+        # 內容未知（舊呼叫只給 series）：不臆測對位，全池可選；
+        # 正式 planner/renderer 都帶旁白與標題，走下方資格判定。
+        pool = pool if ctx["scene_type"] not in ("video", "photo") \
+            else [t for t in pool if t in _LIGHT_OVERLAY]
+        return pool
+    text, low = ctx["text"], ctx["text"].lower()
+    sol = bool(ctx.get("is_solana")) or "solana" in low or "sol " in low
+    laomo = bool(ctx.get("is_laomo")) or "老莫" in text
+    vertical = bool(ctx.get("is_vertical"))
+    fear = any(w in text for w in ("恐懼", "貪婪", "情緒")) or bool(
+        ctx.get("is_index"))
+    etf = "etf" in low or any(w in text for w in (
+        "資金流", "淨流入", "淨流出", "流入", "流出"))
+    flow = etf or any(w in text for w in ("資金", "費率", "搬移", "轉移"))
+    indicator = fear or any(w in text for w in (
+        "指數", "rsi", "mvrv", "指標", "費率"))
+    rules = {
+        "v2_fear_gauge": fear and ctx["index_value"] is not None,
+        "v2_psychology_gauge": fear and ctx["index_value"] is not None,
+        "v2_etf_tugofwar": etf and ctx["has_number"],
+        "v2_sol_etf_flows": sol and etf and ctx["has_number"],
+        "v2_sol_chapter_divider": sol and ctx["has_title"],
+        "v2_sol_quote_card": sol and (ctx["has_text"] or ctx["has_title"]),
+        "v2_sol_cycle_chart": sol and ctx["n_series"] >= 2,
+        "v2_sol_timeline": sol and (ctx["has_date"]
+                                    or ctx["n_series"] >= 3),
+        "v2_laomo_gesture_tvcard": laomo,
+        "v2_laomo_desk": laomo,
+        "v2_shorts_9x16_frame": vertical,
+        "v2_surge_chart": ctx["has_number"] and any(
+            v > 0 for v in ctx["vals"]),
+        "v2_scale_metaphor": ctx["n_series"] >= 2,
+        "v2_frontier_curve": ctx["index_value"] is not None
+        or ctx["n_series"] >= 3,
+        "v2_timeline_domino": ctx["has_date"] or ctx["n_series"] >= 3,
+        "v2_hidden_mechanism": ctx["has_number"],
+        "v2_evidence_board": ctx["has_text"] or ctx["has_number"],
+        "v2_editorial_callout": ctx["has_title"] or ctx["has_text"],
+        "v2_chapter_rail": ctx["has_title"],
+        "v2_wordboundary_highlight": ctx["has_text"] or ctx["has_title"],
+        "v2_banter_listener_badge": ctx["has_speaker"]
+        or bool(ctx.get("dual_host", True)),
+        "v2_crosstalk_rhythm": ctx["has_speaker"]
+        or bool(ctx.get("dual_host", True)),
+        "v2_lipsync_blink_ring": ctx["has_speaker"]
+        or bool(ctx.get("dual_host", True)),
+        "indicator_big_title": indicator and ctx["has_number"],
+        "chart_emphasis_trio": ctx["has_number"],
+        "split_screen_compare": ctx["n_series"] >= 2,
+        "conflict_number_hook": ctx["n_series"] >= 2,
+        "metaphor_scene": ctx["has_number"] and (
+            ctx["has_text"] or ctx["has_title"]),
+        "simplified_redraw": ctx["has_number"],
+        "table_crop_circle": ctx["n_series"] >= 2,
+        "smooth_rolling_number": ctx["has_number"],
+        "number_landing_ritual": ctx["has_number"],
+        "fund_flow_particles": flow,
+        "headline_highlighter": ctx["has_title"] or ctx["has_text"],
+        "fixed_subtitle_sync": ctx["has_text"],
+        "new_element_per_line": ctx["has_text"] or ctx["n_series"] >= 2,
+        "storyboard_alignment": ctx["has_text"] or ctx["has_title"],
+        "speaking_ring_anchor": ctx["has_speaker"]
+        or bool(ctx.get("dual_host", True)),
+        "host_window_punchin": ctx["has_speaker"]
+        or bool(ctx.get("dual_host", True)),
+    }
+    eligible = [t for t in pool if rules.get(t, True)]
+    if ctx["scene_type"] in ("video", "photo"):
+        eligible = [t for t in eligible if t in _LIGHT_OVERLAY]
+    return eligible
 
 
 def choose_overlay_techniques(history, count: int = 3,
-                              used_this_episode=None) -> list[str]:
-    """疊加技巧輪替：只選可繪 v2 技巧，歷史越久未用越優先。
+                              used_this_episode=None, scene=None,
+                              spec=None, context=None) -> list[str]:
+    """疊加技巧輪替：內容資格過濾＋歷史罰分＋長期未用加權。
 
-    history 同 presentation 歷史格式，combos 可含技巧名本身或
-    combo 字串。決定性選擇，GitHub 可重現。"""
+    2026-12-22 審計修復：移除 v2 插隊（非 v2 不再餓死）、移除
+    字母序寫死（同分以名稱雜湊決定性打破，不依字母）、選取看
+    內容（scene/spec 資格判定）。歷史越新罰分越重、總次數計入、
+    長期未用加權，確保 46 項全部輪流。
+    """
+    import hashlib
     last_age: dict[str, int] = {}
     total: dict[str, int] = {}
+    weighted: dict[str, float] = {}
     for age, entry in enumerate(reversed(history or [])):
+        weight = 1.0 / (age + 1)
         for combo in entry.get("combos") or []:
             name = str(combo).split("/")[0]
             if name in LEARNED_TECHNIQUES:
                 last_age.setdefault(name, age)
                 total[name] = total.get(name, 0) + 1
+                weighted[name] = weighted.get(name, 0.0) + weight
     used = set(used_this_episode or [])
-    ranked = sorted(
-        (t for t in drawable_overlay_techniques() if t not in used),
-        key=lambda t: (-min(last_age.get(t, 99), 99),
-                       0 if (t.startswith("v2_")
-                             and last_age.get(t, 99) >= 99) else 1,
-                       total.get(t, 0), t))
-    return ranked[:count]
+    pool = [t for t in eligible_overlay_techniques(scene, spec, context)
+            if t not in used]
+
+    def score(name: str) -> tuple:
+        stale = min(last_age.get(name, 99), 12)
+        penalty = (weighted.get(name, 0.0) * 10
+                   + total.get(name, 0) * 0.35
+                   - stale * 1.2)
+        tie = int(hashlib.sha256(name.encode()).hexdigest()[:8], 16)
+        return (penalty, tie)
+
+    return sorted(pool, key=score)[:count]
+
+
+def simulate_overlay_rotation(episodes: int = 30, per_episode: int = 3,
+                              context=None) -> dict:
+    """模擬分布證據：連跑多集回傳每項次數/覆蓋/相鄰重複。
+
+    context 預設為內容齊全幕（全池合格）；正式選取另有資格過濾。
+    """
+    from collections import Counter
+    rich = {"is_solana": True, "is_laomo": True, "is_vertical": True,
+            "is_index": True, "dual_host": True}
+    rich.update(context or {})
+    scene = {"text": "恐懼貪婪指數14，ETF資金流出，Solana老莫分析，"
+                     "12月23日選擇權到期",
+             "slide_title": "市場情緒", "speaker": "female",
+             "scene_type": "chart",
+             "numbers": [{"label": "恐懼貪婪指數", "value": 14,
+                          "display": "14"},
+                         {"label": "ETF淨流出", "value": -9.02,
+                          "display": "-9.02億"},
+                         {"label": "選擇權到期", "value": 95,
+                          "display": "95億",
+                          "time_label": "12月23日"}]}
+    hist, counts, prev, adjacent_repeat = [], Counter(), set(), 0
+    for ep in range(episodes):
+        picks = choose_overlay_techniques(
+            hist, count=per_episode, scene=scene, context=rich)
+        if prev & set(picks):
+            adjacent_repeat += 1
+        prev = set(picks)
+        counts.update(picks)
+        hist.append({"date": f"sim-{ep}",
+                     "combos": [f"{p}/overlay" for p in picks]})
+    pool = drawable_overlay_techniques()
+    return {"episodes": episodes, "per_episode": per_episode,
+            "pool_size": len(pool),
+            "covered": sum(1 for t in pool if counts.get(t)),
+            "counts": {t: counts.get(t, 0) for t in pool},
+            "min_count": min(counts.get(t, 0) for t in pool),
+            "max_count": max(counts.get(t, 0) for t in pool),
+            "adjacent_repeat_episodes": adjacent_repeat}
 
 
 def technique_inventory(history=None) -> dict:
