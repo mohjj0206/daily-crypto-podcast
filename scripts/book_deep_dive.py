@@ -584,6 +584,14 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("calculator money finance counting", "evidence"),
             ("smartphone notebook desk learning", "quote"),
         ),
+        "beginner_btc_05": (
+            ("global exchange trading market liquidity finance", "comparison"),
+            ("taiwan government regulation law building documents", "evidence"),
+            ("calculator money finance counting fees", "comparison"),
+            ("identity card passport documents verification desk", "evidence"),
+            ("smartphone security lock authentication password", "process_flow"),
+            ("smartphone notebook desk learning checklist", "quote"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
