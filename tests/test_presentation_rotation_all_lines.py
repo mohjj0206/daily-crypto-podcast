@@ -92,7 +92,7 @@ class TestAllLinesRotate(unittest.TestCase):
             seen.update(picks)
             hist.append({"date": str(ep), "combos": picks})
         self.assertEqual(seen, set(drawable))
-        self.assertLess(len(drawable), len(LEARNED_TECHNIQUES))
+        self.assertEqual(len(drawable), len(LEARNED_TECHNIQUES))
 
     def test_beginner_miaodong_have_own_subsets(self):
         self.assertEqual(set(line_techniques("beginner")),
