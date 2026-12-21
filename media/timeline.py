@@ -348,12 +348,16 @@ def distribute_reveal_timestamps(n_lines, total_dur, dialogue_segments=None):
             segments.append((len(spoken), duration))
     if not segments:
         # 缺少逐句資料時保留安全退化路徑；這不是語意級同步。
-        return [round(total * (i + 1) / n_lines, 3) for i in range(n_lines)]
+        return [round(total * i / n_lines, 3) for i in range(n_lines)]
 
+    # 第 i 個重點在口播進度 i/n 處上畫面（第一個在頁首立即出現）。
+    # 舊版 (i+0.5)/n 讓第一張卡晚到全頁 1/(2n) 才出現，長頁（開場／
+    # 結尾約 55–60 秒）開頭近 10 秒只有標題的空畫面，最後一張卡也
+    # 只剩 1/(2n) 停留（2026-12-22 新手第3堂正式版自檢）。
     total_chars = sum(chars for chars, _duration in segments)
     anchors = []
     for i in range(n_lines):
-        target = total_chars * (i + 0.5) / n_lines
+        target = total_chars * i / n_lines
         consumed_chars = 0
         elapsed = 0.0
         anchor = total
