@@ -585,11 +585,11 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("smartphone notebook desk learning", "quote"),
         ),
         "beginner_btc_05": (
-            ("global exchange trading market liquidity finance", "comparison"),
-            ("taiwan government regulation law building documents", "evidence"),
+            ("global exchange trading market liquidity finance", "evidence"),
+            ("taiwan government regulation law building documents", "process_flow"),
             ("calculator money finance counting fees", "evidence"),
-            ("identity card passport documents verification desk", "evidence"),
-            ("smartphone security lock authentication password", "process_flow"),
+            ("identity card passport documents verification desk", "comparison"),
+            ("smartphone security lock authentication password", "evidence"),
             ("smartphone notebook desk learning checklist", "quote"),
         ),
         "book-4c76b6c24fee": (
