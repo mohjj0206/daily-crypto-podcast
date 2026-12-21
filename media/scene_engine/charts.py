@@ -253,10 +253,14 @@ def _draw_gauge(draw, series: list[dict], emphasis: float) -> None:
               font=_font(72, bold=True), fill=ACCENT, anchor="mm")
 
 
-def _render_chart_image(spec: dict, emphasis: float = 1.0) -> Image.Image:
+def _render_chart_image(spec: dict, emphasis: float = 1.0,
+                        include_header: bool = True) -> Image.Image:
     img, draw = _canvas()
-    _header(draw, str(spec.get("title_zh") or "數據圖表"),
-            str(spec.get("source_note") or ""))
+    # include_header=False：嵌入 presentation 外層 canvas 時用，
+    # 標題/來源只畫一次，不與外層標題重複（2026-12-22 日報）。
+    if include_header:
+        _header(draw, str(spec.get("title_zh") or "數據圖表"),
+                str(spec.get("source_note") or ""))
     series = list(spec.get("series") or [])
     chart_type = spec.get("chart_type")
     if chart_type == "index_gauge":
