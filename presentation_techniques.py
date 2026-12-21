@@ -137,9 +137,25 @@ LEARNED_TECHNIQUES = {
 }
 
 
+def drawable_overlay_techniques() -> tuple:
+    """真正能在圖卡幕上畫出來的 overlay 技巧（v2 繪製層）。
+
+    LEARNED_TECHNIQUES 其餘項目是版型/節奏原則（滿版素材、
+    分鏡對齊等），由其他層實現、不是 overlay 繪製；把它們選進
+    overlay 會畫不出來卻被記成 applied（2026-12-22 日報根因）。
+    技巧不刪、仍在盤點內，只是不再冒充 overlay。
+    """
+    try:
+        from media.v2_overlay import V2_TECHNIQUES
+        return tuple(t for t in V2_TECHNIQUES if t in LEARNED_TECHNIQUES)
+    except Exception:
+        return tuple(t for t in LEARNED_TECHNIQUES
+                     if t.startswith("v2_"))
+
+
 def choose_overlay_techniques(history, count: int = 3,
                               used_this_episode=None) -> list[str]:
-    """疊加技巧輪替：歷史越久未用/從未用越優先，同集不重複。
+    """疊加技巧輪替：只選可繪 v2 技巧，歷史越久未用越優先。
 
     history 同 presentation 歷史格式，combos 可含技巧名本身或
     combo 字串。決定性選擇，GitHub 可重現。"""
@@ -153,7 +169,7 @@ def choose_overlay_techniques(history, count: int = 3,
                 total[name] = total.get(name, 0) + 1
     used = set(used_this_episode or [])
     ranked = sorted(
-        (t for t in LEARNED_TECHNIQUES if t not in used),
+        (t for t in drawable_overlay_techniques() if t not in used),
         key=lambda t: (-min(last_age.get(t, 99), 99),
                        0 if (t.startswith("v2_")
                              and last_age.get(t, 99) >= 99) else 1,
