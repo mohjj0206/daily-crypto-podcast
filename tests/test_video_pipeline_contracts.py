@@ -499,8 +499,11 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             "destructive 20% footer crop must only appear in the removal comment",
         )
         self.assertNotIn("pad=iw:ih*1.25:0:0:color=0x090d16", compositor)
+        # 2026-12-22：橫式主持放大 310px 改由 host_layout 計算
+        # （footer 錨定＋底邊留邊），直式仍用 footer 置中。
+        self.assertIn("def host_layout(", compositor)
         self.assertGreaterEqual(
-            compositor.count("footer_top = round(int(video_height) * 0.80)"), 2)
+            compositor.count("footer_top = round"), 2)
         self.assertIn("ass='{subtitle}'[v_sub]", compositor)
         self.assertIn("subtitle_path=None", compositor)
 
