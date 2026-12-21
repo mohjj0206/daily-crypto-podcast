@@ -470,12 +470,11 @@ def _manual_asset_schedule(manual_assets, duration):
         raise ValueError("同一幕的多筆人工素材必須使用相同畫面版型；請統一設定位置")
     for previous, current in zip(rows, rows[1:]):
         if current["start"] < previous["end"] - 0.05:
-            raise ValueError(
-                "同一幕的人工素材顯示時間重疊："
-                + str(previous["asset"].get("id") or "unknown")
-                + " / " + str(current["asset"].get("id") or "unknown")
-                + "；請調整旁白錨點或顯示秒數，避免畫面互相覆蓋"
-            )
+            # duration 拉滿該段口播時，估計秒數可能略超實際語速；
+            # 以下一素材錨點起點截斷（畫面停滿口播、交界不重疊），
+            # 不再整幕 fail（2026-12-22 新手第3堂截圖停留修復）。
+            previous["end"] = current["start"]
+            previous["duration"] = max(0.5, previous["end"] - previous["start"])
     return rows
 
 
