@@ -1,0 +1,50 @@
+name: Beginner EP05 Upload Main Unlisted
+
+on:
+  workflow_dispatch:
+
+jobs:
+  upload-main:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Download formal artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: book-deep-dive-beginner_btc_05-104
+          run-id: 50717897938
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: formal_artifact
+      - name: Upload main unlisted
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: unlisted
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          export SHORTS_PATH="formal_artifact/book_deep_dive_output/beginner_btc_05/book_deep_dive_main.mp4"
+          export SHORTS_TITLE="比特幣新手10堂課 第5堂｜為什麼用國外交易所？OKX開戶KYC全流程，老莫經驗分享：好處與代價都講清楚"
+          export SHORTS_DESCRIPTION="$(cat formal_artifact/book_deep_dive_output/beginner_btc_05/BOOK_DEEP_DIVE_METADATA.txt)"
+          python scripts/upload_shorts_file.py | tee upload.log
+          VIDEO_ID="$(grep -oE 'shorts/[A-Za-z0-9_-]+' upload.log | head -1 | cut -d/ -f2)"
+          echo "VIDEO_ID=$VIDEO_ID" >> "$GITHUB_ENV"
+          echo "Main video: https://www.youtube.com/watch?v=$VIDEO_ID" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set thumbnail
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          THUMB_PATH: assets/thumbnails/beginner_ep05_thumbnail.jpg
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/set_thumbnail.py
