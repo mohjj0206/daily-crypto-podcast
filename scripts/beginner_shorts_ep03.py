@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""新手第3堂引流 Shorts：固定字級階層、全片同一字體家族，不做自動縮放。
+"""新手第3堂引流 Shorts（MAX開戶要等幾天？證件拍錯重排隊）：固定字級階層、全片同一字體家族，不做自動縮放。
 標題 92 / 數字 120 / 內文 54 / 字幕 48 / 小字 40（1080x1920）。
 奶油暖橘新手品牌色，一幕一重點，逐步揭露同步旁白。
 Azure 曉晨配音（金鑰只在 GitHub Secrets）；SHORTS_TEST_SILENT=1 本機靜音預覽。
@@ -25,21 +25,21 @@ OUT = os.environ.get("SHORTS_OUT", "beginner_ep03_shorts.mp4")
 WORK = "shorts_work"; os.makedirs(WORK, exist_ok=True)
 
 SCENES = [
-    dict(say="在台灣開交易所帳戶，證件少準備一張，就會被退件，你知道是哪一張嗎？",
-         title=["證件少一張", "就會被退件？"], kind="hook"),
-    dict(say="很多人以為下載好就能買。其實實名認證，才是拿到鑰匙的那一步。",
-         title=["下載只是開門", "認證才是鑰匙"], kind="key"),
-    dict(say="身分證正反面要彩色照片，黑白影印，官方直接不收。",
-         title=["黑白影印", "直接不收"], kind="doc"),
-    dict(say="還要第二證件三選一，和一張手持身分證自拍，遮住號碼也不行。",
-         title=["第二證件", "三選一"], kind="doc2"),
-    dict(say="送出之後，身分驗證要等三到五個工作天，銀行審核還要再等。",
-         title=["審核要等", "好幾天"], kind="wait"),
-    dict(say="催你快速開戶、要你密碼和驗證碼的，幾乎都是假客服。",
-         title=["快速開戶？", "先懷疑"], kind="scam"),
-    dict(say="那第二證件到底哪三種？官方網址又怎麼辨真假？",
-         title=["哪三種？", "網址怎麼認？"], kind="question"),
-    dict(say="完整清單和全流程在第三堂。點進主片，開戶前先看完。喵。",
+    dict(say="開個戶要等三到五個工作天，證件拍錯一張，全部重新排隊？",
+         title=["等3-5天？", "拍錯重排"], kind="hook"),
+    dict(say="因為是人工審核，照上傳順序排隊，退件用電子郵件通知原因。",
+         title=["人工審核", "照順序排"], kind="key"),
+    dict(say="等級一只可以收發幣，等級二綁銀行，才能用新臺幣買賣出入金。",
+         title=["等級二才能", "臺幣買賣"], kind="doc"),
+    dict(say="四張照片：身分證正反面、第二證件、手持自拍，彩色實拍不收掃描。",
+         title=["四張照片", "彩色實拍"], kind="doc2"),
+    dict(say="自拍手遮住證件號碼、證件模糊，都是最常見的退件原因。",
+         title=["遮號碼", "直接退件"], kind="wait"),
+    dict(say="有人私訊說能加速審核、要你的驗證碼，那是詐騙，官方絕不索取。",
+         title=["加速審核？", "那是詐騙"], kind="scam"),
+    dict(say="那到底怎麼拍才一次過？銀行審核又要再等幾天？主片講清楚。",
+         title=["怎麼一次過", "主片講清楚"], kind="question"),
+    dict(say="完整實作六步在第三堂。點進主片，開戶前先看完。喵。",
          title=["開戶前", "先看完"], kind="cta"),
 ]
 
@@ -83,33 +83,33 @@ def frame(scene, idx):
         y = center(d, y, line, F_TITLE) + 24
     kind, mid = scene["kind"], 760
     if kind == "hook":
-        card(d, 140, mid, 360, 300, "身分證", "正反面", GREEN)
-        card(d, 580, mid, 360, 300, "第二證件", "？？？", RED)
-        center(d, mid + 400, "少了它，就退件", F_BODY, RED)
+        card(d, 140, mid, 360, 300, "3-5天", "身分審核", GREEN)
+        card(d, 580, mid, 360, 300, "退件", "重新排隊", RED)
+        center(d, mid + 400, "官方幫助中心查證", F_BODY, RED)
     elif kind == "key":
         coin(d, W//2, mid + 140, 110)
-        center(d, mid + 330, "先證明你是你", F_BODY)
-        center(d, mid + 440, "才讓你把錢放進來", F_BODY, MUTED)
+        center(d, mid + 330, "退件Email通知原因", F_BODY)
+        center(d, mid + 440, "一次送對最省時間", F_BODY, MUTED)
     elif kind == "doc":
-        card(d, 140, mid, 360, 300, "彩色照片", "可以", GREEN)
-        card(d, 580, mid, 360, 300, "黑白影印", "不收", RED)
-        center(d, mid + 400, "最新版本・四角入鏡", F_BODY)
+        card(d, 140, mid, 360, 300, "等級一", "收發幣", GREEN)
+        card(d, 580, mid, 360, 300, "等級二", "臺幣出入金", RED)
+        center(d, mid + 400, "綁手機加本人銀行帳戶", F_BODY)
     elif kind == "doc2":
-        for i, t in enumerate(["護照", "健保卡", "駕照"]):
+        for i, t in enumerate(["正反面", "第二證件", "自拍"]):
             card(d, 90 + i*310, mid, 280, 280, t, "", DEEP)
-        center(d, mid + 380, "還要手持身分證自拍", F_BODY)
+        center(d, mid + 380, "不收掃描、影印、截圖", F_BODY)
     elif kind == "wait":
-        center(d, mid, "3–5 天", F_NUM, DEEP)
-        center(d, mid + 210, "身分驗證（工作天）", F_BODY)
-        center(d, mid + 330, "銀行審核・再等 2 天啟用入金", F_BODY, MUTED)
+        center(d, mid, "不遮臉", F_NUM, DEEP)
+        center(d, mid + 210, "不遮證件號碼", F_BODY)
+        center(d, mid + 330, "證件靠近鏡頭拍清楚", F_BODY, MUTED)
     elif kind == "scam":
-        center(d, mid, "密碼・驗證碼", F_BODY, RED)
-        center(d, mid + 130, "官方絕不索取", F_BODY)
-        center(d, mid + 300, "不確定打 165", F_NUM, RED)
+        center(d, mid, "官方絕不索取", F_BODY, GREEN)
+        center(d, mid + 130, "密碼・助記詞・驗證碼", F_BODY, RED)
+        center(d, mid + 300, "先停下來", F_NUM, RED)
     elif kind == "question":
         coin(d, W//2, mid + 130, 110)
-        center(d, mid + 330, "答案在官方規定裡", F_BODY)
-        center(d, mid + 430, "主片一步一步帶你查", F_BODY, DEEP)
+        center(d, mid + 330, "四張照片拍法全公開", F_BODY)
+        center(d, mid + 430, "銀行再等幾天也講清楚", F_BODY, DEEP)
     elif kind == "cta":
         coin(d, W//2, mid + 90, 100)
         center(d, mid + 280, "完整清單在主片", F_BODY)
