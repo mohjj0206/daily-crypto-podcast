@@ -230,6 +230,14 @@ def _normalize_story(raw, news_items, prices, require_source=False):
         "yt_title": _clean_text(data.get("yt_title") or data.get("topic_title") or "極簡故事"),
         "opening": opening,
         "closing_title": _clean_text(data.get("closing_title") or "本集最後判斷"),
+        # 開場/結尾卡設定透傳：沒有這幾欄，build_pages 只能用 topic_summary
+        # 自動猜版型（差異等字觸發 VS 辯論卡）、結尾 lines 空白成空盒
+        # （2026-12-22 新手第3堂 test 自檢）。
+        "opening_title": _clean_text(data.get("opening_title")),
+        "opening_lines": [_clean_text(x) for x in (data.get("opening_lines") or []) if _clean_text(x)],
+        "opening_layout": str(data.get("opening_layout") or "").strip().lower(),
+        "closing_lines": [_clean_text(x) for x in (data.get("closing_lines") or []) if _clean_text(x)],
+        "closing_summary": _clean_text(data.get("closing_summary")),
         "closing": closing,
         "slides": slides,
     }
