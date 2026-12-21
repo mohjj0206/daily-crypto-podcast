@@ -27,7 +27,7 @@ REG_CANDIDATES = (
 )
 # 底部保留區：字幕＋雙主持 footer（Mini Story 規格），內容文字不進此區。
 BOTTOM_RESERVE = 0.20
-HOST_FOOTER_W = 300  # 左右下主持人區寬度，文字區塊避開
+HOST_FOOTER_W = 360  # 左右下主持人區寬度（310px 主持+邊距），文字避開
 
 
 def _font_path(bold=True):
@@ -440,18 +440,29 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         _ov_inputs, _ov_filter = [], ""
         if _techniques:
             try:
-                from media.v2_overlay import apply_v2_overlay_image
+                from media.v2_overlay import (
+                    V2_TECHNIQUES, apply_v2_overlay_image,
+                    changed_pixel_count)
                 _ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                _applied = []
                 for _tech in _techniques:
-                    _ov_img = apply_v2_overlay_image(
+                    if _tech not in V2_TECHNIQUES:
+                        continue  # 非可繪 v2 技巧不假裝 applied
+                    _next = apply_v2_overlay_image(
                         _ov_img, _tech, scene)
-                _ov_path = os.path.join(work_dir, "v2_overlay.png")
-                _ov_img.save(_ov_path)
-                _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
-                              "-i", _ov_path]
-                _ov_filter = (";[1:v]format=rgba[ov];"
-                              "[bg][ov]overlay=0:0,format=yuv420p[v]")
-                meta["v2_overlay_applied"] = list(_techniques)
+                    # 像素驗證：真的改變足夠像素才算 applied
+                    # （2026-12-22 日報根因：畫不出卻記 applied）。
+                    if changed_pixel_count(_ov_img, _next) > 200:
+                        _ov_img = _next
+                        _applied.append(_tech)
+                if _applied:
+                    _ov_path = os.path.join(work_dir, "v2_overlay.png")
+                    _ov_img.save(_ov_path)
+                    _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
+                                  "-i", _ov_path]
+                    _ov_filter = (";[1:v]format=rgba[ov];"
+                                  "[bg][ov]overlay=0:0,format=yuv420p[v]")
+                    meta["v2_overlay_applied"] = _applied
             except Exception as _ov_exc:
                 print(f"[V2Overlay] compose 疊加略過：{_ov_exc}")
         if not _ov_filter:
