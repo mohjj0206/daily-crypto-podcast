@@ -351,12 +351,18 @@ class RevideoRendererTests(unittest.TestCase):
         self.assertEqual(schedule[0]["end"], 5)
         self.assertEqual(schedule[1]["start"], 8)
 
-    def test_manual_visual_asset_schedule_rejects_overlapping_windows(self):
-        with self.assertRaisesRegex(ValueError, "顯示時間重疊"):
-            _manual_asset_schedule([
-                {"id": "first", "start_seconds": 1, "duration_seconds": 5},
-                {"id": "second", "start_seconds": 4, "duration_seconds": 3},
-            ], 20)
+    def test_manual_visual_asset_schedule_clamps_overlapping_windows(self):
+        # duration 拉滿該段口播時估計秒數可能略超實際語速：
+        # 以下一素材錨點起點截斷，畫面停滿口播且交界不重疊，
+        # 不再整幕 fail（2026-12-22 新手第3堂截圖停留修復）。
+        schedule = _manual_asset_schedule([
+            {"id": "first", "start_seconds": 1, "duration_seconds": 5},
+            {"id": "second", "start_seconds": 4, "duration_seconds": 3},
+        ], 20)
+        self.assertEqual(schedule[0]["end"], 4)
+        self.assertEqual(schedule[0]["duration"], 3)
+        self.assertEqual(schedule[1]["start"], 4)
+        self.assertEqual(schedule[1]["end"], 7)
 
     def test_manual_visual_assets_in_one_scene_must_share_panel_position(self):
         with self.assertRaisesRegex(ValueError, "相同畫面版型"):
