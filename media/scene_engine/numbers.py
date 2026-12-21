@@ -346,6 +346,10 @@ def meaning_context(text: str, start: int, end: int, kind: str,
     if kind in (KIND_PRICE_USD, KIND_DATE_PRICE):
         return f"{asset_zh}價格" if asset_zh else ""
     if kind == KIND_PERCENT_CHANGE:
+        # 資金費率不是漲跌幅：標籤必須講明是費率，否則畫面會把
+        # -0.01% 誤讀成跌幅/指數（2026-12-22 日報根因）。
+        if "資金費率" in seg or "資金費率" in clause:
+            return f"{asset_zh}資金費率" if asset_zh else "資金費率"
         if not asset_zh:
             return ""
         span = next((lab for w, lab in _SPANS if w in seg or w in clause), "")
