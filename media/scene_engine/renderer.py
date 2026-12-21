@@ -93,6 +93,20 @@ def _group_segments(dialogues, durations, slide_of_segment):
     return groups
 
 
+def dedupe_repeated_phrase(text):
+    """相鄰重複詞去重（「比特幣選擇權選擇權到期」→「比特幣選擇權到期」，
+    2026-12-22 整片審計）。只去緊鄰重複的 2-6 字詞，不動正常句子。"""
+    text = str(text or "")
+    for size in range(6, 1, -1):
+        i = 0
+        while i + 2 * size <= len(text):
+            if text[i:i + size] == text[i + size:i + 2 * size]:
+                text = text[:i + size] + text[i + 2 * size:]
+            else:
+                i += 1
+    return text
+
+
 def _text_spec(scene, slide_title):
     """幕上文字：只用旁白抽到的數字，標題取素材實體或圖表標題。"""
     numbers = scene.get("numbers") or []
@@ -108,7 +122,13 @@ def _text_spec(scene, slide_title):
         # 在來源過濾，不讓 presentation gate 擋整集公開
         # （2026-12-19 run 50439615566 scene 61）。
         if label and str(meaning).strip():
-            line = f"{meaning} {label}"
+            # 符號語意正規化（2026-12-22 審計）：「跌幅 -4.39%」
+            # 雙重否定、「漲幅 -4.39%」方向矛盾，都改為意義詞
+            # 帶方向、數字只留絕對值。
+            _label = str(label)
+            if str(meaning).endswith(("跌幅", "漲幅")):
+                _label = _label.lstrip("+-")
+            line = f"{meaning} {_label}"
             if not is_meaningless_line(line):
                 lines.append(line)
     # 標題用編輯標題（slide_title），不用素材描述（「手機交易 App：手指
@@ -117,9 +137,13 @@ def _text_spec(scene, slide_title):
         or slide_title or ""
     if is_meaningless_line(title):
         title = slide_title if not is_meaningless_line(slide_title) else ""
-    kicker = "" if str(title) == (slide_title or "") else (slide_title or "")
-    return {"kicker": kicker[:18], "title": str(title)[:24],
-            "lines": lines}
+    title = dedupe_repeated_phrase(title)
+    slide_title = dedupe_repeated_phrase(slide_title or "")
+    kicker = "" if str(title) == slide_title else slide_title
+    # 標題不截斷（2026-12-22 審計：「ETH 入4,783萬」被 [:24]
+    # 切成「入4,78」錯數字持續 28 秒）。compose 已有量測換行/
+    # 縮字零截斷保證，標題完整交給它。
+    return {"kicker": kicker, "title": str(title), "lines": lines}
 
 
 def render_main_video(sdata, mdata, dca_data, chart_paths, config,
@@ -434,8 +458,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
         "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        # BorderStyle=3 不透明底襯盒（2026-12-22 審計：字幕無
+        # 底襯壓繁忙/淺色素材不可讀）；BackColour 半透明黑。
         "Style: Default,Noto Sans CJK TC,66,&H00FFFFFF,&H000000FF,"
-        "&H00000000,&H99000000,0,0,0,0,100,100,0,0,1,3,0,2,315,315,60,1\n\n"
+        "&H00000000,&H99000000,0,0,0,0,100,100,0,0,3,3,0,2,360,360,60,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, "
         "MarginR, MarginV, Effect, Text\n")
     with open("subs.ass", "w", encoding="utf-8") as f:
@@ -593,6 +619,31 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             scene["presentation"] = _pres.choose_presentation(
                 _spec, _history, _used)
             scene["presentation_spec"] = _spec
+        # fallback 選 overlay（2026-12-22 技巧審計：fallback 漏接）：
+        # 降級/補 presentation 的幕與素材幕若無 overlay，依內容
+        # 資格補選，不讓技巧覆蓋在 fallback 路徑斷掉。
+        if not scene.get("overlay_techniques"):
+            try:
+                from presentation_techniques import (
+                    choose_overlay_techniques)
+                _used_ov = [t for sc in scenes
+                            for t in (sc.get("overlay_techniques")
+                                      or [])]
+                _ov = choose_overlay_techniques(
+                    _history, count=1, used_this_episode=_used_ov,
+                    scene=scene,
+                    spec=scene.get("presentation_spec"))
+                if not _ov:
+                    _ov = choose_overlay_techniques(
+                        _history, count=1,
+                        used_this_episode=_used_ov[-3:],
+                        scene=scene,
+                        spec=scene.get("presentation_spec"))
+                scene["overlay_techniques"] = _ov
+                if scene.get("presentation"):
+                    scene["presentation"]["overlay_techniques"] = _ov
+            except Exception as _ove:
+                print(f"[Overlay] fallback 選取略過：{_ove}")
         if scene["scene_type"] in ("video", "photo"):
             scene["text_spec"] = _text_spec(scene, slide_title)
             scene["shown_numbers"] = (scene.get("numbers") or [])[:3]
@@ -642,8 +693,14 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             # 非 v2 技巧 no-op；失敗不擋片。
             try:
                 from media.v2_overlay import apply_v2_overlay_png
-                apply_v2_overlay_png(
-                    chart_png, scene.get("overlay_techniques"), scene)
+                # 像素驗證通過才記 applied（假證據根因）；有
+                # presentation 的幕由 compose 在 frames 上疊，
+                # 這裡的 chart_png 不上屏，不記 applied。
+                if apply_v2_overlay_png(
+                        chart_png, scene.get("overlay_techniques"),
+                        scene) and not scene.get("presentation"):
+                    scene["overlay_applied"] = list(
+                        scene.get("overlay_techniques") or [])[:1]
             except Exception as _v2e:
                 print(f"[V2Overlay] 略過：{_v2e}")
         scene.setdefault("subject_box", asset.get("subject_box"))
