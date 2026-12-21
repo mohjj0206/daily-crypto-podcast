@@ -1,8 +1,8 @@
 {
  "source_repo": "mohjj0206/daily-crypto-podcast-grokbot",
  "source_branch": "feat/vtuber-30fps-engine-v2",
- "source_commit": "03d9b01",
- "base_commit": "f23239f",
+ "source_commit": "b523b4f",
+ "base_commit": "03d9b01",
  "synced": "2026-12-21",
  "approved_by": "Mo 2026-12-21 16:07 CST 同意複製並執行這批新增",
  "files": [
@@ -1608,6 +1608,113 @@
    "path": "docs/GROKBOT_TECHNIQUE_PLAYBOOK.md",
    "status": "integration",
    "bytes": 6134
+  }
+ ],
+ "cycle6_files": [
+  {
+   "path": "assets/ASSET_CATALOG.json",
+   "status": "modified",
+   "bytes": 143259
+  },
+  {
+   "path": "assets/ASSET_CATALOG.md",
+   "status": "modified",
+   "bytes": 31604
+  },
+  {
+   "path": "assets/evolution_c6/c6_liquidity_dam_3d.jpg",
+   "status": "added",
+   "bytes": 730326
+  },
+  {
+   "path": "assets/evolution_c6/c6_whale_sonar_vault_3d.jpg",
+   "status": "added",
+   "bytes": 486767
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/stabilized/cat_solo_emphasize_stab.mp4",
+   "status": "added",
+   "bytes": 3216823
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/stabilized/dog_solo_analyze_stab.mp4",
+   "status": "added",
+   "bytes": 2631449
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/stabilized/dual_cat_talks_explain_stab.mp4",
+   "status": "added",
+   "bytes": 3685055
+  },
+  {
+   "path": "assets/vtuber_speaker_bound_clips/stabilized/dual_dog_talks_warn_stab.mp4",
+   "status": "added",
+   "bytes": 2771664
+  },
+  {
+   "path": "docs/VIDEO_ENGINE_V2.md",
+   "status": "modified",
+   "bytes": 12047
+  },
+  {
+   "path": "docs/YOUTUBE_CRAFT_PLAYBOOK.md",
+   "status": "modified",
+   "bytes": 55167
+  },
+  {
+   "path": "docs/evolution/CYCLE6_20261221_REPORT.md",
+   "status": "added",
+   "bytes": 12250
+  },
+  {
+   "path": "docs/evolution/studied_videos_registry.json",
+   "status": "modified",
+   "bytes": 7949
+  },
+  {
+   "path": "video_engine_v2/evolution_templates_v6.py",
+   "status": "added",
+   "bytes": 14496
+  },
+  {
+   "path": "video_engine_v2/render_evolution_v6.mjs",
+   "status": "added",
+   "bytes": 5415
+  },
+  {
+   "path": "video_engine_v2/scenes_evolution_v6.html",
+   "status": "added",
+   "bytes": 104533
+  },
+  {
+   "path": "video_engine_v2/vtuber_stabilizer.py",
+   "status": "added",
+   "bytes": 9142
+  },
+  {
+   "path": "media/v2_overlay.py",
+   "status": "integration",
+   "bytes": 23146
+  },
+  {
+   "path": "presentation_techniques.py",
+   "status": "integration",
+   "bytes": 14484
+  },
+  {
+   "path": "media/grok_asset_catalog.py",
+   "status": "integration",
+   "bytes": 2500
+  },
+  {
+   "path": "docs/GROKBOT_TECHNIQUE_PLAYBOOK.md",
+   "status": "integration",
+   "bytes": 7597
+  },
+  {
+   "path": "tests/test_grok_cycle6.py",
+   "status": "integration",
+   "bytes": 1516
   }
  ]
 }
