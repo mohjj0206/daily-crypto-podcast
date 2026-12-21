@@ -32,13 +32,13 @@ FALLBACKS = {
 
 # filename, url, scroll-to-text candidates, highlight-text candidates, source label
 SHOTS = [
-    ("practice_step1_official_site.png", "https://apps.apple.com/tw/app/max-%E8%99%9B%E6%93%AC%E8%B2%A8%E5%B9%A3%E4%BA%A4%E6%98%93%E6%89%80/id1370837255", [], ["MAX"], "App Store官方MAX App頁（開發者現代財富科技）"),
+    ("practice_step1_official_site.png", "https://apps.apple.com/tw/app/max-%E8%99%9B%E6%93%AC%E8%B2%A8%E5%B9%A3%E4%BA%A4%E6%98%93%E6%89%80/id1370837255", ["MODERNITY FINANCIAL", "現代財富科技"], ["MODERNITY FINANCIAL", "現代財富科技", "MAX"], "App Store官方MAX App頁（開發者現代財富科技）"),
     ("practice_step2_help_center.png", HELP_SIGNUP_ZH, ["註冊", "sign up", "Sign up"], ["MAX"], "MAX官方幫助中心「註冊教學」"),
     ("practice_step3_checklist.png", HELP_IDENTITY, ["申請資格", "Eligibility", "18 or older"], ["18", "身分證"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("practice_step4_docs.png", HELP_SIGNUP_ZH, ["身分證正面", "Front of National ID", "National ID"], ["身分證", "National ID"], "MAX官方幫助中心「註冊教學」"),
     ("max_verify.png", "https://play.google.com/store/apps/details?id=com.maicoin.max&hl=zh_TW", ["現代財富科技"], ["現代財富科技"], "Google Play官方MAX App頁開發者資訊（現代財富科技股份有限公司）"),
     ("docs_checklist.png", HELP_IDENTITY, ["第二證件", "Secondary", "second document", "passport"], ["第二證件", "健保卡"], "MAX官方幫助中心「個人戶實名審核項目」"),
-    ("levels.png", HELP_IDENTITY, ["等級", "Level 1", "Lv.1"], ["等級 1", "Level 1"], "MAX官方幫助中心「個人戶實名審核項目」"),
+    ("levels.png", HELP_IDENTITY, ["等級", "Level 1", "Lv.1"], ["等級 2", "等級2", "Level 2", "等級 1", "Level 1"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("timeline_wait.png", HELP_IDENTITY, ["3 至 5", "3 to 5", "3-5", "business days"], ["工作天", "business days"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("reject_reasons.png", HELP_SIGNUP_ZH, ["手持", "Selfie", "selfie"], ["手持", "Selfie", "selfie"], "MAX官方幫助中心「註冊教學」"),
     ("antiscam.png", HELP_ANTISCAM, ["詐騙", "客服", "NEVER", "password"], ["詐騙", "客服", "password"], "MAX官方幫助中心防詐公告"),
@@ -49,10 +49,11 @@ def annotate(path: pathlib.Path, label: str, url: str) -> None:
     from PIL import Image, ImageDraw, ImageFont
 
     img = Image.open(path).convert("RGB")
-    banner_h = 64
+    banner_h = 72
     canvas = Image.new("RGB", (img.width, img.height + banner_h), (255, 243, 224))
     canvas.paste(img, (0, 0))
     draw = ImageDraw.Draw(canvas)
+    text = f"真實截圖：{label}｜{TODAY} 擷取｜無個人帳號畫面"
     font = None
     for cand in [
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -60,10 +61,15 @@ def annotate(path: pathlib.Path, label: str, url: str) -> None:
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     ]:
         if pathlib.Path(cand).exists():
-            font = ImageFont.truetype(cand, 26)
+            # 橫幅文字縮字級到完整落在圖寬內，不截斷右端
+            # （2026-12-22 test 自檢：Google Play 橫幅「無個」被裁）。
+            size = 28
+            font = ImageFont.truetype(cand, size)
+            while size > 14 and draw.textbbox((0, 0), text, font=font)[2] > img.width - 36:
+                size -= 1
+                font = ImageFont.truetype(cand, size)
             break
-    text = f"真實截圖：{label}｜{TODAY} 擷取｜無個人帳號畫面"
-    draw.text((18, img.height + 16), text, fill=(120, 53, 15), font=font)
+    draw.text((18, img.height + (banner_h - 28) // 2), text, fill=(120, 53, 15), font=font)
     canvas.save(path)
 
 
