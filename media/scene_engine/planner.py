@@ -184,9 +184,10 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
                 "series": series, "source_note": source_note}
     for key, group in groups.items():
         if key.startswith("count:"):
+            counts = [n for n in group[:3] if (n.context_zh or "").strip()]
             series = [{"label": n.context_zh, "value": n.value,
-                       "display": n.label_zh, "highlight": not series}
-                      for n in group[:3] if (n.context_zh or "").strip()]
+                       "display": n.label_zh, "highlight": i == 0}
+                      for i, n in enumerate(counts)]
             if len(series) < 2:
                 return None
             return {"chart_type": "bar_compare", "title_zh": "數量比較",
