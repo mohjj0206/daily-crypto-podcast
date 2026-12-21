@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "beginner_btc_03",
-  "source_sha256": "c1a28d5dcd84655ab84b49c68fe34b3bc2fe7909684d9128d5ace5a68ec4462f",
+  "source_sha256": "2d599e1907f9216e9ff03953d02dca1c8a2a95a70f634f0631d6454f11d8967c",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -11,27 +11,26 @@
       "chapter_title": "開場",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "先想一個生活畫面。你第一次去銀行開戶，櫃檯一定先請你拿身分證，核對你是本人，才讓你把錢放進來。買比特幣也一樣，第一關不是下單，是先證明你是你。",
-      "narration_text": "先想一個生活畫面。你第一次去銀行開戶，櫃檯一定先請你拿身分證，核對你是本人，才讓你把錢放進來。買比特幣也一樣，第一關不是下單，是先證明你是你。",
+      "anchor_text": "先講一個會讓人崩潰的數字：ＭＡＸ等級一身分審核，官方說約三到五個工作天；證件拍錯被退件，還要重新排隊，再等一輪。",
+      "narration_text": "先講一個會讓人崩潰的數字：ＭＡＸ等級一身分審核，官方說約三到五個工作天；證件拍錯被退件，還要重新排隊，再等一輪。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "先想一個生活畫面。你第一次去銀行開戶，櫃檯一定先請你拿身分證，核對你是本人，才讓你把錢放進來。買比特幣也一樣，第一關不是下單，是先證明你是你。",
+        "headline": "先講一個會讓人崩潰的數字：ＭＡＸ等級一身分審核，官方說約三到五個工作天；證件拍錯被退件，還要重新排隊，再等一輪。",
         "points": [
-          "Bitcoin",
-          "banking"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "Bitcoin",
-          "banking"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "beginner_btc_03_c0_p01"
@@ -46,13 +45,13 @@
       "chapter_title": "開場",
       "paragraph_index": 2,
       "host": "A",
-      "anchor_text": "等一下，買幣還要先驗身分？本汪以為下載好就可以買了。",
-      "narration_text": "等一下，買幣還要先驗身分？本汪以為下載好就可以買了。",
+      "anchor_text": "等一下，開個戶要等快一個禮拜？拍錯一張照片，全部重來？",
+      "narration_text": "等一下，開個戶要等快一個禮拜？拍錯一張照片，全部重來？",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "等一下，買幣還要先驗身分？本汪以為下載好就可以買了。",
+        "headline": "等一下，開個戶要等快一個禮拜？拍錯一張照片，全部重來？",
         "points": [
           "核心概念",
           "制度背景",
@@ -80,29 +79,32 @@
       "chapter_title": "開場",
       "paragraph_index": 3,
       "host": "B",
-      "anchor_text": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
-      "narration_text": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
+      "anchor_text": "對，這就是今天只領一題：ＭＡＸ開戶到底要等幾天，證件怎麼拍才不會被退件重排隊？先給你小回報：等不是因為系統慢，是人工逐件審；照片一次拍對，你就不用重排。",
+      "narration_text": "對，這就是今天只領一題：ＭＡＸ開戶到底要等幾天，證件怎麼拍才不會被退件重排隊？先給你小回報：等不是因為系統慢，是人工逐件審；照片一次拍對，你就不用重排。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "本喵先說，下載只是把門打開，實名認證才是拿到鑰匙。今天這一堂，就帶你把台灣交易所ＭＡＸ的開戶和實名認證，一步一步走完。",
+        "headline": "對，這就是今天只領一題：ＭＡＸ開戶到底要等幾天，證件怎麼拍才不會被退件重排隊？先給你小回報：等不是因為系統慢，是人工逐件審；照片一次拍對，你就不",
         "points": [
-          "cryptocurrency"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
+      "existing_asset_ids": [
+        "beginner_btc_03_c0_p03"
+      ],
       "asset_status": "acquired_and_approved",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "beginner_btc_03_c0_p04",
@@ -111,13 +113,13 @@
       "chapter_title": "開場",
       "paragraph_index": 4,
       "host": "A",
-      "anchor_text": "所以意思是，今天不買幣，先把帳戶開好、身分驗好？",
-      "narration_text": "所以意思是，今天不買幣，先把帳戶開好、身分驗好？",
+      "anchor_text": "所以意思是，今天不講買賣，先把開戶這道門一次走對？",
+      "narration_text": "所以意思是，今天不講買賣，先把開戶這道門一次走對？",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "所以意思是，今天不買幣，先把帳戶開好、身分驗好？",
+        "headline": "所以意思是，今天不講買賣，先把開戶這道門一次走對？",
         "points": [
           "核心概念",
           "制度背景",
@@ -145,26 +147,25 @@
       "chapter_title": "開場",
       "paragraph_index": 5,
       "host": "B",
-      "anchor_text": "完全正確。帳戶沒開好，後面什麼都做不了；帳戶開錯地方，錢還沒進去就先被騙。順序對了，新手就少走很多冤枉路。",
-      "narration_text": "完全正確。帳戶沒開好，後面什麼都做不了；帳戶開錯地方，錢還沒進去就先被騙。順序對了，新手就少走很多冤枉路。",
+      "anchor_text": "完全正確。先想生活畫面：去銀行開戶，號碼牌抽了、等了半天，櫃檯說證件影本模糊，請重新排隊。那種火氣，線上開戶也一樣，只是櫃檯換成審核人員，號碼牌換成上傳順序。",
+      "narration_text": "完全正確。先想生活畫面：去銀行開戶，號碼牌抽了、等了半天，櫃檯說證件影本模糊，請重新排隊。那種火氣，線上開戶也一樣，只是櫃檯換成審核人員，號碼牌換成上傳順序。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
       "visual_title": "開場",
       "slide_content": {
-        "headline": "完全正確。帳戶沒開好，後面什麼都做不了；帳戶開錯地方，錢還沒進去就先被騙。順序對了，新手就少走很多冤枉路。",
+        "headline": "完全正確。先想生活畫面：去銀行開戶，號碼牌抽了、等了半天，櫃檯說證件影本模糊，請重新排隊。那種火氣，線上開戶也一樣，只是櫃檯換成審核人員，號碼牌",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "beginner_btc_03_c0_p05"
@@ -179,13 +180,13 @@
       "chapter_title": "書本簡介",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，開不開戶由你自己決定。",
-      "narration_text": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，開不開戶由你自己決定。",
+      "anchor_text": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，要不要開戶、用哪一家，由你自己決定。",
+      "narration_text": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，要不要開戶、用哪一家，由你自己決定。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
       "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，開不開戶由你自己決定。",
+        "headline": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，要不要開戶、用哪一家，由你自己決定。",
         "points": [
           "核心概念",
           "制度背景",
@@ -216,11 +217,9 @@
       ],
       "broll_query": "Bitcoin Beginner Course Lesson 3 book",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p01"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c1_p02",
@@ -229,33 +228,33 @@
       "chapter_title": "書本簡介",
       "paragraph_index": 2,
       "host": "B",
-      "anchor_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是把工具準備好，買不買、買多少，永遠是你自己的決定。",
-      "narration_text": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是把工具準備好，買不買、買多少，永遠是你自己的決定。",
+      "anchor_text": "我們立場先講明：長期持有、現貨為主，不做短線、不碰槓桿。交易所是買賣入口，不是保險箱，長期持有的比特幣最終要回到自己保管。",
+      "narration_text": "我們立場先講明：長期持有、現貨為主，不做短線、不碰槓桿。交易所是買賣入口，不是保險箱，長期持有的比特幣最終要回到自己保管。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "也講清楚我們頻道的立場：我們支持比特幣的長期價值與長期持有，理由是總量規則寫死、公開可查。但長期價值不等於價格不會大跌，更不是保證獲利；開戶只是",
+        "headline": "我們立場先講明：長期持有、現貨為主，不做短線、不碰槓桿。交易所是買賣入口，不是保險箱，長期持有的比特幣最終要回到自己保管。",
         "points": [
           "Bitcoin",
-          "financial"
+          "cryptocurrency",
+          "cryptocurrency"
         ],
         "key_terms": [
           "Bitcoin",
-          "financial"
+          "cryptocurrency",
+          "cryptocurrency"
         ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+        "visual_prompt": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform cryptocurrency wallet digital asset custody",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
+      "broll_query": "Bitcoin BTC cryptocurrency cryptocurrency exchange trading platform cryptocurrency wallet digital asset custody",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p02"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c1_p03",
@@ -298,716 +297,13 @@
       "chapter_title": "書本簡介",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有最容易卡關和被騙的地方。",
-      "narration_text": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有最容易卡關和被騙的地方。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "四件事。第一，為什麼新手先從台灣交易所開始。第二，ＭＡＸ是什麼，怎麼自己查證它是不是真的。第三，開戶前要準備哪些證件。第四，實名認證全流程，還有",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p03"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c1_p05",
-      "episode_id": "beginner_btc_03",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
-      "narration_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
+      "anchor_text": "四件事：開戶為什麼要等、等級一和等級二差在哪、證件怎麼拍才過、實作跟著做一次。每一件都照ＭＡＸ官方幫助中心二零二六年十二月二十一日查證，畫面出官方截圖。",
+      "narration_text": "四件事：開戶為什麼要等、等級一和等級二差在哪、證件怎麼拍才過、實作跟著做一次。每一件都照ＭＡＸ官方幫助中心二零二六年十二月二十一日查證，畫面出官方截圖。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
       "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。聽不懂的地方，留言告訴我們。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p04"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c1_p06",
-      "episode_id": "beginner_btc_03",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
-      "narration_text": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "今天所有流程和證件要求，都照ＭＡＸ官方幫助中心二零二六年十一月二十四日更新的實名審核說明。畫面會標來源和日期，你可以自己對照查證。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p05"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c1_p07",
-      "episode_id": "beginner_btc_03",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 7,
-      "host": "A",
-      "anchor_text": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
-      "narration_text": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "所以意思是，喵講的每一步，我都能自己去官方頁面核對？",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p06"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c1_p08",
-      "episode_id": "beginner_btc_03",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 8,
-      "host": "B",
-      "anchor_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
-      "narration_text": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "對，本喵最想教你的是這個習慣：不聽別人轉述，自己查官方。這是新手最重要的習慣：不聽別人轉述，自己查官方。學會查證，比學會下單更保命。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c1_p07"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p01",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 1,
-      "host": "B",
-      "anchor_text": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
-      "narration_text": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "先用比喻想：交易所是買賣櫃檯。台灣櫃檯在家門口，用台幣、講中文。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p01"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p02",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，新手先在家門口把手續辦熟，再去遠的地方？",
-      "narration_text": "所以意思是，新手先在家門口把手續辦熟，再去遠的地方？",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
-      "slide_content": {
-        "headline": "所以意思是，新手先在家門口把手續辦熟，再去遠的地方？",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p02"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p03",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對。第一，台幣進出最直覺，不用先換匯。第二，中文介面和客服，出問題有人問。",
-      "narration_text": "對。第一，台幣進出最直覺，不用先換匯。第二，中文介面和客服，出問題有人問。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "對。第一，台幣進出最直覺，不用先換匯。第二，中文介面和客服，出問題有人問。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p03"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p04",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 4,
-      "host": "B",
-      "anchor_text": "第三，身分綁本人。照洗錢防制規定，用身分證和本人銀行帳戶開戶，別人很難冒用。",
-      "narration_text": "第三，身分綁本人。照洗錢防制規定，用身分證和本人銀行帳戶開戶，別人很難冒用。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "第三，身分綁本人。照洗錢防制規定，用身分證和本人銀行帳戶開戶，別人很難冒用。",
-        "points": [
-          "cryptocurrency",
-          "banking"
-        ],
-        "key_terms": [
-          "cryptocurrency",
-          "banking"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p04"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p05",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "那為什麼不能隨便找一個網路上看到的平台註冊？",
-      "narration_text": "那為什麼不能隨便找一個網路上看到的平台註冊？",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
-      "slide_content": {
-        "headline": "那為什麼不能隨便找一個網路上看到的平台註冊？",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p05"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p06",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
-      "narration_text": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "假平台最愛騙新手，名字畫面都很像。先選查得到公司和登記的平台。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p06"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p07",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 7,
-      "host": "B",
-      "anchor_text": "記住一個原則：能用新台幣、能查到台灣公司、能打客服電話的平台，才值得新手第一步。查不到這三樣，先停下來，不要註冊。",
-      "narration_text": "記住一個原則：能用新台幣、能查到台灣公司、能打客服電話的平台，才值得新手第一步。查不到這三樣，先停下來，不要註冊。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
-      "slide_content": {
-        "headline": "記住一個原則：能用新台幣、能查到台灣公司、能打客服電話的平台，才值得新手第一步。查不到這三樣，先停下來，不要註冊。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p07"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p08",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 8,
-      "host": "B",
-      "anchor_text": "還有一個現實考量：稅務和資金來源證明。錢從台灣銀行進、回到台灣銀行，紀錄清清楚楚，將來要說明資金來源時，你拿得出完整紀錄，這對新手是很大的安心感。",
-      "narration_text": "還有一個現實考量：稅務和資金來源證明。錢從台灣銀行進、回到台灣銀行，紀錄清清楚楚，將來要說明資金來源時，你拿得出完整紀錄，這對新手是很大的安心感。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
-      "slide_content": {
-        "headline": "還有一個現實考量：稅務和資金來源證明。錢從台灣銀行進、回到台灣銀行，紀錄清清楚楚，將來要說明資金來源時，你拿得出完整紀錄，這對新手是很大的安心感",
-        "points": [
-          "cryptocurrency",
-          "banking"
-        ],
-        "key_terms": [
-          "cryptocurrency",
-          "banking"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p08"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p09",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 9,
-      "host": "B",
-      "anchor_text": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
-      "narration_text": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "還有，台灣平台的公告和客服時間都在台灣時區，你不用半夜爬起來等國外客服回覆，新手遇到問題比較不慌。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p09"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p10",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 10,
-      "host": "B",
-      "anchor_text": "先在家門口練熟，再走遠路。",
-      "narration_text": "先在家門口練熟，再走遠路。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "先在家門口練熟，再走遠路。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p10"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p11",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 11,
-      "host": "B",
-      "anchor_text": "這三點就是新手先台灣的理由：錢進得去、話聽得懂、帳戶是本人的。",
-      "narration_text": "這三點就是新手先台灣的理由：錢進得去、話聽得懂、帳戶是本人的。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "這三點就是新手先台灣的理由：錢進得去、話聽得懂、帳戶是本人的。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p12",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 12,
-      "host": "B",
-      "anchor_text": "順序對了，後面每一步都比較穩，也比較安心。",
-      "narration_text": "順序對了，後面每一步都比較穩，也比較安心。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "順序對了，後面每一步都比較穩，也比較安心。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p13",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 13,
-      "host": "A",
-      "anchor_text": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
-      "narration_text": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第一幕：為什麼先用台灣交易所",
-      "slide_content": {
-        "headline": "我複述：台幣方便、中文客服、身分綁本人，比較不容易被騙。對嗎？",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c2_p14",
-      "episode_id": "beginner_btc_03",
-      "chapter": 2,
-      "chapter_title": "第一幕：為什麼先用台灣交易所",
-      "paragraph_index": 14,
-      "host": "B",
-      "anchor_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
-      "narration_text": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第一幕：為什麼先用台灣交易所，像先在家門口開戶",
-      "slide_content": {
-        "headline": "完全正確，本汪學得很快。今天示範的ＭＡＸ，就是這樣的台灣平台。接下來先查證它到底是誰。",
-        "points": [
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency exchange trading platform",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c2_p10"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c3_p01",
-      "episode_id": "beginner_btc_03",
-      "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 1,
-      "host": "B",
-      "anchor_text": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
-      "narration_text": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "slide_content": {
-        "headline": "ＭＡＸ官網是 max.maicoin.com，營運公司是現代財富科技，屬ＭａｉＣｏｉｎ集團，二零一八年起在台灣服務。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p01"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c3_p02",
-      "episode_id": "beginner_btc_03",
-      "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，ＭＡＸ不是來路不明的網站，背後有一家台灣公司？",
-      "narration_text": "所以意思是，ＭＡＸ不是來路不明的網站，背後有一家台灣公司？",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "slide_content": {
-        "headline": "所以意思是，ＭＡＸ不是來路不明的網站，背後有一家台灣公司？",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p02"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c3_p03",
-      "episode_id": "beginner_btc_03",
-      "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對，而且查得到登記。金管會公布的完成洗錢防制登記業者名單裡，現代財富科技以ＭａｉＣｏｉｎ和ＭＡＸ為品牌，完成登記日期是二零二五年九月二十二日。",
-      "narration_text": "對，而且查得到登記。金管會公布的完成洗錢防制登記業者名單裡，現代財富科技以ＭａｉＣｏｉｎ和ＭＡＸ為品牌，完成登記日期是二零二五年九月二十二日。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "slide_content": {
-        "headline": "對，而且查得到登記。金管會公布的完成洗錢防制登記業者名單裡，現代財富科技以ＭａｉＣｏｉｎ和ＭＡＸ為品牌，完成登記日期是二零二五年九月二十二日。",
+        "headline": "四件事：開戶為什麼要等、等級一和等級二差在哪、證件怎麼拍才過、實作跟著做一次。每一件都照ＭＡＸ官方幫助中心二零二六年十二月二十一日查證，畫面出官",
         "points": [
           "核心概念",
           "制度背景",
@@ -1027,121 +323,625 @@
       "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
-      "id": "beginner_btc_03_c3_p04",
+      "id": "beginner_btc_03_c1_p05",
       "episode_id": "beginner_btc_03",
-      "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 4,
-      "host": "B",
-      "anchor_text": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
-      "narration_text": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。",
+      "narration_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。",
       "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "layout": "stakeholder_map",
+      "visual_title": "書本簡介",
       "slide_content": {
-        "headline": "講清楚：完成登記是納入防洗錢監管，不是保證不虧、不是保證獲利。登記是入場券，不是保險。",
+        "headline": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂為止。",
         "points": [
-          "cryptocurrency"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "cryptocurrency"
-        ],
-        "visual_prompt": "cryptocurrency regulation government oversight",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency regulation government oversight",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p04"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c1_p06",
+      "episode_id": "beginner_btc_03",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "查不到官方說法的，我會明說查不到，不拿網路教學充數。學會自己查官方，比背步驟更保命。",
+      "narration_text": "查不到官方說法的，我會明說查不到，不拿網路教學充數。學會自己查官方，比背步驟更保命。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "查不到官方說法的，我會明說查不到，不拿網路教學充數。學會自己查官方，比背步驟更保命。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c1_p07",
+      "episode_id": "beginner_btc_03",
+      "chapter": 1,
+      "chapter_title": "書本簡介",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "還有一個習慣先養成：任何步驟跟官方頁面對不上，先停下來，不要照著別人的截圖硬按。官方會改版，截圖會過期，今天的查證日期是二零二六年十二月二十一日。",
+      "narration_text": "還有一個習慣先養成：任何步驟跟官方頁面對不上，先停下來，不要照著別人的截圖硬按。官方會改版，截圖會過期，今天的查證日期是二零二六年十二月二十一日。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "書本簡介",
+      "slide_content": {
+        "headline": "還有一個習慣先養成：任何步驟跟官方頁面對不上，先停下來，不要照著別人的截圖硬按。官方會改版，截圖會過期，今天的查證日期是二零二六年十二月二十一日",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p01",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "先講資格：官方說年滿十八歲法定成年人，持有臺灣身分證，或晶片居留證，才能申請。畫面這張是官方幫助中心實名審核項目頁的真實截圖。",
+      "narration_text": "先講資格：官方說年滿十八歲法定成年人，持有臺灣身分證，或晶片居留證，才能申請。畫面這張是官方幫助中心實名審核項目頁的真實截圖。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "先講資格：官方說年滿十八歲法定成年人，持有臺灣身分證，或晶片居留證，才能申請。畫面這張是官方幫助中心實名審核項目頁的真實截圖。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p02",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 2,
+      "host": "A",
+      "anchor_text": "所以意思是，沒滿十八歲、沒有臺灣證件，先不用急著下載？",
+      "narration_text": "所以意思是，沒滿十八歲、沒有臺灣證件，先不用急著下載？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "所以意思是，沒滿十八歲、沒有臺灣證件，先不用急著下載？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p03",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 3,
+      "host": "B",
+      "anchor_text": "對。資格不符，後面全是白忙。再講為什麼等：官方明說個人資訊和證件都是人工審核，依上傳先後順序排隊。不是機器掃一下就過，是真人一張一張看。",
+      "narration_text": "對。資格不符，後面全是白忙。再講為什麼等：官方明說個人資訊和證件都是人工審核，依上傳先後順序排隊。不是機器掃一下就過，是真人一張一張看。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "對。資格不符，後面全是白忙。再講為什麼等：官方明說個人資訊和證件都是人工審核，依上傳先後順序排隊。不是機器掃一下就過，是真人一張一張看。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p04",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "時間這樣算：等級一身分驗證約三到五個工作天，官方還提醒註冊量大時可能更久。這是工作天，週末不算，遇到連假自己往後推。",
+      "narration_text": "時間這樣算：等級一身分驗證約三到五個工作天，官方還提醒註冊量大時可能更久。這是工作天，週末不算，遇到連假自己往後推。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "時間這樣算：等級一身分驗證約三到五個工作天，官方還提醒註冊量大時可能更久。這是工作天，週末不算，遇到連假自己往後推。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p05",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 5,
+      "host": "A",
+      "anchor_text": "那我半夜上傳，是不是比較快？本汪想插隊。",
+      "narration_text": "那我半夜上傳，是不是比較快？本汪想插隊。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "那我半夜上傳，是不是比較快？本汪想插隊。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p06",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 6,
+      "host": "B",
+      "anchor_text": "想得美，排隊看的是上傳先後，不是你熬夜的誠意。半夜上傳唯一的好處，是隔天醒來已經排在前面一點，僅此而已。",
+      "narration_text": "想得美，排隊看的是上傳先後，不是你熬夜的誠意。半夜上傳唯一的好處，是隔天醒來已經排在前面一點，僅此而已。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "想得美，排隊看的是上傳先後，不是你熬夜的誠意。半夜上傳唯一的好處，是隔天醒來已經排在前面一點，僅此而已。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p07",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 7,
+      "host": "B",
+      "anchor_text": "最痛的是退件：官方說退件會用電子郵件通知原因，照信件指示重新上傳，而且要重新排隊審核。等了四天被退，再等三到五天，心態直接崩掉。",
+      "narration_text": "最痛的是退件：官方說退件會用電子郵件通知原因，照信件指示重新上傳，而且要重新排隊審核。等了四天被退，再等三到五天，心態直接崩掉。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "最痛的是退件：官方說退件會用電子郵件通知原因，照信件指示重新上傳，而且要重新排隊審核。等了四天被退，再等三到五天，心態直接崩掉。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p08",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 8,
+      "host": "A",
+      "anchor_text": "本汪複述：人工審、照順序、三到五個工作天，退件重排隊。對嗎？",
+      "narration_text": "本汪複述：人工審、照順序、三到五個工作天，退件重排隊。對嗎？",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "本汪複述：人工審、照順序、三到五個工作天，退件重排隊。對嗎？",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p09",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "再補一個觀念：工作天不是自然日。週五晚上送出，週末兩天不算，你體感等了好幾天，官方只算剛開始。先把期待校準，才不會天天刷信箱，刷到焦慮又睡不著覺。",
+      "narration_text": "再補一個觀念：工作天不是自然日。週五晚上送出，週末兩天不算，你體感等了好幾天，官方只算剛開始。先把期待校準，才不會天天刷信箱，刷到焦慮又睡不著覺。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "再補一個觀念：工作天不是自然日。週五晚上送出，週末兩天不算，你體感等了好幾天，官方只算剛開始。先把期待校準，才不會天天刷信箱，刷到焦慮又睡不著覺",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c2_p10",
+      "episode_id": "beginner_btc_03",
+      "chapter": 2,
+      "chapter_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "paragraph_index": 10,
+      "host": "B",
+      "anchor_text": "完全正確。所以這一堂的核心不是催審核，是第一次就送對。後面每一幕，都是在幫你省下重排隊的那幾天。",
+      "narration_text": "完全正確。所以這一堂的核心不是催審核，是第一次就送對。後面每一幕，都是在幫你省下重排隊的那幾天。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第一幕：開戶為什麼要等，退件為什麼重排隊",
+      "slide_content": {
+        "headline": "完全正確。所以這一堂的核心不是催審核，是第一次就送對。後面每一幕，都是在幫你省下重排隊的那幾天。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p01",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "paragraph_index": 1,
+      "host": "B",
+      "anchor_text": "ＭＡＸ帳號分等級。畫面這張官方等級表截圖看清楚：等級零只能看市場和活動，什麼都不能交易，註冊完停在這裡等於還沒開好。",
+      "narration_text": "ＭＡＸ帳號分等級。畫面這張官方等級表截圖看清楚：等級零只能看市場和活動，什麼都不能交易，註冊完停在這裡等於還沒開好。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "slide_content": {
+        "headline": "ＭＡＸ帳號分等級。畫面這張官方等級表截圖看清楚：等級零只能看市場和活動，什麼都不能交易，註冊完停在這裡等於還沒開好。",
+        "points": [
+          "financial"
+        ],
+        "key_terms": [
+          "financial"
+        ],
+        "visual_prompt": "financial market price volatility trading",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "financial market price volatility trading",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p02",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "paragraph_index": 2,
+      "host": "B",
+      "anchor_text": "等級一要完成電話驗證、身分辨識，也就是臉部辨識加身分證和第二證件、與身分證一同拍照、填寫個人相關資訊。過了可以發送和接收數位資產。",
+      "narration_text": "等級一要完成電話驗證、身分辨識，也就是臉部辨識加身分證和第二證件、與身分證一同拍照、填寫個人相關資訊。過了可以發送和接收數位資產。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "slide_content": {
+        "headline": "等級一要完成電話驗證、身分辨識，也就是臉部辨識加身分證和第二證件、與身分證一同拍照、填寫個人相關資訊。過了可以發送和接收數位資產。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p03",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "paragraph_index": 3,
+      "host": "A",
+      "anchor_text": "那等級一可以買比特幣嗎？本汪只關心這個。",
+      "narration_text": "那等級一可以買比特幣嗎？本汪只關心這個。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "slide_content": {
+        "headline": "那等級一可以買比特幣嗎？本汪只關心這個。",
+        "points": [
+          "Bitcoin"
+        ],
+        "key_terms": [
+          "Bitcoin"
+        ],
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "Bitcoin BTC cryptocurrency",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c3_p04",
+      "episode_id": "beginner_btc_03",
+      "chapter": 3,
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "paragraph_index": 4,
+      "host": "B",
+      "anchor_text": "老實講，官方兩頁寫法不完全一樣：註冊教學頁寫等級一含幣幣交易，實名審核頁的表格沒寫這一項。我不替官方腦補，以你Ａｐｐ當下顯示的功能為準。",
+      "narration_text": "老實講，官方兩頁寫法不完全一樣：註冊教學頁寫等級一含幣幣交易，實名審核頁的表格沒寫這一項。我不替官方腦補，以你Ａｐｐ當下顯示的功能為準。",
+      "visual_category": "crypto_finance",
+      "layout": "evidence",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
+      "slide_content": {
+        "headline": "老實講，官方兩頁寫法不完全一樣：註冊教學頁寫等級一含幣幣交易，實名審核頁的表格沒寫這一項。我不替官方腦補，以你Ａｐｐ當下顯示的功能為準。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "那台幣放在平台裡，官方怎麼說？",
-      "narration_text": "那台幣放在平台裡，官方怎麼說？",
+      "host": "B",
+      "anchor_text": "等級二是在等級一全部要件之外，再綁定臺灣手機號碼和本人新臺幣銀行帳號。官方明說，只有等級二可以新臺幣入金和出金，也才能做新臺幣市場買賣。",
+      "narration_text": "等級二是在等級一全部要件之外，再綁定臺灣手機號碼和本人新臺幣銀行帳號。官方明說，只有等級二可以新臺幣入金和出金，也才能做新臺幣市場買賣。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "那台幣放在平台裡，官方怎麼說？",
+        "headline": "等級二是在等級一全部要件之外，再綁定臺灣手機號碼和本人新臺幣銀行帳號。官方明說，只有等級二可以新臺幣入金和出金，也才能做新臺幣市場買賣。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking",
+          "financial"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking",
+          "financial"
+        ],
+        "visual_prompt": "banking global finance monetary system financial market price volatility trading",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p05"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
-      "narration_text": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
+      "host": "A",
+      "anchor_text": "所以意思是，想用臺幣買比特幣，必須走到等級二，等級一只算半成品？",
+      "narration_text": "所以意思是，想用臺幣買比特幣，必須走到等級二，等級一只算半成品？",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "官網寫著：台幣由遠東銀行信託保管，通過ＩＳＯ二七零零一認證。這是官方說法，可上官網核對。",
+        "headline": "所以意思是，想用臺幣買比特幣，必須走到等級二，等級一只算半成品？",
         "points": [
-          "banking",
-          "cryptocurrency"
+          "Bitcoin"
         ],
         "key_terms": [
-          "banking",
-          "cryptocurrency"
+          "Bitcoin"
         ],
-        "visual_prompt": "banking global finance monetary system cryptocurrency wallet digital asset custody",
+        "visual_prompt": "Bitcoin BTC cryptocurrency",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "banking global finance monetary system cryptocurrency wallet digital asset custody",
+      "broll_query": "Bitcoin BTC cryptocurrency",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p06"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
-      "narration_text": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
+      "anchor_text": "講得很好。對台灣新手來說，等級二才是真正的開戶完成。只過等級一就想入金，會卡在門口乾著急。",
+      "narration_text": "講得很好。對台灣新手來說，等級二才是真正的開戶完成。只過等級一就想入金，會卡在門口乾著急。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "查證很簡單：自己輸入官網，不點別人連結；到金管會證期局查登記名單，核對公司名。",
+        "headline": "講得很好。對台灣新手來說，等級二才是真正的開戶完成。只過等級一就想入金，會卡在門口乾著急。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1156,26 +956,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p07"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 8,
       "host": "B",
-      "anchor_text": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
-      "narration_text": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
+      "anchor_text": "補一個官方資訊：二零二五年一月十六日起新註冊的電子郵件自動成為統一帳號，等級一在兩個平台共通，但等級二銀行驗證兩邊要分別完成，不要以為綁一次全通。",
+      "narration_text": "補一個官方資訊：二零二五年一月十六日起新註冊的電子郵件自動成為統一帳號，等級一在兩個平台共通，但等級二銀行驗證兩邊要分別完成，不要以為綁一次全通。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "補充：二零二五年起ＭａｉＣｏｉｎ ＯＮＥ上線，註冊一次用雙平台；等級二銀行驗證要分別做。",
+        "headline": "補一個官方資訊：二零二五年一月十六日起新註冊的電子郵件自動成為統一帳號，等級一在兩個平台共通，但等級二銀行驗證兩邊要分別完成，不要以為綁一次全通",
         "points": [
           "banking"
         ],
@@ -1189,26 +987,24 @@
       "entity_queries": [],
       "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p08"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p09",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 9,
-      "host": "B",
-      "anchor_text": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
-      "narration_text": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
+      "host": "A",
+      "anchor_text": "本汪整理：等級一看盤、等級一收發幣、等級二才能臺幣出入金買賣。",
+      "narration_text": "本汪整理：等級一看盤、等級一收發幣、等級二才能臺幣出入金買賣。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "為什麼要自己查？因為名字可以仿冒，登記名單仿冒不了。公司名、品牌名、登記日期三樣對得上，才算查證完成。",
+        "headline": "本汪整理：等級一看盤、等級一收發幣、等級二才能臺幣出入金買賣。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1223,60 +1019,55 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p09"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p10",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 10,
       "host": "A",
-      "anchor_text": "所以意思是，廣告說自己合法不算，名單上有才算？",
-      "narration_text": "所以意思是，廣告說自己合法不算，名單上有才算？",
+      "anchor_text": "所以等級二沒過之前，臺幣先留在自己銀行，不要急著轉？",
+      "narration_text": "所以等級二沒過之前，臺幣先留在自己銀行，不要急著轉？",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "所以意思是，廣告說自己合法不算，名單上有才算？",
+        "headline": "所以等級二沒過之前，臺幣先留在自己銀行，不要急著轉？",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p10"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p11",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 11,
       "host": "B",
-      "anchor_text": "對，本喵就是這個意思。",
-      "narration_text": "對，本喵就是這個意思。",
+      "anchor_text": "對，順序不要顛倒。",
+      "narration_text": "對，順序不要顛倒。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "對，本喵就是這個意思。",
+        "headline": "對，順序不要顛倒。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1291,60 +1082,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p11"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c3_p12",
       "episode_id": "beginner_btc_03",
       "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "chapter_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "paragraph_index": 12,
-      "host": "A",
-      "anchor_text": "我整理一下：公司查得到、登記查得到、官網自己輸入，這樣才註冊。對嗎？",
-      "narration_text": "我整理一下：公司查得到、登記查得到、官網自己輸入，這樣才註冊。對嗎？",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "slide_content": {
-        "headline": "我整理一下：公司查得到、登記查得到、官網自己輸入，這樣才註冊。對嗎？",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p09"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c3_p13",
-      "episode_id": "beginner_btc_03",
-      "chapter": 3,
-      "chapter_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
-      "paragraph_index": 13,
       "host": "B",
-      "anchor_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
-      "narration_text": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
+      "anchor_text": "完全正確。記住這個順序，下一幕講證件，拍錯就是回第一幕重排隊。",
+      "narration_text": "完全正確。記住這個順序，下一幕講證件，拍錯就是回第一幕重排隊。",
       "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第二幕：ＭＡＸ是什麼，先查證再註冊",
+      "layout": "process",
+      "visual_title": "第二幕：等級一和等級二，差在能不能用新臺幣",
       "slide_content": {
-        "headline": "說得很好，本喵給你拍拍手。新手最怕的不是流程難，是第一步就走進假網站。查證做在註冊前面，順序不能反。",
+        "headline": "完全正確。記住這個順序，下一幕講證件，拍錯就是回第一幕重排隊。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1359,60 +1114,55 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c3_p10"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p01",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "開戶前先備齊證件。官方規定：年滿十八歲，持台灣身分證或晶片居留證。",
-      "narration_text": "開戶前先備齊證件。官方規定：年滿十八歲，持台灣身分證或晶片居留證。",
+      "anchor_text": "官方流程順序先記住：先填身分資訊和個人資訊，再上傳銀行帳戶資料與證件照片；四張證件照片全部上傳完成，才開始審核。少一張，根本還沒進排隊。",
+      "narration_text": "官方流程順序先記住：先填身分資訊和個人資訊，再上傳銀行帳戶資料與證件照片；四張證件照片全部上傳完成，才開始審核。少一張，根本還沒進排隊。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第三幕：開戶前準備",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "開戶前先備齊證件。官方規定：年滿十八歲，持台灣身分證或晶片居留證。",
+        "headline": "官方流程順序先記住：先填身分資訊和個人資訊，再上傳銀行帳戶資料與證件照片；四張證件照片全部上傳完成，才開始審核。少一張，根本還沒進排隊。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p01"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p02",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，未滿十八歲不能開，證件也要是本人的？",
-      "narration_text": "所以意思是，未滿十八歲不能開，證件也要是本人的？",
+      "host": "B",
+      "anchor_text": "四張是：身分證正面、身分證背面、第二證件、手持身分證自拍。格式只收照片檔，不收文件檔和動圖檔，送錯格式等於白送。",
+      "narration_text": "四張是：身分證正面、身分證背面、第二證件、手持身分證自拍。格式只收照片檔，不收文件檔和動圖檔，送錯格式等於白送。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "所以意思是，未滿十八歲不能開，證件也要是本人的？",
+        "headline": "四張是：身分證正面、身分證背面、第二證件、手持身分證自拍。格式只收照片檔，不收文件檔和動圖檔，送錯格式等於白送。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1427,26 +1177,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p02"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p03",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對，本人證件、本人帳戶，沒有例外。接下來是證件清單：身分證正反面彩色照片，要最新換補領的版本，不接受黑白、掃描或影印。",
-      "narration_text": "對，本人證件、本人帳戶，沒有例外。接下來是證件清單：身分證正反面彩色照片，要最新換補領的版本，不接受黑白、掃描或影印。",
+      "host": "A",
+      "anchor_text": "證件用掃描的不是更清楚嗎？本汪家裡有掃描機。",
+      "narration_text": "證件用掃描的不是更清楚嗎？本汪家裡有掃描機。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "對，本人證件、本人帳戶，沒有例外。接下來是證件清單：身分證正反面彩色照片，要最新換補領的版本，不接受黑白、掃描或影印。",
+        "headline": "證件用掃描的不是更清楚嗎？本汪家裡有掃描機。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1469,16 +1217,16 @@
       "id": "beginner_btc_03_c4_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
-      "narration_text": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
+      "anchor_text": "官方明說不收：要彩色照片，不收黑白、掃描、影印、截圖。清晰、無模糊反光、無遮擋，正反面不可放錯欄位，還要是最新換發或補領的版本，過期的居留證不收。",
+      "narration_text": "官方明說不收：要彩色照片，不收黑白、掃描、影印、截圖。清晰、無模糊反光、無遮擋，正反面不可放錯欄位，還要是最新換發或補領的版本，過期的居留證不收。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "第二證件擇一：護照、有照片的健保卡，或駕照。健保卡沒照片或看不清五官，官方說不符合。",
+        "headline": "官方明說不收：要彩色照片，不收黑白、掃描、影印、截圖。清晰、無模糊反光、無遮擋，正反面不可放錯欄位，還要是最新換發或補領的版本，過期的居留證不收",
         "points": [
           "核心概念",
           "制度背景",
@@ -1493,26 +1241,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p04"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "那手持身分證自拍，是要拍什麼？",
-      "narration_text": "那手持身分證自拍，是要拍什麼？",
+      "host": "B",
+      "anchor_text": "畫面這張官方截圖是第二證件的說明：護照、健保卡、駕照擇一。護照要有效，註冊教學頁寫距離上傳日至少三個月以上效期；健保卡要有清楚照片，沒照片或模糊到看不清五官不收。",
+      "narration_text": "畫面這張官方截圖是第二證件的說明：護照、健保卡、駕照擇一。護照要有效，註冊教學頁寫距離上傳日至少三個月以上效期；健保卡要有清楚照片，沒照片或模糊到看不清五官不收。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "那手持身分證自拍，是要拍什麼？",
+        "headline": "畫面這張官方截圖是第二證件的說明：護照、健保卡、駕照擇一。護照要有效，註冊教學頁寫距離上傳日至少三個月以上效期；健保卡要有清楚照片，沒照片或模糊",
         "points": [
           "核心概念",
           "制度背景",
@@ -1527,26 +1273,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p05"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
-      "narration_text": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
+      "host": "A",
+      "anchor_text": "電信帳單可以嗎？網路上有人這樣寫。",
+      "narration_text": "電信帳單可以嗎？網路上有人這樣寫。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "手拿身分證和臉一起入鏡，不遮五官、不遮證件號碼。光線充足、四角完整，比較不會退件。",
+        "headline": "電信帳單可以嗎？網路上有人這樣寫。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1561,26 +1305,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p06"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
-      "narration_text": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
+      "anchor_text": "問得好，這正是要查證的地方：電信帳單只有註冊教學頁有列，實名審核頁沒列。教學頁寫近三個月內、同一頁清楚顯示姓名、手機號碼和電信業者標誌。兩頁不一致，我並列給你，以Ａｐｐ當下選項為準。",
+      "narration_text": "問得好，這正是要查證的地方：電信帳單只有註冊教學頁有列，實名審核頁沒列。教學頁寫近三個月內、同一頁清楚顯示姓名、手機號碼和電信業者標誌。兩頁不一致，我並列給你，以Ａｐｐ當下選項為準。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "個人資料填完整：行業、年收入、通訊和戶籍地址。戶籍地址要和身分證背面完全相同。",
+        "headline": "問得好，這正是要查證的地方：電信帳單只有註冊教學頁有列，實名審核頁沒列。教學頁寫近三個月內、同一頁清楚顯示姓名、手機號碼和電信業者標誌。兩頁不一",
         "points": [
           "核心概念",
           "制度背景",
@@ -1595,59 +1337,56 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p07"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 8,
-      "host": "A",
-      "anchor_text": "手機和銀行帳戶呢？",
-      "narration_text": "手機和銀行帳戶呢？",
+      "host": "B",
+      "anchor_text": "非臺灣國籍第二證件只接受護照；行照、簽證這類無關證件不收。不要拿自己覺得可以的證件去賭審核人員的心情。",
+      "narration_text": "非臺灣國籍第二證件只接受護照；行照、簽證這類無關證件不收。不要拿自己覺得可以的證件去賭審核人員的心情。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "手機和銀行帳戶呢？",
+        "headline": "非臺灣國籍第二證件只接受護照；行照、簽證這類無關證件不收。不要拿自己覺得可以的證件去賭審核人員的心情。",
         "points": [
-          "banking"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p08"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p09",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 9,
       "host": "B",
-      "anchor_text": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
-      "narration_text": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
+      "anchor_text": "手持自拍最容易翻車，畫面這張官方截圖講得很細：臺灣國籍手持臺灣身分證，證件資訊要清晰，尤其發證日期；手不可遮臉部五官和證件任何部分，尤其證件號碼。",
+      "narration_text": "手持自拍最容易翻車，畫面這張官方截圖講得很細：臺灣國籍手持臺灣身分證，證件資訊要清晰，尤其發證日期；手不可遮臉部五官和證件任何部分，尤其證件號碼。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "綁台灣手機收驗證碼，再綁本人戶名的台幣活存。家人朋友的帳戶都不行。",
+        "headline": "手持自拍最容易翻車，畫面這張官方截圖講得很細：臺灣國籍手持臺灣身分證，證件資訊要清晰，尤其發證日期；手不可遮臉部五官和證件任何部分，尤其證件號碼",
         "points": [
           "核心概念",
           "制度背景",
@@ -1662,26 +1401,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p09"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p10",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 10,
-      "host": "B",
-      "anchor_text": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
-      "narration_text": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
+      "host": "A",
+      "anchor_text": "拿著證件遮住半張臉，帥氣自拍那種呢？",
+      "narration_text": "拿著證件遮住半張臉，帥氣自拍那種呢？",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "拍照技巧：證件平放、手機平行拍，拍完放大檢查字跡。多花一分鐘，省下退件好幾天。",
+        "headline": "拿著證件遮住半張臉，帥氣自拍那種呢？",
         "points": [
           "核心概念",
           "制度背景",
@@ -1696,26 +1433,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p10"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p11",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 11,
       "host": "B",
-      "anchor_text": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
-      "narration_text": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
+      "anchor_text": "直接退件。只有證件的獨照不行、沒證件的一般自拍不行、生活照不行。官方還提醒相機自動對焦臉部會讓證件模糊，建議證件拿靠近鏡頭一點。",
+      "narration_text": "直接退件。只有證件的獨照不行、沒證件的一般自拍不行、生活照不行。官方還提醒相機自動對焦臉部會讓證件模糊，建議證件拿靠近鏡頭一點。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "再提醒一句：證件照片不要傳給任何人。只上傳到官方網站或官方Ａｐｐ，群組裡有人叫你傳證件給他看，一律拒絕。",
+        "headline": "直接退件。只有證件的獨照不行、沒證件的一般自拍不行、生活照不行。官方還提醒相機自動對焦臉部會讓證件模糊，建議證件拿靠近鏡頭一點。",
         "points": [
           "核心概念",
           "制度背景",
@@ -1730,92 +1465,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p11"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c4_p12",
       "episode_id": "beginner_btc_03",
       "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "paragraph_index": 12,
       "host": "B",
-      "anchor_text": "準備時找個安靜的地方，慢慢來。證件、手機、銀行資料放在手邊，一項一項核對，不要趕時間。",
-      "narration_text": "準備時找個安靜的地方，慢慢來。證件、手機、銀行資料放在手邊，一項一項核對，不要趕時間。",
+      "anchor_text": "再拆一個網路迷思：很多舊教學說要手持寫著僅限註冊使用的白紙。這次查官方兩頁，都沒有這個要求，我查不到官方依據，所以不教你這樣做，以Ａｐｐ當下畫面指示為準。",
+      "narration_text": "再拆一個網路迷思：很多舊教學說要手持寫著僅限註冊使用的白紙。這次查官方兩頁，都沒有這個要求，我查不到官方依據，所以不教你這樣做，以Ａｐｐ當下畫面指示為準。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第三幕：開戶前準備",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
       "slide_content": {
-        "headline": "準備時找個安靜的地方，慢慢來。證件、手機、銀行資料放在手邊，一項一項核對，不要趕時間。",
-        "points": [
-          "banking"
-        ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c4_p13",
-      "episode_id": "beginner_btc_03",
-      "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
-      "paragraph_index": 13,
-      "host": "A",
-      "anchor_text": "我複述清單：身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶，還有個人資料。對嗎？",
-      "narration_text": "我複述清單：身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶，還有個人資料。對嗎？",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第三幕：開戶前準備，證件先備齊再開始",
-      "slide_content": {
-        "headline": "我複述清單：身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶，還有個人資料。對嗎？",
-        "points": [
-          "banking"
-        ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c4_p14",
-      "episode_id": "beginner_btc_03",
-      "chapter": 4,
-      "chapter_title": "第三幕：開戶前準備",
-      "paragraph_index": 14,
-      "host": "B",
-      "anchor_text": "完全正確，清單背下來了。先備齊再開始，邊填邊找最容易出錯。",
-      "narration_text": "完全正確，清單背下來了。先備齊再開始，邊填邊找最容易出錯。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第三幕：開戶前準備",
-      "slide_content": {
-        "headline": "完全正確，清單背下來了。先備齊再開始，邊填邊找最容易出錯。",
+        "headline": "再拆一個網路迷思：很多舊教學說要手持寫著僅限註冊使用的白紙。這次查官方兩頁，都沒有這個要求，我查不到官方依據，所以不教你這樣做，以Ａｐｐ當下畫面",
         "points": [
           "核心概念",
           "制度背景",
@@ -1830,40 +1497,100 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c4_p14"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c4_p13",
+      "episode_id": "beginner_btc_03",
+      "chapter": 4,
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
+      "paragraph_index": 13,
+      "host": "A",
+      "anchor_text": "本汪複述：彩色實拍、正反不放錯、第二證件擇一、自拍不遮臉不遮號碼。",
+      "narration_text": "本汪複述：彩色實拍、正反不放錯、第二證件擇一、自拍不遮臉不遮號碼。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
+      "slide_content": {
+        "headline": "本汪複述：彩色實拍、正反不放錯、第二證件擇一、自拍不遮臉不遮號碼。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c4_p14",
+      "episode_id": "beginner_btc_03",
+      "chapter": 4,
+      "chapter_title": "第三幕：四張照片怎麼拍，才不會被退件",
+      "paragraph_index": 14,
+      "host": "B",
+      "anchor_text": "完全正確。拍之前先放大檢查每個字看不看得清，看不清就重拍，不要硬送去賭運氣。",
+      "narration_text": "完全正確。拍之前先放大檢查每個字看不看得清，看不清就重拍，不要硬送去賭運氣。",
+      "visual_category": "crypto_finance",
+      "layout": "stakeholder_map",
+      "visual_title": "第三幕：四張照片怎麼拍，才不會被退件",
+      "slide_content": {
+        "headline": "完全正確。拍之前先放大檢查每個字看不看得清，看不清就重拍，不要硬送去賭運氣。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p01",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "現在講全流程。先懂帳戶等級：等級零只能看市場和活動；等級一完成身分驗證，可以發送和接收數位資產；等級二再綁定台灣手機和本人銀行帳號，才能買入賣出。",
-      "narration_text": "現在講全流程。先懂帳戶等級：等級零只能看市場和活動；等級一完成身分驗證，可以發送和接收數位資產；等級二再綁定台灣手機和本人銀行帳號，才能買入賣出。",
+      "anchor_text": "個人資訊全部必填、不可空白：目前從事行業、年收入、通訊地址。戶籍地址要與身分證背面完全相同，缺一不可，照抄不要自己簡寫。",
+      "narration_text": "個人資訊全部必填、不可空白：目前從事行業、年收入、通訊地址。戶籍地址要與身分證背面完全相同，缺一不可，照抄不要自己簡寫。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "現在講全流程。先懂帳戶等級：等級零只能看市場和活動；等級一完成身分驗證，可以發送和接收數位資產；等級二再綁定台灣手機和本人銀行帳號，才能買入賣出",
+        "headline": "個人資訊全部必填、不可空白：目前從事行業、年收入、通訊地址。戶籍地址要與身分證背面完全相同，缺一不可，照抄不要自己簡寫。",
         "points": [
-          "banking",
-          "financial"
+          "banking"
         ],
         "key_terms": [
-          "banking",
-          "financial"
+          "banking"
         ],
-        "visual_prompt": "banking global finance monetary system financial market price volatility trading",
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "banking global finance monetary system financial market price volatility trading",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
@@ -1873,165 +1600,152 @@
       "id": "beginner_btc_03_c5_p02",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，想用新台幣買賣，要升到等級二才行？",
-      "narration_text": "所以意思是，想用新台幣買賣，要升到等級二才行？",
+      "host": "B",
+      "anchor_text": "曾經改名的人注意：即使註冊時已經是新名字，官方說仍要勾選我曾改名。漏勾這種小地方，就是退件重排隊的典型劇本。",
+      "narration_text": "曾經改名的人注意：即使註冊時已經是新名字，官方說仍要勾選我曾改名。漏勾這種小地方，就是退件重排隊的典型劇本。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "所以意思是，想用新台幣買賣，要升到等級二才行？",
+        "headline": "曾經改名的人注意：即使註冊時已經是新名字，官方說仍要勾選我曾改名。漏勾這種小地方，就是退件重排隊的典型劇本。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p02"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p03",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對。流程這樣走：第一步，自己輸入官方網址或下載官方Ａｐｐ，註冊帳號，填電子信箱和密碼，照畫面完成驗證。",
-      "narration_text": "對。流程這樣走：第一步，自己輸入官方網址或下載官方Ａｐｐ，註冊帳號，填電子信箱和密碼，照畫面完成驗證。",
+      "host": "A",
+      "anchor_text": "年收入隨便填一個數字可以嗎？本汪不想講太多。",
+      "narration_text": "年收入隨便填一個數字可以嗎？本汪不想講太多。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "對。流程這樣走：第一步，自己輸入官方網址或下載官方Ａｐｐ，註冊帳號，填電子信箱和密碼，照畫面完成驗證。",
+        "headline": "年收入隨便填一個數字可以嗎？本汪不想講太多。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p03"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "第二步，進入身分驗證，填寫個人資料，上傳身分證正反面、第二證件和手持自拍。填的資料要和證件一字不差，地址照身分證背面填。",
-      "narration_text": "第二步，進入身分驗證，填寫個人資料，上傳身分證正反面、第二證件和手持自拍。填的資料要和證件一字不差，地址照身分證背面填。",
+      "anchor_text": "這是實名審核的一部分，人工會看。我只能教你照實填、欄位不可空白；填假資料的後果，官方頁沒寫，我不編造，你也不要試。",
+      "narration_text": "這是實名審核的一部分，人工會看。我只能教你照實填、欄位不可空白；填假資料的後果，官方頁沒寫，我不編造，你也不要試。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "第二步，進入身分驗證，填寫個人資料，上傳身分證正反面、第二證件和手持自拍。填的資料要和證件一字不差，地址照身分證背面填。",
+        "headline": "這是實名審核的一部分，人工會看。我只能教你照實填、欄位不可空白；填假資料的後果，官方頁沒寫，我不編造，你也不要試。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p04"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "送出之後，要等多久？",
-      "narration_text": "送出之後，要等多久？",
+      "host": "B",
+      "anchor_text": "等級二銀行驗證：綁定本人戶名的新臺幣活存帳戶。驗證期間帳戶會收到新臺幣一元，不用退回；用他人帳戶驗證會失敗，爸媽的帳戶也不行。",
+      "narration_text": "等級二銀行驗證：綁定本人戶名的新臺幣活存帳戶。驗證期間帳戶會收到新臺幣一元，不用退回；用他人帳戶驗證會失敗，爸媽的帳戶也不行。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "送出之後，要等多久？",
+        "headline": "等級二銀行驗證：綁定本人戶名的新臺幣活存帳戶。驗證期間帳戶會收到新臺幣一元，不用退回；用他人帳戶驗證會失敗，爸媽的帳戶也不行。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p05"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 6,
       "host": "B",
-      "anchor_text": "官方說明，身分驗證約三到五個工作天完成，照上傳先後順序審核，特殊情形可能延長。等的時候不用重複申請，耐心等通知就好。",
-      "narration_text": "官方說明，身分驗證約三到五個工作天完成，照上傳先後順序審核，特殊情形可能延長。等的時候不用重複申請，耐心等通知就好。",
+      "anchor_text": "時間再算一次：身分審核完成後的隔一個工作日才送審銀行；銀行審核官方兩頁寫法不同，一頁寫一至二個工作天，另一頁寫一至三個工作天，我並列，不挑一個騙你。",
+      "narration_text": "時間再算一次：身分審核完成後的隔一個工作日才送審銀行；銀行審核官方兩頁寫法不同，一頁寫一至二個工作天，另一頁寫一至三個工作天，我並列，不挑一個騙你。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "官方說明，身分驗證約三到五個工作天完成，照上傳先後順序審核，特殊情形可能延長。等的時候不用重複申請，耐心等通知就好。",
+        "headline": "時間再算一次：身分審核完成後的隔一個工作日才送審銀行；銀行審核官方兩頁寫法不同，一頁寫一至二個工作天，另一頁寫一至三個工作天，我並列，不挑一個騙",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
@@ -2041,16 +1755,16 @@
       "id": "beginner_btc_03_c5_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 7,
-      "host": "B",
-      "anchor_text": "第三步，身分審核完成後的隔一個工作日，才會送審銀行；銀行審核需要一到兩個工作天，驗證完成後再等兩個工作天，才會啟用入金功能。",
-      "narration_text": "第三步，身分審核完成後的隔一個工作日，才會送審銀行；銀行審核需要一到兩個工作天，驗證完成後再等兩個工作天，才會啟用入金功能。",
+      "host": "A",
+      "anchor_text": "所以總共到底等幾天？本汪要一個答案。",
+      "narration_text": "所以總共到底等幾天？本汪要一個答案。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "第三步，身分審核完成後的隔一個工作日，才會送審銀行；銀行審核需要一到兩個工作天，驗證完成後再等兩個工作天，才會啟用入金功能。",
+        "headline": "所以總共到底等幾天？本汪要一個答案。",
         "points": [
           "banking"
         ],
@@ -2064,162 +1778,24 @@
       "entity_queries": [],
       "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p07"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 8,
-      "host": "A",
-      "anchor_text": "哇，加起來要等好幾天。所以意思是，開戶要提早，不要想今天註冊今天買？",
-      "narration_text": "哇，加起來要等好幾天。所以意思是，開戶要提早，不要想今天註冊今天買？",
+      "host": "B",
+      "anchor_text": "誠實答案是約數：身分三到五天，加銀行一到三天，銀行驗證完成後再等二個工作天才啟用出入金。全部順利也要一週上下，退件就再加一輪。這就是標題那題的完整答案。",
+      "narration_text": "誠實答案是約數：身分三到五天，加銀行一到三天，銀行驗證完成後再等二個工作天才啟用出入金。全部順利也要一週上下，退件就再加一輪。這就是標題那題的完整答案。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "哇，加起來要等好幾天。所以意思是，開戶要提早，不要想今天註冊今天買？",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p08"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c5_p09",
-      "episode_id": "beginner_btc_03",
-      "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
-      "paragraph_index": 9,
-      "host": "B",
-      "anchor_text": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
-      "narration_text": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
-      "slide_content": {
-        "headline": "完全正確，本汪問到重點了。這是新手最常誤會的地方：實名認證不是按一個按鈕就好，它是人工審核，要排隊。提早開好、慢慢等，心情最穩。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p09"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c5_p10",
-      "episode_id": "beginner_btc_03",
-      "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
-      "paragraph_index": 10,
-      "host": "B",
-      "anchor_text": "等待期間可以先做兩件事：設定雙層驗證保護帳號，還有把官方網址存成書籤，以後都從書籤進去，不點來路不明的連結。",
-      "narration_text": "等待期間可以先做兩件事：設定雙層驗證保護帳號，還有把官方網址存成書籤，以後都從書籤進去，不點來路不明的連結。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
-      "slide_content": {
-        "headline": "等待期間可以先做兩件事：設定雙層驗證保護帳號，還有把官方網址存成書籤，以後都從書籤進去，不點來路不明的連結。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p10"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c5_p11",
-      "episode_id": "beginner_btc_03",
-      "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
-      "paragraph_index": 11,
-      "host": "B",
-      "anchor_text": "雙層驗證是什麼？就是登入時除了密碼，還要再輸入手機收到或驗證器產生的驗證碼，多一道門。官方提供簡訊和身分驗證器兩種方式，開戶完成後記得設定好。",
-      "narration_text": "雙層驗證是什麼？就是登入時除了密碼，還要再輸入手機收到或驗證器產生的驗證碼，多一道門。官方提供簡訊和身分驗證器兩種方式，開戶完成後記得設定好。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
-      "slide_content": {
-        "headline": "雙層驗證是什麼？就是登入時除了密碼，還要再輸入手機收到或驗證器產生的驗證碼，多一道門。官方提供簡訊和身分驗證器兩種方式，開戶完成後記得設定好。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c5_p12",
-      "episode_id": "beginner_btc_03",
-      "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
-      "paragraph_index": 12,
-      "host": "A",
-      "anchor_text": "我整理流程：註冊、傳證件等三到五天、銀行審核、再等兩天啟用入金。對嗎？",
-      "narration_text": "我整理流程：註冊、傳證件等三到五天、銀行審核、再等兩天啟用入金。對嗎？",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
-      "slide_content": {
-        "headline": "我整理流程：註冊、傳證件等三到五天、銀行審核、再等兩天啟用入金。對嗎？",
+        "headline": "誠實答案是約數：身分三到五天，加銀行一到三天，銀行驗證完成後再等二個工作天才啟用出入金。全部順利也要一週上下，退件就再加一輪。這就是標題那題的完",
         "points": [
           "banking"
         ],
@@ -2233,60 +1809,179 @@
       "entity_queries": [],
       "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p12"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c5_p09",
+      "episode_id": "beginner_btc_03",
+      "chapter": 5,
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "paragraph_index": 9,
+      "host": "B",
+      "anchor_text": "費用也老實講：官方交易手續費掛單百分之零點零八、吃單百分之零點一六；用平台幣折抵付原費的七成，餘額不足就原價。新臺幣出金每筆三十元，不分綁定銀行，送出後不可取消。",
+      "narration_text": "費用也老實講：官方交易手續費掛單百分之零點零八、吃單百分之零點一六；用平台幣折抵付原費的七成，餘額不足就原價。新臺幣出金每筆三十元，不分綁定銀行，送出後不可取消。",
+      "visual_category": "crypto_finance",
+      "layout": "timeline",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "slide_content": {
+        "headline": "費用也老實講：官方交易手續費掛單百分之零點零八、吃單百分之零點一六；用平台幣折抵付原費的七成，餘額不足就原價。新臺幣出金每筆三十元，不分綁定銀行",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c5_p10",
+      "episode_id": "beginner_btc_03",
+      "chapter": 5,
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "paragraph_index": 10,
+      "host": "A",
+      "anchor_text": "那開戶和入金是不是免費？網路上都這樣寫。",
+      "narration_text": "那開戶和入金是不是免費？網路上都這樣寫。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "slide_content": {
+        "headline": "那開戶和入金是不是免費？網路上都這樣寫。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c5_p11",
+      "episode_id": "beginner_btc_03",
+      "chapter": 5,
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "paragraph_index": 11,
+      "host": "B",
+      "anchor_text": "這次官方頁查不到開戶收費或入金免費的明文，所以我不宣稱免費。查不到就說查不到，以你Ａｐｐ入金頁當下顯示為準，這是本頻道的規矩。",
+      "narration_text": "這次官方頁查不到開戶收費或入金免費的明文，所以我不宣稱免費。查不到就說查不到，以你Ａｐｐ入金頁當下顯示為準，這是本頻道的規矩。",
+      "visual_category": "crypto_finance",
+      "layout": "comparison",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "slide_content": {
+        "headline": "這次官方頁查不到開戶收費或入金免費的明文，所以我不宣稱免費。查不到就說查不到，以你Ａｐｐ入金頁當下顯示為準，這是本頻道的規矩。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c5_p12",
+      "episode_id": "beginner_btc_03",
+      "chapter": 5,
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "paragraph_index": 12,
+      "host": "A",
+      "anchor_text": "本汪整理：資訊照證件填、銀行綁本人、一元驗證不用退、費用查不到不亂講。",
+      "narration_text": "本汪整理：資訊照證件填、銀行綁本人、一元驗證不用退、費用查不到不亂講。",
+      "visual_category": "crypto_finance",
+      "layout": "risk_matrix",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
+      "slide_content": {
+        "headline": "本汪整理：資訊照證件填、銀行綁本人、一元驗證不用退、費用查不到不亂講。",
+        "points": [
+          "banking"
+        ],
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "banking global finance monetary system",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c5_p13",
       "episode_id": "beginner_btc_03",
       "chapter": 5,
-      "chapter_title": "第四幕：實名認證全流程，等級一到等級二",
+      "chapter_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "paragraph_index": 13,
       "host": "B",
-      "anchor_text": "對。記住這個節奏，你就不會因為等太久，跑去相信別人說的快速開戶。那種快速，通常是詐騙。",
-      "narration_text": "對。記住這個節奏，你就不會因為等太久，跑去相信別人說的快速開戶。那種快速，通常是詐騙。",
+      "anchor_text": "完全正確。下一幕防詐，因為開戶這段時間，正是詐騙最愛下手的時候。",
+      "narration_text": "完全正確。下一幕防詐，因為開戶這段時間，正是詐騙最愛下手的時候。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第四幕：實名認證全流程，等級一到等級二",
+      "visual_title": "第四幕：個人資訊、銀行綁定，還有費用老實講",
       "slide_content": {
-        "headline": "對。記住這個節奏，你就不會因為等太久，跑去相信別人說的快速開戶。那種快速，通常是詐騙。",
+        "headline": "完全正確。下一幕防詐，因為開戶這段時間，正是詐騙最愛下手的時候。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c5_p13"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p01",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "這一幕講卡關。最常見的退件原因，都藏在官方規定裡：照片黑白或影印、證件不是最新版本、健保卡沒照片、自拍遮住臉或證件號碼、戶籍地址和身分證背面不一樣。",
-      "narration_text": "這一幕講卡關。最常見的退件原因，都藏在官方規定裡：照片黑白或影印、證件不是最新版本、健保卡沒照片、自拍遮住臉或證件號碼、戶籍地址和身分證背面不一樣。",
+      "anchor_text": "先認Ａｐｐ：畫面這張是官方商店頁真實截圖。下載前看開發者，蘋果商店供應商是現代財富科技的英文公司名，安卓開發人員是現代財富科技股份有限公司，對不上就不要裝。",
+      "narration_text": "先認Ａｐｐ：畫面這張是官方商店頁真實截圖。下載前看開發者，蘋果商店供應商是現代財富科技的英文公司名，安卓開發人員是現代財富科技股份有限公司，對不上就不要裝。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "這一幕講卡關。最常見的退件原因，都藏在官方規定裡：照片黑白或影印、證件不是最新版本、健保卡沒照片、自拍遮住臉或證件號碼、戶籍地址和身分證背面不一",
+        "headline": "先認Ａｐｐ：畫面這張是官方商店頁真實截圖。下載前看開發者，蘋果商店供應商是現代財富科技的英文公司名，安卓開發人員是現代財富科技股份有限公司，對不",
         "points": [
           "核心概念",
           "制度背景",
@@ -2309,16 +2004,16 @@
       "id": "beginner_btc_03_c6_p02",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，被退件先看原因，照規定補件，不要換資料重申請？",
-      "narration_text": "所以意思是，被退件先看原因，照規定補件，不要換資料重申請？",
+      "host": "B",
+      "anchor_text": "網址只有一個：官方防詐公告明說ＭＡＸ官網只有那個官方網域，登入、交易、聯絡客服前先核對網址；不要點電子郵件或簡訊裡的連結登入，建議手動輸入或用書籤。",
+      "narration_text": "網址只有一個：官方防詐公告明說ＭＡＸ官網只有那個官方網域，登入、交易、聯絡客服前先核對網址；不要點電子郵件或簡訊裡的連結登入，建議手動輸入或用書籤。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "所以意思是，被退件先看原因，照規定補件，不要換資料重申請？",
+        "headline": "網址只有一個：官方防詐公告明說ＭＡＸ官網只有那個官方網域，登入、交易、聯絡客服前先核對網址；不要點電子郵件或簡訊裡的連結登入，建議手動輸入或用書",
         "points": [
           "核心概念",
           "制度背景",
@@ -2333,26 +2028,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p02"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p03",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對。補件時光線充足、四角入鏡、字跡清楚，一次拍好，比重傳五次快。資料填錯就照證件改，不要自己發明寫法。",
-      "narration_text": "對。補件時光線充足、四角入鏡、字跡清楚，一次拍好，比重傳五次快。資料填錯就照證件改，不要自己發明寫法。",
+      "host": "A",
+      "anchor_text": "有人私訊說他是客服，要幫我加速審核，還要我的驗證碼？",
+      "narration_text": "有人私訊說他是客服，要幫我加速審核，還要我的驗證碼？",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "對。補件時光線充足、四角入鏡、字跡清楚，一次拍好，比重傳五次快。資料填錯就照證件改，不要自己發明寫法。",
+        "headline": "有人私訊說他是客服，要幫我加速審核，還要我的驗證碼？",
         "points": [
           "核心概念",
           "制度背景",
@@ -2367,60 +2060,57 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p03"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "再來是防詐。官方公告寫得很清楚：ＭＡＸ官方網址只有 max.maicoin.com，登入前先核對網址，多一個字母、少一個字母，都可能是假網站。",
-      "narration_text": "再來是防詐。官方公告寫得很清楚：ＭＡＸ官方網址只有 max.maicoin.com，登入前先核對網址，多一個字母、少一個字母，都可能是假網站。",
+      "anchor_text": "那是詐騙，畫面這張官方防詐公告寫得很清楚：官方絕不主動索取密碼、助記詞、私鑰、一次性驗證碼，也不會要求匯款；官方社群不會私訊索取密碼和驗證碼。",
+      "narration_text": "那是詐騙，畫面這張官方防詐公告寫得很清楚：官方絕不主動索取密碼、助記詞、私鑰、一次性驗證碼，也不會要求匯款；官方社群不會私訊索取密碼和驗證碼。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "再來是防詐。官方公告寫得很清楚：ＭＡＸ官方網址只有 max.maicoin.com，登入前先核對網址，多一個字母、少一個字母，都可能是假網站。",
+        "headline": "那是詐騙，畫面這張官方防詐公告寫得很清楚：官方絕不主動索取密碼、助記詞、私鑰、一次性驗證碼，也不會要求匯款；官方社群不會私訊索取密碼和驗證碼。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "cybersecurity",
+          "cross"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "cybersecurity",
+          "cross"
+        ],
+        "visual_prompt": "cybersecurity data security server cross border digital payment remittance",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "cybersecurity data security server cross border digital payment remittance",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p04"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "那客服要怎麼找，才不會找到假客服？",
-      "narration_text": "那客服要怎麼找，才不會找到假客服？",
+      "host": "B",
+      "anchor_text": "假客服手法官方也列了：冒充客服來電或訊息，要求轉帳、提供驗證碼、安裝遠端操控軟體，還用帳戶異常、限時處理製造急迫感。越催你，越要停下來。",
+      "narration_text": "假客服手法官方也列了：冒充客服來電或訊息，要求轉帳、提供驗證碼、安裝遠端操控軟體，還用帳戶異常、限時處理製造急迫感。越催你，越要停下來。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "那客服要怎麼找，才不會找到假客服？",
+        "headline": "假客服手法官方也列了：冒充客服來電或訊息，要求轉帳、提供驗證碼、安裝遠端操控軟體，還用帳戶異常、限時處理製造急迫感。越催你，越要停下來。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2435,26 +2125,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p05"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "官方客服只有三個管道：客服專線零二二七二二一三一四、客服信箱 max@maicoin.com，還有官方網頁右下角的文字客服。其他管道主動找你，都先懷疑。",
-      "narration_text": "官方客服只有三個管道：客服專線零二二七二二一三一四、客服信箱 max@maicoin.com，還有官方網頁右下角的文字客服。其他管道主動找你，都先懷疑。",
+      "host": "A",
+      "anchor_text": "那種桌面版Ａｐｐ送平台幣的廣告呢？本汪差點點下去。",
+      "narration_text": "那種桌面版Ａｐｐ送平台幣的廣告呢？本汪差點點下去。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "官方客服只有三個管道：客服專線零二二七二二一三一四、客服信箱 max@maicoin.com，還有官方網頁右下角的文字客服。其他管道主動找你，都",
+        "headline": "那種桌面版Ａｐｐ送平台幣的廣告呢？本汪差點點下去。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2477,83 +2165,81 @@
       "id": "beginner_btc_03_c6_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "官方也提醒，ＭＡＸ絕不會向你索取登入密碼、雙層驗證碼、私鑰或助記詞。有人開口要這些，不管他自稱是誰，立刻停下來。",
-      "narration_text": "官方也提醒，ＭＡＸ絕不會向你索取登入密碼、雙層驗證碼、私鑰或助記詞。有人開口要這些，不管他自稱是誰，立刻停下來。",
+      "anchor_text": "官方澄清過：ＭＡＸ不提供桌面版應用程式，也沒辦安裝桌面Ａｐｐ送五百顆平台幣的活動。不要點社群惡意廣告，不要下載不明軟體。",
+      "narration_text": "官方澄清過：ＭＡＸ不提供桌面版應用程式，也沒辦安裝桌面Ａｐｐ送五百顆平台幣的活動。不要點社群惡意廣告，不要下載不明軟體。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "官方也提醒，ＭＡＸ絕不會向你索取登入密碼、雙層驗證碼、私鑰或助記詞。有人開口要這些，不管他自稱是誰，立刻停下來。",
+        "headline": "官方澄清過：ＭＡＸ不提供桌面版應用程式，也沒辦安裝桌面Ａｐｐ送五百顆平台幣的活動。不要點社群惡意廣告，不要下載不明軟體。",
         "points": [
-          "cybersecurity"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "cybersecurity"
-        ],
-        "visual_prompt": "cybersecurity data security server",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cybersecurity data security server",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p07"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p08",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 8,
-      "host": "A",
-      "anchor_text": "如果有人說可以幫我代辦開戶，或出錢租我的帳戶呢？",
-      "narration_text": "如果有人說可以幫我代辦開戶，或出錢租我的帳戶呢？",
+      "host": "B",
+      "anchor_text": "兩個保命習慣：啟用雙重驗證，驗證碼不與任何人分享；系統信寄件者名稱是ＭＡＸ交易所，可疑信件不要點連結，直接上官網查證。重設密碼後二十四小時限制出金，也是官方資安措施。",
+      "narration_text": "兩個保命習慣：啟用雙重驗證，驗證碼不與任何人分享；系統信寄件者名稱是ＭＡＸ交易所，可疑信件不要點連結，直接上官網查證。重設密碼後二十四小時限制出金，也是官方資安措施。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "如果有人說可以幫我代辦開戶，或出錢租我的帳戶呢？",
+        "headline": "兩個保命習慣：啟用雙重驗證，驗證碼不與任何人分享；系統信寄件者名稱是ＭＡＸ交易所，可疑信件不要點連結，直接上官網查證。重設密碼後二十四小時限制出",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "cryptocurrency",
+          "cybersecurity"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "cryptocurrency",
+          "cybersecurity"
+        ],
+        "visual_prompt": "cryptocurrency exchange trading platform cybersecurity data security server",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "cryptocurrency exchange trading platform cybersecurity data security server",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p08"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p09",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 9,
       "host": "B",
-      "anchor_text": "那是人頭帳戶詐騙，絕對不要。帳戶只能本人使用，交給別人可能違反洗錢防制法，帳戶還會被凍結。不確定是不是詐騙，打一六五反詐騙專線查證。",
-      "narration_text": "那是人頭帳戶詐騙，絕對不要。帳戶只能本人使用，交給別人可能違反洗錢防制法，帳戶還會被凍結。不確定是不是詐騙，打一六五反詐騙專線查證。",
+      "anchor_text": "真的遇到可疑網站或詐騙，立即聯絡官方客服，或撥一六五反詐騙專線。審核再慢，也比把帳號交給詐騙快。",
+      "narration_text": "真的遇到可疑網站或詐騙，立即聯絡官方客服，或撥一六五反詐騙專線。審核再慢，也比把帳號交給詐騙快。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "那是人頭帳戶詐騙，絕對不要。帳戶只能本人使用，交給別人可能違反洗錢防制法，帳戶還會被凍結。不確定是不是詐騙，打一六五反詐騙專線查證。",
+        "headline": "真的遇到可疑網站或詐騙，立即聯絡官方客服，或撥一六五反詐騙專線。審核再慢，也比把帳號交給詐騙快。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2568,59 +2254,56 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p09"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p10",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 10,
-      "host": "B",
-      "anchor_text": "銀行那關也常卡：戶名和身分證姓名不一致、用了非本人的帳戶、或是填錯銀行代碼。綁定前拿存摺或銀行Ａｐｐ對照，一個數字一個數字核對再送出。",
-      "narration_text": "銀行那關也常卡：戶名和身分證姓名不一致、用了非本人的帳戶、或是填錯銀行代碼。綁定前拿存摺或銀行Ａｐｐ對照，一個數字一個數字核對再送出。",
+      "host": "A",
+      "anchor_text": "本汪複述：認開發者、認官網、密碼驗證碼誰都不給、被催就停。",
+      "narration_text": "本汪複述：認開發者、認官網、密碼驗證碼誰都不給、被催就停。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "銀行那關也常卡：戶名和身分證姓名不一致、用了非本人的帳戶、或是填錯銀行代碼。綁定前拿存摺或銀行Ａｐｐ對照，一個數字一個數字核對再送出。",
+        "headline": "本汪複述：認開發者、認官網、密碼驗證碼誰都不給、被催就停。",
         "points": [
-          "banking"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p10"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c6_p11",
       "episode_id": "beginner_btc_03",
       "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
+      "chapter_title": "第五幕：防詐，官方只有一個網址",
       "paragraph_index": 11,
-      "host": "A",
-      "anchor_text": "我複述防詐三句：網址自己輸入、客服只認官方三管道、密碼驗證碼誰都不給。對嗎？",
-      "narration_text": "我複述防詐三句：網址自己輸入、客服只認官方三管道、密碼驗證碼誰都不給。對嗎？",
+      "host": "B",
+      "anchor_text": "完全正確。觀念講完，最後一幕實作，拿手機跟著做，每一步給你檢查點。",
+      "narration_text": "完全正確。觀念講完，最後一幕實作，拿手機跟著做，每一步給你檢查點。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
+      "visual_title": "第五幕：防詐，官方只有一個網址",
       "slide_content": {
-        "headline": "我複述防詐三句：網址自己輸入、客服只認官方三管道、密碼驗證碼誰都不給。對嗎？",
+        "headline": "完全正確。觀念講完，最後一幕實作，拿手機跟著做，每一步給你檢查點。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2635,60 +2318,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p11"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c6_p12",
-      "episode_id": "beginner_btc_03",
-      "chapter": 6,
-      "chapter_title": "第五幕：常見卡關與防詐，慢就是快",
-      "paragraph_index": 12,
-      "host": "B",
-      "anchor_text": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
-      "narration_text": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第五幕：常見卡關與防詐，慢就是快",
-      "slide_content": {
-        "headline": "完全正確，本喵放心了。這三句背起來，你就擋掉大多數假網站和假客服。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c6_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p01",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "觀念講完，來實作，拿手機跟著我做。第一步，自己輸入官方網址。不要搜尋後亂點廣告，親手輸入 max.maicoin.com，核對紅框裡的網址一字不差。",
-      "narration_text": "觀念講完，來實作，拿手機跟著我做。第一步，自己輸入官方網址。不要搜尋後亂點廣告，親手輸入 max.maicoin.com，核對紅框裡的網址一字不差。",
+      "anchor_text": "實作第一步，辨識官方Ａｐｐ：畫面是官方商店頁真實截圖，檢查點是開發者為現代財富科技，名稱對、開發者對，才下載。",
+      "narration_text": "實作第一步，辨識官方Ａｐｐ：畫面是官方商店頁真實截圖，檢查點是開發者為現代財富科技，名稱對、開發者對，才下載。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "觀念講完，來實作，拿手機跟著我做。第一步，自己輸入官方網址。不要搜尋後亂點廣告，親手輸入 max.maicoin.com，核對紅框裡的網址一字不",
+        "headline": "實作第一步，辨識官方Ａｐｐ：畫面是官方商店頁真實截圖，檢查點是開發者為現代財富科技，名稱對、開發者對，才下載。",
         "points": [
           "核心概念",
           "制度背景",
@@ -2711,16 +2358,16 @@
       "id": "beginner_btc_03_c7_p02",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "畫面是示意重製對嗎？不是真的帳號畫面。",
-      "narration_text": "畫面是示意重製對嗎？不是真的帳號畫面。",
+      "host": "B",
+      "anchor_text": "第二步，註冊帳號。老實講，建立帳號最初畫面的步驟，官方幫助中心這次查不到明文，我不照第三方教學宣稱為官方流程；以官網或Ａｐｐ當下畫面為準，密碼不要跟其他網站共用。",
+      "narration_text": "第二步，註冊帳號。老實講，建立帳號最初畫面的步驟，官方幫助中心這次查不到明文，我不照第三方教學宣稱為官方流程；以官網或Ａｐｐ當下畫面為準，密碼不要跟其他網站共用。",
       "visual_category": "crypto_finance",
       "layout": "process",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "畫面是示意重製對嗎？不是真的帳號畫面。",
+        "headline": "第二步，註冊帳號。老實講，建立帳號最初畫面的步驟，官方幫助中心這次查不到明文，我不照第三方教學宣稱為官方流程；以官網或Ａｐｐ當下畫面為準，密碼不",
         "points": [
           "核心概念",
           "制度背景",
@@ -2735,26 +2382,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p02"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p03",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 3,
-      "host": "B",
-      "anchor_text": "對，畫面依官方公開資訊重製示意，標示來源，沒有任何真實帳號。你的檢查點是：網址正確、公司名字是現代財富科技，這樣才算過關。",
-      "narration_text": "對，畫面依官方公開資訊重製示意，標示來源，沒有任何真實帳號。你的檢查點是：網址正確、公司名字是現代財富科技，這樣才算過關。",
+      "host": "A",
+      "anchor_text": "畫面這張是官方幫助中心註冊教學頁對嗎？",
+      "narration_text": "畫面這張是官方幫助中心註冊教學頁對嗎？",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "對，畫面依官方公開資訊重製示意，標示來源，沒有任何真實帳號。你的檢查點是：網址正確、公司名字是現代財富科技，這樣才算過關。",
+        "headline": "畫面這張是官方幫助中心註冊教學頁對嗎？",
         "points": [
           "核心概念",
           "制度背景",
@@ -2769,26 +2414,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p03"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p04",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 4,
       "host": "B",
-      "anchor_text": "第二步，查官方實名審核說明。到ＭＡＸ幫助中心，找個人戶實名審核項目這一頁，核對紅框裡的申請資格和證件要求，和今天講的清單對照。",
-      "narration_text": "第二步，查官方實名審核說明。到ＭＡＸ幫助中心，找個人戶實名審核項目這一頁，核對紅框裡的申請資格和證件要求，和今天講的清單對照。",
+      "anchor_text": "對，真實截圖，無個人帳號畫面。第三步，先填身分資訊和個人資訊：行業、年收入、通訊地址必填，戶籍地址與身分證背面完全相同，改過名記得勾選。檢查點是逐字核對完再下一步。",
+      "narration_text": "對，真實截圖，無個人帳號畫面。第三步，先填身分資訊和個人資訊：行業、年收入、通訊地址必填，戶籍地址與身分證背面完全相同，改過名記得勾選。檢查點是逐字核對完再下一步。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "第二步，查官方實名審核說明。到ＭＡＸ幫助中心，找個人戶實名審核項目這一頁，核對紅框裡的申請資格和證件要求，和今天講的清單對照。",
+        "headline": "對，真實截圖，無個人帳號畫面。第三步，先填身分資訊和個人資訊：行業、年收入、通訊地址必填，戶籍地址與身分證背面完全相同，改過名記得勾選。檢查點是",
         "points": [
           "核心概念",
           "制度背景",
@@ -2811,16 +2454,16 @@
       "id": "beginner_btc_03_c7_p05",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 5,
-      "host": "A",
-      "anchor_text": "所以意思是，註冊前先把官方規定看完，再決定要不要開始？",
-      "narration_text": "所以意思是，註冊前先把官方規定看完，再決定要不要開始？",
+      "host": "B",
+      "anchor_text": "第四步，上傳四張照片：身分證正反面彩色實拍、第二證件擇一、手持身分證自拍不遮臉不遮號碼，證件靠近鏡頭。檢查點是每張放大都看得清每個字，正反沒放錯欄位。",
+      "narration_text": "第四步，上傳四張照片：身分證正反面彩色實拍、第二證件擇一、手持身分證自拍不遮臉不遮號碼，證件靠近鏡頭。檢查點是每張放大都看得清每個字，正反沒放錯欄位。",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "所以意思是，註冊前先把官方規定看完，再決定要不要開始？",
+        "headline": "第四步，上傳四張照片：身分證正反面彩色實拍、第二證件擇一、手持身分證自拍不遮臉不遮號碼，證件靠近鏡頭。檢查點是每張放大都看得清每個字，正反沒放錯",
         "points": [
           "核心概念",
           "制度背景",
@@ -2835,26 +2478,24 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p05"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "existing_asset_ids": [],
+      "asset_status": "visual_plan_only",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p06",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 6,
-      "host": "B",
-      "anchor_text": "對。檢查點是：你能說出第二證件有哪三種選擇，還有身分驗證要等三到五個工作天。說得出來，代表你真的看懂了。",
-      "narration_text": "對。檢查點是：你能說出第二證件有哪三種選擇，還有身分驗證要等三到五個工作天。說得出來，代表你真的看懂了。",
+      "host": "A",
+      "anchor_text": "四張都傳完，才算開始排隊，對嗎？",
+      "narration_text": "四張都傳完，才算開始排隊，對嗎？",
       "visual_category": "crypto_finance",
       "layout": "evidence",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "對。檢查點是：你能說出第二證件有哪三種選擇，還有身分驗證要等三到五個工作天。說得出來，代表你真的看懂了。",
+        "headline": "四張都傳完，才算開始排隊，對嗎？",
         "points": [
           "核心概念",
           "制度背景",
@@ -2869,26 +2510,56 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p06"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p07",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 7,
       "host": "B",
-      "anchor_text": "第三步，填準備清單。跟著畫面一項一項打勾：年滿十八歲、身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶、個人資料。",
-      "narration_text": "第三步，填準備清單。跟著畫面一項一項打勾：年滿十八歲、身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶、個人資料。",
+      "anchor_text": "對，官方明說四張全部上傳完成才開始審核。第五步，等級二綁臺灣手機和本人新臺幣活存帳戶，收到一元驗證不用退回。檢查點是戶名是本人，他人帳戶會失敗。",
+      "narration_text": "對，官方明說四張全部上傳完成才開始審核。第五步，等級二綁臺灣手機和本人新臺幣活存帳戶，收到一元驗證不用退回。檢查點是戶名是本人，他人帳戶會失敗。",
       "visual_category": "crypto_finance",
       "layout": "timeline",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "第三步，填準備清單。跟著畫面一項一項打勾：年滿十八歲、身分證正反面、第二證件、手持自拍、台灣手機、本人銀行帳戶、個人資料。",
+        "headline": "對，官方明說四張全部上傳完成才開始審核。第五步，等級二綁臺灣手機和本人新臺幣活存帳戶，收到一元驗證不用退回。檢查點是戶名是本人，他人帳戶會失敗。",
+        "points": [
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
+        ],
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
+        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
+      },
+      "named_entities": [],
+      "entity_queries": [],
+      "broll_query": "cryptocurrency finance technology industry",
+      "visual_treatment": "original_slide_plus_broll",
+      "existing_asset_ids": [],
+      "asset_status": "acquired_and_approved",
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+    },
+    {
+      "id": "beginner_btc_03_c7_p08",
+      "episode_id": "beginner_btc_03",
+      "chapter": 7,
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
+      "paragraph_index": 8,
+      "host": "B",
+      "anchor_text": "第六步，等待與退件處理：身分約三到五個工作天，銀行再一到三天，完成後再等二個工作天啟用出入金。退件看電子郵件原因，改好重新上傳，接受重新排隊，不要去找加速管道。",
+      "narration_text": "第六步，等待與退件處理：身分約三到五個工作天，銀行再一到三天，完成後再等二個工作天啟用出入金。退件看電子郵件原因，改好重新上傳，接受重新排隊，不要去找加速管道。",
+      "visual_category": "crypto_finance",
+      "layout": "process",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
+      "slide_content": {
+        "headline": "第六步，等待與退件處理：身分約三到五個工作天，銀行再一到三天，完成後再等二個工作天啟用出入金。退件看電子郵件原因，改好重新上傳，接受重新排隊，不",
         "points": [
           "banking"
         ],
@@ -2907,87 +2578,50 @@
       "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
-      "id": "beginner_btc_03_c7_p08",
-      "episode_id": "beginner_btc_03",
-      "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
-      "paragraph_index": 8,
-      "host": "A",
-      "anchor_text": "有一項還沒準備好，怎麼辦？",
-      "narration_text": "有一項還沒準備好，怎麼辦？",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
-      "slide_content": {
-        "headline": "有一項還沒準備好，怎麼辦？",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p08"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
       "id": "beginner_btc_03_c7_p09",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 9,
-      "host": "B",
-      "anchor_text": "就先停在這一步，把東西備齊再註冊。檢查點是：清單全部打勾，才開始申請；缺一項就補一項，不要硬闖。",
-      "narration_text": "就先停在這一步，把東西備齊再註冊。檢查點是：清單全部打勾，才開始申請；缺一項就補一項，不要硬闖。",
+      "host": "A",
+      "anchor_text": "本汪把實作複述：認官方Ａｐｐ、註冊、先填資訊、四張照片、綁手機銀行、等審核看退件信。",
+      "narration_text": "本汪把實作複述：認官方Ａｐｐ、註冊、先填資訊、四張照片、綁手機銀行、等審核看退件信。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "就先停在這一步，把東西備齊再註冊。檢查點是：清單全部打勾，才開始申請；缺一項就補一項，不要硬闖。",
+        "headline": "本汪把實作複述：認官方Ａｐｐ、註冊、先填資訊、四張照片、綁手機銀行、等審核看退件信。",
         "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
+          "banking"
         ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
+        "key_terms": [
+          "banking"
+        ],
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p09"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c7_p10",
       "episode_id": "beginner_btc_03",
       "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
+      "chapter_title": "第六幕：實作跟著做，一次送對不重排",
       "paragraph_index": 10,
       "host": "B",
-      "anchor_text": "最後一個小動作：把官方網址存成書籤或加到手機主畫面。以後要登入，只從書籤進去，不點簡訊和社群傳來的連結，這個習慣能擋掉大部分假網站。",
-      "narration_text": "最後一個小動作：把官方網址存成書籤或加到手機主畫面。以後要登入，只從書籤進去，不點簡訊和社群傳來的連結，這個習慣能擋掉大部分假網站。",
+      "anchor_text": "完全正確，本汪今天做得很好。慢，就是新手最便宜的保險；急著送出的每一張模糊照片，事後都要用好幾天重排隊來還。",
+      "narration_text": "完全正確，本汪今天做得很好。慢，就是新手最便宜的保險；急著送出的每一張模糊照片，事後都要用好幾天重排隊來還。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
+      "visual_title": "第六幕：實作跟著做，一次送對不重排",
       "slide_content": {
-        "headline": "最後一個小動作：把官方網址存成書籤或加到手機主畫面。以後要登入，只從書籤進去，不點簡訊和社群傳來的連結，這個習慣能擋掉大部分假網站。",
+        "headline": "完全正確，本汪今天做得很好。慢，就是新手最便宜的保險；急著送出的每一張模糊照片，事後都要用好幾天重排隊來還。",
         "points": [
           "核心概念",
           "制度背景",
@@ -3002,79 +2636,9 @@
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p10"
-      ],
+      "existing_asset_ids": [],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c7_p11",
-      "episode_id": "beginner_btc_03",
-      "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
-      "paragraph_index": 11,
-      "host": "A",
-      "anchor_text": "我把三步複述一次：第一自己輸入官網核對網址，第二查官方實名說明，第三填準備清單。全部不用花錢。",
-      "narration_text": "我把三步複述一次：第一自己輸入官網核對網址，第二查官方實名說明，第三填準備清單。全部不用花錢。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
-      "slide_content": {
-        "headline": "我把三步複述一次：第一自己輸入官網核對網址，第二查官方實名說明，第三填準備清單。全部不用花錢。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "beginner_btc_03_c7_p12",
-      "episode_id": "beginner_btc_03",
-      "chapter": 7,
-      "chapter_title": "第六幕：實作跟著做，三步查證與準備",
-      "paragraph_index": 12,
-      "host": "B",
-      "anchor_text": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
-      "narration_text": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第六幕：實作跟著做，三步查證與準備",
-      "slide_content": {
-        "headline": "對，本汪今天做得很好。實作的目的不是今天就開完戶，是讓你親手查證一次。查證過的流程，你才敢放心走完。",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "beginner_btc_03_c7_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
     },
     {
       "id": "beginner_btc_03_c8_p01",
@@ -3083,27 +2647,25 @@
       "chapter_title": "結尾",
       "paragraph_index": 1,
       "host": "B",
-      "anchor_text": "複習今天三個重點。第一，先台灣交易所：台幣進出、中文客服、身分綁本人，新手第一步最穩。第二，證件備齊：身分證正反面、第二證件、手持自拍、台灣手機和本人銀行帳戶。第三，流程要等：身分驗證三到五個工作天，銀行審核後再等兩天啟用入金，提早開戶不要急。",
-      "narration_text": "複習今天三個重點。第一，先台灣交易所：台幣進出、中文客服、身分綁本人，新手第一步最穩。第二，證件備齊：身分證正反面、第二證件、手持自拍、台灣手機和本人銀行帳戶。第三，流程要等：身分驗證三到五個工作天，銀行審核後再等兩天啟用入金，提早開戶不要急。",
+      "anchor_text": "複習三重點。第一，開戶要等是因為人工審核照順序：身分約三到五個工作天，銀行一到三天，再等二天啟用出入金，退件重新排隊。",
+      "narration_text": "複習三重點。第一，開戶要等是因為人工審核照順序：身分約三到五個工作天，銀行一到三天，再等二天啟用出入金，退件重新排隊。",
       "visual_category": "crypto_finance",
       "layout": "process",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "複習今天三個重點。第一，先台灣交易所：台幣進出、中文客服、身分綁本人，新手第一步最穩。第二，證件備齊：身分證正反面、第二證件、手持自拍、台灣手機",
+        "headline": "複習三重點。第一，開戶要等是因為人工審核照順序：身分約三到五個工作天，銀行一到三天，再等二天啟用出入金，退件重新排隊。",
         "points": [
-          "cryptocurrency",
           "banking"
         ],
         "key_terms": [
-          "cryptocurrency",
           "banking"
         ],
-        "visual_prompt": "cryptocurrency exchange trading platform banking global finance monetary system",
+        "visual_prompt": "banking global finance monetary system",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cryptocurrency exchange trading platform banking global finance monetary system",
+      "broll_query": "banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "beginner_btc_03_c8_p01"
@@ -3117,14 +2679,14 @@
       "chapter": 8,
       "chapter_title": "結尾",
       "paragraph_index": 2,
-      "host": "A",
-      "anchor_text": "所以意思是，開戶慢是正常的，催我快速開戶的反而要小心？",
-      "narration_text": "所以意思是，開戶慢是正常的，催我快速開戶的反而要小心？",
+      "host": "B",
+      "anchor_text": "第二，等級二才能新臺幣出入金買賣；四張照片彩色實拍、正反不放錯、自拍不遮臉不遮號碼，一次送對最省時間。",
+      "narration_text": "第二，等級二才能新臺幣出入金買賣；四張照片彩色實拍、正反不放錯、自拍不遮臉不遮號碼，一次送對最省時間。",
       "visual_category": "crypto_finance",
       "layout": "comparison",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "所以意思是，開戶慢是正常的，催我快速開戶的反而要小心？",
+        "headline": "第二，等級二才能新臺幣出入金買賣；四張照片彩色實拍、正反不放錯、自拍不遮臉不遮號碼，一次送對最省時間。",
         "points": [
           "核心概念",
           "制度背景",
@@ -3152,13 +2714,13 @@
       "chapter_title": "結尾",
       "paragraph_index": 3,
       "host": "B",
-      "anchor_text": "完全正確。再加防詐三句：網址自己輸入、客服只認官方三管道、密碼和驗證碼誰都不給，不確定打一六五。",
-      "narration_text": "完全正確。再加防詐三句：網址自己輸入、客服只認官方三管道、密碼和驗證碼誰都不給，不確定打一六五。",
+      "anchor_text": "第三，防詐認官方：Ａｐｐ認開發者現代財富科技，官網只有一個，密碼、助記詞、驗證碼誰都不給，被催就停，不確定打一六五。",
+      "narration_text": "第三，防詐認官方：Ａｐｐ認開發者現代財富科技，官網只有一個，密碼、助記詞、驗證碼誰都不給，被催就停，不確定打一六五。",
       "visual_category": "crypto_finance",
       "layout": "risk_matrix",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "完全正確。再加防詐三句：網址自己輸入、客服只認官方三管道、密碼和驗證碼誰都不給，不確定打一六五。",
+        "headline": "第三，防詐認官方：Ａｐｐ認開發者現代財富科技，官網只有一個，密碼、助記詞、驗證碼誰都不給，被催就停，不確定打一六五。",
         "points": [
           "核心概念",
           "制度背景",
@@ -3185,26 +2747,27 @@
       "chapter": 8,
       "chapter_title": "結尾",
       "paragraph_index": 4,
-      "host": "B",
-      "anchor_text": "最後提醒順序：先查證、再備證件、再申請、耐心等審核。順序對了，帳戶開得慢，也開得安全。",
-      "narration_text": "最後提醒順序：先查證、再備證件、再申請、耐心等審核。順序對了，帳戶開得慢，也開得安全。",
+      "host": "A",
+      "anchor_text": "所以意思是，開戶慢不是壞事，拍錯重排才是真的慢？",
+      "narration_text": "所以意思是，開戶慢不是壞事，拍錯重排才是真的慢？",
       "visual_category": "crypto_finance",
       "layout": "stakeholder_map",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "最後提醒順序：先查證、再備證件、再申請、耐心等審核。順序對了，帳戶開得慢，也開得安全。",
+        "headline": "所以意思是，開戶慢不是壞事，拍錯重排才是真的慢？",
         "points": [
-          "cybersecurity"
+          "核心概念",
+          "制度背景",
+          "影響",
+          "風險"
         ],
-        "key_terms": [
-          "cybersecurity"
-        ],
-        "visual_prompt": "cybersecurity data security server",
+        "key_terms": [],
+        "visual_prompt": "cryptocurrency finance technology industry",
         "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
       },
       "named_entities": [],
       "entity_queries": [],
-      "broll_query": "cybersecurity data security server",
+      "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "beginner_btc_03_c8_p04"
@@ -3219,13 +2782,13 @@
       "chapter_title": "結尾",
       "paragraph_index": 5,
       "host": "B",
-      "anchor_text": "記住，今天是教育分享，不是投資建議。你開戶時卡在哪一步，或是證件準備有什麼疑問，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次見，喵。",
-      "narration_text": "記住，今天是教育分享，不是投資建議。你開戶時卡在哪一步，或是證件準備有什麼疑問，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次見，喵。",
+      "anchor_text": "完全正確。記住，今天是教育分享，不是投資建議。你開戶卡在哪一步，或退件信寫了什麼看不懂，留言告訴我們。謝謝你聽完這一堂，我們下次見，喵。",
+      "narration_text": "完全正確。記住，今天是教育分享，不是投資建議。你開戶卡在哪一步，或退件信寫了什麼看不懂，留言告訴我們。謝謝你聽完這一堂，我們下次見，喵。",
       "visual_category": "crypto_finance",
       "layout": "evidence",
       "visual_title": "結尾",
       "slide_content": {
-        "headline": "記住，今天是教育分享，不是投資建議。你開戶時卡在哪一步，或是證件準備有什麼疑問，留言告訴我們，我們一則一則看。謝謝你陪我們把這一堂聽完，我們下次",
+        "headline": "完全正確。記住，今天是教育分享，不是投資建議。你開戶卡在哪一步，或退件信寫了什麼看不懂，留言告訴我們。謝謝你聽完這一堂，我們下次見，喵。",
         "points": [
           "核心概念",
           "制度背景",
