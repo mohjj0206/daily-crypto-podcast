@@ -2,9 +2,9 @@
 
 > **生成新素材前，請先查這份目錄（assets/ASSET_CATALOG.json / ASSET_CATALOG.md）與 GitHub `assets/`，確認沒有可直接使用、且本集尚未用過的素材，才自行生成。所有生成或收集的素材都要存回 GitHub；同一部影片中每個 B-roll／照片／插播素材最多只能出現一次。**
 
-Branch: `feat/vtuber-30fps-engine-v2` · Generated: 2026-12-20 (Asia/Taipei)
+Branch: `feat/vtuber-30fps-engine-v2` · Generated: 2026-12-21 (Asia/Taipei)
 
-Total files: **463** · Total size: **680.7 MB**
+Total files: **480** · Total size: **692.4 MB** (JSON catalog: 480 files / 726,054,062 bytes, incl. Cycle 6 archive)
 
 | Folder | Files | Size (MB) | Types | Purpose |
 |---|---:|---:|---|---|
@@ -636,3 +636,15 @@ Note: gitignored download caches (`assets/media_library/`, `assets/coin_icons/`,
 - `assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4` (6,006,721 bytes)
 - `assets/mci30_vtuber_clips/dual_dog_talks_excited_mci30.mp4` (8,265,713 bytes)
 - `assets/mci30_vtuber_clips/explain-grey_mci30.mp4` (2,871,270 bytes)
+
+## evolution_c6 (Cycle 6 Self-Learning 3D Visuals)
+
+- `assets/evolution_c6/c6_liquidity_dam_3d.jpg` (730,326 bytes) — 3D 電影感「水壩偷偷放水」流動性暗門開場鉤子底圖（1920×1080）
+- `assets/evolution_c6/c6_whale_sonar_vault_3d.jpg` (486,767 bytes) — 3D「深水聲納鎖定巨鯨冷錢包」證據板底圖（1920×1080）
+
+## vtuber_speaker_bound_clips/stabilized (Cycle 6 Static-Anchor Stabilized 30fps VTuber Clips)
+
+- `assets/vtuber_speaker_bound_clips/stabilized/dual_cat_talks_explain_stab.mp4` (3,685,055 bytes) — 靜物鎖定穩定化：雙人・以太喵主講解說
+- `assets/vtuber_speaker_bound_clips/stabilized/dog_solo_analyze_stab.mp4` (2,631,449 bytes) — 靜物鎖定穩定化：比特汪單人冷靜拆解
+- `assets/vtuber_speaker_bound_clips/stabilized/cat_solo_emphasize_stab.mp4` (3,216,823 bytes) — 靜物鎖定穩定化：以太喵單人強調吐槽
+- `assets/vtuber_speaker_bound_clips/stabilized/dual_dog_talks_warn_stab.mp4` (2,771,664 bytes) — 靜物鎖定穩定化：雙人・比特汪主講提醒
