@@ -29,5 +29,16 @@
       "metaphor_scene/overlay",
       "new_element_per_line/overlay"
     ]
+  },
+  {
+    "date": "2026年12月21日",
+    "combos": [
+      "full_bigtext/full",
+      "heatmap_tiles/top_title_bottom_chart",
+      "progress_ring/left_chart_right_list",
+      "v2_banter_listener_badge/overlay",
+      "v2_canvas_30fps_scene/overlay",
+      "v2_chapter_rail/overlay"
+    ]
   }
 ]

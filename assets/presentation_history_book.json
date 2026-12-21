@@ -18,5 +18,15 @@
       "slide-comparison",
       "slide-quote"
     ]
+  },
+  {
+    "date": "book-beginner_btc_05",
+    "combos": [
+      "slide-process_flow",
+      "slide-evidence",
+      "slide-comparison",
+      "slide-timeline_steps",
+      "slide-quote"
+    ]
   }
 ]
