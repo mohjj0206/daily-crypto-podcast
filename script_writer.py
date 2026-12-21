@@ -15,6 +15,7 @@ from scripts.narration_rules import (
     HANDOFF_RULE,
     BEGINNER_FRIENDLY_RULE,
     SELF_LEARNING_RULE,
+    SUBSCRIBE_CTA_RULE,
     check_counterpoint,
     check_hook_formula,
     check_invalidation_condition,
@@ -1063,7 +1064,7 @@ def generate_script(mdata, dca_data, config):
 17. 簡報與口播同步：每個 [SLIDE_n] 後的口播直到下一錨點，只講該頁標題與同一主題的證據。先講清楚該頁主題，再說明事件、數據、機制與影響；不得把無關新聞、其他幣種或指標塞入同一頁。下一錨點出現時立即切換主題。
 18. 輸出格式：只輸出雙人繁體中文純文字逐字稿，不要 Markdown、JSON、旁白說明或未要求的標題。
 19. 數據算術與期間正規化（強制）：凡比較不同長度的累計期間（例如 30 日與 7 日），不得只比較累計總額就推論速度變快或變慢；必須先換算同單位的每日平均（期間總變化 ÷ 天數），並清楚區分「累計變化」與「每日變化率」。若 30 日與 7 日資料來自同一序列、同一統計口徑且端點相容，才可用 30 日總變化減去最近 7 日總變化推算前 23 日變化；再分別計算前 23 日與最近 7 日每日平均。必須核對加減乘除、百分比、比率、單位換算、期間長度與方向是否一致；若每日平均與累計變化方向不同，必須明確說明，不可寫成「減速」「加速」「腰斬」等相反結論。所有衍生數字須能由輸入資料重算；無法確認口徑或端點時，刪除衍生結論並說明限制，不得猜算。
-21. Meta 宣告句、Hook 公式與開頭重點段說法（強制，Mo 2026-12-16）：{META_BAN_RULE}{HOOK_FORMULA_RULE}{KEY_POINT_RULE}{OPENING_TRANSITION_RULE}{BEGINNER_FRIENDLY_RULE}{SELF_LEARNING_RULE}
+21. Meta 宣告句、Hook 公式與開頭重點段說法（強制，Mo 2026-12-16）：{META_BAN_RULE}{HOOK_FORMULA_RULE}{KEY_POINT_RULE}{OPENING_TRANSITION_RULE}{BEGINNER_FRIENDLY_RULE}{SELF_LEARNING_RULE}{SUBSCRIBE_CTA_RULE}
 20. 單頁主題與時長（強制）：每個 [SLIDE_n] 只能涵蓋一個核心主題及其直接證據；當敘事從市場數據轉到另一則新聞、另一項協議、不同資產或不同因果機制時，必須新增投影片錨點，不得讓同一頁承載多個不相關主題。每頁口播以約 90～150 秒為目標；若同一主題需要更長篇幅，應依證據、機制、反方限制拆成不同子頁，並給每頁不同且具體的標題與合適版型。禁止為達最低頁數製造重複內容；若候選素材不足，只保留真正有證據支持的主題。"""
 
 
@@ -1667,6 +1668,7 @@ def generate_tutorial_script(lesson, reference_note, config):
 {length_rule}
 請先依題目知識範圍與複雜度自行決定必要的段落數（1 到 8 段皆可，沒有必要就不要湊數），段落標題、順序、深度與篇幅皆由內容決定；不得套用固定段落順序，也不得要求每段相同句數。另外獨立輸出 18 到 30 張圖卡，每張 2 到 4 句口播，張數依知識點數量決定。
 每一張圖卡必須自帶完整欄位，禁止拿口播半句當標題：card_title 是 8 到 16 字的完整知識標題；hero_stat 是本頁核心數據或 4 到 10 字金句，例如「170 萬顆遠古沉睡幣」「UTXO 帳本機制」；bullet_points 是 2 到 3 條、每條 4 到 15 字的極簡短詞（1 個視覺符號 ＋ 4～8 字短詞 ＋ 1 個核心數字或對比箭頭，如 15 分鐘 ➔ 6 秒），禁止超過 15 字。三個欄位都要是完整語意，不能停在「也就是說」這類半截句。
+{SUBSCRIBE_CTA_RULE}
 每張卡片另須輸出 visual_type（broll/photo/chart/infographic/native）、composition（full_bleed/split_panel/chart_support/none）、visual_query（精確英文畫面搜尋詞）、visual_prompt（真實場景主體與構圖）、motion（auto/slow_zoom_in/slow_zoom_out/pan_left/pan_right/pan_up/pan_down/parallax/static）、overlay_text（不超過 48 字的補充重點）、emphasis_words（最多 5 個短詞）。禁止 vector、illustration、icon pack、卡通或抽象向量素材；優先真實事件影片，影片找不到時使用對應主題的真實照片並做慢速推鏡。真實影片與照片預設 full_bleed，讓實景成為主畫面；禁止每頁固定「文字卡＋右側小素材」或把影片只當裝飾。只有真正需要左右同時比較的兩組證據才用 split_panel。圖表卡以 chart 作為主視覺，步驟教學用時間軸／動作順序呈現，迷思比較以無卡片邊框的左右對照字體呈現。畫面最多保留一個主標與 1～3 個短證據，不得將口播全文貼在畫面。card_title 必須是 8～16 字的完整知識標題，直接說明本頁要回答的問題或結論，禁止截取口播開頭或用半句充當標題。不得只輸出 bitcoin、crypto、finance 等泛用搜尋詞。鏡頭動態必須依畫面主體選擇，連續卡片不可重複同一種動態；沒有明確理由時使用 auto，交由系統按頁序輪替。
 開頭可依題目特性選擇問題、案例或反直覺事實，不強制使用鉤子。免責聲明「本集是公開資訊整理，不構成投資建議」自然放在適當位置。
 【專業教學與研究標準】先釐清概念的定義、運作機制、歷史背景、經濟誘因及實際限制，再轉成一般觀眾聽得懂的解釋。區分協議規格、實際部署、真實使用與市場敘事，不得把白皮書承諾寫成已實現成果。涉及 Tokenomics 時，分清總供給、流通供給、解鎖、排放、銷毀、質押毛收益與扣除稀釋後的淨效果；涉及鏈上指標時，說明指標能證明及不能證明的事。重要歷史事件與數據只使用資料邊界內可支持的內容；不確定或存在不同說法時，明確說明爭議，不自行補造。
