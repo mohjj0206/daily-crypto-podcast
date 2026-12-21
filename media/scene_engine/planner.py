@@ -92,7 +92,8 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     from media.meaning_gate import is_meaningless_label
     series = [row for row in spec.get("series") or []
               if not is_meaningless_label(row.get("label"))]
-    minimum = 1 if spec.get("chart_type") in ("index_gauge", "price_change") else 2
+    minimum = 1 if spec.get("chart_type") in (
+        "index_gauge", "price_change") or spec.get("single_beat") else 2
     if len(series) < minimum:
         return None
     spec = dict(spec)
@@ -100,17 +101,77 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     return spec
 
 
+_INDEX_LEAD_WORDS = ("恐懼", "貪婪", "情緒指數", "rsi")
+_NON_INDEX_LEAD_WORDS = ("資金費率", "費率", "永續合約", "未平倉",
+                         "爆倉", "清算", "槓桿")
+
+
+def _gauge_eligible(n: SemanticNumber) -> bool:
+    """只有真正的 0-100 情緒/RSI 指數可上儀表/溫度計。
+
+    MVRV（0.87）、股價指數點位（18,000 點）不是 0-100 刻度，
+    硬套儀表會誤導（2026-12-22 日報根因）。
+    """
+    if not (0 <= n.value <= 100):
+        return False
+    ctx = (n.context_zh or "").lower()
+    return any(w in ctx for w in _INDEX_LEAD_WORDS) or (
+        "指數" in ctx and n.value <= 100)
+
+
+def _index_is_lead(numbers, segment: dict) -> bool:
+    """本幕主 beat 是否為指數（依分鏡標題與數字出現順序判斷）。
+
+    字幕在講資金費率、畫面卻是恐懼儀表，就是舊邏輯無條件
+    優先 index_gauge 的結果（2026-12-22 日報根因）：指數只是
+    順帶提及時，畫面必須跟主 beat（費率/價格/金額）走。
+    """
+    title = str(segment.get("slide_title") or "")
+    if any(w in title for w in _NON_INDEX_LEAD_WORDS) and not any(
+            w in title for w in _INDEX_LEAD_WORDS):
+        return False
+    if any(w in title.lower() for w in _INDEX_LEAD_WORDS):
+        return True
+    # 無標題線索：以第一個數字為主 beat（旁白先講什麼畫什麼）
+    return bool(numbers) and numbers[0].kind == KIND_INDEX
+
+
+def _primary_number(numbers, segment: dict):
+    """降級 bignum 的主數字：跟主 beat 走，不讓順帶指數搶畫面。"""
+    if not numbers:
+        return None
+    if _index_is_lead(numbers, segment):
+        for n in numbers:
+            if n.kind == KIND_INDEX:
+                return n
+    for n in numbers:
+        if n.kind != KIND_INDEX:
+            return n
+    return numbers[0]
+
+
+def _index_spec(n: SemanticNumber, source_note: str) -> dict:
+    return {"chart_type": "index_gauge",
+            "title_zh": n.context_zh or "指數",
+            "series": [{"label": n.context_zh or "指數", "value": n.value,
+                        "display": n.label_zh, "highlight": True,
+                        "kind": n.kind}],
+            "source_note": source_note}
+
+
 def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None:
-    """由語意數字組 chart_spec；組不出來回 None（降級，不編數字）。"""
+    """由語意數字組 chart_spec；組不出來回 None（降級，不編數字）。
+
+    依 beat 選圖（2026-12-22 日報根因）：index_gauge 不再無條件
+    優先。只有指數是本幕主 beat（標題/首個數字）才上儀表；
+    主 beat 是資金費率/價格/金額時先組那些圖，組不出比較圖就
+    用主數字單值卡，順帶的恐懼指數不搶畫面。
+    """
     source_note = audience_source_note(segment)
-    index_nums = [n for n in numbers if n.kind == KIND_INDEX]
-    if index_nums:
-        n = index_nums[0]
-        return {"chart_type": "index_gauge",
-                "title_zh": n.context_zh or "指數",
-                "series": [{"label": n.context_zh or "指數", "value": n.value,
-                            "display": n.label_zh, "highlight": True}],
-                "source_note": source_note}
+    index_nums = [n for n in numbers
+                  if n.kind == KIND_INDEX and _gauge_eligible(n)]
+    if index_nums and _index_is_lead(numbers, segment):
+        return _index_spec(index_nums[0], source_note)
     groups = _comparable_groups(numbers)
     prices = [n for n in numbers if n.kind in (KIND_PRICE_USD, KIND_DATE_PRICE)]
     percents = [n for n in numbers
@@ -199,6 +260,21 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
                   for i, n in enumerate(prices[:3])]
         return {"chart_type": "price_change", "title_zh": "價格比較",
                 "series": series, "source_note": source_note}
+    # 主 beat 單值（如資金費率 -0.01%）：單值卡跟字幕走，
+    # 不退回去拿順帶的恐懼指數上儀表（2026-12-22 日報根因）。
+    primary = _primary_number(numbers, segment)
+    if primary is not None and primary.kind != KIND_INDEX:
+        label = (primary.context_zh or "").strip() or (
+            f"{ASSET_ZH.get(primary.asset, '')}"
+            f"{_KIND_ZH.get(primary.kind, '')}").strip() or "本集重點"
+        return {"chart_type": "bar_compare", "single_beat": True,
+                "title_zh": label,
+                "series": [{"label": label, "value": primary.value,
+                            "display": primary.label_zh,
+                            "highlight": True, "kind": primary.kind}],
+                "source_note": source_note}
+    if index_nums:
+        return _index_spec(index_nums[0], source_note)
     return None
 
 
@@ -248,7 +324,8 @@ CATEGORY_TRIGGERS: dict[str, tuple[str, ...]] = {
                      "守不住", "保衛戰", "反彈"),
     "sentiment": ("恐懼貪婪", "極度恐懼", "恐慌", "情緒", "追空"),
     "leverage_risk": ("槓桿", "爆倉", "清算", "紀律", "防守", "風險",
-                      "去槓桿", "繳械"),
+                      "去槓桿", "繳械", "資金費率", "費率", "永續合約",
+                      "未平倉"),
     "spot_longterm": ("現貨", "分批", "長期看好", "長期持有", "定投",
                       "留現金", "定期定額"),
     "central_bank": ("央行", "聯準會", "利率週", "利率決策", "升息",
@@ -320,6 +397,20 @@ def presentation_spec_for_scene(scene: dict) -> dict:
                       or segment.get("slide_title") or "").strip()
     title = str(bignum.get("title_zh") or "").strip() or slide_title
     numbers = scene.get("numbers") or []
+    # 依 beat 選圖：主 beat 不是指數時，順帶的恐懼指數不進
+    # series 搶畫面（字幕資金費率、畫面恐懼的根因，2026-12-22）。
+    _seg_for_lead = dict(segment)
+    _seg_for_lead.setdefault("slide_title", slide_title)
+    _objs = []
+    for n in numbers:
+        if isinstance(n, dict):
+            _objs.append(type("N", (), {
+                "kind": n.get("kind"), "value": n.get("value") or 0,
+                "context_zh": n.get("context_zh") or ""})())
+    if _objs and not _index_is_lead(_objs, _seg_for_lead):
+        numbers = [n for n in numbers
+                   if not (isinstance(n, dict)
+                           and n.get("kind") == KIND_INDEX)] or numbers
     series = []
     from media.meaning_gate import is_meaningless_label
     for n in numbers[:3]:
@@ -330,6 +421,7 @@ def presentation_spec_for_scene(scene: dict) -> dict:
             series.append({
                 "label": meaning,
                 "value": n.get("value"), "display": n.get("label_zh"),
+                "kind": n.get("kind"),
                 "highlight": not series})
     if not series and bignum.get("value") is not None \
             and not is_meaningless_label(title):
@@ -675,7 +767,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         spec = _chart_spec(numbers, segment)
         groups = _comparable_groups(numbers)
         density = max([len(g) for g in groups.values()], default=0)
-        if any(n.kind == KIND_INDEX for n in numbers):
+        if spec and spec["chart_type"] == "index_gauge":
             density = max(density, 2)
         scene["_chart_density"] = density if spec else 0
         match = pick_match(text, prev_asset_id)
@@ -690,10 +782,11 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             assign_material(scene, entity_match,
                             f"entity_hit:{','.join(entity_match.reasons)}")
         elif spec and density >= 2 and (
-                density >= 3 or not match or match.score < 6
-                or spec["chart_type"] == "index_gauge"):
+                density >= 3 or not match or match.score < 6):
             # 數據幕優先真實素材＋數字 overlay（Mo：真實素材為主體，
-            # 圖表只在數據真的密集/配不到素材/指數儀表時上）。同一素材
+            # 圖表只在數據真的密集/配不到素材時上；index_gauge 已
+            # 由 _chart_spec 依 beat 決定，不再無條件搶圖表幕）。
+            # 同一素材
             # 一集只用一次後素材更珍貴，不能讓圖表吃掉大半集（2026-12-15
             # 實測真實占比掉到 38%）。
             scene["scene_type"] = "chart"
@@ -716,7 +809,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 assign_material(scene, weak,
                                 f"{how}:{','.join(weak.reasons)}")
             else:
-                primary = max(numbers, key=lambda n: n.confidence)
+                primary = _primary_number(numbers, segment)
                 scene["scene_type"] = "bignum"
                 scene["bignum_spec"] = _bignum_spec(primary, segment)
                 scene["reason"] = "no_material_match:downgrade_bignum"
@@ -783,7 +876,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         numbers = scene["_numbers_obj"]
         scene["scene_type"] = "bignum"
         if numbers:
-            primary = max(numbers, key=lambda n: n.confidence)
+            primary = _primary_number(numbers, scene["_segment"])
             scene["bignum_spec"] = _bignum_spec(primary, scene["_segment"])
         else:
             scene["needs_material"] = True
