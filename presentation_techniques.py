@@ -136,6 +136,10 @@ LEARNED_TECHNIQUES = {
     # Cycle 6（grokbot b523b4f）v6 模板，只增不刪全部輪替
     "v2_hidden_mechanism": "v2 隱藏機制（表面KPI→X光橋→查證長條）",
     "v2_timeline_domino": "v2 歷史骨牌時間軸（日期查證、當下節點高亮）",
+    # 冷錢包深潛（grokbot 981fc65）概念圖，只增不刪全部輪替
+    "v2_cw_protection_boundary": "v2 冷熱錢包安全邊界雙區圖（概念、無編造統計）",
+    "v2_cw_address_anatomy": "v2 地址投毒解剖（頭尾逐字核對概念圖）",
+    "v2_cw_signature_types": "v2 盲簽 vs 明文簽名對照圖",
 }
 
 

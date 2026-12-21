@@ -30,6 +30,9 @@ V2_TECHNIQUES = (
     "v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk",
     # Cycle 6 (grokbot b523b4f): evolution v6 templates
     "v2_hidden_mechanism", "v2_timeline_domino",
+    # Cold wallet (grokbot 981fc65): concept diagrams, verified numbers only
+    "v2_cw_protection_boundary", "v2_cw_address_anatomy",
+    "v2_cw_signature_types",
 )
 
 # 非 v2 學入技巧（2026-12-22 技巧審計：46 overlay 中 21 非 v2
@@ -83,6 +86,7 @@ V2_PARAMS = {
     "storytelling": {"rules": 10, "pre_script_qa": 6},
     "evolution_v5": {"psychology_gauge": "verified 0-100 only", "evidence_board": "spotlight+pin+wire+stamp", "laomo_desk": "TV inset 4pct, whole clip no keying"},
     "evolution_v6": {"hidden_mechanism": "surface KPI -> xray bridge -> verified bars only", "timeline_domino": "dated nodes verified only, now node highlighted", "vtuber_stabilizer": "static-anchor median lock, opt-in clips, ear check still required"},
+    "cold_wallet": {"protection_boundary": "hot/cold zones, no invented stats", "address_anatomy": "head/tail check concept", "signature_types": "blind vs clear signing concept"},
     "joke_regimes": ("extreme_fear", "short_squeeze",
                      "etf_divergence", "regulation_bullish", "rally"),
 }
@@ -648,6 +652,48 @@ def apply_v2_overlay_image(img, technique, scene=None):
             d.text((int(w*0.50),int(h*0.22)),label,fill=_WHITE,font=_font(int(52*s)),anchor="mm")
     elif technique in LEARNED_OVERLAY_TECHNIQUES:
         _draw_learned_overlay(d, technique, scene, w, h, s)
+    elif technique in ("v2_cw_protection_boundary", "v2_cw_address_anatomy",
+                       "v2_cw_signature_types"):
+        # 冷錢包概念圖（981fc65）：只畫概念，數字只用 scene 查證值，
+        # 原 visuals 的未查證統計（83%/99% 等）不移植上片。
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "冷錢包安全")[:24]
+        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+               font=_font(int(52*s)), anchor="mm")
+        if technique == "v2_cw_protection_boundary":
+            for i, (t_, c_) in enumerate((("熱錢包\n日常小額", _RED),
+                                          ("冷錢包\n離線保管", _GREEN))):
+                x0 = int(w*(0.08+0.46*i))
+                d.rounded_rectangle([x0, int(h*0.30), x0+int(w*0.38), int(h*0.72)],
+                                    int(20*s), fill=_DARK, outline=c_,
+                                    width=max(3, int(6*s)))
+                d.multiline_text((x0+int(w*0.19), int(h*0.51)), t_, fill=_WHITE,
+                                 font=_font(int(54*s)), anchor="mm", align="center")
+            d.line([(int(w*0.50), int(h*0.30)), (int(w*0.50), int(h*0.72))],
+                   fill=_YELLOW, width=max(3, int(6*s)))
+        elif technique == "v2_cw_address_anatomy":
+            d.rounded_rectangle([int(w*0.10), int(h*0.38), int(w*0.90), int(h*0.58)],
+                                int(18*s), fill=_DARK, outline=_CYAN,
+                                width=max(3, int(6*s)))
+            d.text((int(w*0.50), int(h*0.48)), "0x 頭尾逐字核對 · 中段也要看",
+                   fill=_WHITE, font=_font(int(52*s)), anchor="mm")
+            for x_ in (0.16, 0.84):
+                d.ellipse([int(w*x_)-int(26*s), int(h*0.30)-int(26*s),
+                           int(w*x_)+int(26*s), int(h*0.30)+int(26*s)],
+                          outline=_YELLOW, width=max(3, int(6*s)))
+        else:
+            for i, (t_, c_) in enumerate((("盲簽\n看不懂就簽", _RED),
+                                          ("明文簽名\n看懂再簽", _GREEN))):
+                x0 = int(w*(0.08+0.46*i))
+                d.rounded_rectangle([x0, int(h*0.30), x0+int(w*0.38), int(h*0.72)],
+                                    int(20*s), fill=_DARK, outline=c_,
+                                    width=max(3, int(6*s)))
+                d.multiline_text((x0+int(w*0.19), int(h*0.51)), t_, fill=_WHITE,
+                                 font=_font(int(54*s)), anchor="mm", align="center")
+        v = _scene_value(scene)
+        if v is not None:
+            d.text((int(w*0.50), int(h*0.84)), f"{v:g}", fill=_YELLOW,
+                   font=_font(int(56*s)), anchor="mm")
+
     return Image.alpha_composite(base, ov).convert(img.mode)
 
 

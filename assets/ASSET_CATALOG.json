@@ -1,9 +1,9 @@
 {
   "description": "幣圈報報 Grok Bot asset library catalog. Check this catalog (and GitHub assets/) before generating any new asset; reuse existing unused assets first. Each B-roll/photo/cutaway asset may appear at most once within a single video.",
-  "generated": "2026-12-21T12:58:04Z",
+  "generated": "2026-12-22 (grokbot 981fc65 transplant)",
   "branch": "feat/vtuber-30fps-engine-v2",
-  "total_files": 480,
-  "total_bytes": 726054062,
+  "total_files": 488,
+  "total_bytes": 728165869,
   "files": [
     {
       "path": "assets/asset_manifest.json",
@@ -4372,6 +4372,70 @@
       "height": 1088,
       "fps": 24.0,
       "duration_s": 6.04
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_address_poisoning.jpg",
+      "bytes": 285441,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_blind_signing.jpg",
+      "bytes": 249497,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_fake_seed_letter.jpg",
+      "bytes": 362480,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_multi_wallet_fortress.jpg",
+      "bytes": 227159,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_myth_vault.jpg",
+      "bytes": 216285,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_supply_chain_implant.jpg",
+      "bytes": 282536,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/cw_thumb_bg.jpg",
+      "bytes": 216357,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
+    },
+    {
+      "path": "assets/cold_wallet_deep_dive/thumb_cold_wallet_deep_dive.jpg",
+      "bytes": 272052,
+      "kind": "image",
+      "category": "cold_wallet_deep_dive",
+      "added": "2026-12-21",
+      "label": "生成示意"
     }
   ]
 }

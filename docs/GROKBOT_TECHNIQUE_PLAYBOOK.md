@@ -129,3 +129,14 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
   定版，opt-in 整幅不去背，不換正式主播。
 - evolution_c6 2 張 3D 圖標生成示意；Cycles 1-6 playbook/ledger
   入 docs。
+
+## §14 冷錢包深潛（981fc65，2026-12-22 移植）
+- v2_cw_protection_boundary/v2_cw_address_anatomy/
+  v2_cw_signature_types 入 v2_overlay 輪替池（日報/新手/好書/
+  Shorts 共用，只增不刪）；只畫概念，數字只用查證值，原
+  cold_wallet_visuals 未查證統計（83%/99% 等）不原樣上片。
+- 15 分鐘主片/9:16 Shorts builders + 腳本 JSON 已移植；workflow
+  改 manual-only、上傳預設 false/unlisted、trigger 停用；pitch
+  統一 +0Hz、老莫不做音高偏移。腳本公開前逐項查證。
+- cold_wallet_deep_dive 8 張圖標生成示意；catalog total_bytes
+  保留我方累計（grok 版該欄位倒退未採用）。

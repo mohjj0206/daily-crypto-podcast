@@ -1,0 +1,207 @@
+name: Grok Bot — Cold Wallet Deep Dive (15m + Shorts) Render, QA & Unlisted Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_youtube:
+        description: 'Upload to YouTube (default false)'
+        type: boolean
+        default: false
+      privacy_status:
+        description: 'Privacy if uploading'
+        type: choice
+        options: [unlisted, private]
+        default: unlisted
+
+concurrency:
+  group: grokbot-cold-wallet-deep-dive
+  cancel-in-progress: false
+
+jobs:
+  detect-mode:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.check.outputs.mode }}
+      source_run_id: ${{ steps.check.outputs.source_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f video_engine_v2/.cold_wallet_upload_trigger.json ]; then
+            RID=$(python3 -c "import json; print(json.load(open('video_engine_v2/.cold_wallet_upload_trigger.json')).get('source_run_id',''))")
+            if [ -n "$RID" ]; then
+              echo "mode=upload_unlisted" >> "$GITHUB_OUTPUT"
+              echo "source_run_id=$RID" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "mode=render_and_qa" >> "$GITHUB_OUTPUT"
+          echo "source_run_id=" >> "$GITHUB_OUTPUT"
+
+  render-main:
+    needs: detect-mode
+    if: ${{ needs.detect-mode.outputs.mode == 'render_and_qa' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render 15-min 1080p30 Cold Wallet Deep Dive & Automated QA
+        run: python3 video_engine_v2/build_cold_wallet_deep_dive.py --workers 4 --out-dir out_cold_wallet_deep_dive
+      - name: Upload Main QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-wallet-main-qa
+          path: |
+            out_cold_wallet_deep_dive/contact_sheet_cold_wallet_deep_dive.jpg
+            out_cold_wallet_deep_dive/qa_report_cold_wallet_deep_dive.json
+          retention-days: 7
+      - name: Upload Main MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-wallet-main-mp4
+          path: out_cold_wallet_deep_dive/cold_wallet_deep_dive_15min.mp4
+          retention-days: 7
+
+  render-shorts:
+    needs: detect-mode
+    if: ${{ needs.detect-mode.outputs.mode == 'render_and_qa' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render 9:16 Companion Shorts & Automated QA
+        run: python3 video_engine_v2/build_cold_wallet_shorts.py --out-dir out_cold_wallet_shorts
+      - name: Upload Shorts QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-wallet-shorts-qa
+          path: |
+            out_cold_wallet_shorts/contact_sheet_cold_wallet_shorts.jpg
+            out_cold_wallet_shorts/qa_report_cold_wallet_shorts.json
+          retention-days: 7
+      - name: Upload Shorts MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-wallet-shorts-mp4
+          path: out_cold_wallet_shorts/cold_wallet_shorts_yt.mp4
+          retention-days: 7
+
+  upload-unlisted:
+    needs: detect-mode
+    if: ${{ needs.detect-mode.outputs.mode == 'upload_unlisted' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install YouTube Dependencies
+        run: pip install --quiet -r requirements-youtube.txt
+      - name: Download Verified MP4 Artifacts from source_run_id
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.detect-mode.outputs.source_run_id }}
+        run: |
+          mkdir -p verified_artifacts
+          gh run download "$RUN_ID" -n cold-wallet-main-mp4 -D verified_artifacts/main
+          gh run download "$RUN_ID" -n cold-wallet-shorts-mp4 -D verified_artifacts/shorts
+          gh run download "$RUN_ID" -n cold-wallet-main-qa -D verified_artifacts/main_qa
+          ls -lh verified_artifacts/main verified_artifacts/shorts
+      - name: Upload Main Video + Custom Thumbnail & Companion Shorts as UNLISTED
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: 'unlisted'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          from googleapiclient.http import MediaFileUpload
+          import youtube_uploader
+
+          qa = json.loads(pathlib.Path("verified_artifacts/main_qa/qa_report_cold_wallet_deep_dive.json").read_text())
+          ch_lines = ["章節時間軸："] + [f"{c['time']} {c['title']}" for c in qa.get("chapters", [])]
+          chapters_block = "\n".join(ch_lines)
+
+          main_title = "【幣看深潛】冷錢包真的絕對安全嗎？2026 真實失竊案全拆解：揭開最狠的 3 種鏈上盜幣手法與 5 道必學防線！"
+          main_desc = (
+              "買了冷錢包、鎖進保險箱就絕對安全了嗎？\n"
+              "2025 到 2026 年，多起上億美元失竊案的主角竟然全都是冷錢包用戶：\n"
+              "• 2026/10 Ledger 授權經銷商 CryptoBilis 硬體植入側錄晶片，失竊逾 $9,100 萬美元\n"
+              "• 2026/04 Apple App Store 假 Ledger Live 數日捲走 $950 萬美元\n"
+              "• 2026/01 硬體錢包社交工程巨案，單筆搬空 $2.82 億美元 BTC/LTC\n"
+              "• 2025/12 地址投毒複製貼上慘案，4,999.995 萬 USDT 瞬間蒸發\n"
+              "• 2025/02 Bybit 多簽冷錢包盲簽案，失竊近 $15 億美元\n\n"
+              "本集《幣看深潛》由以太喵 × 比特汪深度拆解「地址投毒、惡意授權與盲簽、假助記詞與供應鏈植入」三大手法，並由【老莫分析】整理實戰數據與 5 道必學防線！\n\n"
+              + chapters_block
+              + "\n\n⚠️ 本影片內容為加密貨幣資安科普與風險提醒，不構成任何投資建議。\n"
+              "#冷錢包 #加密貨幣防駭 #地址投毒 #盲簽 #幣看深潛 #幣圈報報"
+          )
+          main_tags = ["冷錢包", "加密貨幣防駭", "地址投毒", "盲簽", "惡意授權", "假助記詞", "Ledger", "Trezor", "幣看深潛", "幣圈報報"]
+
+          yt = youtube_uploader.build_youtube_client()
+          main_id = youtube_uploader._insert_video(
+              yt,
+              "verified_artifacts/main/cold_wallet_deep_dive_15min.mp4",
+              main_title,
+              main_desc,
+              main_tags,
+              "幣看深潛冷錢包防駭主片",
+              privacy_status="unlisted",
+          )
+          thumb_path = "assets/cold_wallet_deep_dive/thumb_cold_wallet_deep_dive.jpg"
+          yt.thumbnails().set(
+              videoId=main_id,
+              media_body=MediaFileUpload(thumb_path, mimetype="image/jpeg"),
+          ).execute()
+          main_url = f"https://youtu.be/{main_id}"
+          print(f"MAIN_UNLISTED_URL={main_url}")
+
+          shorts_title = "冷錢包也會歸零？！2026 假晶片 $9,100 萬＋地址投毒 $5,000 萬真相 #Shorts"
+          shorts_desc = (
+              f"👉 完整 15 分鐘《幣看深潛》與 5 道必學防駭清單：{main_url}\n\n"
+              "買了冷錢包鎖進保險箱就絕對安全？2026 年 10 月連官網授權經銷商都爆出偷裝側錄晶片失竊 $9,100 萬美元，加上複製貼上一次飛掉 $5,000 萬 USDT 的地址投毒與盲簽陷阱！\n"
+              "#Shorts #冷錢包 #加密貨幣 #幣看深潛 #幣圈報報"
+          )
+          shorts_id = youtube_uploader._insert_video(
+              yt,
+              "verified_artifacts/shorts/cold_wallet_shorts_yt.mp4",
+              shorts_title,
+              shorts_desc,
+              ["Shorts", "冷錢包", "加密貨幣防駭", "地址投毒", "幣看深潛", "幣圈報報"],
+              "幣看深潛冷錢包引流 Shorts",
+              privacy_status="unlisted",
+          )
+          shorts_url = f"https://youtube.com/shorts/{shorts_id}"
+          print(f"SHORTS_UNLISTED_URL={shorts_url}")
+          PY
