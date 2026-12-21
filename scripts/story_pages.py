@@ -34,9 +34,14 @@ def build_pages(
     topic_title = (
         story.get("topic_title") or story.get("title") or "今日市場深度聚焦"
     ).strip()
+    opening_lines = [
+        str(line).strip() for line in (story.get("opening_lines") or [])
+        if str(line).strip()
+    ]
     pages = [{
-        "big": topic_title,
-        "lines": split_summary_lines(story.get("topic_summary") or "", sanitize_text),
+        "big": str(story.get("opening_title") or "").strip() or topic_title,
+        "lines": opening_lines or split_summary_lines(story.get("topic_summary") or "", sanitize_text),
+        "layout": str(story.get("opening_layout") or "").strip().lower(),
         "dialogue": story.get("opening") or [],
     }]
     for slide in story.get("slides") or []:
@@ -97,9 +102,16 @@ def build_pages(
     closing = story.get("closing") or []
     if closing:
         closing_summary = story.get("closing_summary") or ""
+        closing_lines = [
+            str(line).strip() for line in (story.get("closing_lines") or [])
+            if str(line).strip()
+        ]
         pages.append({
             "big": story.get("closing_title") or "本集最後判斷",
-            "lines": split_summary_lines(closing_summary, sanitize_text) if closing_summary else [],
+            "lines": closing_lines or (
+                split_summary_lines(closing_summary, sanitize_text) if closing_summary else []
+            ),
+            "layout": "evidence" if closing_lines else "",
             "metrics": [],
             "chart": None,
             "dialogue": closing,
