@@ -1,9 +1,9 @@
 {
   "episode_id": "beginner_btc_03",
   "mode": "missing_only",
-  "paragraph_count": 87,
-  "assigned_count": 87,
-  "approved_count": 86,
+  "paragraph_count": 91,
+  "assigned_count": 91,
+  "approved_count": 90,
   "new_count": 10,
   "missing_count": 0,
   "missing_paragraph_ids": [],
@@ -13,7 +13,7 @@
     "assets": 305,
     "videos": 177,
     "images": 128,
-    "bytes": 261353861
+    "bytes": 262065033
   },
   "pixabay_videos_collected": 2,
   "wikimedia_commons_collected": 0,
