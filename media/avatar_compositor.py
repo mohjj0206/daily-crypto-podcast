@@ -126,6 +126,33 @@ def _cat_nod_smug_split_filter(input_index, branch_count):
     return f"[{int(input_index)}:v]split={count}{outputs}"
 
 
+def host_layout(video_width=1920, video_height=1080, avatar_size=None):
+    """雙主持尺寸/位置（2026-12-22 日報：214px 太小，放大 ~310px）。
+
+    1080p 預設 310px、左右邊距 24px、底邊留 8px：cat 佔
+    x 24..334、dog 佔 1586..1896；日報字幕縮放後寬度上限
+    約 1152px 置中（x 384..1536），與主持不重疊、不遮字幕。
+    明確傳 avatar_size 時沿用舊語意（x1.2 放大、偶數）。
+    回傳 (size, cat_x, dog_x, y)。
+    """
+    width, height = int(video_width), int(video_height)
+    if avatar_size:
+        size = int(round(int(avatar_size) * 1.2))
+    else:
+        size = int(round(height * 310 / 1080))
+    size = max(2, size - size % 2)
+    margin = max(8, round(width * 0.0125))
+    footer_top = round(height * 0.80)
+    footer_height = height - footer_top
+    if size <= footer_height:
+        y = footer_top + max(0, (footer_height - size) // 2)
+    else:
+        # 放大後高於 footer：底邊錨定留 8px，向上延伸進畫面
+        # 兩側（不遮中央字幕），不溢出畫面底邊。
+        y = max(0, height - size - 8)
+    return size, margin, width - size - margin, y
+
+
 def mux_speaker_avatars(
     video_path,
     audio_path,
@@ -252,14 +279,12 @@ def mux_speaker_avatars(
     _scale_ass_font_sizes(subtitle_path, 0.80)
     subtitle = escape_filter_path(subtitle_path)
     filters = [f"[0:v]ass='{subtitle}'[v_sub]"]
-    avatar_size = int(round((avatar_size or max(72, round(int(video_height) * 0.165))) * 1.2))
-    avatar_size = max(2, avatar_size - avatar_size % 2)
-    # Center enlarged hosts inside the physical lower 20% footer.
-    footer_top = round(int(video_height) * 0.80)
-    footer_height = int(video_height) - footer_top
-    avatar_y = footer_top + max(0, (footer_height - avatar_size) // 2)
-    cat_position = cat_position or (round(int(video_width) * 0.025), avatar_y)
-    dog_position = dog_position or (int(video_width) - avatar_size - round(int(video_width) * 0.025), avatar_y)
+    # 主持放大 ~310px（2026-12-22 日報：214px 太小），位置由
+    # host_layout 統一計算，保證不遮中央字幕、不溢出底邊。
+    avatar_size, _cat_x, _dog_x, avatar_y = host_layout(
+        video_width, video_height, avatar_size)
+    cat_position = cat_position or (_cat_x, avatar_y)
+    dog_position = dog_position or (_dog_x, avatar_y)
     for speaker in ("cat", "dog"):
         filters.append(
             f"[{indexes[f'{speaker}_idle']}:v]scale={avatar_size}:{avatar_size},"
