@@ -72,11 +72,68 @@ def _series_reasons(rows, where: str) -> list[str]:
     return reasons
 
 
+def _repeated_phrase(text: str) -> bool:
+    text = str(text or "")
+    return any(text[i:i + size] == text[i + size:i + 2 * size]
+               for size in range(2, 7)
+               for i in range(max(0, len(text) - 2 * size + 1)))
+
+
+def semantic_fact_reasons(card, where: str = "card") -> list[str]:
+    """事實符號/語意標籤檢查（2026-12-22 整片審計）。
+
+    - 雙重否定/方向矛盾：「跌幅 -4.39%」「漲幅 -4.39%」
+    - 搬移誤標：旁白是錢包搬移/分到新地址，標籤寫淨流出/持有
+    - 標題相鄰重複詞：「選擇權選擇權到期」
+    card 帶 text（旁白）時才做搬移誤標判定，無旁白不臆測。
+    """
+    reasons = []
+    if not isinstance(card, dict):
+        return reasons
+    narration = str(card.get("text") or "")
+    move_context = any(w in narration for w in (
+        "搬移", "搬了", "搬到", "分到", "新地址", "轉移", "移動"))
+    flow_evidence = any(w in narration for w in (
+        "ETF", "交易所淨", "淨流出", "淨流入"))
+    texts = []
+    spec = card.get("text_spec") or {}
+    if isinstance(spec, dict):
+        texts += list(spec.get("lines") or [])
+        texts += [spec.get("title"), spec.get("kicker")]
+    for key in ("presentation_spec", "chart_spec"):
+        sp = card.get(key) or {}
+        if isinstance(sp, dict):
+            texts.append(sp.get("title_zh"))
+            for row in sp.get("series") or []:
+                if isinstance(row, dict):
+                    texts.append(
+                        f"{row.get('label') or ''} "
+                        f"{row.get('display') or ''}")
+    texts += [card.get("slide_title"),
+              (card.get("bignum_spec") or {}).get("title_zh")
+              if isinstance(card.get("bignum_spec"), dict) else None]
+    for text in texts:
+        t = str(text or "").strip()
+        if not t:
+            continue
+        if re.search(r"跌幅\s*-\d|跌幅\s*\+\d|漲幅\s*-\d", t):
+            reasons.append(f"sign_semantic_mismatch:{where}:{t}")
+        if move_context and not flow_evidence and (
+                "淨流出" in t or "淨流入" in t):
+            reasons.append(f"move_mislabeled_as_flow:{where}:{t}")
+        if move_context and re.search(r"持有\s*[約]?\s*[\d,]", t):
+            reasons.append(f"move_mislabeled_as_holding:{where}:{t}")
+        if _repeated_phrase(t):
+            reasons.append(f"repeated_phrase_title:{where}:{t}")
+    return reasons
+
+
 def card_reasons(card, where: str = "card") -> list[str]:
     """單張圖卡（正規化 dict）的意義閘門理由，空 list＝通過。"""
     if not isinstance(card, dict):
         return []
     reasons = []
+    reasons += semantic_fact_reasons(card, where)
     reasons += _line_reasons(card.get("lines"), where)
     reasons += _line_reasons(card.get("steps"), where)
     reasons += _line_reasons(card.get("bullets"), where)
