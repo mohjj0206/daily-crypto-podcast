@@ -1210,20 +1210,39 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                     spec["bg_asset_id"] = picked.id
                     scene["bg_asset_id"] = picked.id
                     usage[picked.id] = usage.get(picked.id, 0) + 1
-            from presentation_techniques import (
-                choose_overlay_techniques)
-            _overlay = choose_overlay_techniques(
-                presentation_history or [], count=1,
-                used_this_episode=used_overlay)
             pres = dict(pres)
-            pres["overlay_techniques"] = _overlay
-            scene["overlay_techniques"] = _overlay
-            used_overlay.extend(_overlay)
             scene["presentation"] = pres
             scene["presentation_spec"] = spec
             used_combos.append(pres["combo"])
             scene["reason"] = (scene.get("reason") or "") + \
                 f";presentation:{pres['combo']}"
+        # overlay 全幕覆蓋（2026-12-22 整片審計：57 場僅 2 場
+        # presentation、55 場 None，技巧輪替沒發生）：素材幕也
+        # 依內容資格選輕量可見技巧，數據幕必有可見技巧；選取
+        # 看內容（scene+spec），同集不重複、池用完才允許重用
+        # 非相鄰技巧。fallback 幕同樣走這裡，不漏接。
+        from presentation_techniques import choose_overlay_techniques
+        _spec_for_overlay = scene.get("presentation_spec") or {
+            "title_zh": slide_now,
+            "series": [{"label": n.get("context_zh"),
+                        "value": n.get("value"),
+                        "display": n.get("label_zh"),
+                        "kind": n.get("kind")}
+                       for n in scene.get("numbers") or []
+                       if isinstance(n, dict)]}
+        _overlay = choose_overlay_techniques(
+            presentation_history or [], count=1,
+            used_this_episode=used_overlay,
+            scene=scene, spec=_spec_for_overlay)
+        if not _overlay:
+            _overlay = choose_overlay_techniques(
+                presentation_history or [], count=1,
+                used_this_episode=used_overlay[-3:],
+                scene=scene, spec=_spec_for_overlay)
+        scene["overlay_techniques"] = _overlay
+        if scene.get("presentation"):
+            scene["presentation"]["overlay_techniques"] = _overlay
+        used_overlay.extend(_overlay)
     card_scenes = [sc for sc in scenes
                    if sc["scene_type"] in ("chart", "bignum")]
     missing_pres = [sc["index"] for sc in card_scenes
@@ -1267,6 +1286,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         "overlay_techniques": used_overlay,
         "presentation_coverage": (
             len(used_combos) / len(card_scenes) if card_scenes else 1.0),
+        # 可見技巧覆蓋率（presentation 或 overlay）：整片審計
+        # 2/57 的反面指標，gate 以此擋下（verify.py）。
+        "visible_technique_coverage": (
+            sum(1 for sc in scenes
+                if sc.get("presentation")
+                or sc.get("overlay_techniques")) / len(scenes)
+            if scenes else 1.0),
+        "data_scene_technique_coverage": (
+            sum(1 for sc in scenes if sc.get("numbers") and (
+                sc.get("presentation") or sc.get("overlay_techniques")))
+            / max(1, sum(1 for sc in scenes if sc.get("numbers")))),
         "distinct_presentation_combos": len(set(used_combos)),
         "plain_bignum_count": sum(
             1 for sc in card_scenes if not sc.get("presentation")),
