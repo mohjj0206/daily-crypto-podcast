@@ -7,6 +7,42 @@ import json
 import re
 
 
+# process 卡文案預算（media/card_text_budget.py 與 episode.tsx 同步）：
+# 卡數 -> (標題字數上限, 內文字數上限, 合計字數上限)。42px 下每行約
+# 6 字，標題 2 行＋內文 4 行、合計 ≤5 行才是硬上限，字數預算只是
+# 保守近似；超出就不要硬塞 process，退回 evidence 兩卡。
+_CARD_STEP_BUDGETS = {2: (18, 36, 45), 3: (12, 24, 30), 4: (8, 16, 20)}
+
+
+def card_steps(lines):
+    """把「標題：內文」形式的重點拆成 process 卡 steps。
+
+    evidence 版型在 episode.tsx 只有「核心證據／可核對資料」兩張卡，
+    lines 再多也只會擠進第一張、第二張複述第一點（2026-12-22 新手
+    第3堂正式版自檢：結尾三重點畫面只列第一點、開場四重點整段塞一
+    卡）。2–4 條且每條拆得開又符合卡片預算時，改用 process 版型
+    一條一卡逐條上畫面；拆不開或超預算回 None，呼叫端保留原版型。
+    """
+    rows = [str(line).strip() for line in (lines or []) if str(line).strip()]
+    budget = _CARD_STEP_BUDGETS.get(len(rows))
+    if not budget:
+        return None
+    steps = []
+    for row in rows:
+        label, sep, detail = row.partition("：")
+        if not sep:
+            label, sep, detail = row.partition(":")
+        label, detail = label.strip(), detail.strip()
+        if not label or not detail:
+            return None
+        if len(label) > budget[0] or len(detail) > budget[1]:
+            return None
+        if len(label) + len(detail) > budget[2]:
+            return None
+        steps.append({"label": label, "detail": detail})
+    return steps
+
+
 def split_summary_lines(summary, sanitize_text):
     summary = sanitize_text(summary or "")
     if not summary:
@@ -38,12 +74,18 @@ def build_pages(
         str(line).strip() for line in (story.get("opening_lines") or [])
         if str(line).strip()
     ]
+    opening_layout = str(story.get("opening_layout") or "").strip().lower()
+    opening_steps = card_steps(opening_lines) if "process" in opening_layout else None
     pages = [{
         "big": str(story.get("opening_title") or "").strip() or topic_title,
         "lines": opening_lines or split_summary_lines(story.get("topic_summary") or "", sanitize_text),
-        "layout": str(story.get("opening_layout") or "").strip().lower(),
+        "layout": opening_layout,
         "dialogue": story.get("opening") or [],
     }]
+    if opening_steps:
+        # 一條一卡：hook 視覺逐張上，不再整段塞進證據卡。
+        pages[0]["steps"] = opening_steps
+        pages[0]["flow_steps"] = opening_steps
     for slide in story.get("slides") or []:
         visual_type = slide.get("visual_type") or "broll"
         composition = str(slide.get("composition") or "").strip().lower()
@@ -106,16 +148,25 @@ def build_pages(
             str(line).strip() for line in (story.get("closing_lines") or [])
             if str(line).strip()
         ]
-        pages.append({
+        # 結尾重點逐條上畫面：一條一卡（process），不要 evidence 兩卡
+        # 把第二、三點吞掉。拆不開／超預算才退回 evidence。
+        closing_steps = card_steps(closing_lines)
+        closing_page = {
             "big": story.get("closing_title") or "本集最後判斷",
             "lines": closing_lines or (
                 split_summary_lines(closing_summary, sanitize_text) if closing_summary else []
             ),
-            "layout": "evidence" if closing_lines else "",
+            "layout": "process_flow" if closing_steps else (
+                "evidence" if closing_lines else ""
+            ),
             "metrics": [],
             "chart": None,
             "dialogue": closing,
-        })
+        }
+        if closing_steps:
+            closing_page["steps"] = closing_steps
+            closing_page["flow_steps"] = closing_steps
+        pages.append(closing_page)
 
     layout_counts = assign_story_layouts(pages)
     # 供 build_minimal_story 把非圖表 slide 版型一併寫入該線
