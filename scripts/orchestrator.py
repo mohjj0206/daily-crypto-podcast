@@ -133,7 +133,9 @@ def _shorts_safety_failed(block):
     return None
 
 
-def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa, mastering_summary):
+def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
+                           mastering_summary, quality_audits=None,
+                           post_render_status=None):
     """Collect every hard failure from already-normalized QA evidence.
 
     update_production_qa_report（建報告時）與 require_publish_ready
@@ -263,6 +265,26 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa, mastering_
             "details": {"status": short_output.get("status")},
         })
 
+    # QA 未查不得 publish_ready（2026-12-22 整片審計：18 維度
+    # 只過 4 個、12 個 not_checked，仍 publish_ready=true）。
+    # 有品質審計但維度未查（partial/not_checked）即硬傷；完全
+    # 沒有審計的舊夾具不由此擋（由其他閘門判定）。
+    audits = quality_audits if isinstance(quality_audits, dict) else {}
+    not_checked = []
+    for name, audit in audits.items():
+        if isinstance(audit, dict):
+            not_checked += [f"{name}:{d}" for d in
+                            audit.get("not_checked_dimensions") or []]
+    if audits and (post_render_status in ("partial", "not_checked")
+                   or not_checked):
+        hard_failures.append({
+            "code": "qa_dimensions_not_checked",
+            "message": ("成片 QA 有維度未檢查，不得 publish_ready："
+                        + ", ".join(not_checked[:12])),
+            "details": {"post_render_quality_status": post_render_status,
+                        "not_checked_dimensions": not_checked},
+        })
+
     # 人工試聽待辦未完成（run 49108840641：警告清單列著待辦，照樣放行）。
     # 只在 audio_qa 真的跑過時判定；主片無路徑、audio_qa 沒跑的舊夾具不擋。
     if _manual_listen_pending(audio_qa):
@@ -286,6 +308,8 @@ def _report_hard_failures(report):
         shorts=report.get("shorts"),
         audio_qa=report.get("audio_qa"),
         mastering_summary=(report.get("content_integrity") or {}).get("final_audio_mastering"),
+        quality_audits=report.get("post_render_quality_audits"),
+        post_render_status=report.get("post_render_quality_status"),
     )
 
 
@@ -685,6 +709,8 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         shorts=previous.get("shorts"),
         audio_qa=previous.get("audio_qa"),
         mastering_summary=(integrity_summary or {}).get("final_audio_mastering"),
+        quality_audits=previous.get("post_render_quality_audits"),
+        post_render_status=previous.get("post_render_quality_status"),
     )
     previous["hard_failures"] = hard_failures
 
