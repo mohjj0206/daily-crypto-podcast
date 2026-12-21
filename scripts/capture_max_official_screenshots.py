@@ -14,15 +14,26 @@ import sys
 OUT = pathlib.Path("assets/book_deep_dive/beginner_btc_03")
 TODAY = datetime.date.today().isoformat()
 
-HELP_IDENTITY = "https://support.maicoin.com/en/support/solutions/articles/32000017799"  # research.md 官方頁 2026-12-21
-HELP_SIGNUP_ZH = "https://support.maicoin.com/en/support/solutions/articles/32000024419"  # research.md 官方頁 2026-12-21
+# 幫助中心優先用 maicoin2.freshdesk.com/zh-TW（舊版曾成功擷取）；
+# support.maicoin.com 在 GitHub Actions 上全數 bot wall（test run 50836713404），僅作 fallback。
+HELP_IDENTITY = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000017799-max-%E5%80%8B%E4%BA%BA%E6%88%B6%E5%AF%A6%E5%90%8D%E5%AF%A9%E6%A0%B8%E9%A0%85%E7%9B%AE"
+HELP_IDENTITY_FALLBACK = "https://support.maicoin.com/en/support/solutions/articles/32000017799"
+HELP_SIGNUP_ZH = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000024419"
 HELP_SIGNUP_EN = "https://support.maicoin.com/en/support/solutions/articles/32000024419"
-HELP_ANTISCAM = "https://support.maicoin.com/en/support/solutions/articles/32000036865--important-security-alert-beware-of-phishing-emails-and-text-messages-impersonating-official-channel"  # research.md 官方防詐頁
+HELP_ANTISCAM = "https://maicoin2.freshdesk.com/zh-TW/support/solutions/articles/32000035459-2024-12-23-%E3%80%90%E9%87%8D%E8%A6%88%E5%AE%89%E5%85%A8%E6%8F%90%E9%86%92%E3%80%91-%E9%98%B2%E7%AF%84%E5%81%88%E5%86%92%E7%B6%B2%E7%AB%99%E8%A9%90%E9%A8%99%E5%85%AC%E5%91%8A"
+HELP_ANTISCAM_FALLBACK = "https://support.maicoin.com/en/support/solutions/articles/32000036865--important-security-alert-beware-of-phishing-emails-and-text-messages-impersonating-official-channel"
+
+# fallback 順序：freshdesk 先、support 後
+FALLBACKS = {
+    HELP_IDENTITY: HELP_IDENTITY_FALLBACK,
+    HELP_SIGNUP_ZH: HELP_SIGNUP_EN,
+    HELP_ANTISCAM: HELP_ANTISCAM_FALLBACK,
+}
 
 # filename, url, scroll-to-text candidates, highlight-text candidates, source label
 SHOTS = [
     ("practice_step1_official_site.png", "https://apps.apple.com/tw/app/max-%E8%99%9B%E6%93%AC%E8%B2%A8%E5%B9%A3%E4%BA%A4%E6%98%93%E6%89%80/id1370837255", [], ["MAX"], "App Store官方MAX App頁（開發者現代財富科技）"),
-    ("practice_step2_help_center.png", HELP_SIGNUP_ZH, ["sign up", "Sign up"], ["MAX"], "MAX官方幫助中心「註冊教學」"),
+    ("practice_step2_help_center.png", HELP_SIGNUP_ZH, ["註冊", "sign up", "Sign up"], ["MAX"], "MAX官方幫助中心「註冊教學」"),
     ("practice_step3_checklist.png", HELP_IDENTITY, ["申請資格", "Eligibility", "18 or older"], ["18", "身分證"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("practice_step4_docs.png", HELP_SIGNUP_ZH, ["身分證正面", "Front of National ID", "National ID"], ["身分證", "National ID"], "MAX官方幫助中心「註冊教學」"),
     ("max_verify.png", "https://play.google.com/store/apps/details?id=com.maicoin.max&hl=zh_TW", ["現代財富科技"], ["現代財富科技"], "Google Play官方MAX App頁開發者資訊（現代財富科技股份有限公司）"),
@@ -30,7 +41,7 @@ SHOTS = [
     ("levels.png", HELP_IDENTITY, ["等級", "Level 1", "Lv.1"], ["等級 1", "Level 1"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("timeline_wait.png", HELP_IDENTITY, ["3 至 5", "3 to 5", "3-5", "business days"], ["工作天", "business days"], "MAX官方幫助中心「個人戶實名審核項目」"),
     ("reject_reasons.png", HELP_SIGNUP_ZH, ["手持", "Selfie", "selfie"], ["手持", "Selfie", "selfie"], "MAX官方幫助中心「註冊教學」"),
-    ("antiscam.png", HELP_ANTISCAM, ["NEVER", "password"], ["password", "客服"], "MAX官方幫助中心防詐公告"),
+    ("antiscam.png", HELP_ANTISCAM, ["詐騙", "客服", "NEVER", "password"], ["詐騙", "客服", "password"], "MAX官方幫助中心防詐公告"),
 ]
 
 
@@ -70,8 +81,8 @@ def main() -> int:
             target = OUT / filename
             ok = False
             urls = [url]
-            if url == HELP_SIGNUP_ZH:
-                urls.append(HELP_SIGNUP_EN)
+            if url in FALLBACKS:
+                urls.append(FALLBACKS[url])
             for attempt_url in urls:
                 try:
                     page.goto(attempt_url, wait_until="domcontentloaded", timeout=45000)
