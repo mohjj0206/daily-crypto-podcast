@@ -108,6 +108,20 @@
         "assets": "assets/book_deep_dive/beginner_btc_04",
         "output": "book_deep_dive_output/beginner_btc_04"
       }
+    },
+    {
+      "episode_id": "beginner_btc_05",
+      "series": "beginner_course",
+      "episode_number": 105,
+      "title_zh": "比特幣新手10堂課 第5堂：為什麼用國外交易所：OKX開戶KYC（老莫經驗分享）",
+      "title_original": "Bitcoin Beginner Course Lesson 5",
+      "author": "幣圈報報編輯部",
+      "status": "ready",
+      "paths": {
+        "episode": "episodes/beginner_btc_05",
+        "assets": "assets/book_deep_dive/beginner_btc_05",
+        "output": "book_deep_dive_output/beginner_btc_05"
+      }
     }
   ]
 }
