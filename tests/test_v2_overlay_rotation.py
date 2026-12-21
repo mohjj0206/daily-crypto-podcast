@@ -6,7 +6,8 @@ from PIL import Image
 
 from media.v2_overlay import V2_TECHNIQUES, apply_v2_overlay_image
 from presentation_techniques import (
-    LEARNED_TECHNIQUES, choose_overlay_techniques)
+    LEARNED_TECHNIQUES, choose_overlay_techniques,
+    drawable_overlay_techniques)
 
 
 class TestV2Rotation(unittest.TestCase):
@@ -23,8 +24,10 @@ class TestV2Rotation(unittest.TestCase):
         self.assertTrue(all(p.startswith("v2_") for p in picks), picks)
 
     def test_rotation_covers_all_adjacent_diff(self):
+        # overlay 只選可繪 v2 技巧（2026-12-22：非 v2 畫不出卻
+        # 記 applied）；非 v2 技巧仍在 LEARNED 盤點、不刪除。
         hist, seen, prev = [], set(), None
-        episodes = math.ceil(len(LEARNED_TECHNIQUES) / 3) + 2
+        episodes = math.ceil(len(drawable_overlay_techniques()) / 3) + 2
         for _ in range(episodes):
             picks = choose_overlay_techniques(hist, count=3)
             self.assertEqual(len(set(picks)), 3)
@@ -34,7 +37,8 @@ class TestV2Rotation(unittest.TestCase):
             prev = set(picks)
             seen.update(picks)
             hist.append({"combos": [f"{p}/overlay" for p in picks]})
-        self.assertEqual(seen, set(LEARNED_TECHNIQUES))
+        self.assertEqual(seen, set(drawable_overlay_techniques()))
+        self.assertTrue(all(t.startswith("v2_") for t in seen))
 
 
 class TestV2Draw(unittest.TestCase):
