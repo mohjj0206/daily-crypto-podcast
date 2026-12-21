@@ -131,6 +131,9 @@ LEARNED_TECHNIQUES = {
     "v2_psychology_gauge": "v2 心理儀表（查證0-100值才畫指針）",
     "v2_evidence_board": "v2 證據板（聚光+圖釘+連線+印章）",
     "v2_laomo_desk": "v2 老莫播報桌電視卡（整幅不去背）",
+    # Cycle 6（grokbot b523b4f）v6 模板，只增不刪全部輪替
+    "v2_hidden_mechanism": "v2 隱藏機制（表面KPI→X光橋→查證長條）",
+    "v2_timeline_domino": "v2 歷史骨牌時間軸（日期查證、當下節點高亮）",
 }
 
 
