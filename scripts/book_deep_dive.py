@@ -584,12 +584,12 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("person checking official website smartphone checklist notebook desk", "evidence"),
         ),
         "beginner_btc_04": (
-            ("dollar money currency finance", "evidence"),
-            ("banking smartphone finance app", "process_flow"),
-            ("money banking finance payment", "evidence"),
-            ("stock chart trading finance", "comparison"),
-            ("calculator money finance counting", "evidence"),
-            ("smartphone notebook desk learning", "quote"),
+            ("bank account smartphone form documents waiting clock taiwan desk", "timeline_steps"),
+            ("smartphone banking app transfer money payment screen closeup", "process_flow"),
+            ("dollar stablecoin coin balance scale parking sign concept", "comparison"),
+            ("calculator trading chart order book screen fees counting", "evidence"),
+            ("smartphone security lock phishing warning bank card desk", "comparison"),
+            ("person checklist notebook smartphone banking desk learning", "process_flow"),
         ),
         "beginner_btc_05": (
             ("global exchange trading market liquidity finance", "evidence"),
