@@ -60,9 +60,11 @@ KIND_PRESENTATIONS = {
     "price": ["price_change", "candlestick", "number_impact",
               "full_bigtext", "vs_cards", "heatmap_tiles",
               "headline_card", "bignum_cards", "bar_compare"],
+    # single 不放 thermometer/progress_ring：單一小數（如資金費率
+    # -0.01%）不是 0-100 指數，硬套溫度計會把費率畫成恐懼指數
+    # （2026-12-22 日報根因）。溫度計只在 index kind 出現。
     "single": ["number_impact", "full_bigtext", "bignum_cards",
-               "progress_ring", "thermometer", "headline_card",
-               "news_card", "bar_compare"],
+               "headline_card", "news_card", "bar_compare"],
     # 無數字、只有標題/旁白重點的降級幕（Mo 2026-12-15）：也要進
     # 輪替，用文字卡格式呈現，絕不反覆同一張白底「關鍵數字」卡。
     # progress_ring/bar_compare 需要數值，不硬套。
@@ -184,13 +186,20 @@ def choose_presentation(spec: dict, history: list[dict],
             if chart_type in ("candlestick", "area_stack", "radar",
                               "funnel", "scatter") and _n < 3:
                 continue
+            # 溫度計/進度環只收真正的 0-100 指數/佔比：負值不取
+            # abs 冒充（資金費率 -0.01% 不是恐懼指數 0.01），
+            # 無 value 也不硬套（2026-12-22 日報根因）。
+            _v0 = (spec.get("series") or [{}])[0].get("value")
             if chart_type == "thermometer" and not (
-                    spec.get("series") and abs(float(
-                        spec["series"][0].get("value") or 0)) <= 100):
+                    kind == "index" and _v0 is not None
+                    and 0 <= float(_v0) <= 100):
+                continue
+            if chart_type in ("gauge_arc", "index_gauge") and not (
+                    _v0 is not None and 0 <= float(_v0) <= 100):
                 continue
             if chart_type == "progress_ring" and not (
-                    spec.get("series") and 0 <= abs(float(
-                        spec["series"][0].get("value") or 0)) <= 100):
+                    kind in ("index", "share") and _v0 is not None
+                    and 0 <= float(_v0) <= 100):
                 continue
             combo = f"{chart_type}/{layout}"
             # 類型層級也輪替（Mo 2026-12-19：真的輪、不是假的寫死）。
@@ -420,7 +429,8 @@ def _render_wow(spec, ct, emphasis):
         d.text(((x0 + x1) // 2, y0 + 140), title,
                font=_charts._fit_font(d, title, x1 - x0 - 520, 76),
                fill=_charts.INK, anchor="mm")
-        items = series or [{"display": title}]
+        # 標題去重：無條目時不把卡片標題再當第一條列一次
+        items = series or [{"display": "本集重點"}]
         for i, s in enumerate(items[:4]):
             p = _reveal(i, len(items), emphasis)
             yy = y0 + 280 + i * 128
@@ -438,9 +448,10 @@ def _render_wow(spec, ct, emphasis):
     s0 = series[0] if series else {}
     disp = _count_up(str(s0.get("display") or s0.get("value") or title),
                      float(s0.get("value") or 0), emphasis)
-    d.text(((x0 + x1) // 2, 190), title,
-           font=_charts._fit_font(d, title, x1 - x0 - 60, 72),
-           fill=soft, anchor="mm")
+    if disp != title:  # 巨字已是標題時不再畫小標題（去重）
+        d.text(((x0 + x1) // 2, 190), title,
+               font=_charts._fit_font(d, title, x1 - x0 - 60, 72),
+               fill=soft, anchor="mm")
     size = 300 if ct == "number_impact" else 240
     font = _charts._fit_font(d, disp, x1 - x0 - 40, size)
     d.text(((x0 + x1) // 2 + 6, 470), disp, font=font,
@@ -472,7 +483,10 @@ def render_presentation(spec: dict, presentation: dict,
         return _render_wow(spec, ct, emphasis)
     series = list(spec.get("series") or [])[:6]
     title = str(spec.get("title_zh") or "數據圖表")
-    img, d = _canvas(title, "" if ct in ("bar_compare","price_change","index_gauge") else str(spec.get("source_note") or ""))
+    # 標題只畫一次：fallback 內圖改為不帶 header（見下方 else），
+    # 來源註記改由外層 canvas 畫，不再內外各一份重複
+    # （2026-12-22 日報：標題 fallback 內圖重複根因）。
+    img, d = _canvas(title, str(spec.get("source_note") or ""))
     x0, y0, x1, y1 = SAFE_RECT
     top = y0 + 150
     # 版面輪替：左圖右條列時圖表區縮左、右側放條列摘要
@@ -497,6 +511,41 @@ def render_presentation(spec: dict, presentation: dict,
                    else _charts.INK)
     values = [float(s.get("value") or 0) for s in series] or [0]
     vmax = max(abs(v) for v in values) or 1.0
+    # 無數值不空白：數值型呈現拿到空 series / 全 value=None 時，
+    # 降級為文字重點卡（用旁白子句/標籤原文），絕不畫空白幕或
+    # 假 0（2026-12-22 日報根因）。
+    _numeric_ct = {
+        "line_trend", "column_compare", "share_bar", "donut_share",
+        "pie_chart", "candlestick", "waterfall", "area_stack",
+        "radar", "funnel", "scatter", "heatmap_tiles", "vs_cards",
+        "progress_ring", "thermometer", "gauge_arc", "index_gauge",
+        "bar_compare", "price_change", "milestone_steps",
+        "flow_arrows", "mini_bars_array", "ranking_list"}
+    if ct in _numeric_ct and not any(
+            s.get("value") is not None for s in series):
+        lines = []
+        for s in list(spec.get("events") or []) + series:
+            for key in ("display", "text", "label"):
+                txt = str(s.get(key) or "").strip()
+                if txt and txt != title and txt not in lines:
+                    lines.append(txt)
+        if not lines:
+            for key in ("display", "sub_zh", "text"):
+                txt = str(spec.get(key) or "").strip()
+                if txt and txt != title:
+                    lines.append(txt)
+        if not lines:
+            lines = ["本集重點"]
+        _rr(d, [x0 + 120, top + 60, x1 - 120, y1 - 60], 32,
+            fill=(255, 255, 255), outline=_charts.ACCENT, width=6)
+        for i, line in enumerate(lines[:3]):
+            yy = top + 220 + i * 150
+            d.ellipse([x0 + 220, yy - 22, x0 + 264, yy + 22],
+                      fill=_charts.ACCENT)
+            d.text((x0 + 320, yy), line,
+                   font=_charts._fit_font(d, line, x1 - x0 - 640, 76),
+                   fill=_charts.INK, anchor="lm")
+        return img
 
     if ct == "line_trend":
         pts = []
@@ -722,7 +771,8 @@ def render_presentation(spec: dict, presentation: dict,
                    fill=(255, 255, 255), anchor="mm")
     elif ct == "progress_ring":
         s0 = series[0] if series else {}
-        v = abs(float(s0.get("value") or 0))
+        # 不取 abs：負值不是進度（choose 已擋，繪製層再守一次）
+        v = max(0.0, min(100.0, float(s0.get("value") or 0)))
         cx, cy, r = (x0 + chart_right) // 2, (top + y1) // 2 + 20, 260
         d.arc([cx - r, cy - r, cx + r, cy + r], 0, 360,
               fill=(226, 222, 210), width=64)
@@ -1096,20 +1146,24 @@ def render_presentation(spec: dict, presentation: dict,
                    str(s.get("time_label") or s.get("label", "")),
                    font=_charts._font(38), fill=_charts.MUTED, anchor="ma")
     elif ct == "thermometer":
-        # 溫度計：指數/目標進度（0-100），液柱上升＋刻度
+        # 溫度計：只畫 0-100 指數，液柱上升＋刻度。bulb 直徑
+        # 由 210px 縮到 144px 並留邊：舊版 bulb 底邊貼齊
+        # SAFE_RECT 下緣（y1），聚焦 zoom 後溢出安全區
+        # （2026-12-22 日報根因）。負值不取 abs 冒充指數。
         s0 = series[0] if series else {}
-        v = max(0.0, min(100.0, abs(float(s0.get("value") or 0))))
-        cx, base_y, top_y = x0 + 420, y1 - 150, top + 90
-        _rr(d, [cx - 62, top_y, cx + 62, base_y], 62,
+        v = max(0.0, min(100.0, float(s0.get("value") or 0)))
+        cx, base_y, top_y = x0 + 420, y1 - 132, top + 90
+        _rr(d, [cx - 56, top_y, cx + 56, base_y], 56,
                             fill=(255, 255, 255),
                             outline=_charts.BAR_MUTED, width=6)
         fill_h = (base_y - top_y - 30) * v / 100 * emphasis
         color = _charts.DOWN if v < 30 else (
             (241, 196, 15) if v < 60 else _charts.UP)
         if fill_h > 8:
-            _rr(d, [cx - 44, base_y - 16 - fill_h,
-                                 cx + 44, base_y - 16], 44, fill=color)
-        d.ellipse([cx - 105, base_y - 60, cx + 105, base_y + 150],
+            _rr(d, [cx - 40, base_y - 16 - fill_h,
+                                 cx + 40, base_y - 16], 40, fill=color)
+        # bulb：144px，底邊 = y1-24，安全區內留 24px 邊
+        d.ellipse([cx - 72, base_y - 36, cx + 72, base_y + 108],
                   fill=color, outline=(255, 255, 255), width=8)
         for tick in range(0, 101, 25):
             ty = base_y - 16 - (base_y - top_y - 30) * tick / 100
@@ -1183,7 +1237,11 @@ def render_presentation(spec: dict, presentation: dict,
                fill=_charts.INK, width=4)
         d.text(((x0 + x1) // 2, top + 80), "幣圈報報 頭條",
                font=_charts._font(52, True), fill=_charts.INK, anchor="mm")
-        head = str(s0.get("display") or title)
+        # 標題去重：display 缺失/與外層標題相同時改用標籤，
+        # 不把同一標題在卡內再畫一次（2026-12-22 日報根因）
+        head = str(s0.get("display") or "")
+        if not head or head == title:
+            head = str(s0.get("label") or s0.get("text") or "本集重點")
         d.text(((x0 + x1) // 2, top + 300), head,
                font=_charts._fit_font(d, head, x1 - x0 - 240, 150),
                fill=_charts.INK, anchor="mm")
@@ -1199,7 +1257,11 @@ def render_presentation(spec: dict, presentation: dict,
     else:
         # bar_compare / price_change / index_gauge 沿用既有繪製，
         # 但整張內縮進 SAFE_RECT（修安全區根因，不再貼邊）。
-        inner = _charts._render_chart_image(spec, emphasis=emphasis)
+        # 內圖不帶 header：標題/來源只由外層 canvas 畫一次，
+        # 舊版內圖自帶標題再貼上外層標題，畫面出現兩份標題
+        # （2026-12-22 日報根因）。
+        inner = _charts._render_chart_image(
+            spec, emphasis=emphasis, include_header=False)
         # 左圖右列：內圖只佔左欄，右側條列不被覆蓋（小樣缺口修正）
         sw = (chart_right - SAFE_RECT[0]
               if layout == "left_chart_right_list"
