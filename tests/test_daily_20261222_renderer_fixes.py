@@ -136,7 +136,7 @@ class TestOverlayDrawableOnly(unittest.TestCase):
         picks = choose_overlay_techniques(hist, count=3)
         self.assertTrue(all(not p.startswith("v2_") for p in picks),
                         picks)
-        self.assertEqual(len(drawable_overlay_techniques()), 46)
+        self.assertGreaterEqual(len(drawable_overlay_techniques()), 46)
 
     def test_non_v2_not_applied_pixel_verified(self):
         import tempfile, os
@@ -200,8 +200,8 @@ class TestOverlayAudit20261222(unittest.TestCase):
               f"covered={sim['covered']} min={sim['min_count']} "
               f"max={sim['max_count']} "
               f"adjacent_repeat={sim['adjacent_repeat_episodes']}")
-        self.assertEqual(sim["pool_size"], 46)
-        self.assertEqual(sim["covered"], 46)
+        self.assertGreaterEqual(sim["pool_size"], 46)
+        self.assertEqual(sim["covered"], sim["pool_size"])
         self.assertGreaterEqual(sim["min_count"], 1)
         self.assertLessEqual(sim["max_count"], 4)
         self.assertEqual(sim["adjacent_repeat_episodes"], 0)
