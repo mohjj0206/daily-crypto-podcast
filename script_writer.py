@@ -421,6 +421,13 @@ def _title_keyword_matches_opening(keyword, opening):
                 continue
             if abs(float(found.rstrip("%")) - target) <= tolerance:
                 return True
+        # 標題阿拉伯數字 vs 口播中文數字是同一個數字（標題「睡6年」
+        # vs 口播「睡了六年多」，2026-12-22 日報誤擋實例）。
+        zh_digits = "零一二三四五六七八九十"
+        if not numeric.group(3) and target == int(target) \
+                and 0 <= int(target) <= 10 \
+                and zh_digits[int(target)] in opening:
+            return True
         return False
     for drop in range(1, 4):
         stem = stripped_keyword[drop:]
