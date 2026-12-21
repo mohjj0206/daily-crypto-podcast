@@ -1356,13 +1356,15 @@ class TimelineModuleTests(unittest.TestCase):
         self.assertEqual(reveals[2], sorted(reveals[2]))
 
     def test_distribute_reveal_uses_spoken_text_and_tts_duration(self):
+        # 第 i 個重點在口播進度 i/n 上畫面：第一個在頁首立即出現，
+        # 長頁開頭不再只有標題的空畫面（新手第3堂正式版自檢）。
         timestamps = distribute_reveal_timestamps(
             2, 10.0, [("aaaa", 4.0), ("bbbb", 6.0)]
         )
-        self.assertEqual(timestamps, [2.0, 7.0])
+        self.assertEqual(timestamps, [0.05, 4.0])
 
     def test_distribute_reveal_has_even_fallback_without_segments(self):
-        self.assertEqual(distribute_reveal_timestamps(3, 9.0), [3.0, 6.0, 9.0])
+        self.assertEqual(distribute_reveal_timestamps(3, 9.0), [0.0, 3.0, 6.0])
         self.assertEqual(distribute_reveal_timestamps(0, 9.0), [])
         self.assertEqual(distribute_reveal_timestamps(3, 0.0), [])
 
