@@ -119,3 +119,13 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
 - Solana EP02 9:16 companion Shorts builder 已移植；pitch 統一
   +0Hz、mci30 主播 opt-in（耳位未符不換正式主播）、腳本數字
   公開前逐項查證。Cycles 1-5 playbook/ledger 入 docs。
+
+## §13 Cycle 6（b523b4f，2026-12-21）v6 模板+穩定器
+- v2_hidden_mechanism/v2_timeline_domino 入 v2_overlay 輪替池
+  （日報/新手/好書/Shorts 共用，只增不刪）；數字/日期只用
+  查證值，無值不畫；報告範例數字未查證不得原樣上片。
+- vtuber_stabilizer.py 靜物鎖定穩定化（中位數幀鎖背景/麥克風，
+  動作區保留原像素）；stabilized 4 支抽幀耳位未符一前一後
+  定版，opt-in 整幅不去背，不換正式主播。
+- evolution_c6 2 張 3D 圖標生成示意；Cycles 1-6 playbook/ledger
+  入 docs。
