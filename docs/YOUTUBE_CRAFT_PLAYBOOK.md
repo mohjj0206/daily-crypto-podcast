@@ -1,8 +1,8 @@
 # 幣圈報報｜YouTube 製片工藝黃金手冊（YouTube Craft Playbook）
 
 > **維護原則（防退化核心）**：只做「整合與精煉」，絕不無腦堆砌。每輪研究 10 支新片後，僅保留能透過 `videoReview` 客觀驗證優於上一代的 2–3 項升級，並主動淘汰冗餘／衝突的舊規則。
-> **最新基準版本**：`video_engine_v2` (v2.3 / Speaker-Bound 30fps VTuber + Editorial Callout + Frontier Curve — 2026-12-20 晚間進化版｜Cycle 3 `videoReview` 已驗收通過）
-> **最新基準評分**：Cycle 3 `videoReview` **`7.0 / 10`**（較 Cycle 2 的 5.5/10 提升 +1.5 分，Pass 1 一次過關）｜歷史參考：Rounds 1–10 終極里程碑 `9.1 / 10`（63.8s / 21鏡 / 3.04s切 / -14.39 LUFS / 0黑幀）
+> **最新基準版本**：`video_engine_v2` (v2.6 / Static-Anchor 30fps VTuber + Hidden Mechanism + Timeline Domino + Physical-Bezel Laomo Desk — 2026-12-21 晚間進化版｜Cycle 6 `videoReview` **7.0 / 10** 驗收通過)
+> **最新基準評分**：Cycle 6 `videoReview` **`7.0 / 10`** Pass 2 通過 `>= 7.0/10` 收編門檻（Cycle 5 為 4.5/10；前次達標為 Cycle 3 的 7.0/10）｜歷史參考：Rounds 1–10 終極里程碑 `9.1 / 10`（63.8s / 21鏡 / 3.04s切 / -14.39 LUFS / 0黑幀）
 
 ---
 
@@ -10,15 +10,15 @@
 
 1. **0–5 秒極速鉤子（Clash-First Hook｜零老派彩條）**：以 3D 電影感開場＋反差數據或具象空間尺度衝擊（`v2_scale_metaphor`）在 5 秒內拋出核心矛盾（絕不先唸開場白、絕不放靜態封面、**嚴禁任何 SMPTE 彩條／TV 無訊號／紅白靜態雜訊過場**）。
 2. **2.5–3.2 秒緊湊切鏡 & 程式碼強制唯一性**：全片維持 **2.5–3.2s/切** 緊湊節奏，禁用靜態 PPT 矩形框；所有數據圖表採用 **30fps 連續緩動插值（`easeOutCubic` / `easeOutQuart`）** 搭配緩推鏡與頂部章節進度條（`drawChapterRail`）。`pipeline.py` 於建置期強制攔截重複 B-roll／照片／VTuber 片段與同背景主播連播。
-3. **虛實無縫混剪（4 媒材強制輪轉＋老莫數據台）**：以「3D 電影 B-roll → 調查證據板／權威語錄（`v2_evidence_board` / `v2_quote_impact`）→ 無框 30fps 動態圖表與情緒儀表（`v2_psychology_gauge` / `v2_flow_chain` / `v2_dual_contradiction` / `v2_scale_metaphor` / `v2_frontier_curve`）→ 說話者綁定 30fps AI 主播（`dual`＋`solo` 混切）＋毫米級透視貼合老莫廣播台（`laomo_desk_v2`，狀態標內嵌電視框、零右上遮擋）→ 數據重擊金句（`v2_kpi_slam`）」交替推進，零單調疲乏。
-4. **嚴格說話者綁定 30fps AI VTuber（貓左狗右・零貼皮・零波紋）**：全面升級採用 `speaker_vtuber.py` 與 `assets/vtuber_speaker_bound_clips/`（16 支 1080p30 solo/dual 原生 AI 片段），建置期強制校驗 `shot.speaker == beat.speaker`；雙人鏡套用平滑亮度焦點（說話半邊 `+6%`／聽者 `-24%`）與微緩推鏡，僅說話者張嘴與手勢、聽者閉嘴自然反應，嚴禁 2D 嘴型補丁、紙片晃動與音波圖示。
+3. **虛實無縫混剪（4 媒材強制輪轉＋老莫數據台）**：以「3D 電影 B-roll → 調查證據板／權威語錄（`v2_evidence_board` / `v2_quote_impact`）→ 無框 30fps 動態圖表（`v2_hidden_mechanism` 表面 vs 底層穿透、`v2_timeline_domino` 歷史週期骨牌、`v2_psychology_gauge`、`v2_flow_chain`、`v2_scale_metaphor`、`v2_frontier_curve`）→ 靜物鎖定穩定化 30fps AI 主播（`dual`＋`solo` 混切）＋實體邊框透視貼合老莫廣播台（`laomo_desk_v2`，電視圖形內凹於實體邊框、內陰影＋玻璃反光、指向手以前景遮罩保持在玻璃前方）→ 數據重擊金句（`v2_kpi_slam`）」交替推進，零單調疲乏。**已淘汰**：稀疏的 `v2_dual_contradiction` 分割畫面。
+4. **嚴格說話者綁定＋靜物鎖定穩定化 30fps AI VTuber（貓左狗右・零貼皮・零波紋・零靜物形變）**：採用 `speaker_vtuber.py` 與經 `vtuber_stabilizer.py` 靜物鎖定穩定化的 `assets/vtuber_speaker_bound_clips/stabilized/*_stab.mp4`（時間中位數錨定攝影棚／麥克風／桌面，動作中的臉與手保持原始清晰、零鬼影），建置期強制校驗 `shot.speaker == beat.speaker`；雙人鏡套用平滑亮度焦點（說話半邊 `+6%`／聽者 `-24%`）與微緩推鏡，僅說話者張嘴與手勢、聽者閉嘴自然反應，嚴禁 2D 嘴型補丁、紙片晃動與音波圖示。**已淘汰**：未穩定化的原始 VTuber 片段。
 5. **雙軌字幕與 TTS 數字架構（`text_tracks.py`）**：螢幕字幕一律使用阿拉伯數字與標準符號（如 `$22.0T`、`$3.13億`、`-15.2%`、`11.5倍`、`2026年 $98,000`），口播 TTS 軌則自動展開為明確中文讀法（「點」「美元」「億」「萬」「百分之」），確保零漏單位、零誤讀小數。
 6. **語音與視覺毫秒級咬合（WordBoundary ±33ms）＋ 相聲停頓與色彩紀律**：所有滾動數字落地、流向終端徽章、語錄 KPI 與 Slam／Whoosh／Rimshot 音效鎖定 Edge-TTS `WordBoundary` 關鍵字；冷面吐槽前預留 `0.12–0.15s` 呼吸停頓讓包袱落地；單鏡嚴格遵守 Vox × PolyMatter 雙語義色碼與低噪負空間留白。
 7. **硬體級音畫交付標準**：1920×1080 @ 30fps、整合響度 `-14.0 ± 0.5 LUFS`、0 黑幀、手機可讀大字 ASS 字幕（`outro.mp3` 嚴格接在最後一句口播之後）。
 
 ---
 
-## 已研究 YouTube 影片去重索引（共 60 支，另有腦哥專項 2 支新片）
+## 已研究 YouTube 影片去重索引（共 70 支，另有腦哥專項 2 支新片，合計 72）
 
 ### Baseline（Rounds 1–10，2026-12-19，詳見 `/workspace/evolution_10x/evolution_log.md`）
 - `iKsO0ZlK5GM` — 一起學投資 | Investors TW
@@ -92,6 +92,18 @@
 - `czBAyrsIKAc` — 清流君
 - `fx-TwzI5vhA` — 科技浪
 - `NXMxWERiVak` — 邦妮區塊鏈 Bonnie Blockchain
+
+### Cycle 6（2026-12-21 晚間場，10 支）
+- `6YIsxfqqMiU` — 小Lin说
+- `x-_WqBv8TFo` — 學吧（LearningPa）
+- `01p0X2EdZGI` — 志祺七七
+- `KYB0ZlFtgFo` — 柴鼠兄弟 ZRBros
+- `uo9gjmDoyn8` — 90後創業家掃地僧
+- `8t_7eTxETyg` — Coin Bureau
+- `pjNnDQgAvOw` — ColdFusion
+- `a4EcjsnM6ro` — fern
+- `A5w-dEgIU1M` — Veritasium
+- `ggUduBmvQ_4` — Wendover Productions
 
 ---
 
@@ -304,7 +316,7 @@
 2. **新增 `v2_quote_impact` 30fps 編輯級「權威語錄＋市場反差 KPI 卡」（`scenes_v2_c4.html`｜源自 邦妮區塊鏈 + Patrick Boyle + Vox）**：
    - 實景建築暗調 Ken Burns 底圖＋左側逐行滑入高亮引文與來源署名＋右側 30fps 連續緩動滾動占比與進度條，全面取代舊版靜態感較重的 `v2_headline_zoom`。
 3. **新增 `laomo_desk` 老莫「Bloomberg 廣播數據台＋電視框內數據揭露」（`build_cycle4.py`｜源自 Bloomberg Crypto + Patrick Boyle + 柴鼠兄弟）**：
-   - 採用 repo 既有 `assets/laomo_v2/clips/explain-grey.mp4` 原生實拍片段，於背景電視框精準疊加高對比數據卡（`+300%`／鏈上追蹤要點）、左上分析師名牌與右上即時狀態膠囊，搭配統一語速男聲（pitch +0Hz，我方定版）自然融入主線節奏。
+   - 採用 repo 既有 `assets/laomo_v2/clips/explain-grey.mp4` 原生實拍片段，於背景電視框精準疊加高對比數據卡（`+300%`／鏈上追蹤要點）、左上分析師名牌與右上即時狀態膠囊，搭配低沉男聲（`pitch="-8Hz"`）自然融入主線節奏。
 
 ### 本輪主動淘汰／合併的冗餘舊規則
 - **淘汰 `v2_headline_zoom`**：功能已由 `v2_editorial_callout`（實景焦點）與新版 `v2_quote_impact`（權威語錄＋數據反差）完整覆蓋，移出推薦清單避免模板膨脹。
@@ -353,3 +365,42 @@
 - **聯絡表與關鍵幀**：`contact_sheet.jpg`、`frame_s02_psychology_gauge.jpg`、`frame_s05_evidence_board.jpg`、`frame_s06_flow_chain.jpg`、`frame_s08_quote_impact.jpg`、`frame_s09_dual_contradiction.jpg`、`frame_s10_laomo_desk_v2.jpg`、`frame_s11_evidence_board2.jpg`、`frame_s14_kpi_slam.jpg`（全數目視複檢通過：零重疊、零截斷、零透視溢位）
 - **硬體規格**：`1920×1080 @ 30fps`｜**`40.73s`**｜**`14 鏡（平均 2.91s/切）`**｜**`-14.2 LUFS`**（True Peak `-1.4 dBFS`，LRA `2.6 LU`）｜**`0 黑幀`**｜**`10 支外部媒體素材 100% 唯一零重複`**
 - **`videoReview` 評分**：**Pass 1 `5.5/10` → Pass 2 `4.5/10`**（`v2_psychology_gauge`、`v2_evidence_board`、`v2_flow_chain`、`v2_quote_impact`、`v2_dual_contradiction`、`v2_kpi_slam` 全數 30fps 動態圖表與雙軌字幕、2.91s/切節奏皆獲肯定，且 Pass 2 已將老莫電視四邊透視安全內縮 4% 經高清截圖確認零溢位；惟 `videoReview` 指出既有 AI VTuber 片段在角色動作時麥克風／耳機等靜物具輕微 AI 形變、且未達 `7.0/10` 門檻。依防退化原則，本輪核心引擎程式碼維持隔離於 `/workspace/daily_evolution/20261221_13/` 暫緩收編進 repo，列為 Cycle 6 靜物鎖定優化重點；本輪外部媒體 100% 複用既有 GitHub 素材庫，無需新增素材歸檔）
+
+---
+
+## Cycle 6 — 2026-12-21 晚間場（20:10 UTC+8）
+
+> **研究工具說明**：TubeAlfred MCP 仍回傳 `402 insufficient_credits`（可用餘額 0 點），沿用 YouTube 公開頁面 metadata／章節擷取，完成 10 支 100% 未重複新影片（5 英文＋5 中文）深度拆解。
+
+### 本輪深度研究 10 支新影片
+| # | 頻道 | 標題 | 片長 | URL | 核心可借鏡技法 |
+|---|---|---|---|---|---|
+| 1 | 小Lin说 | 全球陷入国债危机，各国政府怎么救？ | 15:14 | https://www.youtube.com/watch?v=6YIsxfqqMiU | 系列延續式開場＋「政府有幾條出路」選項式拆解，把總經債務難題講成白話推理 |
+| 2 | 學吧（LearningPa） | 2027 會爆發金融危機嗎？AI 投資、美債、油價與聯準會，4 個壓力如何影響台股？｜台股行情2027 #股市行情 #金融海嘯 #股災 | 10:43 | https://www.youtube.com/watch?v=x-_WqBv8TFo | 歷史危機回顧（網路泡沫／2008）→「壓力一～四」逐項編號推進→回到投資人能做的事，多因子因果鏈條理分明 |
+| 3 | 志祺七七 | 百萬人慘淪韭菜！？FTX 交易所倒台，為何成為加密貨幣史上最大災難？｜志祺七七 | 13:38 | https://www.youtube.com/watch?v=01p0X2EdZGI | 先定義交易所運作，再依「崛起→姐妹公司資金勾纏→幣安大戰→一夕倒臺→全幣圈崩盤」時間線層層推進 |
+| 4 | 柴鼠兄弟 ZRBros | ⟪債券ETF完整攻略⟫一張表選完2023人氣美債公司債ETF🏦 存債勝存股三大免稅費優勢 \| 夯翻鼠FQ75 | 13:41 | https://www.youtube.com/watch?v=KYB0ZlFtgFo | 基礎差異→兩大特性→三大評等→「一張表」比較挑選，表格化資訊降低新手門檻 |
+| 5 | 90後創業家掃地僧 | 【突發】寧願股災也要抽乾輝達，抄底股票的最佳機會？為什麼輝達的晶片以後只租不賣？美聯儲為什麼一邊升息，一邊偷偷印錢？中國AI將被全面封殺？ | 24:25 | https://www.youtube.com/watch?v=uo9gjmDoyn8 | 「表面升息、底層偷偷印錢」的表裡反差命題，直指央行公開說法與實際流動性操作的落差 |
+| 6 | Coin Bureau | Bitcoin Has NEVER Done This Before | 14:04 | https://www.youtube.com/watch?v=8t_7eTxETyg | 四年減半週期解剖＋2018 礦工投降、2022 連環爆（Terra／Celsius／FTX）、2025 歷史大清算逐段回顧，最後追問「週期已死？」 |
+| 7 | ColdFusion | How 3 Million People Got Locked Out of their Bank | 16:23 | https://www.youtube.com/watch?v=pjNnDQgAvOw | 以「某天銀行 App 說你領不到自己的錢」的情境代入開場，紀錄片式鋪陳金融系統失效的無力感 |
+| 8 | fern | The Insane Hunt for China's Biggest Scammer | 30:00 | https://www.youtube.com/watch?v=a4EcjsnM6ro | 加密女王錢志敏的崛起與落幕，3D 暗調空間敘事＋追查式懸念推進 |
+| 9 | Veritasium | The Equation That Beat Wall Street | 30:11 | https://www.youtube.com/watch?v=A5w-dEgIU1M | 從歷史故事切入拆解 Black-Scholes 背後的數學機制，把抽象公式視覺化為可理解的因果 |
+| 10 | Wendover Productions | How Airlines Quietly Became Banks | 16:45 | https://www.youtube.com/watch?v=ggUduBmvQ_4 | 「悄悄」揭露表象產業底下的隱藏商業模式，用結構圖說清楚看不見的金流機制 |
+
+### 本輪提煉並實作的 3 項可複用升級（`v2.6`，已正式收編進 `video_engine_v2/`）
+1. **新增 `vtuber_stabilizer.py`「Static-Anchor 30fps VTuber 靜物鎖定穩定化」（徹底修復 Cycle 5 頭號缺陷）**：
+   - 以全片時間中位數幀鎖定靜態攝影棚／桌面／麥克風，依運動差異圖柔性混合（`alpha_bg = clip((10 - D_t) / 6, 0, 0.88)`）；動作中的臉、嘴、耳朵與手部保持 100% 原始清晰像素、零鬼影。4 支穩定化片段靜物區抖動平均降低 **`52.97%`**，已歸檔至 `assets/vtuber_speaker_bound_clips/stabilized/`。
+2. **新增 `v2_hidden_mechanism` 30fps「表面敘事 → X 光穿透 → 底層真相」機制圖（取代稀疏的 `v2_dual_contradiction`）**：
+   - 左側表面敘事 KPI（`-18.4%`）→ 中央動態 X 光掃描穿透橋 → 右側 3 條 30fps 連續緩動比例長條（銀行流動性回補 `+$3,800億`／ETF 機構低吸 `+$42億`／巨鯨長期增持 `74%`）＋底部 VERIFIED 結論條，所有元素嚴格位於 `y=890` 字幕安全線之上。
+3. **新增 `v2_timeline_domino` 30fps「歷史週期骨牌時間軸」（源自 Coin Bureau + Veritasium + 學吧）＋升級實體邊框 `render_laomo_desk_v2`**：
+   - 水平 4 節點週期骨牌（`2018` 礦工投降 → `2022` 機構連環爆 → `2025` 歷史大清算 → `2026 NOW` 流動性轉折），30fps 掃描光條逐節推進、卡片依序彈入，`2026 NOW` 金色脈動光環聚焦當下。
+   - 老莫電視數據圖精準貼齊實測實體電視內框四角（TL `(1068,176)`／TR `(1902,40)`／BR `(1890,827)`／BL `(1072,748)`），加入內凹邊緣陰影與玻璃反光，並以前景手部遮罩讓老莫指向的手乾淨地保持在玻璃前方。
+
+### 本輪主動淘汰的 2 項舊規則
+- **淘汰 `v2_dual_contradiction` 紅綠斜切分割畫面**：Cycle 5 抽查畫面近乎空白、僅剩角落小字，全面由 `v2_hidden_mechanism` 取代。
+- **淘汰未穩定化的原始 VTuber 片段**：`assets/vtuber_speaker_bound_clips/*.mp4` 原始片段在角色動作時麥克風／耳機等靜物有輕微 AI 形變，主播鏡一律改用 `vtuber_stabilizer.py` 產出的 `*_stab.mp4` 穩定化片段。
+
+### Cycle 6 小樣實測與硬體 QA 結果
+- **小樣路徑**：`/workspace/daily_evolution/20261221_20/cycle6_evolution_sample.mp4`（`18.74 MB`）
+- **聯絡表與關鍵幀**：`contact_sheet.jpg`、`frame_v2_timeline_domino.jpg`、`frame_v2_evidence_board.jpg`、`frame_v2_hidden_mechanism.jpg`、`frame_vtuber_stab.jpg`、`frame_v2_psychology_gauge.jpg`、`frame_laomo_desk_v2.jpg`、`frame_v2_kpi_slam.jpg`
+- **硬體規格**：`1920×1080 @ 30fps`｜**`38.83s`**｜**`13 鏡（平均 2.99s/切）`**｜**`-13.9 LUFS`**（True Peak `-2.2 dBFS`，LRA `2.8 LU`）｜**`0 黑幀`**｜**`8 支外部媒體素材 100% 唯一零重複`**（2 張 Cycle 6 新 3D 圖 + 4 支穩定化 30fps VTuber 片段 + 1 支 Laomo v2 實拍片段 + 1 支既有 B-roll）
+- **`videoReview` 評分**：**Pass 2 `7.0 / 10`，通過 `>= 7.0/10` 收編門檻**。原文結論：Shot 9（`laomo_desk_v2`）電視圖形內凹於實體邊框內，具內陰影與反光，指向的手乾淨地位於前方且透視準確；開場鉤子、節奏、`v2_timeline_domino`、`v2_hidden_mechanism`、穩定化 VTuber 片段（零形變／零鬼影）、音訊與字幕皆乾淨且同步。→ Cycle 6 `v2.6` 模組正式收編為 `video_engine_v2/` 選用函式庫（不改動既有正式 builder），6 支可複用素材歸檔並推送至 `feat/vtuber-30fps-engine-v2`。
