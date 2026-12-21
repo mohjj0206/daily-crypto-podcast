@@ -301,8 +301,18 @@ def _classify_script_percent(text, match):
     # 視為 24H 漲跌。只認「美元／USD→左括號→%」之間無其他文字的寫法。
     if re.search(r"(?:美元|USD)\s*[（(]\s*[+-]?$", window_before):
         return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, "24H")
+    # 2.5 明確帶符號且標 24 小時（「44,826美元（24小時-4.39%）」）：
+    # 符號本身就是方向，不需漲跌字；舊邏輯因無漲跌字判 unknown 跳過，
+    # 後面抓到口播「跌4.39%」無符號正數，縮圖/說明符號反轉
+    # （2026-12-22 日報實例，12-21 說明欄同型）。
+    if match.group(1)[:1] in "+-" and _PERIOD_24H_RE.search(window_before):
+        return TaggedPercent(value, PCT_KIND_PRICE_CHANGE_24H, "24H")
     # 3. 價格漲跌語意：% 緊鄰漲跌表述。
     if any(cue in window for cue in _PRICE_CUES):
+        # 無符號數字方向由最近的漲/跌字決定（「24小時跌4.39%」是 -4.39）。
+        if match.group(1)[:1] not in "+-":
+            if window_before.rfind("跌") > window_before.rfind("漲"):
+                value = -abs(value)
         if _PERIOD_24H_RE.search(window_before):
             label = "24H"
         else:
