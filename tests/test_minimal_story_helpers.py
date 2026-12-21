@@ -1002,6 +1002,43 @@ class MiniStoryConfigurationTests(unittest.TestCase):
             "Closing narration must remain subtitles/audio, not be copied into slide content.",
         )
 
+    def test_closing_lines_become_one_process_card_per_point(self):
+        # evidence 版型只有兩張卡，結尾三重點只會列第一點（新手第3堂
+        # 正式版自檢）；closing_lines 拆得開時必須一條一卡全列。
+        pages = build_minimal_story.build_pages({
+            "topic_title": "完整主題",
+            "topic_summary": "開場摘要。",
+            "opening_title": "課程簡介：第3堂",
+            "opening_layout": "process_flow",
+            "opening_lines": [
+                "開戶要等幾天？：身分審核約3–5工作天",
+                "證件拍錯退件：重新排隊，再等一輪",
+                "等級一與等級二：差在能不能用新臺幣",
+                "四張照片拍對：實作六步跟著做",
+            ],
+            "opening": [("女", "先提出問題。")],
+            "slides": [{
+                "big": "核心證據",
+                "lines": ["數據支持的重點"],
+                "dialogue": [("女", "這是核心證據。")],
+            }],
+            "closing_title": "第3堂複習：三個重點帶回家",
+            "closing_lines": [
+                "一、人工審核：身分3–5工作天、銀行1–3天、再等2天啟用",
+                "二、等級二：臺幣出入金；四張實拍正反不放錯",
+                "三、防詐認官方：認現代財富科技，密碼不給，被催打165",
+            ],
+            "closing": [("女", "複習三重點。")],
+        })
+        self.assertEqual(pages[0]["layout"], "process_flow")
+        self.assertEqual(len(pages[0]["steps"]), 4)
+        self.assertEqual(pages[-1]["layout"], "process_flow")
+        self.assertEqual(
+            [step["label"] for step in pages[-1]["steps"]],
+            ["一、人工審核", "二、等級二", "三、防詐認官方"],
+        )
+        self.assertEqual(len(pages[-1]["lines"]), 3)
+
     def test_shorts_composite_both_hosts_and_rebase_speaker_intervals(self):
         import inspect
 
