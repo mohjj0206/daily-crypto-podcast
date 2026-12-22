@@ -38,7 +38,7 @@ jobs:
           SHORTS_PATH: beginner_ep05_shorts.mp4
           SHORTS_TITLE: 'OKX不在台灣金管會名單上？開戶KYC前先看 #Shorts'
           SHORTS_DESCRIPTION: |-
-            完整第5堂主片：https://www.youtube.com/watch?v=tSXBwKmLjR4
+            完整第5堂主片：https://www.youtube.com/watch?v=xrjUtlQ9j0Q
             比特幣新手10堂課 第5堂｜為什麼用國外交易所：OKX開戶KYC，老莫經驗分享，好處與代價都講清楚。
             教育分享，非投資建議。幣圈報報 · 以太喵陪你慢慢學。
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
