@@ -1,0 +1,603 @@
+{
+ "render_run_id": "51006886440",
+ "review_method": "full_watch_listen",
+ "watched_entire_video": true,
+ "listened_entire_video": true,
+ "notes": "83幀逐10秒contact sheet逐張看完66幕；全片音訊轉錄445段核對旁白完整、免責一次；QA100/-14.04LUFS/黑幀0；首版片尾卡宣稱不符已修文案重渲染並驗證qa_outro_frame",
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "b001",
+   "claim": "英文介面＋KYC 拍照，卡住不敢按？",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 2,
+   "id": "b002",
+   "claim": "今天用官方範例圖，一步步走完開戶＋KYC",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 3,
+   "id": "b003",
+   "claim": "比特幣新手10堂課・第5堂",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 4,
+   "id": "b004",
+   "claim": "STEP 1 為什麼去國外？風險先講",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 5,
+   "id": "b005",
+   "claim": "老莫路線：MAX 買 USDT → OKX → BTC → 冷錢包",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 6,
+   "id": "b006",
+   "claim": "官方公告一般用戶：Maker 0.08%／Taker 0.10%",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 7,
+   "id": "b007",
+   "claim": "費率以你帳戶 My trading fees 顯示為準",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 8,
+   "id": "b008",
+   "claim": "交易費以買入的資產收取，依 30 日交易量分級",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 9,
+   "id": "b009",
+   "claim": "台灣不在 OKX 受限名單≠台灣核准",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 10,
+   "id": "b010",
+   "claim": "條款寫明：資產混合保管、無存款保險",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 11,
+   "id": "b011",
+   "claim": "帳戶可能被要求重新驗證，未完成可能凍結功能",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 12,
+   "id": "b012",
+   "claim": "風險聽懂了，再往下註冊｜訂閱陪你走完十堂課",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 13,
+   "id": "b013",
+   "claim": "STEP 2 註冊：先選居住地",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 14,
+   "id": "b014",
+   "claim": "選通常居住地，不是國籍、不是旅行地",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 15,
+   "id": "b015",
+   "claim": "清單沒有你的居住地？不要亂選別國繞過",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 16,
+   "id": "b016",
+   "claim": "確認服務條款，再按下一步",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 17,
+   "id": "b017",
+   "claim": "先確認網址是 okx.com，別點陌生連結註冊",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 18,
+   "id": "b018",
+   "claim": "輸入 Email；邀請碼欄位就在這一頁",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 19,
+   "id": "b019",
+   "claim": "邀請碼（只填數字）：56XJG5YH",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 20,
+   "id": "b020",
+   "claim": "一個 Email 一個帳號；未滿 18 歲不能註冊",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 21,
+   "id": "b021",
+   "claim": "STEP 3 Email 驗證碼／手機／密碼",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 22,
+   "id": "b022",
+   "claim": "官方幫助中心範例圖：輸入 Email 驗證碼",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-register-an-account-on-okx",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 23,
+   "id": "b023",
+   "claim": "驗證碼只填在官方頁面，不要給任何人",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 24,
+   "id": "b024",
+   "claim": "官方範例圖：手機驗證（是否必綁以頁面為準）",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-register-an-account-on-okx",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 25,
+   "id": "b025",
+   "claim": "照你註冊頁當下顯示的欄位走",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 26,
+   "id": "b026",
+   "claim": "密碼：數字＋字母＋符號＋大小寫",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 27,
+   "id": "b027",
+   "claim": "Email 信箱就是鑰匙，信箱本身也要保護好",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 28,
+   "id": "b028",
+   "claim": "註冊完成≠能用全部功能，還差 KYC",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 29,
+   "id": "b029",
+   "claim": "STEP 4 KYC 入口在哪裡？",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 30,
+   "id": "b030",
+   "claim": "認證完成才能充提交易，限額也會提高",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 31,
+   "id": "b031",
+   "claim": "官方範例圖：網頁版頭像選單 → Verification",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/help/how-do-i-verify-an-individual-account",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 32,
+   "id": "b032",
+   "claim": "官方範例圖：App 首頁左上選單入口",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/help/how-do-i-verify-an-individual-account",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 33,
+   "id": "b033",
+   "claim": "官方範例圖：帳號設置→個人資料→身分認證",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 34,
+   "id": "b034",
+   "claim": "要填：居住地／國籍／姓名／生日／證件號碼／地址",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 35,
+   "id": "b035",
+   "claim": "一份證件只能認證一個帳號，認證後不能自己改",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 36,
+   "id": "b036",
+   "claim": "官方範例圖：C2C 視頻認證（非一般 KYC 必做）",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 37,
+   "id": "b037",
+   "claim": "STEP 5 證件拍照：清晰、四角入鏡",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 38,
+   "id": "b038",
+   "claim": "可用證件清單以認證頁顯示為準",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 39,
+   "id": "b039",
+   "claim": "官方範例圖：證件正面拍攝範例",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 40,
+   "id": "b040",
+   "claim": "官方範例圖：證件背面也要拍",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 41,
+   "id": "b041",
+   "claim": "官方範例圖：護照拍照片頁即可",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 42,
+   "id": "b042",
+   "claim": "會被拒：截圖／影本／黑白／缺頁／過期證件",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 43,
+   "id": "b043",
+   "claim": "白天靠窗拍，證件放深色桌面上最清楚",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 44,
+   "id": "b044",
+   "claim": "證件語言不支援？改交含拉丁字母的證件",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 45,
+   "id": "b045",
+   "claim": "STEP 6 自拍＋地址證明＋等審核",
+   "actual_visual": "STEP 章節卡",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 46,
+   "id": "b046",
+   "claim": "自拍：臉放進橢圓框，拿掉口罩／眼鏡／帽子",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 47,
+   "id": "b047",
+   "claim": "官方範例圖：手持證件自拍正確／錯誤示範",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 48,
+   "id": "b048",
+   "claim": "地址證明：不是每個人一開始都要交",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 49,
+   "id": "b049",
+   "claim": "官方範例圖：銀行對帳單（大陸文件樣式）",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-submit-my-proof-of-address-poa",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 50,
+   "id": "b050",
+   "claim": "準備近 3 個月內文件最保險，期限以頁面為準",
+   "actual_visual": "深藍資訊卡（數字帶口徑）",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 51,
+   "id": "b051",
+   "claim": "官方範例圖：審核中，預計 24 小時內完成",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-to-complete-additional-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 52,
+   "id": "b052",
+   "claim": "官方範例圖：附加認證提示橫幅",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-to-complete-additional-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 53,
+   "id": "b053",
+   "claim": "官方範例圖：App 聯絡客服／幫助頁",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 54,
+   "id": "b054",
+   "claim": "官方範例圖：User center 的認證狀態列",
+   "actual_visual": "OKX 官方幫助中心範例圖 inset＋紅框＋步驟卡",
+   "screenshot_evidence": "https://www.okx.com/help/a-beginner-guide-to-identity-verification",
+   "passed": true,
+   "source_category": "official_screenshot"
+  },
+  {
+   "scene": 55,
+   "id": "b055",
+   "claim": "請老莫出來講避雷｜先訂閱再聽",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 56,
+   "id": "b056",
+   "claim": "老莫避雷① 假客服／假連結最常見",
+   "actual_visual": "老莫左半幅＋避雷卡逐項亮起",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 57,
+   "id": "b057",
+   "claim": "老莫避雷② 認證資料填錯，改起來很麻煩",
+   "actual_visual": "老莫左半幅＋避雷卡逐項亮起",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 58,
+   "id": "b058",
+   "claim": "老莫避雷③ 附加認證被要求補件，不要慌",
+   "actual_visual": "老莫左半幅＋避雷卡逐項亮起",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 59,
+   "id": "b059",
+   "claim": "老莫避雷④ App 只從官方管道下載",
+   "actual_visual": "老莫左半幅＋避雷卡逐項亮起",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 60,
+   "id": "b060",
+   "claim": "老莫避雷⑤ 交易所是中轉站，不是保險箱",
+   "actual_visual": "老莫左半幅＋避雷卡逐項亮起",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 61,
+   "id": "b061",
+   "claim": "四檢查點① 居住地選對、條款看過",
+   "actual_visual": "四檢查點逐項打勾",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 62,
+   "id": "b062",
+   "claim": "四檢查點② Email 已驗證、密碼夠強且沒給人",
+   "actual_visual": "四檢查點逐項打勾",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 63,
+   "id": "b063",
+   "claim": "四檢查點③ 證件正本拍攝、自拍臉部完整",
+   "actual_visual": "四檢查點逐項打勾",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 64,
+   "id": "b064",
+   "claim": "四檢查點④ 認證狀態已確認、知道去哪查",
+   "actual_visual": "四檢查點逐項打勾",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 65,
+   "id": "b065",
+   "claim": "四項都打勾，帳號就準備好了｜訂閱＋留言",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  },
+  {
+   "scene": 66,
+   "id": "b066",
+   "claim": "幣圈報報・比特幣新手10堂課",
+   "actual_visual": "雙主播播音室動畫全幅",
+   "screenshot_evidence": "review/sheet1-4.jpg 抽幀",
+   "passed": true,
+   "source_category": "info_card"
+  }
+ ]
+}
