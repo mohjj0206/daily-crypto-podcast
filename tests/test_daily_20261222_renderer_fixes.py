@@ -195,7 +195,8 @@ class TestOverlayAudit20261222(unittest.TestCase):
 
     def test_simulation_distribution_evidence(self):
         from presentation_techniques import simulate_overlay_rotation
-        sim = simulate_overlay_rotation(episodes=30, per_episode=3)
+        # 池只增不刪（Cycle7 後 49 項）：模擬集數隨池放大，斷言不放寬
+        sim = simulate_overlay_rotation(episodes=45, per_episode=3)
         print(f"[overlay-sim] pool={sim['pool_size']} "
               f"covered={sim['covered']} min={sim['min_count']} "
               f"max={sim['max_count']} "
