@@ -178,3 +178,75 @@ def choose_shorts_layout(kind: str, history=None,
         key=lambda name: (1000 if name in used else 0)
         + score.get(name, 0.0) * 10 + options.index(name) * 0.1)
     return ranked[0]
+
+
+# ── 獨立時事 Shorts 整片骨架輪替（2026-12-22 Mo 指出版型一模一樣）──
+# 根因：獨立 Shorts 組裝不在 repo、每集複製上一集 build.py 改文案，
+# 骨架座標（標題 y64/132、主播窗 (72,377) 936x572、資訊卡 (72,1004)
+# 828x386、字幕 y1448）從未輪替；只有資訊卡「內部」技巧在換，
+# 觀眾看到的整片版型永遠同一張。以下骨架讓標題/主播/資訊卡/字幕
+# 的位置與大小真的換，組裝端必須用 pick_frame_layout 選版並照
+# geometry 渲染，禁止再複製上一集座標。安全區：x<=900（右側 UI）、
+# 字幕底 <=1620（下方 UI）。
+FRAME_LAYOUTS = {
+    # 經典：標題上、主播中、卡下（舊版，保留為輪替一員不再獨佔）
+    "classic_studio": dict(title=(72, 64, 92), host=(72, 377, 936, 572),
+                           card=(72, 1004, 828, 386), subtitle_y=1448,
+                           couplet="window"),
+    # 卡片主導：資訊卡放大置中上、主播縮小下左
+    "card_dominant": dict(title=(72, 56, 84), host=(72, 1080, 560, 342),
+                          card=(72, 330, 828, 640), subtitle_y=1470,
+                          couplet="host"),
+    # 主播大窗：主播佔上半大面積、卡片扁條下
+    "host_big_top": dict(title=(72, 1080, 88), host=(36, 90, 936, 760),
+                         card=(72, 1300, 828, 250), subtitle_y=1580,
+                         couplet="window"),
+    # 左右分屏：主播左上、卡片右下錯位
+    "split_offset": dict(title=(72, 64, 88), host=(36, 360, 700, 428),
+                         card=(170, 860, 730, 470), subtitle_y=1390,
+                         couplet="host"),
+    # 標題置底：主播上、卡中、標題壓字幕上方
+    "title_bottom": dict(title=(72, 1180, 96), host=(72, 80, 936, 572),
+                         card=(72, 700, 828, 420), subtitle_y=1450,
+                         couplet="window"),
+    # 全幅主播背景：主播鋪滿上 2/3、卡片疊下緣
+    "host_fullbleed": dict(title=(72, 70, 90), host=(0, 0, 1080, 1180),
+                           card=(90, 1020, 760, 360), subtitle_y=1430,
+                           couplet="none"),
+    # 時間軸側欄：左窄欄放標題、主播右上、卡右下
+    "rail_left": dict(title=(48, 420, 72), host=(300, 90, 620, 520),
+                      card=(300, 660, 600, 560), subtitle_y=1290,
+                      couplet="host"),
+    # 數字先行：卡片置頂（第一幀衝突數字）、主播中下
+    "number_first": dict(title=(72, 760, 88), host=(72, 1030, 700, 428),
+                         card=(72, 80, 828, 600), subtitle_y=1500,
+                         couplet="host"),
+}
+
+
+def pick_frame_layout(history_names=None, kind="news", seed=""):
+    """選整片骨架：近集用過強力避開（上一集永不重複）、長期未用優先。
+
+    history_names: 依時間舊→新的骨架名清單（組裝端從
+    hidden_files/shorts-frame-layout-history.json 讀，組完寫回）。
+    決定性：同 history 必同結果，可模擬驗證分布。
+    """
+    names = list(FRAME_LAYOUTS)
+    hist = [n for n in (history_names or []) if n in FRAME_LAYOUTS]
+    score = {}
+    for age, name in enumerate(reversed(hist)):
+        # 最近一集權重壓倒性，保證相鄰不重複；越舊越輕
+        score[name] = score.get(name, 0.0) + (1000.0 if age == 0
+                                              else 2.0 / age)
+    # 同分時以本集 seed（標題/日期）雜湊打破固定順序，避免機械循環；
+    # 歷史罰分仍主導，相鄰不重複與長期未用優先不變。
+    import hashlib
+    def tie(n):
+        return int(hashlib.sha256(f"{seed}|{n}".encode()).hexdigest()[:8], 16)
+    return min(names, key=lambda n: score.get(n, 0.0) + tie(n) / 2**32)
+
+
+def frame_layout_geometry(name):
+    if name not in FRAME_LAYOUTS:
+        raise ValueError(f"未知 Shorts 骨架: {name}")
+    return dict(FRAME_LAYOUTS[name])
