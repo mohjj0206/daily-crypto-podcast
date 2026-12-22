@@ -1,0 +1,1135 @@
+{
+  "episode": "比特幣新手10堂課 第7堂",
+  "topic": "OKX 現貨買 BTC：劃轉、限價市價、手續費實算、買完確認",
+  "hook_beats": 2,
+  "beats": [
+    {
+      "id": "b001",
+      "speaker": "cat",
+      "tts": "USDT 明明已經到 OKX 了，為什麼下單頁還是顯示可用餘額不足？還有，限價單和市價單到底差在哪，選錯會不會買貴很多？",
+      "display_sub": "USDT 到帳卻買不了？限價 vs 市價差在哪",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "USDT 到帳卻買不了？限價 vs 市價差在哪",
+      "chapter": "開場 Hook"
+    },
+    {
+      "id": "b002",
+      "speaker": "dog",
+      "tts": "今天用 OKX 官網和官方幫助中心的真實截圖與範例圖，一步一步走完現貨買 BTC，最後給你四個檢查點自己打勾；先說清楚，這是老莫的個人經驗分享，不是推薦，也不是投資建議。",
+      "display_sub": "OKX 現貨買 BTC：官方真實截圖教學",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "OKX 現貨買 BTC：官方真實截圖教學"
+    },
+    {
+      "id": "b003",
+      "speaker": "cat",
+      "tts": "歡迎來到幣圈報報比特幣新手十堂課第七堂，我是以太喵，他是比特汪，今天把 USDT 換成真正的比特幣。",
+      "display_sub": "比特幣新手10堂課・第7堂",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "比特幣新手10堂課・第7堂",
+      "chapter": "固定片頭"
+    },
+    {
+      "id": "b004",
+      "speaker": "cat",
+      "tts": "第一步，先劃轉。USDT 到帳不等于能下單，它在哪一個帳戶，決定你買不買得到。",
+      "display_sub": "STEP 1 先劃轉：資金帳戶到交易帳戶",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 1 先劃轉，再下單",
+      "ch_num": "STEP 1",
+      "ch_title": "先劃轉，再下單",
+      "ch_subtitle": "STEP 1 先劃轉：資金帳戶到交易帳戶",
+      "progress_frac": 0.14285714285714285
+    },
+    {
+      "id": "b005",
+      "speaker": "dog",
+      "tts": "老莫的路線很固定：先把 USDT 從資金帳戶劃轉到交易帳戶，再進現貨選 BTC 斜線 USDT，接著選限價或市價下單，最後查成交和資產，順序不要顛倒。",
+      "display_sub": "路線：劃轉 → 現貨 BTC/USDT → 下單 → 查成交",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "flow",
+      "rows": [
+        "資金帳戶劃轉到交易帳戶",
+        "現貨選 BTC/USDT",
+        "限價或市價下單",
+        "查成交與資產"
+      ],
+      "title": "老莫路線：順序不要顛倒",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b006",
+      "speaker": "cat",
+      "tts": "為什麼要劃轉？官方說明寫得很清楚：現貨交易前，要先把資金從資金帳戶轉到交易帳戶。錢還在資金帳戶，下單頁的可用餘額就看不到它。",
+      "display_sub": "官方：現貨前先資金帳戶轉交易帳戶",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "入金通常先進資金帳戶",
+        "現貨下單用交易帳戶",
+        "沒劃轉，可用餘額不足"
+      ],
+      "title": "錢在哪個帳戶，決定能不能買",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b007",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，餘額已經遮蔽。左邊資產頁紅框是劃轉按鈕，右邊從資金帳戶、到交易帳戶，資產選 USDT，數量填好再按確定。",
+      "display_sub": "官方範例圖：劃轉，資金帳戶到交易帳戶",
+      "source_url": "https://www.okx.com/zh-hant/help/cryptocurrency-trading-app-web",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/01-transfer.png",
+      "callout_box": [
+        0.54,
+        0.12,
+        0.93,
+        0.28
+      ],
+      "points": [
+        "資產頁點劃轉",
+        "從：資金帳戶",
+        "到：交易帳戶",
+        "資產選 USDT"
+      ],
+      "title": "官方範例圖：劃轉，資金帳戶到交易帳戶",
+      "source_label": "OKX 官方幫助中心範例圖 · 餘額已遮蔽"
+    },
+    {
+      "id": "b008",
+      "speaker": "cat",
+      "tts": "劃轉是帳戶內部搬錢，不是鏈上轉帳，不用選網路，也不用填地址。方向千萬不要選反，我們要的是資金帳戶到交易帳戶。",
+      "display_sub": "劃轉不用選網路，方向不要反",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "劃轉不用選網路，方向不要反"
+    },
+    {
+      "id": "b009",
+      "speaker": "dog",
+      "tts": "金額怎麼填？第一次買，老莫建議先劃轉你打算買的那一筆就好，不要把全部身家一次搬進交易帳戶，先小額走完流程最安心。",
+      "display_sub": "第一次先劃轉打算買的那一筆",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "先劃轉打算買的金額",
+        "不要一次全搬",
+        "流程走順再加碼"
+      ],
+      "title": "先小額走完流程",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b010",
+      "speaker": "cat",
+      "tts": "可用餘額不足的第一個原因找到了，先順手訂閱幣圈報報，後面每一步的避雷重點，我們都會像這樣先講清楚再操作。",
+      "display_sub": "餘額不足原因找到了｜順手訂閱幣圈報報",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "餘額不足原因找到了｜順手訂閱幣圈報報"
+    },
+    {
+      "id": "b011",
+      "speaker": "dog",
+      "tts": "第二步，進現貨，選對交易對。這一步最怕的不是買不到，是不小心走進合約。",
+      "display_sub": "STEP 2 進現貨，選 BTC/USDT",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 2 進現貨，選對交易對",
+      "ch_num": "STEP 2",
+      "ch_title": "進現貨，選對交易對",
+      "ch_subtitle": "STEP 2 進現貨，選 BTC/USDT",
+      "progress_frac": 0.2857142857142857
+    },
+    {
+      "id": "b012",
+      "speaker": "cat",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖。App 下方點交易，選單裡紅框選現貨；下面還有合約、策略交易和期權，新手今天只碰現貨這一列。",
+      "display_sub": "官方範例圖：交易選單選「現貨」",
+      "source_url": "https://www.okx.com/zh-hant/help/okx-beginners-guide",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/02-app-spot-menu.png",
+      "callout_box": [
+        0.17,
+        0.455,
+        0.83,
+        0.545
+      ],
+      "points": [
+        "下方點交易",
+        "紅框選現貨",
+        "合約、期權不要碰"
+      ],
+      "title": "官方範例圖：交易選單選「現貨」",
+      "source_label": "OKX 官方幫助中心範例圖"
+    },
+    {
+      "id": "b013",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，裁切只留現貨列表。紅框上面分頁是現貨，下面第一列就是 BTC 斜線 USDT，點它進交易頁。",
+      "display_sub": "官方範例圖：現貨分頁，選 BTC/USDT",
+      "source_url": "https://www.okx.com/zh-hant/help/cryptocurrency-trading-app-web",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/03-app-spot-list.png",
+      "callout_box": [
+        0.06,
+        0.07,
+        0.94,
+        0.29
+      ],
+      "points": [
+        "分頁先確認是現貨",
+        "選 BTC/USDT",
+        "不要選到合約分頁"
+      ],
+      "title": "官方範例圖：現貨分頁，選 BTC/USDT",
+      "source_label": "OKX 官方幫助中心範例圖（裁切）"
+    },
+    {
+      "id": "b014",
+      "speaker": "cat",
+      "tts": "BTC 斜線 USDT 怎麼讀？斜線前面是你要買的 BTC，後面是你拿來付錢的 USDT。買入，就是用 USDT 換 BTC，方向先在腦中唸一次。",
+      "display_sub": "BTC/USDT：用 USDT 換 BTC",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "前面 BTC：要買的幣",
+        "後面 USDT：付錢的幣",
+        "買入＝USDT 換 BTC"
+      ],
+      "title": "交易對這樣讀",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b015",
+      "speaker": "dog",
+      "tts": "看到 BTC 旁邊寫著十倍，也不要慌。那是這個交易對支援的槓桿上限標示，不代表你正在借錢；真正要確認的是槓桿開關有沒有關閉。",
+      "display_sub": "10x 是上限標示，重點看槓桿開關",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "10x 是支援上限標示",
+        "不代表正在借錢",
+        "確認槓桿開關關閉"
+      ],
+      "title": "看到 10x 先不要慌",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b016",
+      "speaker": "cat",
+      "tts": "官方也提醒，有些帳戶現貨頁可能預設開啟槓桿模式。不想借錢交易，下單前先把槓桿關掉，這是老莫每次都會看的一眼。",
+      "display_sub": "槓桿可能預設開啟，下單前先關",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "槓桿可能預設開啟，下單前先關"
+    },
+    {
+      "id": "b017",
+      "speaker": "dog",
+      "tts": "現貨和合約的本質差別再講一次：現貨是真的買到 BTC，放在你的帳戶裡；合約是跟價格對賭的合約，沒有真的持有幣。新手這一課，只做現貨。",
+      "display_sub": "現貨真的持有 BTC；合約沒有持有幣",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "現貨：真的買到 BTC",
+        "合約：價格合約，不持有幣",
+        "新手只做現貨"
+      ],
+      "title": "現貨 vs 合約本質",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b018",
+      "speaker": "cat",
+      "tts": "最小數量零點零零零零一顆 BTC，以截圖當天四萬五千多 USDT 的價格換算，大約零點四五 USDT。也就是說，第一次練習買，金額可以小到你完全不心痛。",
+      "display_sub": "最小 0.00001 BTC ≈ 0.45 USDT（截圖當天）",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "最小 0.00001 BTC ≈ 0.45 USDT（截圖當天）"
+    },
+    {
+      "id": "b019",
+      "speaker": "cat",
+      "tts": "第三步，看懂下單面板。面板不用全懂，你只要認得買入、委託類型、價格、數量和金額五個位置。",
+      "display_sub": "STEP 3 看懂下單面板五個位置",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 3 看懂下單面板",
+      "ch_num": "STEP 3",
+      "ch_title": "看懂下單面板",
+      "ch_subtitle": "STEP 3 看懂下單面板五個位置",
+      "progress_frac": 0.42857142857142855
+    },
+    {
+      "id": "b020",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官網 BTC 斜線 USDT 現貨頁的真實截圖，二零二六年十二月二十二日未登入擷取，裁切只留下單面板。紅框是買入和限價委託、市價委託兩個分頁。",
+      "display_sub": "官網真實截圖：買入＋限價／市價分頁",
+      "source_url": "https://www.okx.com/zh-hant/trade-spot/btc-usdt",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/04-web-trade-panel.png",
+      "callout_box": [
+        0.5,
+        0.14,
+        0.98,
+        0.45
+      ],
+      "points": [
+        "紅框：買入分頁",
+        "限價委託／市價委託",
+        "未登入擷取，無帳號資料"
+      ],
+      "title": "官網真實截圖：買入＋限價／市價分頁",
+      "source_label": "OKX 官方頁面真實截圖 · 2026-12-22 未登入擷取（裁切）"
+    },
+    {
+      "id": "b021",
+      "speaker": "cat",
+      "tts": "面板左邊是訂單表，紅色是別人掛的賣單，綠色是買單，中間那個大數字是最新成交價。你買入時，是跟賣單那邊成交。",
+      "display_sub": "訂單表：紅賣單、綠買單、中間最新價",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "紅色：賣單",
+        "綠色：買單",
+        "中間：最新成交價"
+      ],
+      "title": "訂單表這樣看",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b022",
+      "speaker": "dog",
+      "tts": "價格欄旁邊有一個最優價按鈕，按下去會幫你填入目前對手價。數量欄寫著最小數量零點零零零零一顆 BTC，金額欄則是你要花多少 USDT。",
+      "display_sub": "最優價按鈕；最小數量 0.00001 BTC",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "最優價：一鍵填對手價",
+        "最小數量 0.00001 BTC",
+        "金額：花多少 USDT"
+      ],
+      "title": "面板三個欄位",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b023",
+      "speaker": "cat",
+      "tts": "可用 USDT 那一列如果顯示不足，先回去檢查劃轉，不要急著再入金一次。十之八九，錢只是還躺在資金帳戶。",
+      "display_sub": "可用不足，先查劃轉不要重入金",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "可用不足，先查劃轉不要重入金"
+    },
+    {
+      "id": "b024",
+      "speaker": "dog",
+      "tts": "對了，面板上如果看到止盈止損的勾選框，新手第一次先不要勾。先把買入這一件事做對，進階功能等你熟悉之後再慢慢學。",
+      "display_sub": "止盈止損第一次先不要勾",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "止盈止損第一次先不要勾"
+    },
+    {
+      "id": "b025",
+      "speaker": "cat",
+      "tts": "比特汪你剛剛是不是差點按到賣出？買入是綠色、賣出是紅色，下單前先唸一次：我是要用 USDT 買 BTC，方向對了再按。",
+      "display_sub": "買入綠、賣出紅，方向先唸一次",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "買入綠、賣出紅，方向先唸一次"
+    },
+    {
+      "id": "b026",
+      "speaker": "dog",
+      "tts": "第四步，限價單。自己出價，價格到了才買，買不到就等，這是老莫最常用的方式。",
+      "display_sub": "STEP 4 限價單：自己出價，等價格來",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 4 限價單：自己出價",
+      "ch_num": "STEP 4",
+      "ch_title": "限價單：自己出價",
+      "ch_subtitle": "STEP 4 限價單：自己出價，等價格來",
+      "progress_frac": 0.5714285714285714
+    },
+    {
+      "id": "b027",
+      "speaker": "cat",
+      "tts": "畫面這張是 OKX 官方幫助中心真實截圖，裁切只留基礎委託類型。紅框是限價委託的說明：用指定價格或更好的價格買賣，掛在訂單表上等撮合。",
+      "display_sub": "官方幫助中心真實截圖：限價委託說明",
+      "source_url": "https://www.okx.com/zh-hant/help/x-basic-order-types",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/07-help-order-types.png",
+      "callout_box": [
+        0.03,
+        0.36,
+        0.7,
+        0.64
+      ],
+      "points": [
+        "限價：指定價或更好",
+        "掛在訂單表等撮合",
+        "價格不到就不成交"
+      ],
+      "title": "官方幫助中心真實截圖：限價委託說明",
+      "source_label": "OKX 官方幫助中心真實截圖（裁切）"
+    },
+    {
+      "id": "b028",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，裁切只留限價買入面板，金額是官方範例。依序填價格、數量，金額會自動換算，最後才是綠色的買入 BTC 按鈕。",
+      "display_sub": "官方範例圖：限價面板填價格、數量、金額",
+      "source_url": "https://www.okx.com/zh-hant/help/cryptocurrency-trading-app-web",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/06-web-limit-panel.png",
+      "callout_box": [
+        0.03,
+        0.08,
+        0.97,
+        0.5
+      ],
+      "points": [
+        "先填價格",
+        "再填數量",
+        "金額自動換算",
+        "最後按買入 BTC"
+      ],
+      "title": "官方範例圖：限價面板填價格、數量、金額",
+      "source_label": "OKX 官方幫助中心範例圖（裁切，範例金額）"
+    },
+    {
+      "id": "b029",
+      "speaker": "cat",
+      "tts": "舉官方的例子：市價四萬二千 USDT，你只想四萬買，就掛限價四萬。價格跌到四萬或更低，系統才自動幫你成交，沒跌到就一直等。",
+      "display_sub": "官方例：市價 42,000，限價掛 40,000 等",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "市價 42,000 USDT（官方例）",
+        "限價掛 40,000",
+        "跌到 40,000 或更低才成交"
+      ],
+      "title": "限價單怎麼等",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b030",
+      "speaker": "dog",
+      "tts": "限價單有兩個新手容易誤會的地方：第一，可能只成交一部分，剩下的繼續掛著；第二，價格碰到你的價，不保證全部買得到，還要看量夠不夠。",
+      "display_sub": "限價可能部分成交，碰價不保證全買到",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "可能只成交一部分",
+        "剩下繼續掛著等",
+        "碰到價不保證全成交"
+      ],
+      "title": "限價單兩個誤會",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b031",
+      "speaker": "cat",
+      "tts": "掛著沒成交的限價單，資金會被先保留起來，所以可用餘額變少是正常的。想改價格，不用硬等，取消後重新掛一張就好。",
+      "display_sub": "未成交資金被保留；改價先取消重掛",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "未成交資金被保留；改價先取消重掛"
+    },
+    {
+      "id": "b032",
+      "speaker": "dog",
+      "tts": "取消未成交的委託不收費，被保留的資金也會釋放回可用餘額。已經成交的那一部分，就不能取消了，那是完成的交易。",
+      "display_sub": "取消未成交免費；已成交不能取消",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "取消未成交：免費",
+        "保留資金釋放回來",
+        "已成交部分不能取消"
+      ],
+      "title": "取消規則先懂",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b033",
+      "speaker": "cat",
+      "tts": "第五步，市價單。不出價，立刻用市場最好的價格買，速度換價格確定性。",
+      "display_sub": "STEP 5 市價單：立刻買，價格不保證",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 5 市價單：立刻成交",
+      "ch_num": "STEP 5",
+      "ch_title": "市價單：立刻成交",
+      "ch_subtitle": "STEP 5 市價單：立刻買，價格不保證",
+      "progress_frac": 0.7142857142857143
+    },
+    {
+      "id": "b034",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，裁切只留 App 上半部。紅框是市價委託這一列，上面買入分頁亮著，右邊槓桿開關是關閉的狀態。",
+      "display_sub": "官方範例圖：市價委託＋槓桿關閉",
+      "source_url": "https://www.okx.com/zh-hant/help/okx-beginners-guide",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/05-app-market-panel.png",
+      "callout_box": [
+        0.06,
+        0.32,
+        0.55,
+        0.55
+      ],
+      "points": [
+        "買入分頁亮著",
+        "紅框：市價委託",
+        "槓桿開關關閉"
+      ],
+      "title": "官方範例圖：市價委託＋槓桿關閉",
+      "source_label": "OKX 官方幫助中心範例圖（裁切）"
+    },
+    {
+      "id": "b035",
+      "speaker": "cat",
+      "tts": "畫面這張是 OKX 官方幫助中心真實截圖，裁切只留市價單說明。官方寫得很白：市價單立刻以市場最佳價格成交，最終價格可能跟你看到的不一樣。",
+      "display_sub": "官方幫助中心真實截圖：市價單說明",
+      "source_url": "https://www.okx.com/zh-hant/help/what-a-limit-order",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/08-help-market-order.png",
+      "callout_box": [
+        0.03,
+        0.28,
+        0.7,
+        0.66
+      ],
+      "points": [
+        "立刻以最佳價成交",
+        "最終價可能不同",
+        "波動大時差距更明顯"
+      ],
+      "title": "官方幫助中心真實截圖：市價單說明",
+      "source_label": "OKX 官方幫助中心真實截圖（裁切）"
+    },
+    {
+      "id": "b036",
+      "speaker": "dog",
+      "tts": "市價單只要填金額或數量，不用填價格。想花多少 USDT，就填多少，系統用訂單表上的賣單一檔一檔幫你買齊。",
+      "display_sub": "市價單只填金額，不用填價格",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "只填金額或數量",
+        "不用填價格",
+        "用賣單逐檔買齊"
+      ],
+      "title": "市價單填什麼",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b037",
+      "speaker": "cat",
+      "tts": "那限價和市價到底怎麼選？一句話：限價保證價格、不保證成交；市價保證立刻成交、不保證價格。新手第一次小額，兩個都可以，重點是先想清楚你要哪一個。",
+      "display_sub": "限價保價格，市價保成交",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "compare",
+      "title": "限價 vs 市價：一句話分清",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準",
+      "cols": [
+        {
+          "head": "限價單",
+          "lines": [
+            "自己出價",
+            "保證價格上限",
+            "可能不成交",
+            "適合等價格的人"
+          ]
+        },
+        {
+          "head": "市價單",
+          "lines": [
+            "市場出價",
+            "立刻成交",
+            "價格可能滑動",
+            "適合現在就要的人"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b038",
+      "speaker": "dog",
+      "tts": "老莫自己的習慣是限價掛在最優價附近，既不用等太久，價格也有上限。但這是他的習慣，不是標準答案，你的錢你決定。",
+      "display_sub": "老莫習慣限價掛最優價附近",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "老莫習慣限價掛最優價附近"
+    },
+    {
+      "id": "b039",
+      "speaker": "cat",
+      "tts": "限價、市價分清楚了，覺得這種講法有用，訂閱幣圈報報，後面的實作我們都這樣陪你一步一步走。",
+      "display_sub": "限價市價分清了｜訂閱幣圈報報",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "限價市價分清了｜訂閱幣圈報報"
+    },
+    {
+      "id": "b040",
+      "speaker": "cat",
+      "tts": "還有一種買法叫閃兌或快捷買幣，介面簡單，但價格是報價模式，成本藏在價差裡。老莫習慣走現貨下單，因為價格和手續費都看得清清楚楚。",
+      "display_sub": "閃兌成本在價差；現貨價格費用透明",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "閃兌：報價模式",
+        "成本藏在價差裡",
+        "現貨：價格費用都透明"
+      ],
+      "title": "為什麼老莫走現貨下單",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b041",
+      "speaker": "dog",
+      "tts": "金額欄是新手最容易翻車的地方，多打一個零，買的量就差十倍。按買入之前，停三秒，把金額的位數數一次。",
+      "display_sub": "金額多打一個零差十倍，停三秒數位數",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "金額多打一個零差十倍，停三秒數位數"
+    },
+    {
+      "id": "b042",
+      "speaker": "dog",
+      "tts": "第六步，手續費實算。買一千 USDT 的 BTC，到底被收多少，今天算給你看。",
+      "display_sub": "STEP 6 手續費實算：買 1,000 USDT 收多少",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 6 手續費實算",
+      "ch_num": "STEP 6",
+      "ch_title": "手續費實算",
+      "ch_subtitle": "STEP 6 手續費實算：買 1,000 USDT 收多少",
+      "progress_frac": 0.8571428571428571
+    },
+    {
+      "id": "b043",
+      "speaker": "cat",
+      "tts": "畫面這張是 OKX 官網交易手續費頁的真實截圖，二零二六年十二月二十二日未登入擷取。紅框是普通用戶那一列：掛單成交零點零八趴，吃單成交零點一趴。",
+      "display_sub": "官網真實截圖：普通用戶 0.08%／0.10%",
+      "source_url": "https://www.okx.com/zh-hant/fees",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/09-fees-table.png",
+      "callout_box": [
+        0.06,
+        0.28,
+        0.96,
+        0.42
+      ],
+      "points": [
+        "現貨・標準交易對",
+        "普通用戶掛單 0.0800%",
+        "普通用戶吃單 0.1000%"
+      ],
+      "title": "官網真實截圖：普通用戶 0.08%／0.10%",
+      "source_label": "OKX 官方頁面真實截圖 · 2026-12-22 未登入擷取（裁切）"
+    },
+    {
+      "id": "b044",
+      "speaker": "dog",
+      "tts": "掛單和吃單怎麼分？你的單子掛在訂單表上等別人來成交，你是掛單；你的單子立刻跟別人成交，你是吃單。市價單通常是吃單。",
+      "display_sub": "掛著等＝掛單；立刻成交＝吃單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "掛在表上等：掛單 Maker",
+        "立刻成交：吃單 Taker",
+        "市價單通常是吃單"
+      ],
+      "title": "掛單 vs 吃單",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b045",
+      "speaker": "cat",
+      "tts": "注意，限價單不自動等于掛單。你掛的價格如果立刻能成交，你一樣是吃單，一樣收零點一趴，官方說明就是這樣寫的。",
+      "display_sub": "限價立刻成交，一樣算吃單 0.10%",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "限價立刻成交＝吃單",
+        "掛著等到才算掛單",
+        "看成交方式，不看單種"
+      ],
+      "title": "限價不等於掛單費",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b046",
+      "speaker": "dog",
+      "tts": "實算來了：買一千 USDT，吃單零點一趴就是一 USDT，掛單零點零八趴就是零點八 USDT，差零點二 USDT。金額小的時候差距不大，先把流程走對更重要。",
+      "display_sub": "買 1,000 USDT：吃單 1、掛單 0.8 USDT",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "bignumber",
+      "title": "手續費實算：買 1,000 USDT",
+      "subtitle": "普通用戶費率 · 2026-12-22 官網查證 · 以你帳號顯示為準",
+      "code": "1 vs 0.8 USDT",
+      "big_label": "吃單 0.10% vs 掛單 0.08%",
+      "rows": [
+        "吃單：1,000 × 0.10% ＝ 1 USDT",
+        "掛單：1,000 × 0.08% ＝ 0.8 USDT"
+      ]
+    },
+    {
+      "id": "b047",
+      "speaker": "cat",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，交易量已經遮蔽。紅框是我的手續費等級頁，現貨的掛單和吃單費率都列在表裡，你的費率以自己帳號顯示為準。",
+      "display_sub": "官方範例圖：我的手續費等級頁",
+      "source_url": "https://www.okx.com/en-gb/help/trading-fee-rules-faq",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/10-my-fee-tier.png",
+      "callout_box": [
+        0.08,
+        0.64,
+        0.94,
+        0.94
+      ],
+      "points": [
+        "資產頁找手續費等級",
+        "現貨 Maker／Taker 列在表裡",
+        "以自己帳號顯示為準"
+      ],
+      "title": "官方範例圖：我的手續費等級頁",
+      "source_label": "OKX 官方幫助中心範例圖 · 交易量已遮蔽"
+    },
+    {
+      "id": "b048",
+      "speaker": "dog",
+      "tts": "費率會依地區和帳號等級不同，也會調整。影片裡的數字是查證當天的普通用戶費率，下單前看一眼你面板上的費率，才是你的數字。",
+      "display_sub": "費率依地區等級不同，以面板為準",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "費率依地區等級不同，以面板為準"
+    },
+    {
+      "id": "b049",
+      "speaker": "dog",
+      "tts": "手續費到底扣哪個幣，不要自己猜，去成交明細看它實際扣了什麼、扣了多少。明細寫什麼就是什麼，這也是買完確認的一部分。",
+      "display_sub": "手續費扣什麼，看成交明細",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "手續費扣什麼，看成交明細"
+    },
+    {
+      "id": "b050",
+      "speaker": "cat",
+      "tts": "第七步，買完確認。按下買入不等于買到，查到成交、看到 BTC，這一堂才算走完。",
+      "display_sub": "STEP 7 買完確認：查成交、看資產",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 7 買完確認",
+      "ch_num": "STEP 7",
+      "ch_title": "買完確認",
+      "ch_subtitle": "STEP 7 買完確認：查成交、看資產",
+      "progress_frac": 1.0
+    },
+    {
+      "id": "b051",
+      "speaker": "dog",
+      "tts": "畫面這張是 OKX 官方幫助中心範例圖，裁切只留交易記錄，金額已經遮蔽。紅框是歷史委託分頁，每一列都寫著完全成交，還有它是限價還是市價。",
+      "display_sub": "官方範例圖：歷史委託看完全成交",
+      "source_url": "https://www.okx.com/zh-hant/help/cryptocurrency-trading-app-web",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep07/11-order-history.png",
+      "callout_box": [
+        0.05,
+        0.06,
+        0.95,
+        0.32
+      ],
+      "points": [
+        "交易記錄選歷史委託",
+        "看完全成交字樣",
+        "限價／市價都有標示",
+        "金額已遮蔽"
+      ],
+      "title": "官方範例圖：歷史委託看完全成交",
+      "source_label": "OKX 官方幫助中心範例圖（裁切，金額已遮蔽）"
+    },
+    {
+      "id": "b052",
+      "speaker": "cat",
+      "tts": "查三件事：成交數量多少、成交均價多少、手續費扣了多少。三個數字跟你下單的金額對得起來，才叫買完確認。",
+      "display_sub": "查成交數量、均價、手續費三數字",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "成交數量",
+        "成交均價",
+        "實際扣的手續費"
+      ],
+      "title": "買完查三數字",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b053",
+      "speaker": "dog",
+      "tts": "如果還在當前委託裡，表示還沒成交完。限價單掛著等是正常的，不想等就取消，資金會釋放，不要同一筆錢又重複下第二張單。",
+      "display_sub": "還在當前委託＝未成交完，不要重複下單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "當前委託：還沒買完",
+        "不想等就取消",
+        "不要重複下第二張"
+      ],
+      "title": "未成交怎麼辦",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b054",
+      "speaker": "cat",
+      "tts": "最後回資產頁，看交易帳戶裡 BTC 數量有沒有增加。買到的 BTC 就放在交易帳戶，之後要提領或轉出，再從那裡處理。",
+      "display_sub": "回資產頁確認 BTC 數量增加",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "回資產頁確認 BTC 數量增加"
+    },
+    {
+      "id": "b055",
+      "speaker": "cat",
+      "tts": "買完之後，記得把成交均價和數量記下來。之後不管是加碼還是賣出，你都知道自己的成本在哪裡，不用靠感覺猜。",
+      "display_sub": "記下成交均價與數量，成本要清楚",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "記成交均價",
+        "記買到數量",
+        "加碼賣出都有依據"
+      ],
+      "title": "買完記成本",
+      "subtitle": "OKX 官方頁面查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b056",
+      "speaker": "dog",
+      "tts": "以後想賣出，流程就是反過來：同一個 BTC 斜線 USDT 現貨頁，切到賣出分頁，一樣選限價或市價。今天先把買入練熟就好。",
+      "display_sub": "賣出就是反過來切賣出分頁",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "賣出就是反過來切賣出分頁"
+    },
+    {
+      "id": "b057",
+      "speaker": "cat",
+      "tts": "還有一個老莫的習慣：第一次不要把預算一次買完，分兩三次買，心情比較穩，也比較不會買在當天最高點還整晚睡不著。",
+      "display_sub": "第一次分兩三次買，心情比較穩",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "第一次分兩三次買，心情比較穩"
+    },
+    {
+      "id": "b058",
+      "speaker": "dog",
+      "tts": "操作走完了，最後請老莫出來講避雷。這些都是他自己下單前會先提醒自己的事，聽完再對照四個檢查點打勾。",
+      "display_sub": "請老莫出來講避雷",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "請老莫出來講避雷",
+      "chapter": "老莫避雷＋四檢查點"
+    },
+    {
+      "id": "b059",
+      "speaker": "laomo",
+      "tts": "老莫避雷第一條，USDT 先劃轉到交易帳戶。可用餘額不足，先查錢在哪個帳戶，不要急著再入金一次，十之八九只是沒劃轉。",
+      "display_sub": "老莫避雷① USDT 先劃轉到交易帳戶",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "USDT 先劃轉到交易帳戶",
+        "只進現貨，槓桿關閉",
+        "限價保價格，市價保成交",
+        "限價立刻成交也算吃單",
+        "買完查成交，不重複下單"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b060",
+      "speaker": "laomo",
+      "tts": "第二條，只進現貨，槓桿關閉。合約和期權不是新手第一課，看到槓桿開關開著，先關掉再下單，不要借錢買幣。",
+      "display_sub": "老莫避雷② 只進現貨，槓桿關閉",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "USDT 先劃轉到交易帳戶",
+        "只進現貨，槓桿關閉",
+        "限價保價格，市價保成交",
+        "限價立刻成交也算吃單",
+        "買完查成交，不重複下單"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b061",
+      "speaker": "laomo",
+      "tts": "第三條，限價保價格，市價保成交。想要哪一個先想清楚，不要市價買完才抱怨價格，也不要限價掛著沒成交就以為買到了。",
+      "display_sub": "老莫避雷③ 限價保價格，市價保成交",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "USDT 先劃轉到交易帳戶",
+        "只進現貨，槓桿關閉",
+        "限價保價格，市價保成交",
+        "限價立刻成交也算吃單",
+        "買完查成交，不重複下單"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b062",
+      "speaker": "laomo",
+      "tts": "第四條，限價立刻成交也算吃單，收零點一趴。想省掛單費，價格就要掛在不會立刻成交的位置，還要有耐心等。",
+      "display_sub": "老莫避雷④ 限價立刻成交也算吃單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "USDT 先劃轉到交易帳戶",
+        "只進現貨，槓桿關閉",
+        "限價保價格，市價保成交",
+        "限價立刻成交也算吃單",
+        "買完查成交，不重複下單"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b063",
+      "speaker": "laomo",
+      "tts": "第五條，買完查成交，不要重複下單。還在當前委託就是還沒買完，先看清楚狀態，再決定取消還是等，不要手忙腳亂按第二次。",
+      "display_sub": "老莫避雷⑤ 買完查成交，不重複下單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "USDT 先劃轉到交易帳戶",
+        "只進現貨，槓桿關閉",
+        "限價保價格，市價保成交",
+        "限價立刻成交也算吃單",
+        "買完查成交，不重複下單"
+      ],
+      "active_idx": 4
+    },
+    {
+      "id": "b064",
+      "speaker": "cat",
+      "tts": "四個檢查點，第一，USDT 已經從資金帳戶劃轉到交易帳戶，下單頁可用餘額看得到這筆錢，方向沒有選反。",
+      "display_sub": "四檢查點① USDT 已劃轉到交易帳戶",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "USDT 已劃轉到交易帳戶",
+        "現貨 BTC/USDT，槓桿關閉",
+        "限價／市價想清楚再下單",
+        "查成交三數字，資產見 BTC"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b065",
+      "speaker": "dog",
+      "tts": "第二，你進的是現貨 BTC 斜線 USDT，不是合約，槓桿開關是關閉的，買入分頁亮著，方向沒有按反。",
+      "display_sub": "四檢查點② 現貨 BTC/USDT，槓桿關閉",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "USDT 已劃轉到交易帳戶",
+        "現貨 BTC/USDT，槓桿關閉",
+        "限價／市價想清楚再下單",
+        "查成交三數字，資產見 BTC"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b066",
+      "speaker": "cat",
+      "tts": "第三，限價還是市價你想清楚了：限價填價格和數量，市價填金額，下單前最後看一次金額有沒有多打一個零。",
+      "display_sub": "四檢查點③ 限價／市價想清楚再下單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "USDT 已劃轉到交易帳戶",
+        "現貨 BTC/USDT，槓桿關閉",
+        "限價／市價想清楚再下單",
+        "查成交三數字，資產見 BTC"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b067",
+      "speaker": "dog",
+      "tts": "第四，買完去歷史委託查成交數量、均價和手續費，再回資產頁確認 BTC 數量增加，三個數字對得起來才算完成。",
+      "display_sub": "四檢查點④ 查成交三數字，資產見 BTC",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "USDT 已劃轉到交易帳戶",
+        "現貨 BTC/USDT，槓桿關閉",
+        "限價／市價想清楚再下單",
+        "查成交三數字，資產見 BTC"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b068",
+      "speaker": "cat",
+      "tts": "四項都打勾，你就完成第一次現貨買 BTC 了。還沒訂閱的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
+      "display_sub": "四項都打勾，完成第一次買 BTC｜訂閱＋留言",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "四項都打勾，完成第一次買 BTC｜訂閱＋留言"
+    },
+    {
+      "id": "b069",
+      "speaker": "dog",
+      "tts": "我是比特汪，她是以太喵，我們是幣圈報報。慢慢來，比較快，下一集見。",
+      "display_sub": "幣圈報報・比特幣新手10堂課",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "幣圈報報・比特幣新手10堂課",
+      "chapter": "固定片尾"
+    }
+  ]
+}
