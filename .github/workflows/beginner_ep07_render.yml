@@ -1,0 +1,51 @@
+name: Beginner EP07 Render (OKX Spot Buy BTC) QA Artifact
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: beginner-ep07-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Restore TTS audio cache
+        uses: actions/cache@v4
+        with:
+          path: out_beginner_ep07/work/audio
+          key: ep07-tts-${{ hashFiles('video_engine_v2/beginner_ep07_script.json') }}
+      - name: Claim screenshot gate (EP07 official screenshots)
+        run: python3 scripts/claim_screenshot_gate.py beginner_btc_07
+      - name: Render Beginner EP07 Main (Azure TTS, fixed intro/outro)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 video_engine_v2/build_beginner_ep07_main.py --workers 2 --out-dir out_beginner_ep07
+      - name: Upload EP07 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep07-main
+          path: |
+            out_beginner_ep07/beginner_btc_ep07_main.mp4
+            out_beginner_ep07/beginner_ep07_thumbnail.jpg
+            out_beginner_ep07/chapters_beginner_ep07.json
+            out_beginner_ep07/qa_report_beginner_ep07.json
+            out_beginner_ep07/voice_report_beginner_ep07.json
+            out_beginner_ep07/contact_sheet_beginner_ep07.jpg
+            out_beginner_ep07/qa_intro_frame.png
+            out_beginner_ep07/qa_outro_frame.png
+            out_beginner_ep07/strict_review_evidence_beginner_ep07.json
+          retention-days: 14
