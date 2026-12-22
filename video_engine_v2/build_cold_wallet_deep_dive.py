@@ -50,7 +50,7 @@ W, H, FPS, SR = 1920, 1080, 30, 48000
 ASSETS_ROOT = REPO_ROOT / "assets"
 SCRIPT_PATH = REPO_ROOT / "video_engine_v2" / "cold_wallet_deep_dive_script.json"
 OUTRO_MP3 = REPO_ROOT / "outro.mp3"
-OUTRO_IMG = ASSETS_ROOT / "branding" / "short_outro_frame.png"
+OUTRO_IMG = ASSETS_ROOT / "cold_wallet_deep_dive" / "thumb_cold_wallet_deep_dive.jpg"
 
 # Energetic natural YouTube pacing + authoritative low-pitch Laomo voice
 VOICES = {
