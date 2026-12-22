@@ -25,7 +25,7 @@ W, H, FPS = 1920, 1080, 30
 # 開頭順序（Mo 2026-12-16 10:43）：hook 卡 4 秒 → 重點段旁白
 # 8–15 秒 → 插入品牌片頭 10 秒 → 簡報接著繼續（不重複重點段）。
 from media.branding import (
-    DAILY_INTRO_SECONDS as INTRO_BRAND, HOOK_CARD_SECONDS,
+    DAILY_INTRO_SECONDS as INTRO_BRAND, ENDING_CTA_TITLE, HOOK_CARD_SECONDS,
     extract_transition_topic, insert_clip_at_offset,
     RESUME_FADE_LEAD_SECONDS, make_opening_transition_clip,
     make_resume_clip, opening_plan,
@@ -359,6 +359,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     cc = OpenCC("s2twp")
     timeline = NarrationTimeline(start_time=hook_dur)
     subtitle_timeline, evs = [], []
+    narration_segments = []  # QA 證據：實際 TTS 逐句時間（2026-12-22）
     caption_font = ImageFont.truetype(media_engine.get_system_font_path(), 66)
     measure_draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     caption_max_width = W - 480
@@ -378,6 +379,13 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                     f"{{\\q2\\an2\\pos(960,1062)}}{trans_text}")
                 subtitle_timeline.append({
                     "segment": len(subtitle_timeline) + 1,
+                    "start_seconds": round(_ts, 3),
+                    "end_seconds": round(_te, 3),
+                    "text": trans_text,
+                })
+                narration_segments.append({
+                    "segment": len(narration_segments) + 1,
+                    "speaker": trans_role,
                     "start_seconds": round(_ts, 3),
                     "end_seconds": round(_te, 3),
                     "text": trans_text,
@@ -408,8 +416,22 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                     "end_seconds": round(_re, 3),
                     "text": resume_text,
                 })
+                narration_segments.append({
+                    "segment": len(narration_segments) + 1,
+                    "speaker": resume_role,
+                    "start_seconds": round(_rs, 3),
+                    "end_seconds": round(_re, 3),
+                    "text": resume_text,
+                })
         cur_t = timeline.cursor
         timeline.append(role, dur)
+        narration_segments.append({
+            "segment": len(narration_segments) + 1,
+            "speaker": role,
+            "start_seconds": round(cur_t, 3),
+            "end_seconds": round(cur_t + dur, 3),
+            "text": txt,
+        })
         for number, pos in anchors.items():
             if idx == int(pos):
                 slide_start_times[number] = cur_t + dur * (pos - int(pos))
@@ -796,6 +818,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             "pixabay_seconds": 0.0,
             "native_fallback_seconds": dur if not asset else 0.0,
             "asset_id": asset.get("id"),
+            "asset_ids": [asset["id"]] if asset.get("id") else [],
+            "title": scene.get("slide_title") or "",
+            "body": " ".join(
+                (scene.get("text_spec") or {}).get("lines") or []),
             "reason": scene.get("reason"),
         })
         if asset.get("id"):
@@ -1087,7 +1113,9 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             "scene_plan_check": plan_check,
             "total_slide_seconds": round(speech_duration, 3),
             "ending": {"outro_duration_seconds": outro_duration,
-                       "closing_chapter": "片尾互動與推薦影片"},
+                       "closing_chapter": "片尾互動與推薦影片",
+                       "outro_cta": ENDING_CTA_TITLE},
+            "narration_segments": narration_segments,
             "subtitle_timeline": subtitle_timeline,
             "subtitle_window": {"start_seconds": round(hook_dur, 3),
                                 "end_seconds": round(speech_end_t, 3)},
