@@ -64,3 +64,21 @@ class TestV2Draw(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMaterialSceneSpread(unittest.TestCase):
+    def test_49_material_scenes_no_four_technique_cycle(self):
+        # 2026-12-22 立即審計回歸：49 幕素材幕曾由同 4 項
+        # 循環佔 31 幕（完全排除＋used[-3:] fallback）。
+        from collections import Counter
+        used = []
+        for i in range(49):
+            scene = {"scene_type": "photo", "speaker": "female",
+                     "slide_title": "市場", "text": f"第{i}幕旁白",
+                     "numbers": []}
+            used += choose_overlay_techniques(
+                [], count=1, used_this_episode=used, scene=scene)
+        counts = Counter(used)
+        self.assertLessEqual(max(counts.values()), 4, counts)
+        self.assertGreaterEqual(len(counts), 15, counts)
+        self.assertFalse(any(a == b for a, b in zip(used, used[1:])))
