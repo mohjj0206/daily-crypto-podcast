@@ -408,6 +408,8 @@ def _tokenize_sub(text: str) -> list[str]:
 
 def _clause_break_index(s: str) -> int | None:
     for i in range(len(s) - 1, -1, -1):
+        if s[i] == "." and 0 < i < len(s) - 1 and s[i-1].isdigit() and s[i+1].isdigit():
+            continue  # never split a decimal number (0.02) across lines
         if s[i] in "，。！？、；：,.!?;:":
             return i + 1
     return None
