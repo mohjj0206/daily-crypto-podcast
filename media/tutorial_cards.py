@@ -43,6 +43,7 @@ def tutorial_technique_markup(card):
     # chart 幕限定數據類技巧：文字卡與教學卡標題/真相文重複，不可選。
     pick = choose_for_line("tutorial", spec,
                            techniques=TUTORIAL_CHART_TECHNIQUES)
+    spec["overlay_techniques"] = pick.get("overlay_techniques") or []
     return technique_frames_html(
         spec, pick["chart_type"], size=(1100, 620),
         layout=pick["layout"],

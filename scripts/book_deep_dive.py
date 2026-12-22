@@ -1645,7 +1645,9 @@ def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
             "TTS_RATE_PROFILE": "book",
             "ENABLE_YOUTUBE_UPLOAD": "false",
             "MINI_STORY_PREBUILT_FILE": "BOOK_DEEP_DIVE.json",
-            "PRESENTATION_LINE": "book",
+            "PRESENTATION_LINE": (
+                "beginner" if str(EPISODE_ID).startswith("beginner_")
+                else "book"),
             # 版型歷史（Mo 2026-12-18）：子程序在暫存 workspace
             # 渲染，相對路徑寫入會隨暫存目錄消失，必須指回 repo
             # 根目錄的歷史檔（workflow cache 還原/保存同一檔）。
@@ -1654,6 +1656,9 @@ def _render_single_part(report: dict, *, min_chars: int | None = None) -> dict:
             # 部分 key 不同，（上）（下）不互相覆蓋。
             "PRESENTATION_HISTORY_BOOK_PATH": str(
                 ROOT / "assets" / "presentation_history_book.json"),
+            "PRESENTATION_HISTORY_BEGINNER_PATH": str(
+                ROOT / "assets"
+                / "presentation_history_beginner.json"),
             "RECORD_PRESENTATION_HISTORY": (
                 "false" if os.environ.get("TEST_MODE", "")
                 .strip().lower() in ("1", "true", "yes") else "true"),

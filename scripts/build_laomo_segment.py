@@ -461,6 +461,9 @@ def assign_card_techniques(cards: list) -> list:
                       file=sys.stderr)
                 continue
             card["technique"] = pick["chart_type"]
+            card["layout"] = pick.get("layout") or "full"
+            card.setdefault("spec", {})["overlay_techniques"] = (
+                pick.get("overlay_techniques") or [])
             used.append(pick["chart_type"])
             print(f"[laomo] 電視卡自動選型 {pick['chart_type']}"
                   f"（{pick['reason']}）")
@@ -668,6 +671,7 @@ def screen_card_image(card: dict, reveal: float = 1.0):
         tech_h = max(230, SH - y - lines_h - range_h - 28)
         tech = trim_technique_image(render_technique(
             spec, card["technique"], size=(1920, 1080),
+            layout=card.get("layout") or "full",
             emphasis=0.3 + 0.7 * min(1.0, max(0.0, reveal))),
             (SW - 72, tech_h))
         img.paste(tech, (36, y))
@@ -1082,8 +1086,9 @@ def main() -> int:
     # test-mode 不寫、失敗不擋片。
     from media.presentation_capability import (
         record_line_episode_best_effort, taipei_now_key)
-    _card_combos = [f"{c['technique']}/full"
-                    for c in plan["screen_cards"] if c.get("technique")]
+    _card_combos = [
+        f"{c['technique']}/{c.get('layout') or 'full'}"
+        for c in plan["screen_cards"] if c.get("technique")]
     record_line_episode_best_effort(
         "laomo",
         f"{Path(args.input).stem}-{taipei_now_key()[:10]}",

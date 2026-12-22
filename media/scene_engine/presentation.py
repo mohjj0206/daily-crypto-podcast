@@ -117,23 +117,25 @@ def classify_data(spec: dict) -> str:
     """由 chart_spec 性質分類（決定可用呈現，不看日期不靠人工）。"""
     ct = spec.get("chart_type")
     series = spec.get("series") or []
-    if spec.get("kind_hint") == "text" or (
-            series and all(s.get("value") is None for s in series)):
-        return "text"
     if ct == "index_gauge":
         return "index"
     if ct == "price_change":
         return "price"
-    if spec.get("events"):
+    # events 優先於 text（2026-12-22 早上審計：text_card 帶 events
+    # 卻先判 text，timeline/countdown 永遠選不到）
+    if spec.get("events") and len(spec.get("events") or []) >= 2:
         return "events"
+    if spec.get("kind_hint") == "text" or (
+            series and all(s.get("value") is None for s in series)):
+        return "text"
     if spec.get("is_share") or (series and all(
             0 <= float(s.get("value") or 0) <= 100 for s in series)
             and abs(sum(float(s.get("value") or 0) for s in series) - 100) < 2):
         return "share"
-    if spec.get("is_trend") or (len(series) >= 4 and all(
+    if spec.get("is_trend") or (len(series) >= 3 and all(
             s.get("time_label") for s in series)):
         return "trend"
-    if len(series) >= 4:
+    if len(series) >= 4 or spec.get("is_ranking"):
         return "ranking"
     if len(series) <= 1:
         return "single"
@@ -1261,7 +1263,8 @@ def render_presentation(spec: dict, presentation: dict,
         # 舊版內圖自帶標題再貼上外層標題，畫面出現兩份標題
         # （2026-12-22 日報根因）。
         inner = _charts._render_chart_image(
-            spec, emphasis=emphasis, include_header=False)
+            {**spec, "chart_type": ct},
+            emphasis=emphasis, include_header=False)
         # 左圖右列：內圖只佔左欄，右側條列不被覆蓋（小樣缺口修正）
         sw = (chart_right - SAFE_RECT[0]
               if layout == "left_chart_right_list"
@@ -1269,7 +1272,42 @@ def render_presentation(spec: dict, presentation: dict,
         sh = SUBTITLE_TOP - 70 - SAFE_RECT[1]
         img.paste(inner.resize((int(sw), sh), Image.LANCZOS),
                   (SAFE_RECT[0], SAFE_RECT[1]))
+        return _apply_layout_variant(img, layout, title, series,
+                                     emphasis)
+    return _apply_layout_variant(img, layout, title, series, emphasis)
+
+
+def _apply_layout_variant(img, layout, title, series, emphasis):
+    """top_title_bottom_chart / card_array 真繪製（2026-12-22 早上
+    審計：兩版型原無分支、選中與 full 同畫面假輪替）。"""
+    if layout not in ("top_title_bottom_chart", "card_array"):
         return img
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = SAFE_RECT
+    if layout == "top_title_bottom_chart":
+        # 頂部標題帶 + 下方圖表區加框，構圖與 full 明顯不同
+        d.rectangle([0, 0, W, 150], fill=(245, 158, 11))
+        d.text((x0, 75), title, font=_charts._fit_font(
+            d, title, x1 - x0, 72), fill=(10, 10, 10), anchor="lm")
+        d.rectangle([x0 - 24, 190, x1 + 24, SUBTITLE_TOP - 40],
+                    outline=(245, 158, 11), width=6)
+        return img
+    # card_array：底部卡片陣列列出各項標籤/數值
+    items = [s for s in series if s.get("label")][:4]
+    if not items:
+        return img
+    cw = (x1 - x0 - 30 * (len(items) - 1)) // len(items)
+    cy = SUBTITLE_TOP - 250
+    for i, s in enumerate(items):
+        cx = x0 + i * (cw + 30)
+        d.rounded_rectangle([cx, cy, cx + cw, cy + 190], 20,
+                            fill=(255, 255, 255))
+        d.text((cx + 24, cy + 24), str(s.get("label", ""))[:12],
+               font=_charts._font(36), fill=_charts.MUTED)
+        d.text((cx + 24, cy + 84),
+               str(s.get("display") or s.get("value") or ""),
+               font=_charts._font(52, True), fill=_charts.ACCENT)
     return img
 
 

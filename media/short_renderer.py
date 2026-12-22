@@ -631,7 +631,10 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     try:
         from media.shorts_layout import choose_shorts_layout
         from media.presentation_capability import load_line_history
-        _kind = "data" if any(c.isdigit() for c in headline_for_short) else "news"
+        _kind = ("data" if any(c.isdigit() for c in headline_for_short)
+                 else "story" if any(w in headline_for_short for w in
+                      ("故事", "人生", "日常", "經歷", "回憶"))
+                 else "news")
         shorts_layout_variant = choose_shorts_layout(
             _kind, history=load_line_history("shorts"))
     except Exception:
@@ -656,6 +659,8 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             _spec = {"title_zh": headline_for_short, "series": _series,
                      "source_note": "幣圈報報整理"}
             _pick = choose_for_line("shorts", _spec)
+            _spec["overlay_techniques"] = _pick.get(
+                "overlay_techniques") or []
             technique_markup = technique_frames_html(
                 _spec, _pick["chart_type"], size=(760, 428),
                 layout=_pick["layout"],
@@ -947,6 +952,16 @@ body {{
 .short-stage.layout-quote_center .panel {{ top:36%; text-align:center; }}
 .short-stage.layout-full_bleed_caption .panel {{ top:auto; bottom:18%; }}
 .short-stage.layout-split_host_card .panel {{ top:46%; }}
+.short-stage.layout-data_card_bottom .panel {{ top:auto; bottom:16%; }}
+.short-stage.layout-vs_split .panel {{ top:22%; left:3%; right:3%; }}
+.short-stage.layout-vs_split .points {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }}
+.short-stage.layout-ranking_stack .panel {{ top:18%; left:10%; right:4%; }}
+.short-stage.layout-ranking_stack .points li {{ margin-left:calc(var(--i,0)*0px); border-left:6px solid #facc15; }}
+.short-stage.layout-timeline_vertical .panel {{ top:16%; left:14%; right:5%; border-left:4px solid #38bdf8; }}
+.short-stage.layout-checklist_stack .panel {{ top:30%; left:8%; right:8%; }}
+.short-stage.layout-checklist_stack .points li::before {{ display:inline-block !important; content:"✓ "; color:#34d399; }}
+.short-stage.layout-card_array_2x2 .panel {{ top:24%; left:4%; right:4%; }}
+.short-stage.layout-card_array_2x2 .points {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }}
 .short-technique {{ position:relative; width:100%; height:190px;
   margin:10px 0 4px; overflow:hidden; border-radius:16px; }}
 .short-technique img {{ position:absolute; inset:0; width:100%;
@@ -1374,5 +1389,7 @@ window.fitShortLayout = () => {{
     from media.presentation_capability import (
         record_line_episode_best_effort, taipei_now_key)
     record_line_episode_best_effort(
-        "shorts", taipei_now_key("shorts"), is_test=is_test)
+        "shorts", taipei_now_key("shorts"),
+        combos=[f"layout:{shorts_layout_variant}/shorts"],
+        is_test=is_test)
     return "short.mp4"

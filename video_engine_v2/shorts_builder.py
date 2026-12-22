@@ -96,7 +96,7 @@ def build_companion_short(
     timeline_json: str | Path,
     out_mp4: str | Path,
     hook_title: str = "幣圈報報｜今日最強數據反差",
-    hook_sub: str = "BTC 衝破 $47K・$3.13 億空單血洗！",
+    hook_sub: str = "今日關鍵數據一次看懂",
     cta_text: str = "完整 5 分鐘深度解析請點左下角正片 ▶",
     contact_sheet_path: str | Path | None = None,
     preferred_shots: list[str] | None = None,
@@ -175,7 +175,7 @@ def main() -> None:
     args = ap.parse_args()
 
     hook_title = "幣圈報報｜今日最強數據反差"
-    hook_sub = "BTC 衝破 $47K・$3.13 億空單血洗！"
+    hook_sub = "今日關鍵數據一次看懂"
     cta = "完整日報解析請點左下角正片 ▶"
     preferred = None
     if args.episode:

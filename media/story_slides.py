@@ -416,8 +416,8 @@ def resolve_story_visual_asset(slide, broll_path=None):
 def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12.0, coin_context='', line='story'):
     # 產線決定技巧子集（元素分類凍結原則）：好書深潛走 book 28 子集
     # （文字卡與右條列重複，不可出現），story/專題走 story 全集。
-    if line not in ("book", "story"):
-        raise ValueError(f"_slide_html 未知產線 {line!r}，可用 book/story")
+    if line not in ("book", "story", "beginner"):
+        raise ValueError(f"_slide_html 未知產線 {line!r}，可用 book/story/beginner")
     big = html.escape(slide["big"])
     overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
     emphasis_words = [
@@ -491,6 +491,8 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
                 "source_note": "幣圈報報整理",
             }
             _pick = choose_for_line(line, _spec)
+            _spec["overlay_techniques"] = _pick.get(
+                "overlay_techniques") or []
             chart_markup = (
                 '<div class="chart-visual">'
                 + technique_frames_html(

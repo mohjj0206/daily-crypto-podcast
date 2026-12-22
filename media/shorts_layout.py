@@ -166,7 +166,12 @@ def choose_shorts_layout(kind: str, history=None,
     for age, entry in enumerate(reversed(history or [])):
         weight = 1.0 / (age + 1)
         for combo in entry.get("combos") or []:
-            name = str(combo).split("/")[0]
+            # 版型以 layout:<name>/shorts 記入歷史（2026-12-22 早上
+            # 審計 C1：舊版讀技巧 combo 名，罰分恆 0 永遠選第一個）
+            raw = str(combo)
+            name = (raw[len("layout:"):].split("/")[0]
+                    if raw.startswith("layout:")
+                    else raw.split("/")[0])
             score[name] = score.get(name, 0.0) + weight
     ranked = sorted(
         options,

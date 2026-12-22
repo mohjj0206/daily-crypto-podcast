@@ -210,6 +210,7 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
                    "highlight": i == 0}
                   for i, n in enumerate(groups["share"][:3])]
         return {"chart_type": "bar_compare", "title_zh": "佔比對比",
+                "is_share": True,
                 "series": series, "source_note": source_note}
     if "amount" in groups:
         # 標籤只用每個數字自己的局部語境（context_zh）；整段關鍵字

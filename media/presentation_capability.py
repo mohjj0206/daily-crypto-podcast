@@ -119,7 +119,7 @@ def resolve_story_line(line=None) -> str:
     import os
     candidate = str(
         line or os.getenv("PRESENTATION_LINE", "")).strip().lower()
-    if candidate in ("book", "story"):
+    if candidate in ("book", "story", "beginner"):
         return candidate
     if os.getenv("MINI_STORY_PREBUILT_FILE", "").strip().upper() \
             == "BOOK_DEEP_DIVE.JSON":
@@ -259,13 +259,22 @@ def choose_for_line(line: str, spec: dict, history=None,
             _used_overlay = [c.split("/")[0] for c in
                              _PROCESS_USED.get(line) or []
                              if c.endswith("/overlay")]
+            # 資格 context 依產線帶入（2026-12-22 早上審計 C4/B附帶）：
+            # shorts 直式才選得到 9:16 框、laomo 才選得到老莫技巧；
+            # scene text 用 spec 真實標題/旁白，不再寫死空字串假情境。
+            _ctx = {"is_vertical": line == "shorts",
+                    "is_laomo": line == "laomo",
+                    "dual_host": line not in ("laomo", "tutorial",
+                                              "miaodong")}
             _overlay = choose_overlay_techniques(
                 history or [], count=1,
                 used_this_episode=_used_overlay,
-                scene={"scene_type": "chart", "text": "",
+                scene={"scene_type": spec.get("scene_type") or "chart",
+                       "text": str(spec.get("text")
+                                   or spec.get("title_zh") or ""),
                        "slide_title": spec.get("title_zh") or "",
-                       "speaker": "female"},
-                spec=spec)
+                       "speaker": spec.get("speaker") or "female"},
+                spec=spec, context=_ctx)
             pick["overlay_techniques"] = _overlay
             for _t in _overlay:
                 _PROCESS_USED[line].append(f"{_t}/overlay")
@@ -380,12 +389,15 @@ def technique_frames_html(spec: dict, technique: str,
                           size: tuple[int, int] = (1280, 720),
                           steps: int = 4, layout: str = "full",
                           fit: str = "contain",
-                          css_class: str = "technique-frames") -> str:
+                          css_class: str = "technique-frames",
+                          overlay_techniques=None) -> str:
     """HTML 線用：逐幀揭示的技巧圖堆疊（CSS 交叉淡化，末幀停留）。
 
     每幀 animation-delay 依序錯開，總揭示約 1.6s（≤2s 規則內）。
     回傳 markup 帶 data-technique 供 QA/測試查證技巧真的被用上。
     """
+    if overlay_techniques:
+        spec = {**spec, "overlay_techniques": list(overlay_techniques)}
     frames = render_technique_frames(spec, technique, size, steps,
                                      layout, fit)
     imgs = []
