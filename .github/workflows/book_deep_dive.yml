@@ -172,6 +172,10 @@ jobs:
           python -c "import shutil; print([shutil.which(n) for n in ('chromium','chromium-browser','google-chrome','google-chrome-stable')])"
           if [ "${{ steps.resolve_episode.outputs.episode_id }}" = "beginner_btc_04" ]; then python scripts/capture_max_ep04_screenshots.py; else python scripts/capture_max_official_screenshots.py; fi
 
+      - name: Claim-vs-screen screenshot gate (strict review, blocks delivery)
+        if: ${{ steps.resolve_episode.outputs.episode_id == 'beginner_btc_03' || steps.resolve_episode.outputs.episode_id == 'beginner_btc_04' }}
+        run: python scripts/claim_screenshot_gate.py "${{ steps.resolve_episode.outputs.episode_id }}"
+
       - name: Validate book research and complete narration before TTS
         id: preflight
         env:
