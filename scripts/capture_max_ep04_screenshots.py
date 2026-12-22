@@ -35,8 +35,8 @@ SHOTS = [
     ("supported_banks.png", H(32000023023), ["銀行","Bank"], ["銀行","Bank"], "MAX官方幫助中心「支援綁定銀行清單」"),
     ("deposit_help.png", H(32000026522), ["入金","deposit","Deposit"], ["入金","Deposit"], "MAX官方幫助中心「台幣入金教學」"),
     ("limits_help.png", H(32000032548), ["100,000","限額","limit"], ["100,000","限額"], "MAX官方幫助中心「台幣出入金限額」"),
-    ("trade_page.png", "https://max.maicoin.com/trades/usdttwd", ["USDT/TWD","USDT"], ["USDT/TWD","USDT"], "MAX官網USDT/TWD交易頁"),
-    ("fees_page.png", "https://max.maicoin.com/docs/fees", ["0.08","Maker","maker"], ["0.08%","0.08","Maker"], "MAX官網費率頁"),
+    ("trade_page.png", H(32000027338), ["限價","limit","Limit"], ["限價","Limit"], "MAX官方幫助中心「限價下單教學」"),
+    ("fees_page.png", H(32000026028), ["0.08","Maker","maker"], ["0.08%","0.08","Maker"], "MAX官方幫助中心「交易手續費」"),
     ("withdraw_help.png", H(32000029046), ["提領","出金","Withdraw"], ["提領","Withdraw"], "MAX官方幫助中心「台幣出金教學」"),
 ]
 
