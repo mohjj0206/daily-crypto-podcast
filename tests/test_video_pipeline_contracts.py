@@ -800,9 +800,15 @@ class SharedVideoPipelineContractTests(unittest.TestCase):
             self.assertIn("subtitle_window", source, path)
 
     def test_minimal_story_persists_main_subtitle_timeline_qa(self):
+        # 證據組裝抽到 media.story_qa_evidence（run 50941457994：補 ending
+        # CTA 證據）；契約改驗接線＋helper 內容，不再驗舊 inline dict 字面。
         source = Path("build_minimal_story.py").read_text(encoding="utf-8")
-        self.assertIn('"subtitle_timeline": subtitle_events', source)
-        self.assertIn('"subtitle_window"', source)
+        self.assertIn("extra=story_main_manifest_extra(", source)
+        self.assertIn("subtitle_timeline=subtitle_events", source)
+        helper = Path("media/story_qa_evidence.py").read_text(encoding="utf-8")
+        self.assertIn('"subtitle_timeline": subtitle_timeline', helper)
+        self.assertIn('"subtitle_window"', helper)
+        self.assertIn('"ending"', helper)
 
     def test_optional_dca_data_and_chart_failures_do_not_block_daily_episode(self):
         source = Path("build_and_upload.py").read_text(encoding="utf-8")
