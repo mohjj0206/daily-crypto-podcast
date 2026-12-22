@@ -1,0 +1,261 @@
+"""嚴格審查鐵則閘門（Mo 2026-12-22 12:28 CST 明令）。
+
+規則（所有產線：日報／喵懂幣圈／好書深潛／新手10堂課／引流與獨立
+Shorts／日常生活 Shorts／老莫段）：
+
+- 交付／公開前必須整片逐幕親眼看完、聽完；抽幀、量測、QA 分數、
+  程式 log 都不算驗證，不得代替眼睛與耳朵。
+- 逐幕核對「宣稱 vs 畫面」：旁白／字幕／圖卡說是真實截圖、官方
+  畫面，該幕畫面就必須真的出現且可辨識；stock 素材、示意圖、
+  自製圖卡不得冒充真實截圖。宣稱與畫面不符即不合格，屬說謊等級
+  錯誤（教訓：2026-12-22 新手第 4 堂字幕寫「畫面這張是 MAX 官網
+  交易頁的真實截圖」，畫面卻是筆電咖啡 stock 圖）。
+- 每支成品附逐幕證據清單（幕號／時間、宣稱、實際畫面、截圖證據、
+  通過與否）；沒有證據清單不得宣稱自檢 OK、不得交付、不得公開。
+- 不合格一律擋交付／擋公開，自己重做或修復後重新整片逐幕審查。
+
+程式化落實（本模組，docs/STRICT_REVIEW_GATE.md 為完整規格）：
+
+1. 宣稱真實／官方截圖的幕，素材來源類別必須是 official_screenshot，
+   否則 claim_vs_visual_mismatch 硬擋。類別欄位認
+   source_category／asset_category／material_category／category／
+   source_kind／asset_source（值正規化後須等於 official_screenshot）；
+   media_source=library、provider=Pixabay 等 stock 來源一律不算。
+   只掃旁白／字幕／標題欄位，不掃 research_notes／source_note
+   （那裡寫「不得冒充真實截圖」是規則文字，不是對觀眾的宣稱）。
+2. 證據清單缺失／不完整／有幕未通過／審查方式不是整片看完聽完
+   （full_watch_listen），擋 publish_ready 與公開。抽幀量測
+   （frame_sampling／measurement／qa_score／log）寫進
+   review_method 直接不合格。
+3. QA not_checked 不得 publish：主片 production_quality_audit 任一
+   維度 not_checked 即硬擋（scripts/orchestrator.py 接線，不再只擋
+   核心維度白名單）。
+
+test_mode 預覽是「做審查用的片」，不是交付／公開：
+require_publish_ready 在 TEST_MODE 下只豁免證據清單缺失類理由
+（比照人工試聽待辦），宣稱不符與逐幕未通過照擋。
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+OFFICIAL_SCREENSHOT = "official_screenshot"
+
+# 對觀眾的截圖宣稱：真實截圖／官方（…）截圖／官網（…）截圖／官方畫面。
+_CLAIM_RE = re.compile(
+    r"真實截圖|官方[^，。；、]{0,12}截圖|官網[^，。；、]{0,12}截圖"
+    r"|官方畫面|真實畫面|官方頁面截圖|實拍截圖")
+# 否定宣稱不算宣稱：「不是真實截圖」「並非官方截圖」「不得冒充真實截圖」。
+_NEGATED_CLAIM_RE = re.compile(
+    r"(?:不是|並非|非|不得冒充|不要冒充|不可冒充|並不是)"
+    r"[^，。；、]{0,6}?(?:真實截圖|官方[^，。；、]{0,12}截圖"
+    r"|官網[^，。；、]{0,12}截圖|官方畫面|真實畫面)")
+
+_NARRATION_KEYS = (
+    "anchor_text", "narration_text", "narration", "text", "subtitle",
+    "caption", "title", "headline", "claim", "spoken_text",
+)
+_CATEGORY_KEYS = (
+    "source_category", "asset_category", "material_category",
+    "category", "source_kind", "asset_source",
+)
+# 明確的非官方截圖來源：出現即判定不是 official_screenshot。
+_STOCK_SOURCE_VALUES = frozenset({
+    "library", "stock", "pixabay", "pexels", "unsplash", "wikimedia",
+    "commons", "ai_generated", "generated", "illustration", "diagram",
+    "示意圖", "自製圖卡", "info_card", "slide", "broll",
+})
+
+FULL_REVIEW_METHODS = frozenset({
+    "full_watch_listen", "full_watch_and_listen", "watched_entire_video",
+    "整片逐幕看完聽完", "整片看完聽完",
+})
+NON_REVIEW_METHODS = frozenset({
+    "frame_sampling", "frame_sample", "measurement", "qa_score",
+    "log", "log_only", "抽幀", "量測", "抽幀量測",
+})
+
+
+def claims_real_screenshot(text) -> bool:
+    """旁白／字幕文字是否向觀眾宣稱畫面是真實／官方截圖。"""
+    cleaned = _NEGATED_CLAIM_RE.sub("", str(text or ""))
+    return bool(_CLAIM_RE.search(cleaned))
+
+
+def _normalize_category(value) -> str:
+    return re.sub(r"[\s\-]+", "_", str(value or "").strip().lower())
+
+
+def asset_source_category(scene) -> str:
+    """幕／素材的來源類別；無正式類別欄位時回傳可辨識的 stock 來源或空字串。"""
+    if not isinstance(scene, dict):
+        return ""
+    nested = []
+    for key in ("asset", "material", "visual", "media"):
+        if isinstance(scene.get(key), dict):
+            nested.append(scene[key])
+    for source in [scene] + nested:
+        for key in _CATEGORY_KEYS:
+            value = _normalize_category(source.get(key))
+            if value:
+                return value
+    # 沒有正式類別：media_source／provider 若是 stock 來源，據實回報，
+    # 讓宣稱核對擋下並在理由裡看得出實際來源（第 4 堂教訓形狀）。
+    for source in [scene] + nested:
+        metadata = source.get("library_metadata")
+        if isinstance(metadata, dict):
+            provider = _normalize_category(metadata.get("provider"))
+            if provider:
+                return provider
+        for key in ("media_source", "provider", "type"):
+            value = _normalize_category(source.get(key))
+            if value in _STOCK_SOURCE_VALUES:
+                return value
+    return ""
+
+
+def scene_claim_reasons(scenes, pipeline: str = "") -> list[str]:
+    """逐幕「宣稱 vs 畫面」核對：宣稱真實截圖但素材非 official_screenshot 擋。"""
+    reasons = []
+    for index, scene in enumerate(scenes or []):
+        if not isinstance(scene, dict):
+            continue
+        narration = " ".join(
+            str(scene.get(key) or "") for key in _NARRATION_KEYS)
+        if not claims_real_screenshot(narration):
+            continue
+        category = asset_source_category(scene)
+        if category != OFFICIAL_SCREENSHOT:
+            where = scene.get("id") or (
+                f"{pipeline}[{index}]" if pipeline else f"scene[{index}]")
+            reasons.append(
+                f"claim_vs_visual_mismatch:{where}:"
+                f"宣稱真實／官方截圖，素材來源類別="
+                f"{category or '(未標記)'}，必須為 {OFFICIAL_SCREENSHOT}")
+    return reasons
+
+
+def evidence_reasons(evidence) -> list[str]:
+    """逐幕證據清單完整性；空 list＝通過。缺失／不完整一律回理由（fail-closed）。"""
+    if evidence is None or evidence == {} or evidence == "":
+        return ["strict_review_evidence_missing:"
+                "缺逐幕證據清單（整片逐幕看完聽完的幕號／時間、宣稱、"
+                "實際畫面、截圖證據、通過與否），不得 publish_ready／公開"]
+    if isinstance(evidence, str):
+        loaded = load_evidence_file(evidence)
+        if loaded is None:
+            return [f"strict_review_evidence_missing:"
+                    f"證據清單檔不存在或無法解析：{evidence}"]
+        evidence = loaded
+    if not isinstance(evidence, dict):
+        return ["strict_review_evidence_missing:證據清單不是物件"]
+    reasons = []
+    method = _normalize_category(evidence.get("review_method"))
+    if method in NON_REVIEW_METHODS or method not in FULL_REVIEW_METHODS:
+        reasons.append(
+            "strict_review_not_full_watch_listen:"
+            f"review_method={evidence.get('review_method')!r}，"
+            "必須整片逐幕親眼看完聽完（full_watch_listen）；"
+            "抽幀、量測、QA 分數、log 不算驗證")
+    if evidence.get("watched_entire_video") is not True:
+        reasons.append("strict_review_not_full_watch_listen:"
+                       "watched_entire_video 未確認整片看完")
+    if evidence.get("listened_entire_video") is not True:
+        reasons.append("strict_review_not_full_watch_listen:"
+                       "listened_entire_video 未確認整片聽完")
+    scenes = evidence.get("scenes")
+    if not isinstance(scenes, list) or not scenes:
+        reasons.append("strict_review_evidence_missing:"
+                       "證據清單 scenes 為空，沒有逐幕紀錄")
+        return reasons
+    for index, scene in enumerate(scenes):
+        if not isinstance(scene, dict):
+            reasons.append(
+                f"strict_review_scene_incomplete:scene[{index}] 不是物件")
+            continue
+        missing = [key for key in
+                   ("claim", "actual_visual", "screenshot_evidence")
+                   if not str(scene.get(key) or "").strip()]
+        if scene.get("scene") is None and not str(
+                scene.get("time") or "").strip():
+            missing.append("scene/time")
+        if missing:
+            reasons.append(
+                f"strict_review_scene_incomplete:scene[{index}] "
+                f"缺 {','.join(missing)}")
+        if scene.get("passed") is not True:
+            reasons.append(
+                f"strict_review_scene_failed:scene[{index}] "
+                "未通過或未標記 passed=true，不合格擋交付／公開")
+    return reasons
+
+
+def load_evidence_file(path, base_dir: str = ""):
+    """讀證據清單 JSON 檔；不存在／解析失敗回 None（呼叫端 fail-closed）。"""
+    candidates = [str(path or "")]
+    if base_dir and candidates[0] and not os.path.isabs(candidates[0]):
+        candidates.insert(0, os.path.join(base_dir, candidates[0]))
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            try:
+                with open(candidate, encoding="utf-8") as handle:
+                    value = json.load(handle)
+                return value if isinstance(value, dict) else None
+            except (OSError, ValueError):
+                return None
+    return None
+
+
+def resolve_evidence(value, base_dir: str = ""):
+    """manifest／bundle 的證據欄位正規化：dict 原樣、路徑字串讀檔、其餘 None。"""
+    if isinstance(value, dict) and value:
+        return value
+    if isinstance(value, str) and value.strip():
+        return load_evidence_file(value.strip(), base_dir) or value.strip()
+    return None
+
+
+def strict_review_reasons(*, scenes=None, evidence=None,
+                          pipeline: str = "") -> list[str]:
+    """宣稱核對＋證據清單的全部理由。"""
+    return (scene_claim_reasons(scenes, pipeline)
+            + evidence_reasons(evidence))
+
+
+def enforce_strict_review_gate(scenes=None, evidence=None, *,
+                               pipeline: str = "",
+                               privacy: str = "public") -> list[str]:
+    """回傳 reasons；宣稱不符一律擋（說謊等級），其餘理由公開時擋、
+    不公開驗收版警告放行（比照圖卡意義閘門裁決方式）。"""
+    reasons = strict_review_reasons(
+        scenes=scenes, evidence=evidence, pipeline=pipeline)
+    if not reasons:
+        return reasons
+    message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
+               + "；".join(reasons))
+    claim_mismatch = any(
+        reason.startswith("claim_vs_visual_mismatch") for reason in reasons)
+    if claim_mismatch or str(privacy or "").strip().lower() == "public":
+        raise RuntimeError(message + "（擋交付／公開）")
+    print(message + "（不公開驗收放行，公開前必須補證據清單）")
+    return reasons
+
+
+def bundle_block_reasons(bundle, privacy: str,
+                         base_dir: str = "") -> list[str]:
+    """publish bundle 公開複核：證據清單缺失／宣稱不符都擋公開（fail-closed）。"""
+    if str(privacy or "").strip().lower() != "public":
+        return []
+    if not isinstance(bundle, dict):
+        return ["strict_review_evidence_missing:bundle 不是物件"]
+    reasons = [str(r) for r in bundle.get("strict_review_reasons") or []]
+    evidence = resolve_evidence(
+        bundle.get("strict_review_evidence")
+        or bundle.get("strict_review_evidence_path"), base_dir)
+    reasons += evidence_reasons(evidence)
+    scenes = (bundle.get("scene_claims") or bundle.get("scenes")
+              or bundle.get("assets"))
+    reasons += scene_claim_reasons(scenes, "bundle")
+    return reasons
