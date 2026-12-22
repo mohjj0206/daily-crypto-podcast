@@ -13,6 +13,19 @@ from media.story_qa_evidence import story_main_manifest_extra
 from media.production_quality_audit import audit_production_quality, check_ending_cta
 from scripts.orchestrator import _collect_hard_failures
 
+
+# 嚴格審查鐵則（Mo 2026-12-22 12:28）：非核心量測維度 not_checked
+# 須有整片逐幕證據清單覆蓋，否則 qa_dimensions_not_checked 硬擋。
+STRICT_REVIEW_EVIDENCE = {
+    "schema_version": 1, "reviewer": "test",
+    "review_method": "full_watch_listen",
+    "watched_entire_video": True, "listened_entire_video": True,
+    "scenes": [{"scene": 1, "time": "00:00-00:10", "claim": "開場宣稱",
+                "actual_visual": "畫面與宣稱一致",
+                "screenshot_evidence": "evidence/scene01.png",
+                "passed": True}],
+}
+
 CORE_DIMENSIONS = {
     "subtitle_timeline_integrity", "narration_timing_alignment",
     "narration_subtitle_content", "narration_slide_content",
@@ -96,11 +109,23 @@ class BookQaEndingEvidenceTests(unittest.TestCase):
         self.assertEqual(not_checked_core, [], audit["not_checked_dimensions"])
         self.assertEqual(
             audit["dimensions"]["ending_cta"]["status"], "passed")
+        # 無逐幕證據：not_checked 維度硬擋（嚴格審查鐵則）。
+        hard_no_evidence = _collect_hard_failures(
+            main_output={"status": "passed"}, outputs={}, shorts=None,
+            audio_qa={}, mastering_summary=None,
+            quality_audits={"main": audit},
+            post_render_status=audit["status"],
+        )
+        self.assertIn(
+            "qa_dimensions_not_checked",
+            [item["code"] for item in hard_no_evidence], hard_no_evidence)
+        # 有整片逐幕證據且核心維度全查：閘門不擋。
         hard = _collect_hard_failures(
             main_output={"status": "passed"}, outputs={}, shorts=None,
             audio_qa={}, mastering_summary=None,
             quality_audits={"main": audit},
             post_render_status=audit["status"],
+            strict_review=STRICT_REVIEW_EVIDENCE,
         )
         self.assertNotIn(
             "qa_dimensions_not_checked", [item["code"] for item in hard], hard)
