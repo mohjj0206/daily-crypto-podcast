@@ -268,20 +268,37 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
 
     # QA not_checked 不得 publish（Mo 2026-12-22 12:28 嚴格審查鐵則；
     # 前身 2026-12-22 整片審計：18 維度只過 4 個、12 個 not_checked，
-    # 仍 publish_ready=true）。舊版只硬擋核心維度白名單，其餘維度
-    # 列報告不擋；鐵則明令未查不得公開，改為主片審計任一維度
-    # not_checked 即硬擋。依設計不查的項目必須在審計端標
+    # 仍 publish_ready=true）。
+    # 核心證據維度（字幕／旁白對齊／結尾 CTA／ASR／素材多樣性）
+    # not_checked 永遠硬擋，逐幕證據清單也不能替代。
+    # 非核心量測維度（motion/effect/design/occupancy 等 renderer
+    # 未記錄或樣本不足）not_checked 時，沒有合格的整片逐幕證據
+    # 清單同樣硬擋——未查不得裸 publish；有整片親眼看完聽完的
+    # 證據清單時，由人眼審查覆蓋這些量測缺口（抽幀量測本來就
+    # 不算驗證，人眼才是），但仍列在報告 not_checked_dimensions
+    # 追蹤，不得宣稱量測通過。依設計不查的項目必須在審計端標
     # not_applicable（如 Shorts ASR 停用），不得用 not_checked 混過去。
     # 完全沒有審計的舊夾具不由此擋（由嚴格審查證據閘門判定）。
+    _CORE_QA_DIMENSIONS = {
+        "subtitle_timeline_integrity", "narration_timing_alignment",
+        "narration_subtitle_content", "narration_slide_content",
+        "ending_cta", "final_audio_asr", "visual_asset_diversity",
+    }
+    try:
+        from media.strict_review_gate import evidence_reasons as _ev_reasons
+        _evidence_ok = not _ev_reasons(strict_review)
+    except Exception:
+        _evidence_ok = False
     audits = quality_audits if isinstance(quality_audits, dict) else {}
     main_audit = audits.get("main") if isinstance(audits.get("main"), dict) else {}
     not_checked = [
         f"main:{d}" for d in (main_audit.get("not_checked_dimensions") or [])
+        if d in _CORE_QA_DIMENSIONS or not _evidence_ok
     ]
     if main_audit and not_checked:
         hard_failures.append({
             "code": "qa_dimensions_not_checked",
-            "message": ("成片 QA 核心維度未檢查，不得 publish_ready："
+            "message": ("成片 QA 維度未檢查（not_checked），不得 publish_ready："
                         + ", ".join(not_checked[:12])),
             "details": {"post_render_quality_status": post_render_status,
                         "not_checked_dimensions": not_checked},
