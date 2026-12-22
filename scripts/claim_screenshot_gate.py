@@ -47,5 +47,60 @@ def main(episode_id):
         print("FAIL", x)
     return 1 if failures else 0
 
+
+# --- 第5堂（OKX）接線（2026-12-22）：官方範例圖宣稱必須對位官方圖檔 ---
+EP05_OFFICIAL_DIR = "beginner_ep05/"
+EP05_CLAIM_RE = re.compile(r"官方(幫助中心)?範例圖|官方範例|OKX 官方")
+FORBIDDEN_PHOTO_RE = re.compile(r"max|referral|invite|qr", re.I)
+
+def main_ep05():
+    root = pathlib.Path.cwd()
+    script = root / "video_engine_v2/beginner_ep05_script.json"
+    if not script.exists():
+        print("gate FAIL: beginner_ep05_script.json 不存在"); return 1
+    beats = json.loads(script.read_text(encoding="utf-8")).get("beats", [])
+    failures, claims = [], 0
+    for b in beats:
+        text = " ".join(str(b.get(k) or "") for k in ("tts", "display_sub", "title"))
+        photo = b.get("photo") or ""
+        if photo and FORBIDDEN_PHOTO_RE.search(photo):
+            failures.append(f"{b.get('id')} 禁用素材圖上片（MAX/推薦碼/QR）: {photo}")
+        # 邀請碼只准數字：code 欄位純英數、不得帶連結/QR/圖片
+        code = str(b.get("code") or "")
+        if code:
+            if not re.fullmatch(r"[A-Za-z0-9]+", code):
+                failures.append(f"{b.get('id')} 邀請碼不是純數字串: {code!r}")
+            if photo or b.get("qr") or "http" in text:
+                failures.append(f"{b.get('id')} 邀請碼幕帶連結/QR/圖片，違反只填數字")
+        if not EP05_CLAIM_RE.search(text):
+            continue
+        # 只有宣稱畫面是官方範例圖的幕才要求 photo；b002 是全片預告句（dual host）
+        if b.get("shot_type") not in ("ui_official", "max_ui", "ui_callout"):
+            continue
+        claims += 1
+        problems = []
+        if not photo.startswith(EP05_OFFICIAL_DIR):
+            problems.append(f"素材 {photo or '(無)'} 不在官方範例圖目錄 {EP05_OFFICIAL_DIR}")
+        else:
+            p = root / "assets" / photo
+            if not p.exists() or p.stat().st_size <= 20000:
+                problems.append("官方範例圖檔不存在或過小")
+        src = str(b.get("source_url") or "")
+        if "okx.com" not in src:
+            problems.append(f"source_url 不是 OKX 官方: {src or '(無)'}")
+        if problems:
+            failures.append(f"{b.get('id')} 宣稱官方範例圖: {'; '.join(problems)}")
+    # 說明欄：邀請碼只數字、無邀請連結/QR、無 MAX 推薦圖字樣
+    desc_path = root / "video_engine_v2/beginner_ep05_description.txt"
+    if desc_path.exists():
+        desc = desc_path.read_text(encoding="utf-8")
+        if re.search(r"okx\.com/(join|invite|referral)|qr\s*code|掃碼|掃描.*註冊", desc, re.I):
+            failures.append("說明欄含邀請連結/QR，違反只填數字")
+    print(f"claim_screenshot_gate ep05: {claims} 處官方範例圖宣稱, {len(failures)} 處不合格")
+    for x in failures:
+        print("FAIL", x)
+    return 1 if failures else 0
+
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"))
+    _ep = sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"
+    raise SystemExit(main_ep05() if _ep in ("beginner_btc_05", "ep05", "EP105") else main(_ep))
