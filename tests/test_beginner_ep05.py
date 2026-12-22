@@ -19,4 +19,27 @@ class TestEp05(unittest.TestCase):
         src=Path("video_engine_v2/build_beginner_ep05_main.py").read_text()
         self.assertIn("AZURE_SPEECH_KEY",src); self.assertNotIn("zh-CN-",src)
         self.assertNotIn("asetrate",src)
+
+    def test_claim_gate_ep05_and_referral_digits_only(self):
+        import re, subprocess, sys
+        r=subprocess.run([sys.executable,"scripts/claim_screenshot_gate.py","beginner_btc_05"],capture_output=True,text=True)
+        self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+        self.assertIn("15 處官方範例圖宣稱",r.stdout)
+        d=json.loads(Path("video_engine_v2/beginner_ep05_script.json").read_text(encoding="utf-8"))
+        for b in d["beats"]:
+            self.assertNotRegex(b.get("photo") or "",r"(?i)max|referral|invite|qr")
+            if b.get("code"):
+                self.assertRegex(b["code"],r"^[A-Za-z0-9]+$")
+                self.assertFalse(b.get("photo"))
+        desc=Path("video_engine_v2/beginner_ep05_description.txt").read_text(encoding="utf-8")
+        self.assertNotRegex(desc,r"(?i)okx\.com/(join|invite|referral)|qr\s*code")
+    def test_strict_evidence_wiring(self):
+        render=Path(".github/workflows/beginner_ep05_render.yml").read_text()
+        self.assertIn("claim_screenshot_gate.py beginner_btc_05",render)
+        self.assertIn("strict_review_evidence_beginner_ep05.json",render)
+        up=Path(".github/workflows/beginner_ep05_upload_v2.yml").read_text()
+        self.assertIn("beginner_ep05_strict_evidence.json",up)
+        self.assertIn("evidence_reasons",up)
+        builder=Path("video_engine_v2/build_beginner_ep05_main.py").read_text()
+        self.assertIn("strict_review_evidence_beginner_ep05.json",builder)
 if __name__=="__main__": unittest.main()
