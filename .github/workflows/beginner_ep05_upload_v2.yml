@@ -28,6 +28,28 @@ jobs:
           run-id: ${{ inputs.render_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ep05_artifact
+      - name: Strict review evidence gate (fail-closed)
+        env:
+          RENDER_RUN_ID: ${{ inputs.render_run_id }}
+        run: |
+          python3 scripts/claim_screenshot_gate.py beginner_btc_05
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, '.')
+          from media.strict_review_gate import evidence_reasons
+          path = 'video_engine_v2/beginner_ep05_strict_evidence.json'
+          try:
+              ev = json.load(open(path, encoding='utf-8'))
+          except Exception as e:
+              raise SystemExit(f'strict evidence missing/unreadable: {e}')
+          if str(ev.get('render_run_id')) != os.environ['RENDER_RUN_ID']:
+              raise SystemExit('strict evidence render_run_id mismatch: '
+                               f"{ev.get('render_run_id')} != {os.environ['RENDER_RUN_ID']}")
+          reasons = evidence_reasons(ev)
+          if reasons:
+              raise SystemExit('strict review gate FAIL: ' + '; '.join(reasons))
+          print(f"strict review gate PASS: {len(ev.get('scenes') or [])} scenes")
+          PY
       - name: Build description with chapters
         run: |
           python3 - <<'PY'
