@@ -1,0 +1,1143 @@
+{
+  "episode": "比特幣新手10堂課 第8堂",
+  "topic": "CoolWallet 冷錢包設定與助記詞備份：開箱、藍牙配對、建立錢包、抄寫驗證、保管原則",
+  "hook_beats": 2,
+  "beats": [
+    {
+      "id": "b001",
+      "speaker": "cat",
+      "tts": "比特幣買好了，全部放在交易所，你睡得著嗎？冷錢包買回來了，助記詞到底要怎麼抄、怎麼藏，抄錯一步會不會整筆錢都找不回來？",
+      "display_sub": "冷錢包設定＋助記詞備份，抄錯怎麼辦？",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "冷錢包設定＋助記詞備份，抄錯怎麼辦？",
+      "chapter": "開場 Hook"
+    },
+    {
+      "id": "b002",
+      "speaker": "dog",
+      "tts": "今天用 CoolWallet 官網產品圖和官方幫助中心範例圖，一步一步走完開箱、配對、建立錢包和助記詞備份，最後給你四個檢查點；先說清楚，選 CoolWallet 是老莫的個人經驗分享，不是推薦，也不是推銷。",
+      "display_sub": "CoolWallet 設定教學：官方圖＋範例圖",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "CoolWallet 設定教學：官方圖＋範例圖"
+    },
+    {
+      "id": "b003",
+      "speaker": "cat",
+      "tts": "歡迎來到幣圈報報比特幣新手十堂課第八堂，我是以太喵，他是比特汪，今天把比特幣的鑰匙，搬回自己手上。",
+      "display_sub": "比特幣新手10堂課・第8堂",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "比特幣新手10堂課・第8堂",
+      "chapter": "固定片頭"
+    },
+    {
+      "id": "b004",
+      "speaker": "cat",
+      "tts": "第一步，先講清楚為什麼用冷錢包，還有為什麼老莫選這一張。好話壞話都先講，不藏。",
+      "display_sub": "STEP 1 為什麼冷錢包？先講清楚",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 1 為什麼用冷錢包",
+      "ch_num": "STEP 1",
+      "ch_title": "為什麼用冷錢包",
+      "ch_subtitle": "STEP 1 為什麼冷錢包？先講清楚",
+      "progress_frac": 0.14285714285714285
+    },
+    {
+      "id": "b005",
+      "speaker": "dog",
+      "tts": "交易所的幣，本質上是平台幫你保管，你拿的是帳號密碼；冷錢包是私鑰離線放在卡片裡，鑰匙在你自己手上。方便和自己保管，兩個都要付出代價。",
+      "display_sub": "交易所代管 vs 私鑰自己保管",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "compare",
+      "rows": [
+        "交易所：平台代管，你拿帳號",
+        "冷錢包：私鑰離線，鑰匙在你手上",
+        "自己保管，責任也回到自己"
+      ],
+      "title": "鑰匙在誰手上？",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+      "cols": [
+        {
+          "head": "放交易所",
+          "lines": [
+            "平台幫你保管",
+            "帳號被盜就危險",
+            "操作方便",
+            "鑰匙不在你手上"
+          ]
+        },
+        {
+          "head": "放冷錢包",
+          "lines": [
+            "私鑰離線在卡裡",
+            "助記詞要自己藏好",
+            "轉帳多一道確認",
+            "鑰匙在你手上"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b006",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是藍色卡面的 CoolWallet Pro 正面，旁邊是卡片背面，背面有一塊小螢幕，配對和確認時會顯示資訊。",
+      "display_sub": "CoolWallet 官方產品圖：Pro 正面與背面",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/01-pro-front-back.jpg",
+      "callout_box": [
+        0.5,
+        0.26,
+        0.8,
+        0.84
+      ],
+      "points": [
+        "紅框：Pro 卡片正面",
+        "左邊是卡片背面",
+        "背面有小螢幕"
+      ],
+      "title": "CoolWallet 官方產品圖：Pro 正面與背面",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b007",
+      "speaker": "dog",
+      "tts": "為什麼選它？官網中文首頁寫著自二零一四年致力於冷錢包，還有「0 被駭紀錄」。這是官網自己的宣稱，老莫看重的是它做得久、卡片好帶，不是聽到零就閉著眼睛買。",
+      "display_sub": "官網宣稱：自2014年、「0 被駭紀錄」",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "bignumber",
+      "rows": [
+        "官網原文：「0 被駭紀錄」",
+        "自 2014 年做冷錢包",
+        "這是官網宣稱，不是保證"
+      ],
+      "title": "官網宣稱，先看清楚",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+      "code": "0 被駭紀錄",
+      "big_label": "官網中文首頁宣稱 · 自 2014 年"
+    },
+    {
+      "id": "b008",
+      "speaker": "cat",
+      "tts": "重點來了：「0 被駭紀錄」是官網宣稱，不保證永遠安全。任何品牌都一樣，過去沒出事，不等于未來不會出事，這句話先刻在腦子裡。",
+      "display_sub": "「0 被駭紀錄」不保證永遠安全",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "「0 被駭紀錄」不保證永遠安全"
+    },
+    {
+      "id": "b009",
+      "speaker": "dog",
+      "tts": "誠實交代一件事：官網公告二零二六年十一月十一日，內部資料系統發生未授權存取。官網說不影響硬體錢包、助記詞、私鑰和資產，可能涉及的是錢包地址、卡片識別碼這類資訊。",
+      "display_sub": "2026-11-11 官網公告：內部資料系統未授權存取",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "2026-11-11 內部系統未授權存取",
+        "官網稱不影響錢包／助記詞／私鑰",
+        "可能涉及地址、卡片識別碼"
+      ],
+      "title": "該講的資安事件要講",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b010",
+      "speaker": "cat",
+      "tts": "所以正確的講法是：官網宣稱硬體錢包「0 被駭紀錄」，但公司內部系統出過未授權存取事件。範圍分清楚，你才有辦法自己判斷要不要用。",
+      "display_sub": "硬體宣稱與公司事件，範圍要分清",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "硬體宣稱與公司事件，範圍要分清"
+    },
+    {
+      "id": "b011",
+      "speaker": "dog",
+      "tts": "這種好話壞話都講的頻道，順手訂閱幣圈報報。後面設定每一步，我們都照官方說明走，不跳步、不腦補。",
+      "display_sub": "好話壞話都講｜順手訂閱幣圈報報",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "好話壞話都講｜順手訂閱幣圈報報"
+    },
+    {
+      "id": "b012",
+      "speaker": "dog",
+      "tts": "第二步，開箱清點。東西少一樣先不要設定，助記詞小卡不在，後面就沒辦法好好備份。",
+      "display_sub": "STEP 2 開箱清點：四樣東西到齊",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 2 開箱先清點",
+      "ch_num": "STEP 2",
+      "ch_title": "開箱先清點",
+      "ch_subtitle": "STEP 2 開箱清點：四樣東西到齊",
+      "progress_frac": 0.2857142857142857
+    },
+    {
+      "id": "b013",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方包裝內含圖拼合，四格依序是卡片、充電器套組、助記詞小卡和入門指南，紅框是助記詞小卡那一格，今天的主角就是它。",
+      "display_sub": "CoolWallet 官方包裝內含圖：四樣東西",
+      "source_url": "https://www.coolwallet.io/zh/products/coolwallet-pro-pizza-day-x-retro-red-by-winnie-tsai",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/03-box-contents.jpg",
+      "callout_box": [
+        0.02,
+        0.52,
+        0.48,
+        0.98
+      ],
+      "points": [
+        "卡片 x1、充電器套組 x1",
+        "紅框：助記詞小卡 x2",
+        "入門指南 x1"
+      ],
+      "title": "CoolWallet 官方包裝內含圖：四樣東西",
+      "source_label": "CoolWallet 官方包裝內含圖（拼合）",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b014",
+      "speaker": "dog",
+      "tts": "官方包裝清單再唸一次：CoolWallet Pro 一張、充電器套組一組、入門指南一張、助記詞小卡兩張。兩張小卡是讓你備份用的，不是叫你兩張都寫同一份到處放。",
+      "display_sub": "包裝：卡x1、充電器、指南、助記詞小卡x2",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "CoolWallet Pro x1",
+        "充電器套組 x1、入門指南 x1",
+        "助記詞小卡 x2"
+      ],
+      "title": "包裝清單對一次",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b015",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是單獨一張 Pro 卡片，信用卡大小，藍色卡面印著 CoolWallet Pro，薄薄一張，放皮夾不佔位置。",
+      "display_sub": "CoolWallet 官方產品圖：信用卡大小的 Pro",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/02-pro-card.jpg",
+      "callout_box": [
+        0.28,
+        0.16,
+        0.82,
+        0.64
+      ],
+      "points": [
+        "紅框：Pro 卡片",
+        "信用卡大小",
+        "放皮夾不佔位置"
+      ],
+      "title": "CoolWallet 官方產品圖：信用卡大小的 Pro",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b016",
+      "speaker": "dog",
+      "tts": "開箱先看包裝有沒有被拆過的痕跡。封條怪怪的、卡片有刮痕，先停下來找官方客服，不要硬著頭皮設定下去。",
+      "display_sub": "包裝被拆過先停，找官方客服",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "包裝被拆過先停，找官方客服"
+    },
+    {
+      "id": "b017",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片插在充電座上充電的樣子。第一次設定前先充飽電，設定到一半沒電，是最不必要的驚嚇。",
+      "display_sub": "CoolWallet 官方產品圖：卡片插充電座",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/04-charger.jpg",
+      "callout_box": [
+        0.2,
+        0.18,
+        0.6,
+        0.82
+      ],
+      "points": [
+        "紅框：卡片＋充電座",
+        "設定前先充飽電",
+        "避免中途沒電"
+      ],
+      "title": "CoolWallet 官方產品圖：卡片插充電座",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b018",
+      "speaker": "dog",
+      "tts": "設定前準備三樣東西就好：充飽電的卡片、一支裝好官方 App 的手機、還有助記詞小卡加一支筆。環境要安靜、沒人看，抄助記詞不要趕時間。",
+      "display_sub": "準備：卡片、手機 App、助記詞小卡＋筆",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "flow",
+      "rows": [
+        "卡片先充飽電",
+        "手機裝官方 App",
+        "小卡加筆，環境安靜沒人看"
+      ],
+      "title": "設定前準備好",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b019",
+      "speaker": "cat",
+      "tts": "比特汪你是不是想先拍照打卡？不行。從現在開始，卡片畫面、助記詞、配對碼，通通不拍照、不上傳，這是今天的第一條紀律。",
+      "display_sub": "不拍照、不上傳，今天第一條紀律",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "不拍照、不上傳，今天第一條紀律"
+    },
+    {
+      "id": "b020",
+      "speaker": "cat",
+      "tts": "第三步，藍牙配對。手機和卡片先認識彼此，順序照官方幫助中心，一步都不要跳。",
+      "display_sub": "STEP 3 藍牙配對：照官方順序",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 3 藍牙配對",
+      "ch_num": "STEP 3",
+      "ch_title": "藍牙配對",
+      "ch_subtitle": "STEP 3 藍牙配對：照官方順序",
+      "progress_frac": 0.42857142857142855
+    },
+    {
+      "id": "b021",
+      "speaker": "dog",
+      "tts": "配對順序先看全貌：下載 CoolWallet App，選 Setup my CoolWallet Pro 或 S，按卡片一到兩秒開機，選你的卡號按 Pair，輸入卡面配對碼，最後按卡片確認。",
+      "display_sub": "配對：App → 開機 → Pair → 配對碼 → 按卡確認",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "flow",
+      "rows": [
+        "下載 App，選 Setup my CoolWallet",
+        "按卡 1-2 秒開機，選卡號 Pair",
+        "輸入卡面配對碼，按卡確認"
+      ],
+      "title": "配對六步驟全貌",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b022",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是手拿的 Pro 卡片，左邊是手機上的 App 首頁。配對就是讓這支手機和這張卡，透過藍牙安全地連起來。",
+      "display_sub": "CoolWallet 官方產品圖：手機 App 與卡片",
+      "source_url": "https://www.coolwallet.io/blogs/help-center/pair-coolwallet-card-bluetooth",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/05-phone-card.jpg",
+      "callout_box": [
+        0.6,
+        0.2,
+        0.95,
+        0.7
+      ],
+      "points": [
+        "紅框：手拿 Pro 卡片",
+        "左邊：手機 App",
+        "藍牙連接手機與卡片"
+      ],
+      "title": "CoolWallet 官方產品圖：手機 App 與卡片",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b023",
+      "speaker": "dog",
+      "tts": "官方提醒一個小動作：配對前先暫時關掉手機的自動鎖屏。設定到一半螢幕黑掉、連線中斷，要重來一次不說，還容易在慌亂中抄錯。",
+      "display_sub": "配對前先關自動鎖屏（官方提醒）",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "官方幫助中心提醒",
+        "避免中途鎖屏斷線",
+        "抄寫時不要被打斷"
+      ],
+      "title": "先關自動鎖屏",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b024",
+      "speaker": "cat",
+      "tts": "按卡片一到兩秒，聽到喀一聲就是開機了。App 裡選你自己的卡號，不要看到第一個就點，附近有別人的卡，選錯就白忙。",
+      "display_sub": "按卡1-2秒開機，選自己的卡號",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "按卡1-2秒開機，選自己的卡號"
+    },
+    {
+      "id": "b025",
+      "speaker": "dog",
+      "tts": "接著 App 會叫你輸入卡片小螢幕上的配對碼，照著輸入，再按一下卡片按鈕確認。配對碼是當下用的，不要拍照留念。",
+      "display_sub": "輸入卡面配對碼，再按卡確認",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "輸入卡面配對碼，再按卡確認"
+    },
+    {
+      "id": "b026",
+      "speaker": "dog",
+      "tts": "有人會問，用藍牙安全嗎？官網說明私鑰是在卡片的安全元件裡產生，不會透過藍牙傳輸，藍牙傳的是加密過的確認資訊。這也是冷錢包和熱錢包的差別。",
+      "display_sub": "私鑰不透過藍牙傳輸（官網說明）",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "私鑰不透過藍牙傳輸（官網說明）"
+    },
+    {
+      "id": "b027",
+      "speaker": "cat",
+      "tts": "配對完成不等于錢包建好了。現在只是手機認得這張卡，真正的錢包和助記詞，下一步才會產生。",
+      "display_sub": "配對完成，還沒建立錢包",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "配對完成，還沒建立錢包"
+    },
+    {
+      "id": "b028",
+      "speaker": "dog",
+      "tts": "第四步，建立新錢包。這一步會產生你的助記詞，也就是整筆資產的總鑰匙，慢慢來。",
+      "display_sub": "STEP 4 建立新錢包：產生助記詞",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 4 建立新錢包",
+      "ch_num": "STEP 4",
+      "ch_title": "建立新錢包",
+      "ch_subtitle": "STEP 4 建立新錢包：產生助記詞",
+      "progress_frac": 0.5714285714285714
+    },
+    {
+      "id": "b029",
+      "speaker": "cat",
+      "tts": "配對完成後，App 會給兩個選項：Create New Wallet 建立新錢包，或是 Recover 復原舊錢包。第一次設定，選建立新錢包，不要選錯邊。",
+      "display_sub": "選 Create New Wallet，不是 Recover",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "Create New Wallet：建立新錢包",
+        "Recover：用助記詞復原舊錢包",
+        "第一次設定選建立"
+      ],
+      "title": "兩個選項不要選錯",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b030",
+      "speaker": "dog",
+      "tts": "畫面這張是 CoolWallet 官方幫助中心範例圖，紅框是左邊手機畫面，上面寫著 Generate Recovery Phrase，By App 和 By Card 兩個產生方式，還可以選助記詞長度。",
+      "display_sub": "CoolWallet 官方幫助中心範例圖：產生助記詞",
+      "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/06-help-create.jpg",
+      "callout_box": [
+        0.05,
+        0.24,
+        0.44,
+        0.95
+      ],
+      "points": [
+        "紅框：產生助記詞畫面",
+        "By App／By Card 兩種方式",
+        "可選 12／18／24 長度"
+      ],
+      "title": "CoolWallet 官方幫助中心範例圖：產生助記詞",
+      "source_label": "CoolWallet 官方幫助中心範例圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b031",
+      "speaker": "cat",
+      "tts": "兩種產生方式差在哪？卡片產生的是一組一組的數字，顯示在卡片小螢幕上；App 產生的是英文單字，顯示在手機畫面。老莫的習慣是卡片產生，數字不經過手機畫面，心裡比較踏實。",
+      "display_sub": "卡片產生數字；App 產生英文單字",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "compare",
+      "title": "卡片數字 vs App 英文單字",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+      "cols": [
+        {
+          "head": "By Card 卡片產生",
+          "lines": [
+            "一組一組數字",
+            "顯示在卡片小螢幕",
+            "老莫的習慣",
+            "按按鈕看下一組"
+          ]
+        },
+        {
+          "head": "By App 手機產生",
+          "lines": [
+            "英文單字",
+            "顯示在手機畫面",
+            "抄寫比較直覺",
+            "驗證時依序點選"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b032",
+      "speaker": "dog",
+      "tts": "長度可以選十二、十八或二十四。數字或單字越多，理論上越難猜，但抄錯的機會也變多。新手先想清楚：你能不能一字不差抄完並保管好。",
+      "display_sub": "長度 12／18／24，抄得對更重要",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "可選 12、18、24",
+        "越長越難猜",
+        "抄錯機會也變多"
+      ],
+      "title": "長度怎麼選",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b033",
+      "speaker": "cat",
+      "tts": "不管選哪一種，這組助記詞只會完整出現這一次。錯過、抄錯、順序亂掉，之後卡片壞了就復原不回來，所以下一步抄寫要全神貫注。",
+      "display_sub": "助記詞只完整出現這一次",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "助記詞只完整出現這一次"
+    },
+    {
+      "id": "b034",
+      "speaker": "dog",
+      "tts": "還有一件事先講：客服、官方、老莫，任何人都不會跟你要助記詞。有人開口要，不管他說自己是誰，直接當詐騙處理。",
+      "display_sub": "任何人要助記詞，都是詐騙",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "任何人要助記詞，都是詐騙"
+    },
+    {
+      "id": "b035",
+      "speaker": "cat",
+      "tts": "第五步，抄寫和驗證。這是整堂課最重要的一步，抄對了，卡片丟了都還有救。",
+      "display_sub": "STEP 5 抄寫驗證：最重要的一步",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 5 抄寫與驗證",
+      "ch_num": "STEP 5",
+      "ch_title": "抄寫與驗證",
+      "ch_subtitle": "STEP 5 抄寫驗證：最重要的一步",
+      "progress_frac": 0.7142857142857143
+    },
+    {
+      "id": "b036",
+      "speaker": "dog",
+      "tts": "畫面這張是 CoolWallet 官方幫助中心範例圖，左邊是手寫在助記詞小卡上的範例數字，紅框是右邊 App 的驗證畫面，叫你把抄下的數字加總後輸入。注意，圖裡是官方範例數字，不是任何人的真助記詞。",
+      "display_sub": "CoolWallet 官方幫助中心範例圖：數字加總驗證",
+      "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/07-help-backup-numbers.jpg",
+      "callout_box": [
+        0.52,
+        0.04,
+        0.98,
+        0.96
+      ],
+      "points": [
+        "左：小卡手寫範例數字",
+        "紅框：App 輸入加總驗證",
+        "圖中是官方範例，非真助記詞"
+      ],
+      "title": "CoolWallet 官方幫助中心範例圖：數字加總驗證",
+      "source_label": "CoolWallet 官方幫助中心範例圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b037",
+      "speaker": "cat",
+      "tts": "卡片產生數字的抄法：卡片小螢幕依序顯示每一組數字，按按鈕看下一組，照順序一組一組抄在助記詞小卡上。順序就是生命，跳一組就全錯。",
+      "display_sub": "依序抄數字，順序就是生命",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "卡片依序顯示每一組",
+        "按按鈕看下一組",
+        "照順序抄在小卡上"
+      ],
+      "title": "數字這樣抄",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b038",
+      "speaker": "dog",
+      "tts": "抄完怎麼驗證？官方的方法是把你抄下的數字全部加起來，總和輸入 App。加總對得上，表示你抄的數字和卡片產生的一致，抄錯一組，總和就會不對。",
+      "display_sub": "驗證：數字加總輸入 App",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "抄下的數字全部加總",
+        "總和輸入 App",
+        "對不上就是抄錯了"
+      ],
+      "title": "加總驗證怎麼運作",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b039",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方幫助中心範例圖，左邊是 App 產生的英文單字範例，紅框是右邊驗證畫面，要你依正確順序點選單字。圖裡一樣是官方範例單字，不是真助記詞。",
+      "display_sub": "CoolWallet 官方幫助中心範例圖：英文單字驗證",
+      "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/08-help-backup-words.jpg",
+      "callout_box": [
+        0.52,
+        0.03,
+        0.98,
+        0.78
+      ],
+      "points": [
+        "左：英文單字範例",
+        "紅框：依序點選驗證",
+        "圖中是官方範例，非真助記詞"
+      ],
+      "title": "CoolWallet 官方幫助中心範例圖：英文單字驗證",
+      "source_label": "CoolWallet 官方幫助中心範例圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b040",
+      "speaker": "dog",
+      "tts": "英文單字的驗證，就是照你抄的順序，一個一個點回來。點錯順序就過不了，這是在逼你確認自己真的抄對、也看得懂自己的字。",
+      "display_sub": "英文單字依序點選驗證",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "英文單字依序點選驗證"
+    },
+    {
+      "id": "b041",
+      "speaker": "cat",
+      "tts": "抄寫時字跡要清楚，數字零和英文字母 O、數字一和字母 l，這種長得像的更要寫分明。半年後你看不懂自己的字，跟沒抄一樣。",
+      "display_sub": "字跡寫清楚，半年後要看得懂",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "字跡寫清楚，半年後要看得懂"
+    },
+    {
+      "id": "b042",
+      "speaker": "dog",
+      "tts": "驗證通過，代表這張小卡抄對了。覺得這種一步一步陪你走的講法有用，訂閱幣圈報報，後面的實作我們都這樣來。",
+      "display_sub": "驗證通過了｜訂閱幣圈報報",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "驗證通過了｜訂閱幣圈報報"
+    },
+    {
+      "id": "b043",
+      "speaker": "dog",
+      "tts": "第六步，保管助記詞。抄對只是及格，藏得好、藏得久，才是真的安全。",
+      "display_sub": "STEP 6 保管助記詞：藏得好才安全",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 6 保管助記詞",
+      "ch_num": "STEP 6",
+      "ch_title": "保管助記詞",
+      "ch_subtitle": "STEP 6 保管助記詞：藏得好才安全",
+      "progress_frac": 0.8571428571428571
+    },
+    {
+      "id": "b044",
+      "speaker": "cat",
+      "tts": "保管四原則：手抄在小卡上、完全離線、不要拍照不要上雲端、卡片和助記詞分開放在不同地方。四原則少一個，風險就多一截。",
+      "display_sub": "保管四原則：手抄、離線、不上雲、分開放",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "手抄在助記詞小卡",
+        "完全離線，不拍照不上雲",
+        "卡片與助記詞分開放"
+      ],
+      "title": "保管四原則",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b045",
+      "speaker": "dog",
+      "tts": "為什麼不能拍照？照片會自動備份到雲端、會被相簿同步、手機被偷或中毒，助記詞就跟著外流。手抄的紙沒有網路，這就是它厲害的地方。",
+      "display_sub": "拍照會上雲，手抄紙沒有網路",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "拍照會上雲，手抄紙沒有網路"
+    },
+    {
+      "id": "b046",
+      "speaker": "cat",
+      "tts": "卡片和助記詞為什麼要分開？小偷拿到卡片，沒有助記詞搬不走你的幣；拿到助記詞，卻不用卡片就能復原整個錢包。所以助記詞那張紙，其實比卡片更重要。",
+      "display_sub": "助記詞比卡片更重要，要分開放",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "卡片丟了：助記詞可復原",
+        "助記詞外流：不用卡片就能搬走",
+        "兩者分開放，助記詞藏更深"
+      ],
+      "title": "誰更重要？",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b047",
+      "speaker": "dog",
+      "tts": "兩張助記詞小卡怎麼用？老莫的做法是一張自己藏好，另一張放另一個安全地點當備份。不要兩張都放皮夾，也不要一張給朋友保管。",
+      "display_sub": "兩張小卡分兩地，不要給朋友",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "兩張小卡分兩地，不要給朋友"
+    },
+    {
+      "id": "b048",
+      "speaker": "cat",
+      "tts": "最壞情況先想清楚：卡片和助記詞都丟了，沒有任何人能幫你復原，客服不行，官方也不行，幣就永遠留在鏈上拿不回來。這不是嚇你，這是自託管的代價。",
+      "display_sub": "卡和助記詞都丟，無法復原",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "卡片丟：助記詞復原",
+        "助記詞丟：卡片還能用",
+        "兩個都丟：無法復原"
+      ],
+      "title": "都丟了就沒救",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b049",
+      "speaker": "dog",
+      "tts": "還要防詐騙：前面講的官網公告也提醒，有人假裝官方說你的資產有危險、要你交出助記詞或把幣轉到某個地址，全部不要理，直接結束聯絡。",
+      "display_sub": "假官方要助記詞，直接結束聯絡",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "假官方要助記詞，直接結束聯絡"
+    },
+    {
+      "id": "b050",
+      "speaker": "cat",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片放進西裝口袋的樣子。卡片好帶是優點，但助記詞小卡不要跟著卡片一起帶出門，兩個分開是鐵律。",
+      "display_sub": "CoolWallet 官方產品圖：卡片放口袋",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/11-pro-pocket.jpg",
+      "callout_box": [
+        0.36,
+        0.3,
+        0.74,
+        0.64
+      ],
+      "points": [
+        "紅框：卡片放口袋",
+        "卡片好帶是優點",
+        "助記詞不要跟著帶出門"
+      ],
+      "title": "CoolWallet 官方產品圖：卡片放口袋",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b051",
+      "speaker": "cat",
+      "tts": "第七步，設定完成確認。錢包建好了，先認識首頁入口，再把保養習慣建立起來。",
+      "display_sub": "STEP 7 設定完成：認識首頁入口",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 7 設定完成確認",
+      "ch_num": "STEP 7",
+      "ch_title": "設定完成確認",
+      "ch_subtitle": "STEP 7 設定完成：認識首頁入口",
+      "progress_frac": 1.0
+    },
+    {
+      "id": "b052",
+      "speaker": "dog",
+      "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是左邊深色介面的 App 首頁手機。設定完成後，你之後收幣、發幣，都是從這個首頁進去。",
+      "display_sub": "CoolWallet 官方產品圖：App 首頁",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/09-app-home-official.jpg",
+      "callout_box": [
+        0.1,
+        0.3,
+        0.32,
+        0.78
+      ],
+      "points": [
+        "紅框：App 首頁手機",
+        "收幣發幣從首頁進",
+        "官方產品圖示意"
+      ],
+      "title": "CoolWallet 官方產品圖：App 首頁",
+      "source_label": "CoolWallet 官方產品圖",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b053",
+      "speaker": "cat",
+      "tts": "畫面這張是實拍畫面（敏感資訊已遮蔽），是老莫自己手機的 CoolWallet 首頁，餘額已經遮掉。紅框是發送和接收兩個按鈕，之後轉幣進冷錢包，就是從接收這裡開始。",
+      "display_sub": "實拍畫面（敏感資訊已遮蔽）：App 首頁",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/10-app-home-masked.jpg",
+      "callout_box": [
+        0.2,
+        0.25,
+        0.64,
+        0.41
+      ],
+      "points": [
+        "紅框：發送／接收按鈕",
+        "餘額已遮蔽",
+        "轉幣從接收開始"
+      ],
+      "title": "實拍畫面（敏感資訊已遮蔽）：App 首頁",
+      "source_label": "實拍畫面（敏感資訊已遮蔽）",
+      "badge": "實拍已遮蔽"
+    },
+    {
+      "id": "b054",
+      "speaker": "dog",
+      "tts": "設定完成的確認清單：App 首頁看得到你的冷錢包、卡片配對正常、助記詞小卡驗證通過而且已經藏好。三樣都對，今天的設定才算完成。",
+      "display_sub": "完成確認：首頁、配對、小卡藏好",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "首頁看得到冷錢包",
+        "卡片配對正常",
+        "小卡驗證通過並藏好"
+      ],
+      "title": "設定完成三確認",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b055",
+      "speaker": "cat",
+      "tts": "保養習慣也先建立：卡片有電池，官方建議至少每月充一次電，不要放到完全沒電才想起它。充電座和卡片放一起，助記詞另外藏。",
+      "display_sub": "每月充一次電，不要放到沒電",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "每月充一次電，不要放到沒電"
+    },
+    {
+      "id": "b056",
+      "speaker": "dog",
+      "tts": "今天先不要急著把大筆比特幣轉進來。先確認設定和備份都穩了，之後小額測試轉入、確認到帳，再慢慢加，這是老莫的節奏。",
+      "display_sub": "先小額測試，不要一次全轉",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "先小額測試，不要一次全轉"
+    },
+    {
+      "id": "b057",
+      "speaker": "cat",
+      "tts": "最後一個習慣：每隔一段時間，確認助記詞小卡還在、字跡還清楚，但不要為了檢查就拍照或打進手機。看一眼、放回去，就這麼簡單。",
+      "display_sub": "定期確認小卡還在，不要拍照檢查",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "定期確認小卡還在，不要拍照檢查"
+    },
+    {
+      "id": "b058",
+      "speaker": "cat",
+      "tts": "操作走完了，最後請老莫出來講避雷。這些是他自己設定冷錢包時，會先提醒自己的事。",
+      "display_sub": "請老莫出來講避雷",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "請老莫出來講避雷",
+      "chapter": "老莫避雷＋四檢查點"
+    },
+    {
+      "id": "b059",
+      "speaker": "laomo",
+      "tts": "老莫避雷第一條，「0 被駭紀錄」是官網宣稱，不保證永遠安全。公司內部系統二零二六年十一月十一日出過未授權存取，範圍分清楚再決定用不用，不要聽到零就安心。",
+      "display_sub": "老莫避雷① 0被駭是官網宣稱，不保證永遠安全",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "0被駭是官網宣稱，不保證永遠安全",
+        "助記詞手抄離線，不拍照不上雲",
+        "卡片與助記詞分開放",
+        "任何人要助記詞都是詐騙",
+        "兩個都丟，無法復原"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b060",
+      "speaker": "laomo",
+      "tts": "第二條，助記詞手抄離線，不拍照、不上雲端、不打進手機備忘錄。紙沒有網路，這是它最強的地方，不要自己把紙變成數位檔案。",
+      "display_sub": "老莫避雷② 助記詞手抄離線，不拍照不上雲",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "0被駭是官網宣稱，不保證永遠安全",
+        "助記詞手抄離線，不拍照不上雲",
+        "卡片與助記詞分開放",
+        "任何人要助記詞都是詐騙",
+        "兩個都丟，無法復原"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b061",
+      "speaker": "laomo",
+      "tts": "第三條，卡片和助記詞分開放。卡片可以帶出門，助記詞藏在家裡安全的地方，兩張小卡也分兩地，不要全部塞在同一個皮夾。",
+      "display_sub": "老莫避雷③ 卡片與助記詞分開放",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "0被駭是官網宣稱，不保證永遠安全",
+        "助記詞手抄離線，不拍照不上雲",
+        "卡片與助記詞分開放",
+        "任何人要助記詞都是詐騙",
+        "兩個都丟，無法復原"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b062",
+      "speaker": "laomo",
+      "tts": "第四條，任何人要助記詞都是詐騙。官方不會要、客服不會要、說要幫你保護資產的人更不會是真的，直接結束聯絡，不要爭辯。",
+      "display_sub": "老莫避雷④ 任何人要助記詞都是詐騙",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "0被駭是官網宣稱，不保證永遠安全",
+        "助記詞手抄離線，不拍照不上雲",
+        "卡片與助記詞分開放",
+        "任何人要助記詞都是詐騙",
+        "兩個都丟，無法復原"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b063",
+      "speaker": "laomo",
+      "tts": "第五條，卡片和助記詞兩個都丟，無法復原，沒有客服能救你。設定當天就把備份藏好，不要想著以後再說，以後通常就忘了。",
+      "display_sub": "老莫避雷⑤ 兩個都丟，無法復原",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "0被駭是官網宣稱，不保證永遠安全",
+        "助記詞手抄離線，不拍照不上雲",
+        "卡片與助記詞分開放",
+        "任何人要助記詞都是詐騙",
+        "兩個都丟，無法復原"
+      ],
+      "active_idx": 4
+    },
+    {
+      "id": "b064",
+      "speaker": "cat",
+      "tts": "四個檢查點，第一，包裝四樣到齊：卡片、充電器套組、入門指南、助記詞小卡兩張，卡片充飽電，包裝沒有被拆過的痕跡。",
+      "display_sub": "四檢查點① 包裝四樣到齊，卡片充飽電",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "包裝四樣到齊，卡片充飽電",
+        "藍牙配對完成，選對卡號",
+        "助記詞抄寫並驗證通過",
+        "小卡離線藏好，與卡片分開"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b065",
+      "speaker": "dog",
+      "tts": "第二，藍牙配對完成：App 選 Setup my CoolWallet，按卡開機、選對卡號、輸入配對碼、按卡確認，手機認得你的卡片。",
+      "display_sub": "四檢查點② 藍牙配對完成，選對卡號",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "包裝四樣到齊，卡片充飽電",
+        "藍牙配對完成，選對卡號",
+        "助記詞抄寫並驗證通過",
+        "小卡離線藏好，與卡片分開"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b066",
+      "speaker": "cat",
+      "tts": "第三，助記詞抄寫並驗證通過：數字加總或英文單字依序點選，驗證對得上，字跡清楚，順序沒有亂。",
+      "display_sub": "四檢查點③ 助記詞抄寫並驗證通過",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "包裝四樣到齊，卡片充飽電",
+        "藍牙配對完成，選對卡號",
+        "助記詞抄寫並驗證通過",
+        "小卡離線藏好，與卡片分開"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b067",
+      "speaker": "dog",
+      "tts": "第四，助記詞小卡離線藏好：沒拍照、沒上雲，和卡片分開放，兩張小卡分兩地，家人也不知道它在哪裡最好。",
+      "display_sub": "四檢查點④ 小卡離線藏好，與卡片分開",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "包裝四樣到齊，卡片充飽電",
+        "藍牙配對完成，選對卡號",
+        "助記詞抄寫並驗證通過",
+        "小卡離線藏好，與卡片分開"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b068",
+      "speaker": "cat",
+      "tts": "四項都打勾，你的冷錢包就設定完成了。還沒訂閱的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
+      "display_sub": "四項都打勾，冷錢包設定完成｜訂閱＋留言",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "四項都打勾，冷錢包設定完成｜訂閱＋留言"
+    },
+    {
+      "id": "b069",
+      "speaker": "dog",
+      "tts": "我是比特汪，她是以太喵，我們是幣圈報報。鑰匙在自己手上，慢慢來，比較快，我們下集見。",
+      "display_sub": "幣圈報報・比特幣新手10堂課",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "幣圈報報・比特幣新手10堂課",
+      "chapter": "固定片尾"
+    }
+  ]
+}
