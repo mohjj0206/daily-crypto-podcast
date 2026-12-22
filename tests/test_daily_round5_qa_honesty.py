@@ -19,6 +19,19 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
+
+# 嚴格審查鐵則（Mo 2026-12-22 12:28）：publish_ready 必須附逐幕
+# 證據清單，乾淨 fixture 也要帶，缺了就擋。
+STRICT_REVIEW_EVIDENCE = {
+    "schema_version": 1, "reviewer": "test",
+    "review_method": "full_watch_listen",
+    "watched_entire_video": True, "listened_entire_video": True,
+    "scenes": [{"scene": 1, "time": "00:00-00:10", "claim": "開場宣稱",
+                "actual_visual": "畫面與宣稱一致",
+                "screenshot_evidence": "evidence/scene01.png",
+                "passed": True}],
+}
+
 def _make_test_video(path, duration=6, with_audio=True, color="0x090d16",
                    volume_db=None):
     """做一支小測試影片（純色底＋440Hz 正弦音）。"""
@@ -70,6 +83,7 @@ def _base_manifest(*, main_path=None, main_extra=None, shorts=None,
                    subtitle_timeline=None, narration_start=None):
     manifest = {
         "pipeline": "daily",
+        "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
         "output_validation": {"main": {"status": "passed"}},
     }
     if main_path is not None:
@@ -432,6 +446,7 @@ def test_require_publish_ready_passes_clean_stale_report(tmp_path):
         "pipeline": "daily",
         "technical_status": "passed",
         "publish_ready": True,
+        "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
         "outputs": {"main": {"status": "passed"}},
         "shorts": {"shorts_produced": True, "safety_check": {"passed": True}},
         "audio_qa": {"status": "passed", "findings": [],
