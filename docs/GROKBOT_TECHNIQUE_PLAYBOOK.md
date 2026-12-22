@@ -140,3 +140,15 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
   統一 +0Hz、老莫不做音高偏移。腳本公開前逐項查證。
 - cold_wallet_deep_dive 8 張圖標生成示意；catalog total_bytes
   保留我方累計（grok 版該欄位倒退未採用）。
+
+## §15 Cycle 7 v2.7（grokbot 855db90，2026-12-22 移植）
+
+- 新技巧入 overlay 輪替池（只增不刪、內容資格判定）：`v2_macro_contagion`
+  全球流動性傳染鏈、`v2_leverage_decay` 槓桿波動耗損雙曲線、
+  `v2_orderflow_ledger` 訂單流帳本；概念圖，數字只用 scene 查證值，
+  原模板示範數字不上片。單一左對齊大標＋6px 章節條、留白≥25% 併入
+  版面紀律（舊技巧不刪、降頻）。
+- BTC/ETH 2027 底部主片/Shorts builders + visuals + 腳本 JSON 移植為
+  opt-in；腳本預測主張公開前逐項查證、不得當事實播報。workflow
+  manual-only 無 push、上傳預設不公開；pitch 統一 +0Hz、老莫音高
+  偏移移除；btc_eth_2027_bottom 5 圖標生成示意。

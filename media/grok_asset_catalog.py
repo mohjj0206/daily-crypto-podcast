@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 HOST_CLIP_DIRS = ("vtuber_", "miaodong_solo_clips", "channel_character", "mci30_vtuber_clips")
-GENERATED_DIRS = ("broll_ai_concepts", "broll_3d", "vtuber_prototype_v1", "sol_ep02_long", "evolution_c6", "cold_wallet_deep_dive")
+GENERATED_DIRS = ("broll_ai_concepts", "broll_3d", "vtuber_prototype_v1", "sol_ep02_long", "evolution_c6", "cold_wallet_deep_dive", "btc_eth_2027_bottom")
 PAUSED_DIRS = ("book_ep03_long",)
 
 

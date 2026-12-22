@@ -136,3 +136,5 @@ evolution_c6 圖標生成示意。
 
 規則適配：stabilized 片段抽幀耳位未符一前一後定版，opt-in
 整幅不去背、不換正式主播；老莫 desk 整幅使用 mask 預設關。
+
+- Cycle 7 (grokbot 855db90, 2026-12-22): BTC/ETH 2027 bottom builders + evolution v7 templates transplanted opt-in; workflow manual-only, pitch +0Hz, laomo pitch-shift removed, btc_eth_2027_bottom images are generated illustration, script claims must be fact-checked before any publish.

@@ -1,0 +1,75 @@
+name: Grok Bot — 2027 BTC & ETH Bottom Deep Dive (20m + Shorts) Render & QA
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: grokbot-btc-eth-2027-bottom
+  cancel-in-progress: false
+
+jobs:
+  render-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Checkout feat/vtuber-30fps-engine-v2
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render 20-min 1080p30 BTC & ETH 2027 Bottom Deep Dive & QA
+        run: python3 video_engine_v2/build_btc_eth_2027_bottom.py --workers 4 --out-dir out_btc_eth_2027_bottom
+      - name: Upload Main QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-eth-2027-main-qa
+          path: |
+            out_btc_eth_2027_bottom/contact_sheet_btc_eth_2027_bottom.jpg
+            out_btc_eth_2027_bottom/qa_report_btc_eth_2027_bottom.json
+          retention-days: 7
+      - name: Upload Main MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-eth-2027-main-mp4
+          path: out_btc_eth_2027_bottom/btc_eth_2027_bottom_20min.mp4
+          retention-days: 7
+
+  render-shorts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout feat/vtuber-30fps-engine-v2
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render 9:16 Companion Shorts & QA
+        run: python3 video_engine_v2/build_btc_eth_2027_shorts.py --out-dir out_btc_eth_2027_shorts
+      - name: Upload Shorts QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-eth-2027-shorts-qa
+          path: |
+            out_btc_eth_2027_shorts/contact_sheet_btc_eth_2027_shorts.jpg
+            out_btc_eth_2027_shorts/qa_report_btc_eth_2027_shorts.json
+          retention-days: 7
+      - name: Upload Shorts MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: btc-eth-2027-shorts-mp4
+          path: out_btc_eth_2027_shorts/btc_eth_2027_shorts_yt.mp4
+          retention-days: 7

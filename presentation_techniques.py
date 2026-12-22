@@ -140,6 +140,10 @@ LEARNED_TECHNIQUES = {
     "v2_cw_protection_boundary": "v2 冷熱錢包安全邊界雙區圖（概念、無編造統計）",
     "v2_cw_address_anatomy": "v2 地址投毒解剖（頭尾逐字核對概念圖）",
     "v2_cw_signature_types": "v2 盲簽 vs 明文簽名對照圖",
+    # Cycle 7（grokbot 855db90）v7 模板，只增不刪全部輪替
+    "v2_macro_contagion": "v2 全球流動性傳染鏈（東京→華盛頓→幣圈清算概念圖）",
+    "v2_leverage_decay": "v2 槓桿波動耗損雙曲線（現貨 vs 槓桿概念圖）",
+    "v2_orderflow_ledger": "v2 訂單流帳本（散戶止損→演算法→造市商）",
 }
 
 
@@ -260,6 +264,12 @@ def eligible_overlay_techniques(scene=None, spec=None,
         "v2_cw_protection_boundary": cold_wallet,
         "v2_cw_address_anatomy": cold_wallet,
         "v2_cw_signature_types": cold_wallet,
+        "v2_macro_contagion": any(w in text for w in (
+            "利差", "殖利率", "美債", "流動性", "傳染", "清算")),
+        "v2_leverage_decay": any(w in text for w in (
+            "槓桿", "耗損", "震盪", "波動率")),
+        "v2_orderflow_ledger": any(w in text for w in (
+            "止損", "訂單流", "造市", "流動性提供")),
         "v2_laomo_gesture_tvcard": laomo,
         "v2_laomo_desk": laomo,
         "v2_shorts_9x16_frame": vertical,

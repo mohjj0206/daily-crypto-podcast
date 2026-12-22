@@ -322,8 +322,54 @@
           "channel": "Wendover Productions"
         }
       ]
+    },
+    {
+      "cycle": "Cycle 7（2026-12-22 早晨場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "p5bC9gIP3hQ",
+          "channel": "小Lin说"
+        },
+        {
+          "video_id": "8BN8p5xDkzw",
+          "channel": "小Lin说"
+        },
+        {
+          "video_id": "YTBmskPHk78",
+          "channel": "G MONEY（游庭皓｜財經皓角）"
+        },
+        {
+          "video_id": "7OfnoaLTwsM",
+          "channel": "清流君"
+        },
+        {
+          "video_id": "l81O3bZblpU",
+          "channel": "陳修平的師父商學院 ft. 邦妮區塊鏈"
+        },
+        {
+          "video_id": "6LkMI6uvqZY",
+          "channel": "Bloomberg Originals"
+        },
+        {
+          "video_id": "XXpqejgnaB0",
+          "channel": "Johnny Harris"
+        },
+        {
+          "video_id": "qbSL8VD4wNA",
+          "channel": "How Money Works"
+        },
+        {
+          "video_id": "04FRAsU0za0",
+          "channel": "Coffeezilla"
+        },
+        {
+          "video_id": "eDbge9-aqmc",
+          "channel": "MagnatesMedia"
+        }
+      ]
     }
   ],
-  "total_indexed": 70,
-  "unique_ids": 70
+  "total_indexed": 80,
+  "unique_ids": 80
 }

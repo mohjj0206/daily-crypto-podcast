@@ -33,6 +33,8 @@ V2_TECHNIQUES = (
     # Cold wallet (grokbot 981fc65): concept diagrams, verified numbers only
     "v2_cw_protection_boundary", "v2_cw_address_anatomy",
     "v2_cw_signature_types",
+    # Cycle 7 (grokbot 855db90): evolution v7 templates
+    "v2_macro_contagion", "v2_leverage_decay", "v2_orderflow_ledger",
 )
 
 # 非 v2 學入技巧（2026-12-22 技巧審計：46 overlay 中 21 非 v2
@@ -693,6 +695,58 @@ def apply_v2_overlay_image(img, technique, scene=None):
         if v is not None:
             d.text((int(w*0.50), int(h*0.84)), f"{v:g}", fill=_YELLOW,
                    font=_font(int(56*s)), anchor="mm")
+
+    elif technique in ("v2_macro_contagion", "v2_leverage_decay",
+                       "v2_orderflow_ledger"):
+        # Cycle 7 v7（855db90）：概念圖，數字只用 scene 查證值，
+        # 原模板示範數字不移植上片。
+        label = str(scene.get("slide_title") or scene.get("title_zh")
+                    or "市場機制")[:24]
+        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+               font=_font(int(52*s)), anchor="mm")
+        if technique == "v2_macro_contagion":
+            nodes = ("東京\n日圓利差", "華盛頓\n美債殖利率", "幣圈\n24H清算")
+            for i, t_ in enumerate(nodes):
+                x = int(w*(0.18+0.32*i))
+                d.rounded_rectangle([x-int(150*s), int(h*0.38),
+                                     x+int(150*s), int(h*0.62)],
+                                    int(18*s), fill=_DARK, outline=_CYAN,
+                                    width=max(3, int(6*s)))
+                d.multiline_text((x, int(h*0.50)), t_, fill=_WHITE,
+                                 font=_font(int(44*s)), anchor="mm",
+                                 align="center")
+                if i < 2:
+                    d.line([(x+int(155*s), int(h*0.50)),
+                            (x+int(w*0.32)-int(155*s), int(h*0.50))],
+                           fill=_YELLOW, width=max(3, int(7*s)))
+        elif technique == "v2_leverage_decay":
+            import math as _m
+            for lev, col in ((0, _GREEN), (1, _RED)):
+                pts = []
+                for i in range(61):
+                    x = w*(0.10+0.80*i/60)
+                    ybase = 0.62 - 0.10*_m.sin(i/60*6.28*3)
+                    y = h*(ybase + (0.16*i/60 if lev else 0.0))
+                    pts.append((x, y))
+                d.line(pts, fill=col, width=max(3, int(7*s)))
+            d.text((int(w*0.14), int(h*0.34)), "1x 現貨", fill=_GREEN,
+                   font=_font(int(46*s)), anchor="lm")
+            d.text((int(w*0.14), int(h*0.82)), "槓桿震盪耗損", fill=_RED,
+                   font=_font(int(46*s)), anchor="lm")
+        else:
+            rows_ = ("散戶止損簇", "演算法訂單流", "造市商帳本")
+            for i, t_ in enumerate(rows_):
+                y = int(h*(0.34+0.17*i))
+                d.rounded_rectangle([int(w*0.14), y, int(w*0.86),
+                                     y+int(92*s)], int(14*s), fill=_DARK,
+                                    outline=(_RED, _CYAN, _YELLOW)[i],
+                                    width=max(3, int(6*s)))
+                d.text((int(w*0.50), y+int(46*s)), t_, fill=_WHITE,
+                       font=_font(int(46*s)), anchor="mm")
+        v = _scene_value(scene)
+        if v is not None:
+            d.text((int(w*0.50), int(h*0.90)), f"{v:g}", fill=_YELLOW,
+                   font=_font(int(52*s)), anchor="mm")
 
     return Image.alpha_composite(base, ov).convert(img.mode)
 
