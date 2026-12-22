@@ -42,6 +42,7 @@ jobs:
             比特幣新手10堂課 第5堂｜為什麼用國外交易所：OKX開戶KYC，老莫經驗分享，好處與代價都講清楚。
             教育分享，非投資建議。幣圈報報 · 以太喵陪你慢慢學。
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          FRESH_RENDER_IN_THIS_RUN: '1'
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
