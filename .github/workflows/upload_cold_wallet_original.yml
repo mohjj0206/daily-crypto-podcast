@@ -52,3 +52,8 @@ jobs:
           except Exception as e:
               print("STATIC_DELETE_FAIL", e)
           PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upload-log
+          path: /tmp/out.txt
