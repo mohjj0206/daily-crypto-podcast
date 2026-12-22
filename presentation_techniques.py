@@ -148,7 +148,7 @@ LEARNED_TECHNIQUES = {
 
 
 def drawable_overlay_techniques() -> tuple:
-    """真正能在畫面上畫出來的 overlay 技巧（v2 25＋學入 21＝46）。
+    """真正能在畫面上畫出來的 overlay 技巧（v2 31＋學入 21＝52）。
 
     2026-12-22 技巧審計：21 項非 v2 已在 media/v2_overlay 補齊
     可見繪製，不再不可選、也不假記 applied；全部同池輪替。
@@ -338,13 +338,19 @@ def choose_overlay_techniques(history, count: int = 3,
                 last_age.setdefault(name, age)
                 total[name] = total.get(name, 0) + 1
                 weighted[name] = weighted.get(name, 0.0) + weight
-    used = set(used_this_episode or [])
-    pool = [t for t in eligible_overlay_techniques(scene, spec, context)
-            if t not in used]
+    # 同集已用次數計入罰分而非完全排除（2026-12-22 立即審計：
+    # 素材幕輕量池只有 21 項、49 幕，完全排除後 caller 以
+    # used[-3:] fallback，決定性排序使同 4 項循環 31 幕）。
+    # 改為次數罰分：未用優先，池用完後最少用者先輪替，
+    # 49 幕均勻分布於合格池，不再固定四項循環。
+    from collections import Counter
+    used_counts = Counter(used_this_episode or [])
+    pool = eligible_overlay_techniques(scene, spec, context)
 
     def score(name: str) -> tuple:
         stale = min(last_age.get(name, 99), 12)
-        penalty = (weighted.get(name, 0.0) * 10
+        penalty = (used_counts.get(name, 0) * 100.0
+                   + weighted.get(name, 0.0) * 10
                    + total.get(name, 0) * 0.35
                    - stale * 1.2)
         tie = int(hashlib.sha256(name.encode()).hexdigest()[:8], 16)
