@@ -24,6 +24,7 @@ jobs:
         env:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
+          ARTIFACT_PRODUCED_AT: '2026-12-21T16:29:32Z'
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
