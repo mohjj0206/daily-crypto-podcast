@@ -45,8 +45,9 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python scripts/upload_shorts_file.py
+        run: python scripts/upload_shorts_file.py 2>&1 | tee upload.log; echo "exit=${PIPESTATUS[0]}" >> $GITHUB_STEP_SUMMARY; tail -20 upload.log >> $GITHUB_STEP_SUMMARY; exit ${PIPESTATUS[0]}
       - name: Upload artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: beginner-ep05-shorts
