@@ -200,8 +200,72 @@ def main_ep07():
         print("FAIL", x)
     return 1 if failures else 0
 
+
+
+# --- 第8堂（CoolWallet 冷錢包設定）接線：官方圖/實拍已遮蔽宣稱必須對位 ---
+EP08_DIR = "beginner_ep08/"
+EP08_OFFICIAL_RE = re.compile(r"CoolWallet 官方(產品圖|幫助中心範例圖|包裝內含圖)")
+EP08_REAL_RE = re.compile(r"實拍畫面（敏感資訊已遮蔽）")
+
+def main_ep08():
+    root = pathlib.Path.cwd()
+    script = root / "video_engine_v2/beginner_ep08_script.json"
+    if not script.exists():
+        print("gate FAIL: beginner_ep08_script.json 不存在"); return 1
+    data = json.loads(script.read_text(encoding="utf-8"))
+    beats = data.get("beats", [])
+    failures, claims = [], 0
+    photos = [b.get("photo") for b in beats if b.get("photo")]
+    if len(photos) != len(set(photos)):
+        failures.append("圖檔重複使用（一幕一圖不重複）")
+    full_text = json.dumps(data, ensure_ascii=False)
+    for kw in ("0 被駭紀錄", "不保證永遠安全", "不是推薦", "二零二六年十一月十一日", "未授權存取"):
+        if kw not in full_text:
+            failures.append(f"劇本缺必要交代：{kw}")
+    for bad in ("下一堂", "至今尚未有被盜紀錄", "從未發生資安事件", "從未有資安事件"):
+        if bad in full_text:
+            failures.append(f"劇本含禁用宣稱：{bad}")
+    for b in beats:
+        text = " ".join(str(b.get(k) or "") for k in ("tts", "display_sub", "title", "source_label"))
+        photo = b.get("photo") or ""
+        if b.get("shot_type") == "ui_callout":
+            claims += 1
+            is_real = bool(EP08_REAL_RE.search(text))
+            is_official = bool(EP08_OFFICIAL_RE.search(text))
+            if is_real == is_official:
+                failures.append(f"{b.get('id')} ui_callout 宣稱須恰為官方圖或實拍已遮蔽其一")
+            if not photo.startswith(EP08_DIR):
+                failures.append(f"{b.get('id')} 素材 {photo or '(無)'} 不在圖目錄 {EP08_DIR}")
+            else:
+                p = root / "assets" / photo
+                if not p.exists() or p.stat().st_size <= 20000:
+                    failures.append(f"{b.get('id')} 圖檔不存在或過小（須 >20KB）")
+            if is_official and "coolwallet.io" not in str(b.get("source_url") or ""):
+                failures.append(f"{b.get('id')} source_url 不是 CoolWallet 官方")
+            if is_real and "masked" not in photo:
+                failures.append(f"{b.get('id')} 實拍圖檔名須含 masked（只准遮蔽版）: {photo}")
+            cb = b.get("callout_box")
+            if not cb or len(cb) != 4 or (cb[2]-cb[0])*(cb[3]-cb[1]) >= 0.85:
+                failures.append(f"{b.get('id')} 紅框缺失或框住整圖（須對位）")
+        elif "畫面這張" in str(b.get("tts") or "") and (EP08_OFFICIAL_RE.search(text) or EP08_REAL_RE.search(text)):
+            failures.append(f"{b.get('id')} 宣稱畫面官方圖/實拍但 shot_type 不是 ui_callout")
+    desc_path = root / "video_engine_v2/beginner_ep08_description.txt"
+    if desc_path.exists():
+        desc = desc_path.read_text(encoding="utf-8")
+        for kw in ("0 被駭紀錄", "2026-11-11", "不是推薦"):
+            if kw not in desc:
+                failures.append(f"說明欄缺必要交代：{kw}")
+        if "下一堂" in desc or "至今尚未有被盜紀錄" in desc:
+            failures.append("說明欄含禁用宣稱")
+    print(f"claim_screenshot_gate ep08: {claims} 處官方圖/實拍宣稱, {len(failures)} 處不合格")
+    for x in failures:
+        print("FAIL", x)
+    return 1 if failures else 0
+
 if __name__ == "__main__":
     _ep = sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"
+    if _ep in ("beginner_btc_08", "ep08", "EP108"):
+        raise SystemExit(main_ep08())
     if _ep in ("beginner_btc_07", "ep07", "EP107"):
         raise SystemExit(main_ep07())
     if _ep in ("beginner_btc_06", "ep06", "EP106"):
