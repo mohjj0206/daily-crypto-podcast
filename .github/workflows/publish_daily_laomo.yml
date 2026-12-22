@@ -8,6 +8,10 @@ on:
       skip_shorts: {description: '只上主片不重上Shorts', required: false, default: 'false', type: choice, options: ['false','true']}
       unlist_video_id: {description: '上傳後轉不公開的舊版ID', required: false, default: '', type: string}
       privacy_status: {description: '隱私', required: false, default: 'public', type: choice, options: [public, unlisted, private]}
+      main_title: {description: '主片標題（必填，勿沿用舊集）', required: true, type: string}
+      shorts_title: {description: 'Shorts標題（必填）', required: true, type: string}
+      main_description: {description: '主片說明（必填）', required: true, type: string}
+      thumb_path: {description: '縮圖路徑（必填，repo內）', required: true, type: string}
 jobs:
   publish:
     runs-on: ubuntu-24.04
@@ -35,25 +39,10 @@ jobs:
           UNLIST_VIDEO_ID: ${{ inputs.unlist_video_id }}
           MAIN_MP4: assemble_artifact/daily_with_laomo.mp4
           SHORTS_MP4: daily_artifact/daily_short.mp4
-          THUMB_PATH: assets/laomo/thumbnail-2026-12-16-evening-v2.jpg
-          MAIN_TITLE: '六成比特幣在虧損，ETF連四天流出——底部到了嗎？ (2026年12月16日)'
-          SHORTS_TITLE: '六成比特幣在虧損，底部到了嗎？ #Shorts'
-          MAIN_DESCRIPTION: |
-            六成比特幣供應處於虧損、ETF連四天流出約7.8億美元、恐懼指數只剩5到6分。價格在破低，卻有數字往反方向走：交易所一週淨流出46,600顆、穩定幣止跌。這是底部，還是還沒跌完？正片最後請老莫把三個圈子的證據對在一起下判斷。
-
-            章節
-            00:00 六成比特幣在虧損
-            00:45 ETF連四天流出
-            02:00 持有者成本與投降賣壓
-            03:20 背離：幣離開交易所
-            04:30 今晚宏觀變數
-            05:39 老莫分析：底部到了嗎
-            08:16 結尾
-
-            本內容為公開資訊整理與個人觀點分享，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。
-
-            素材歸因：背景音樂「Wallpaper」by Kevin MacLeod (incompetech.com)，CC BY 4.0；部分影像素材來自 Pexels 與 Wikimedia Commons，依各自授權使用（CC BY / CC BY-SA / Pexels License）。
-            #比特幣 #BTC #加密貨幣 #ETF #老莫分析 #幣圈報報
+          THUMB_PATH: ${{ inputs.thumb_path }}
+          MAIN_TITLE: ${{ inputs.main_title }}
+          SHORTS_TITLE: ${{ inputs.shorts_title }}
+          MAIN_DESCRIPTION: ${{ inputs.main_description }}
         run: |
           ls -lh "$SHORTS_MP4"
           python scripts/publish_daily_laomo.py
