@@ -7,8 +7,8 @@ TODAY = datetime.date.today().isoformat()
 SHOTS = [
     ("case_ftx_cftc.png", "https://www.cftc.gov/PressRoom/PressReleases/8638-22",
      ["loss of over $8 billion", "CFTC Charges"], "CFTC官方公告 FTX客戶存款損失逾80億美元"),
-], "SEC官方公告 FTX挪用客戶資金"),
 ]
+def annotate(path, label):
     from PIL import Image, ImageDraw, ImageFont
     img = Image.open(path).convert("RGB"); banner_h = 56
     canvas = Image.new("RGB", (img.width, img.height + banner_h), (255, 243, 224))
