@@ -1,0 +1,1079 @@
+{
+ "episode": "比特幣新手10堂課 第5堂",
+ "topic": "為什麼用國外交易所：OKX 開戶、KYC、介面導覽",
+ "hook_beats": 2,
+ "beats": [
+  {
+   "id": "b001",
+   "speaker": "cat",
+   "tts": "想去國外交易所開戶，結果一打開是英文介面，還要拍證件、拍自拍，手指停在半空，怕按錯就帳號被鎖？",
+   "display_sub": "英文介面＋KYC 拍照，卡住不敢按？",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "開場 Hook",
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "英文介面＋KYC 拍照，卡住不敢按？"
+  },
+  {
+   "id": "b002",
+   "speaker": "dog",
+   "tts": "今天我們直接用 OKX 官方幫助中心的範例圖，一步一步走完註冊到身分認證，最後還給你四個檢查點自己打勾；先說清楚，這是老莫的個人經驗分享，不是推薦，也不是投資建議。",
+   "display_sub": "今天用官方範例圖，一步步走完開戶＋KYC",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "今天用官方範例圖，一步步走完開戶＋KYC"
+  },
+  {
+   "id": "b003",
+   "speaker": "cat",
+   "tts": "歡迎來到幣圈報報比特幣新手十堂課第五堂，我是以太喵，他是比特汪，今天把國外交易所的帳號開好。",
+   "display_sub": "比特幣新手10堂課・第5堂",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "固定片頭",
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "比特幣新手10堂課・第5堂"
+  },
+  {
+   "id": "b004",
+   "speaker": "cat",
+   "tts": "第一步，先不急著註冊。為什麼老莫的路線會多繞一個國外交易所？理由講完，風險也要先講完，你再決定要不要跟著做。",
+   "display_sub": "STEP 1 為什麼去國外？風險先講",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 1 為什麼去國外／風險先講",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 1",
+   "ch_title": "為什麼去國外？風險先講",
+   "ch_subtitle": "STEP 1 為什麼去國外／風險先講",
+   "progress_frac": 0.14285714285714285
+  },
+  {
+   "id": "b005",
+   "speaker": "dog",
+   "tts": "老莫自己的路線是，在台灣平台用台幣買好 USDT，再轉到 OKX 買比特幣，最後提回自己的冷錢包。交易所對他來說是中轉站，不是長期放錢的地方。",
+   "display_sub": "老莫路線：MAX 買 USDT → OKX → BTC → 冷錢包",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "MAX 台幣買 USDT",
+    "轉到 OKX",
+    "買 BTC",
+    "提回冷錢包"
+   ],
+   "title": "老莫路線：交易所是中轉站",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b006",
+   "speaker": "cat",
+   "tts": "他看中的一點是交易費。依 OKX 官方公告，標準交易對的一般用戶，掛單 Maker 是百分之零點零八，吃單 Taker 是百分之零點一零。",
+   "display_sub": "官方公告一般用戶：Maker 0.08%／Taker 0.10%",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "Maker 掛單 0.08%",
+    "Taker 吃單 0.10%",
+    "標準交易對 · 一般用戶",
+    "官方公告費率，查證日 2026-12-22"
+   ],
+   "title": "為什麼去國外？交易費",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b007",
+   "speaker": "dog",
+   "tts": "先踩煞車：這不是所有人、所有交易對都一樣，費率會依等級和交易對不同。你帳戶實際多少，登入後看 My trading fees 顯示為準，別拿影片數字當保證。",
+   "display_sub": "費率以你帳戶 My trading fees 顯示為準",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "費率以你帳戶 My trading fees 顯示為準"
+  },
+  {
+   "id": "b008",
+   "speaker": "dog",
+   "tts": "補一個費用細節：官方風險揭露寫，交易費以你買入的資產收取，費率等級看過去三十日交易量。也就是你買比特幣，費用就從比特幣裡扣，成交明細要看清楚。",
+   "display_sub": "交易費以買入的資產收取，依 30 日交易量分級",
+   "source_url": "https://www.okx.com/en-eu/help/risk-compliance-disclosure",
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "交易費以買入的資產收取",
+    "依 30 日交易量分級",
+    "實際費率看 My trading fees"
+   ],
+   "title": "費率怎麼算",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b009",
+   "speaker": "cat",
+   "tts": "再來是最重要的一句：OKX 官方受限地區名單裡沒有台灣，但這不等於台灣核准它。OKX 是境外平台，台灣用戶不是由台灣本地實體服務，發生爭議時，保護方式跟台灣平台不一樣。",
+   "display_sub": "台灣不在 OKX 受限名單≠台灣核准",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "台灣不在受限名單",
+    "不等於台灣核准",
+    "境外平台，保障方式不同"
+   ],
+   "title": "風險先講清楚",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b010",
+   "speaker": "dog",
+   "tts": "官方條款自己寫得很白：你的數位資產會跟其他用戶的資產混合保管，沒有存款保障或存款保險，萬一出現無法調和的短缺，可能無法全額拿回來。",
+   "display_sub": "條款寫明：資產混合保管、無存款保險",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "資產混合保管",
+    "沒有存款保險",
+    "條款寫明，註冊前看過"
+   ],
+   "title": "服務條款的代價",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b011",
+   "speaker": "cat",
+   "tts": "還有，平台可以定期要求你重新驗證，或補交資料；沒在期限內完成，帳戶功能可能被凍結。所以國外交易所方便歸方便，規則是它說了算，這點要先接受。",
+   "display_sub": "帳戶可能被要求重新驗證，未完成可能凍結功能",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "帳戶可能被要求重新驗證，未完成可能凍結功能"
+  },
+  {
+   "id": "b012",
+   "speaker": "dog",
+   "tts": "風險先講完，還想照這條路線走，我們就一步步來。這種把醜話講在前面的新手課，記得訂閱幣圈報報，陪你把十堂課穩穩走完。",
+   "display_sub": "風險聽懂了，再往下註冊｜訂閱陪你走完十堂課",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "風險聽懂了，再往下註冊｜訂閱陪你走完十堂課"
+  },
+  {
+   "id": "b013",
+   "speaker": "cat",
+   "tts": "第二步，註冊。先到 OKX 首頁選註冊，網頁版或 App 都可以。第一個要選的不是語言，是 Country、region，也就是你的居住國家或地區。",
+   "display_sub": "STEP 2 註冊：先選居住地",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 2 註冊：選居住地＋邀請碼欄位",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 2",
+   "ch_title": "註冊：先選居住地",
+   "ch_subtitle": "STEP 2 註冊：選居住地＋邀請碼欄位",
+   "progress_frac": 0.2857142857142857
+  },
+  {
+   "id": "b014",
+   "speaker": "dog",
+   "tts": "這裡選的是你目前通常居住的地方，不是國籍、不是護照簽發國，也不是剛好去旅行的地方。官方提醒，選錯可能歸到錯誤的服務實體，影響後面的認證。",
+   "display_sub": "選通常居住地，不是國籍、不是旅行地",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "選通常居住的地方",
+    "不是國籍",
+    "不是旅行地"
+   ],
+   "title": "註冊第一步：選居住地",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b015",
+   "speaker": "cat",
+   "tts": "如果清單裡找不到你的居住地，代表目前註冊流程不支援那裡。官方明說，不要隨便選一個跟實際居住地不符的國家來繞過，這種小聰明後面會變大麻煩。",
+   "display_sub": "清單沒有你的居住地？不要亂選別國繞過",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "清單沒有你的居住地",
+    "不要亂選別國繞過",
+    "亂選可能被凍結功能"
+   ],
+   "title": "居住地選錯的後果",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b016",
+   "speaker": "dog",
+   "tts": "選好居住地，閱讀並確認服務條款，再按下一步。比特汪提醒，條款不用逐字背，但剛剛講的混合保管、無存款保險，就是寫在這裡面的。",
+   "display_sub": "確認服務條款，再按下一步",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "確認服務條款，再按下一步"
+  },
+  {
+   "id": "b017",
+   "speaker": "dog",
+   "tts": "註冊前先看網址，確認是 okx.com 官方網站，不要點陌生人傳來的註冊連結。假網站做得跟真的一模一樣，你在上面填的 Email 和密碼，會直接送到詐騙手上。",
+   "display_sub": "先確認網址是 okx.com，別點陌生連結註冊",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "先確認網址是 okx.com，別點陌生連結註冊"
+  },
+  {
+   "id": "b018",
+   "speaker": "cat",
+   "tts": "接著輸入你的 Email。註冊頁面同時會有一個邀請碼欄位，官方說邀請關係只能在註冊當下建立，註冊完就補不回來了。",
+   "display_sub": "輸入 Email；邀請碼欄位就在這一頁",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "輸入 Email",
+    "邀請碼欄位就在這一頁",
+    "手動填入，不填也可以"
+   ],
+   "title": "註冊頁長這樣",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b019",
+   "speaker": "dog",
+   "tts": "如果你決定用老莫的邀請碼，欄位裡手動填這串數字就好：56XJG5YH。不填也完全可以註冊，我們不保證任何獎勵，利益揭露寫在說明欄。",
+   "display_sub": "邀請碼（只填數字）：56XJG5YH",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "invite",
+   "code": "56XJG5YH",
+   "title": "邀請碼（只填數字）"
+  },
+  {
+   "id": "b020",
+   "speaker": "cat",
+   "tts": "兩個硬規則：一個 Email 只能註冊一個帳號；未滿十八歲不能註冊，沒有例外，也不能借別人的身分來開。自己的帳號，用自己的資料。",
+   "display_sub": "一個 Email 一個帳號；未滿 18 歲不能註冊",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-register-an-account-on-okx",
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "一個 Email 一個帳號；未滿 18 歲不能註冊"
+  },
+  {
+   "id": "b021",
+   "speaker": "dog",
+   "tts": "第三步，驗證聯絡方式、設定密碼。先去信箱收驗證碼，官方寫的是六位數，要在十分鐘內輸入，逾時就重新寄一次。",
+   "display_sub": "STEP 3 Email 驗證碼／手機／密碼",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 3 Email 驗證碼／手機以頁面為準／設密碼",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 3",
+   "ch_title": "Email 驗證碼／手機／密碼",
+   "ch_subtitle": "STEP 3 Email 驗證碼／手機以頁面為準／設密碼",
+   "progress_frac": 0.42857142857142855
+  },
+  {
+   "id": "b022",
+   "speaker": "cat",
+   "tts": "畫面這張是官方幫助中心的範例圖，英文介面，示範輸入 Email 驗證碼的欄位。你的畫面語言可能不同，認欄位位置就好，以你看到的為準。",
+   "display_sub": "官方幫助中心範例圖：輸入 Email 驗證碼",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-register-an-account-on-okx",
+   "ui_image": "01-register-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/01-register-zh-hant.png",
+   "title": "輸入 Email 驗證碼",
+   "points": [
+    "輸入 Email 收到的驗證碼",
+    "驗證碼只填官方頁面"
+   ],
+   "callout_box": [
+    0.42,
+    0.34,
+    0.72,
+    0.52
+   ]
+  },
+  {
+   "id": "b023",
+   "speaker": "dog",
+   "tts": "驗證碼只填在你自己打開的官方註冊頁面。任何人跟你要驗證碼，包括自稱客服的人，一律不要給，給了等於把帳號鑰匙交出去。",
+   "display_sub": "驗證碼只填在官方頁面，不要給任何人",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "驗證碼只填在官方頁面，不要給任何人"
+  },
+  {
+   "id": "b024",
+   "speaker": "cat",
+   "tts": "再看這張官方幫助中心範例圖，是輸入含國碼手機號的畫面。但注意，官方不同語言版本說法不一致，有一版寫必須綁手機，另一版寫目前只要 Email。",
+   "display_sub": "官方範例圖：手機驗證（是否必綁以頁面為準）",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-register-an-account-on-okx",
+   "ui_image": "02-register-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/02-register-zh-hant.png",
+   "title": "手機驗證（是否必綁以頁面為準）",
+   "points": [
+    "手機驗證畫面範例",
+    "是否必綁以頁面為準"
+   ],
+   "callout_box": [
+    0.42,
+    0.36,
+    0.72,
+    0.6
+   ]
+  },
+  {
+   "id": "b025",
+   "speaker": "dog",
+   "tts": "所以我們不跟你保證哪一種。照你註冊頁當下顯示的欄位走：頁面要你綁手機，就輸入含國碼的號碼再填簡訊六位數驗證碼；沒出現這個欄位，就不要自己去別處亂填。",
+   "display_sub": "照你註冊頁當下顯示的欄位走",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "手機是否必綁，官方說法不一",
+    "照你註冊頁當下欄位走",
+    "頁面要求什麼就填什麼"
+   ],
+   "title": "手機欄位以頁面為準",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b026",
+   "speaker": "cat",
+   "tts": "最後設定密碼，官方建議用數字、字母、符號和大小寫混在一起。不要用生日、不要跟 Email 同一組，更不要把密碼告訴任何人，包括自稱 OKX 工作人員的人。",
+   "display_sub": "密碼：數字＋字母＋符號＋大小寫",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "數字＋字母＋符號＋大小寫",
+    "不要跟其他網站共用密碼",
+    "密碼不要給任何人"
+   ],
+   "title": "設一個夠強的密碼",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b027",
+   "speaker": "cat",
+   "tts": "還有一個觀念：你的 Email 就是帳號的鑰匙，驗證碼、重設密碼都寄到那裡。信箱本身的密碼也要夠強，不要跟交易所共用同一組，一邊被破，兩邊一起倒。",
+   "display_sub": "Email 信箱就是鑰匙，信箱本身也要保護好",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "Email 信箱就是鑰匙，信箱本身也要保護好"
+  },
+  {
+   "id": "b028",
+   "speaker": "dog",
+   "tts": "註冊完成只是拿到門票。官方說，註冊後還要完成身分認證，才能正常充幣、提幣和交易；而且能用哪些產品，還是依居住地和認證完成度而定。",
+   "display_sub": "註冊完成≠能用全部功能，還差 KYC",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "註冊完成≠能用全部功能，還差 KYC"
+  },
+  {
+   "id": "b029",
+   "speaker": "cat",
+   "tts": "第四步，找 KYC 入口。KYC 就是身分認證，沒做完，充幣、提幣和交易都會被擋。網頁版和 App 入口不一樣，我們兩個都示範。",
+   "display_sub": "STEP 4 KYC 入口在哪裡？",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 4 KYC 入口",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 4",
+   "ch_title": "KYC 入口在哪裡？",
+   "ch_subtitle": "STEP 4 KYC 入口",
+   "progress_frac": 0.5714285714285714
+  },
+  {
+   "id": "b030",
+   "speaker": "cat",
+   "tts": "為什麼一定要做？官方寫，未認證不能充幣、提幣，也不能做 C2C 買賣；完成認證後充提限額會提高，二十四小時提幣限額依你的費率等級決定，實際數字以帳戶顯示為準。",
+   "display_sub": "認證完成才能充提交易，限額也會提高",
+   "source_url": "https://www.okx.com/help/a-beginner-guide-to-identity-verification",
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "認證完成才能充提交易",
+    "限額也會提高",
+    "未認證功能受限"
+   ],
+   "title": "為什麼要做 KYC",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b031",
+   "speaker": "dog",
+   "tts": "網頁版看這張官方幫助中心範例圖：登入後點右上角頭像，在選單裡選 Verification，再選個人帳戶、按繼續。這是官方範例帳號的畫面，不是我們的帳戶。",
+   "display_sub": "官方範例圖：網頁版頭像選單 → Verification",
+   "source_url": "https://www.okx.com/help/how-do-i-verify-an-individual-account",
+   "ui_image": "03-verify-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/03-verify-en.png",
+   "title": "網頁版頭像選單 → Verification",
+   "points": [
+    "點頭像選單",
+    "選 Verification"
+   ],
+   "callout_box": [
+    0.52,
+    0.1,
+    0.72,
+    0.48
+   ]
+  },
+  {
+   "id": "b032",
+   "speaker": "cat",
+   "tts": "用 App 的話，先把 App 更新到最新版，再從首頁左上角的選單進去。畫面這張一樣是官方幫助中心範例圖，英文介面，認圖示位置就好。",
+   "display_sub": "官方範例圖：App 首頁左上選單入口",
+   "source_url": "https://www.okx.com/help/how-do-i-verify-an-individual-account",
+   "ui_image": "04-verify-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/04-verify-en.png",
+   "title": "App 首頁左上選單入口",
+   "points": [
+    "App 首頁左上選單",
+    "進帳號設置"
+   ],
+   "callout_box": [
+    0.3,
+    0.06,
+    0.42,
+    0.18
+   ]
+  },
+  {
+   "id": "b033",
+   "speaker": "dog",
+   "tts": "這張是官方繁中幫助頁的步驟圖，介面是簡體，路徑是帳號設置、個人資料、身分認證，再按立即認證。你的版本文字可能略有不同，順序記住就好。",
+   "display_sub": "官方範例圖：帳號設置→個人資料→身分認證",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "ui_image": "06-verify-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/06-verify-zh-hant.png",
+   "title": "帳號設置→個人資料→身分認證",
+   "points": [
+    "帳號設置→個人資料",
+    "→身分認證"
+   ],
+   "callout_box": [
+    0.02,
+    0.1,
+    0.98,
+    0.86
+   ]
+  },
+  {
+   "id": "b034",
+   "speaker": "cat",
+   "tts": "進去之後要填基本資料：居住國家、國籍、全名、出生日期、證件號碼、證件類型和居住地址。照證件上的資料填，不要用暱稱，名字對不上是最常見的卡關原因。",
+   "display_sub": "要填：居住地／國籍／姓名／生日／證件號碼／地址",
+   "source_url": "https://www.okx.com/help/a-beginner-guide-to-identity-verification",
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "居住地／國籍",
+    "姓名／生日",
+    "證件號碼／地址",
+    "資料跟證件一致"
+   ],
+   "title": "KYC 要填這些",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b035",
+   "speaker": "dog",
+   "tts": "再提醒兩個硬規則：一份身分證件只能綁定一個帳號；認證完成後，資料不能自己在 App 或網頁上改，要聯絡客服。所以填之前，先對一次證件。",
+   "display_sub": "一份證件只能認證一個帳號，認證後不能自己改",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "一份證件只能認證一個帳號，認證後不能自己改"
+  },
+  {
+   "id": "b036",
+   "speaker": "cat",
+   "tts": "順帶分清楚：這張官方幫助中心範例圖是 C2C 視頻認證，有些地區第一次用 C2C 才會多這一道，它不是一般 KYC 的必做步驟，我們這條路線用不到，看到不用慌。",
+   "display_sub": "官方範例圖：C2C 視頻認證（非一般 KYC 必做）",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "ui_image": "07-verify-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/07-verify-zh-hant.png",
+   "title": "C2C 視頻認證（非一般 KYC 必做）",
+   "points": [
+    "C2C 視頻認證範例",
+    "非一般 KYC 必做"
+   ],
+   "callout_box": [
+    0.02,
+    0.1,
+    0.98,
+    0.9
+   ]
+  },
+  {
+   "id": "b037",
+   "speaker": "cat",
+   "tts": "第五步，拍證件。這一步失敗率最高，但規則其實很簡單：有效、政府核發、沒過期的證件，拍正本，彩色，清晰，四個角都要入鏡。",
+   "display_sub": "STEP 5 證件拍照：清晰、四角入鏡",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 5 證件拍照",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 5",
+   "ch_title": "證件拍照：清晰、四角入鏡",
+   "ch_subtitle": "STEP 5 證件拍照",
+   "progress_frac": 0.7142857142857143
+  },
+  {
+   "id": "b038",
+   "speaker": "dog",
+   "tts": "哪種證件可以用，官方說因居住地而異，常見的是護照、身分證、駕照這類政府證件。我們不跟你保證哪一張一定過，照你認證頁給的清單選。",
+   "display_sub": "可用證件清單以認證頁顯示為準",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "可用證件以認證頁為準",
+    "拍正本、彩色",
+    "四角入鏡，不接受截圖"
+   ],
+   "title": "證件拍照規則",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b039",
+   "speaker": "cat",
+   "tts": "畫面這張是官方幫助中心的範例圖，示範證件正面怎麼拍：整張證件完整入鏡、不反光、不模糊。圖裡是官方範例證件，不是真人的證件。",
+   "display_sub": "官方範例圖：證件正面拍攝範例",
+   "source_url": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "ui_image": "11-id-selfie-guide-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/11-id-selfie-guide-en.png",
+   "title": "證件正面拍攝範例",
+   "points": [
+    "證件正面",
+    "四角入鏡、清晰"
+   ],
+   "callout_box": [
+    0.03,
+    0.06,
+    0.97,
+    0.94
+   ]
+  },
+  {
+   "id": "b040",
+   "speaker": "dog",
+   "tts": "這張官方範例圖示範背面。通常正反兩面都要拍，資訊要看得清楚。證件上要有全名、出生日期、簽發日和到期日，缺一項都可能被退件。",
+   "display_sub": "官方範例圖：證件背面也要拍",
+   "source_url": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "ui_image": "12-id-selfie-guide-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/12-id-selfie-guide-en.png",
+   "title": "證件背面也要拍",
+   "points": [
+    "證件背面",
+    "條碼與號碼清楚"
+   ],
+   "callout_box": [
+    0.03,
+    0.06,
+    0.97,
+    0.94
+   ]
+  },
+  {
+   "id": "b041",
+   "speaker": "cat",
+   "tts": "如果你選的是護照，官方範例圖示範拍照片頁就好，一樣要四角入鏡、字跡清晰。記住，拍的是正本，不是截圖、不是翻拍照片、也不是影本。",
+   "display_sub": "官方範例圖：護照拍照片頁即可",
+   "source_url": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "ui_image": "13-id-selfie-guide-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/13-id-selfie-guide-en.png",
+   "title": "護照拍照片頁即可",
+   "points": [
+    "護照拍照片頁",
+    "不用拍整本"
+   ],
+   "callout_box": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ]
+  },
+  {
+   "id": "b042",
+   "speaker": "dog",
+   "tts": "官方列的失敗原因很具體：截圖、掃描影本、黑白照片、缺頁、檔案損壞、證件過期，都可能被拒。拍之前擦一下鏡頭，找光線均勻的地方，避開頭頂燈的反光。",
+   "display_sub": "會被拒：截圖／影本／黑白／缺頁／過期證件",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "截圖／影本會被拒",
+    "黑白／缺頁會被拒",
+    "過期證件會被拒"
+   ],
+   "title": "這些拍法會被退件",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b043",
+   "speaker": "dog",
+   "tts": "實作小技巧：白天靠窗的自然光最好，證件平放在深色桌面上，手機跟桌面平行，不要斜著拍。拍完先放大檢查，姓名和證件號碼每個字都看得清楚，再按送出。",
+   "display_sub": "白天靠窗拍，證件放深色桌面上最清楚",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "白天靠窗拍，證件放深色桌面上最清楚"
+  },
+  {
+   "id": "b044",
+   "speaker": "cat",
+   "tts": "如果你的證件語言不被支援，官方建議改交含有拉丁字母的證件，或國際護照。不要自己翻譯、不要修圖，系統比對的是證件本身，修過反而更可疑。",
+   "display_sub": "證件語言不支援？改交含拉丁字母的證件",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "證件語言不支援？改交含拉丁字母的證件"
+  },
+  {
+   "id": "b045",
+   "speaker": "dog",
+   "tts": "第六步，自拍、可能被要求的地址證明，然後等審核。自拍是拿來跟證件照比對，確認真的是你本人，所以臉要完整露出來。",
+   "display_sub": "STEP 6 自拍＋地址證明＋等審核",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 6 自拍＋地址證明（如被要求）／審核 24 小時",
+   "shot_type": "chapter_divider",
+   "ch_num": "STEP 6",
+   "ch_title": "自拍＋地址證明＋等審核",
+   "ch_subtitle": "STEP 6 自拍＋地址證明（如被要求）／審核 24 小時",
+   "progress_frac": 0.8571428571428571
+  },
+  {
+   "id": "b046",
+   "speaker": "cat",
+   "tts": "把整張臉放進畫面的橢圓框，拿掉口罩、眼鏡和帽子，避免閃光燈反光，畫面裡只能有你一個人。背景越單純越好，不要讓家人從後面走過去。",
+   "display_sub": "自拍：臉放進橢圓框，拿掉口罩／眼鏡／帽子",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "臉放進橢圓框",
+    "拿掉口罩／眼鏡／帽子",
+    "光線充足、臉部完整"
+   ],
+   "title": "自拍這樣拍",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b047",
+   "speaker": "dog",
+   "tts": "如果流程要求手持證件自拍，看這張官方幫助中心範例圖：用同一張證件、照片面朝鏡頭、臉不被證件擋住、手指不遮資訊。左邊正確、右邊錯誤，對照著做。",
+   "display_sub": "官方範例圖：手持證件自拍正確／錯誤示範",
+   "source_url": "https://www.okx.com/en-eu/help/guide-to-id-and-selfie-photos-for-identity-verification",
+   "ui_image": "14-id-selfie-guide-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/14-id-selfie-guide-en.png",
+   "title": "手持證件自拍正確／錯誤示範",
+   "points": [
+    "左：正確手持自拍",
+    "右：錯誤示範"
+   ],
+   "callout_box": [
+    0.02,
+    0.03,
+    0.62,
+    0.97
+   ]
+  },
+  {
+   "id": "b048",
+   "speaker": "cat",
+   "tts": "地址證明不是每個人一開始都要交，官方寫的是如被要求才交，附加認證時也可能被要求補。被要求時，文件要能證明你目前的居住地址。",
+   "display_sub": "地址證明：不是每個人一開始都要交",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "不是每個人一開始都要交",
+    "被要求才補交",
+    "地址證明文件先準備好"
+   ],
+   "title": "地址證明（如被要求）",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b049",
+   "speaker": "dog",
+   "tts": "畫面這張是官方幫助中心的範例圖，是銀行對帳單的樣式，先講清楚，這是中國大陸文件範例，不是台灣文件。重點看格式：要有你的法定姓名和目前地址。",
+   "display_sub": "官方範例圖：銀行對帳單（大陸文件樣式）",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-submit-my-proof-of-address-poa",
+   "ui_image": "17-poa-zh-hant.jpeg",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/17-poa-zh-hant.jpeg",
+   "title": "銀行對帳單（大陸文件樣式）",
+   "points": [
+    "銀行對帳單樣式",
+    "大陸文件樣式範例"
+   ],
+   "callout_box": [
+    0.03,
+    0.08,
+    0.97,
+    0.92
+   ]
+  },
+  {
+   "id": "b050",
+   "speaker": "cat",
+   "tts": "期限官方不同頁面寫法不一，有寫三個月、也有寫六個月。我們的建議是準備近三個月內的文件最保險，最終以你被要求時頁面上寫的期限為準。水電帳單、銀行對帳單都可以，寄給你的信件和包裹不行。",
+   "display_sub": "準備近 3 個月內文件最保險，期限以頁面為準",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "近 3 個月內文件最保險",
+    "期限以頁面顯示為準",
+    "姓名地址要跟帳號一致"
+   ],
+   "title": "文件期限",
+   "subtitle": "查證日 2026-12-22 · 以官方頁面為準"
+  },
+  {
+   "id": "b051",
+   "speaker": "dog",
+   "tts": "全部送出後就等審核。這張官方幫助中心範例圖是審核中的畫面，寫著預計二十四小時內完成。官方公開頁只承諾二十四小時內審核，我們不跟你保證幾分鐘就通過。",
+   "display_sub": "官方範例圖：審核中，預計 24 小時內完成",
+   "source_url": "https://www.okx.com/zh-hant/help/how-to-complete-additional-verification",
+   "ui_image": "23-additional-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/23-additional-zh-hant.png",
+   "title": "審核中，預計 24 小時內完成",
+   "points": [
+    "審核中畫面",
+    "預計 24 小時內"
+   ],
+   "callout_box": [
+    0.15,
+    0.3,
+    0.85,
+    0.75
+   ]
+  },
+  {
+   "id": "b052",
+   "speaker": "cat",
+   "tts": "通過之後也別以為一勞永逸。這張官方幫助中心範例圖是首頁跳出的附加認證提示，平台不定期檢測，可能要求補地址證明或填問卷，看到提示從官方頁面處理就好。",
+   "display_sub": "官方範例圖：附加認證提示橫幅",
+   "source_url": "https://www.okx.com/zh-hant/help/how-to-complete-additional-verification",
+   "ui_image": "21-additional-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/21-additional-zh-hant.png",
+   "title": "附加認證提示橫幅",
+   "points": [
+    "附加認證提示",
+    "被要求才補件"
+   ],
+   "callout_box": [
+    0.05,
+    0.28,
+    0.95,
+    0.42
+   ]
+  },
+  {
+   "id": "b053",
+   "speaker": "dog",
+   "tts": "如果被退件，先看系統寫的退件原因，照原因重拍再送，不要原封不動一直重送。這張官方幫助中心範例圖是 App 的客服和幫助入口，真的卡住，從這裡找官方客服。",
+   "display_sub": "官方範例圖：App 聯絡客服／幫助頁",
+   "source_url": "https://www.okx.com/zh-hant/help/how-do-i-verify-an-individual-account",
+   "ui_image": "08-verify-zh-hant.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/08-verify-zh-hant.png",
+   "title": "App 聯絡客服／幫助頁",
+   "points": [
+    "App 幫助頁",
+    "聯絡客服入口"
+   ],
+   "callout_box": [
+    0.05,
+    0.05,
+    0.95,
+    0.98
+   ]
+  },
+  {
+   "id": "b054",
+   "speaker": "cat",
+   "tts": "想查進度，網頁版去個人資料的 Verification，App 去 User center 看身分認證那一列。這張官方範例圖顯示的是已認證狀態，範例帳號地區是澳洲，不是台灣帳戶，看狀態欄位就好。",
+   "display_sub": "官方範例圖：User center 的認證狀態列",
+   "source_url": "https://www.okx.com/help/a-beginner-guide-to-identity-verification",
+   "ui_image": "10-beginner-guide-en.png",
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep05/10-beginner-guide-en.png",
+   "title": "User center 的認證狀態列",
+   "points": [
+    "User center",
+    "認證狀態列"
+   ],
+   "callout_box": [
+    0.34,
+    0.62,
+    0.72,
+    0.86
+   ]
+  },
+  {
+   "id": "b055",
+   "speaker": "dog",
+   "tts": "步驟走完了，但新手真正踩坑的都在後面。我們請老莫出來講避雷，聽之前先訂閱幣圈報報，這種前輩踩過的坑，值得你留下來慢慢看。",
+   "display_sub": "請老莫出來講避雷｜先訂閱再聽",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "STEP 7 老莫避雷＋四檢查點",
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "請老莫出來講避雷｜先訂閱再聽"
+  },
+  {
+   "id": "b056",
+   "speaker": "laomo",
+   "tts": "我是老莫。先講最常見的坑：假客服。官方不會私訊跟你要密碼或驗證碼，誰跟你要，誰就是詐騙，這句話不用懷疑。",
+   "display_sub": "老莫避雷① 假客服／假連結最常見",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "假客服／假連結最常見",
+    "認證資料填錯，改起來很麻煩",
+    "附加認證被要求補件，不要慌",
+    "App 只從官方管道下載",
+    "交易所是中轉站，不是保險箱"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b057",
+   "speaker": "laomo",
+   "tts": "第二個坑，認證資料亂填。名字、生日、地址跟證件對不上，審核就卡住；認證完成後又不能自己改，只能找客服。送出前多花一分鐘對一次，省你好幾天。",
+   "display_sub": "老莫避雷② 認證資料填錯，改起來很麻煩",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "假客服／假連結最常見",
+    "認證資料填錯，改起來很麻煩",
+    "附加認證被要求補件，不要慌",
+    "App 只從官方管道下載",
+    "交易所是中轉站，不是保險箱"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b058",
+   "speaker": "laomo",
+   "tts": "第三，之後可能被要求附加認證，補地址證明、資金來源，或填就業和政治公眾人物問卷。這是平台不定期檢測，照系統要求在官方頁面提交就好，不要去點陌生連結補件。",
+   "display_sub": "老莫避雷③ 附加認證被要求補件，不要慌",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "假客服／假連結最常見",
+    "認證資料填錯，改起來很麻煩",
+    "附加認證被要求補件，不要慌",
+    "App 只從官方管道下載",
+    "交易所是中轉站，不是保險箱"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b059",
+   "speaker": "laomo",
+   "tts": "再一個坑：假 App。下載只走官方網站給的管道，不要裝陌生連結傳來的安裝檔。假 App 登入一次，帳號密碼就整組送人，後面認證做得再好都沒用。",
+   "display_sub": "老莫避雷④ App 只從官方管道下載",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "假客服／假連結最常見",
+    "認證資料填錯，改起來很麻煩",
+    "附加認證被要求補件，不要慌",
+    "App 只從官方管道下載",
+    "交易所是中轉站，不是保險箱"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b060",
+   "speaker": "laomo",
+   "tts": "最後一句老話：交易所是中轉站，不是保險箱。條款寫了混合保管、沒有存款保險，帳戶也可能被要求重新驗證。金額大到你睡不著，就該想想提回自己錢包。",
+   "display_sub": "老莫避雷⑤ 交易所是中轉站，不是保險箱",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "假客服／假連結最常見",
+    "認證資料填錯，改起來很麻煩",
+    "附加認證被要求補件，不要慌",
+    "App 只從官方管道下載",
+    "交易所是中轉站，不是保險箱"
+   ],
+   "active_idx": 4
+  },
+  {
+   "id": "b061",
+   "speaker": "cat",
+   "tts": "最後對著畫面打勾，四個檢查點。第一，註冊時居住地選的是你通常居住的地方，服務條款裡的風險你看過、也接受。",
+   "display_sub": "四檢查點① 居住地選對、條款看過",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "居住地選對、條款看過",
+    "Email 已驗證、密碼夠強且沒給人",
+    "證件正本拍攝、自拍臉部完整",
+    "認證狀態已確認、知道去哪查"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b062",
+   "speaker": "dog",
+   "tts": "第二，Email 驗證完成，手機欄位照頁面要求處理，密碼是數字、字母、符號、大小寫的組合，而且沒有給過任何人。",
+   "display_sub": "四檢查點② Email 已驗證、密碼夠強且沒給人",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "居住地選對、條款看過",
+    "Email 已驗證、密碼夠強且沒給人",
+    "證件正本拍攝、自拍臉部完整",
+    "認證狀態已確認、知道去哪查"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b063",
+   "speaker": "cat",
+   "tts": "第三，KYC 證件拍的是正本、彩色、四角入鏡，自拍臉部完整、沒有遮擋，資料跟證件完全一致。",
+   "display_sub": "四檢查點③ 證件正本拍攝、自拍臉部完整",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "居住地選對、條款看過",
+    "Email 已驗證、密碼夠強且沒給人",
+    "證件正本拍攝、自拍臉部完整",
+    "認證狀態已確認、知道去哪查"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b064",
+   "speaker": "dog",
+   "tts": "第四，送出後你知道去哪裡查認證狀態，也知道官方審核是二十四小時內，沒通過就看退件原因，修正後重新提交。",
+   "display_sub": "四檢查點④ 認證狀態已確認、知道去哪查",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "居住地選對、條款看過",
+    "Email 已驗證、密碼夠強且沒給人",
+    "證件正本拍攝、自拍臉部完整",
+    "認證狀態已確認、知道去哪查"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b065",
+   "speaker": "cat",
+   "tts": "四項都打勾，你的 OKX 帳號就準備好了。還沒加入的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
+   "display_sub": "四項都打勾，帳號就準備好了｜訂閱＋留言",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "四項都打勾，帳號就準備好了｜訂閱＋留言"
+  },
+  {
+   "id": "b066",
+   "speaker": "dog",
+   "tts": "我是比特汪，她是以太喵，我們是幣圈報報。慢慢來，比較快，下一集見。",
+   "display_sub": "幣圈報報・比特幣新手10堂課",
+   "source_url": null,
+   "ui_image": null,
+   "chapter": "固定片尾",
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "幣圈報報・比特幣新手10堂課"
+  }
+ ]
+}

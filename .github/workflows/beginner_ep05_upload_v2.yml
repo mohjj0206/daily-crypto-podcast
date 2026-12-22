@@ -1,0 +1,64 @@
+name: Beginner EP05 Upload Unlisted (from render artifact)
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_run_id:
+        description: 'Render workflow run id containing beginner-ep05-main artifact'
+        required: true
+        type: string
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Download render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: beginner-ep05-main
+          run-id: ${{ inputs.render_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ep05_artifact
+      - name: Build description with chapters
+        run: |
+          python3 - <<'PY'
+          import json
+          ch=json.load(open('ep05_artifact/chapters_beginner_ep05.json'))
+          lines='\n'.join(f"{c['time']} {c['label']}" for c in ch)
+          desc=open('video_engine_v2/beginner_ep05_description.txt',encoding='utf-8').read()
+          open('ep05_description.txt','w',encoding='utf-8').write(desc.replace('{{CHAPTERS}}',lines))
+          PY
+      - name: Upload main unlisted
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: unlisted
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          export SHORTS_PATH="ep05_artifact/beginner_btc_ep05_main.mp4"
+          export SHORTS_TITLE="【比特幣新手10堂課 第5堂】OKX 開戶＋KYC 身分認證完整教學！為什麼用國外交易所？風險先講清楚｜幣圈報報"
+          export SHORTS_DESCRIPTION="$(cat ep05_description.txt)"
+          python scripts/upload_shorts_file.py | tee upload.log
+          VIDEO_ID="$(grep -oE '(shorts/|watch\?v=)[A-Za-z0-9_-]+' upload.log | head -1 | sed -E 's#.*[/=]##')"
+          echo "VIDEO_ID=$VIDEO_ID" >> "$GITHUB_ENV"
+          echo "Main video (unlisted): https://www.youtube.com/watch?v=$VIDEO_ID" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set thumbnail
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          THUMB_PATH: ep05_artifact/beginner_ep05_thumbnail.jpg
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/set_thumbnail.py

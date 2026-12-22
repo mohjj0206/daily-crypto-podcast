@@ -1,0 +1,43 @@
+name: Beginner EP05 Render (OKX KYC) QA Artifact
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: beginner-ep05-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render Beginner EP05 Main (Azure TTS, fixed intro/outro)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 video_engine_v2/build_beginner_ep05_main.py --workers 2 --out-dir out_beginner_ep05
+      - name: Upload EP05 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep05-main
+          path: |
+            out_beginner_ep05/beginner_btc_ep05_main.mp4
+            out_beginner_ep05/beginner_ep05_thumbnail.jpg
+            out_beginner_ep05/chapters_beginner_ep05.json
+            out_beginner_ep05/qa_report_beginner_ep05.json
+            out_beginner_ep05/voice_report_beginner_ep05.json
+            out_beginner_ep05/contact_sheet_beginner_ep05.jpg
+            out_beginner_ep05/qa_intro_frame.png
+            out_beginner_ep05/qa_outro_frame.png
+          retention-days: 14
