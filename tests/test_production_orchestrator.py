@@ -175,6 +175,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
                 "pipeline": "daily",
                 "technical_status": "passed",
                 "publish_ready": True,
+                "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                 "outputs": {"main": {
                     "status": "passed",
                     "production_quality_audit": {
@@ -231,6 +232,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
                 json.dump({
                     "pipeline": "story",
                     "technical_status": "passed",
+                    "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                     "outputs": {"main": {
                         "status": "passed",
                         "rendered_visual_qa": {
@@ -253,6 +255,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
                 json.dump({
                     "pipeline": "daily",
                     "technical_status": "passed",
+                    "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                     "outputs": {"main": {
                         "status": "passed",
                         "visual_quality_summary": {"status": "warning"},
