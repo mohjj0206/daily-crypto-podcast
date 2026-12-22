@@ -4,6 +4,8 @@ on:
 jobs:
   get:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,3 +37,9 @@ jobs:
         with:
           name: latest-uploads
           path: /tmp/latest.json
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp /tmp/latest.json latest_uploads.json
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add latest_uploads.json; git commit -m "chore: latest uploads" || true; git push
