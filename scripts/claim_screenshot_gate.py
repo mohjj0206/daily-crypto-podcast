@@ -148,8 +148,62 @@ def main_ep06():
         print("FAIL", x)
     return 1 if failures else 0
 
+
+# --- 第7堂（OKX 現貨買 BTC）接線：官方真實截圖宣稱必須對位官方圖檔 ---
+EP07_DIR = "beginner_ep07/"
+EP07_CLAIM_RE = re.compile(r"OKX 官方(頁面|幫助中心)(真實截圖|範例圖)")
+
+def main_ep07():
+    root = pathlib.Path.cwd()
+    script = root / "video_engine_v2/beginner_ep07_script.json"
+    if not script.exists():
+        print("gate FAIL: beginner_ep07_script.json 不存在"); return 1
+    beats = json.loads(script.read_text(encoding="utf-8")).get("beats", [])
+    failures, claims = [], 0
+    photos = [b.get("photo") for b in beats if b.get("photo")]
+    if len(photos) != len(set(photos)):
+        failures.append("官方圖重複使用（一幕一圖不重複）")
+    for b in beats:
+        text = " ".join(str(b.get(k) or "") for k in ("tts", "display_sub", "title", "source_label"))
+        if "下一堂" in text:
+            failures.append(f"{b.get('id')} 禁止預告下一堂")
+        if "實拍" in text:
+            failures.append(f"{b.get('id')} ep07 不得宣稱實拍（Mo 未提供圖，須用官方真實截圖宣稱）")
+        photo = b.get("photo") or ""
+        if b.get("shot_type") == "ui_callout":
+            claims += 1
+            if not EP07_CLAIM_RE.search(text):
+                failures.append(f"{b.get('id')} ui_callout 缺 OKX 官方真實截圖/範例圖宣稱")
+            if not photo.startswith(EP07_DIR):
+                failures.append(f"{b.get('id')} 素材 {photo or '(無)'} 不在官方圖目錄 {EP07_DIR}")
+            else:
+                p = root / "assets" / photo
+                if not p.exists() or p.stat().st_size <= 20000:
+                    failures.append(f"{b.get('id')} 官方圖檔不存在或過小（須 >20KB）")
+            src = str(b.get("source_url") or "")
+            if "okx.com" not in src:
+                failures.append(f"{b.get('id')} source_url 不是 OKX 官方: {src or '(無)'}")
+            cb = b.get("callout_box")
+            if not cb or len(cb) != 4 or (cb[2]-cb[0])*(cb[3]-cb[1]) >= 0.85:
+                failures.append(f"{b.get('id')} 紅框缺失或框住整圖（須對位）")
+        elif EP07_CLAIM_RE.search(str(b.get("tts") or "")) and "畫面這張" in str(b.get("tts") or ""):
+            failures.append(f"{b.get('id')} 宣稱畫面官方截圖但 shot_type 不是 ui_callout")
+    desc_path = root / "video_engine_v2/beginner_ep07_description.txt"
+    if desc_path.exists():
+        desc = desc_path.read_text(encoding="utf-8")
+        if "下一堂" in desc:
+            failures.append("說明欄禁止預告下一堂")
+        if "實拍" in desc:
+            failures.append("說明欄不得宣稱實拍")
+    print(f"claim_screenshot_gate ep07: {claims} 處官方真實截圖宣稱, {len(failures)} 處不合格")
+    for x in failures:
+        print("FAIL", x)
+    return 1 if failures else 0
+
 if __name__ == "__main__":
     _ep = sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"
+    if _ep in ("beginner_btc_07", "ep07", "EP107"):
+        raise SystemExit(main_ep07())
     if _ep in ("beginner_btc_06", "ep06", "EP106"):
         raise SystemExit(main_ep06())
     raise SystemExit(main_ep05() if _ep in ("beginner_btc_05", "ep05", "EP105") else main(_ep))
