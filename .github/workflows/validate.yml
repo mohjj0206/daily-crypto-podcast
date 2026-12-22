@@ -128,6 +128,7 @@ jobs:
             media/asr_audit.py \
             media/short_strategy.py \
             media/visual_qa.py \
+            media/strict_review_gate.py \
             media/emotional_reactions.py \
             media/storyboard.py \
             media/story_visual_query.py \
