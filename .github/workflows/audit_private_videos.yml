@@ -1,0 +1,49 @@
+name: Audit Private Videos
+on: {workflow_dispatch: {}}
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-youtube.txt
+      - env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os, sys, json, collections
+          sys.path.insert(0, os.getcwd())
+          from youtube_uploader import build_youtube_client
+          yt = build_youtube_client()
+          ch = yt.channels().list(part="contentDetails,snippet", mine=True).execute()["items"][0]
+          pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+          ids=[]; token=None
+          while True:
+              r=yt.playlistItems().list(part="contentDetails", playlistId=pl, maxResults=50, pageToken=token).execute()
+              ids += [it["contentDetails"]["videoId"] for it in r.get("items",[])]
+              token=r.get("nextPageToken")
+              if not token: break
+          rows=[]
+          for i in range(0,len(ids),50):
+              r=yt.videos().list(part="snippet,status,contentDetails", id=",".join(ids[i:i+50]), maxResults=50).execute()
+              for v in r.get("items",[]):
+                  rows.append({"id":v["id"],"title":v["snippet"].get("title",""),"publishedAt":v["snippet"].get("publishedAt",""),"privacy":v["status"].get("privacyStatus",""),"duration":v["contentDetails"].get("duration",""),"uploadStatus":v["status"].get("uploadStatus","")})
+          rows.sort(key=lambda x:x["publishedAt"], reverse=True)
+          counts=collections.Counter(x["privacy"] for x in rows)
+          def esc(s): return s.replace("%","%25").replace("\r","%0D").replace("\n","%0A")
+          print(f"::notice title=audit-summary::{esc(json.dumps({'channel':ch['snippet'].get('title',''),'total':len(rows),'counts':dict(counts)},ensure_ascii=False))}")
+          for x in rows:
+              if x["privacy"]=="private":
+                  print(f"::notice title=private-video::{esc(json.dumps(x,ensure_ascii=False))}")
+          with open("private_videos_audit.json","w",encoding="utf-8") as f: json.dump({"counts":dict(counts),"videos":rows},f,ensure_ascii=False,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-videos-audit
+          path: private_videos_audit.json
+          retention-days: 7
