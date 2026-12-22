@@ -62,8 +62,8 @@ def render_info_card(beat,t,dur,font_path):
         for i,r in enumerate(rows):
             p=_ease((t-0.25*i)/0.5); x=80+i*(bw+40); y=430-int(30*(1-p))
             d.rounded_rectangle([x,y,x+bw,y+240],24,fill=CARD,outline=(ORANGE,CYAN,YELLOW,GREEN)[i%4],width=5)
-            for j,ln in enumerate(_wrap(d,r,_font(font_path,40),bw-32)):
-                d.text((x+bw//2,y+80+j*56),ln,font=_font(font_path,40),fill=WHITE,anchor="mm")
+            for j,ln in enumerate(_wrap(d,r,_font(font_path,36),bw-32)):
+                d.text((x+bw//2,y+80+j*52),ln,font=_font(font_path,36),fill=WHITE,anchor="mm")
             if i<n-1: d.text((x+bw+20,y+120),"›",font=_font(font_path,64),fill=YELLOW,anchor="mm")
     elif variant=="invite":
         p=_ease(t/0.6); code=beat.get("code","")
@@ -89,11 +89,17 @@ def _load(path): return Image.open(path).convert("RGB")
 
 def render_ui_callout(beat,img_path,t,dur,font_path):
     img,d=_bg()
-    _header(d,font_path,beat.get("title") or beat["display_sub"],beat.get("source_label") or "MAX App實拍畫面（敏感資訊已遮蔽）")
     src=_load(img_path); portrait=src.height>src.width
     if portrait:
-        box=(120,300,640,860)
+        # Phone screenshots: use full-height left column so UI text stays
+        # readable; title/points move to the right panel.
+        _pill(d,520,44,"比特幣新手10堂課 · 第 6 堂",_font(font_path,30),ORANGE)
+        _pill(d,W-330,44,"2026 實戰教學",_font(font_path,30),YELLOW)
+        d.text((520,128),beat.get("title") or beat["display_sub"],font=_font(font_path,58),fill=WHITE)
+        d.text((520,212),beat.get("source_label") or "MAX App實拍畫面（敏感資訊已遮蔽）",font=_font(font_path,34),fill=MUTED)
+        box=(56,110,480,905)
     else:
+        _header(d,font_path,beat.get("title") or beat["display_sub"],beat.get("source_label") or "MAX App實拍畫面（敏感資訊已遮蔽）")
         box=(180,290,1740,780)
     fitted=ImageOps.contain(src,(box[2]-box[0],box[3]-box[1]))
     x=box[0]+(box[2]-box[0]-fitted.width)//2; y=box[1]+(box[3]-box[1]-fitted.height)//2
@@ -110,41 +116,15 @@ def render_ui_callout(beat,img_path,t,dur,font_path):
     if portrait:
         for i,pt in enumerate(points[:4]):
             p=_ease((t-0.3*i)/0.5); yy=320+i*138
-            d.rounded_rectangle([720,yy,1820,yy+112],20,fill=CARD,outline=ORANGE,width=4)
-            d.text((760,yy+56),str(i+1),font=_font(font_path,40),fill=YELLOW,anchor="mm")
-            for j,ln in enumerate(_wrap(d,pt,_font(font_path,42),980)[:2]):
-                d.text((820,yy+56+(j-0.5)*50 if len(_wrap(d,pt,_font(font_path,42),980))>1 else yy+56),ln,font=_font(font_path,42),fill=WHITE,anchor="lm")
+            d.rounded_rectangle([520,yy,1864,yy+112],20,fill=CARD,outline=ORANGE,width=4)
+            d.text((560,yy+56),str(i+1),font=_font(font_path,40),fill=YELLOW,anchor="mm")
+            lines=_wrap(d,pt,_font(font_path,42),1180)[:2]
+            for j,ln in enumerate(lines):
+                d.text((620,yy+56+(j-0.5)*50 if len(lines)>1 else yy+56),ln,font=_font(font_path,42),fill=WHITE,anchor="lm")
     else:
         n=max(len(points[:3]),1); bw=(W-160-30*(n-1))//n
         for i,pt in enumerate(points[:3]):
             xx=80+i*(bw+30)
             d.rounded_rectangle([xx,790,xx+bw,862],16,fill=CARD,outline=ORANGE,width=3)
             d.text((xx+bw//2,826),pt,font=_font(font_path,34),fill=WHITE,anchor="mm")
-    return np.asarray(img)
-
-def render_laomo(beat,frame_np,t,dur,font_path):
-    img,d=_bg(); _header(d,font_path,"老莫避雷","個人經驗分享 · 不是推薦")
-    laomo=Image.fromarray(frame_np)
-    fitted=ImageOps.fit(laomo,(820,560))
-    img.paste(fitted,(64,300)); d=ImageDraw.Draw(img,"RGBA")
-    d.rounded_rectangle([58,294,890,866],18,outline=YELLOW,width=5)
-    bullets=beat.get("bullets") or []; active=beat.get("active_idx",0)
-    for i,b in enumerate(bullets[:5]):
-        y=300+i*114; on=i==active; done=i<active
-        d.rounded_rectangle([940,y,1856,y+96],18,fill=(52,42,16) if on else CARD,outline=YELLOW if on else (70,80,105),width=5 if on else 3)
-        if done: _check(d,990,y+48,22)
-        else: d.text((990,y+48),str(i+1),font=_font(font_path,38),fill=YELLOW if on else MUTED,anchor="mm")
-        d.text((1040,y+48),b,font=_font(font_path,40),fill=WHITE if on or done else MUTED,anchor="lm")
-    return np.asarray(img)
-
-def render_checklist(beat,t,dur,font_path):
-    img,d=_bg(); _header(d,font_path,"實作四檢查點","逐項打勾，轉帳才算完成")
-    items=beat.get("items") or []; active=beat.get("active_idx",0)
-    for i,it in enumerate(items[:4]):
-        y=320+i*138; on=i==active; done=i<active
-        p=_ease(t/0.5) if on else 1.0
-        d.rounded_rectangle([160,y,W-160,y+112],20,fill=(20,52,36) if on else CARD,outline=GREEN if on or done else (70,80,105),width=5 if on else 3)
-        if done or (on and p>0.6): _check(d,240,y+56,30)
-        else: d.ellipse([210,y+26,270,y+86],outline=MUTED,width=5)
-        d.text((320,y+56),it,font=_font(font_path,46),fill=WHITE if on or done else MUTED,anchor="lm")
     return np.asarray(img)
