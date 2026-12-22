@@ -135,7 +135,8 @@ def _shorts_safety_failed(block):
 
 def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
                            mastering_summary, quality_audits=None,
-                           post_render_status=None):
+                           post_render_status=None, strict_review=None,
+                           scene_claims=None):
     """Collect every hard failure from already-normalized QA evidence.
 
     update_production_qa_report（建報告時）與 require_publish_ready
@@ -265,26 +266,17 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
             "details": {"status": short_output.get("status")},
         })
 
-    # QA 核心維度未查不得 publish_ready（2026-12-22 整片審計：18 維度
-    # 只過 4 個、12 個 not_checked，仍 publish_ready=true）。
-    # 硬擋範圍＝主片核心證據維度（字幕／旁白對齊／結尾 CTA／ASR／
-    # 素材多樣性）：這些缺證據正是審計抓到的放行漏洞，證據已由
-    # SceneEngine 接線（narration_segments、outro_cta、asset_ids）。
-    # 其餘維度（motion/effect/design 等 renderer 未記錄或依設計不查，
-    # 如 Shorts ASR 停用）仍列在報告 not_checked_dimensions 供追蹤，
-    # 但不硬擋——全擋會讓日報永遠無法發布（run 50932873788 實證：
-    # 主片與 Shorts 合計 18 個 not_checked，含 by-design 項目）。
-    # 完全沒有審計的舊夾具不由此擋（由其他閘門判定）。
-    _CORE_QA_DIMENSIONS = {
-        "subtitle_timeline_integrity", "narration_timing_alignment",
-        "narration_subtitle_content", "narration_slide_content",
-        "ending_cta", "final_audio_asr", "visual_asset_diversity",
-    }
+    # QA not_checked 不得 publish（Mo 2026-12-22 12:28 嚴格審查鐵則；
+    # 前身 2026-12-22 整片審計：18 維度只過 4 個、12 個 not_checked，
+    # 仍 publish_ready=true）。舊版只硬擋核心維度白名單，其餘維度
+    # 列報告不擋；鐵則明令未查不得公開，改為主片審計任一維度
+    # not_checked 即硬擋。依設計不查的項目必須在審計端標
+    # not_applicable（如 Shorts ASR 停用），不得用 not_checked 混過去。
+    # 完全沒有審計的舊夾具不由此擋（由嚴格審查證據閘門判定）。
     audits = quality_audits if isinstance(quality_audits, dict) else {}
     main_audit = audits.get("main") if isinstance(audits.get("main"), dict) else {}
     not_checked = [
         f"main:{d}" for d in (main_audit.get("not_checked_dimensions") or [])
-        if d in _CORE_QA_DIMENSIONS
     ]
     if main_audit and not_checked:
         hard_failures.append({
@@ -294,6 +286,38 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
             "details": {"post_render_quality_status": post_render_status,
                         "not_checked_dimensions": not_checked},
         })
+
+    # 嚴格審查鐵則（Mo 2026-12-22 12:28，media/strict_review_gate.py）：
+    # 宣稱真實／官方截圖的幕素材非 official_screenshot＝宣稱與畫面
+    # 不符，說謊等級，一律硬擋（含 test_mode 預覽）。逐幕證據清單
+    # 缺失／不完整／有幕未通過／不是整片看完聽完，擋 publish_ready；
+    # 只在主片已產出（status=passed）時判定，Shorts 先到的合併報告
+    # 不提前判死。test_mode 預覽豁免證據缺失類理由在
+    # require_publish_ready 處理（預覽是做審查用的片）。
+    try:
+        from media.strict_review_gate import strict_review_reasons
+        _strict_reasons = strict_review_reasons(
+            scenes=scene_claims, evidence=strict_review)
+    except Exception as error:  # 閘門本身壞掉＝fail-closed，不得放行
+        _strict_reasons = [
+            "strict_review_evidence_missing:嚴格審查閘門執行失敗 "
+            + type(error).__name__]
+    for reason in _strict_reasons:
+        code = reason.split(":", 1)[0]
+        if code == "claim_vs_visual_mismatch":
+            hard_failures.append({
+                "code": code,
+                "message": "宣稱與畫面不符（嚴格審查鐵則）："
+                           + reason.split(":", 1)[1],
+                "details": {"reason": reason},
+            })
+        elif main_output.get("status") == "passed":
+            hard_failures.append({
+                "code": code,
+                "message": "嚴格審查證據未齊，不得 publish_ready："
+                           + reason.split(":", 1)[1],
+                "details": {"reason": reason},
+            })
 
     # 人工試聽待辦未完成（run 49108840641：警告清單列著待辦，照樣放行）。
     # 只在 audio_qa 真的跑過時判定；主片無路徑、audio_qa 沒跑的舊夾具不擋。
@@ -320,6 +344,8 @@ def _report_hard_failures(report):
         mastering_summary=(report.get("content_integrity") or {}).get("final_audio_mastering"),
         quality_audits=report.get("post_render_quality_audits"),
         post_render_status=report.get("post_render_quality_status"),
+        strict_review=report.get("strict_review_evidence"),
+        scene_claims=report.get("scene_claims"),
     )
 
 
@@ -713,6 +739,26 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     # 的最終決定權仍在獨立驗收（14 項），這裡只是不再把壞掉的成片報成 passed。
     # 第五輪（run 49108840641）：亮度、相關性被拒、Shorts 無產出、人工試聽
     # 待辦四項同樣列為 hard failure——見 _collect_hard_failures。
+    # 嚴格審查鐵則證據（Mo 2026-12-22 12:28）：manifest 帶入逐幕
+    # 證據清單（dict 或 JSON 檔路徑）與逐幕宣稱／素材清單
+    # （scene_claims／scenes／assets），存進報告供 require_publish_ready
+    # 從舊報告重算；後到 manifest 沒帶不清除先前證據（同 manual review）。
+    try:
+        from media.strict_review_gate import resolve_evidence
+        _manifest_evidence = resolve_evidence(
+            manifest.get("strict_review_evidence")
+            or manifest.get("scene_evidence_checklist")
+            or manifest.get("strict_review"),
+            base_dir=os.path.dirname(os.path.abspath(manifest_path)))
+    except Exception:
+        _manifest_evidence = None
+    if _manifest_evidence is not None:
+        previous["strict_review_evidence"] = _manifest_evidence
+    for _claims_key in ("scene_claims", "scenes", "assets"):
+        if isinstance(manifest.get(_claims_key), list) and manifest[_claims_key]:
+            previous["scene_claims"] = manifest[_claims_key]
+            break
+
     hard_failures = _collect_hard_failures(
         main_output=main_output,
         outputs=outputs,
@@ -721,6 +767,8 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
         mastering_summary=(integrity_summary or {}).get("final_audio_mastering"),
         quality_audits=previous.get("post_render_quality_audits"),
         post_render_status=previous.get("post_render_quality_status"),
+        strict_review=previous.get("strict_review_evidence"),
+        scene_claims=previous.get("scene_claims"),
     )
     previous["hard_failures"] = hard_failures
 
@@ -811,10 +859,19 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
     # test_mode 成片本來就是給人試聽的預覽：人工試聽待辦不擋預覽完成，
     # 只擋正式發布（run 50228515782：test 渲染完成卻被此閘門判失敗，
     # Mo 看不到預覽、正式版也無從帶入試聽完成訊號）。其他硬傷照擋。
+    # 嚴格審查鐵則（Mo 2026-12-22 12:28）同理：預覽是整片逐幕審查
+    # 用的片，證據清單缺失類理由不擋預覽；但宣稱與畫面不符
+    # （claim_vs_visual_mismatch）與逐幕未通過（strict_review_scene_failed）
+    # 是不合格成品，預覽也照擋，不得交付。
     if str(os.environ.get("TEST_MODE") or "").strip().lower() in {"1", "true", "yes", "on"}:
         stored_failures = [
             item for item in stored_failures
-            if item["code"] != "manual_audio_review_pending"
+            if item["code"] not in {
+                "manual_audio_review_pending",
+                "strict_review_evidence_missing",
+                "strict_review_not_full_watch_listen",
+                "strict_review_scene_incomplete",
+            }
         ]
     failure_codes = ", ".join(item["code"] for item in stored_failures)
     _test_preview_ok = (
