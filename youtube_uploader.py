@@ -80,6 +80,8 @@ def write_publish_bundle(
     qa_report_path="production_qa_report.json",
     chapters=None,
     meaning_gate_reasons=None,
+    strict_review_evidence=None,
+    scene_claims=None,
 ):
     """輸出標準化的發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）讀取。"""
     bundle = {
@@ -100,6 +102,13 @@ def write_publish_bundle(
         # publish_preview 公開時 fail-closed 擋下，不得假裝通過。
         **({"meaning_gate_reasons": list(meaning_gate_reasons)}
            if meaning_gate_reasons is not None else {}),
+        # 嚴格審查鐵則（Mo 2026-12-22 12:28）：逐幕證據清單（dict 或
+        # JSON 檔路徑）與逐幕宣稱／素材清單。呼叫端未傳＝不寫此鍵，
+        # publish_preview 公開時 fail-closed 擋下，不得假裝審查通過。
+        **({"strict_review_evidence": strict_review_evidence}
+           if strict_review_evidence is not None else {}),
+        **({"scene_claims": list(scene_claims)}
+           if scene_claims is not None else {}),
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)
