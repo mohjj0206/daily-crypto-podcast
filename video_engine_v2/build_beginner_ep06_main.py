@@ -4,7 +4,7 @@ Architecture:
 - Cold-open hook (b01) -> EXACT Lessons 1-3 Fixed Brand Intro (media/beginner_course_branding + info.mp3, 10s, 1920x1080) -> Main Lesson -> EXACT Lessons 1-3 Fixed Brand Outro (media/beginner_course_branding + outro.mp3, 12s, native 1920x1080, NEVER short_outro_frame.png!)
 - Speaker-bound true-30fps MCI & stabilized VTuber clips (Left=以太喵, Right=比特汪)
 - Genuine 老莫分析 (explain-grey_mci30.mp4) with SLOWER, CALMER speech rate (-10% TTS rate)
-- 5 REAL MAX App / Authenticator photos (sensitive info masked) + generic info cards
+- 10 REAL MAX / OKX App / Authenticator photos (sensitive info masked) + generic info cards
 - Strict 0 duplicate photo assets enforced at startup
 - Dual-track Arabic-numeral paged subtitles + explicit Mandarin Edge-TTS narration
 - Two-pass -14.0 LUFS mastering + full automated QA + intro/outro frame PNGs + 16-frame contact sheet
