@@ -619,7 +619,10 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
 def render_outro_segment(outro_dur: float, seg_out: Path) -> Path:
     n_frames = max(1, int(round(outro_dur * FPS)))
     if OUTRO_IMG.exists():
-        img = Image.open(OUTRO_IMG).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        src = Image.open(OUTRO_IMG).convert("RGB")
+        src.thumbnail((W, H), Image.Resampling.LANCZOS)
+        img = Image.new("RGB", (W, H), (10, 14, 24))
+        img.paste(src, ((W - src.width) // 2, (H - src.height) // 2))
     else:
         img = Image.new("RGB", (W, H), (10, 14, 24))
     raw = img.tobytes()
