@@ -101,6 +101,55 @@ def main_ep05():
         print("FAIL", x)
     return 1 if failures else 0
 
+
+
+# --- 第6堂（MAX 提 USDT 到 OKX）接線：實拍畫面宣稱必須對位實拍圖檔 ---
+EP06_DIR = "beginner_ep06/"
+EP06_CLAIM_RE = re.compile(r"(MAX App|Authenticator)實拍畫面（敏感資訊已遮蔽）")
+
+def main_ep06():
+    root = pathlib.Path.cwd()
+    script = root / "video_engine_v2/beginner_ep06_script.json"
+    if not script.exists():
+        print("gate FAIL: beginner_ep06_script.json 不存在"); return 1
+    beats = json.loads(script.read_text(encoding="utf-8")).get("beats", [])
+    failures, claims = [], 0
+    photos = [b.get("photo") for b in beats if b.get("photo")]
+    if len(photos) != len(set(photos)):
+        failures.append("實拍圖重複使用（一幕一圖不重複）")
+    for b in beats:
+        text = " ".join(str(b.get(k) or "") for k in ("tts", "display_sub", "title", "source_label"))
+        if "官方範例圖" in text:
+            failures.append(f"{b.get('id')} ep06 不得宣稱官方範例圖，須用實拍畫面宣稱")
+        if "下一堂" in text:
+            failures.append(f"{b.get('id')} 禁止預告下一堂")
+        photo = b.get("photo") or ""
+        if b.get("shot_type") == "ui_callout":
+            claims += 1
+            if not EP06_CLAIM_RE.search(text):
+                failures.append(f"{b.get('id')} ui_callout 缺實拍畫面（敏感資訊已遮蔽）宣稱")
+            if not photo.startswith(EP06_DIR):
+                failures.append(f"{b.get('id')} 素材 {photo or '(無)'} 不在實拍圖目錄 {EP06_DIR}")
+            else:
+                p = root / "assets" / photo
+                if not p.exists() or p.stat().st_size <= 20000:
+                    failures.append(f"{b.get('id')} 實拍圖檔不存在或過小（須 >20KB）")
+        elif EP06_CLAIM_RE.search(str(b.get("tts") or "")) and "畫面這張" in str(b.get("tts") or ""):
+            failures.append(f"{b.get('id')} 宣稱畫面實拍但 shot_type 不是 ui_callout")
+    desc_path = root / "video_engine_v2/beginner_ep06_description.txt"
+    if desc_path.exists():
+        desc = desc_path.read_text(encoding="utf-8")
+        if "官方範例圖" in desc:
+            failures.append("說明欄不得宣稱官方範例圖")
+        if "下一堂" in desc:
+            failures.append("說明欄禁止預告下一堂")
+    print(f"claim_screenshot_gate ep06: {claims} 處實拍畫面宣稱, {len(failures)} 處不合格")
+    for x in failures:
+        print("FAIL", x)
+    return 1 if failures else 0
+
 if __name__ == "__main__":
     _ep = sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"
+    if _ep in ("beginner_btc_06", "ep06", "EP106"):
+        raise SystemExit(main_ep06())
     raise SystemExit(main_ep05() if _ep in ("beginner_btc_05", "ep05", "EP105") else main(_ep))
