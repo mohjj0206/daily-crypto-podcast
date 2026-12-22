@@ -204,7 +204,7 @@ def main_ep07():
 
 # --- 第8堂（CoolWallet 冷錢包設定）接線：官方圖/實拍已遮蔽宣稱必須對位 ---
 EP08_DIR = "beginner_ep08/"
-EP08_OFFICIAL_RE = re.compile(r"CoolWallet 官方(產品圖|幫助中心範例圖|包裝內含圖)")
+EP08_OFFICIAL_RE = re.compile(r"(CoolWallet 官方(產品圖|幫助中心範例圖|包裝內含圖)|CoolWallet 官網(頁面截圖|公告截圖)|CFTC 官方公告截圖|Elliptic 報告截圖|Ledger 官方公告截圖|BIP39 數字對照表)")
 EP08_REAL_RE = re.compile(r"實拍畫面（敏感資訊已遮蔽）")
 
 def main_ep08():
@@ -219,7 +219,7 @@ def main_ep08():
     if len(photos) != len(set(photos)):
         failures.append("圖檔重複使用（一幕一圖不重複）")
     full_text = json.dumps(data, ensure_ascii=False)
-    for kw in ("0 被駭紀錄", "不保證永遠安全", "不是推薦", "二零二六年十一月十一日", "未授權存取"):
+    for kw in ("0 被駭紀錄", "不保證永遠安全", "不是推薦", "二零二六年十一月十一日", "未授權存取", "熱錢包", "交易所錢包", "FTX", "Atomic", "Ledger", "BIP39", "賺幣", "沒有原生質押", "截圖當下"):
         if kw not in full_text:
             failures.append(f"劇本缺必要交代：{kw}")
     for bad in ("下一堂", "至今尚未有被盜紀錄", "從未發生資安事件", "從未有資安事件"):
@@ -240,8 +240,8 @@ def main_ep08():
                 p = root / "assets" / photo
                 if not p.exists() or p.stat().st_size <= 20000:
                     failures.append(f"{b.get('id')} 圖檔不存在或過小（須 >20KB）")
-            if is_official and "coolwallet.io" not in str(b.get("source_url") or ""):
-                failures.append(f"{b.get('id')} source_url 不是 CoolWallet 官方")
+            if is_official and not any(d in str(b.get("source_url") or "") for d in ("coolwallet.io", "cftc.gov", "elliptic.co", "ledger.com")):
+                failures.append(f"{b.get('id')} source_url 不是案例/官方來源")
             if is_real and "masked" not in photo:
                 failures.append(f"{b.get('id')} 實拍圖檔名須含 masked（只准遮蔽版）: {photo}")
             cb = b.get("callout_box")
