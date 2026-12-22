@@ -22,7 +22,7 @@ jobs:
           yt = build_youtube_client()
           ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
           pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=50).execute()["items"]
+          items = [{'contentDetails':{'videoId':i['id']['videoId']},'snippet':i['snippet']} for i in yt.search().list(part='snippet',forMine=True,type='video',q='OKX不在台灣金管會名單上',maxResults=25,order='date').execute()['items']]
           for it in items:
               vid = it["contentDetails"]["videoId"]
               title=it['snippet']['title']
