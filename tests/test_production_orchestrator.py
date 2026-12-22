@@ -17,6 +17,19 @@ from scripts.orchestrator import (
 )
 
 
+
+# 嚴格審查鐵則（Mo 2026-12-22 12:28）：publish_ready 必須附逐幕
+# 證據清單（整片看完聽完），乾淨 fixture 也要帶，缺了就擋。
+STRICT_REVIEW_EVIDENCE = {
+    "schema_version": 1, "reviewer": "test",
+    "review_method": "full_watch_listen",
+    "watched_entire_video": True, "listened_entire_video": True,
+    "scenes": [{"scene": 1, "time": "00:00-00:10", "claim": "開場宣稱",
+                "actual_visual": "畫面與宣稱一致",
+                "screenshot_evidence": "evidence/scene01.png",
+                "passed": True}],
+}
+
 class ProductionOrchestratorTests(unittest.TestCase):
     def test_pipeline_names_are_normalized_across_programme_outputs(self):
         self.assertEqual(normalize_pipeline_name("daily_main"), "daily")
@@ -33,6 +46,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
                            "stages": {"spoken_chars": 600}, "slides": [{}, {}]}, handle)
             first = {
                 "pipeline": "daily_main",
+                "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                 "output_validation": {"main": {"status": "passed", "duration_seconds": 90.0, "visual_quality_summary": {"status": "warning"}}},
                 "visual_timeline_summary": {"warning_count": 1, "quality": {"status": "warning"}},
                 "subtitle_timeline_summary": {"warning_count": 2},
@@ -96,6 +110,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
             with open(manifest_path, "w", encoding="utf-8") as handle:
                 json.dump({
                     "pipeline": "daily_main",
+                    "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                     "output_validation": {"main": {"status": "passed", "duration_seconds": 90}},
                     "visual_timeline_summary": {"segment_count": 3, "quality": {"status": "ok", "warning_count": 0}},
                     "subtitle_timeline_summary": {"event_count": 8, "coverage_ratio": 1.0, "status": "ok", "warning_count": 0},
@@ -123,6 +138,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
             with open(manifest_path, "w", encoding="utf-8") as handle:
                 json.dump({
                     "pipeline": "daily_main",
+                    "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                     "output_validation": {"main": {"status": "passed", "visual_quality_summary": {"status": "ok"}}},
                     "narration_visual_alignment": {
                         "status": "warning",
@@ -181,6 +197,7 @@ class ProductionOrchestratorTests(unittest.TestCase):
             report = {
                 "pipeline": "story",
                 "technical_status": "passed",
+                "strict_review_evidence": STRICT_REVIEW_EVIDENCE,
                 "outputs": {"main": {
                     "status": "passed",
                     "visual_quality_summary": {"status": "warning", "scene_rejected_count": 2},
