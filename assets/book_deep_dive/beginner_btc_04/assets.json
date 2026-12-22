@@ -38,7 +38,7 @@
    "paragraph_index": 1,
    "anchor_text": "先聲明：這是教育分享，不是投資建議。我不會叫你買，也不會保證賺錢，要不要入金、用哪一家，由你自己決定。",
    "duration_seconds": 10.2,
-   "position": "right_wide",
+   "position": "right",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -76,7 +76,7 @@
    "paragraph_index": 2,
    "anchor_text": "立場講明：我們支持比特幣長期價值、長期持有，現貨為主，不短線、不碰槓桿；這是觀點不是保證，價格會波動、可能虧損，要自己評估風險。交易所是買賣入口，不是保險箱，錢和幣都不要無限期放著不管。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "right",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -152,7 +152,7 @@
    "paragraph_index": 4,
    "anchor_text": "四件事：綁銀行要等多久、台幣入金的規則和限額、為什麼先買ＵＳＤＴ、下單買ＵＳＤＴ的手續費實算。全部照ＭＡＸ官方幫助中心和官網二零二六年十二月二十二日查證，畫面出官方真實截圖。",
    "duration_seconds": 12.0,
-   "position": "left_wide",
+   "position": "right",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -190,7 +190,7 @@
    "paragraph_index": 5,
    "anchor_text": "本汪負責問新手最想問的笨問題，喵負責講到我聽懂。",
    "duration_seconds": 4.8,
-   "position": "right_wide",
+   "position": "right",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -228,7 +228,7 @@
    "paragraph_index": 6,
    "anchor_text": "查不到官方說法的，我會明說查不到，不拿網路教學充數。像入金幾分鐘到帳，官方就沒承諾，我不會編給你聽。",
    "duration_seconds": 10.0,
-   "position": "left",
+   "position": "right",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -342,7 +342,7 @@
    "paragraph_index": 2,
    "anchor_text": "所以意思是，用我媽的帳戶綁，行不行？",
    "duration_seconds": 3.6,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -380,7 +380,7 @@
    "paragraph_index": 3,
    "anchor_text": "不行，本喵直接搖頭。官方明說銀行帳戶必須是本人法定姓名名下的台幣活期存款，他人帳戶不接受。這是防洗錢，也是保護你，錢只能從你自己的帳戶進、回到你自己的帳戶。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -390,7 +390,7 @@
    "chapter": 1,
    "anchor_text": "時間這樣算，官方各段相加：身分驗證約三到五個工作天，通過後隔一個工作日送銀行，銀行審核約一到二個工作天，驗證完成後再等二個工作天啟用，才能台幣入金出金。",
    "duration_seconds": 14.0,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "motion": "comparison",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -468,7 +468,7 @@
    "paragraph_index": 6,
    "anchor_text": "這就是新手最容易誤會的地方。官方沒有承諾總天數，我也不講死某一天一定能入金。先把期待校準：這是一段等待期，不是按鈕按下去就完成。",
    "duration_seconds": 12.0,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -478,7 +478,7 @@
    "chapter": 1,
    "anchor_text": "驗證過程有個小插曲：你會收到現代財富科技股份有限公司存入的一元。這是官方說的標準程序，不是詐騙，也不用退回去，看到一元入帳反而代表流程在走。",
    "duration_seconds": 14.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "motion": "process",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -518,7 +518,7 @@
    "paragraph_index": 8,
    "anchor_text": "本汪複述，狗耳朵豎起來聽：本人帳戶、等好幾段、看到一元別慌。對嗎？",
    "duration_seconds": 6.6,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -568,7 +568,7 @@
    "paragraph_index": 10,
    "anchor_text": "官方支援綁定的銀行清單很長，畫面這張截圖可以對照。還有五家銀行可綁定但不支援約定轉帳設定，官方提醒大額入金要設約定轉帳的人，不要用這五家。",
    "duration_seconds": 12.0,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -606,7 +606,7 @@
    "paragraph_index": 11,
    "anchor_text": "本汪整理，尾巴不亂搖了：等級二、本人活存、唯一出入口。下一幕講錢怎麼進去？",
    "duration_seconds": 7.4,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -644,7 +644,7 @@
    "paragraph_index": 1,
    "anchor_text": "本喵帶路，入金路徑官方寫得很清楚：登入ＭＡＸ，錢包，台幣，入金，頁面會顯示你專屬的入金銀行帳號。畫面這張是官方入金教學頁的真實截圖。",
    "duration_seconds": 12.0,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -654,7 +654,7 @@
    "chapter": 2,
    "anchor_text": "只能從已驗證的綁定銀行帳戶，用銀行Ａｐｐ或自動櫃員機，轉到這個專屬入金帳號。注意，官方沒稱它虛擬帳號，我照官方說法叫專屬入金帳號。",
    "duration_seconds": 13.0,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "evidence",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -732,7 +732,7 @@
    "paragraph_index": 4,
    "anchor_text": "都不行。官方明列不支援：現金存款、銀行臨櫃匯款、未驗證帳戶轉入、第三方支付。超商入金我查官方幫助中心，查不到這個方式，不要聽信外面說可以。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -742,7 +742,7 @@
    "chapter": 2,
    "anchor_text": "手續費先講好消息：ＭＡＸ不收台幣入金手續費。但你自己銀行端跨行轉帳收不收，官方沒承諾免費，那是你銀行那邊的規則，轉之前看清楚。",
    "duration_seconds": 12.6,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "comparison",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -782,7 +782,7 @@
    "paragraph_index": 6,
    "anchor_text": "本汪最關心限額，十萬是怎麼回事？",
    "duration_seconds": 3.2,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -804,7 +804,7 @@
    "chapter": 2,
    "anchor_text": "想升級一般限額，條件是開戶超過三十一天，而且單月累計入金達五十萬元，系統月底結算，次月一日下午二點後生效。一般個人戶單筆一百五十萬、每日二百萬、每月五百萬。",
    "duration_seconds": 14.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "process",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -844,7 +844,7 @@
    "paragraph_index": 9,
    "anchor_text": "所以本汪第一個月，乖乖一天十萬慢慢來就對了？",
    "duration_seconds": 4.4,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -882,7 +882,7 @@
    "paragraph_index": 10,
    "anchor_text": "對，新手本來就不該一次壓大錢，限額反而是保護。還有到帳時間：官方入金頁沒承諾幾分鐘或幾小時到帳，我查不到就不編，以Ａｐｐ入金紀錄顯示為準。",
    "duration_seconds": 12.0,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -958,7 +958,7 @@
    "paragraph_index": 12,
    "anchor_text": "本汪複述：綁定帳戶轉專屬帳號、ＭＡＸ不收費、新戶一天十萬、到帳不承諾。",
    "duration_seconds": 7.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -996,7 +996,7 @@
    "paragraph_index": 1,
    "anchor_text": "錢進來了，下一個問題：為什麼這一堂先買ＵＳＤＴ，不直接買比特幣？先解釋ＵＳＤＴ是什麼：它是錨定美元的穩定幣，目標是一顆約等於一美元，價格相對穩定。",
    "duration_seconds": 12.0,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1044,7 +1044,7 @@
    "chapter": 3,
    "anchor_text": "問得好。ＵＳＤＴ在這裡的角色是中轉站：台幣先換成美元穩定幣，之後要去哪個市場買比特幣，都用它結算。像出國先換美元，再到當地買東西，道理一樣。",
    "duration_seconds": 14.0,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "motion": "timeline",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -1084,7 +1084,7 @@
    "paragraph_index": 4,
    "anchor_text": "第二個理由是選擇權：錢變成ＵＳＤＴ之後，你不急著在價格亂跳的時候下單。比特幣一天漲跌幾個百分點很常見，先停在穩定幣，你可以冷靜決定什麼時候買、買多少。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1122,7 +1122,7 @@
    "paragraph_index": 5,
    "anchor_text": "所以ＵＳＤＴ是停車場，先停好，再決定要不要上路？",
    "duration_seconds": 4.8,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1198,7 +1198,7 @@
    "paragraph_index": 7,
    "anchor_text": "也要講清楚：這一堂只走到買好ＵＳＤＴ放在ＭＡＸ。之後怎麼轉、怎麼買比特幣，是後面的課程，今天不跳步，先把這一步做對。",
    "duration_seconds": 11.6,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1236,7 +1236,7 @@
    "paragraph_index": 8,
    "anchor_text": "再講一個新手常問的：ＵＳＤＴ會不會跟比特幣一樣大漲大跌？正常情況下不會，它設計目標是跟美元一比一，小幅偏離偶爾會發生，但跟比特幣一天幾個百分點的波動完全不同量級。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1274,7 +1274,7 @@
    "paragraph_index": 9,
    "anchor_text": "那本汪把錢停在ＵＳＤＴ，是不是就完全沒風險？",
    "duration_seconds": 4.4,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1322,7 +1322,7 @@
    "chapter": 3,
    "anchor_text": "本汪整理：ＵＳＤＴ是美元中轉站，先換好、冷靜再決定。下一幕怎麼買？",
    "duration_seconds": 6.6,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "motion": "timeline",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -1362,7 +1362,7 @@
    "paragraph_index": 1,
    "anchor_text": "交易對名稱先記對：ＵＳＤＴ斜線台幣，價格單位是台幣，數量單位是ＵＳＤＴ。畫面這張是ＭＡＸ官網交易頁的真實截圖。",
    "duration_seconds": 11.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1400,7 +1400,7 @@
    "paragraph_index": 2,
    "anchor_text": "下單路徑照官方教學：市場，選交易對，選買入，選限價或市價，輸入價格與數量，確認買入。可以在未成交訂單裡查看狀態。",
    "duration_seconds": 11.2,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1438,7 +1438,7 @@
    "paragraph_index": 3,
    "anchor_text": "限價、市價，本汪每次都搞混，差在哪？",
    "duration_seconds": 3.6,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1488,7 +1488,7 @@
    "paragraph_index": 5,
    "anchor_text": "新手建議先懂限價：你出價、你控制成本，未成交前隨時可取消，取消不收費。市價快，但價格你說了不算，大額時滑價會咬你一口。",
    "duration_seconds": 11.8,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1526,7 +1526,7 @@
    "paragraph_index": 6,
    "anchor_text": "那手續費呢？本汪聽說限價比較便宜？",
    "duration_seconds": 3.4,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1564,7 +1564,7 @@
    "paragraph_index": 7,
    "anchor_text": "這裡有個大誤會要拆：ＭＡＸ用掛單和吃單計費。新手等級，掛單百分之零點零八，吃單百分之零點一六。限價單如果立即成交，收的是吃單費，不是限價就一定便宜。",
    "duration_seconds": 12.0,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1614,7 +1614,7 @@
    "paragraph_index": 9,
    "anchor_text": "本汪複述：限價立即成交也算吃單，費率看成交方式，不看按鈕名稱。",
    "duration_seconds": 6.2,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1624,7 +1624,7 @@
    "chapter": 4,
    "anchor_text": "完全正確，汪這次抓到精髓。最小下單也記住：所有市場最小訂單等值二百五十元，ＵＳＤＴ最小數量八顆。第一次練習，用小額就好，先確認流程走得通。",
    "duration_seconds": 13.8,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "comparison",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -1664,7 +1664,7 @@
    "paragraph_index": 11,
    "anchor_text": "講到這裡，如果你覺得這種手續費拆解對你有用，訂閱一下，之後每一堂我都會把費用這樣算給你看，不讓你被百分比唬住。",
    "duration_seconds": 11.0,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1740,7 +1740,7 @@
    "paragraph_index": 1,
    "anchor_text": "進得去也要出得來。台幣提領只能回綁定銀行帳戶，送出要輸入雙重驗證碼。畫面這張是官方出金教學頁的真實截圖。",
    "duration_seconds": 10.4,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1750,7 +1750,7 @@
    "chapter": 5,
    "anchor_text": "一般個人戶限額：單筆一百萬、二十四小時二百萬、每月五百萬。手續費每筆三十元，最低提領一百元，送出後不能取消。",
    "duration_seconds": 10.8,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "motion": "comparison",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -1828,7 +1828,7 @@
    "paragraph_index": 4,
    "anchor_text": "這個說法我查官方，查不到上午截止當天匯出的承諾。而且官方兩頁寫法不一致：一頁寫零到一個工作天，較新的一頁寫一到三個工作天。我保守講一到三個工作天，假日順延，以Ａｐｐ顯示為準。",
    "duration_seconds": 12.0,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1866,7 +1866,7 @@
    "paragraph_index": 5,
    "anchor_text": "ＵＳＤＴ提領到外部地址是另一回事：最小六顆，手續費看網路，從零到三顆都有。選錯網路，幣可能找不回來，這是後面課程的大重點，今天先知道有這回事。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1904,7 +1904,7 @@
    "paragraph_index": 6,
    "anchor_text": "本汪聽到選錯網路就緊張，那防詐呢？",
    "duration_seconds": 3.4,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -1954,7 +1954,7 @@
    "paragraph_index": 8,
    "anchor_text": "還有提領鎖定期這個選用功能：啟用後新地址要等二十四小時才能提領。麻煩，但能擋住帳號被盜後立刻被搬空，新手值得考慮開啟。",
    "duration_seconds": 11.8,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -1992,7 +1992,7 @@
    "paragraph_index": 9,
    "anchor_text": "再補一個新手常踩的坑：提領前先確認綁定帳戶還能不能用，銀行帳戶被凍結、改名、或久未使用被列為警示戶，錢匯過去也可能被退。先用小額確認通道暢通，再提大額。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -2030,7 +2030,7 @@
    "paragraph_index": 10,
    "anchor_text": "本汪問，提領送出後後悔，可以打客服取消嗎？",
    "duration_seconds": 4.2,
-   "position": "right",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2106,7 +2106,7 @@
    "paragraph_index": 12,
    "anchor_text": "本汪整理：台幣回綁定帳戶、每筆三十元、到帳一到三天、驗證碼不給人。",
    "duration_seconds": 6.6,
-   "position": "right_wide",
+   "position": "left_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2116,7 +2116,7 @@
    "chapter": 6,
    "anchor_text": "最後實作跟著做，每步給檢查點。第一步，確認等級二：打開ＭＡＸ，檢查身分驗證、台灣手機、本人銀行帳戶都完成。檢查點：台幣入金功能能點進去。",
    "duration_seconds": 13.6,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "process",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -2156,7 +2156,7 @@
    "paragraph_index": 2,
    "anchor_text": "第二步，綁銀行填資料：戶名、帳號、銀行名稱逐字核對。檢查點：看到現代財富科技存入一元，代表驗證在走，不要慌張退回。",
    "duration_seconds": 11.4,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -2194,7 +2194,7 @@
    "paragraph_index": 3,
    "anchor_text": "本汪問：如果一元一直沒來呢？",
    "duration_seconds": 2.8,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2270,7 +2270,7 @@
    "paragraph_index": 5,
    "anchor_text": "第三步，入金小額測試：錢包、台幣、入金，看專屬入金帳號，用綁定帳戶的銀行Ａｐｐ轉一筆小額。檢查點：ＭＡＸ入金紀錄出現這筆，金額正確。",
    "duration_seconds": 12.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2308,7 +2308,7 @@
    "paragraph_index": 6,
    "anchor_text": "第四步，買ＵＳＤＴ：市場選ＵＳＤＴ斜線台幣，買入，限價，輸入你願意的價格和數量，確認總額加手續費。檢查點：未成交訂單或成交紀錄出現，錢包ＵＳＤＴ餘額增加。",
    "duration_seconds": 12.0,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   },
@@ -2346,7 +2346,7 @@
    "paragraph_index": 7,
    "anchor_text": "本汪複述檢查點：等級二、一元入帳、入金紀錄、ＵＳＤＴ餘額。四個都看到才算走完。",
    "duration_seconds": 7.8,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2394,7 +2394,7 @@
    "chapter": 6,
    "anchor_text": "今天三個重點帶回家：一，台幣出入金要等級二和本人綁定帳戶，等待期先校準。二，新戶入金一天十萬，只能從綁定帳戶轉專屬帳號，ＭＡＸ不收費。三，買ＵＳＤＴ看掛單吃單費率，限價立即成交也算吃單。",
    "duration_seconds": 14.0,
-   "position": "left",
+   "position": "right_wide",
    "fit": "contain",
    "motion": "process",
    "research_notes": "自製圖卡，數字MAX官方2026-12-22查證",
@@ -2434,7 +2434,7 @@
    "paragraph_index": 10,
    "anchor_text": "本汪學會了。留言告訴我們，你卡在哪一步？",
    "duration_seconds": 4.0,
-   "position": "right",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（書本眼鏡學習畫面；標籤核過，無錯誤/無關素材），關鍵字：glasses book education study reading"
   },
@@ -2472,7 +2472,7 @@
    "paragraph_index": 11,
    "anchor_text": "留言寫下你最卡的一步，我們會看。覺得這堂有幫你省下摸索時間，訂閱起來，下一堂繼續一步一步帶你走。我們下堂見。",
    "duration_seconds": 10.8,
-   "position": "left_wide",
+   "position": "right_wide",
    "fit": "contain",
    "research_notes": "素材庫 donor（辦公桌文件核對；標籤核過，無錯誤/無關素材），關鍵字：accountant paperwork documents desk office"
   }
