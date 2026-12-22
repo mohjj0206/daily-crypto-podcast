@@ -796,6 +796,12 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 (scene.get("chart_spec") or {}).get("chart_type") or "bar")
         elif scene["scene_type"] in ("video", "photo"):
             layout = f"{scene['scene_type']}_{meta['text_side']}"
+        # 版型名含實際疊加技巧：overlay 是畫面呈現的一部分（49 幕
+        # 22 種技巧輪替），只記 photo_tl/video_tl 會把真實版型多樣性
+        # 量成單調（run 50939760353 layout warning 根因）。
+        _overlay = scene.get("overlay_techniques") or []
+        if _overlay:
+            layout = f"{layout}_{_overlay[0]}"
         row_start = hook_dur + cursor + (
             trans_dur + intro_dur + resume_total
             if has_intro and cursor >= key_dur - 0.05 else 0.0)
@@ -1105,6 +1111,33 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         print(f"[SceneEngine] Shorts 直式縮圖失敗（不擋片）：{_e}")
     mobile_thumb_preview(t_img).save("thumb_mobile_360.jpg", "JPEG", quality=90)
 
+    # 片頭期間（過場台詞＋品牌片頭＋接話）有實際畫面，補一列時間軸，
+    # 否則 narration_timing_alignment 誤判該段口播無畫面覆蓋
+    # （run 50939760353：segment 2/3 coverage 0.0）。
+    if has_intro and key_segments:
+        _intro_start = hook_dur + key_dur
+        _intro_end = _intro_start + trans_dur + intro_dur + resume_total
+        timeline_rows = [{
+            "segment": "intro",
+            "slide": None,
+            "start": round(_intro_start, 3),
+            "start_seconds": round(_intro_start, 3),
+            "end_seconds": round(_intro_end, 3),
+            "duration_seconds": round(_intro_end - _intro_start, 3),
+            "source": "native_intro",
+            "query": "",
+            "layout": "intro_branding",
+            "layout_type": "intro_branding",
+            "composition": "full_frame",
+            "visual_type": "intro",
+            "pixabay_seconds": 0.0,
+            "native_fallback_seconds": round(_intro_end - _intro_start, 3),
+            "asset_id": None,
+            "asset_ids": [],
+            "title": "幣圈報報",
+            "body": "",
+            "reason": "opening_transition_brand_intro_resume",
+        }] + timeline_rows
     production_core.write_broll_output_report(
         "main_broll_manifest.json", scope=main_scope,
         timeline=timeline_rows,
