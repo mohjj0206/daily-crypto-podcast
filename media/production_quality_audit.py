@@ -715,6 +715,16 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         for item in slide_layout_audits
     ]
     actual_layouts = [value for value in actual_layouts if value]
+    layout_source = "rendered per-slide layout audit, not only the planned timeline"
+    if not actual_layouts:
+        # SceneEngine 逐幕記錄實際 layout 於 visual_timeline（2026-12-22）；
+        # 無 DOM slide_layout_audit 時以該紀錄為準，不再誤標 not_checked。
+        actual_layouts = [
+            str(item.get("layout_type") or item.get("layout") or "").strip()
+            for item in visuals if isinstance(item, dict)
+        ]
+        actual_layouts = [value for value in actual_layouts if value]
+        layout_source = "renderer-recorded per-scene layout in visual_timeline"
     if actual_layouts:
         actual_layout_counts = {}
         for value in actual_layouts:
@@ -728,7 +738,7 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
             "layout_counts": actual_layout_counts,
             "unique_layout_count": len(actual_layout_counts),
             "adjacent_repeat_count": actual_adjacent_repeats,
-            "source": "rendered per-slide layout audit, not only the planned timeline",
+            "source": layout_source,
         }
     else:
         dimensions["rendered_layout_distribution"] = {
@@ -749,7 +759,11 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
     )
     # An attempted CLIP audit is not automatically a successful audit:
     # model/frame extraction failures must remain visible as incomplete evidence.
-    if scene_rejected or scene.get("status") == "warning":
+    if scene.get("status") == "not_applicable":
+        # 該輸出依設計不跑 CLIP 場景相關性（如 daily main 全幅素材幕）：
+        # 標 not_applicable，不與「該查沒查」混為一談。
+        scene_status = "not_applicable"
+    elif scene_rejected or scene.get("status") == "warning":
         scene_status = "warning"
     elif scene_attempted <= 0 or scene_accepted + scene_rejected + scene_unavailable <= 0:
         scene_status = "not_checked"
@@ -824,6 +838,10 @@ def audit_production_quality(manifest, output_validation, *, subtitle_text_thres
         except Exception as error:
             asr_result = {"status": "not_checked", "reason": "asr_audit_error:" + type(error).__name__,
                           "samples": [], "findings": []}
+    elif enable_asr is False:
+        # 呼叫端依設計停用 ASR（如 Shorts）：not_applicable，非未查。
+        asr_result = {"status": "not_applicable", "reason": "disabled_by_design",
+                      "samples": [], "findings": []}
     else:
         asr_result = {"status": "not_checked", "reason": "disabled_or_missing_media_or_narration",
                       "samples": [], "findings": []}
