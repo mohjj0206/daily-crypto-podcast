@@ -105,7 +105,7 @@ def main_ep05():
 
 # --- 第6堂（MAX 提 USDT 到 OKX）接線：實拍畫面宣稱必須對位實拍圖檔 ---
 EP06_DIR = "beginner_ep06/"
-EP06_CLAIM_RE = re.compile(r"(MAX App|Authenticator)實拍畫面（敏感資訊已遮蔽）")
+EP06_CLAIM_RE = re.compile(r"(MAX App|OKX App|Authenticator)實拍畫面（敏感資訊已遮蔽）")
 
 def main_ep06():
     root = pathlib.Path.cwd()
