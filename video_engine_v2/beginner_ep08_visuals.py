@@ -107,11 +107,11 @@ def _load(path): return Image.open(path).convert("RGB")
 
 def render_ui_callout(beat,img_path,t,dur,font_path):
     img,d=_bg()
-    src=_load(img_path); portrait=src.height>src.width or (src.width/max(src.height,1))<1.7
+    src=_load(img_path); tall=src.height>src.width*1.6; portrait=(src.width/max(src.height,1))<1.7
     if portrait:
         # Phone screenshots: use full-height left column so UI text stays
         # readable; title/points move to the right panel.
-        tx=520 if src.height>src.width else 960
+        tx=520 if tall else 960
         _pill(d,tx,44,"比特幣新手10堂課 · 第 8 堂",_font(font_path,30),ORANGE)
         _pill(d,W-330,44,"2026 實戰教學",_font(font_path,30),YELLOW)
         _title=beat.get("title") or beat["display_sub"]
@@ -119,7 +119,7 @@ def render_ui_callout(beat,img_path,t,dur,font_path):
         for _j,_ln in enumerate(_tlines):
             d.text((tx,118+_j*62),_ln,font=_font(font_path,50),fill=WHITE)
         d.text((tx,118+len(_tlines)*62+8),beat.get("source_label") or "CoolWallet 官方圖",font=_font(font_path,32),fill=MUTED)
-        box=(56,110,480,905) if src.height>src.width else (56,110,920,905)
+        box=(56,110,480,905) if tall else (56,110,920,905)
     else:
         _header(d,font_path,beat.get("title") or beat["display_sub"],beat.get("source_label") or "CoolWallet 官方圖")
         box=(180,290,1740,780)
@@ -136,7 +136,7 @@ def render_ui_callout(beat,img_path,t,dur,font_path):
     _pill(d,x+10,y+10,beat.get("badge") or "CoolWallet 官方圖",_font(font_path,28),GREEN)
     points=beat.get("points") or []
     if portrait:
-        px=520 if src.height>src.width else 960
+        px=520 if tall else 960
         for i,pt in enumerate(points[:4]):
             p=_ease((t-0.3*i)/0.5); yy=320+i*138
             d.rounded_rectangle([px,yy,1864,yy+112],20,fill=CARD,outline=ORANGE,width=4)
