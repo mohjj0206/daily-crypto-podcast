@@ -1,0 +1,1025 @@
+{
+  "episode": "比特幣新手10堂課 第6堂",
+  "topic": "MAX 提 USDT 到 OKX：Polygon 網路、小額測試、查到帳",
+  "hook_beats": 2,
+  "beats": [
+    {
+      "id": "b001",
+      "speaker": "cat",
+      "tts": "同樣是把 USDT 從 MAX 轉到 OKX，有人手續費付 3 USDT，有人只付 0.02 USDT，差了一百五十倍，關鍵只在你選哪一條網路，你選對了嗎？",
+      "display_sub": "手續費 3 vs 0.02 USDT，差 150 倍？",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "手續費 3 vs 0.02 USDT，差 150 倍？",
+      "chapter": "開場 Hook"
+    },
+    {
+      "id": "b002",
+      "speaker": "dog",
+      "tts": "今天用 MAX App實拍畫面，敏感資訊都已遮蔽，一步一步走完提 USDT 到 OKX，最後給你四個檢查點自己打勾；先說清楚，這是老莫的個人經驗分享，不是推薦，也不是投資建議。",
+      "display_sub": "MAX App實拍教學：提 USDT 到 OKX",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "MAX App實拍教學：提 USDT 到 OKX"
+    },
+    {
+      "id": "b003",
+      "speaker": "cat",
+      "tts": "歡迎來到幣圈報報比特幣新手十堂課第六堂，我是以太喵，他是比特汪，今天把 USDT 安全地從 MAX 搬到 OKX。",
+      "display_sub": "比特幣新手10堂課・第6堂",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "比特幣新手10堂課・第6堂",
+      "chapter": "固定片頭"
+    },
+    {
+      "id": "b004",
+      "speaker": "cat",
+      "tts": "第一步，先不要急著按發送。網路選錯，錢可能直接不見；先把費用表看懂，再決定走哪一條路。",
+      "display_sub": "STEP 1 先看費用，再選網路",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 1 先看費用，再選網路",
+      "ch_num": "STEP 1",
+      "ch_title": "先看費用，再選網路",
+      "ch_subtitle": "STEP 1 先看費用，再選網路",
+      "progress_frac": 0.14285714285714285
+    },
+    {
+      "id": "b005",
+      "speaker": "dog",
+      "tts": "老莫自己的路線很固定：先去 OKX 複製充幣地址，再回 MAX 新增地址，接著小額測試送出，最後回 OKX 確認到帳，順序不要顛倒，每一步都確認完再往下走。",
+      "display_sub": "路線：OKX 拿地址 → MAX 新增 → 小額測試 → 查到帳",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "flow",
+      "rows": [
+        "OKX 複製充幣地址",
+        "MAX 新增地址",
+        "小額測試送出",
+        "OKX 確認到帳"
+      ],
+      "title": "老莫路線：順序不要顛倒",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b006",
+      "speaker": "cat",
+      "tts": "先看 MAX 頁面上的協議費：Ethereum，也就是 ERC20，要 0.4 USDT；TRON，也就是 TRC20，要 3 USDT；Polygon 只要 0.02 USDT，差距非常明顯，這也是今天的主角。",
+      "display_sub": "ERC20 0.4／TRC20 3／Polygon 0.02 USDT",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "Ethereum (ERC20) 0.4 USDT",
+        "TRON (TRC20) 3 USDT",
+        "Polygon 0.02 USDT"
+      ],
+      "title": "協議費（一）：Polygon 只要 0.02",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b007",
+      "speaker": "dog",
+      "tts": "其他幾條也一起看：BNB Smart Chain，也就是 BEP20，是 0.02 USDT；Arbitrum One 是 0.11，Avalanche C-Chain 是 0，Aptos 是 0.11 USDT。",
+      "display_sub": "BEP20 0.02／Arbitrum 0.11／Avalanche 0／Aptos 0.11",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "BNB Smart Chain (BEP20) 0.02 USDT",
+        "Arbitrum One 0.11 USDT",
+        "Avalanche C-Chain 0 USDT",
+        "Aptos 0.11 USDT"
+      ],
+      "title": "協議費（二）：便宜不等于能選",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b008",
+      "speaker": "cat",
+      "tts": "所以老莫建議走 Polygon，理由很單純：0.02 USDT 明顯比 TRC20 的 3 USDT 和 ERC20 的 0.4 USDT 便宜很多，轉帳成本幾乎可以忽略。",
+      "display_sub": "建議 Polygon：0.02，遠低於 3 和 0.4",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "建議 Polygon：0.02，遠低於 3 和 0.4"
+    },
+    {
+      "id": "b009",
+      "speaker": "dog",
+      "tts": "但這只是建議，不是絕對答案。費用會隨時間調整，以你送出當下頁面顯示為準；真正最重要的是，MAX 選的網路和 OKX 的充幣網路必須完全一致。",
+      "display_sub": "只是建議；兩邊網路一致最重要",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "只是建議；兩邊網路一致最重要"
+    },
+    {
+      "id": "b010",
+      "speaker": "cat",
+      "tts": "第一個陷阱來了：BEP20 雖然也只要 0.02 USDT，看起來跟 Polygon 一樣便宜，但 OKX 不支援 USDT 的 BEP20 入金，這條不能選，選了就是送錯地方。",
+      "display_sub": "陷阱：BEP20 雖 0.02，OKX 不支援 USDT BEP20",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "BEP20 費用 0.02 USDT",
+        "OKX 不支援 USDT BEP20 入金",
+        "便宜但送錯地方，絕對不要選"
+      ],
+      "title": "陷阱① BEP20 不能選",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b011",
+      "speaker": "dog",
+      "tts": "第二個陷阱：Avalanche 顯示 0 USDT，好像免費最划算，但先確認 OKX 入金頁真的有這條網路、你也選得到，才可以用，不要盲選最便宜的那一條。",
+      "display_sub": "陷阱：Avalanche 0，先確認 OKX 入金頁有該網路",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "Avalanche C-Chain 0 USDT",
+        "先確認 OKX 入金頁有該網路",
+        "確認不到，就不要選"
+      ],
+      "title": "陷阱② 不要盲選最便宜",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b012",
+      "speaker": "cat",
+      "tts": "費用差一百五十倍的原因看懂了，先順手訂閱幣圈報報，後面每一步的避雷重點，我們都會像這樣先講清楚再操作。",
+      "display_sub": "費用看懂了｜順手訂閱幣圈報報",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "費用看懂了｜順手訂閱幣圈報報"
+    },
+    {
+      "id": "b013",
+      "speaker": "dog",
+      "tts": "第二步，先去 OKX 拿地址。記住，收款地址要從收款的那一邊複製，不要自己手打，也不要用別人給你的地址。",
+      "display_sub": "STEP 2 先去 OKX 拿充幣地址",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 2 先去 OKX 拿充幣地址",
+      "ch_num": "STEP 2",
+      "ch_title": "先去 OKX 拿充幣地址",
+      "ch_subtitle": "STEP 2 先去 OKX 拿充幣地址",
+      "progress_frac": 0.2857142857142857
+    },
+    {
+      "id": "b014",
+      "speaker": "cat",
+      "tts": "在 OKX 裡面，路徑是資產、充幣、選 USDT。先確認你選的是 USDT 本人，不要選到其他幣種，幣種錯了，地址再正確也沒有用。",
+      "display_sub": "OKX：資產 → 充幣 → USDT",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "打開 OKX 資產",
+        "點充幣",
+        "幣種選 USDT"
+      ],
+      "title": "OKX 拿地址（一）",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b015",
+      "speaker": "dog",
+      "tts": "接著選充幣網路，這裡選 Polygon，跟等一下 MAX 那邊要選的協議保持一致。兩邊只要有一邊不一樣，這筆轉帳就不要送出。",
+      "display_sub": "OKX 充幣網路選 Polygon，兩邊一致",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "充幣網路選 Polygon",
+        "與 MAX 協議一致",
+        "不一致就不要送出"
+      ],
+      "title": "OKX 拿地址（二）",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b016",
+      "speaker": "cat",
+      "tts": "特別提醒，Polygon 網路在 OKX 可能顯示 USDT0 這個字樣，看到不要慌，也不要亂按，先核對幣種、網路和地址都對得上，再複製。",
+      "display_sub": "Polygon 在 OKX 顯示 USDT0，先核對再複製",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "Polygon 在 OKX 顯示 USDT0，先核對再複製"
+    },
+    {
+      "id": "b017",
+      "speaker": "dog",
+      "tts": "核對完就複製地址，整串複製，不要手打、不要只複製一半。手打只要錯一個字，錢就可能送到別人的地址，而且通常拿不回來。",
+      "display_sub": "複製整串地址，不要手打",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "整串複製，不要手打",
+        "不要只複製一半",
+        "錯一個字就可能拿不回來"
+      ],
+      "title": "複製地址：整串複製",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b018",
+      "speaker": "cat",
+      "tts": "複製完先記下地址的開頭和結尾幾碼，等一下貼到 MAX 之後，要再核對一次頭尾，確認貼上的還是同一串。",
+      "display_sub": "記下地址頭尾，貼上後再核對",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "記下地址頭尾，貼上後再核對"
+    },
+    {
+      "id": "b019",
+      "speaker": "dog",
+      "tts": "為什麼這麼小心？因為不同網路的地址長得很像，看起來像同一個地址，不代表是同一條網路。網路不一致，資產可能直接遺失，這不是嚇你。",
+      "display_sub": "地址長得像，不代表同一網路",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "不同網路地址長得很像",
+        "像，不代表同一條網路",
+        "不一致可能直接遺失"
+      ],
+      "title": "網路不一致，資產可能遺失",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b020",
+      "speaker": "cat",
+      "tts": "順序再念一次：先 OKX 拿地址，再回 MAX 新增地址。不要在 MAX 裡面憑印象填地址，也不要用聊天軟體傳來的地址。",
+      "display_sub": "先拿 OKX 地址，再回 MAX",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "先拿 OKX 地址，再回 MAX"
+    },
+    {
+      "id": "b021",
+      "speaker": "dog",
+      "tts": "第三步，回到 MAX。我們用實拍畫面看錢包頁面和新增地址表單，紅框就是你等一下要找的位置。",
+      "display_sub": "STEP 3 回 MAX 新增地址",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 3 回 MAX 新增地址",
+      "ch_num": "STEP 3",
+      "ch_title": "回 MAX 新增地址",
+      "ch_subtitle": "STEP 3 回 MAX 新增地址",
+      "progress_frac": 0.42857142857142855
+    },
+    {
+      "id": "b022",
+      "speaker": "cat",
+      "tts": "畫面這張是 MAX App實拍畫面，敏感資訊已遮蔽。進到錢包的 USDT 頁面，餘額已經遮掉，紅框框住的就是中間的發送按鈕，先點它。",
+      "display_sub": "MAX App實拍：USDT 錢包頁，點「發送」",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/01-wallet-usdt-send.jpg",
+      "callout_box": [
+        0.335,
+        0.33,
+        0.665,
+        0.415
+      ],
+      "points": [
+        "錢包 → USDT 頁面",
+        "餘額已遮蔽",
+        "紅框：發送按鈕"
+      ],
+      "title": "MAX App實拍：USDT 錢包頁，點「發送」",
+      "source_label": "MAX App實拍畫面（敏感資訊已遮蔽）"
+    },
+    {
+      "id": "b023",
+      "speaker": "dog",
+      "tts": "點了發送之後，要選擇發送地址。第一次轉到 OKX，還沒有存好的地址，就走新增地址，把剛剛複製的 OKX 地址存進來。",
+      "display_sub": "選擇發送地址 → 新增地址",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "點發送",
+        "選擇發送地址",
+        "第一次先新增地址"
+      ],
+      "title": "新增地址入口",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b024",
+      "speaker": "cat",
+      "tts": "畫面這張是 MAX App實拍畫面，敏感資訊已遮蔽。這是新增地址表單，紅框依序是地址欄、協議必填欄，還有最下面的加入新地址按鈕。",
+      "display_sub": "MAX App實拍：新增地址表單",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/02-add-address.jpg",
+      "callout_box": [
+        0.03,
+        0.585,
+        0.97,
+        0.645
+      ],
+      "points": [
+        "錢包名稱自己取",
+        "貼上 OKX 地址",
+        "協議必填：選 Polygon",
+        "此地址屬於：境外"
+      ],
+      "title": "MAX App實拍：新增地址表單",
+      "source_label": "MAX App實拍畫面（敏感資訊已遮蔽）"
+    },
+    {
+      "id": "b025",
+      "speaker": "dog",
+      "tts": "錢包名稱自己取一個看得懂的就好，老莫會把網路寫進名字裡，像是 okx-polygon，下次選地址時一眼就知道這串是走 Polygon 的。",
+      "display_sub": "錢包名稱把網路寫進去，如 okx-polygon",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "名稱自己取",
+        "把網路寫進名字",
+        "例如 okx-polygon"
+      ],
+      "title": "錢包名稱：含網路最好認",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b026",
+      "speaker": "cat",
+      "tts": "地址欄把剛剛複製的 OKX 地址貼上，貼完不要急著下一步，先核對開頭和結尾幾碼，跟你在 OKX 看到的完全一樣。",
+      "display_sub": "貼上地址，核對頭尾幾碼",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "貼上地址，核對頭尾幾碼"
+    },
+    {
+      "id": "b027",
+      "speaker": "dog",
+      "tts": "再來是請選擇提領地址之協議，這一欄是必填，這裡選 Polygon。記住，它必須跟 OKX 充幣時選的網路一模一樣，不能一個 Polygon、一個 TRC20。",
+      "display_sub": "協議（必填）選 Polygon，與 OKX 一致",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "協議欄必填",
+        "選 Polygon",
+        "與 OKX 網路一模一樣"
+      ],
+      "title": "協議必填：選 Polygon",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b028",
+      "speaker": "cat",
+      "tts": "下面此地址屬於這一題，OKX 是境外平台，所以選境外。照實選就好，不要為了省事亂選，這是平台要確認地址歸屬的欄位。",
+      "display_sub": "此地址屬於：選境外",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "此地址屬於：選境外"
+    },
+    {
+      "id": "b029",
+      "speaker": "dog",
+      "tts": "表單最上面那段橘色警告也要看完：它寫確認收款地址與所選網路一致，否則將導致資產遺失。官方都這樣警告了，我們就照著核對。",
+      "display_sub": "橘字警告：地址與網路一致，否則資產遺失",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "確認地址與網路一致",
+        "不一致導致資產遺失",
+        "送出前逐項核對"
+      ],
+      "title": "先看完橘色警告",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b030",
+      "speaker": "cat",
+      "tts": "都填好之後，按加入新地址，後面會要求雙重驗證。先把 Authenticator 準備好，不要等畫面跳出來才手忙腳亂找手機。",
+      "display_sub": "加入新地址要雙重驗證，先準備好",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "加入新地址要雙重驗證，先準備好"
+    },
+    {
+      "id": "b031",
+      "speaker": "dog",
+      "tts": "第四步，雙重驗證和費用確認。驗證碼這件事沒有模糊空間，誰跟你要驗證碼，誰就是有問題。",
+      "display_sub": "STEP 4 雙重驗證＋費用確認",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 4 雙重驗證＋費用確認",
+      "ch_num": "STEP 4",
+      "ch_title": "雙重驗證＋費用確認",
+      "ch_subtitle": "STEP 4 雙重驗證＋費用確認",
+      "progress_frac": 0.5714285714285714
+    },
+    {
+      "id": "b032",
+      "speaker": "cat",
+      "tts": "畫面這張是 Authenticator實拍畫面，敏感資訊已遮蔽。紅框裡是 okx 那一列，驗證碼已經遮掉，你只要在自己手機上看那一列的數字就好。",
+      "display_sub": "Authenticator實拍：okx 那一列，碼已遮蔽",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/03-authenticator-okx.jpg",
+      "callout_box": [
+        0.03,
+        0.66,
+        0.95,
+        0.785
+      ],
+      "points": [
+        "找 okx 那一列",
+        "驗證碼已遮蔽",
+        "只在自己手機上看"
+      ],
+      "title": "Authenticator實拍：okx 那一列，碼已遮蔽",
+      "source_label": "Authenticator實拍畫面（敏感資訊已遮蔽）"
+    },
+    {
+      "id": "b033",
+      "speaker": "dog",
+      "tts": "驗證碼只填在你自己手機的 MAX 裡面，不要念給任何人聽，不要傳截圖，不要給自稱客服的人。真正的客服不會跟你要驗證碼。",
+      "display_sub": "驗證碼只填自己手機，不給任何人",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "只填自己手機的 MAX",
+        "不要傳截圖",
+        "客服不會要驗證碼"
+      ],
+      "title": "驗證碼：不給任何人",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b034",
+      "speaker": "cat",
+      "tts": "回到 MAX 把驗證完成，地址就存好了。下次再轉同一串地址，就能從清單直接選，但每次選完還是要再核對網路和頭尾。",
+      "display_sub": "驗證完成，地址存好；下次仍要核對",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "驗證完成，地址存好；下次仍要核對"
+    },
+    {
+      "id": "b035",
+      "speaker": "dog",
+      "tts": "畫面這張是 MAX App實拍畫面，敏感資訊已遮蔽。展開協議狀態與發送手續費，紅框就是 Polygon 那一列，0.02 USDT，上面 TRC20 是 3，ERC20 是 0.4。",
+      "display_sub": "MAX App實拍：協議費表，Polygon 0.02",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/04-fee-table-polygon.jpg",
+      "callout_box": [
+        0.135,
+        0.452,
+        0.86,
+        0.495
+      ],
+      "points": [
+        "Polygon 0.02 USDT",
+        "TRC20 3 USDT",
+        "ERC20 0.4 USDT",
+        "地址已遮蔽"
+      ],
+      "title": "MAX App實拍：協議費表，Polygon 0.02",
+      "source_label": "MAX App實拍畫面（敏感資訊已遮蔽）"
+    },
+    {
+      "id": "b036",
+      "speaker": "cat",
+      "tts": "數量這邊注意，最少要 6 USDT，畫面上也寫得很清楚。低於 6 USDT 送不出去，所以小額測試的金額，至少要抓 6 USDT 以上。",
+      "display_sub": "最少 6 USDT，測試金額至少 6 以上",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "最少 6 USDT",
+        "低於 6 送不出去",
+        "測試至少抓 6 以上"
+      ],
+      "title": "最小提領：6 USDT",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b037",
+      "speaker": "dog",
+      "tts": "畫面這張是 MAX App實拍畫面，敏感資訊已遮蔽。紅框是使用 MAX Token 支付手續費的開關，開了打九折，0.02 變成 0.018 USDT，數量和餘額都已遮掉。",
+      "display_sub": "MAX App實拍：MAX Token 付費九折 0.018",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/05-send-token-discount.jpg",
+      "callout_box": [
+        0.7,
+        0.745,
+        0.92,
+        0.805
+      ],
+      "points": [
+        "MAX Token 付費打九折",
+        "0.02 → 0.018 USDT",
+        "數量與餘額已遮蔽"
+      ],
+      "title": "MAX App實拍：MAX Token 付費九折 0.018",
+      "source_label": "MAX App實拍畫面（敏感資訊已遮蔽）"
+    },
+    {
+      "id": "b038",
+      "speaker": "cat",
+      "tts": "用 MAX Token 付手續費只是選項，有就省一點，沒有也不影響主流程。費用數字以你送出當下頁面顯示為準，不要拿影片數字當保證。",
+      "display_sub": "MAX Token 付費是選項，費用以頁面為準",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "MAX Token 付費是選項，費用以頁面為準"
+    },
+    {
+      "id": "b039",
+      "speaker": "dog",
+      "tts": "送出前先做三核對：地址頭尾對不對、網路是不是 Polygon、數量有沒有達到 6 USDT 以上。三項都打勾，才有資格按送出。",
+      "display_sub": "送出前三核對：頭尾／Polygon／≥6 USDT",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "地址頭尾對不對",
+        "網路是不是 Polygon",
+        "數量 ≥6 USDT"
+      ],
+      "title": "送出前三核對",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b040",
+      "speaker": "cat",
+      "tts": "第五步，小額測試。這是老莫最堅持的一步，第一次轉帳，永遠不要一口氣把全部金額送出去。",
+      "display_sub": "STEP 5 先小額測試，再送出",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 5 先小額測試，再送出",
+      "ch_num": "STEP 5",
+      "ch_title": "先小額測試，再送出",
+      "ch_subtitle": "STEP 5 先小額測試，再送出",
+      "progress_frac": 0.7142857142857143
+    },
+    {
+      "id": "b041",
+      "speaker": "dog",
+      "tts": "做法是先送一筆至少 6 USDT 的小額測試，確認 OKX 那邊真的到帳之後，再用同一個地址轉其餘金額，多花一點時間，換一個安心。",
+      "display_sub": "小額測試 ≥6 USDT，到帳後再轉其餘",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "flow",
+      "rows": [
+        "先送 ≥6 USDT 測試",
+        "OKX 確認到帳",
+        "再轉其餘金額"
+      ],
+      "title": "小額測試流程",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b042",
+      "speaker": "cat",
+      "tts": "為什麼要測試？萬一地址或網路弄錯，損失被控制在小額範圍；而且 Polygon 手續費只要 0.02 USDT，測試成本很低，這筆保險很划算。",
+      "display_sub": "測試把損失控制在小額，成本只要 0.02",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "測試把損失控制在小額，成本只要 0.02"
+    },
+    {
+      "id": "b043",
+      "speaker": "dog",
+      "tts": "輸入數量時，順便看實收數量是多少，手續費扣掉之後，OKX 那邊預計收到多少，心裡要有個數字，等一下查到帳才有對照。",
+      "display_sub": "輸入數量，看實收數量",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "輸入數量，看實收數量"
+    },
+    {
+      "id": "b044",
+      "speaker": "cat",
+      "tts": "第一次測試，千萬不要按 Max 把全部餘額一次送出。Max 按鈕就在數量欄旁邊，手滑按到全額又沒發現，是新手最常見的翻車方式。",
+      "display_sub": "第一次不要按 Max 全額送出",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "第一次先小額",
+        "不要按 Max 全額",
+        "送出前看清數量"
+      ],
+      "title": "不要按 Max 全額",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b045",
+      "speaker": "dog",
+      "tts": "按下送出之前，停三秒，最後看一次地址頭尾、Polygon 網路和數量。三秒鐘的停頓，可能幫你省下找不回來的錢。",
+      "display_sub": "送出前停三秒，最後核對一次",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "送出前停三秒，最後核對一次"
+    },
+    {
+      "id": "b046",
+      "speaker": "cat",
+      "tts": "送出之後，把時間、數量和網路記下來，等一下查到帳要對照。完整地址和驗證碼不要貼給陌生人，有問題先找官方管道。",
+      "display_sub": "送出後記錄時間／數量／網路",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "記錄時間與數量",
+        "記錄走哪條網路",
+        "地址與驗證碼不給陌生人"
+      ],
+      "title": "送出後先記錄",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b047",
+      "speaker": "dog",
+      "tts": "小額測試這一招，適用所有第一次轉帳，不只 MAX 到 OKX。覺得這種避雷講法有用，訂閱幣圈報報，後面的實作我們都這樣陪你走。",
+      "display_sub": "小額測試適用所有第一次轉帳｜訂閱",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "小額測試適用所有第一次轉帳｜訂閱"
+    },
+    {
+      "id": "b048",
+      "speaker": "cat",
+      "tts": "第六步，回 OKX 查到帳。送出不等于完成，錢真的進到 OKX 帳戶，這一堂才算走完。",
+      "display_sub": "STEP 6 回 OKX 查到帳",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "chapter_divider",
+      "chapter": "STEP 6 回 OKX 查到帳",
+      "ch_num": "STEP 6",
+      "ch_title": "回 OKX 查到帳",
+      "ch_subtitle": "STEP 6 回 OKX 查到帳",
+      "progress_frac": 0.8571428571428571
+    },
+    {
+      "id": "b049",
+      "speaker": "dog",
+      "tts": "回到 OKX，看資產裡的 USDT 餘額有沒有增加，也可以查充幣紀錄，確認這筆 Polygon 的入金有沒有進來，數量跟實收對不對得上。",
+      "display_sub": "OKX 查 USDT 餘額與充幣紀錄",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "看 USDT 餘額增加",
+        "查充幣紀錄",
+        "數量與實收對照"
+      ],
+      "title": "回 OKX 查到帳",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b050",
+      "speaker": "cat",
+      "tts": "到帳時間不要自己保證幾分鐘，網路壅塞或平台審核都可能影響。以兩邊的紀錄為準，還沒到就先等，不要急著再送第二筆。",
+      "display_sub": "到帳時間不保證，還沒到不要重送",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "到帳時間不保證，還沒到不要重送"
+    },
+    {
+      "id": "b051",
+      "speaker": "dog",
+      "tts": "如果一直沒到，先查三件事：MAX 那邊是不是真的送出成功、網路是不是兩邊都選 Polygon、地址頭尾是不是同一串，逐項排除。",
+      "display_sub": "沒到先查：送出狀態／網路／地址頭尾",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "MAX 是否送出成功",
+        "兩邊是否都 Polygon",
+        "地址頭尾是否同一串"
+      ],
+      "title": "沒到帳先查三件事",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b052",
+      "speaker": "cat",
+      "tts": "如果 OKX 那邊顯示 USDT0 字樣，先核對幣種和餘額對不對得上，不要看到不熟悉的顯示就慌張操作，先確認再下一步，不要自己嚇自己。",
+      "display_sub": "顯示 USDT0 先核對幣種與餘額",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "顯示 USDT0 先核對幣種與餘額"
+    },
+    {
+      "id": "b053",
+      "speaker": "dog",
+      "tts": "測試金額確認到帳之後，其餘金額就用同一個已驗證的地址轉。地址存好了很方便，但每一次送出，頭尾和網路還是要再看一次。",
+      "display_sub": "測試到帳後，用同一地址轉其餘",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "rows",
+      "rows": [
+        "用已驗證的同一地址",
+        "每次仍核對頭尾",
+        "每次仍核對網路"
+      ],
+      "title": "到帳後再轉其餘",
+      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+    },
+    {
+      "id": "b054",
+      "speaker": "cat",
+      "tts": "地址簿方便歸方便，選錯舊地址也是真的會發生。名稱裡有寫網路的地址，選的時候多看一眼，確認你選的是 okx-polygon 那一串。",
+      "display_sub": "選地址多看一眼，確認是 okx-polygon",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "選地址多看一眼，確認是 okx-polygon"
+    },
+    {
+      "id": "b055",
+      "speaker": "dog",
+      "tts": "操作走完了，最後請老莫出來講避雷。這些都是他自己轉帳時會先提醒自己的事，聽完再對照四個檢查點打勾。",
+      "display_sub": "請老莫出來講避雷",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "請老莫出來講避雷",
+      "chapter": "STEP 7 老莫避雷＋四檢查點"
+    },
+    {
+      "id": "b056",
+      "speaker": "laomo",
+      "tts": "老莫避雷第一條，網路不一致，錢可能直接不見。地址看起來再像，MAX 選 Polygon，OKX 就要選 Polygon，兩邊不一樣就停下來，不要賭。",
+      "display_sub": "老莫避雷① 網路不一致，錢可能直接不見",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "網路不一致，錢可能直接不見",
+        "BEP20 便宜，但 OKX 不支援",
+        "Avalanche 免費，先確認再選",
+        "驗證碼不給任何人",
+        "第一次不要全額轉"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b057",
+      "speaker": "laomo",
+      "tts": "第二條，BEP20 只要 0.02 USDT 看起來很便宜，但 OKX 不支援 USDT 的 BEP20 入金。便宜但送錯地方，跟貴不貴沒有關係，就是不能選。",
+      "display_sub": "老莫避雷② BEP20 便宜，但 OKX 不支援",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "網路不一致，錢可能直接不見",
+        "BEP20 便宜，但 OKX 不支援",
+        "Avalanche 免費，先確認再選",
+        "驗證碼不給任何人",
+        "第一次不要全額轉"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b058",
+      "speaker": "laomo",
+      "tts": "第三條，Avalanche 顯示 0 USDT，不要看到免費就盲選。先去 OKX 入金頁確認真的有這條網路，確認不到，就乖乖走你驗證過的 Polygon。",
+      "display_sub": "老莫避雷③ Avalanche 免費，先確認再選",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "網路不一致，錢可能直接不見",
+        "BEP20 便宜，但 OKX 不支援",
+        "Avalanche 免費，先確認再選",
+        "驗證碼不給任何人",
+        "第一次不要全額轉"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b059",
+      "speaker": "laomo",
+      "tts": "第四條，驗證碼不給任何人。有人自稱客服跟你要 Authenticator 的數字，直接結束對話，真正的客服不會這樣做，這條沒有例外。",
+      "display_sub": "老莫避雷④ 驗證碼不給任何人",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "網路不一致，錢可能直接不見",
+        "BEP20 便宜，但 OKX 不支援",
+        "Avalanche 免費，先確認再選",
+        "驗證碼不給任何人",
+        "第一次不要全額轉"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b060",
+      "speaker": "laomo",
+      "tts": "第五條，第一次轉帳不要全額。先小額測試，至少 6 USDT，確認到帳再轉其餘。手續費只要 0.02，這筆保險費，老莫每次都願意付。",
+      "display_sub": "老莫避雷⑤ 第一次不要全額轉",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "laomo_desk",
+      "bullets": [
+        "網路不一致，錢可能直接不見",
+        "BEP20 便宜，但 OKX 不支援",
+        "Avalanche 免費，先確認再選",
+        "驗證碼不給任何人",
+        "第一次不要全額轉"
+      ],
+      "active_idx": 4
+    },
+    {
+      "id": "b061",
+      "speaker": "cat",
+      "tts": "四個檢查點，第一，OKX 那邊選的是 USDT 和 Polygon 網路，充幣地址整串複製，頭尾幾碼你記得住，也核對過。",
+      "display_sub": "四檢查點① OKX Polygon 充幣地址已複製",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "OKX Polygon 充幣地址已複製",
+        "MAX 新增地址：Polygon＋境外＋雙重驗證",
+        "小額 ≥6 USDT，頭尾核對後送出",
+        "OKX 到帳確認後，再轉其餘金額"
+      ],
+      "active_idx": 0
+    },
+    {
+      "id": "b062",
+      "speaker": "dog",
+      "tts": "第二，MAX 新增地址填好了，協議選 Polygon，地址屬於選境外，加入新地址的雙重驗證也完成了，名稱看得出是走哪條網路。",
+      "display_sub": "四檢查點② MAX 新增地址：Polygon＋境外＋雙重驗證",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "OKX Polygon 充幣地址已複製",
+        "MAX 新增地址：Polygon＋境外＋雙重驗證",
+        "小額 ≥6 USDT，頭尾核對後送出",
+        "OKX 到帳確認後，再轉其餘金額"
+      ],
+      "active_idx": 1
+    },
+    {
+      "id": "b063",
+      "speaker": "cat",
+      "tts": "第三，先送至少 6 USDT 的小額測試，送出前停三秒，地址頭尾、網路、數量都核對過，沒有按到 Max 全額送出。",
+      "display_sub": "四檢查點③ 小額 ≥6 USDT，頭尾核對後送出",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "OKX Polygon 充幣地址已複製",
+        "MAX 新增地址：Polygon＋境外＋雙重驗證",
+        "小額 ≥6 USDT，頭尾核對後送出",
+        "OKX 到帳確認後，再轉其餘金額"
+      ],
+      "active_idx": 2
+    },
+    {
+      "id": "b064",
+      "speaker": "dog",
+      "tts": "第四，回到 OKX 確認測試金額真的到帳，餘額和紀錄都對得上，之後才用同一個地址轉其餘金額，每次一樣要核對。",
+      "display_sub": "四檢查點④ OKX 到帳確認後，再轉其餘金額",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "checklist",
+      "items": [
+        "OKX Polygon 充幣地址已複製",
+        "MAX 新增地址：Polygon＋境外＋雙重驗證",
+        "小額 ≥6 USDT，頭尾核對後送出",
+        "OKX 到帳確認後，再轉其餘金額"
+      ],
+      "active_idx": 3
+    },
+    {
+      "id": "b065",
+      "speaker": "cat",
+      "tts": "四項都打勾，你的 USDT 就安全從 MAX 搬到 OKX 了。還沒訂閱的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
+      "display_sub": "四項都打勾，USDT 安全到 OKX｜訂閱＋留言",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "四項都打勾，USDT 安全到 OKX｜訂閱＋留言"
+    },
+    {
+      "id": "b066",
+      "speaker": "dog",
+      "tts": "我是比特汪，她是以太喵，我們是幣圈報報。慢慢來，比較快，下一集見。",
+      "display_sub": "幣圈報報・比特幣新手10堂課",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "vtuber",
+      "framing": "dual",
+      "emotion": "explain",
+      "headline": "幣圈報報・比特幣新手10堂課",
+      "chapter": "固定片尾"
+    }
+  ]
+}
