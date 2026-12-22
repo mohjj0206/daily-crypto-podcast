@@ -1,0 +1,37 @@
+name: Get Latest Uploads
+on:
+  workflow_dispatch:
+jobs:
+  get:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet -r requirements-youtube.txt
+      - env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import youtube_uploader, json
+          yt=youtube_uploader.build_youtube_client()
+          ch=yt.channels().list(part="contentDetails",mine=True).execute()
+          pl=ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          items=yt.playlistItems().list(part="snippet,contentDetails",playlistId=pl,maxResults=10).execute()["items"]
+          out=[]
+          for i in items:
+              vid=i["contentDetails"]["videoId"]
+              v=yt.videos().list(part="status,snippet",id=vid).execute()["items"]
+              out.append({"id":vid,"title":i["snippet"]["title"],"privacy":v[0]["status"]["privacyStatus"] if v else "?"})
+          json.dump(out,open("/tmp/latest.json","w"),ensure_ascii=False,indent=1)
+          print(out)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latest-uploads
+          path: /tmp/latest.json
