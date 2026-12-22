@@ -573,6 +573,11 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
                 b.get("kicker", ""), b.get("headline", ""), b.get("right_badge", ""),
                 FONT_BOLD, zoom_dir=int(b.get("zoom_dir", 1)),
             )
+            if b.get("photo", "").startswith(("cold_wallet_deep_dive/", "broll_ai_concepts/")):
+                dd = ImageDraw.Draw(im)
+                f_lab = ImageFont.truetype(FONT_BOLD, 30)
+                dd.rounded_rectangle([W - 360, H - 210, W - 56, H - 156], radius=12, fill=(0, 0, 0, 190))
+                dd.text((W - 332, H - 198), "示意圖・非實拍", font=f_lab, fill=(255, 220, 130, 255))
             ov_rgb, ov_a = overlays[_page_for_frame(fi, page_starts)]
             out_arr = blend_overlay_np(np.asarray(im, dtype=np.uint8), ov_rgb, ov_a)
             enc.stdin.write(out_arr.tobytes())
