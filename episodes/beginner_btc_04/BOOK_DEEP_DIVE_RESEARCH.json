@@ -104,6 +104,39 @@
     "入金路徑"
    ],
    "limitations": "未承諾到帳時間"
+  },
+  {
+   "id": "bank",
+   "publisher": "MAX官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Register bank account",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000016129-how-to-register-my-bank-account-info-",
+   "used_for": [
+    "綁銀行"
+   ],
+   "limitations": ""
+  },
+  {
+   "id": "withdraw",
+   "publisher": "MAX官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Withdraw TWD",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000029046-how-to-withdraw-your-twd-balance-",
+   "used_for": [
+    "出金"
+   ],
+   "limitations": "到帳兩頁不一致"
+  },
+  {
+   "id": "order",
+   "publisher": "MAX官方幫助中心",
+   "source_type": "official_help_center",
+   "title": "Limit order",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000027338-how-to-make-a-limit-order-",
+   "used_for": [
+    "下單"
+   ],
+   "limitations": ""
   }
  ]
 }
