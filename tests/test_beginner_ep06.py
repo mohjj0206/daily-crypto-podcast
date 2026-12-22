@@ -5,7 +5,7 @@ class TestEp06(unittest.TestCase):
         d=json.loads(Path("video_engine_v2/beginner_ep06_script.json").read_text(encoding="utf-8"))
         beats=d["beats"]; self.assertEqual(len(beats),66); self.assertEqual(d["hook_beats"],2)
         photos=[b["photo"] for b in beats if b.get("photo")]
-        self.assertEqual(len(photos),5); self.assertEqual(len(set(photos)),5)
+        self.assertEqual(len(photos),10); self.assertEqual(len(set(photos)),10)
         for p in photos:
             f=Path("assets")/p
             self.assertTrue(f.is_file(),p); self.assertGreater(f.stat().st_size,20000,p)
@@ -29,10 +29,10 @@ class TestEp06(unittest.TestCase):
         import subprocess, sys
         r=subprocess.run([sys.executable,"scripts/claim_screenshot_gate.py","beginner_btc_06"],capture_output=True,text=True)
         self.assertEqual(r.returncode,0,r.stdout+r.stderr)
-        self.assertIn("5 處實拍畫面宣稱",r.stdout)
+        self.assertIn("10 處實拍畫面宣稱",r.stdout)
         desc=Path("video_engine_v2/beginner_ep06_description.txt").read_text(encoding="utf-8")
         self.assertNotIn("官方範例圖",desc); self.assertNotIn("下一堂",desc)
-        self.assertIn("MAX App實拍畫面（敏感資訊已遮蔽）",desc)
+        self.assertIn("App實拍畫面（敏感資訊已遮蔽）",desc)
     def test_strict_evidence_wiring(self):
         render=Path(".github/workflows/beginner_ep06_render.yml").read_text()
         self.assertIn("claim_screenshot_gate.py beginner_btc_06",render)
