@@ -830,19 +830,23 @@ def opening_plan(segment_durations, brand_seconds=BRAND_INTRO_SECONDS,
     }
 
 
+# 依優先序排列：具體資產/事件詞優先於泛稱。泛稱（美元、利率）不入列，
+# 嵌入「{topic}我們從頭拆」會變無意義句（2026-12-22 審計 A8：
+# 「美元的證據一項一項看」）。
 _TRANSITION_TOPIC_WORDS = (
-    "比特幣", "以太坊", "穩定幣", "ETF", "槓桿", "爆倉", "礦工",
-    "交易所", "聯準會", "利率", "黃金", "美股", "債券", "美元",
-    "冷錢包", "巨鯨", "資金流", "恐懼指數",
+    "以太幣", "比特幣", "以太坊", "老錢包", "冷錢包", "穩定幣",
+    "ETF", "槓桿", "爆倉", "礦工", "交易所", "聯準會", "黃金",
+    "美股", "債券", "巨鯨", "資金流", "恐懼指數",
 )
 
 
 def extract_transition_topic(text):
     """從重點段文字抽短主題詞供過場台詞嵌入；抽不到回空字串。"""
     body = str(text or "")
-    hits = [(body.find(w), w) for w in _TRANSITION_TOPIC_WORDS
-            if w in body]
-    return min(hits)[1] if hits else ""
+    for word in _TRANSITION_TOPIC_WORDS:
+        if word in body:
+            return word
+    return ""
 
 
 TRANSITION_FADE_SECONDS = 0.8  # Mo 2026-12-16：0.4 秒太快，延長 2 倍
