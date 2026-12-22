@@ -377,7 +377,7 @@ def simulate_overlay_rotation(episodes: int = 30, per_episode: int = 3,
             "is_cold_wallet": True}
     rich.update(context or {})
     scene = {"text": "恐懼貪婪指數14，ETF資金流出，Solana老莫分析，"
-                     "12月23日選擇權到期，冷錢包盲簽防護，美債殖利率利差清算，槓桿震盪耗損，散戶止損訂單流造市",
+                     "12月23日選擇權到期，冷錢包盲簽防護，美債殖利率利差清算，槓桿震盪耗損，散戶止損訂單流造市，穩定幣供應退潮",
              "slide_title": "市場情緒", "speaker": "female",
              "scene_type": "chart",
              "numbers": [{"label": "恐懼貪婪指數", "value": 14,
