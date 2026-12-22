@@ -454,6 +454,15 @@ def build_subtitle_pages(text: str, font: Any, max_width: int) -> list[list[str]
     return pages
 
 
+def build_narration_subtitle_pages(text: str, font: Any, max_width: int) -> list[list[str]]:
+    """逐句字幕：先依句末標點切句，每句再分頁，頁面依字數比例跟播報時間。"""
+    sentences = [x.strip() for x in _re.findall(r"[^。！？!?]+[。！？!?]?", text) if x.strip()]
+    pages: list[list[str]] = []
+    for sent in sentences or [text]:
+        pages.extend(build_subtitle_pages(sent, font, max_width))
+    return pages or [[text]]
+
+
 def build_paged_subtitle_overlay(speaker: str, lines: list[str]) -> Image.Image:
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
@@ -555,7 +564,9 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
     st = b["shot_type"]
     speaker = b["speaker"]
     f_sub = ImageFont.truetype(FONT_BOLD, 38)
-    pages = build_subtitle_pages(b["display_sub"], f_sub, 1420)
+    # 底部字幕必須逐句跟播報（tts 全文），display_sub 是重點摘要，
+    # 已另置於上方 headline／資訊卡標題，不得取代字幕（Mo 2026-12-22）。
+    pages = build_narration_subtitle_pages(b["tts"], f_sub, 1420)
     page_starts = subtitle_page_schedule(pages, n_frames)
     sub_blends = [precompute_overlay_blend(build_paged_subtitle_overlay(speaker, pg)) for pg in pages]
 
@@ -792,7 +803,7 @@ def main() -> None:
         _dur = audio_info[_b["id"]]["n_frames"] / float(FPS)
         _scenes.append({"scene": _b["id"], "time": f"{int(_cur//60):02d}:{int(_cur%60):02d}",
                         "start_sec": round(_cur, 2), "duration_sec": round(_dur, 2),
-                        "claim": _b.get("display_sub") or _b.get("tts", "")[:60],
+                        "claim": _b.get("tts", ""), "keypoint": _b.get("display_sub"), "callout_box": _b.get("callout_box"),
                         "shot_type": _b.get("shot_type"), "photo": _b.get("photo"),
                         "source_url": _b.get("source_url"),
                         "actual_visual": "", "screenshot_evidence": "", "passed": None})
