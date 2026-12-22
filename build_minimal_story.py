@@ -61,6 +61,7 @@ from media.branding import (
     normalize_short_audio_for_concat,
 )
 from media.slide_motion import resolve_slide_motion
+from media.story_qa_evidence import story_main_manifest_extra
 from media.storyboard import normalize_scene
 from media.story_visual_query import (
     resolve_story_broll_query as _resolve_story_broll_query_impl,
@@ -1785,16 +1786,19 @@ def render_main_story(story, production_core=None):
                 "story_broll_manifest.json",
                 scope=main_broll_scope,
                 timeline=broll_manifest,
-                extra={
-                    "applied_slides": len(broll_manifest),
-                    "subtitle_timeline": subtitle_events,
-                    "narration_segments": narration_segments,
-                    "slide_layout_audit": story_layout_audits,
-                    "subtitle_window": {
-                        "start_seconds": 0.0,
-                        "end_seconds": round(float(dialogue_end), 3),
-                    },
-                },
+                extra=story_main_manifest_extra(
+                    applied_slides=len(broll_manifest),
+                    subtitle_timeline=subtitle_events,
+                    narration_segments=narration_segments,
+                    slide_layout_audit=story_layout_audits,
+                    intro_duration=intro_duration,
+                    dialogue_end=dialogue_end,
+                    closing_chapter=(
+                        (page_data[-1]["page"].get("big") if page_data else "")
+                        or story.get("topic_title") or ""
+                    ),
+                    outro_duration=OUTRO_TOTAL_DURATION,
+                ),
             )
             applied_broll = sum(1 for item in broll_manifest if item["source"] == "Pixabay")
             validated_broll_count = len({
