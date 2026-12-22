@@ -28,7 +28,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          python3 - <<'PY'
+          python3 - <<'PY' 2>&1 | tee /tmp/out.txt; echo '```' >> $GITHUB_STEP_SUMMARY; cat /tmp/out.txt >> $GITHUB_STEP_SUMMARY; echo '```' >> $GITHUB_STEP_SUMMARY; grep -q ORIGINAL_PUBLIC_URL /tmp/out.txt
           import glob
           from googleapiclient.http import MediaFileUpload
           import youtube_uploader
