@@ -27,6 +27,8 @@ jobs:
         with:
           path: out_beginner_ep05/work/audio
           key: ep05-tts-${{ hashFiles('video_engine_v2/beginner_ep05_script.json') }}
+      - name: Claim screenshot gate (EP05 official example images)
+        run: python3 scripts/claim_screenshot_gate.py beginner_btc_05
       - name: Render Beginner EP05 Main (Azure TTS, fixed intro/outro)
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
@@ -45,4 +47,5 @@ jobs:
             out_beginner_ep05/contact_sheet_beginner_ep05.jpg
             out_beginner_ep05/qa_intro_frame.png
             out_beginner_ep05/qa_outro_frame.png
+            out_beginner_ep05/strict_review_evidence_beginner_ep05.json
           retention-days: 14
