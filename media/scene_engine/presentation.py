@@ -151,7 +151,18 @@ def choose_presentation(spec: dict, history: list[dict],
     combo, kind, reason}。
     """
     kind = classify_data(spec)
-    options = KIND_PRESENTATIONS[kind]
+    options = list(KIND_PRESENTATIONS[kind])
+    # 跨 kind 驚艷池（2026-12-22 下午審計）：_HINT_BONUS 的開場
+    # number_impact/full_bigtext、段落 section_title、結尾
+    # checklist_card 多數不在該 kind 的池裡（trend/compare/share/
+    # ranking/index/events 開場、非 events/text 的段落與結尾），
+    # -4 加分永遠落空、hint 等於沒標。把 hint 技巧併入候選池，
+    # 資格守門（數據點數等）與歷史罰分照常，輪替不寫死。
+    for _ht in sorted(_HINT_BONUS.get(spec.get("_hint"), set())):
+        if _ht not in options and (spec.get("series")
+                                   or spec.get("title_zh")
+                                   or spec.get("title")):
+            options.append(_ht)
     used_list = list(used_this_episode or [])
     used = set(used_list)
     # 近期使用計分：最近一集權重最高，往前遞減
@@ -233,7 +244,10 @@ def choose_presentation(spec: dict, history: list[dict],
                 penalty += 50  # 連續幕版型必須明顯不同
             # 適合度微調：同分時選性質最合、版面最穩者（決定性）
             if chart_type in _HINT_BONUS.get(spec.get("_hint"), set()):
-                penalty -= 4.0  # 情境對位（開場/段落/結尾）優先驚艷手法
+                # 情境對位優先驚艷手法；加分須蓋過長期未用獎勵上限
+                # (12*1.2=14.4)，否則 hint 幕仍被冷門圖表搶走；
+                # 近期用過的歷史罰分仍可蓋過，跨集照常輪替。
+                penalty -= 20.0
             candidates.append((penalty + rank * 0.1 + lrank * 0.01,
                                chart_type, layout, combo))
     candidates.sort()
