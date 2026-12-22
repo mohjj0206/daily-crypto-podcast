@@ -1,0 +1,54 @@
+name: Upload Cold Wallet Original Public
+on:
+  workflow_dispatch:
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet -r requirements-youtube.txt
+      - name: Download original artifact from grokbot repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p orig
+          gh run download 50842682165 --repo mohjj0206/daily-crypto-podcast-grokbot -n cold-wallet-main-mp4 -D orig
+          ls -lh orig
+      - name: Upload public and delete static version
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import glob
+          from googleapiclient.http import MediaFileUpload
+          import youtube_uploader
+          mp4 = glob.glob("orig/**/*.mp4", recursive=True)[0]
+          print("MP4", mp4)
+          title = "【幣看深潛】冷錢包真的絕對安全嗎？2026 真實失竊案全拆解：揭開最狠的 3 種鏈上盜幣手法與 5 道必學防線！"
+          desc = "買了冷錢包、鎖進保險箱就絕對安全了嗎？本集拆解地址投毒、惡意授權與盲簽、假助記詞與供應鏈植入三大手法。\n\n⚠️ 本影片內容為加密貨幣資安科普與風險提醒，不構成任何投資建議。\n#冷錢包 #加密貨幣防駭 #地址投毒 #盲簽 #幣看深潛 #幣圈報報"
+          tags = ["冷錢包","加密貨幣防駭","地址投毒","盲簽","惡意授權","假助記詞","Ledger","Trezor","幣看深潛","幣圈報報"]
+          yt = youtube_uploader.build_youtube_client()
+          vid = youtube_uploader._insert_video(yt, mp4, title, desc, tags, "冷錢包原版主片", privacy_status="public")
+          print(f"ORIGINAL_PUBLIC_URL=https://youtu.be/{vid}")
+          try:
+              yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload("assets/cold_wallet_deep_dive/thumb_cold_wallet_deep_dive.jpg", mimetype="image/jpeg")).execute()
+              print("THUMB_OK")
+          except Exception as e:
+              print("THUMB_FAIL", e)
+          # delete static corrected version to avoid duplicate
+          try:
+              yt.videos().delete(id="U08jg_Lrb6g").execute()
+              print("STATIC_DELETED U08jg_Lrb6g")
+          except Exception as e:
+              print("STATIC_DELETE_FAIL", e)
+          PY
