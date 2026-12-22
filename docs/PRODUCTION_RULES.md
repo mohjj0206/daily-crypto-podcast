@@ -82,6 +82,7 @@
 - 口播、投影片錨點、字幕及時間軸必須完整且一致。
 - 輸出影片必須通過 FFprobe 影音串流與檔案有效性檢查。
 - 發布前必須通過既有 Production QA、視覺品質阻擋條件與 publish_bundle.json 安全檢查。
+- 嚴格審查鐵則（Mo 2026-12-22 12:28，docs/STRICT_REVIEW_GATE.md）：交付／公開前整片逐幕親眼看完聽完、逐幕核對宣稱 vs 畫面（宣稱真實截圖的幕素材必須 official_screenshot 類別）、附逐幕證據清單、QA not_checked 不得 publish；抽幀量測 QA 分數 log 不算驗證，不合格擋交付／公開，無關閉選項。
 - YouTube 發布安全閘門不能透過這個控制台關閉。
 
 這些規則仍可能因原稿缺漏、外部 API／AI 配額、TTS 服務、素材下載、FFmpeg、Chromium 或 GitHub runner 問題而失敗。這些屬於輸入／服務／執行環境故障，不應用放寬內容門檻來掩蓋。每次 Run 的 Summary 與錯誤訊息會分別列出有效規則和失敗原因。
