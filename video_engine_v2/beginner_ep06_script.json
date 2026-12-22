@@ -19,7 +19,7 @@
     {
       "id": "b002",
       "speaker": "dog",
-      "tts": "今天用 MAX App實拍畫面，敏感資訊都已遮蔽，一步一步走完提 USDT 到 OKX，最後給你四個檢查點自己打勾；先說清楚，這是老莫的個人經驗分享，不是推薦，也不是投資建議。",
+      "tts": "今天用 MAX 和 OKX 的 App實拍畫面，敏感資訊都已遮蔽，一步一步走完提 USDT 到 OKX，最後給你四個檢查點自己打勾；先說清楚，這是老莫的個人經驗分享，不是推薦，也不是投資建議。",
       "display_sub": "MAX App實拍教學：提 USDT 到 OKX",
       "source_url": null,
       "ui_image": null,
@@ -195,77 +195,118 @@
     {
       "id": "b014",
       "speaker": "cat",
-      "tts": "在 OKX 裡面，路徑是資產、充幣、選 USDT。先確認你選的是 USDT 本人，不要選到其他幣種，幣種錯了，地址再正確也沒有用。",
-      "display_sub": "OKX：資產 → 充幣 → USDT",
+      "tts": "畫面這張是 OKX App實拍畫面，敏感資訊已遮蔽。先到資產頁，餘額已經遮掉，紅框是左上角的充幣按鈕，下面代幣列也看得到 USDT，先點充幣。",
+      "display_sub": "OKX App實拍：資產頁，點「充幣」",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "info_card",
-      "variant": "rows",
-      "rows": [
-        "打開 OKX 資產",
-        "點充幣",
-        "幣種選 USDT"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/06-okx-assets-deposit.jpg",
+      "callout_box": [
+        0.05,
+        0.297,
+        0.225,
+        0.464
       ],
-      "title": "OKX 拿地址（一）",
-      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+      "points": [
+        "資產頁先找充幣",
+        "餘額已遮蔽",
+        "紅框：充幣按鈕"
+      ],
+      "title": "OKX App實拍：資產頁，點「充幣」",
+      "source_label": "OKX App實拍畫面（敏感資訊已遮蔽）"
     },
     {
       "id": "b015",
       "speaker": "dog",
-      "tts": "接著選充幣網路，這裡選 Polygon，跟等一下 MAX 那邊要選的協議保持一致。兩邊只要有一邊不一樣，這筆轉帳就不要送出。",
-      "display_sub": "OKX 充幣網路選 Polygon，兩邊一致",
+      "tts": "畫面這張是 OKX App實拍畫面，敏感資訊已遮蔽。選單跳出來之後，紅框第一列就是充幣，說明寫支持從錢包或交易所轉入，我們選這一列，不要選到買幣。",
+      "display_sub": "OKX App實拍：選單選「充幣」",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "info_card",
-      "variant": "rows",
-      "rows": [
-        "充幣網路選 Polygon",
-        "與 MAX 協議一致",
-        "不一致就不要送出"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/07-okx-deposit-menu.jpg",
+      "callout_box": [
+        0.035,
+        0.04,
+        0.965,
+        0.235
       ],
-      "title": "OKX 拿地址（二）",
-      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+      "points": [
+        "選第一列充幣",
+        "從交易所轉入",
+        "不要選到買幣"
+      ],
+      "title": "OKX App實拍：選單選「充幣」",
+      "source_label": "OKX App實拍畫面（敏感資訊已遮蔽）"
     },
     {
       "id": "b016",
       "speaker": "cat",
-      "tts": "特別提醒，Polygon 網路在 OKX 可能顯示 USDT0 這個字樣，看到不要慌，也不要亂按，先核對幣種、網路和地址都對得上，再複製。",
-      "display_sub": "Polygon 在 OKX 顯示 USDT0，先核對再複製",
+      "tts": "畫面這張是 OKX App實拍畫面，敏感資訊已遮蔽。來到選擇資產頁，近期充幣記錄已經遮掉，紅框選數字貨幣裡的 USDT，不要選到 USDC 或其他穩定幣。",
+      "display_sub": "OKX App實拍：選擇資產，選 USDT",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "Polygon 在 OKX 顯示 USDT0，先核對再複製"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/08-okx-select-usdt.jpg",
+      "callout_box": [
+        0.04,
+        0.495,
+        0.39,
+        0.578
+      ],
+      "points": [
+        "選擇資產頁",
+        "選 USDT 本人",
+        "不要選到 USDC"
+      ],
+      "title": "OKX App實拍：選擇資產，選 USDT",
+      "source_label": "OKX App實拍畫面（敏感資訊已遮蔽）"
     },
     {
       "id": "b017",
       "speaker": "dog",
-      "tts": "核對完就複製地址，整串複製，不要手打、不要只複製一半。手打只要錯一個字，錢就可能送到別人的地址，而且通常拿不回來。",
-      "display_sub": "複製整串地址，不要手打",
+      "tts": "畫面這張是 OKX App實拍畫面，敏感資訊已遮蔽。選擇網絡頁最上面就提醒，與匯出平台的網絡保持一致；紅框選 Polygon，括號裡顯示 USDT0，約兩分鐘。",
+      "display_sub": "OKX App實拍：選 Polygon (USDT0)，約2分鐘",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "info_card",
-      "variant": "rows",
-      "rows": [
-        "整串複製，不要手打",
-        "不要只複製一半",
-        "錯一個字就可能拿不回來"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/09-okx-select-polygon.jpg",
+      "callout_box": [
+        0.04,
+        0.64,
+        0.982,
+        0.75
       ],
-      "title": "複製地址：整串複製",
-      "subtitle": "MAX 頁面實拍查證 · 2026-12-22 · 以你當下頁面為準"
+      "points": [
+        "網絡與匯出平台一致",
+        "選 Polygon (USDT0)",
+        "約 2 分鐘"
+      ],
+      "title": "OKX App實拍：選 Polygon (USDT0)，約2分鐘",
+      "source_label": "OKX App實拍畫面（敏感資訊已遮蔽）"
     },
     {
       "id": "b018",
       "speaker": "cat",
-      "tts": "複製完先記下地址的開頭和結尾幾碼，等一下貼到 MAX 之後，要再核對一次頭尾，確認貼上的還是同一串。",
-      "display_sub": "記下地址頭尾，貼上後再核對",
+      "tts": "畫面這張是 OKX App實拍畫面，敏感資訊已遮蔽。充值 USDT 頁的 QR Code 和地址都已遮蔽，紅框是地址欄和複製按鈕；網絡確認是 Polygon，最小充幣額 0.01 USDT，到帳時間約兩分鐘。",
+      "display_sub": "OKX App實拍：充值地址已遮蔽，複製地址",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "記下地址頭尾，貼上後再核對"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep06/10-okx-deposit-address.jpg",
+      "callout_box": [
+        0.03,
+        0.445,
+        0.97,
+        0.565
+      ],
+      "points": [
+        "QR 與地址已遮蔽",
+        "複製整串地址，不要手打",
+        "網絡 Polygon (USDT0)",
+        "最小充幣額 0.01 USDT"
+      ],
+      "title": "OKX App實拍：充值地址已遮蔽，複製地址",
+      "source_label": "OKX App實拍畫面（敏感資訊已遮蔽）"
     },
     {
       "id": "b019",
