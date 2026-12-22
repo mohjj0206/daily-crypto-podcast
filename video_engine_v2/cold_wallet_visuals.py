@@ -153,7 +153,7 @@ def render_cw_cases_bar_chart_frame(t: float, dur: float, fb: str, fr: str) -> I
     img, d = _base_canvas(
         "VERIFIED ON-CHAIN FORENSICS｜2025–2026",
         "近期冷錢包與鏈上巨額失竊真實紀錄（單位：億美元）",
-        "100% 公開核實案例",
+        "公開追蹤案例",
         fb,
         fr,
     )
