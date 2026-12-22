@@ -8,14 +8,7 @@ SHOTS = [
     ("case_ftx_cftc.png", "https://www.cftc.gov/PressRoom/PressReleases/8638-22",
      ["loss of over $8 billion", "CFTC Charges"], "CFTC官方公告 FTX客戶存款損失逾80億美元"),
 ], "SEC官方公告 FTX挪用客戶資金"),
-    ("case_atomic_elliptic.png", "https://www.elliptic.co/insights/north-korea-linked-atomic-wallet-heist-tops-100-million//",
-     ["more than $100 million", "5,000 crypto"], "Elliptic報告 Atomic Wallet失竊逾1億美元"),
-    ("case_ledger_official.png", "https://www.ledger.com/message-ledgers-ceo-data-leak",
-     ["272,000", "no link nor impact"], "Ledger官方公告 2020資料外洩"),
-    ("case_coolwallet_incident.png", "https://www.coolwallet.io/blogs/blog/important-notice-internal-data-system-access-incident-anti-phishing-reminder",
-     ["does not affect your CoolWallet hardware wallet", "unauthorized access"], "CoolWallet官網公告 2026-11-11內部系統未授權存取"),
 ]
-def annotate(path, label):
     from PIL import Image, ImageDraw, ImageFont
     img = Image.open(path).convert("RGB"); banner_h = 56
     canvas = Image.new("RGB", (img.width, img.height + banner_h), (255, 243, 224))
