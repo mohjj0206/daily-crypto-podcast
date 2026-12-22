@@ -53,8 +53,13 @@ class BookDeepDiveSplitTests(unittest.TestCase):
                 (ROOT / "episodes" / item["episode_id"] / "BOOK_DEEP_DIVE_RESEARCH.json").read_text(encoding="utf-8")
             )
             policy = research["editorial_policy"]
-            self.assertEqual(policy["target_minutes"], 20)
             self.assertEqual(policy["target_minutes_range"], [15, 20])
+            if policy.get("format") == "beginner_course":
+                # 新手課約 16 分鐘一堂，target 在 15-20 區間內即可
+                self.assertGreaterEqual(policy["target_minutes"], 15)
+                self.assertLessEqual(policy["target_minutes"], 20)
+            else:
+                self.assertEqual(policy["target_minutes"], 20)
             if policy.get("format") == "beginner_course":
                 # 新手課一堂一集不拆（duration minimum-only、無上限）：
                 # split_at 拉到 30 避免課程被拆成上/下。
