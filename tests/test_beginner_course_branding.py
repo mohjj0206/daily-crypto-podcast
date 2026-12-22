@@ -8,7 +8,7 @@ class BeginnerCourseBrandingContractTests(unittest.TestCase):
         self.assertIn("比特幣新手10堂課", source)
         self.assertIn("beginner_course_intro.mp4", source)
         self.assertIn("beginner_course_outro.mp4", source)
-        self.assertIn("今天先複習三個重點", source)
+        self.assertIn("今天這一堂，先學到這裡", source)
         self.assertIn("有問題就留言問喵", source)
         self.assertNotIn("好書拆解室", source)
         self.assertNotIn("下一堂", source.replace("不預告下一堂", ""))
