@@ -96,7 +96,7 @@ def _make_intro_frame(root: Path, path: Path):
 def _make_outro_frame(root: Path, path: Path):
     image, draw = _background(root)
     draw.text((150, 130), SERIES_NAME, font=_font(root, 40), fill="#b85c14")
-    draw.text((145, 200), "今天先複習三個重點", font=_font(root, 96), fill="#3a2a18")
+    draw.text((145, 200), "今天這一堂，先學到這裡", font=_font(root, 96), fill="#3a2a18")
     draw.text((152, 340), "有問題就留言問喵，不怕問錯",
               font=_font(root, 46), fill="#8a5a2b")
     draw.text((152, 420), "訂閱《幣圈報報》｜慢慢學，學得會",

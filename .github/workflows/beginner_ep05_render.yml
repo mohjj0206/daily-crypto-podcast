@@ -22,6 +22,11 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
       - name: Install Python Dependencies
         run: pip install --quiet edge-tts pillow numpy
+      - name: Restore TTS audio cache
+        uses: actions/cache@v4
+        with:
+          path: out_beginner_ep05/work/audio
+          key: ep05-tts-${{ hashFiles('video_engine_v2/beginner_ep05_script.json') }}
       - name: Render Beginner EP05 Main (Azure TTS, fixed intro/outro)
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}

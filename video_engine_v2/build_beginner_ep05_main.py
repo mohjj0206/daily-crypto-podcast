@@ -565,7 +565,7 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
     if st == "vtuber":
         clip = _resolve_clip(speaker, b.get("framing", "dual"), b.get("emotion", "explain"))
         vt_iter = _stream_clip_frames(clip, n_frames)
-        header_blend = precompute_overlay_blend(build_header_overlay(W, H, kicker="比特幣新手10堂課 · 第 5 堂", headline=b.get("headline") or "OKX 開戶・KYC 身分認證", font_bold_path=FONT_BOLD, speaker=speaker, framing=b.get("framing", "dual"), right_badge="2026 實戰教學"))
+        header_blend = precompute_overlay_blend(build_header_overlay(W, H, kicker="比特幣新手10堂課 · 第 5 堂", headline=(b.get("headline") or "")[:16] or "OKX 開戶・KYC 身分認證", font_bold_path=FONT_BOLD, speaker=speaker, framing=b.get("framing", "dual"), right_badge="2026 實戰教學"))
     elif st == "laomo_desk":
         laomo_frames = _decode_laomo_frames(n_frames)
 
