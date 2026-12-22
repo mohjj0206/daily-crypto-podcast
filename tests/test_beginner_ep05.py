@@ -42,4 +42,14 @@ class TestEp05(unittest.TestCase):
         self.assertIn("evidence_reasons",up)
         builder=Path("video_engine_v2/build_beginner_ep05_main.py").read_text()
         self.assertIn("strict_review_evidence_beginner_ep05.json",builder)
+    def test_subtitle_is_narration_not_keypoint(self):
+        src=Path("video_engine_v2/build_beginner_ep05_main.py").read_text()
+        self.assertIn('build_narration_subtitle_pages(b["tts"]',src)
+        self.assertNotIn('build_subtitle_pages(b["display_sub"]',src)
+    def test_callout_boxes_aligned_not_whole_image(self):
+        d=json.loads(Path("video_engine_v2/beginner_ep05_script.json").read_text(encoding="utf-8"))
+        for b in d["beats"]:
+            if b["shot_type"]=="ui_callout":
+                x1,y1,x2,y2=b["callout_box"]
+                self.assertLess((x2-x1)*(y2-y1),0.85,b["id"])
 if __name__=="__main__": unittest.main()
