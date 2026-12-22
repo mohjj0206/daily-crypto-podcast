@@ -123,7 +123,7 @@ def classify_data(spec: dict) -> str:
         return "price"
     # events 優先於 text（2026-12-22 早上審計：text_card 帶 events
     # 卻先判 text，timeline/countdown 永遠選不到）
-    if spec.get("events") and len(spec.get("events") or []) >= 2:
+    if spec.get("events"):
         return "events"
     if spec.get("kind_hint") == "text" or (
             series and all(s.get("value") is None for s in series)):
