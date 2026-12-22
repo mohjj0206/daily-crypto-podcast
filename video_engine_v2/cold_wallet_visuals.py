@@ -471,7 +471,7 @@ def render_cw_five_defenses_frame(t: float, dur: float, fb: str, fr: str) -> Ima
     """Silky 30fps 5-point Cold Wallet Defense Checklist."""
     img, d = _base_canvas(
         "ACTIONABLE CHECKLIST｜冷錢包 5 道鐵壁防線",
-        "現在就能做到的 5 個防駭習慣，擋掉 99% 鏈上盜幣",
+        "現在就能做到的 5 個防駭習慣，擋下這 3 種盜幣手法",
         "建議截圖收藏",
         fb,
         fr,
