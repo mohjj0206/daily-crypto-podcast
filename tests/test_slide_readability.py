@@ -20,8 +20,11 @@ class SlideReadabilityTests(unittest.TestCase):
         self.assertIn("int(main_height) - int(margin_v)", story_subtitle_builder)
         self.assertIn("round(int(MAIN_H) * 0.95)", story_main_builder)
         self.assertIn("_scale_ass_font_sizes(subtitle_path, 0.80)", compositor)
-        self.assertIn("* 1.2", compositor)
-        self.assertIn("1,4,2,2,315,315,60,1", daily_subtitles)
+        # 主持尺寸計算移到 host_layout（310px，2026-12-22 放大）
+        self.assertIn("* 1.2", inspect.getsource(
+            avatar_compositor.host_layout))
+        # BorderStyle 3 不透明底襯盒＋邊距 360 避開 310px 主持
+        self.assertIn("3,3,0,2,360,360,60,1", daily_subtitles)
         # BorderStyle 3（不透明底框）+ Outline 6 + Shadow 0 + Align 2：
         # 字幕底框提高可讀性，邊距仍 120/120/{margin_v}。
         self.assertIn("3,6,0,2,120,120,{margin_v},1", story_subtitle_builder)
