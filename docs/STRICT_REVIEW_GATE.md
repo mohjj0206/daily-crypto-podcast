@@ -76,8 +76,13 @@ publish bundle 帶同名字段。格式：
 
 ### 3. QA not_checked 不得 publish
 
-- 主片 `production_quality_audit` 任一維度 `not_checked` 即硬擋
-  （`qa_dimensions_not_checked`），不再只擋核心維度白名單。
+- 主片 `production_quality_audit` 核心證據維度（字幕／旁白對齊／
+  結尾 CTA／ASR／素材多樣性）`not_checked` 永遠硬擋
+  （`qa_dimensions_not_checked`），證據清單也不能替代。
+- 非核心量測維度（motion/effect/design/occupancy 等）
+  `not_checked` 且沒有合格逐幕證據清單時同樣硬擋，未查不得裸
+  publish；有整片看完聽完的證據清單時由人眼審查覆蓋量測缺口，
+  但仍列報告追蹤，不得宣稱量測通過。
 - 依設計不查的項目必須在審計端標 `not_applicable`（如 Shorts
   ASR 停用），不得用 `not_checked` 混過去。
 - 舊 QA 報告寫著 `publish_ready=true` 也沒用：
