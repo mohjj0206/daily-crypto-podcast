@@ -22,8 +22,11 @@ jobs:
           yt = build_youtube_client()
           ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
           pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=25).execute()["items"]
+          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=50).execute()["items"]
           for it in items:
               vid = it["contentDetails"]["videoId"]
-              print(f"::notice title=upload::{vid} {it['snippet']['title']}")
+              title=it['snippet']['title']
+              if 'OKX' in title or vid in ('xrjUtlQ9j0Q',):
+                  v=yt.videos().list(part='snippet,status',id=vid).execute()['items'][0]
+                  print(f"::notice title=upload::{vid} {title} privacy={v['status']['privacyStatus']} desc1={v['snippet']['description'].splitlines()[0] if v['snippet']['description'] else ''}")
           PY
