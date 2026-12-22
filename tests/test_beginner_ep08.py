@@ -10,7 +10,7 @@ class TestEp08(unittest.TestCase):
             f=Path("assets")/p
             self.assertTrue(f.is_file(),p); self.assertGreater(f.stat().st_size,20000,p)
         text=json.dumps(d,ensure_ascii=False)
-        self.assertNotIn("下一堂",text)
+        self.assertNotIn("下一堂",text); self.assertNotIn("已遮蔽",text)
         self.assertNotIn("至今尚未有被盜紀錄",text)
         for kw in ("0 被駭紀錄","不保證永遠安全","不是推薦","未授權存取","Create New Wallet","助記詞","12／18／24"):
             self.assertIn(kw,text)
@@ -18,7 +18,7 @@ class TestEp08(unittest.TestCase):
         variants={b.get("variant") for b in beats if b["shot_type"]=="info_card"}
         self.assertTrue({"flow","danger","compare"} <= variants, variants)
         # masked real screenshot only
-        real=[b for b in beats if "實拍畫面（敏感資訊已遮蔽" in (b.get("source_label") or "")]
+        real=[b for b in beats if (b.get("source_label") or "")=="實拍畫面"]
         self.assertEqual(len(real),2)
         for r in real: self.assertIn("masked",r["photo"])
     def test_workflows_manual_only_unlisted(self):
