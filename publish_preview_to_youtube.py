@@ -97,6 +97,16 @@ def main():
     if _meaning_blocks:
         raise RuntimeError(
             "[Meaning Gate] 圖卡意義閘門擋公開：" + "；".join(_meaning_blocks))
+    # 嚴格審查鐵則（Mo 2026-12-22 12:28）：逐幕證據清單缺失／宣稱
+    # 真實截圖但素材非 official_screenshot，擋公開；bundle 無證據
+    # 紀錄（舊產物）公開同樣 fail-closed。抽幀量測 QA 分數 log
+    # 不算驗證，證據必須是整片逐幕看完聽完的清單。
+    from media.strict_review_gate import bundle_block_reasons as _strict_blocks
+    _strict_reasons = _strict_blocks(bundle, privacy)
+    if _strict_reasons:
+        raise RuntimeError(
+            "[Strict Review Gate] 嚴格審查閘門擋公開："
+            + "；".join(_strict_reasons))
 
     youtube = youtube_uploader.build_youtube_client()
     if youtube is None:
