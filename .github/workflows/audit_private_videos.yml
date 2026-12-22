@@ -32,7 +32,7 @@ jobs:
           for i in range(0,len(ids),50):
               r=yt.videos().list(part="snippet,status,contentDetails", id=",".join(ids[i:i+50]), maxResults=50).execute()
               for v in r.get("items",[]):
-                  rows.append({"id":v["id"],"title":v["snippet"].get("title",""),"publishedAt":v["snippet"].get("publishedAt",""),"privacy":v["status"].get("privacyStatus",""),"duration":v["contentDetails"].get("duration",""),"uploadStatus":v["status"].get("uploadStatus","")})
+                  rows.append({"id":v["id"],"title":v["snippet"].get("title",""),"publishedAt":v["snippet"].get("publishedAt",""),"privacy":v["status"].get("privacyStatus",""),"duration":v["contentDetails"].get("duration",""),"uploadStatus":v["status"].get("uploadStatus",""),"publishAt":v["status"].get("publishAt","")})
           rows.sort(key=lambda x:x["publishedAt"], reverse=True)
           counts=collections.Counter(x["privacy"] for x in rows)
           def esc(s): return s.replace("%","%25").replace("\r","%0D").replace("\n","%0A")
