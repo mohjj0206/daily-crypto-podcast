@@ -388,6 +388,10 @@ def meaning_context(text: str, start: int, end: int, kind: str,
             if key > best_key:
                 best_key, subject = key, cand
     action = next((lab for w, lab in _ACTIONS if w in seg), "")
+    # 「交易所搬走」是交易所淨流出；一般錢包搬走只是搬移，
+    # 不得誤標淨流出（2026-12-22 審計）。
+    if action == "搬移" and "搬走" in seg and subject == "交易所":
+        action = "淨流出"
     if not action and "買盤" in after[:6]:
         action = "買盤"
     span = "" if action in ("市值", "總市值", "供給", "持有") else \
