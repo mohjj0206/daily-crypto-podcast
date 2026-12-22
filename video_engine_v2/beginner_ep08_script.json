@@ -58,42 +58,94 @@
     {
       "id": "b005",
       "speaker": "dog",
-      "tts": "交易所的幣，本質上是平台幫你保管，你拿的是帳號密碼；冷錢包是私鑰離線放在卡片裡，鑰匙在你自己手上。方便和自己保管，兩個都要付出代價。",
-      "display_sub": "交易所代管 vs 私鑰自己保管",
+      "tts": "先分清三種錢包：交易所錢包私鑰在平台手上，你只有帳號；熱錢包私鑰在連網的手機或電腦裡，自己保管但一直連網；冷錢包私鑰離線在卡片裡，要簽名才連手機。三種都有真實案例，看完你就懂差別。",
+      "display_sub": "交易所／熱錢包／冷錢包：私鑰在哪裡",
       "source_url": null,
       "ui_image": null,
       "shot_type": "info_card",
-      "variant": "compare",
+      "variant": "rows",
       "rows": [
-        "交易所：平台代管，你拿帳號",
-        "冷錢包：私鑰離線，鑰匙在你手上",
-        "自己保管，責任也回到自己"
+        "交易所錢包：私鑰在平台，你只有帳號",
+        "熱錢包：私鑰在連網裝置，自己保管",
+        "冷錢包：私鑰離線在卡片，要用才連"
       ],
-      "title": "鑰匙在誰手上？",
-      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
-      "cols": [
-        {
-          "head": "放交易所",
-          "lines": [
-            "平台幫你保管",
-            "帳號被盜就危險",
-            "操作方便",
-            "鑰匙不在你手上"
-          ]
-        },
-        {
-          "head": "放冷錢包",
-          "lines": [
-            "私鑰離線在卡裡",
-            "助記詞要自己藏好",
-            "轉帳多一道確認",
-            "鑰匙在你手上"
-          ]
-        }
-      ]
+      "title": "三種錢包先分清",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
       "id": "b006",
+      "speaker": "cat",
+      "tts": "交易所錢包的案例：畫面這張是美國商品期貨交易委員會 CFTC 官方公告截圖，紅框是公告標題。FTX 二零二二年十一月破產，CFTC 指控它挪用客戶資金，客戶存款損失超過八十億美元。幣放交易所，就是把鑰匙交給平台，平台出事你只能排隊等。",
+      "display_sub": "案例圖：CFTC 官方公告截圖（FTX）",
+      "source_url": "https://www.cftc.gov/PressRoom/PressReleases/8638-22",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/17-case-ftx-cftc.jpg",
+      "callout_box": [
+        0.03,
+        0.04,
+        0.97,
+        0.3
+      ],
+      "points": [
+        "FTX 2022-11 破產",
+        "SEC 指控挪用客戶資金",
+        "客戶存款損失逾 80 億美元（CFTC）"
+      ],
+      "title": "案例圖：CFTC 官方公告截圖（FTX）",
+      "source_label": "CFTC 官方公告真實截圖",
+      "badge": "CFTC 官方公告"
+    },
+    {
+      "id": "b007",
+      "speaker": "dog",
+      "tts": "熱錢包的案例：畫面這張是區塊鏈分析公司 Elliptic 報告截圖，紅框是標題。二零二三年六月，熱錢包 Atomic Wallet 用戶被盜，Elliptic 追蹤超過五千個錢包、損失超過一億美元。私鑰在連網裝置裡，裝置或軟體被攻破，幣就整包被搬走。",
+      "display_sub": "案例圖：Elliptic 報告截圖（Atomic Wallet）",
+      "source_url": "https://www.elliptic.co/insights/north-korea-linked-atomic-wallet-heist-tops-100-million//",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/18-case-atomic-elliptic.jpg",
+      "callout_box": [
+        0.02,
+        0.16,
+        0.42,
+        0.44
+      ],
+      "points": [
+        "Atomic Wallet 2023-06 被盜",
+        "逾 5,000 個錢包受害",
+        "損失逾 1 億美元（Elliptic）"
+      ],
+      "title": "案例圖：Elliptic 報告截圖（Atomic Wallet）",
+      "source_label": "Elliptic 報告真實截圖",
+      "badge": "Elliptic 報告"
+    },
+    {
+      "id": "b008",
+      "speaker": "cat",
+      "tts": "冷錢包也不是無敵，案例看這張：畫面是冷錢包品牌 Ledger 官方公告截圖。二零二零年它的電商資料庫外洩，約二十七萬兩千名客戶的姓名、地址、電話被公開，官方強調硬體錢包和資金不受影響，但用戶之後被釣魚訊息轟炸。冷錢包護住私鑰，護不住你的個資和判斷力。",
+      "display_sub": "案例圖：Ledger 官方公告截圖（2020 資料外洩）",
+      "source_url": "https://www.ledger.com/message-ledgers-ceo-data-leak",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/19-case-ledger-official.jpg",
+      "callout_box": [
+        0.03,
+        0.04,
+        0.97,
+        0.52
+      ],
+      "points": [
+        "Ledger 2020 電商資料外洩",
+        "約 272,000 名客戶個資公開",
+        "官方稱資金不受影響，釣魚隨之而來"
+      ],
+      "title": "案例圖：Ledger 官方公告截圖（2020 資料外洩）",
+      "source_label": "Ledger 官方公告真實截圖",
+      "badge": "Ledger 官方公告"
+    },
+    {
+      "id": "b009",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是藍色卡面的 CoolWallet Pro 正面，旁邊是卡片背面，背面有一塊小螢幕，配對和確認時會顯示資訊。",
       "display_sub": "CoolWallet 官方產品圖：Pro 正面與背面",
@@ -117,26 +169,31 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b007",
+      "id": "b010",
       "speaker": "dog",
-      "tts": "為什麼選它？官網中文首頁寫著自二零一四年致力於冷錢包，還有「0 被駭紀錄」。這是官網自己的宣稱，老莫看重的是它做得久、卡片好帶，不是聽到零就閉著眼睛買。",
-      "display_sub": "官網宣稱：自2014年、「0 被駭紀錄」",
-      "source_url": null,
+      "tts": "為什麼選它？畫面這張是 CoolWallet 官網頁面截圖，紅框是官網自己寫的「0 被駭紀錄」，上面寫自二零一四年、下面寫超過四十萬全球滿意用戶。官網這樣寫，老莫看重的是它做得久、卡片好帶，不是聽到零就閉著眼睛買。",
+      "display_sub": "CoolWallet 官網頁面截圖：「0 被駭紀錄」",
+      "source_url": "https://www.coolwallet.io/zh",
       "ui_image": null,
-      "shot_type": "info_card",
-      "variant": "bignumber",
-      "rows": [
-        "官網原文：「0 被駭紀錄」",
-        "自 2014 年做冷錢包",
-        "這是官網宣稱，不是保證"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/14-official-zero-hacked.jpg",
+      "callout_box": [
+        0.18,
+        0.42,
+        0.82,
+        0.72
       ],
-      "title": "官網宣稱，先看清楚",
-      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
-      "code": "0 被駭紀錄",
-      "big_label": "官網中文首頁宣稱 · 自 2014 年"
+      "points": [
+        "官網原文：「0 被駭紀錄」",
+        "自 2014 年、逾 400,000 用戶",
+        "官網宣稱，不是保證"
+      ],
+      "title": "CoolWallet 官網頁面截圖：「0 被駭紀錄」",
+      "source_label": "CoolWallet 官網頁面截圖（裁切）",
+      "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b008",
+      "id": "b011",
       "speaker": "cat",
       "tts": "重點來了：「0 被駭紀錄」是官網宣稱，不保證永遠安全。任何品牌都一樣，過去沒出事，不等于未來不會出事，這句話先刻在腦子裡。",
       "display_sub": "「0 被駭紀錄」不保證永遠安全",
@@ -148,24 +205,31 @@
       "headline": "「0 被駭紀錄」不保證永遠安全"
     },
     {
-      "id": "b009",
+      "id": "b012",
       "speaker": "dog",
-      "tts": "誠實交代一件事：官網公告二零二六年十一月十一日，內部資料系統發生未授權存取。官網說不影響硬體錢包、助記詞、私鑰和資產，可能涉及的是錢包地址、卡片識別碼這類資訊。",
-      "display_sub": "2026-11-11 官網公告：內部資料系統未授權存取",
-      "source_url": null,
+      "tts": "誠實交代一件事：畫面這張是 CoolWallet 官網公告截圖，紅框是公告重點。二零二六年十一月十一日，它的內部資料系統發生未授權存取；官網說不影響硬體錢包、助記詞、私鑰和資產，可能涉及錢包地址、卡片識別碼這類資訊。",
+      "display_sub": "CoolWallet 官網公告截圖：2026-11-11 未授權存取",
+      "source_url": "https://www.coolwallet.io/blogs/blog/important-notice-internal-data-system-access-incident-anti-phishing-reminder",
       "ui_image": null,
-      "shot_type": "info_card",
-      "variant": "danger",
-      "rows": [
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/16-case-coolwallet-incident.jpg",
+      "callout_box": [
+        0.05,
+        0.16,
+        0.95,
+        0.5
+      ],
+      "points": [
         "2026-11-11 內部系統未授權存取",
         "官網稱不影響錢包／助記詞／私鑰",
         "可能涉及地址、卡片識別碼"
       ],
-      "title": "該講的資安事件要講",
-      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+      "title": "CoolWallet 官網公告截圖：2026-11-11 未授權存取",
+      "source_label": "CoolWallet 官網公告真實截圖",
+      "badge": "CoolWallet 官網公告"
     },
     {
-      "id": "b010",
+      "id": "b013",
       "speaker": "cat",
       "tts": "所以正確的講法是：官網宣稱硬體錢包「0 被駭紀錄」，但公司內部系統出過未授權存取事件。範圍分清楚，你才有辦法自己判斷要不要用。",
       "display_sub": "硬體宣稱與公司事件，範圍要分清",
@@ -177,7 +241,7 @@
       "headline": "硬體宣稱與公司事件，範圍要分清"
     },
     {
-      "id": "b011",
+      "id": "b014",
       "speaker": "dog",
       "tts": "這種好話壞話都講的頻道，順手訂閱幣圈報報。後面設定每一步，我們都照官方說明走，不跳步、不腦補。",
       "display_sub": "好話壞話都講｜順手訂閱幣圈報報",
@@ -189,7 +253,7 @@
       "headline": "好話壞話都講｜順手訂閱幣圈報報"
     },
     {
-      "id": "b012",
+      "id": "b015",
       "speaker": "dog",
       "tts": "第二步，開箱清點。東西少一樣先不要設定，助記詞小卡不在，後面就沒辦法好好備份。",
       "display_sub": "STEP 2 開箱清點：四樣東西到齊",
@@ -203,7 +267,7 @@
       "progress_frac": 0.2857142857142857
     },
     {
-      "id": "b013",
+      "id": "b016",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方包裝內含圖拼合，四格依序是卡片、充電器套組、助記詞小卡和入門指南，紅框是助記詞小卡那一格，今天的主角就是它。",
       "display_sub": "CoolWallet 官方包裝內含圖：四樣東西",
@@ -227,7 +291,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b014",
+      "id": "b017",
       "speaker": "dog",
       "tts": "官方包裝清單再唸一次：CoolWallet Pro 一張、充電器套組一組、入門指南一張、助記詞小卡兩張。兩張小卡是讓你備份用的，不是叫你兩張都寫同一份到處放。",
       "display_sub": "包裝：卡x1、充電器、指南、助記詞小卡x2",
@@ -244,7 +308,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b015",
+      "id": "b018",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是單獨一張 Pro 卡片，信用卡大小，藍色卡面印著 CoolWallet Pro，薄薄一張，放皮夾不佔位置。",
       "display_sub": "CoolWallet 官方產品圖：信用卡大小的 Pro",
@@ -268,7 +332,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b016",
+      "id": "b019",
       "speaker": "dog",
       "tts": "開箱先看包裝有沒有被拆過的痕跡。封條怪怪的、卡片有刮痕，先停下來找官方客服，不要硬著頭皮設定下去。",
       "display_sub": "包裝被拆過先停，找官方客服",
@@ -280,7 +344,7 @@
       "headline": "包裝被拆過先停，找官方客服"
     },
     {
-      "id": "b017",
+      "id": "b020",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片插在充電座上充電的樣子。第一次設定前先充飽電，設定到一半沒電，是最不必要的驚嚇。",
       "display_sub": "CoolWallet 官方產品圖：卡片插充電座",
@@ -304,7 +368,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b018",
+      "id": "b021",
       "speaker": "dog",
       "tts": "設定前準備三樣東西就好：充飽電的卡片、一支裝好官方 App 的手機、還有助記詞小卡加一支筆。環境要安靜、沒人看，抄助記詞不要趕時間。",
       "display_sub": "準備：卡片、手機 App、助記詞小卡＋筆",
@@ -321,19 +385,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b019",
-      "speaker": "cat",
-      "tts": "比特汪你是不是想先拍照打卡？不行。從現在開始，卡片畫面、助記詞、配對碼，通通不拍照、不上傳，這是今天的第一條紀律。",
-      "display_sub": "不拍照、不上傳，今天第一條紀律",
-      "source_url": null,
-      "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "不拍照、不上傳，今天第一條紀律"
-    },
-    {
-      "id": "b020",
+      "id": "b022",
       "speaker": "cat",
       "tts": "第三步，藍牙配對。手機和卡片先認識彼此，順序照官方幫助中心，一步都不要跳。",
       "display_sub": "STEP 3 藍牙配對：照官方順序",
@@ -347,7 +399,7 @@
       "progress_frac": 0.42857142857142855
     },
     {
-      "id": "b021",
+      "id": "b023",
       "speaker": "dog",
       "tts": "配對順序先看全貌：下載 CoolWallet App，選 Setup my CoolWallet Pro 或 S，按卡片一到兩秒開機，選你的卡號按 Pair，輸入卡面配對碼，最後按卡片確認。",
       "display_sub": "配對：App → 開機 → Pair → 配對碼 → 按卡確認",
@@ -364,7 +416,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b022",
+      "id": "b024",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是手拿的 Pro 卡片，左邊是手機上的 App 首頁。配對就是讓這支手機和這張卡，透過藍牙安全地連起來。",
       "display_sub": "CoolWallet 官方產品圖：手機 App 與卡片",
@@ -388,7 +440,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b023",
+      "id": "b025",
       "speaker": "dog",
       "tts": "官方提醒一個小動作：配對前先暫時關掉手機的自動鎖屏。設定到一半螢幕黑掉、連線中斷，要重來一次不說，還容易在慌亂中抄錯。",
       "display_sub": "配對前先關自動鎖屏（官方提醒）",
@@ -405,7 +457,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b024",
+      "id": "b026",
       "speaker": "cat",
       "tts": "按卡片一到兩秒，聽到喀一聲就是開機了。App 裡選你自己的卡號，不要看到第一個就點，附近有別人的卡，選錯就白忙。",
       "display_sub": "按卡1-2秒開機，選自己的卡號",
@@ -417,7 +469,7 @@
       "headline": "按卡1-2秒開機，選自己的卡號"
     },
     {
-      "id": "b025",
+      "id": "b027",
       "speaker": "dog",
       "tts": "接著 App 會叫你輸入卡片小螢幕上的配對碼，照著輸入，再按一下卡片按鈕確認。配對碼是當下用的，不要拍照留念。",
       "display_sub": "輸入卡面配對碼，再按卡確認",
@@ -429,7 +481,7 @@
       "headline": "輸入卡面配對碼，再按卡確認"
     },
     {
-      "id": "b026",
+      "id": "b028",
       "speaker": "dog",
       "tts": "有人會問，用藍牙安全嗎？官網說明私鑰是在卡片的安全元件裡產生，不會透過藍牙傳輸，藍牙傳的是加密過的確認資訊。這也是冷錢包和熱錢包的差別。",
       "display_sub": "私鑰不透過藍牙傳輸（官網說明）",
@@ -441,19 +493,7 @@
       "headline": "私鑰不透過藍牙傳輸（官網說明）"
     },
     {
-      "id": "b027",
-      "speaker": "cat",
-      "tts": "配對完成不等于錢包建好了。現在只是手機認得這張卡，真正的錢包和助記詞，下一步才會產生。",
-      "display_sub": "配對完成，還沒建立錢包",
-      "source_url": null,
-      "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "配對完成，還沒建立錢包"
-    },
-    {
-      "id": "b028",
+      "id": "b029",
       "speaker": "dog",
       "tts": "第四步，建立新錢包。這一步會產生你的助記詞，也就是整筆資產的總鑰匙，慢慢來。",
       "display_sub": "STEP 4 建立新錢包：產生助記詞",
@@ -467,7 +507,7 @@
       "progress_frac": 0.5714285714285714
     },
     {
-      "id": "b029",
+      "id": "b030",
       "speaker": "cat",
       "tts": "配對完成後，App 會給兩個選項：Create New Wallet 建立新錢包，或是 Recover 復原舊錢包。第一次設定，選建立新錢包，不要選錯邊。",
       "display_sub": "選 Create New Wallet，不是 Recover",
@@ -484,7 +524,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b030",
+      "id": "b031",
       "speaker": "dog",
       "tts": "畫面這張是 CoolWallet 官方幫助中心範例圖，紅框是左邊手機畫面，上面寫著 Generate Recovery Phrase，By App 和 By Card 兩個產生方式，還可以選助記詞長度。",
       "display_sub": "CoolWallet 官方幫助中心範例圖：產生助記詞",
@@ -508,7 +548,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b031",
+      "id": "b032",
       "speaker": "cat",
       "tts": "兩種產生方式差在哪？卡片產生的是一組一組的數字，顯示在卡片小螢幕上；App 產生的是英文單字，顯示在手機畫面。老莫的習慣是卡片產生，數字不經過手機畫面，心裡比較踏實。",
       "display_sub": "卡片產生數字；App 產生英文單字",
@@ -540,7 +580,7 @@
       ]
     },
     {
-      "id": "b032",
+      "id": "b033",
       "speaker": "dog",
       "tts": "長度可以選十二、十八或二十四。數字或單字越多，理論上越難猜，但抄錯的機會也變多。新手先想清楚：你能不能一字不差抄完並保管好。",
       "display_sub": "長度 12／18／24，抄得對更重要",
@@ -557,7 +597,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b033",
+      "id": "b034",
       "speaker": "cat",
       "tts": "不管選哪一種，這組助記詞只會完整出現這一次。錯過、抄錯、順序亂掉，之後卡片壞了就復原不回來，所以下一步抄寫要全神貫注。",
       "display_sub": "助記詞只完整出現這一次",
@@ -567,18 +607,6 @@
       "framing": "dual",
       "emotion": "explain",
       "headline": "助記詞只完整出現這一次"
-    },
-    {
-      "id": "b034",
-      "speaker": "dog",
-      "tts": "還有一件事先講：客服、官方、老莫，任何人都不會跟你要助記詞。有人開口要，不管他說自己是誰，直接當詐騙處理。",
-      "display_sub": "任何人要助記詞，都是詐騙",
-      "source_url": null,
-      "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "任何人要助記詞，都是詐騙"
     },
     {
       "id": "b035",
@@ -678,6 +706,54 @@
     },
     {
       "id": "b040",
+      "speaker": "cat",
+      "tts": "數字助記詞還有一個後續問題：以後想換英文單字怎麼辦？畫面這張是 CoolWallet 官網頁面截圖，紅框標題就是「我的助記詞是數字，該如何轉換成英文單字」，官網說明助記詞符合 BIP39 標準，可以用對照表轉換。",
+      "display_sub": "CoolWallet 官網頁面截圖：數字轉英文單字",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/13-official-conversion-page.jpg",
+      "callout_box": [
+        0.04,
+        0.1,
+        0.96,
+        0.42
+      ],
+      "points": [
+        "官網標題：數字轉英文單字",
+        "符合 BIP39 標準",
+        "附數字對照英文表連結"
+      ],
+      "title": "CoolWallet 官網頁面截圖：數字轉英文單字",
+      "source_label": "CoolWallet 官網頁面截圖（裁切）",
+      "badge": "CoolWallet 官方圖"
+    },
+    {
+      "id": "b041",
+      "speaker": "dog",
+      "tts": "畫面這張是 BIP39 數字對照表本身的裁切，紅框是第一欄，數字種子對應英文單字，例如零零零零一對應 abandon。這是公開的標準對照表，不是老莫的助記詞；轉換時自己離線對照，絕對不要把你的數字輸入任何網站。",
+      "display_sub": "BIP39 數字對照表裁切（公開對照表）",
+      "source_url": "https://www.coolwallet.io/zh",
+      "ui_image": null,
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/12-bip39-table-crop.jpg",
+      "callout_box": [
+        0.02,
+        0.03,
+        0.26,
+        0.97
+      ],
+      "points": [
+        "紅框：數字對應英文單字",
+        "公開 BIP39 對照表，非個人助記詞",
+        "離線對照，不輸入任何網站"
+      ],
+      "title": "BIP39 數字對照表裁切（公開對照表）",
+      "source_label": "BIP39 公開對照表裁切",
+      "badge": "公開對照表"
+    },
+    {
+      "id": "b042",
       "speaker": "dog",
       "tts": "英文單字的驗證，就是照你抄的順序，一個一個點回來。點錯順序就過不了，這是在逼你確認自己真的抄對、也看得懂自己的字。",
       "display_sub": "英文單字依序點選驗證",
@@ -689,7 +765,7 @@
       "headline": "英文單字依序點選驗證"
     },
     {
-      "id": "b041",
+      "id": "b043",
       "speaker": "cat",
       "tts": "抄寫時字跡要清楚，數字零和英文字母 O、數字一和字母 l，這種長得像的更要寫分明。半年後你看不懂自己的字，跟沒抄一樣。",
       "display_sub": "字跡寫清楚，半年後要看得懂",
@@ -701,7 +777,7 @@
       "headline": "字跡寫清楚，半年後要看得懂"
     },
     {
-      "id": "b042",
+      "id": "b044",
       "speaker": "dog",
       "tts": "驗證通過，代表這張小卡抄對了。覺得這種一步一步陪你走的講法有用，訂閱幣圈報報，後面的實作我們都這樣來。",
       "display_sub": "驗證通過了｜訂閱幣圈報報",
@@ -713,7 +789,7 @@
       "headline": "驗證通過了｜訂閱幣圈報報"
     },
     {
-      "id": "b043",
+      "id": "b045",
       "speaker": "dog",
       "tts": "第六步，保管助記詞。抄對只是及格，藏得好、藏得久，才是真的安全。",
       "display_sub": "STEP 6 保管助記詞：藏得好才安全",
@@ -727,7 +803,7 @@
       "progress_frac": 0.8571428571428571
     },
     {
-      "id": "b044",
+      "id": "b046",
       "speaker": "cat",
       "tts": "保管四原則：手抄在小卡上、完全離線、不要拍照不要上雲端、卡片和助記詞分開放在不同地方。四原則少一個，風險就多一截。",
       "display_sub": "保管四原則：手抄、離線、不上雲、分開放",
@@ -744,7 +820,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b045",
+      "id": "b047",
       "speaker": "dog",
       "tts": "為什麼不能拍照？照片會自動備份到雲端、會被相簿同步、手機被偷或中毒，助記詞就跟著外流。手抄的紙沒有網路，這就是它厲害的地方。",
       "display_sub": "拍照會上雲，手抄紙沒有網路",
@@ -756,7 +832,7 @@
       "headline": "拍照會上雲，手抄紙沒有網路"
     },
     {
-      "id": "b046",
+      "id": "b048",
       "speaker": "cat",
       "tts": "卡片和助記詞為什麼要分開？小偷拿到卡片，沒有助記詞搬不走你的幣；拿到助記詞，卻不用卡片就能復原整個錢包。所以助記詞那張紙，其實比卡片更重要。",
       "display_sub": "助記詞比卡片更重要，要分開放",
@@ -773,7 +849,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b047",
+      "id": "b049",
       "speaker": "dog",
       "tts": "兩張助記詞小卡怎麼用？老莫的做法是一張自己藏好，另一張放另一個安全地點當備份。不要兩張都放皮夾，也不要一張給朋友保管。",
       "display_sub": "兩張小卡分兩地，不要給朋友",
@@ -785,7 +861,7 @@
       "headline": "兩張小卡分兩地，不要給朋友"
     },
     {
-      "id": "b048",
+      "id": "b050",
       "speaker": "cat",
       "tts": "最壞情況先想清楚：卡片和助記詞都丟了，沒有任何人能幫你復原，客服不行，官方也不行，幣就永遠留在鏈上拿不回來。這不是嚇你，這是自託管的代價。",
       "display_sub": "卡和助記詞都丟，無法復原",
@@ -802,7 +878,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b049",
+      "id": "b051",
       "speaker": "dog",
       "tts": "還要防詐騙：前面講的官網公告也提醒，有人假裝官方說你的資產有危險、要你交出助記詞或把幣轉到某個地址，全部不要理，直接結束聯絡。",
       "display_sub": "假官方要助記詞，直接結束聯絡",
@@ -814,7 +890,7 @@
       "headline": "假官方要助記詞，直接結束聯絡"
     },
     {
-      "id": "b050",
+      "id": "b052",
       "speaker": "cat",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片放進西裝口袋的樣子。卡片好帶是優點，但助記詞小卡不要跟著卡片一起帶出門，兩個分開是鐵律。",
       "display_sub": "CoolWallet 官方產品圖：卡片放口袋",
@@ -838,7 +914,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b051",
+      "id": "b053",
       "speaker": "cat",
       "tts": "第七步，設定完成確認。錢包建好了，先認識首頁入口，再把保養習慣建立起來。",
       "display_sub": "STEP 7 設定完成：認識首頁入口",
@@ -852,7 +928,7 @@
       "progress_frac": 1.0
     },
     {
-      "id": "b052",
+      "id": "b054",
       "speaker": "dog",
       "tts": "畫面這張是 CoolWallet 官方產品圖，紅框是左邊深色介面的 App 首頁手機。設定完成後，你之後收幣、發幣，都是從這個首頁進去。",
       "display_sub": "CoolWallet 官方產品圖：App 首頁",
@@ -876,7 +952,7 @@
       "badge": "CoolWallet 官方圖"
     },
     {
-      "id": "b053",
+      "id": "b055",
       "speaker": "cat",
       "tts": "畫面這張是實拍畫面（敏感資訊已遮蔽），是老莫自己手機的 CoolWallet 首頁，餘額已經遮掉。紅框是發送和接收兩個按鈕，之後轉幣進冷錢包，就是從接收這裡開始。",
       "display_sub": "實拍畫面（敏感資訊已遮蔽）：App 首頁",
@@ -900,7 +976,7 @@
       "badge": "實拍已遮蔽"
     },
     {
-      "id": "b054",
+      "id": "b056",
       "speaker": "dog",
       "tts": "設定完成的確認清單：App 首頁看得到你的冷錢包、卡片配對正常、助記詞小卡驗證通過而且已經藏好。三樣都對，今天的設定才算完成。",
       "display_sub": "完成確認：首頁、配對、小卡藏好",
@@ -917,7 +993,7 @@
       "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
     },
     {
-      "id": "b055",
+      "id": "b057",
       "speaker": "cat",
       "tts": "保養習慣也先建立：卡片有電池，官方建議至少每月充一次電，不要放到完全沒電才想起它。充電座和卡片放一起，助記詞另外藏。",
       "display_sub": "每月充一次電，不要放到沒電",
@@ -929,7 +1005,7 @@
       "headline": "每月充一次電，不要放到沒電"
     },
     {
-      "id": "b056",
+      "id": "b058",
       "speaker": "dog",
       "tts": "今天先不要急著把大筆比特幣轉進來。先確認設定和備份都穩了，之後小額測試轉入、確認到帳，再慢慢加，這是老莫的節奏。",
       "display_sub": "先小額測試，不要一次全轉",
@@ -941,19 +1017,48 @@
       "headline": "先小額測試，不要一次全轉"
     },
     {
-      "id": "b057",
-      "speaker": "cat",
-      "tts": "最後一個習慣：每隔一段時間，確認助記詞小卡還在、字跡還清楚，但不要為了檢查就拍照或打進手機。看一眼、放回去，就這麼簡單。",
-      "display_sub": "定期確認小卡還在，不要拍照檢查",
+      "id": "b059",
+      "speaker": "dog",
+      "tts": "最後稍帶一下賺幣：畫面這張是實拍畫面（敏感資訊已遮蔽），只裁 ETH 到 BTC 這幾列，總價值已經裁掉。截圖當下二零二六年十二月二十三日，App 顯示 ETH 二點六四趴 APY、BTC 一點九九趴 APY，APY 會變、不是保證收益。",
+      "display_sub": "實拍畫面（敏感資訊已遮蔽）：賺幣 ETH／BTC 列",
       "source_url": null,
       "ui_image": null,
-      "shot_type": "vtuber",
-      "framing": "dual",
-      "emotion": "explain",
-      "headline": "定期確認小卡還在，不要拍照檢查"
+      "shot_type": "ui_callout",
+      "photo": "beginner_ep08/15-earn-eth-btc-crop-masked.jpg",
+      "callout_box": [
+        0.03,
+        0.05,
+        0.97,
+        0.38
+      ],
+      "points": [
+        "紅框：ETH 2.64% APY（截圖當下）",
+        "BTC 1.99% APY（截圖當下）",
+        "APY 會變，非保證收益"
+      ],
+      "title": "實拍畫面（敏感資訊已遮蔽）：賺幣 ETH／BTC 列",
+      "source_label": "實拍畫面（敏感資訊已遮蔽，裁切）",
+      "badge": "實拍已遮蔽"
     },
     {
-      "id": "b058",
+      "id": "b060",
+      "speaker": "cat",
+      "tts": "這裡要講清楚：ETH 質押是把以太幣鎖進網路驗證、賺取獎勵，是原生機制；BTC 沒有原生質押，畫面上的 BTC APY 是第三方或借貸型的收益，幣要交給別人運用，風險完全不同。老莫的立場很簡單：不值得為那點收益冒險，比特幣就好好冷藏。",
+      "display_sub": "ETH 原生質押；BTC APY 非原生質押",
+      "source_url": null,
+      "ui_image": null,
+      "shot_type": "info_card",
+      "variant": "danger",
+      "rows": [
+        "ETH：原生質押獎勵",
+        "BTC：無原生質押，APY 是第三方／借貸型",
+        "老莫立場：不值得冒險"
+      ],
+      "title": "賺幣先分清",
+      "subtitle": "CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+    },
+    {
+      "id": "b061",
       "speaker": "cat",
       "tts": "操作走完了，最後請老莫出來講避雷。這些是他自己設定冷錢包時，會先提醒自己的事。",
       "display_sub": "請老莫出來講避雷",
@@ -966,7 +1071,7 @@
       "chapter": "老莫避雷＋四檢查點"
     },
     {
-      "id": "b059",
+      "id": "b062",
       "speaker": "laomo",
       "tts": "老莫避雷第一條，「0 被駭紀錄」是官網宣稱，不保證永遠安全。公司內部系統二零二六年十一月十一日出過未授權存取，範圍分清楚再決定用不用，不要聽到零就安心。",
       "display_sub": "老莫避雷① 0被駭是官網宣稱，不保證永遠安全",
@@ -983,7 +1088,7 @@
       "active_idx": 0
     },
     {
-      "id": "b060",
+      "id": "b063",
       "speaker": "laomo",
       "tts": "第二條，助記詞手抄離線，不拍照、不上雲端、不打進手機備忘錄。紙沒有網路，這是它最強的地方，不要自己把紙變成數位檔案。",
       "display_sub": "老莫避雷② 助記詞手抄離線，不拍照不上雲",
@@ -1000,7 +1105,7 @@
       "active_idx": 1
     },
     {
-      "id": "b061",
+      "id": "b064",
       "speaker": "laomo",
       "tts": "第三條，卡片和助記詞分開放。卡片可以帶出門，助記詞藏在家裡安全的地方，兩張小卡也分兩地，不要全部塞在同一個皮夾。",
       "display_sub": "老莫避雷③ 卡片與助記詞分開放",
@@ -1017,7 +1122,7 @@
       "active_idx": 2
     },
     {
-      "id": "b062",
+      "id": "b065",
       "speaker": "laomo",
       "tts": "第四條，任何人要助記詞都是詐騙。官方不會要、客服不會要、說要幫你保護資產的人更不會是真的，直接結束聯絡，不要爭辯。",
       "display_sub": "老莫避雷④ 任何人要助記詞都是詐騙",
@@ -1034,7 +1139,7 @@
       "active_idx": 3
     },
     {
-      "id": "b063",
+      "id": "b066",
       "speaker": "laomo",
       "tts": "第五條，卡片和助記詞兩個都丟，無法復原，沒有客服能救你。設定當天就把備份藏好，不要想著以後再說，以後通常就忘了。",
       "display_sub": "老莫避雷⑤ 兩個都丟，無法復原",
@@ -1051,7 +1156,7 @@
       "active_idx": 4
     },
     {
-      "id": "b064",
+      "id": "b067",
       "speaker": "cat",
       "tts": "四個檢查點，第一，包裝四樣到齊：卡片、充電器套組、入門指南、助記詞小卡兩張，卡片充飽電，包裝沒有被拆過的痕跡。",
       "display_sub": "四檢查點① 包裝四樣到齊，卡片充飽電",
@@ -1067,7 +1172,7 @@
       "active_idx": 0
     },
     {
-      "id": "b065",
+      "id": "b068",
       "speaker": "dog",
       "tts": "第二，藍牙配對完成：App 選 Setup my CoolWallet，按卡開機、選對卡號、輸入配對碼、按卡確認，手機認得你的卡片。",
       "display_sub": "四檢查點② 藍牙配對完成，選對卡號",
@@ -1083,7 +1188,7 @@
       "active_idx": 1
     },
     {
-      "id": "b066",
+      "id": "b069",
       "speaker": "cat",
       "tts": "第三，助記詞抄寫並驗證通過：數字加總或英文單字依序點選，驗證對得上，字跡清楚，順序沒有亂。",
       "display_sub": "四檢查點③ 助記詞抄寫並驗證通過",
@@ -1099,7 +1204,7 @@
       "active_idx": 2
     },
     {
-      "id": "b067",
+      "id": "b070",
       "speaker": "dog",
       "tts": "第四，助記詞小卡離線藏好：沒拍照、沒上雲，和卡片分開放，兩張小卡分兩地，家人也不知道它在哪裡最好。",
       "display_sub": "四檢查點④ 小卡離線藏好，與卡片分開",
@@ -1115,7 +1220,7 @@
       "active_idx": 3
     },
     {
-      "id": "b068",
+      "id": "b071",
       "speaker": "cat",
       "tts": "四項都打勾，你的冷錢包就設定完成了。還沒訂閱的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
       "display_sub": "四項都打勾，冷錢包設定完成｜訂閱＋留言",
@@ -1127,7 +1232,7 @@
       "headline": "四項都打勾，冷錢包設定完成｜訂閱＋留言"
     },
     {
-      "id": "b069",
+      "id": "b072",
       "speaker": "dog",
       "tts": "我是比特汪，她是以太喵，我們是幣圈報報。鑰匙在自己手上，慢慢來，比較快，我們下集見。",
       "display_sub": "幣圈報報・比特幣新手10堂課",
