@@ -27,9 +27,9 @@ Shorts／日常生活 Shorts／老莫段）：
    （full_watch_listen），擋 publish_ready 與公開。抽幀量測
    （frame_sampling／measurement／qa_score／log）寫進
    review_method 直接不合格。
-3. QA not_checked 不得 publish：主片 production_quality_audit 任一
-   維度 not_checked 即硬擋（scripts/orchestrator.py 接線，不再只擋
-   核心維度白名單）。
+3. QA not_checked 不得 publish：主片 production_quality_audit 核心
+   維度 not_checked 永遠硬擋；非核心量測維度 not_checked 且無
+   合格逐幕證據清單時同樣硬擋（scripts/orchestrator.py 接線）。
 
 test_mode 預覽是「做審查用的片」，不是交付／公開：
 require_publish_ready 在 TEST_MODE 下只豁免證據清單缺失類理由
