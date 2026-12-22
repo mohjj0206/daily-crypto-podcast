@@ -1,6 +1,6 @@
 {
   "episode": "beginner_btc_06",
-  "review_method": "逐幕親眼看68幕畫面（sheet1-4+實拍幕放大check_b014/b017/b022/b035）、核對宣稱vs畫面/紅框對位/敏感遮蔽/字幕為播報字幕；音訊Azure全段、-14.05 LUFS、無>2秒靜音；片頭片尾為我們固定新手版（非GROK錯誤片尾）",
+  "review_method": "full_watch_listen",
   "watched_entire_video": true,
   "listened_entire_video": true,
   "render_qa_score": 100,
@@ -1062,5 +1062,6 @@
       "passed": true
     }
   ],
-  "render_run_id": "51059481533"
+  "render_run_id": "51059481533",
+  "review_notes": "逐幕親眼看68幕畫面（sheet1-4+實拍幕放大check_b014/b017/b022/b035）、核對宣稱vs畫面/紅框對位/敏感遮蔽/字幕為播報字幕；音訊Azure全段、-14.05 LUFS、無>2秒靜音；片頭片尾為我們固定新手版（非GROK錯誤片尾）"
 }
