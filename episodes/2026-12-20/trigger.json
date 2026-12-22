@@ -1,0 +1,10 @@
+{
+  "episode_json": "episodes/2026-12-20/episode_20261220.json",
+  "laomo_json": "episodes/2026-12-20/laomo_segment_2026-12-20.json",
+  "thumb_path": "episodes/2026-12-20/thumb_20261220.jpg",
+  "privacy_status": "unlisted",
+  "upload_youtube": false,
+  "generate_shorts": false,
+  "outro_seconds": 10,
+  "note": "ARCHIVE ONLY (grokbot final sweep 2026-12-22): original grokbot trigger had upload_youtube=true on push; disabled here per channel rule (manual-only, no push-trigger upload). Do not re-enable without strict scene-by-scene review."
+}
