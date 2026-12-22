@@ -778,6 +778,31 @@ def main() -> None:
     print("[4/4] Running automated QA...", flush=True)
     b01_dur = sum(audio_info[beats[i]["id"]]["n_frames"] for i in range(2)) / float(FPS)
     qa = run_qa(final_mp4, out_dir, b01_dur, total_dur, dupes)
+    # Strict review evidence 注入（Mo 2026-12-22 嚴格審查鐵則）：
+    # render 只產逐幕骨架（時間/宣稱/素材來源），passed/actual_visual 必須
+    # 整片逐幕看完聽完後由審查者填；未填完 upload 閘門 fail-closed 擋交付。
+    _scenes, _cur = [], 0.0
+    _ordered = beats[:2] + [None] + beats[2:]
+    for _b in _ordered:
+        if _b is None:
+            _scenes.append({"scene": "fixed_intro", "time": f"{int(_cur//60):02d}:{int(_cur%60):02d}",
+                            "claim": "固定新手片頭", "actual_visual": "", "screenshot_evidence": "", "passed": None})
+            _cur += INTRO_SECONDS
+            continue
+        _dur = audio_info[_b["id"]]["n_frames"] / float(FPS)
+        _scenes.append({"scene": _b["id"], "time": f"{int(_cur//60):02d}:{int(_cur%60):02d}",
+                        "start_sec": round(_cur, 2), "duration_sec": round(_dur, 2),
+                        "claim": _b.get("display_sub") or _b.get("tts", "")[:60],
+                        "shot_type": _b.get("shot_type"), "photo": _b.get("photo"),
+                        "source_url": _b.get("source_url"),
+                        "actual_visual": "", "screenshot_evidence": "", "passed": None})
+        _cur += _dur
+    _scenes.append({"scene": "fixed_outro", "time": f"{int(_cur//60):02d}:{int(_cur%60):02d}",
+                    "claim": "固定新手片尾", "actual_visual": "", "screenshot_evidence": "", "passed": None})
+    (out_dir / "strict_review_evidence_beginner_ep05.json").write_text(json.dumps({
+        "episode": "beginner_btc_05", "review_method": "", "watched_entire_video": False,
+        "listened_entire_video": False, "render_qa_score": qa.get("qa_score"),
+        "scenes": _scenes}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(qa, ensure_ascii=False, indent=2), flush=True)
     print(f"Done in {time.time() - t0:.1f}s!", flush=True)
     if qa["qa_score"] < 85:
