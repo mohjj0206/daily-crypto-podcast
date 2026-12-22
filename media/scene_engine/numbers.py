@@ -318,7 +318,7 @@ _SUBJECTS = ("比特幣選擇權", "美國現貨比特幣ETF", "現貨比特幣E
              "聯準會", "歐洲央行", "英國央行", "日本央行", "美國政府",
              "上市公司", "礦工", "長期持有者", "短期持有者")
 _ACTIONS = (("淨流出", "淨流出"), ("淨流入", "淨流入"), ("流出", "流出"),
-            ("流入", "流入"), ("搬走", "淨流出"), ("提領", "提領"),
+            ("流入", "流入"), ("搬走", "搬移"), ("提領", "提領"),
             ("加了", "增持"), ("增持", "增持"), ("買進", "買進"),
             ("買入", "買進"), ("賣出", "賣出"), ("拋售", "拋售"),
             ("搬移", "搬移"), ("搬了", "搬移"), ("轉移", "搬移"),
@@ -356,6 +356,12 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         # -0.01% 誤讀成跌幅/指數（2026-12-22 日報根因）。
         if "資金費率" in seg or "資金費率" in clause:
             return f"{asset_zh}資金費率" if asset_zh else "資金費率"
+        if "PCE" in seg or "PCE" in clause:
+            month_m = re.search(r"(\d{1,2})月", seg) or \
+                re.search(r"(\d{1,2})月", clause)
+            month = f"{int(month_m.group(1))}月" if month_m else ""
+            core = "核心" if "核心" in seg or "核心" in clause else ""
+            return f"{month}{core}PCE月增率"
         if not asset_zh:
             return ""
         span = next((lab for w, lab in _SPANS if w in seg or w in clause), "")
@@ -407,7 +413,12 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         parts.append(subject)
     if span and span not in "".join(parts):
         parts.append(span)
-    parts.append(action)
+    # 主體與動作重疊去重：「比特幣選擇權」+「選擇權到期」
+    # 不得拼成「比特幣選擇權選擇權到期」（2026-12-22 審計）。
+    joined = "".join(parts)
+    overlap = max((k for k in range(1, min(len(joined), len(action)) + 1)
+                   if joined.endswith(action[:k])), default=0)
+    parts.append(action[overlap:])
     label = "".join(parts)
     # 只有動作、沒有主體也沒有期間 = 無法解讀（裸「流出」），不上卡
     if label == action:
