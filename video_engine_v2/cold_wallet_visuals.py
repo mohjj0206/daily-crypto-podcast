@@ -65,6 +65,38 @@ def _base_canvas(kicker: str, title: str, badge: str, fb: str, fr: str) -> tuple
     return img, d
 
 
+def _ambient_motion(img: Image.Image, t: float, dur: float) -> Image.Image:
+    """Continuous motion for the whole beat (entrance easing alone ends in ~3s,
+    leaving ~20s static). Moving scan sweep, drifting particles, pulsing
+    corner brackets and a beat-progress rail keep every frame alive without
+    covering text."""
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    prog = max(0.0, min(1.0, t / max(0.1, dur)))
+    # diagonal scan sweep cycling every 6s
+    sx = int(((t % 6.0) / 6.0) * (W + 600)) - 300
+    for i in range(90):
+        a = int(26 * (1 - i / 90))
+        d.line([(sx - i * 3, 0), (sx - i * 3 - 260, H)], fill=(72, 218, 255, a), width=3)
+    # drifting particles (deterministic)
+    for i in range(46):
+        px = (i * 397 + int(t * (14 + i % 5 * 6))) % W
+        py = (i * 211 + int(t * (9 + i % 4 * 5))) % H
+        r = 2 + (i % 3)
+        tw = 60 + int(70 * (0.5 + 0.5 * math.sin(t * 2.2 + i)))
+        d.ellipse([px - r, py - r, px + r, py + r], fill=(140, 220, 255, tw))
+    # pulsing corner brackets
+    pulse = 0.5 + 0.5 * math.sin(t * 2.6)
+    bl = int(46 + 22 * pulse); ba = int(120 + 110 * pulse)
+    for cx, cy, dx, dy in [(36,36,1,1),(W-36,36,-1,1),(36,H-36,1,-1),(W-36,H-36,-1,-1)]:
+        d.line([(cx, cy), (cx + dx * bl, cy)], fill=(242, 62, 82, ba), width=5)
+        d.line([(cx, cy), (cx, cy + dy * bl)], fill=(242, 62, 82, ba), width=5)
+    # beat progress rail (bottom, above subtitle zone edge)
+    d.rectangle([0, H - 10, W, H], fill=(20, 28, 48, 255))
+    d.rectangle([0, H - 10, int(W * prog), H], fill=(242, 62, 82, 255))
+    return Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
+
+
 def render_cw_chapter_divider_frame(
     t: float, dur: float, chapter_num: str, title: str, subtitle: str, fb: str, fr: str
 ) -> Image.Image:
@@ -98,7 +130,7 @@ def render_cw_chapter_divider_frame(
         sw = int(f_sub.getlength(subtitle))
         d.text((W // 2 - sw // 2, sy), subtitle, font=f_sub, fill=CYAN)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_broll_kenburns_frame(
@@ -112,12 +144,12 @@ def render_cw_broll_kenburns_frame(
     zoom_dir: int = 1,
 ) -> Image.Image:
     prog = max(0.0, min(1.0, t / max(0.1, dur)))
-    scale = (1.02 + 0.08 * prog) if zoom_dir >= 0 else (1.10 - 0.08 * prog)
+    scale = (1.03 + 0.15 * prog) if zoom_dir >= 0 else (1.18 - 0.15 * prog)
     sw, sh = src_img.size
     crop_w = int(sw / scale)
     crop_h = int(sh / scale)
-    pan_x = int((sw - crop_w) * (0.35 + 0.30 * prog))
-    pan_y = (sh - crop_h) // 2
+    pan_x = int((sw - crop_w) * (0.22 + 0.56 * prog))
+    pan_y = int((sh - crop_h) * (0.35 + 0.30 * prog))
     cropped = src_img.crop((pan_x, pan_y, pan_x + crop_w, pan_y + crop_h)).resize((W, H), Image.Resampling.BILINEAR)
 
     arr = np.asarray(cropped, dtype=np.float32)
@@ -190,7 +222,7 @@ def render_cw_cases_bar_chart_frame(t: float, dur: float, fb: str, fr: str) -> I
 
     f_src = _font(fr, 22)
     d.text((64, 858), "資料來源：BlockSec、CoinDesk、Galaxy Research、Cointelegraph、BleepingComputer（2025–2026 公開鏈上追蹤）", font=f_src, fill=MUTED)
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_protection_boundary_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -241,7 +273,7 @@ def render_cw_protection_boundary_frame(t: float, dur: float, fb: str, fr: str) 
         d.text((rx + 56, yy + 18), "0" + str(i + 1) + ". " + right_items[i][0], font=f_it, fill=WHITE)
         d.text((rx + 56, yy + 72), right_items[i][1], font=f_desc, fill=(246, 198, 206))
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_address_poisoning_anatomy_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -304,7 +336,7 @@ def render_cw_address_poisoning_anatomy_frame(t: float, dur: float, fb: str, fr:
         else:
             d.text((cx + 28, cy + 180), "GPU 幾秒內即可撞出頭尾 4–6 碼", font=f_body, fill=MUTED)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_scam_sniffer_trend_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -347,7 +379,7 @@ def render_cw_scam_sniffer_trend_frame(t: float, dur: float, fb: str, fr: str) -
         d.text((104, 718), "核心警訊：釣魚總額下滑，不代表駭客收手！", font=f_note, fill=GOLD)
         d.text((104, 766), "駭客正從廣撒網轉為針對冷錢包與大戶的「盲簽前端劫持＋社交工程」，一次得手就是千萬到上億美元。", font=f_sub, fill=WHITE)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_signature_types_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -423,7 +455,7 @@ def render_cw_signature_types_frame(t: float, dur: float, fb: str, fr: str) -> I
         else:
             d.text((cx + 40, cy + 536), defense, font=f_def, fill=EMERALD)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_supply_chain_timeline_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -464,7 +496,7 @@ def render_cw_supply_chain_timeline_frame(t: float, dur: float, fb: str, fr: str
         for li, ln in enumerate(lines):
             d.text((nx - 12, cy + 108 + li * 44), ln, font=f_b, fill=MUTED if li > 0 else WHITE)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_five_defenses_frame(t: float, dur: float, fb: str, fr: str) -> Image.Image:
@@ -499,7 +531,7 @@ def render_cw_five_defenses_frame(t: float, dur: float, fb: str, fr: str) -> Ima
         d.text((rx + 120, ry + 18), title, font=f_t, fill=WHITE)
         d.text((rx + 120, ry + 64), desc, font=f_b, fill=MUTED)
 
-    return img
+    return _ambient_motion(img, t, dur)
 
 
 def render_cw_laomo_desk_frame(
@@ -551,7 +583,7 @@ def render_cw_laomo_desk_frame(
     d.rounded_rectangle([tx0 + 24, ty0 + 22, tx1 - 24, ty0 + 74], radius=10, fill=(20, 32, 56))
     f_th = _font(fb, 24)
     d.text((tx0 + 42, ty0 + 34), kicker, font=f_th, fill=CYAN)
-    d.ellipse([tx1 - 196, ty0 + 40, tx1 - 180, ty0 + 56], fill=CRIMSON)
+    d.ellipse([tx1 - 196, ty0 + 40, tx1 - 180, ty0 + 56], fill=CRIMSON if int(t*2)%2==0 else (120,30,44))
     d.text((tx1 - 170, ty0 + 34), "DATA LIVE", font=f_th, fill=(255, 180, 188))
 
     f_hl = _font(fb, 36)
@@ -583,4 +615,4 @@ def render_cw_laomo_desk_frame(
         else:
             d.text((tx0 + 62, by + 32), btxt, font=f_bul, fill=WHITE)
 
-    return canvas
+    return _ambient_motion(canvas, t, dur)
