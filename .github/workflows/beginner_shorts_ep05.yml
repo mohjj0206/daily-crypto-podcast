@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
       - name: Install deps
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); fc-list | grep -qi 'Noto Sans CJK' || sudo apt-get install -y -qq fonts-noto-cjk
           pip install -q pillow
           pip install -q -r requirements-youtube.txt
       - name: Render Shorts (Azure HsiaoChen, fixed type scale)
