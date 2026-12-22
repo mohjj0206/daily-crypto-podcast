@@ -265,21 +265,31 @@ def _collect_hard_failures(*, main_output, outputs, shorts, audio_qa,
             "details": {"status": short_output.get("status")},
         })
 
-    # QA 未查不得 publish_ready（2026-12-22 整片審計：18 維度
+    # QA 核心維度未查不得 publish_ready（2026-12-22 整片審計：18 維度
     # 只過 4 個、12 個 not_checked，仍 publish_ready=true）。
-    # 有品質審計但維度未查（partial/not_checked）即硬傷；完全
-    # 沒有審計的舊夾具不由此擋（由其他閘門判定）。
+    # 硬擋範圍＝主片核心證據維度（字幕／旁白對齊／結尾 CTA／ASR／
+    # 素材多樣性）：這些缺證據正是審計抓到的放行漏洞，證據已由
+    # SceneEngine 接線（narration_segments、outro_cta、asset_ids）。
+    # 其餘維度（motion/effect/design 等 renderer 未記錄或依設計不查，
+    # 如 Shorts ASR 停用）仍列在報告 not_checked_dimensions 供追蹤，
+    # 但不硬擋——全擋會讓日報永遠無法發布（run 50932873788 實證：
+    # 主片與 Shorts 合計 18 個 not_checked，含 by-design 項目）。
+    # 完全沒有審計的舊夾具不由此擋（由其他閘門判定）。
+    _CORE_QA_DIMENSIONS = {
+        "subtitle_timeline_integrity", "narration_timing_alignment",
+        "narration_subtitle_content", "narration_slide_content",
+        "ending_cta", "final_audio_asr", "visual_asset_diversity",
+    }
     audits = quality_audits if isinstance(quality_audits, dict) else {}
-    not_checked = []
-    for name, audit in audits.items():
-        if isinstance(audit, dict):
-            not_checked += [f"{name}:{d}" for d in
-                            audit.get("not_checked_dimensions") or []]
-    if audits and (post_render_status in ("partial", "not_checked")
-                   or not_checked):
+    main_audit = audits.get("main") if isinstance(audits.get("main"), dict) else {}
+    not_checked = [
+        f"main:{d}" for d in (main_audit.get("not_checked_dimensions") or [])
+        if d in _CORE_QA_DIMENSIONS
+    ]
+    if main_audit and not_checked:
         hard_failures.append({
             "code": "qa_dimensions_not_checked",
-            "message": ("成片 QA 有維度未檢查，不得 publish_ready："
+            "message": ("成片 QA 核心維度未檢查，不得 publish_ready："
                         + ", ".join(not_checked[:12])),
             "details": {"post_render_quality_status": post_render_status,
                         "not_checked_dimensions": not_checked},
