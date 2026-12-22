@@ -1,0 +1,26 @@
+name: Playlist Add Video
+on:
+  workflow_dispatch:
+    inputs:
+      playlist_id: {required: true, type: string}
+      video_id: {required: true, type: string}
+      position: {required: false, default: '4', type: string}
+jobs:
+  add:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-youtube.txt
+      - env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PLAYLIST_ID: ${{ inputs.playlist_id }}
+          YT_VIDEO_ID: ${{ inputs.video_id }}
+          YT_POSITION: ${{ inputs.position }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/playlist_add.py
