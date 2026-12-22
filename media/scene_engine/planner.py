@@ -588,13 +588,13 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         matches = library.match(_match_text(text),
                                 exclude_ids=exclude | recent_ids,
                                 limit=12,
-                                min_score=6 if allow_weak else 6)
+                                min_score=5 if allow_weak else 6)
         if not matches and not strict_non_recent:
             # 近 3 集全排除配不到才放行舊素材（strict 時不放行，
             # overlap 預算自癒專用：寧可降級也不再用 recent）
             matches = library.match(_match_text(text), exclude_ids=exclude,
                                     limit=12,
-                                    min_score=6 if allow_weak else 6)
+                                    min_score=5 if allow_weak else 6)
         if not matches:
             return None
         matches = [m for m in matches if _institution_ok(m.item, text)]
