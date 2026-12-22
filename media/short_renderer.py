@@ -588,7 +588,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     short_highlight_state = {"remaining": 4}
     short_beats = build_short_beats(
         headline_for_short, short_core_conflict, short_summary,
-        "想看完整推演，請觀看今天的正片",
+        "想看完整推演，請看今天的正片，順手訂閱",
         total_duration=short_audio_duration,
         cta_seconds=6.0,
     )
@@ -608,8 +608,15 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     )
     # 第一幀大衝突數字（2026-12-19 新規則）：從標題/核心矛盾/口播取
     # 已查證數字大字呈現；取不到就不顯示，絕不編造。
+    # 領題數字來源優先：投影片標題（含 561萬顆BTC暴露）放最前，
+    # 不讓口播次要數字搶第一幀（2026-12-23）。
+    _slide_titles = " ".join(
+        str(d.get("slide_title") or "")
+        for d in (sdata.get("slide_news_details") or [])
+        if isinstance(d, dict))
     conflict_number = extract_conflict_number(
-        headline_for_short, short_core_conflict, short_summary,
+        _slide_titles, headline_for_short, short_core_conflict,
+        short_summary,
         " ".join(text for _, text in short_dialogues))
     conflict_number_markup = (
         f'<div class="price conflict-number">{html.escape(conflict_number)}</div>'
@@ -897,7 +904,7 @@ body {{
 }}
 .short-stage .points {{
   position:relative !important; display:block !important; width:100% !important;
-  min-height:520px !important; margin:14px 0 0 !important; padding:0 !important;
+  min-height:300px !important; margin:14px 0 0 !important; padding:0 !important;
   text-align:center !important;
 }}
 /* B-R2：未啟用的重點卡不要再 translateY 下移。卡片是絕對定位疊在 .points 框內，
@@ -912,7 +919,7 @@ body {{
      深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
      對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
   border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
-  font-size:38px !important; font-weight:900 !important; line-height:1.35 !important;
+  font-size:44px !important; font-weight:900 !important; line-height:1.35 !important;
   text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;

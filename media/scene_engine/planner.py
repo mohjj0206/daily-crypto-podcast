@@ -588,13 +588,13 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         matches = library.match(_match_text(text),
                                 exclude_ids=exclude | recent_ids,
                                 limit=12,
-                                min_score=3 if allow_weak else 6)
+                                min_score=6 if allow_weak else 6)
         if not matches and not strict_non_recent:
             # 近 3 集全排除配不到才放行舊素材（strict 時不放行，
             # overlap 預算自癒專用：寧可降級也不再用 recent）
             matches = library.match(_match_text(text), exclude_ids=exclude,
                                     limit=12,
-                                    min_score=3 if allow_weak else 6)
+                                    min_score=6 if allow_weak else 6)
         if not matches:
             return None
         matches = [m for m in matches if _institution_ok(m.item, text)]
@@ -606,6 +606,21 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if "鮑爾" not in text and "powell" not in text.lower():
             matches = [m for m in matches
                        if m.item.id != "jerome_powell"]
+        # 具名人物素材（Satoshi 面具等）旁白未提及不得上片
+        # （2026-12-23 scene26 資金費率配 Satoshi）。
+        _named_people = (("satoshi", ("satoshi", "中本聰")),
+                         ("vitalik", ("vitalik", "布特林")),
+                         ("musk", ("musk", "馬斯克")),
+                         ("saylor", ("saylor", "賽勒")))
+        for _mark, _triggers in _named_people:
+            if not any(tr in text.lower() for tr in _triggers):
+                matches = [m for m in matches if _mark not in
+                           " ".join([str(m.item.id),
+                                     str(getattr(m.item, "title_zh", "")),
+                                     " ".join(getattr(m.item, "keywords", []) or [])
+                                     ]).lower()]
+        if not matches:
+            return None
         if not matches:
             return None
         matches = rank_matches(matches)

@@ -323,8 +323,10 @@ def _count_up(display: str, value: float, progress: float) -> str:
         return display
     import re as _re
     m = _re.match(r"^([+-]?[\d,]+(?:\.\d+)?)(.*)$", str(display).strip())
-    if not m:
-        return display  # 文字卡重點（無數字）：不 count-up 成裸 0
+    if not m or not value:
+        # 文字卡重點（無數字）或 value 缺失：原文顯示，絕不把
+        # 「561萬顆是什麼意思」count-up 成「0萬顆」（2026-12-23）
+        return display
     suffix = m.group(2)
     # 揭示剛開始時不得顯示 0.00 億這類假零值（2026-12-17 缺陷）：
     # count-up 從 50% 起跳，畫面上的數字永遠接近真值量級。
@@ -447,6 +449,19 @@ def _render_wow(spec, ct, emphasis):
                fill=_charts.INK, anchor="mm")
         # 標題去重：無條目時不把卡片標題再當第一條列一次
         items = series or [{"display": "本集重點"}]
+        if len(items) < 2:
+            # 單條目 checklist 會變大半空白卡（2026-12-23 scene17）：
+            # 改大字置中填滿卡面，標籤在下。
+            txt = str(items[0].get("display") or items[0].get("label", ""))
+            d.text(((x0 + x1) // 2, (y0 + y1) // 2 - 40), txt,
+                   font=_charts._fit_font(d, txt, x1 - x0 - 560, 150),
+                   fill=_charts.INK, anchor="mm")
+            lab = str(items[0].get("label", ""))
+            if lab and lab != txt and lab != title:
+                d.text(((x0 + x1) // 2, (y0 + y1) // 2 + 110), lab,
+                       font=_charts._font(56, True), fill=_charts.TEAL,
+                       anchor="mm")
+            return img
         for i, s in enumerate(items[:4]):
             p = _reveal(i, len(items), emphasis)
             yy = y0 + 280 + i * 128

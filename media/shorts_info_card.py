@@ -124,7 +124,8 @@ def info_card_frame(spec: dict, progress: float,
     try:
         from media.v2_overlay import apply_v2_overlay_image
         card = apply_v2_overlay_image(
-            card, (pick.get("overlay_techniques") or [None])[0], spec)
+            card, (pick.get("overlay_techniques") or [None])[0],
+            {**spec, "_base_has_content": True})
     except Exception as _v2e:
         print(f"[V2Overlay] Shorts 資訊卡略過：{_v2e}")
     return card

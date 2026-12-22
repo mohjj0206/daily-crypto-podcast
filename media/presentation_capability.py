@@ -325,6 +325,7 @@ def render_technique(spec: dict, technique: str,
                 DRAWABLE_OVERLAY_TECHNIQUES, apply_v2_overlay_image,
                 changed_pixel_count)
             _scene = dict(spec)
+            _scene["_base_has_content"] = True
             _scene.setdefault("slide_title", spec.get("title_zh"))
             for _tech in _overlay:
                 if _tech not in DRAWABLE_OVERLAY_TECHNIQUES:

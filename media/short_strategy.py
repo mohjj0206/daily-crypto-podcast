@@ -39,7 +39,8 @@ def short_script_within_budget(script):
 
 _CONFLICT_NUMBER_RE = re.compile(
     r"[-+－＋]?\d[\d,，]*(?:\.\d+)?\s*"
-    r"(?:%|％|億美元|萬美元|億|萬|倍|顆|枚|天|小時|週|年)?"
+    # 複合單位在前：「561萬顆」不得截成「561萬」（2026-12-23）
+    r"(?:%|％|億美元|萬美元|萬顆|億顆|萬枚|億枚|億|萬|倍|顆|枚|家|天|小時|週|年)?"
 )
 
 
@@ -50,17 +51,21 @@ def extract_conflict_number(*texts):
     純年份（19xx/20xx 無單位）不算衝突數字。
     """
     candidates = []
-    for text in texts:
+    for idx, text in enumerate(texts):
         for match in _CONFLICT_NUMBER_RE.finditer(str(text or "")):
             token = re.sub(r"\s+", "", match.group(0))
             digits = re.sub(r"[^\d.]", "", token)
             if not digits or digits == ".":
                 continue
             has_sign = token[0] in "-+－＋"
-            has_unit = bool(re.search(r"[%％億萬倍顆枚天週年]|小時", token))
+            has_unit = bool(re.search(r"[%％億萬倍顆枚家天週年]|小時", token))
             if re.fullmatch(r"(?:19|20)\d{2}", digits):
                 continue  # 年份（含「2026年」）不是衝突數字
-            score = (2 if has_sign else 0) + (2 if has_unit else 0)
+            # 來源優先（呼叫端把主片領題數字放前面）＋複合單位加分，
+            # 避免次要數字（減少160萬顆）搶走領題（561萬顆暴露）
+            compound = bool(re.search(r"(?:萬|億)(?:顆|枚|美元)$", token))
+            score = ((len(texts) - idx) * 3 + (2 if has_sign else 0)
+                     + (2 if has_unit else 0) + (2 if compound else 0))
             candidates.append((score, token.replace("－", "-").replace("＋", "+")))
     if not candidates:
         return ""
@@ -188,7 +193,12 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
         # 顯示預算：單一重點最多 36 字，超過就先截短再排版，不要把整段塞進面板。
         text = shorten_short_beat_text(text)
         key = re.sub(r"[\W_]+", "", text.lower())
+        # 包含去重：beat 只是重述標題（利多：<標題>）不算新重點，
+        # 2026-12-23 Shorts 三卡兩卡同題的根因。
         if not key or key in seen:
+            continue
+        if role != "call_to_action" and any(
+                key in prev or prev in key for prev in seen):
             continue
         seen.add(key)
         beats.append({"role": role, "text": text})

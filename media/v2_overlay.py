@@ -174,6 +174,7 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
     不是空殼框；無對應內容時資格判定（presentation_techniques.
     eligible_overlay_techniques）根本不會選到它。
     """
+    import re
     rows = merged_scene_rows(scene)
     vals = [float(r["value"]) for r in rows
             if isinstance(r.get("value"), (int, float))]
@@ -185,28 +186,48 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
     text = str(scene.get("text") or title)
 
     def chip(x, y, txt, fill, ink=(15, 23, 42, 255), size=42):
-        tw = int(34 * s) * max(2, len(txt)) + int(56 * s)
+        # 實測文字寬＋夾在畫面內（2026-12-23：估寬 chip 截斷/溢出）
+        txt = str(txt or "")
+        font = _font(int(size * s))
+        max_tw = w - int(96 * s)
+        while txt and d.textbbox((0, 0), txt, font=font)[2] > max_tw - int(56 * s):
+            txt = txt[:-1]
+        tw = d.textbbox((0, 0), txt, font=font)[2] + int(56 * s)
+        x = max(int(24 * s), min(x, w - tw - int(24 * s)))
         d.rounded_rectangle([x, y, x + tw, y + int(84 * s)],
                             int(18 * s), fill=fill)
         d.text((x + int(28 * s), y + int(42 * s)), txt, fill=ink,
-               font=_font(int(size * s)), anchor="lm")
+               font=font, anchor="lm")
         return tw
 
     def bars(x0, y0, bw, bh, colors=(_CYAN, _ORANGE, _YELLOW, _GREEN)):
+        # 深色面板＋柱寬上限：單值不再變整片藍色空框（2026-12-23
+        # scene11/32）；標籤在柱下、數值在柱上，都在面板內。
         data = vals[:4] or [1.0]
         mx = max(abs(v) for v in data) or 1.0
+        d.rounded_rectangle([x0 - int(36 * s), y0 - int(84 * s),
+                             x0 + bw + int(36 * s), y0 + bh + int(96 * s)],
+                            int(22 * s), fill=(7, 17, 34, 225),
+                            outline=_CYAN, width=max(3, int(5 * s)))
         slot = bw / max(1, len(data))
+        bar_w = min(slot * 0.52, 230 * s)
         for i, v in enumerate(data):
-            bh_i = bh * abs(v) / mx
+            bh_i = max(bh * abs(v) / mx, int(36 * s))
             cx = x0 + slot * i + slot / 2
             d.rounded_rectangle(
-                [cx - slot * 0.32, y0 + bh - bh_i,
-                 cx + slot * 0.32, y0 + bh], int(12 * s),
+                [cx - bar_w / 2, y0 + bh - bh_i,
+                 cx + bar_w / 2, y0 + bh], int(12 * s),
                 fill=colors[i % len(colors)])
-            d.text((cx, y0 + bh - bh_i - int(34 * s)),
+            d.text((cx, y0 + bh - bh_i - int(40 * s)),
                    str(rows[i].get("display") or f"{v:,.4g}")[:14]
                    if i < len(rows) else f"{v:,.4g}",
-                   fill=_WHITE, font=_font(int(38 * s)), anchor="mm")
+                   fill=_YELLOW, font=_font(int(42 * s)), anchor="mm")
+            lab = str(rows[i].get("label") or "")[:10] if i < len(rows) else ""
+            if lab:
+                d.text((cx, y0 + bh + int(48 * s)), lab, fill=_WHITE,
+                       font=_font(int(36 * s)), anchor="mm")
+        d.line([(x0, y0 + bh), (x0 + bw, y0 + bh)], fill=_WHITE,
+               width=max(3, int(5 * s)))
 
     if technique in ("full_frame_material", "cinematic_fullbleed_broll",
                      "frameless_fullbleed", "camera_push_grade"):
@@ -223,50 +244,39 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                    width=max(3, int(7 * s)))
             d.line([(x, y), (x, y + dy * ln)], fill=_YELLOW,
                    width=max(3, int(7 * s)))
-        chip(int(48 * s), bar + int(28 * s), title, _YELLOW)
+        # 不重畫標題 chip：base 已有標題帶（2026-12-23 重疊根因）
         if technique == "camera_push_grade":
             for i in range(5):
                 r = int((90 + i * 46) * s)
                 d.arc([w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r],
                       200, 340, fill=_CYAN, width=max(2, int(4 * s)))
     elif technique == "indicator_big_title":
-        d.rounded_rectangle([int(w * 0.18), int(h * 0.10),
-                             int(w * 0.82), int(h * 0.34)],
+        d.rounded_rectangle([int(w * 0.24), int(h * 0.34),
+                             int(w * 0.76), int(h * 0.62)],
                             int(24 * s), fill=_DARK,
                             outline=_CYAN, width=max(3, int(6 * s)))
-        d.text((w // 2, int(h * 0.18)), label, fill=_WHITE,
-               font=_font(int(64 * s)), anchor="mm")
-        d.text((w // 2, int(h * 0.28)), disp, fill=_YELLOW,
+        d.text((w // 2, int(h * 0.42)), label, fill=_WHITE,
+               font=_font(int(56 * s)), anchor="mm")
+        d.text((w // 2, int(h * 0.54)), disp, fill=_YELLOW,
                font=_font(int(84 * s)), anchor="mm")
     elif technique in ("chart_emphasis_trio", "table_crop_circle"):
-        bars(int(w * 0.14), int(h * 0.34), int(w * 0.52), int(h * 0.42))
-        x0, y0 = int(w * 0.10), int(h * 0.28)
-        d.rounded_rectangle([x0, y0, int(w * 0.72), int(h * 0.84)],
-                            int(18 * s), outline=_RED,
-                            width=max(4, int(8 * s)))
-        d.line([(int(w * 0.66), int(h * 0.80)),
-                (int(w * 0.84), int(h * 0.62))], fill=_RED,
-               width=max(4, int(10 * s)))
-        d.polygon([(int(w * 0.84), int(h * 0.62)),
-                   (int(w * 0.80), int(h * 0.64)),
-                   (int(w * 0.83), int(h * 0.68))], fill=_RED)
-        chip(int(w * 0.72), int(h * 0.16), disp, _YELLOW)
+        bars(int(w * 0.26), int(h * 0.40), int(w * 0.48), int(h * 0.30))
         if technique == "table_crop_circle":
-            r = int(120 * s)
-            d.ellipse([int(w * 0.78) - r, int(h * 0.55) - r,
-                       int(w * 0.78) + r, int(h * 0.55) + r],
+            r = int(90 * s)
+            d.ellipse([int(w * 0.50) - r, int(h * 0.55) - r,
+                       int(w * 0.50) + r, int(h * 0.55) + r],
                       outline=_RED, width=max(4, int(9 * s)))
     elif technique in ("split_screen_compare", "conflict_number_hook"):
-        d.rectangle([0, int(h * 0.16), w // 2, int(h * 0.84)],
+        d.rectangle([0, int(h * 0.24), w // 2, int(h * 0.78)],
                     fill=(10, 40, 70, 165))
-        d.rectangle([w // 2, int(h * 0.16), w, int(h * 0.84)],
+        d.rectangle([w // 2, int(h * 0.24), w, int(h * 0.78)],
                     fill=(70, 25, 10, 165))
-        d.line([(w // 2, int(h * 0.12)), (w // 2, int(h * 0.88))],
+        d.line([(w // 2, int(h * 0.24)), (w // 2, int(h * 0.78))],
                fill=_WHITE, width=max(3, int(6 * s)))
         for i in range(2):
             row = rows[i] if i < len(rows) else {}
             cx = w // 4 if i == 0 else 3 * w // 4
-            d.text((cx, int(h * 0.34)),
+            d.text((cx, int(h * 0.38)),
                    str(row.get("label") or label)[:16], fill=_WHITE,
                    font=_font(int(52 * s)), anchor="mm")
             d.text((cx, int(h * 0.55)),
@@ -280,41 +290,65 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                font=_font(int(52 * s)), anchor="mm")
     elif technique in ("metaphor_scene", "simplified_redraw"):
         # 比喻/簡化重畫：物件柱＋標籤（高度=查證值比例）
-        bars(int(w * 0.20), int(h * 0.30), int(w * 0.60), int(h * 0.48))
-        d.line([(int(w * 0.14), int(h * 0.78)),
-                (int(w * 0.86), int(h * 0.78))], fill=_WHITE,
-               width=max(3, int(6 * s)))
-        chip(int(w * 0.08), int(h * 0.12), title, _CYAN)
+        bars(int(w * 0.26), int(h * 0.40), int(w * 0.48), int(h * 0.30))
     elif technique in ("new_element_per_line", "storyboard_alignment"):
+        # 三框內容必須相異：rows 標籤 -> 旁白分句 -> 數值顯示；
+        # 絕不三框同題（2026-12-23 scene8/13/29/34）。
+        clauses = [c.strip() for c in re.split(r"[，。；、]", text)
+                   if len(c.strip()) >= 4]
+        # 長分句再切成相異短語，三框依序呈現旁白推進，不重複同文
+        phrases = []
+        for c in clauses:
+            while len(c) > 12:
+                cut = max(c.rfind(k, 4, 13) for k in "的了在用選是把被")
+                if cut < 4:
+                    cut = 10
+                phrases.append(c[:cut + 1]); c = c[cut + 1:]
+            if len(c) >= 3:
+                phrases.append(c)
+        box_texts = []
         for i in range(3):
-            x = int(w * (0.08 + 0.28 * i))
+            cand = ""
+            if i < len(rows) and rows[i].get("label"):
+                cand = str(rows[i]["label"])
+            if not cand or cand == title or cand[:12] in box_texts:
+                cand = next((c for c in phrases
+                             if c[:12] not in box_texts and c != title), "")
+            if not cand and i < len(rows):
+                cand = str(rows[i].get("display") or "")
+            box_texts.append(cand[:12] or f"重點{i + 1}")
+        for i in range(3):
+            x = int(w * (0.14 + 0.25 * i))
             active = i == 1
             d.rounded_rectangle(
-                [x, int(h * 0.14), x + int(w * 0.24), int(h * 0.30)],
+                [x, int(h * 0.32), x + int(w * 0.22), int(h * 0.48)],
                 int(18 * s), fill=_YELLOW if active else _DARK,
                 outline=_CYAN, width=max(3, int(5 * s)))
-            txt = (str(rows[i].get("label") or "")[:10]
-                   if i < len(rows) else title[:10])
-            d.text((x + int(w * 0.12), int(h * 0.22)), txt or title[:10],
+            _fs = int(40 * s)
+            while _fs > int(24 * s) and d.textbbox(
+                    (0, 0), box_texts[i], font=_font(_fs))[2] > int(w * 0.22) - int(28 * s):
+                _fs -= int(2 * s)
+            d.text((x + int(w * 0.11), int(h * 0.40)), box_texts[i],
                    fill=(15, 23, 42, 255) if active else _WHITE,
-                   font=_font(int(42 * s)), anchor="mm")
-        chip(int(w * 0.08), int(h * 0.72), disp, _ORANGE)
+                   font=_font(_fs), anchor="mm")
+        chip(int(w * 0.38), int(h * 0.58), disp, _ORANGE)
     elif technique in ("fixed_subtitle_sync", "headline_highlighter"):
-        y = int(h * (0.80 if technique == "fixed_subtitle_sync"
-                     else 0.12))
-        d.rounded_rectangle([int(w * 0.16), y, int(w * 0.84),
-                             y + int(96 * s)], int(16 * s), fill=_DARK)
-        d.rounded_rectangle([int(w * 0.18), y + int(14 * s),
-                             int(w * 0.52), y + int(82 * s)],
+        # 中央帶高亮條，避開頂部標題帶與底部字幕/主播
+        y = int(h * 0.42)
+        x0, x1 = int(w * 0.22), int(w * 0.78)
+        d.rounded_rectangle([x0, y, x1, y + int(104 * s)],
+                            int(16 * s), fill=_DARK)
+        d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
+                             x0 + int(w * 0.30), y + int(88 * s)],
                             int(10 * s), fill=_YELLOW)
-        d.text((int(w * 0.20), y + int(48 * s)), label[:18],
-               fill=(15, 23, 42, 255), font=_font(int(46 * s)),
+        d.text((x0 + int(32 * s), y + int(52 * s)), label[:12],
+               fill=(15, 23, 42, 255), font=_font(int(44 * s)),
                anchor="lm")
-        d.text((int(w * 0.56), y + int(48 * s)), disp[:18],
+        d.text((x0 + int(w * 0.33), y + int(52 * s)), disp[:14],
                fill=_WHITE, font=_font(int(52 * s)), anchor="lm")
     elif technique == "fund_flow_particles":
-        y = int(h * 0.62)
-        d.line([(int(w * 0.08), y), (int(w * 0.92), y)],
+        y = int(h * 0.58)
+        d.line([(int(w * 0.14), y), (int(w * 0.86), y)],
                fill=_CYAN, width=max(3, int(6 * s)))
         for i in range(14):
             x = int(w * (0.10 + 0.06 * i))
@@ -323,27 +357,27 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                       fill=_GREEN if i % 3 else _RED)
         d.polygon([(int(w * 0.94), y), (int(w * 0.89), y - int(34 * s)),
                    (int(w * 0.89), y + int(34 * s))], fill=_GREEN)
-        chip(int(w * 0.08), int(h * 0.14), f"{label} {disp}"[:26],
+        chip(int(w * 0.36), int(h * 0.34), f"{label} {disp}"[:26],
              _CYAN)
     elif technique in ("smooth_rolling_number", "number_landing_ritual"):
         for i, alpha in enumerate((70, 120, 200)):
-            yy = int(h * (0.30 + 0.13 * i))
+            yy = int(h * (0.32 + 0.11 * i))
             d.rounded_rectangle(
-                [int(w * 0.24), yy, int(w * 0.76), yy + int(104 * s)],
+                [int(w * 0.28), yy, int(w * 0.72), yy + int(96 * s)],
                 int(20 * s), fill=(7, 17, 34, alpha),
                 outline=_CYAN if i == 2 else _WHITE,
                 width=max(2, int(4 * s)))
-        d.text((w // 2, int(h * 0.615)), disp, fill=_YELLOW,
+        d.text((w // 2, int(h * 0.575)), disp, fill=_YELLOW,
                font=_font(int(110 * s)), anchor="mm")
-        d.text((w // 2, int(h * 0.72)), label, fill=_WHITE,
+        d.text((w // 2, int(h * 0.68)), label, fill=_WHITE,
                font=_font(int(52 * s)), anchor="mm")
         if technique == "number_landing_ritual":
             for i in range(8):
                 ang = i * math.pi / 4
                 x1 = w // 2 + int(330 * s * math.cos(ang))
-                y1 = int(h * 0.615) + int(150 * s * math.sin(ang))
+                y1 = int(h * 0.575) + int(130 * s * math.sin(ang))
                 d.line([(w // 2 + int(270 * s * math.cos(ang)),
-                         int(h * 0.615) + int(120 * s * math.sin(ang))),
+                         int(h * 0.575) + int(105 * s * math.sin(ang))),
                         (x1, y1)], fill=_ORANGE,
                        width=max(3, int(7 * s)))
     elif technique in ("speaking_ring_anchor", "host_window_punchin"):
@@ -358,18 +392,16 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                 [cx - int(150 * s), cy - int(150 * s),
                  cx + int(150 * s), cy + int(150 * s)],
                 int(36 * s), outline=_YELLOW, width=max(4, int(9 * s)))
-        chip(int(48 * s), int(48 * s), label, _CYAN)
     elif technique == "sound_design_hits":
-        base_y = int(h * 0.78)
+        base_y = int(h * 0.62)
         for i in range(22):
             x = int(w * 0.08) + i * int(38 * s)
             amp = int((36 + 96 * abs(math.sin(i * 2.1))) * s)
             d.rounded_rectangle([x, base_y - amp, x + int(18 * s),
                                  base_y + amp], int(9 * s),
                                 fill=_ORANGE if i % 4 == 0 else _CYAN)
-        chip(int(w * 0.08), int(h * 0.12), title, _YELLOW)
     else:  # 未知學入技巧：畫標題 chip，不空殼
-        chip(int(48 * s), int(48 * s), title, _YELLOW)
+        chip(int(w * 0.38), int(h * 0.42), disp, _YELLOW)
 
 
 def apply_v2_overlay_image(img, technique, scene=None):
@@ -383,6 +415,35 @@ def apply_v2_overlay_image(img, technique, scene=None):
     ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     scene = scene or {}
+    if (scene.get("presentation") or scene.get("presentation_spec")
+            or scene.get("_base_has_content")):
+        # base 已是簡報/圖卡（標題+數字都在畫面上）：overlay 只做
+        # 強調 accent，不重畫標題/數字/卡片（2026-12-23 多幕重疊
+        # 根因）。技巧差異以顏色/徽章符號/框型呈現，避開標題帶、
+        # 主播與字幕區。
+        palette = (_CYAN, _ORANGE, _YELLOW, _GREEN, _RED)
+        col = palette[sum(technique.encode()) % len(palette)]
+        m, ln, wd = int(30 * s), int(110 * s), max(3, int(7 * s))
+        for x, y, dx, dy in ((m, int(h * 0.20), 1, 1),
+                             (w - m, int(h * 0.20), -1, 1),
+                             (m, int(h * 0.80), 1, -1),
+                             (w - m, int(h * 0.80), -1, -1)):
+            d.line([(x, y), (x + dx * ln, y)], fill=col, width=wd)
+            d.line([(x, y), (x, y + dy * ln)], fill=col, width=wd)
+        symbols = {"gauge": "12", "chart": "%", "tug": "VS",
+                   "badge": "!", "wave": "~", "rail": ">",
+                   "callout": "?", "highlight": "*", "curve": "/",
+                   "ring": "o", "board": "#", "card": "="}
+        sym = next((v for k, v in symbols.items() if k in technique), "!")
+        r = int(52 * s); cx, cy = w - r - int(44 * s), int(h * 0.27)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col,
+                  outline=_DARK, width=max(3, int(5 * s)))
+        d.text((cx, cy), sym, fill=(15, 23, 42, 255),
+               font=_font(int(52 * s)), anchor="mm")
+        d.rounded_rectangle([int(w * 0.36), int(h * 0.795),
+                             int(w * 0.64), int(h * 0.795) + int(14 * s)],
+                            int(7 * s), fill=col)
+        return Image.alpha_composite(base, ov).convert(img.mode)
 
     if technique == "v2_canvas_30fps_scene":
         # 動態框角標 + 速度線（Canvas 場景感，不遮內容中心）
@@ -397,7 +458,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                    fill=_ORANGE, width=max(2, int(4 * s)))
     elif technique == "v2_banter_listener_badge":
         # 聽者反應漫畫徽章（右上，不換主播、不遮字幕）
-        r = int(64 * s); cx, cy = w - r - int(36 * s), r + int(36 * s)
+        r = int(64 * s); cx, cy = w - r - int(36 * s), int(h * 0.27)
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=_YELLOW,
                   outline=_DARK, width=max(3, int(5 * s)))
         d.text((cx, cy), "!", fill=(20, 20, 20, 255),
@@ -411,27 +472,36 @@ def apply_v2_overlay_image(img, technique, scene=None):
                   fill=_CYAN if i % 2 == 0 else _ORANGE,
                   width=max(3, int(6 * s)))
     elif technique == "v2_wordboundary_highlight":
-        # 逐字同步關鍵詞高亮條（頂部，數字來自 scene 已查證值）
-        v = _scene_value(scene)
-        label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "關鍵數字")[:18]
-        bh = int(76 * s)
-        d.rounded_rectangle([int(36 * s), int(30 * s),
-                             int(w * 0.62), int(30 * s) + bh],
-                            int(18 * s), fill=_DARK)
-        d.rounded_rectangle([int(52 * s), int(44 * s),
-                             int(w * 0.30), int(30 * s) + bh - int(14 * s)],
+        # 逐字同步關鍵詞高亮條（中央帶，避標題帶；顯示值用
+        # rows display 帶單位，不裸數字截斷）
+        rows = merged_scene_rows(scene)
+        label = str((rows[0].get("label") if rows else "") or "")[:14]
+        disp = str((rows[0].get("display") if rows else "") or "")[:16]
+        if not label or not disp:
+            import re as _re
+            _text = str(scene.get("text") or "")
+            _m = _re.search(r"\d[\d,]*\.?\d*\s*(?:%|萬顆|億美元|度|顆|家)?",
+                            _text)
+            if not disp and _m:
+                disp = _m.group(0).replace(" ", "")
+            if not label:
+                label = (_re.split(r"[，。；]", _text)[0][:12]
+                         or str(scene.get("slide_title") or "關鍵數字")[:12])
+        y = int(h * 0.40); bh = int(96 * s)
+        x0, x1 = int(w * 0.22), int(w * 0.78)
+        d.rounded_rectangle([x0, y, x1, y + bh], int(18 * s), fill=_DARK)
+        d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
+                             x0 + int(w * 0.28), y + bh - int(16 * s)],
                             int(10 * s), fill=_YELLOW)
-        d.text((int(66 * s), int(30 * s) + bh // 2), label,
-               fill=(20, 20, 20, 255), font=_font(int(40 * s)),
+        d.text((x0 + int(32 * s), y + bh // 2), label,
+               fill=(20, 20, 20, 255), font=_font(int(42 * s)),
                anchor="lm")
-        if v is not None:
-            d.text((int(w * 0.33), int(30 * s) + bh // 2),
-                   f"{v:,.0f}", fill=_WHITE, font=_font(int(44 * s)),
-                   anchor="lm")
+        if disp:
+            d.text((x0 + int(w * 0.31), y + bh // 2), disp, fill=_WHITE,
+                   font=_font(int(48 * s)), anchor="lm")
     elif technique == "v2_surge_chart":
         # surge 上衝折線箭頭（底部帶，不冒充真實走勢，純動態強調）
-        y0 = h - int(150 * s)
+        y0 = int(h * 0.72)
         pts = [(int(w * x), y0 - int(h * y)) for x, y in
                ((0.06, 0.0), (0.22, 0.03), (0.38, 0.015),
                 (0.54, 0.07), (0.70, 0.11))]
@@ -443,7 +513,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique == "v2_fear_gauge":
         # 恐懼貪婪儀表：只有 scene 帶 0-100 查證值才畫指針與數字
         v = _scene_value(scene, 0, 100)
-        r = int(150 * s); cx, cy = w - r - int(48 * s), r + int(70 * s)
+        r = int(150 * s); cx, cy = w - r - int(90 * s), int(h * 0.42)
         d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360,
                    fill=_DARK)
         for i, col in enumerate((_RED, _ORANGE, _YELLOW, _GREEN)):
@@ -460,7 +530,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                    font=_font(int(56 * s)), anchor="mm")
     elif technique == "v2_etf_tugofwar":
         # ETF 拉鋸雙向條（方向感強調，長度不代表未查證金額）
-        y = int(h * 0.86); bh = int(44 * s); mid = w // 2
+        y = int(h * 0.70); bh = int(44 * s); mid = w // 2
         d.rounded_rectangle([int(w * 0.08), y, mid, y + bh],
                             int(12 * s), fill=_RED)
         d.rounded_rectangle([mid, y, int(w * 0.92), y + bh],
@@ -473,7 +543,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique == "v2_crosstalk_rhythm":
         # 相聲節奏：逗哏/捧哏雙氣泡（左上，不遮字幕）
         for i, (txt, col) in enumerate((("逗哏", _CYAN), ("捧哏", _ORANGE))):
-            x = int(44 * s) + i * int(190 * s); y = int(40 * s)
+            x = int(w * 0.36) + i * int(190 * s); y = int(h * 0.30)
             d.rounded_rectangle([x, y, x + int(164 * s),
                                  y + int(74 * s)], int(34 * s), fill=col)
             d.text((x + int(82 * s), y + int(37 * s)), txt,
@@ -481,7 +551,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                    anchor="mm")
     elif technique == "v2_procedural_sfx_wave":
         # 程序化音效聲波條（視覺落點；音效本體走 media/audio SFX bank）
-        base_y = h - int(120 * s)
+        base_y = int(h * 0.68)
         for i in range(18):
             x = int(w * 0.06) + i * int(34 * s)
             amp = int((30 + 70 * abs(math.sin(i * 1.7))) * s)
@@ -495,8 +565,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
                             outline=_ORANGE, width=max(4, int(8 * s)))
     elif technique == "v2_laomo_gesture_tvcard":
         # 老莫動態電視卡框（整幅片段不去背，只加 TV 卡邊框強調）
-        x0, y0 = int(w * 0.58), int(h * 0.08)
-        x1, y1 = w - int(48 * s), int(h * 0.52)
+        x0, y0 = int(w * 0.58), int(h * 0.28)
+        x1, y1 = w - int(90 * s), int(h * 0.66)
         d.rounded_rectangle([x0, y0, x1, y1], int(24 * s),
                             outline=_CYAN, width=max(4, int(8 * s)))
         d.rounded_rectangle([x0, y0, x0 + int(220 * s),
@@ -521,15 +591,15 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique == "v2_editorial_callout":
         label = str(scene.get("slide_title") or scene.get("title_zh")
                     or "編輯註解")[:20]
-        x0, y0 = int(w*0.05), int(h*0.16)
-        x1, y1 = int(w*0.46), y0 + int(120*s)
+        x0, y0 = int(w*0.14), int(h*0.30)
+        x1, y1 = int(w*0.52), y0 + int(120*s)
         d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
                             outline=_YELLOW, width=max(3, int(5*s)))
-        d.line([(x1, (y0+y1)//2), (int(w*0.62), int(h*0.42))],
+        d.line([(x1, (y0+y1)//2), (int(w*0.66), int(h*0.52))],
                fill=_YELLOW, width=max(3, int(6*s)))
         r = int(14*s)
-        d.ellipse([int(w*0.62)-r, int(h*0.42)-r, int(w*0.62)+r,
-                   int(h*0.42)+r], fill=_YELLOW)
+        d.ellipse([int(w*0.66)-r, int(h*0.52)-r, int(w*0.66)+r,
+                   int(h*0.52)+r], fill=_YELLOW)
         d.text((x0+int(28*s), (y0+y1)//2), label, fill=_WHITE,
                font=_font(int(44*s)), anchor="lm")
     elif technique == "v2_frontier_curve":
@@ -548,12 +618,13 @@ def apply_v2_overlay_image(img, technique, scene=None):
                     or "本章重點")[:16]
         d.rectangle([0, 0, w, max(4, int(6*s))], fill=_CYAN)
         d.rectangle([0, 0, int(w*0.38), max(4, int(6*s))], fill=_YELLOW)
-        d.rounded_rectangle([int(40*s), int(28*s),
-                             int(40*s)+int(34*s)*len(label)+int(48*s),
-                             int(92*s)], int(14*s), fill=_DARK,
+        _tw = d.textbbox((0, 0), label, font=_font(int(40*s)))[2]
+        d.rounded_rectangle([int(w*0.38), int(h*0.26),
+                             int(w*0.38)+_tw+int(56*s),
+                             int(h*0.26)+int(76*s)], int(14*s), fill=_DARK,
                             outline=_CYAN, width=max(2, int(3*s)))
-        d.text((int(64*s), int(60*s)), label, fill=_WHITE,
-               font=_font(int(40*s)), anchor="lm")
+        d.text((int(w*0.38)+int(28*s), int(h*0.26)+int(38*s)), label,
+               fill=_WHITE, font=_font(int(40*s)), anchor="lm")
 
     elif technique in ("v2_sol_chapter_divider", "v2_sol_quote_card",
                        "v2_sol_cycle_chart", "v2_sol_etf_flows",
@@ -571,7 +642,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
             d.text((int(w*0.16), int(h*0.50)), label, fill=_WHITE,
                    font=_font(int(56*s)), anchor="lm")
         elif technique == "v2_sol_quote_card":
-            x0, y0, x1, y1 = int(w*0.08), int(h*0.18), int(w*0.92), int(h*0.52)
+            x0, y0, x1, y1 = int(w*0.14), int(h*0.30), int(w*0.86), int(h*0.62)
             d.rounded_rectangle([x0, y0, x1, y1], int(24*s), fill=_DARK,
                                 outline=_CYAN, width=max(3, int(5*s)))
             d.text(((x0+x1)//2, (y0+y1)//2), label, fill=_WHITE,
@@ -596,13 +667,18 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 x = int(w*(0.12+0.19*i)); r = int(20*s)
                 d.ellipse([x-r, y-r, x+r, y+r], fill=_YELLOW, outline=_DARK,
                           width=max(2, int(4*s)))
-            d.text((int(w*0.08), int(h*0.48)), label, fill=_WHITE,
+            d.text((int(w*0.14), int(h*0.42)), label, fill=_WHITE,
                    font=_font(int(48*s)), anchor="lm")
 
     elif technique in ("v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk"):
         # Cycle 5 v5 手法通用化：數字只用 scene 查證值
         label = str(scene.get("slide_title") or scene.get("title_zh") or "證據")[:24]
         if technique == "v2_psychology_gauge":
+            # 深色面板襯底：白字在淺色簡報底上不可見（scene6）
+            d.rounded_rectangle([int(w*0.10), int(h*0.28),
+                                 int(w*0.90), int(h*0.78)],
+                                int(24*s), fill=(7, 17, 34, 232),
+                                outline=_CYAN, width=max(3, int(5*s)))
             v = _scene_value(scene, 0, 100)
             cx, cy, r = int(w*0.30), int(h*0.62), int(190*s)
             d.arc([cx-r, cy-r, cx+r, cy+r], 180, 360, fill=_CYAN, width=max(4,int(14*s)))
@@ -612,7 +688,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 d.text((cx, cy+int(70*s)), f"{v:.0f}", fill=_WHITE, font=_font(int(72*s)), anchor="mm")
             d.text((int(w*0.62), int(h*0.50)), label, fill=_WHITE, font=_font(int(52*s)), anchor="lm")
         elif technique == "v2_evidence_board":
-            x0,y0,x1,y1=int(w*0.08),int(h*0.14),int(w*0.92),int(h*0.72)
+            x0,y0,x1,y1=int(w*0.14),int(h*0.28),int(w*0.86),int(h*0.74)
             d.rounded_rectangle([x0,y0,x1,y1],int(20*s),fill=(20,16,12,225),outline=_ORANGE,width=max(3,int(5*s)))
             for i in range(3):
                 px=int(w*(0.22+0.28*i)); py=int(h*0.30)
@@ -620,7 +696,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 if i<2: d.line([(px,py),(int(w*(0.50+0.28*i)),py)],fill=_YELLOW,width=max(2,int(4*s)))
             d.text(((x0+x1)//2,int(h*0.58)),label,fill=_WHITE,font=_font(int(54*s)),anchor="mm")
         else:  # laomo desk: TV frame inset, whole clip, no keying
-            x0,y0,x1,y1=int(w*0.52),int(h*0.12),int(w*0.94),int(h*0.62)
+            x0,y0,x1,y1=int(w*0.52),int(h*0.28),int(w*0.90),int(h*0.68)
             d.rounded_rectangle([x0,y0,x1,y1],int(18*s),fill=_DARK,outline=_CYAN,width=max(4,int(8*s)))
             d.rectangle([x0+int(28*s),y0+int(28*s),x1-int(28*s),y1-int(28*s)],outline=_WHITE,width=max(2,int(3*s)))
             d.text(((x0+x1)//2,(y0+y1)//2),label,fill=_WHITE,font=_font(int(48*s)),anchor="mm")
@@ -653,7 +729,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 if i < len(years):
                     d.text((x,y-int(90*s)),years[i][:10],fill=_YELLOW if now else _WHITE,font=_font(int(44*s)),anchor="mm")
                 r=int(18*s); d.ellipse([x-r,y-r,x+r,y+r],fill=_YELLOW if now else _CYAN,outline=_DARK,width=max(2,int(4*s)))
-            d.text((int(w*0.50),int(h*0.22)),label,fill=_WHITE,font=_font(int(52*s)),anchor="mm")
+            d.rounded_rectangle([int(w*0.30),int(h*0.24),int(w*0.70),int(h*0.24)+int(84*s)],int(16*s),fill=_DARK)
+            d.text((int(w*0.50),int(h*0.24)+int(42*s)),label,fill=_WHITE,font=_font(int(52*s)),anchor="mm")
     elif technique in LEARNED_OVERLAY_TECHNIQUES:
         _draw_learned_overlay(d, technique, scene, w, h, s)
     elif technique in ("v2_cw_protection_boundary", "v2_cw_address_anatomy",
@@ -661,7 +738,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
         # 冷錢包概念圖（981fc65）：只畫概念，數字只用 scene 查證值，
         # 原 visuals 的未查證統計（83%/99% 等）不移植上片。
         label = str(scene.get("slide_title") or scene.get("title_zh") or "冷錢包安全")[:24]
-        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+        d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
+        d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
         if technique == "v2_cw_protection_boundary":
             for i, (t_, c_) in enumerate((("熱錢包\n日常小額", _RED),
@@ -695,7 +773,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                                  font=_font(int(54*s)), anchor="mm", align="center")
         v = _scene_value(scene)
         if v is not None:
-            d.text((int(w*0.50), int(h*0.84)), f"{v:g}", fill=_YELLOW,
+            d.text((int(w*0.50), int(h*0.76)), f"{v:g}", fill=_YELLOW,
                    font=_font(int(56*s)), anchor="mm")
 
     elif technique in ("v2_macro_contagion", "v2_leverage_decay",
@@ -704,7 +782,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
         # 原模板示範數字不移植上片。
         label = str(scene.get("slide_title") or scene.get("title_zh")
                     or "市場機制")[:24]
-        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+        d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
+        d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
         if technique == "v2_macro_contagion":
             nodes = ("東京\n日圓利差", "華盛頓\n美債殖利率", "幣圈\n24H清算")
@@ -733,7 +812,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 d.line(pts, fill=col, width=max(3, int(7*s)))
             d.text((int(w*0.14), int(h*0.34)), "1x 現貨", fill=_GREEN,
                    font=_font(int(46*s)), anchor="lm")
-            d.text((int(w*0.14), int(h*0.82)), "槓桿震盪耗損", fill=_RED,
+            d.text((int(w*0.14), int(h*0.74)), "槓桿震盪耗損", fill=_RED,
                    font=_font(int(46*s)), anchor="lm")
         else:
             rows_ = ("散戶止損簇", "演算法訂單流", "造市商帳本")
@@ -747,14 +826,15 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        font=_font(int(46*s)), anchor="mm")
         v = _scene_value(scene)
         if v is not None:
-            d.text((int(w*0.50), int(h*0.90)), f"{v:g}", fill=_YELLOW,
+            d.text((int(w*0.50), int(h*0.76)), f"{v:g}", fill=_YELLOW,
                    font=_font(int(52*s)), anchor="mm")
 
     elif technique in ("v2_expectation_flip", "v2_stablecoin_ebb_tide"):
         # Cycle 8 v8（4f78787）：概念圖，數字只用 scene 查證值。
         label = str(scene.get("slide_title") or scene.get("title_zh")
                     or "市場機制")[:24]
-        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+        d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
+        d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
         if technique == "v2_expectation_flip":
             for i, (t_, col) in enumerate((("大家的直覺", _CYAN),
@@ -784,7 +864,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        fill=col, font=_font(int(44*s)), anchor="lm")
         v = _scene_value(scene)
         if v is not None:
-            d.text((int(w*0.50), int(h*0.88)), f"{v:g}", fill=_YELLOW,
+            d.text((int(w*0.50), int(h*0.76)), f"{v:g}", fill=_YELLOW,
                    font=_font(int(52*s)), anchor="mm")
 
     return Image.alpha_composite(base, ov).convert(img.mode)

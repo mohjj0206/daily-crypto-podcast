@@ -256,6 +256,16 @@ def _daily_thumb_hook(mdata, sdata):
         sdata.get("ai_title"),
         first_slide.get("title"),
     )
+    # 衝突數字對（包裝單一領題）：投影片標題裡帶複合單位的大數字
+    # （如 561萬顆BTC暴露）作第二行，不讓縮圖只有標題無數字對
+    # （2026-12-23 縮圖下半空白、無 561 萬）。
+    _conflict_line = ""
+    for _d in (sdata.get("slide_news_details") or []):
+        _st = str(_d.get("slide_title") or "") if isinstance(_d, dict) else ""
+        _m = re.search(r"\d[\d,]*\s*(?:萬顆|億美元|萬美元|億顆|%)", _st)
+        if _m and len(_compact_thumb_text(_st)) <= 14:
+            _conflict_line = _compact_thumb_text(_st)
+            break
     for candidate in candidates:
         title = re.sub(r"^【幣看(?:趨勢|深潛)】\s*", "", str(candidate or "")).strip()
         title = re.sub(r"\s*\([^)]*\)\s*$", "", title).strip()
@@ -266,14 +276,18 @@ def _daily_thumb_hook(mdata, sdata):
             # short enough to read at mobile size; BTC/FNG/price stay in badges.
             compact = _compact_thumb_text(title)
             if 5 <= len(compact) <= 16:
-                return compact
+                return (compact + " " + _conflict_line
+                        if _conflict_line and _conflict_line not in compact
+                        else compact)
             if len(compact) < 5:
                 continue
             # P0：超過 16 字不直接砍到一半。先找完整子句；找不到就改用數據兜底，
             # 不要讓「在極度恐慌FNG 5與近30日現貨」這種沒結論的片段上線。
             clause = _clause_thumb_hook(title)
             if clause:
-                return clause
+                return (clause + " " + _conflict_line
+                        if _conflict_line and _conflict_line not in clause
+                        else clause)
             data_hook = _data_thumb_hook(mdata)
             if data_hook:
                 return data_hook
@@ -477,8 +491,13 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
     if avatar_box and not background_applied and os.path.exists(_avatar_src):
         left, top, box_w, box_h = avatar_box
         with Image.open(_avatar_src) as avatar:
-            avatar = avatar.convert("RGBA").resize((box_w, box_h), Image.LANCZOS)
-            image.paste(avatar, (left, top), avatar)
+            # contain＋內縮：貓耳不被框裁掉（2026-12-23 縮圖）
+            avatar = ImageOps.contain(
+                avatar.convert("RGBA"), (box_w - 32, box_h - 32),
+                Image.LANCZOS)
+            image.paste(avatar,
+                        (left + (box_w - avatar.width) // 2,
+                         top + (box_h - avatar.height) // 2), avatar)
         draw.rounded_rectangle(
             (left - 8, top - 8, left + box_w + 8, top + box_h + 8),
             radius=28, outline="#f59e0b", width=8,

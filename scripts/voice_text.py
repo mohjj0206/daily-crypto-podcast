@@ -293,10 +293,13 @@ def sanitize_text(text, normalize_numerals=True, for_display=False):
     cleaned = _WRONG_DOG_NAME.sub("比特汪", cleaned)
     cleaned = re.sub(r"\bHODLers?\b", "長期持有者", cleaned, flags=re.I)
     cleaned = re.sub(r"\bHODL\b", "長期持有", cleaned, flags=re.I)
-    for term in sorted(EXCLUDED_PLATFORMS, key=len, reverse=True):
-        if term.lower() in {"hodl", "hodler", "ai"}:
-            continue
-        cleaned = re.sub(re.escape(term), "公開資訊", cleaned, flags=re.I)
+    if not for_display:
+        # 顯示文字（字幕/投影片）保留劇本實名：把 Coinbase/Kraken
+        # 洗成「公開資訊 公開資訊」與口播不符（2026-12-23 scene8）。
+        for term in sorted(EXCLUDED_PLATFORMS, key=len, reverse=True):
+            if term.lower() in {"hodl", "hodler", "ai"}:
+                continue
+            cleaned = re.sub(re.escape(term), "公開資訊", cleaned, flags=re.I)
     if not for_display:
         # 純發音規則：只在口播文字套用，顯示文字（display_text）跳過。
         cleaned = re.sub(r"(?<![A-Za-z])AI(?![A-Za-z])", "自動化", cleaned)
