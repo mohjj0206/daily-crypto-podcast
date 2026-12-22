@@ -189,8 +189,29 @@ class OrchestratorGateTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"TEST_MODE": "1"}):
                 require_publish_ready(report_path, pipeline="daily")
 
-    def test_any_not_checked_dimension_blocks_publish(self):
-        # 非舊核心白名單維度（visual_motion_diversity）not_checked 也擋。
+    def test_not_checked_blocks_publish_without_evidence(self):
+        # 非核心量測維度 not_checked 且無逐幕證據：不得裸 publish。
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "qa.json")
+            manifest = _clean_manifest()
+            manifest["output_validation"]["main"][
+                "production_quality_audit"] = {
+                    "status": "partial",
+                    "not_checked_dimensions": ["visual_motion_diversity"],
+                    "dimensions": {
+                        "visual_motion_diversity": {"status": "not_checked"}},
+                    "findings": [],
+                }
+            report = update_production_qa_report(
+                _write_manifest(directory, manifest),
+                output_path=report_path,
+                integrity_path=os.path.join(directory, "missing.json"))
+            self.assertFalse(report["publish_ready"])
+            codes = [f["code"] for f in report["hard_failures"]]
+            self.assertIn("qa_dimensions_not_checked", codes)
+
+    def test_core_not_checked_blocks_even_with_evidence(self):
+        # 核心維度（ending_cta）not_checked：證據清單也不能替代，永遠擋。
         with tempfile.TemporaryDirectory() as directory:
             report_path = os.path.join(directory, "qa.json")
             manifest = _clean_manifest(
@@ -198,9 +219,9 @@ class OrchestratorGateTests(unittest.TestCase):
             manifest["output_validation"]["main"][
                 "production_quality_audit"] = {
                     "status": "partial",
-                    "not_checked_dimensions": ["visual_motion_diversity"],
+                    "not_checked_dimensions": ["ending_cta"],
                     "dimensions": {
-                        "visual_motion_diversity": {"status": "not_checked"}},
+                        "ending_cta": {"status": "not_checked"}},
                     "findings": [],
                 }
             report = update_production_qa_report(
