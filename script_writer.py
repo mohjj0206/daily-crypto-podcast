@@ -16,6 +16,7 @@ from scripts.narration_rules import (
     BEGINNER_FRIENDLY_RULE,
     SELF_LEARNING_RULE,
     SUBSCRIBE_CTA_RULE,
+    check_subscribe_cta,
     check_counterpoint,
     check_hook_formula,
     check_invalidation_condition,
@@ -645,9 +646,14 @@ def build_packaging_check(title, full_script, selection=None):
     opening_structure = check_opening_evidence_structure(full_script)
     invalidation = check_invalidation_condition(full_script)
     counterpoint = check_counterpoint(full_script)
+    # 訂閱 CTA 次數生產接線（2026-12-22 下午審計：check_subscribe_cta
+    # 原本只有測試呼叫，長片 2-3 次規則寫進 prompt 卻從未在成品稿
+    # 核對）。警告級：進 growth_warnings，不阻擋發布。
+    subscribe_cta = check_subscribe_cta(full_script)
     growth_warnings = [r["reason"] for r in (
         frontload, opening_first, hook_check,
-        opening_structure, invalidation, counterpoint) if not r["ok"]]
+        opening_structure, invalidation, counterpoint,
+        subscribe_cta) if not r["ok"]]
     return {
         "title": title,
         "title_chars": title_chars,
@@ -659,6 +665,7 @@ def build_packaging_check(title, full_script, selection=None):
         "opening_evidence_structure": opening_structure,
         "invalidation_condition": invalidation,
         "counterpoint": counterpoint,
+        "subscribe_cta": subscribe_cta,
         "growth_warnings": growth_warnings,
         "brand_prefix": f"【{BRAND_NAME}】",
         "series_subtitle": DAILY_SERIES_SUBTITLE,
