@@ -1,0 +1,467 @@
+{
+  "title": "9家機構聯手防量子！以太幣先換鎖，比特幣呢？ (2026年12月23日)",
+  "date": "2026-12-23",
+  "youtube_title": "9家機構聯手防量子！以太幣先換鎖，比特幣呢？ (2026年12月23日)",
+  "youtube_description": "9家機構聯手防量子！以太幣先換鎖，比特幣呢？ (2026年12月23日)\n\n資料來源：\n- BitMine Post-Quantum Institutional Alliance, 9 members incl BNY/Coinbase/Kraken, announced Dec 22 2026 (PRNewswire/CoinMarketCap Dec 22)\n- Glassnode: quantum-exposed BTC supply 5.61M (27.9%) as of Dec 20, down 1.6M since end-Nov (CoinMarketCap Dec 22)\n- BTC $45,573 +1.81% 24h, ETH $1,481 +0.41% 24h, Binance snapshot 2026-12-22 20:25 UTC (Finnhub); Fear&Greed alternative.me 12, CMC 7, Dec 22\n- Strategy bought 1,500 BTC for $68.3M Dec 14-20, holdings 855,000 BTC (Dec 21 filing via CoinMarketCap); US spot BTC ETF -$216.7M Dec 21, Dec ~-$1.9B, ETH ETF +$26.6M 3rd day (SoSoValue via Cointelegraph Dec 22)\n- Nov PCE Dec 23 13:30 UTC, core expected +0.2% m/m after 3x+0.3%; Chair Kevin Warsh Dec 9 hike to 4.00-4.25%, breadth 52% of 199 components >3% (Cointelegraph/AInvest Dec 22); Deribit Dec 25 expiry ~$9.5B, puts 88,700->~75,000 BTC, hedges cut 15% (CoinMarketCap Dec 22)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "9家機構聯手防量子！",
+  "shorts_hook_sub": "以太幣先換鎖，比特幣呢？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "9家機構聯手防量子",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "BTC 45,573，ETH 1,481",
+        "line2": "BTC 45,573美元，24小時漲1.81%"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "後量子機構聯盟",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "聯盟不是升級本身",
+        "line2": "公告未給完成期限與預算"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "561萬顆BTC暴露",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "一家買，ETF在走",
+        "line2": "Strategy一週買1,500顆BTC，花6,830萬美元"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "清算1.74億美元",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "今晚9點30分PCE",
+        "line2": "11月核心PCE預期月增0.2%"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "聖誕到期約95億美元",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "24小時盯三件事",
+        "line2": "核心PCE是否守住月增0.2%"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.23",
+        "headline": "保管功課",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.23",
+        "line1": "你先盯哪一個？",
+        "line2": "9家聯盟換鎖進度"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "9家機構昨天聯手組了一個聯盟，專門幫以太幣換上抗量子電腦的鎖。可是比特幣這邊，截至12月20日還有561萬顆、占供應量27.9%，被認為暴露在潛在量子攻擊之下。"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，一邊在換鎖，一邊還有561萬顆的鑰匙孔露在外面？那我手上的幣，現在到底要不要搬？"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天就看三個數字回答你：聯盟到底做什麼、561萬顆是什麼意思、還有一般持有者現在要不要動。"
+    },
+    {
+      "id": "b04",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "先說好，聽到量子就把幣亂搬去陌生網站，那不是換鎖，那是把鑰匙交給小偷。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先看盤面。12月23日凌晨4點25分台北時間的快照，比特幣45,573美元，24小時漲1.81%，重新站回4萬5千美元上方；以太幣1,481美元，24小時漲0.41%。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "整個加密市場總市值約1.67兆美元，12月22日大致持平。價格小反彈，氣氛卻還在冰點。"
+    },
+    {
+      "id": "b07",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "Alternative.me恐懼與貪婪指數12月22日是12，CoinMarketCap自己的指數是7，兩個來源數字不同，但都叫極度恐懼。"
+    },
+    {
+      "id": "b08",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "喵，溫度計兩支，一支12度一支7度，結論一樣：出門要穿外套，不用吵哪支比較準。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "主角來了。12月22日，以太幣財庫公司BitMine宣布成立後量子機構聯盟，成員加上它自己一共9家，包括紐約梅隆銀行、Coinbase、Kraken、BitGo和Fireblocks。"
+    },
+    {
+      "id": "b10",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "它們要做的事很具體：幫機構保管平台準備好，讓以太幣驗證者能換上抗量子、也抗人工智慧破解的新金鑰，新節點直接用、舊節點升級。"
+    },
+    {
+      "id": "b11",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "BitMine的質押平台MAVAN負責帶頭做驗證者準備。執行董事長湯姆・李說，他們預期以太幣會在所謂的量子日之前，就完成抗量子強化。"
+    },
+    {
+      "id": "b12",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "汪，9家一起換鎖，聽起來很威。但這種聯盟我們每天幫你追進度，訂閱就不會只看到新聞標題、漏掉後續有沒有真的落地。"
+    },
+    {
+      "id": "b13",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "但要潑一點冷水：這是準備聯盟，不是升級本身。公告沒有給完成期限，也沒有公布預算，成員要做多少，也還沒有明細。"
+    },
+    {
+      "id": "b14",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "以太幣核心開發者12月22日選了名為PQ Orbit的設計，準備用在之後的升級上，可是那次升級同樣還沒有日期。"
+    },
+    {
+      "id": "b15",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "所以一般以太幣持有者現在不用做任何事，不用換錢包、不用點任何連結，更不用把助記詞打進自稱升級的網站。"
+    },
+    {
+      "id": "b16",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "喵，真正的升級要你動手時，會是全網公開的流程；私訊你叫你先升級的，九成是詐騙先升級了話術。"
+    },
+    {
+      "id": "b17",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "那比特幣的561萬顆是怎麼回事？鏈上數據公司Glassnode說，截至12月20日，暴露在潛在量子攻擊下的比特幣有561萬顆，占供應量27.9%。"
+    },
+    {
+      "id": "b18",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "好消息是，這個數字從11月底以來已經減少160萬顆，代表不少持有者把幣移離了公開金鑰暴露的地址。"
+    },
+    {
+      "id": "b19",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "暴露不等於明天就被偷。意思是這些地址的公開金鑰已經露出來，未來如果量子電腦強到能反推私鑰，它們會排在風險隊伍前面。"
+    },
+    {
+      "id": "b20",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "汪，就像鑰匙孔被拍照存檔，現在還打不開，但你不會希望照片一直掛在門口。"
+    },
+    {
+      "id": "b21",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "資金面出現很有趣的對比。Strategy公司12月14日到20日又買了1,500顆比特幣，花了6,830萬美元，平均每顆45,551美元，總持倉來到855,000顆。"
+    },
+    {
+      "id": "b22",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "可是美國比特幣現貨ETF在12月21日星期一淨流出約2.17億美元，12月累計淨流出已經接近19億美元，機構的錢還在往外走。"
+    },
+    {
+      "id": "b23",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "以太幣ETF反而連續第三個交易日淨流入，12月21日流入2,660萬美元，三天合計約1.19億美元。"
+    },
+    {
+      "id": "b24",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "喵，一家公司逆勢買1,500顆，ETF那邊一天走2.17億美元。誰比較大聲不用猜，量級就擺在那裡，別把買進新聞講成全面反轉。"
+    },
+    {
+      "id": "b25",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "槓桿面，截至12月22日晚間的24小時，全市場約1.74億美元槓桿部位被清算，其中多單約1.14億美元、空單約6,000萬美元。"
+    },
+    {
+      "id": "b26",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "多單被清得比空單多，代表搶反彈的人還是比較容易被甩下車。比特幣資金費率平均每8小時約正0.0044%，不算過熱。"
+    },
+    {
+      "id": "b27",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "資金費率是多空互相付的租金，數字小，代表槓桿情緒沒有擠成一團，比較像大家在門口探頭。"
+    },
+    {
+      "id": "b28",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "汪，探頭可以，整隻狗撲進去開槓桿就不行。聖誕週流動性薄，插針專門修理撲太快的人。"
+    },
+    {
+      "id": "b29",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "今晚有大事。台北時間12月23日晚間9點30分，美國公布11月個人消費支出物價指數，也就是PCE，這是聯準會最盯的通膨指標。"
+    },
+    {
+      "id": "b30",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "市場預期11月核心PCE月增0.2%，比前三個月每個月0.3%慢一點。聯準會主席華許12月9日才帶著委員會全票升息到4%到4.25%。"
+    },
+    {
+      "id": "b31",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "華許看通膨不只看總數，他說199個PCE項目裡，有52%過去一年漲超過3%，疫情前二十年平均只有32%，所以他不敢太早鬆手。"
+    },
+    {
+      "id": "b32",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "喵，今晚數字如果比0.2%熱，明年1月再升息的壓力就變大；如果降溫，也別急著開香檳，華許看的是整片森林，不是單一棵樹。"
+    },
+    {
+      "id": "b33",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "再往後兩天，12月25日台北時間下午4點，Deribit比特幣選擇權到期，名目價值約95億美元，那天美國股市休市。"
+    },
+    {
+      "id": "b34",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "有個新變化：12月25日到期的看跌選擇權，從12月19日的約88,700顆降到約75,000顆，交易員把聖誕避險砍了約15%。"
+    },
+    {
+      "id": "b35",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "避險變少，不代表風險消失，只代表大家願意付的保險費變少了。假期人少，價格跳起來反而更容易衝過頭。"
+    },
+    {
+      "id": "b36",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "汪，今晚PCE、後天到期，兩個時間點都幫你盯著。先訂閱，免得聖誕節只剩自己盯盤，連貓狗吵架都沒得看。"
+    },
+    {
+      "id": "b37",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "未來24小時盯三件事。第一，今晚核心PCE月增是不是守在預期的0.2%；第二，比特幣週線能不能收在4萬5千美元上方；第三，12月22日的ETF流向公布後，比特幣流出有沒有收斂。"
+    },
+    {
+      "id": "b38",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "Wintermute提醒，週線如果收在4萬5千美元下方，4萬美元下方會重新進入討論範圍。這是他們的看法，不是保證。"
+    },
+    {
+      "id": "b39",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "什麼情況會改變我們的定性？PCE降溫、ETF流出收斂、價格站穩4萬5千，三個中兩個，氣氛才算真的鬆動。"
+    },
+    {
+      "id": "b40",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "只中一個，就先當聖誕禮物拆到襪子，開心一下可以，不要當成中樂透。"
+    },
+    {
+      "id": "b41",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "回到量子這條線，一般持有者能做的功課很樸素：不要重複使用同一個收款地址、助記詞離線保管、任何叫你輸入助記詞升級的網站都關掉。"
+    },
+    {
+      "id": "b42",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "我們自己的紀律也不變：長期看比特幣、現貨為主、不開槓桿，跌的時候分批，不因為恐懼指數12就改人生計畫。"
+    },
+    {
+      "id": "b43",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，換鎖是機構在排隊做的工程，我們要做的是別把鑰匙亂放。工程還沒完工，不等於房子今天就會被搬走。"
+    },
+    {
+      "id": "b44",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "汪，我的骨頭地址不公開，助記詞更不公開。誰跟我要，我就先咬他，再報警。"
+    },
+    {
+      "id": "b45",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "最後複習：9家機構組聯盟幫以太幣準備抗量子金鑰，但沒有期限、持有者現在不用動；比特幣還有561萬顆暴露在潛在風險下，不過已比11月底少160萬顆。"
+    },
+    {
+      "id": "b46",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "價格面，比特幣45,573美元、以太幣1,481美元，恐懼指數12；今晚9點30分看PCE，12月25日看約95億美元選擇權到期。"
+    },
+    {
+      "id": "b47",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "你比較在意哪一個：量子換鎖的進度，還是今晚PCE的數字？留言告訴我們你的理由，理由寫得出來，才不是情緒下單。"
+    },
+    {
+      "id": "b48",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "喵，我們會繼續追這9家聯盟有沒有拿出時間表，記得訂閱，明天見。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-23",
+    "slide_count_cache": 12,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
