@@ -253,10 +253,12 @@ class ShortsQaEvidenceTests(unittest.TestCase):
         self.assertEqual(dimensions["visual_asset_diversity"]["status"], "passed")
         self.assertEqual(dimensions["visual_effect_coverage"]["status"], "passed")
         # 量不到／結構上評不了的維度誠實維持 not_checked，不假裝通過：
-        # 版型多樣性與素材來源比例需要多場景、ASR 未啟用。
+        # 版型多樣性與素材來源比例需要多場景。
         self.assertEqual(dimensions["visual_layout_diversity"]["status"], "not_checked")
         self.assertEqual(dimensions["visual_source_mix"]["status"], "not_checked")
-        self.assertEqual(dimensions["final_audio_asr"]["status"], "not_checked")
+        # ASR 由呼叫端依設計停用（Shorts）：not_applicable，與未查區分，
+        # 不得讓 publish gate 把 by-design 停用當缺證據（run 50932873788）。
+        self.assertEqual(dimensions["final_audio_asr"]["status"], "not_applicable")
 
 
 if __name__ == "__main__":
