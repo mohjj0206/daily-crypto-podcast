@@ -138,3 +138,5 @@ evolution_c6 圖標生成示意。
 整幅不去背、不換正式主播；老莫 desk 整幅使用 mask 預設關。
 
 - Cycle 7 (grokbot 855db90, 2026-12-22): BTC/ETH 2027 bottom builders + evolution v7 templates transplanted opt-in; workflow manual-only, pitch +0Hz, laomo pitch-shift removed, btc_eth_2027_bottom images are generated illustration, script claims must be fact-checked before any publish.
+
+- **Cycle 8 v2.8 + Beginner EP04 (grokbot 4f78787, transplanted 2026-12-22)**: `video_engine_v2/evolution_templates_v8.py` (`v2_expectation_flip`, `v2_stablecoin_ebb_tide`, `render_laomo_desk_v8`), `channel_branding.py` fixed brand intro, Beginner EP04 main/shorts builders + script + 8 real MAX UI screenshots (`assets/beginner_ep04/`). Adaptations: workflow manual-only (no push trigger), TTS pitch unified +0Hz, laomo pitch-shift removed, mainland fallback voices removed, new techniques entered overlay rotation pool (verified numbers only), EP04 script claims must be re-verified before any republication. Laomo voice spec rate -8% retained, pitch +0Hz per channel rule.

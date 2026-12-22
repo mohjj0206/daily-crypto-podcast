@@ -144,11 +144,14 @@ LEARNED_TECHNIQUES = {
     "v2_macro_contagion": "v2 全球流動性傳染鏈（東京→華盛頓→幣圈清算概念圖）",
     "v2_leverage_decay": "v2 槓桿波動耗損雙曲線（現貨 vs 槓桿概念圖）",
     "v2_orderflow_ledger": "v2 訂單流帳本（散戶止損→演算法→造市商）",
+    # Cycle 8（grokbot 4f78787）v8 模板，只增不刪全部輪替
+    "v2_expectation_flip": "v2 直覺 vs 現實翻牌反轉卡（反差問句 hook）",
+    "v2_stablecoin_ebb_tide": "v2 BTC×穩定幣雙軌退潮圖（最終值 KPI）",
 }
 
 
 def drawable_overlay_techniques() -> tuple:
-    """真正能在畫面上畫出來的 overlay 技巧（v2 31＋學入 21＝52）。
+    """真正能在畫面上畫出來的 overlay 技巧（v2 33＋學入 21＝54）。
 
     2026-12-22 技巧審計：21 項非 v2 已在 media/v2_overlay 補齊
     可見繪製，不再不可選、也不假記 applied；全部同池輪替。
@@ -270,6 +273,9 @@ def eligible_overlay_techniques(scene=None, spec=None,
             "槓桿", "耗損", "震盪", "波動率")),
         "v2_orderflow_ledger": any(w in text for w in (
             "止損", "訂單流", "造市", "流動性提供")),
+        "v2_expectation_flip": ctx["has_title"] or ctx["has_text"],
+        "v2_stablecoin_ebb_tide": any(w in text for w in (
+            "穩定幣", "USDT", "退潮", "供應")),
         "v2_laomo_gesture_tvcard": laomo,
         "v2_laomo_desk": laomo,
         "v2_shorts_9x16_frame": vertical,

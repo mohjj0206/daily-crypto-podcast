@@ -368,8 +368,54 @@
           "channel": "MagnatesMedia"
         }
       ]
+    },
+    {
+      "cycle": "Cycle 8（2026-12-22 午間場，10 支）",
+      "count": 10,
+      "videos": [
+        {
+          "video_id": "OcKl98ZQbMQ",
+          "channel": "小Lin说"
+        },
+        {
+          "video_id": "I6qldK1jHDE",
+          "channel": "腦哥 Chill塊鏈"
+        },
+        {
+          "video_id": "a2vfElquo-s",
+          "channel": "邦妮區塊鏈 Bonnie Blockchain"
+        },
+        {
+          "video_id": "BCY1YAd-Bvc",
+          "channel": "柴鼠兄弟 ZRBros"
+        },
+        {
+          "video_id": "W8gJGuVwClc",
+          "channel": "一起學投資 | Investors TW"
+        },
+        {
+          "video_id": "QmWyQ-BCD8E",
+          "channel": "How Money Works"
+        },
+        {
+          "video_id": "x30_deipx-w",
+          "channel": "ColdFusion"
+        },
+        {
+          "video_id": "Jz5L3X453Jw",
+          "channel": "PolyMatter"
+        },
+        {
+          "video_id": "gcejYnDV-jM",
+          "channel": "Bloomberg Originals"
+        },
+        {
+          "video_id": "3MYkncyNQbk",
+          "channel": "Coin Bureau"
+        }
+      ]
     }
   ],
-  "total_indexed": 80,
-  "unique_ids": 80
+  "total_indexed": 90,
+  "unique_ids": 90
 }

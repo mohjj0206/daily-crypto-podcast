@@ -1,0 +1,78 @@
+name: Grok Bot — Beginner BTC Course EP04 (MAX Deposit & USDT) Render & QA
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: grokbot-beginner-btc-ep04
+  cancel-in-progress: false
+
+jobs:
+  render-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Checkout feat/vtuber-30fps-engine-v2
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render Beginner BTC EP04 Main Video (1080p30 + Lessons 1-3 Fixed Intro/Outro) & QA
+        run: python3 video_engine_v2/build_beginner_ep04_main.py --workers 4 --out-dir out_beginner_ep04
+      - name: Upload Main QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep04-main-qa
+          path: |
+            out_beginner_ep04/contact_sheet_beginner_ep04.jpg
+            out_beginner_ep04/qa_report_beginner_ep04.json
+            out_beginner_ep04/qa_intro_frame.png
+            out_beginner_ep04/qa_outro_frame.png
+            out_beginner_ep04/chapters_beginner_ep04.json
+          retention-days: 7
+      - name: Upload Main MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep04-main-mp4
+          path: out_beginner_ep04/beginner_btc_ep04_main.mp4
+          retention-days: 7
+
+  render-shorts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout feat/vtuber-30fps-engine-v2
+        uses: actions/checkout@v4
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Render Beginner BTC EP04 Companion Shorts (9:16 1080x1920 @ 30fps) & QA
+        run: python3 video_engine_v2/build_beginner_ep04_shorts.py --out-dir out_beginner_ep04_shorts
+      - name: Upload Shorts QA Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep04-shorts-qa
+          path: |
+            out_beginner_ep04_shorts/contact_sheet_beginner_ep04_shorts.jpg
+            out_beginner_ep04_shorts/qa_report_beginner_ep04_shorts.json
+          retention-days: 7
+      - name: Upload Shorts MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep04-shorts-mp4
+          path: out_beginner_ep04_shorts/beginner_btc_ep04_shorts.mp4
+          retention-days: 7

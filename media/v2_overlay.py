@@ -35,6 +35,8 @@ V2_TECHNIQUES = (
     "v2_cw_signature_types",
     # Cycle 7 (grokbot 855db90): evolution v7 templates
     "v2_macro_contagion", "v2_leverage_decay", "v2_orderflow_ledger",
+    # Cycle 8 (grokbot 4f78787): evolution v8 templates
+    "v2_expectation_flip", "v2_stablecoin_ebb_tide",
 )
 
 # 非 v2 學入技巧（2026-12-22 技巧審計：46 overlay 中 21 非 v2
@@ -746,6 +748,43 @@ def apply_v2_overlay_image(img, technique, scene=None):
         v = _scene_value(scene)
         if v is not None:
             d.text((int(w*0.50), int(h*0.90)), f"{v:g}", fill=_YELLOW,
+                   font=_font(int(52*s)), anchor="mm")
+
+    elif technique in ("v2_expectation_flip", "v2_stablecoin_ebb_tide"):
+        # Cycle 8 v8（4f78787）：概念圖，數字只用 scene 查證值。
+        label = str(scene.get("slide_title") or scene.get("title_zh")
+                    or "市場機制")[:24]
+        d.text((int(w*0.50), int(h*0.16)), label, fill=_WHITE,
+               font=_font(int(52*s)), anchor="mm")
+        if technique == "v2_expectation_flip":
+            for i, (t_, col) in enumerate((("大家的直覺", _CYAN),
+                                           ("鏈上的現實", _YELLOW))):
+                x = int(w*(0.27+0.46*i))
+                d.rounded_rectangle([x-int(300*s), int(h*0.36),
+                                     x+int(300*s), int(h*0.66)],
+                                    int(18*s), fill=_DARK, outline=col,
+                                    width=max(3, int(6*s)))
+                d.text((x, int(h*0.51)), t_, fill=_WHITE,
+                       font=_font(int(52*s)), anchor="mm")
+            d.text((int(w*0.50), int(h*0.51)), "vs", fill=_RED,
+                   font=_font(int(56*s)), anchor="mm")
+        else:
+            import math as _m
+            for lane, (name, col, ph) in enumerate(
+                    (("BTC 價格", _YELLOW, 0.0), ("穩定幣供應", _CYAN, 1.6))):
+                pts = []
+                for i in range(61):
+                    x = w*(0.10+0.80*i/60)
+                    y = h*((0.42+0.22*lane)
+                           - 0.07*_m.sin(i/60*6.28*2+ph)
+                           + (0.05*i/60 if lane else -0.03*i/60))
+                    pts.append((x, y))
+                d.line(pts, fill=col, width=max(3, int(7*s)))
+                d.text((int(w*0.11), int(h*(0.30+0.22*lane))), name,
+                       fill=col, font=_font(int(44*s)), anchor="lm")
+        v = _scene_value(scene)
+        if v is not None:
+            d.text((int(w*0.50), int(h*0.88)), f"{v:g}", fill=_YELLOW,
                    font=_font(int(52*s)), anchor="mm")
 
     return Image.alpha_composite(base, ov).convert(img.mode)

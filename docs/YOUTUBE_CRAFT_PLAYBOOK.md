@@ -460,3 +460,11 @@
   - **正式收編**：Cycle 7 `v2.7` 以 Cycle 6 併入 v2.6 的相同結構收編為 `video_engine_v2/` 選用函式庫（不改動既有正式 builder 與每日工作流）：`video_engine_v2/evolution_templates_v7.py`、`video_engine_v2/scenes_evolution_v7.html`、`video_engine_v2/render_evolution_v7.mjs`。煙霧測試 `python3 -m video_engine_v2.evolution_templates_v7 --out-dir /tmp/evo_v7_smoke` 通過，收編場景與 Pass 2 成片逐幀比對一致。
   - **素材歸檔**：本輪 9 支外部媒體 100% 複用既有 GitHub 素材庫（`new_assets/` 為空），無新生成／補幀素材；`assets/ASSET_CATALOG.json`（493 檔）已涵蓋本輪使用的全部 9 支素材，無需新增條目。
   - **正式收編 Git commit**：`36263df0ba8f38d2eaff038727151a00e7160689`（引擎收編提交，`feat/vtuber-30fps-engine-v2`；本手冊紀錄由後續 docs 提交補入）
+
+
+## Cycle 8 補遺（grokbot 4f78787，2026-12-22 移植）
+
+- `v2_expectation_flip`：觀眾直覺 vs 鏈上現實翻牌反轉卡，hook 先拋反差問句。
+- `v2_stablecoin_ebb_tide`：BTC × 穩定幣供應雙軌退潮圖，連續子段揭示、最終值 KPI 淡入（不從 0 滾動造假感）。
+- 老莫口播慢速沉穩（rate -8%、句尾停頓），pitch 依頻道規則統一 +0Hz、不做音高偏移。
+- 新手課骨架（EP04 驗證）：hook 痛點+承諾 → 固定片頭 10s → STEP 章節卡導航 → 每步結論卡→真截圖 inset+紅框→雙主播收尾 → 老莫避雷 → 四檢查點打勾；CTA 三次；免責只唸一次；不預告下一堂（頻道規則優先於原版）。

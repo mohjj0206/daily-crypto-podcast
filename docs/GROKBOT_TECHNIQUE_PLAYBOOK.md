@@ -152,3 +152,15 @@ Mo 指示：務必把 grokbot 技巧學起來、盡量學、實際應用，下�
   opt-in；腳本預測主張公開前逐項查證、不得當事實播報。workflow
   manual-only 無 push、上傳預設不公開；pitch 統一 +0Hz、老莫音高
   偏移移除；btc_eth_2027_bottom 5 圖標生成示意。
+
+## §16 Cycle 8 v2.8 + 新手第4堂（grokbot 4f78787，2026-12-22 移植）
+
+- 新技巧入 overlay 輪替池（只增不刪、內容資格判定）：
+  `v2_expectation_flip` 直覺 vs 現實翻牌、`v2_stablecoin_ebb_tide`
+  BTC×穩定幣雙軌退潮；概念圖數字只用 scene 查證值。
+- 新手第4堂 main/shorts builders + visuals + 腳本 + 8 張 MAX 真實
+  UI 截圖 + 縮圖移植；channel_branding 固定品牌片頭模組入庫。
+  workflow 改 manual-only 無 push；pitch 統一 +0Hz、老莫音高偏移
+  移除、大陸腔 fallback 聲線移除；catalog 合併保留我方累計。
+- 第4堂骨架學入第5堂：hook→固定片頭→STEP卡→真截圖inset紅框
+  →雙主播收尾→老莫避雷→四檢查點；不照抄預告下一堂、免責重複。
