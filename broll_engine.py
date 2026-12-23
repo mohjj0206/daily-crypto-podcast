@@ -443,6 +443,17 @@ def _record_history(items):
     _save_history()
 
 
+def seed_episode_used_ids(values):
+    """把本集已用素材（如 manual library key）灌入片內已用清單，
+    B-roll 選材時一併排除，避免 manual 與 B-roll 用到同一素材。"""
+    for value in values or []:
+        text = str(value or "").strip()
+        if text:
+            _episode_used_ids.add(text)
+            if len(text) == 32 and all(ch in "0123456789abcdef" for ch in text.lower()):
+                _episode_used_ids.add("library:" + text.lower())
+
+
 def reset_episode_rotation():
     """每集重置片內狀態，但保留跨集素材使用歷史。"""
     global _LAST_QUERY_ERROR, _LAST_QUERY_SOURCE
@@ -665,7 +676,7 @@ def fetch_pixabay_image_reel(
     上片圖片的 manifest 都帶實際分數，audit 可逐張核對。
     """
     try:
-        duration = max(1.0, min(float(duration_seconds), 180.0))
+        duration = max(1.0, min(float(duration_seconds), 8.0))  # Mo 2026-12-23: no long single-image segment
     except (TypeError, ValueError):
         return None
     image_queries = _clean_keywords(keywords, explicit_scenes=explicit_scenes)[:2]
@@ -2478,10 +2489,8 @@ def fetch_pixabay_broll_reel(
             prev_scale = segment_scale
             source_offsets[source_path] = offset + segment_duration
             slot += 1
-            # 同一來源還有剩餘長度時，下一段優先續取（放回佇列前端）。
-            remaining_after = source_duration - source_offsets[source_path]
-            if remaining_after >= _REEL_MIN_TAIL_SECONDS and elapsed < target_duration:
-                candidate_queue.insert(0, (source_path, hit, video_id, source_query, from_library, visual))
+            # 同片素材不重複（Mo 2026-12-23）：同一來源只取一段，
+            # 不再放回佇列續切成多段。
             if not from_library:
                 library_record = media_asset_library.register_asset_file(
                     segment_path,
