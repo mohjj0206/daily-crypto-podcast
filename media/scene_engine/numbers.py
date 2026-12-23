@@ -313,7 +313,8 @@ def _amount_context(text: str, start: int, end: int) -> str:
 # 解讀。意義只從數字所在子句抽（主體＋動作＋期間），抽不到回空字串，
 # 上層不上卡，絕不拿泛用詞（金額／數量／市值）充數。
 _SUBJECTS = ("比特幣選擇權", "美國現貨比特幣ETF", "現貨比特幣ETF", "比特幣ETF", "以太幣ETF",
-             "富達", "貝萊德", "灰度", "ARK", "交易所", "大戶", "巨鯨",
+             "富達", "貝萊德", "灰度", "ARK", "Bitwise", "Deribit",
+             "OKX", "Bybit", "幣安", "Strategy", "交易所", "大戶", "巨鯨",
              "機構", "散戶", "穩定幣", "泰達幣", "以太幣", "比特幣",
              "聯準會", "歐洲央行", "英國央行", "日本央行", "美國政府",
              "上市公司", "礦工", "長期持有者", "短期持有者")
@@ -356,18 +357,25 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         # -0.01% 誤讀成跌幅/指數（2026-12-22 日報根因）。
         if "資金費率" in seg or "資金費率" in clause:
             return f"{asset_zh}資金費率" if asset_zh else "資金費率"
-        if "PCE" in seg or "PCE" in clause:
+        if any(w in seg or w in clause for w in
+               ("PCE", "個人消費支出物價指數", "核心通膨", "通膨")):
             month_m = re.search(r"(\d{1,2})月", seg) or \
                 re.search(r"(\d{1,2})月", clause)
             month = f"{int(month_m.group(1))}月" if month_m else ""
-            core = "核心" if "核心" in seg or "核心" in clause else ""
-            return f"{month}{core}PCE月增率"
+            # 核心只看數字所在子段：「整體年增3.8%，核心年增3.4%」
+            # 第一個數字不得被後段核心串台。
+            core = "核心" if "核心" in seg else ""
+            span = "月增" if "月增" in seg else "年增" if "年增" in seg else "增幅"
+            return f"{month}{core}PCE{span}"
         if not asset_zh:
             return ""
         span = next((lab for w, lab in _SPANS if w in seg or w in clause), "")
         direction = "漲幅" if not any(w in seg for w in _DOWN_WORDS) else "跌幅"
         return f"{asset_zh}{span}{direction}"
     if kind == KIND_PERCENT_SHARE:
+        subj = next((x for x in _SUBJECTS if x in seg), "")
+        if subj:
+            return f"{subj}佔比"
         return f"{asset_zh}佔比" if asset_zh else "佔比"
     if kind == KIND_PERCENT_POINT:
         subj = next((x for x in _SUBJECTS if x in seg), "")
@@ -398,7 +406,7 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         next((lab for w, lab in _SPANS if w in seg), "")
     date_m = re.search(r"(\d{1,2})月(\d{1,2})日", clause)
     subject = subject.replace("美國現貨比特幣ETF", "現貨比特幣ETF")
-    if subject in ("富達", "貝萊德", "灰度", "ARK") and action in ("流出", "流入", "淨流出", "淨流入"):
+    if subject in ("富達", "貝萊德", "灰度", "ARK", "Bitwise") and action in ("流出", "流入", "淨流出", "淨流入"):
         subject += "ETF"
     if action == "市值" and subject in ("", "穩定幣"):
         subject = asset_zh or subject
@@ -479,8 +487,11 @@ def extract_numbers(text: str) -> list[SemanticNumber]:
 
     # 2) 指數：恐懼貪婪指數7 / RSI 62 / 指數來到 18,000 點
     index_patterns = [
+        # 「指數12月23日是10」：日期夾在標籤與值之間，正則必須先吃掉
+        # 日期，否則把「12月」的 12 當指數值（2026-12-24 日報根因）。
         (r"(恐懼貪婪指數|恐慌貪婪指數|恐懼與貪婪指數)\s*(?:今天|目前)?\s*"
-         rf"(?:在|為|來到|降至|升至|只有|僅|剩)?\s*({_NUM})",
+         r"(?:\d{1,2}月\d{1,2}日)?\s*"
+         rf"(?:是|在|為|來到|降至|升至|只剩|只有|僅剩|僅|剩)?\s*({_NUM})",
          "恐懼貪婪指數", ""),
         (rf"(MVRV)\s*約?\s*({_NUM})", "MVRV", ""),
         (rf"(RSI)\s*(?:為|來到|降至|升至)?\s*({_NUM})", "RSI", ""),
