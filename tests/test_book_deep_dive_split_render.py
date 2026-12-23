@@ -327,7 +327,8 @@ class SplitRenderTests(unittest.TestCase):
                     {},
                     _extract_source_sections(part_text),
                     part_min_chars,
-                    book_deep_dive.TARGET_MAX_CHARS,
+                    # EP04 單支全集口播約 13k 字，上限比照 renderer 合約無上限
+                    100000,
                     _normalize_story,
                 )
                 self.assertEqual(audit["slide_count"], 1 + len(part["acts"]))
