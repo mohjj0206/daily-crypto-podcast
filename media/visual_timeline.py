@@ -110,7 +110,7 @@ def normalize_visual_timeline(timeline):
             "overlay_text": item.get("overlay_text") or "",
             "pixabay_seconds": round(pixabay_seconds, 3),
             "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
-            "manual_visual_asset_ids": sorted({str(value).strip() for value in manual_asset_values if str(value).strip()}),
+            "manual_visual_asset_ids": [str(value).strip() for value in manual_asset_values if str(value).strip()],
             "manual_visual_asset_count": max(0, int(item.get("manual_visual_asset_count") or len(manual_asset_values))),
             "pixabay_video_seconds": (
                 _safe_nonnegative_seconds(item.get("pixabay_video_seconds"))
@@ -123,11 +123,11 @@ def normalize_visual_timeline(timeline):
             "native_fallback_seconds": round(native_seconds, 3),
             "asset_count": max(0, int(item.get("asset_count") or 0)),
             "clip_count": max(0, int(item.get("clip_count") or 0)),
-            "asset_ids": sorted({
+            "asset_ids": [
                 str(value).strip()
                 for value in asset_values
                 if str(value).strip()
-            }),
+            ],
             "source_asset_seconds": [
                 {
                     "asset_id": str(source.get("asset_id") or ""),
@@ -327,7 +327,7 @@ def analyze_visual_asset_diversity(visual_timeline):
         if isinstance(values, str):
             values = [values]
         segment = item.get("segment", item.get("slide", index))
-        for asset_id in sorted({str(value).strip() for value in values if str(value).strip()}):
+        for asset_id in [str(value).strip() for value in values if str(value).strip()]:  # count duplicates, incl. same scene
             reference_count += 1
             usage.setdefault(asset_id, []).append(segment)
     reused = [
