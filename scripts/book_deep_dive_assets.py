@@ -75,6 +75,7 @@ def apply_manual_image_assets(
     story_data = package.get("story") if isinstance(package.get("story"), dict) else package
     slides = (story_data or {}).get("slides") or []
     seen, seen_anchors, audit, skipped = set(), set(), [], []
+    seen_asset_identities = set()  # Mo 2026-12-23: same material once per video
     # 自動策展重跑時段落位移會讓同一 id 出現兩次：舊筆錨點已過期、新筆
     # 才對得上目前腳本（run 48839999332 即因此整支失敗）。自動素材以
     # 後出現者為準，舊筆跳過不擋整支片；人工素材 id 重複仍是設定錯誤，
@@ -200,7 +201,7 @@ def apply_manual_image_assets(
             if anchor_key in seen_anchors:
                 raise ValueError(f"同一幕不可重複使用相同旁白錨點：{asset_id}")
             seen_anchors.add(anchor_key)
-        max_duration = 3600 if pipeline == "book_deep_dive" else 180
+        max_duration = 24 if pipeline == "book_deep_dive" else 180
         if not 0.5 <= duration <= max_duration:
             raise ValueError(
                 f"素材 {asset_id} duration_seconds 必須介於 0.5～{max_duration} 秒"
@@ -258,6 +259,21 @@ def apply_manual_image_assets(
                 for chunk in iter(lambda: media_file.read(1024 * 1024), b""):
                     digest.update(chunk)
             content_sha256 = digest.hexdigest()
+        # 同片素材不重複（Mo 2026-12-23）：以底層素材身分去重，
+        # 不用段落 id。自動素材重複跳過退圖卡，人工素材重複硬失敗。
+        identity = (
+            ("library:" + library_asset_key) if library_asset_key
+            else ("sha256:" + content_sha256) if content_sha256
+            else ("url:" + source_url) if source_url
+            else ("file:" + relative)
+        )
+        if identity in seen_asset_identities:
+            if is_auto:
+                skipped.append({"id": asset_id, "chapter": chapter, "anchor_text": anchor, "reason": "duplicate_asset_identity", "identity": identity})
+                print(f"[Manual Assets] 跳過同片重複素材 {asset_id}：{identity} 已在本集使用過")
+                continue
+            raise ValueError(f"素材 {asset_id} 與本集已用素材重複（{identity}）；同片素材不可用兩次")
+        seen_asset_identities.add(identity)
         manual_asset = {
             "id": asset_id,
             "path": relative,
