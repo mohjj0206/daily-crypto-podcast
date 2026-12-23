@@ -1,0 +1,32 @@
+name: Beginner EP09 Capture Official Screenshots
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: beginner-ep09-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Chromium & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq chromium-browser fonts-noto-cjk || sudo apt-get install -y -qq chromium fonts-noto-cjk
+          pip install --quiet playwright pillow
+      - name: Capture official pages (no login)
+        run: python3 scripts/capture_ep09_official.py
+      - name: Upload capture artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep09-capture
+          path: assets/beginner_ep09_raw/
+          retention-days: 14
