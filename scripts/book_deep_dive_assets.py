@@ -127,6 +127,12 @@ def apply_manual_image_assets(
                         library_record = candidate
                         break
             if not library_record:
+                if is_auto:
+                    # 素材庫容量管理會淘汰舊素材；自動策展素材被淘汰時跳過，
+                    # 不擋整支片（人工素材仍硬失敗，避免宣稱對位落空）。
+                    skipped.append({"id": asset_id, "chapter": entry.get("chapter"), "anchor_text": anchor, "reason": "library_asset_evicted"})
+                    print(f"[Manual Assets] 跳過已被素材庫淘汰的自動素材 {asset_id}")
+                    continue
                 raise ValueError(f"素材庫找不到素材 {library_asset_key}；請重新載入素材清單")
             if not library_record.get("auto_reuse", True) or library_record.get("license_status") not in ("commercial_allowed_with_restrictions", "original"):
                 raise ValueError(f"素材 {asset_id} 的授權狀態不允許人工使用")
@@ -134,6 +140,10 @@ def apply_manual_image_assets(
             library_root = (root / "assets" / "media_library").resolve()
             media_path = (root / "assets" / "media_library" / library_relative).resolve()
             if library_root not in media_path.parents or not media_path.is_file():
+                if is_auto:
+                    skipped.append({"id": asset_id, "chapter": entry.get("chapter"), "anchor_text": anchor, "reason": "library_cache_missing"})
+                    print(f"[Manual Assets] 跳過快取缺失的自動素材 {asset_id}")
+                    continue
                 raise ValueError(f"素材庫素材 {asset_id} 的快取檔案不存在或路徑不合法")
             relative = "assets/media_library/" + library_relative
             media_type = str(library_record.get("media_type") or "")
