@@ -106,12 +106,49 @@
       "source_ids": [
         "coingeek_review"
       ]
+    },
+    {
+      "claim": "我們補充（2026 對照）：截至 2026-12-22，比特幣已發行約 20,128,881 顆、約占 2,100 萬上限 95.85%，剩約 871,119 顆；2024 年減半後區塊獎勵 3.125 顆、每日新增約 450 顆。",
+      "classification": "post_publication_update_2026",
+      "source_ids": [
+        "btc_supply_20261222"
+      ]
+    },
+    {
+      "claim": "我們補充（2026 對照）：2026-12-21 美國現貨比特幣 ETF 合計持有約 1,148,644 顆（不同追蹤來源約 115–117 萬顆），IBIT 約 70 萬顆、占 ETF 持有約六成；旁白以約 115 萬顆、約占最終總量 5.5% 表述。",
+      "classification": "post_publication_update_2026",
+      "source_ids": [
+        "etf_holdings_202612",
+        "etf_outflows_202612"
+      ]
+    },
+    {
+      "claim": "我們補充（2026 對照）：2026 年 12 月 1–21 日美國現貨比特幣 ETF 淨流出約 19.2 億美元，2026 年至 12 月 21 日累計淨流出約 76.7 億美元。",
+      "classification": "post_publication_update_2026",
+      "source_ids": [
+        "etf_outflows_202612"
+      ]
+    },
+    {
+      "claim": "我們補充（2026 對照）：比特幣歷史高點約 126,080 美元（2025-10-06，CoinGecko）；2026-12-23 上午約 47,000–48,100 美元，較高點回落六成以上。",
+      "classification": "post_publication_update_2026",
+      "source_ids": [
+        "btc_ath_20251006",
+        "btc_price_20261223"
+      ]
+    },
+    {
+      "claim": "反方（我們補充）：為原書第一版寫序的 Nassim Taleb 於 2021 年公開轉向，批評比特幣未成為無政府貨幣、可靠避險或價值儲存。",
+      "classification": "published_criticism",
+      "source_ids": [
+        "taleb_turn_2021"
+      ]
     }
   ],
   "editorial_policy": {
     "accepted_duration_minutes": {
-      "max": null,
-      "min": 10
+      "min": 34,
+      "max": 41
     },
     "book_text_access": "未取得原書全文；本集依出版資訊、目錄、出版簡介及可查證公開書評與摘要編輯。不得宣稱逐章讀過原書，不虛構作者原句或未查證章節細節。",
     "format": "book_deep_dive",
@@ -121,22 +158,43 @@
     "must_distinguish_book_topics_from_post_publication_updates": true,
     "must_present_counterarguments": true,
     "narration_target_chars": {
-      "max": 16000,
-      "min": 12000
+      "min": 12000,
+      "max": 14000
     },
     "narrative_style": "《幣看深潛》雙主持人深度說書：比特汪從投資人／使用者角度追問、提出反例與幽默吐槽；以太喵拆解制度、技術、歷史與風險。雙方自然交替、持續互動，不得輪流朗讀百科。",
     "no_investment_guarantees": true,
     "no_long_copyrighted_excerpts": true,
     "paraphrase_and_commentary_only": true,
     "separate_book_narrative_from_post_publication_updates": true,
-    "split_at_minutes": 20,
-    "split_policy": "總長約 40 分鐘的旗艦特輯，依六幕結構拆成（上）／（下）兩集，每集 15–20 分鐘，各有完整開頭收尾；切點只在幕與幕之間",
-    "target_minutes": 20,
+    "split_at_minutes": 40,
+    "split_policy": "單支 35–40 分鐘旗艦特輯，不拆集（方案 A）；split_at_minutes=40，口播估計不超過 40 分鐘時維持單集",
+    "target_minutes": 40,
     "target_minutes_range": [
-      15,
-      20
+      35,
+      40
     ],
-    "visual_direction": "六幕輪替使用證據圖、比較表、流程圖、風險拆解、研究清單與時間線；每段視覺需對應口播論點，不重複套用單一標題卡。"
+    "visual_direction": "仿 EP03：開頭章節地圖、每幕章節路標、左視覺右條列三畫面輪替（timeline/process/comparison/evidence/quote 版型依內容輪替）、引言卡只用本集整理句並標明非作者原句、結尾行動清單；真實書封只在書本簡介幕宣稱並出現；作者原意與我們補充在旁白與條列標記分工。",
+    "intro_title": "章節地圖｜書本簡介",
+    "intro_lines": [
+      "作者原意：前七章貨幣史，第八章比特幣上場",
+      "我們補充：2026 數據對照與反方批評",
+      "未取得原書全文：原創摘要與評論"
+    ],
+    "opening_title": "2026 對照：供給照表走，價格跌六成",
+    "opening_lines": [
+      "已發行約 95.85%（2026-12-22）",
+      "美國 ETF 持有約 115 萬顆（2026 年 12 月中）",
+      "價格約 4.7–4.8 萬美元（2026-12-23 上午）"
+    ],
+    "opening_layout": "evidence",
+    "closing_title": "行動清單：讀完帶走四件事",
+    "closing_lines": [
+      "分清供給固定與價格穩定",
+      "分清 ETF 份額與自管私鑰",
+      "價格預測先查忽略了什麼",
+      "貨幣分析與政治立場分開評價"
+    ],
+    "yt_title": "好書深潛 EP04｜《比特幣標準》供給照表走、價格跌六成：作者被證明還是被打臉？"
   },
   "episode_id": "bitcoin_standard",
   "fact_check_notes": [
@@ -152,9 +210,13 @@
     "Taleb 撤序、Saylor 寫新序的說法僅見書評二手敘述，未經出版社公告確認；正式稿與節目口播不得當成出版事實，只能說「有書評提到」。",
     "本集六幕是節目編輯架構，不代表原書實際章節名稱；不得虛構作者逐章論點或直接引述未取得的原文。",
     "本集的投資相關討論屬主持人整理與評論，不構成個別資產買賣建議；不提供保證獲利或價格目標。",
-    "總長 40 分鐘為企劃目標；實際片長以 TTS 音訊與 FFprobe 成片長度為準。最低驗收依集數政策至少 10 分鐘；拆成（上）／（下）後每集目標 15–20 分鐘。"
+    "總長 40 分鐘為企劃目標；實際片長以 TTS 音訊與 FFprobe 成片長度為準。最低驗收依集數政策至少 10 分鐘；拆成（上）／（下）後每集目標 15–20 分鐘。",
+    "作者原意與我們補充必須分開標記：2026 年供給、ETF、價格與 Taleb 轉向皆為出版後更新，不是作者在 2018 年寫下的內容；作者預測與後來吻合處（供給排程、減半、規則難改）給予肯定，未證明處（價格穩定、日常支付、全球計價單位）不替作者背書。",
+    "真實書封：assets/book_deep_dive/bitcoin_standard/book_cover_real.jpg 為 Wiley 版真實封面（Saylor 序版，來源 Wikipedia 書目頁封面圖）；旁白宣稱真實書封時畫面必須出現此圖，不得以 stock 圖冒充。",
+    "ETF 持有量各追蹤來源日期與檔數口徑略異（約 115–117 萬顆），旁白使用約數並標日期，不講成精確即時值；價格為 2026-12-23 上午區間。",
+    "單支 35–40 分鐘（方案 A）：split_at_minutes 與 target_minutes 皆為 40，不拆上下集；實際片長以 Azure TTS 與 FFprobe 為準。"
   ],
-  "research_as_of": "2026-12-11",
+  "research_as_of": "2026-12-23",
   "schema_version": 1,
   "sources": [
     {
@@ -323,6 +385,41 @@
       "used_for": [
         "新版 Saylor 序、Taleb 撤序的書評說法"
       ]
+    },
+    {
+      "id": "btc_supply_20261222",
+      "title": "Bitcoin supply 2026-12-22",
+      "url": "https://www.simplemining.io/bitcoin-remaining"
+    },
+    {
+      "id": "etf_holdings_202612",
+      "title": "US spot Bitcoin ETF holdings Dec 2026",
+      "url": "https://cryptoetf.today/en/bitcoin-etf-holdings"
+    },
+    {
+      "id": "etf_outflows_202612",
+      "title": "Bitcoin ETFs December 2026 outflows",
+      "url": "https://www.satsintel.io/en/blog/bitcoin-etfs-december-2026-outflows-coinbase-custody"
+    },
+    {
+      "id": "btc_price_20261223",
+      "title": "Bitcoin price 2026-12-23",
+      "url": "https://biz.chosun.com/en/en-finance/2026/12/23/3LKEM42P65AH7CMXSXALBNBVRY/"
+    },
+    {
+      "id": "btc_ath_20251006",
+      "title": "Bitcoin all-time high 126080 Oct 2025",
+      "url": "https://macronotebook.com/2026/12/bitcoin-all-time-high-126080-in-october-2025/"
+    },
+    {
+      "id": "taleb_turn_2021",
+      "title": "Taleb reverses stance on bitcoin 2021",
+      "url": "https://www.cnbctv18.com/cryptocurrency/black-swan-author-nassim-taleb-trashes-bitcoin-says-it-is-worth-zero-9751471.htm"
+    },
+    {
+      "id": "book_cover_wikipedia",
+      "title": "The Bitcoin Standard cover (Wiley)",
+      "url": "https://en.wikipedia.org/wiki/The_Bitcoin_Standard"
     }
   ],
   "unverified": [
