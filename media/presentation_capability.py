@@ -276,6 +276,38 @@ def choose_for_line(line: str, spec: dict, history=None,
                        "speaker": spec.get("speaker") or "female"},
                 spec=spec, context=_ctx)
             pick["overlay_techniques"] = _overlay
+            # validate_scene 生產 gate（2026-12-23 下午審計）：此前
+            # 只有測試呼叫，定版技巧從未在生產核對。依 spec 真實
+            # 欄位組 scene 檢查，違規印 log 並附在 pick 供上層
+            # 自檢清單引用；警告級不擋片（與 CTA 檢查同級）。
+            try:
+                from presentation_techniques import (
+                    OBJECTIFICATION, validate_scene)
+                _kind = str(spec.get("kind") or "")
+                _scene = {
+                    "data_type": _kind if _kind in OBJECTIFICATION
+                    else None,
+                    "objectification": OBJECTIFICATION.get(_kind),
+                    "narration_aligned": bool(
+                        spec.get("text") or spec.get("title_zh")
+                        or spec.get("series")),
+                    "reveal": "stepwise_with_narration",
+                    "kicker": spec.get("kicker") or line,
+                    "headline": spec.get("title_zh")
+                    or spec.get("headline") or pick["chart_type"],
+                    "label_source": spec.get("source_note")
+                    or spec.get("source") or "幣圈報報整理",
+                    "format": line,
+                    "transition": "hard_cut",
+                }
+                pick["scene_violations"] = validate_scene(_scene)
+                if pick["scene_violations"]:
+                    print("[SceneGate] " + line + " "
+                          + pick["combo"] + " 違規："
+                          + "；".join(pick["scene_violations"]))
+            except Exception as _gate_err:  # gate 失敗不擋片
+                pick["scene_violations"] = []
+                print(f"[SceneGate] 檢查略過：{_gate_err}")
             for _t in _overlay:
                 _PROCESS_USED[line].append(f"{_t}/overlay")
             return pick

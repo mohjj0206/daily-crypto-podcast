@@ -68,6 +68,12 @@ def render_animated_slide(idx, slide_data, dur_sec, out_mp4, browser, reveal_tim
         highlights = highlights[:3] or [fallback_title or "先看結構再談價格"]
     reveal_count = 0
     highlight_state = {"remaining": 3}
+    # scene 背景變體偏移依本幕標題雜湊（2026-12-23 下午審計）：
+    # 原本 (idx-1)%4 每集第一幕永遠 scene-0，跨集起點寫死。
+    import hashlib as _hashlib
+    _scene_offset = int(_hashlib.sha256(
+        str(slide_data.get("title") or slide_data.get("big")
+            or "").encode("utf-8")).hexdigest()[:8], 16) % 4
     title_markup = highlight_key_numbers(
         script_writer.clean_slide_title(slide_data.get("title", "")), highlight_state
     )
@@ -1411,7 +1417,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
 </style>
 </head>
 <body>
-<div class="slide-stage kinetic scene-{(idx - 1) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_markup else ''}" {scene_motion_attributes} style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
+<div class="slide-stage kinetic scene-{((idx - 1) + _scene_offset) % 4} style-{html.escape(str(slide_data.get("visual_style") or "editorial"))}{' has-broll' if broll_markup else ''}" {scene_motion_attributes} style="--pace:{pace:.2f}s;--mvrv-pct:{mvrv_pct}%;--slide-duration:{max(0.1, float(slide_data.get("overlay_duration") or dur_sec)):.3f}s;">
 {broll_markup}
 <header class="ticker" aria-label="即時行情狀態列">{ticker_markup}</header>
 <main class="{frame_class}" style="--accent:{accent}" aria-label="{label_markup}">

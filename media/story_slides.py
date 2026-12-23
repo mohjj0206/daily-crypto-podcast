@@ -419,6 +419,13 @@ def _slide_html(slide, reveal_seconds, broll_path, page_label, slide_duration=12
     if line not in ("book", "story", "beginner"):
         raise ValueError(f"_slide_html 未知產線 {line!r}，可用 book/story/beginner")
     big = html.escape(slide["big"])
+    # 版型變體偏移依本幕內容雜湊（2026-12-23 下午審計）：原本
+    # (page-1)%3 每集都從 variant-0 起跑、跨集起點寫死；內容
+    # 種子讓不同集/不同幕起點不同，集內仍逐幕輪替不相鄰重複。
+    import hashlib as _hashlib
+    _variant_offset = int(_hashlib.sha256(
+        (str(slide.get("big") or "") + "|" + line).encode("utf-8")
+    ).hexdigest()[:8], 16) % 3
     overlay_text = html.escape(str(slide.get("overlay_text") or "").strip())
     emphasis_words = [
         html.escape(str(word).strip()) for word in (slide.get("emphasis_words") or [])
@@ -990,7 +997,7 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
 }}
 </style></head>
 <body>
-<div class="stage {' '.join(class_name for class_name in (f'layout-{layout_variant}', f'layout-variant-{(int(page_label) - 1) % 3 if str(page_label).isdigit() else 0}', density_class, 'has-broll' if background_markup else '') if class_name)}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
+<div class="stage {' '.join(class_name for class_name in (f'layout-{layout_variant}', f'layout-variant-{((int(page_label) - 1) + _variant_offset) % 3 if str(page_label).isdigit() else _variant_offset}', density_class, 'has-broll' if background_markup else '') if class_name)}" {scene_motion_attributes} style="--slide-duration:{max(0.1, float(slide_duration)):.3f}s;">
   {background_markup}
   {coin_badges}
   {visual_overlay}

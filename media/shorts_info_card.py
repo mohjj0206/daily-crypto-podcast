@@ -132,7 +132,8 @@ def info_card_frame(spec: dict, progress: float,
 
 
 def record_info_card_episode(episode_key: str = "",
-                             is_test: bool = False) -> list[dict]:
+                             is_test: bool = False,
+                             combos=None) -> list[dict]:
     """獨立 Shorts 組裝完成後寫入 shorts 版型歷史（best-effort）。
 
     episode_key 未傳時用台北時間 key（一天兩支不互相覆蓋）；
@@ -141,7 +142,7 @@ def record_info_card_episode(episode_key: str = "",
         record_line_episode_best_effort, taipei_now_key)
     return record_line_episode_best_effort(
         "shorts", episode_key or taipei_now_key("shorts"),
-        is_test=is_test)
+        combos=combos, is_test=is_test)
 
 
 def info_card_frames(spec: dict, steps: int = 4,

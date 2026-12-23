@@ -29,6 +29,11 @@ def main() -> int:
     ap.add_argument("--seed", default="")
     ap.add_argument("--kind", default="news")
     ap.add_argument("--record", action="store_true")
+    ap.add_argument("--record-info-card", default="",
+                    help="組裝端實際用的資訊卡 combo（逗號分隔）；"
+                         "給了就呼叫 record_info_card_episode 寫入"
+                         " shorts 版型歷史（2026-12-23 下午審計："
+                         "此前零生產呼叫、歷史不更新）")
     args = ap.parse_args()
 
     path = Path(args.history)
@@ -44,6 +49,11 @@ def main() -> int:
         path.write_text(json.dumps({"history": history[-60:]},
                                    ensure_ascii=False, indent=2),
                         encoding="utf-8")
+    if args.record_info_card:
+        combos = [c.strip() for c in
+                  args.record_info_card.split(",") if c.strip()]
+        from media.shorts_info_card import record_info_card_episode
+        record_info_card_episode(combos=combos)
     print(json.dumps({"layout": layout,
                       "geometry": frame_layout_geometry(layout)},
                      ensure_ascii=False))
