@@ -367,7 +367,7 @@ class SplitRenderTests(unittest.TestCase):
                 "MINI_STORY_TARGET_SMALL_MIN_CHARS"
             ]
         )
-        self.assertEqual(full_minimum, int(research["narration_target_chars"]["min"]))
+        self.assertEqual(full_minimum, int(research["editorial_policy"]["narration_target_chars"]["min"]))
         total_spoken = sum(int(part["spoken_chars"]) for part in parts)
         for part in parts:
             scaled = max(
