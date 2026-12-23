@@ -276,8 +276,13 @@ def _daily_thumb_hook(mdata, sdata):
             # short enough to read at mobile size; BTC/FNG/price stay in badges.
             compact = _compact_thumb_text(title)
             if 5 <= len(compact) <= 16:
+                # 近重複也擋：「121億選擇權聖誕到期」+「121億美元選擇權
+                # 聖誕到期」只差單位詞，拼起來是同一句講兩次。
+                _conflict_core = _conflict_line.replace("美元", "").replace("美金", "")
                 return (compact + " " + _conflict_line
                         if _conflict_line and _conflict_line not in compact
+                        and _conflict_core not in compact
+                        and compact not in _conflict_core
                         else compact)
             if len(compact) < 5:
                 continue
