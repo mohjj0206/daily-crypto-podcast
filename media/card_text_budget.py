@@ -721,6 +721,17 @@ def repair_scene_payload(payload, slide_index=0):
         actions.append("退回標題-only 後通過")
         return title_only, actions
     actions.append("標題-only 仍有問題：{}".format("; ".join(issues)))
+    # 最後防線：疊層（overlay）本身造成 overlap 時，連 overlay 一起丟掉，
+    # 退回原生標題卡。單張投影片不該讓整支影片失敗（EP04 重做 slide 7）。
+    bare = copy.deepcopy(title_only)
+    for key in ("overlay", "technique", "techniquePayload", "manualMedia"):
+        bare.pop(key, None)
+    bare["mediaRole"] = "native"
+    issues, _ = _payload_issues(bare, slide_index)
+    if not issues:
+        actions.append("丟棄 overlay 退回原生標題卡後通過")
+        return bare, actions
+    actions.append("原生標題卡仍有問題：{}".format("; ".join(issues)))
     return None, actions
 
 
