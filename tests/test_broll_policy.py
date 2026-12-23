@@ -390,7 +390,7 @@ class BrollPolicyTests(unittest.TestCase):
             {"segment": 3, "start_seconds": 8, "end_seconds": 12,
              "duration_seconds": 4, "asset_ids": ["video-2"]},
         ])
-        self.assertEqual(timeline[0]["asset_ids"], ["image-1", "video-1"])
+        self.assertEqual(timeline[0]["asset_ids"], ["video-1", "image-1"])  # order/duplicates preserved for reuse audit
         result = analyze_visual_asset_diversity(timeline)
         self.assertEqual(result["status"], "warning")
         self.assertEqual(result["unique_asset_count"], 3)
