@@ -211,8 +211,8 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
                 key = re.sub(r"[\W_]+", "", clause.lower())
                 if len(clause) >= 6 and key and not any(key in prev or prev in key for prev in seen):
                     seen.add(key); beats.insert(len(beats)-1 if beats and beats[-1]["role"]=="call_to_action" else len(beats), {"role":"context","text":clause})
-                if len(beats) >= 4: break
-            if len(beats) >= 4: break
+                if len(beats) >= 3: break
+            if len(beats) >= 3: break
     beats = trim_short_beats(beats)
     if not beats:
         return []

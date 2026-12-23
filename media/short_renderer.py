@@ -600,7 +600,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     def _beat_markup(text):
         cleaned = script_writer.clean_slide_text(text)
         # 4 行預算、完整呈現不截斷（卡片高度已預留，見 .points）。
-        parts = wrap_short_display_lines(cleaned, 11, max_lines=4) or [cleaned]
+        parts = wrap_short_display_lines(cleaned, 9, max_lines=4) or [cleaned]
         return "<br>".join(
             highlight_key_numbers(part, short_highlight_state) for part in parts
         )
@@ -923,7 +923,7 @@ body {{
      深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
      對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
   border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
-  font-size:64px !important; font-weight:900 !important; line-height:1.45 !important;
+  font-size:52px !important; font-weight:900 !important; line-height:1.45 !important;
   text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
