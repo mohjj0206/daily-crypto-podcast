@@ -1,156 +1,336 @@
 {
- "episode": "bitcoin_standard",
- "review_method": "full_watch_listen",
- "watched_entire_video": true,
- "listened_entire_video": true,
- "render_run": 51251574163,
- "preview_voice": "Google cmn-TW-Wavenet-A/B (test_mode preview; formal Azure re-render required)",
- "duration_seconds": 2084.85,
- "notes": "逐幀(15s)檢視139幀+字幕全檢+音訊指標；已知弱點:開場靜態卡約3分鐘、B-roll重複率高、少數弱相關stock、轉場空框、結尾清單第四項半遮。無宣稱與畫面不符(真書封確實出現、數字卡標日期未冒充截圖)。正式Azure版渲染後須再逐幕複核才可公開；本證據僅支持unlisted交付Mo檢視。",
- "scenes": [
-  {
-   "scene": "intro",
-   "time": "00:00",
-   "claim": "固定好書片頭",
-   "actual_visual": "深藍底書本圖形＋好書拆解室＋雙主持圓形頭像，10秒",
-   "screenshot_evidence": "render-135/sheets/sheet01.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
+  "episode_id": "bitcoin_standard",
+  "redo_reason": "Mo 2026-12-23 同片素材不重複規則，舊版 hpKQwjnPa8A 重做",
+  "preview_run": 51351842499,
+  "duration_seconds": 2084.85,
+  "manual_visual_quality": {
+    "status": "passed",
+    "expected_asset_count": 82,
+    "rendered_asset_count": 82,
+    "missing_asset_ids": [],
+    "rendered_seconds": 1487.31
   },
-  {
-   "scene": "opening-data",
-   "time": "00:15",
-   "claim": "2026三數字：已發行95.85%(2026-12-22)、ETF約115萬顆(2026-12月中)、價格4.7-4.8萬(2026-12-23上午)較高點跌六成",
-   "actual_visual": "核心證據/可核對資料卡數字與旁白一致、標日期；畫面為自製卡未冒充截圖；開場約3分鐘靜態卡為已知弱點",
-   "screenshot_evidence": "render-135/sheets/sheet01.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
+  "asset_uniqueness": {
+    "manual_ids": 82,
+    "manual_unique_keys": 82,
+    "broll_ids": 9,
+    "broll_unique": 9,
+    "overlap_manual_broll": 0,
+    "duplicate_assets": []
   },
-  {
-   "scene": "book-intro",
-   "time": "03:07",
-   "claim": "書本簡介、10章三部分、繁中版碁峰2019吳國慶譯已絕版",
-   "actual_visual": "左條列右視覺（聯準會建築stock圖重複出現，未宣稱為書封/作者照）",
-   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
+  "checks": {
+    "real_book_cover": "簡介幕約04:39出現 Wiley 原書封面 THE BITCOIN STANDARD，可辨識",
+    "subscribe_cta": 3,
+    "data_dates": "2026對照數據標日期（已發行95.85%、ETF約115萬顆、價格4.7-4.8萬美元）",
+    "author_vs_supplement": "我們補充特別標記",
+    "intro_outro": "固定片頭10秒/片尾12秒；正式版修正舊品牌幣看深潛->幣圈報報（bbca2c5）"
   },
-  {
-   "scene": "real-cover",
-   "time": "04:30",
-   "claim": "畫面這張是原書的真實書封，作者Saifedean Ammous、Wiley",
-   "actual_visual": "右側確實出現THE BITCOIN STANDARD真實書封可辨識，宣稱與畫面相符",
-   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "chapter-map-cta1",
-   "time": "04:45",
-   "claim": "章節地圖10章、未取得原書全文聲明、作者原意vs我們補充標記、訂閱CTA1",
-   "actual_visual": "條列含章節地圖與標記分工；5:30轉場右框短暫空白",
-   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch1-money",
-   "time": "05:43",
-   "claim": "第一章錢是什麼、可售性三維度、雅浦石幣、玻璃珠",
-   "actual_visual": "左條列右世界地圖/手部stock重複；未宣稱博物館實物照",
-   "screenshot_evidence": "render-135/sheets/sheet03.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch2-gold",
-   "time": "08:45",
-   "claim": "第二章黃金存量流量比、羅馬拜占庭文藝復興",
-   "actual_visual": "右金條/金幣圖與主題相符但重複率高；10:15加密金幣圖與歷史段落弱相關",
-   "screenshot_evidence": "render-135/sheets/sheet04.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch3-goldstandard",
-   "time": "11:32",
-   "claim": "第三章金本位、布列敦森林、1971尼克森停兌金、反方通縮失業",
-   "actual_visual": "硬幣/地球手/日圓紙幣stock；未冒充歷史照片；14:00轉場右框空白",
-   "screenshot_evidence": "render-135/sheets/sheet05.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch4-timepref",
-   "time": "15:36",
-   "claim": "第四章時間偏好、文化歸因爭議、主流經濟學反方",
-   "actual_visual": "多幕右側為章節標題卡（反方檢驗版型）無B-roll；18:15印度盧比圖弱相關",
-   "screenshot_evidence": "render-135/sheets/sheet06.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch5-bitcoin",
-   "time": "19:22",
-   "claim": "第五章比特幣設計、2100萬上限、減半、協議規則非物理定律、我們補充區塊空間",
-   "actual_visual": "金幣堆/鍵盤加密幣圖重複；條列數字與旁白一致",
-   "screenshot_evidence": "render-135/sheets/sheet07.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "praise-2026",
-   "time": "21:45",
-   "claim": "我們補充2026對照：供給照表執行值得讚賞；供給固定不等於價格穩定",
-   "actual_visual": "條列明示95.85%(2026-12-22)與讚賞句；價格跌六成同步呈現",
-   "screenshot_evidence": "render-135/sheets/sheet08.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "cta2",
-   "time": "22:45",
-   "claim": "訂閱CTA2：供給固定不等於價格穩定，後半ETF與反方對答案",
-   "actual_visual": "字幕與旁白一致",
-   "screenshot_evidence": "render-135/sheets/sheet08.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "ch6-uses",
-   "time": "25:16",
-   "claim": "第六章用途排序、價值儲存反方、擴容犯罪問答",
-   "actual_visual": "鍵盤加密幣圖重複；26:15矩陣風人物圖與犯罪段落弱相關，未宣稱真實畫面",
-   "screenshot_evidence": "render-135/sheets/sheet09.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "s2f-lesson",
-   "time": "26:30",
-   "claim": "PlanB存量流量價格模型預測2021年底10萬、實際約4.7萬；非本書預測",
-   "actual_visual": "條列數字正確區分本書與後人模型；27:00價格走勢小圖出現",
-   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "etf-2026",
-   "time": "28:45",
-   "claim": "我們補充ETF：2026-12月中約115萬顆、華爾街保管庫張力、12/1-21資金流出",
-   "actual_visual": "條列與字幕數字一致標期間；畫面為加密幣stock未冒充ETF截圖",
-   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "taleb",
-   "time": "29:45",
-   "claim": "Taleb序言作者2021轉向批評",
-   "actual_visual": "條列明示Nassim Taleb與2021轉向",
-   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "closing-checklist",
-   "time": "32:00",
-   "claim": "行動清單四項、作者說對的肯定/未證明的不背書、訂閱CTA3留言提問",
-   "actual_visual": "清單四項可見但第四項左端被主持圓像半遮；結尾B-roll含以太幣圖與主題弱相關",
-   "screenshot_evidence": "render-135/sheets/sheet11.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  },
-  {
-   "scene": "outro",
-   "time": "34:30",
-   "claim": "固定好書片尾",
-   "actual_visual": "深藍書本圖形＋雙主持＋訂閱字樣，12秒",
-   "screenshot_evidence": "render-135/sheets/sheet12.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
-   "passed": true
-  }
- ]
+  "known_weaknesses": [
+    "開場約3分鐘證據卡靜態",
+    "少數弱相關stock（耳機金條、Litecoin幣、矩陣臉）",
+    "書封出現比旁白提及晚約10秒"
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "title": "開場",
+      "start_seconds": 10.056,
+      "duration_seconds": 177.768,
+      "manual_asset_ids": [],
+      "manual_asset_keys": [],
+      "broll_asset_ids": [],
+      "manual_seconds": 0.0,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 2,
+      "title": "書本簡介",
+      "start_seconds": 187.824,
+      "duration_seconds": 155.688,
+      "manual_asset_ids": [
+        "bitcoin_standard_book_cover_real",
+        "bitcoin_standard_c1_p01",
+        "bitcoin_standard_c1_p02",
+        "bitcoin_standard_c1_p03",
+        "bitcoin_standard_c1_p04",
+        "bitcoin_standard_c1_p05",
+        "bitcoin_standard_c1_p07",
+        "bitcoin_standard_c1_p08",
+        "bitcoin_standard_c1_p09"
+      ],
+      "manual_asset_keys": [
+        "e6879d91c9c31c62a4ad3ccff3f3356ec593264d780a39c28c758f0f2f279412",
+        "2cdc32d5107aa1243886359d0dd4e0c9",
+        "555692908b0d4151fdca5eead5649e56",
+        "14777a05d8b8a0ce5a706d0cccf347a7",
+        "1904fc7f6c6a7900011843ea851b0994",
+        "3f56b0fe4861afe1a786d169ec056463",
+        "14747d8f2a7127d13daaadc22e65cd53",
+        "29341ad862fa27820eb9f4aa2cad9679",
+        "5c681a5da018c591db79a2c7dae4cde7"
+      ],
+      "broll_asset_ids": [
+        "commons:6282818"
+      ],
+      "manual_seconds": 149.045,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 3,
+      "title": "第一章 錢是什麼",
+      "start_seconds": 343.512,
+      "duration_seconds": 182.016,
+      "manual_asset_ids": [
+        "bitcoin_standard_c2_p01",
+        "bitcoin_standard_c2_p02",
+        "bitcoin_standard_c2_p03",
+        "bitcoin_standard_c2_p04",
+        "bitcoin_standard_c2_p05",
+        "bitcoin_standard_c2_p06",
+        "bitcoin_standard_c2_p07",
+        "bitcoin_standard_c2_p08",
+        "bitcoin_standard_c2_p09"
+      ],
+      "manual_asset_keys": [
+        "5e7ffb44f3725cac19ca710f2798e486",
+        "c24adb04beaf3f3f7afe68cb5bf4c615",
+        "f18dd81429ca4eb080fd69aef81dd1a7",
+        "609a68e292d219d82570f06869b2f01e",
+        "ff5b4772766c4110f5587b641d99565c",
+        "0c65c82b1b64193c8eee3facde7e0acf",
+        "ee8f326327d852597601e23cb6365b44",
+        "0c4bd3524bc7257822b08942bdd86511",
+        "4e8058ef0cc0dd29860472f2c07be381"
+      ],
+      "broll_asset_ids": [],
+      "manual_seconds": 164.447,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 4,
+      "title": "第二章 黃金存量流量比",
+      "start_seconds": 525.528,
+      "duration_seconds": 167.184,
+      "manual_asset_ids": [
+        "bitcoin_standard_c3_p01",
+        "bitcoin_standard_c3_p02",
+        "bitcoin_standard_c3_p03",
+        "bitcoin_standard_c3_p05",
+        "bitcoin_standard_c3_p06",
+        "bitcoin_standard_c3_p07",
+        "bitcoin_standard_c3_p08",
+        "bitcoin_standard_c3_p10"
+      ],
+      "manual_asset_keys": [
+        "bca46ebe721c948eda6c9b3de0addaf7",
+        "8ae786b7458dfdc92b36a0888704192d",
+        "f431ad73466577cf208c0fff68300ef2",
+        "52109c69a87b5b0541ffa477e3991970",
+        "039894abc0357707e0e7d42c2febbb44",
+        "e81118f2d78084a13c7905cd9fb657e8",
+        "87edc76de3e48b5556ca4a6e1b07f6a8",
+        "abf70b14873559277629b60f2cda50bf"
+      ],
+      "broll_asset_ids": [
+        "pixabay-image:photo:702537",
+        "library:d2033ab1100c9d4bd1c42eb136131f96",
+        "106960",
+        "203502"
+      ],
+      "manual_seconds": 136.14,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 5,
+      "title": "第三章 金本位",
+      "start_seconds": 692.712,
+      "duration_seconds": 243.792,
+      "manual_asset_ids": [
+        "bitcoin_standard_c4_p01",
+        "bitcoin_standard_c4_p03",
+        "bitcoin_standard_c4_p04",
+        "bitcoin_standard_c4_p06",
+        "bitcoin_standard_c4_p07",
+        "bitcoin_standard_c4_p08",
+        "bitcoin_standard_c4_p10",
+        "bitcoin_standard_c4_p11",
+        "bitcoin_standard_c4_p13",
+        "bitcoin_standard_c4_p14"
+      ],
+      "manual_asset_keys": [
+        "033ed527d8027569cadad0cbe8eab2ec",
+        "f57812469971010ef84c952b1c9310e2",
+        "87d85a9d8bae93b14fb990918d3a0879",
+        "8f8108495698a2fb83b0e601b72588ae",
+        "7010be75aa286c556e25bfe68768c757",
+        "3491ef6bb3651bd41efbc6cf43c27ec4",
+        "15692ba89e1a458922b6a23c0cf78e7e",
+        "f837054f144a5311f5fe849dafe10004",
+        "50e47f793fe9cf9d785e9050b2cd4e84",
+        "dd689263693e4398ce1cbff89c2672b5"
+      ],
+      "broll_asset_ids": [],
+      "manual_seconds": 173.475,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 6,
+      "title": "第四章 時間偏好",
+      "start_seconds": 936.504,
+      "duration_seconds": 226.08,
+      "manual_asset_ids": [
+        "bitcoin_standard_c5_p01",
+        "bitcoin_standard_c5_p02",
+        "bitcoin_standard_c5_p03",
+        "bitcoin_standard_c5_p04",
+        "bitcoin_standard_c5_p05",
+        "bitcoin_standard_c5_p06",
+        "bitcoin_standard_c5_p07",
+        "bitcoin_standard_c5_p08",
+        "bitcoin_standard_c5_p09",
+        "bitcoin_standard_c5_p10",
+        "bitcoin_standard_c5_p11",
+        "bitcoin_standard_c5_p12",
+        "bitcoin_standard_c5_p13"
+      ],
+      "manual_asset_keys": [
+        "b9f5d822c931194477b84364a9d033c9",
+        "3384ae9c5260b9b22e0455b602e8e30e",
+        "433a881a36ca26fd0d37e3c7d974891e",
+        "05aeca2b1e041425d64513f8f0b7e33b",
+        "05004cc04552201f0e93043171018a5b",
+        "50a1aff68f364ec194a5b612aec63d82",
+        "433ebf2ce17d7e8603032b61c3c09331",
+        "ada6c5037f22c450b08186a92d943780",
+        "0615555385be1fd6f3480d204b2cf88e",
+        "deff575c47b46b11db5500c5c12e10df",
+        "99d73548c91bbbbb89c2e57bf048fa78",
+        "6894b36dcca0b032b1b212790b48f123",
+        "c17994d8d5f964eec10742d9f5c6907c"
+      ],
+      "broll_asset_ids": [],
+      "manual_seconds": 225.58,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 7,
+      "title": "第五章 比特幣設計",
+      "start_seconds": 1162.584,
+      "duration_seconds": 353.472,
+      "manual_asset_ids": [
+        "bitcoin_standard_c6_p01",
+        "bitcoin_standard_c6_p02",
+        "bitcoin_standard_c6_p03",
+        "bitcoin_standard_c6_p04",
+        "bitcoin_standard_c6_p05",
+        "bitcoin_standard_c6_p06",
+        "bitcoin_standard_c6_p08",
+        "bitcoin_standard_c6_p09",
+        "bitcoin_standard_c6_p10",
+        "bitcoin_standard_c6_p11",
+        "bitcoin_standard_c6_p12",
+        "bitcoin_standard_c6_p13",
+        "bitcoin_standard_c6_p14",
+        "bitcoin_standard_c6_p15",
+        "bitcoin_standard_c6_p16",
+        "bitcoin_standard_c6_p17",
+        "bitcoin_standard_c6_p18"
+      ],
+      "manual_asset_keys": [
+        "5111aa071f4112d08a0e18e3fd60ece4",
+        "14f39b4437e4631346d192d953040f68",
+        "9f9fc7c46db0b430a38bfdefb597c1b7",
+        "9ac4b4a0e9c04d0f339ab5982c92516e",
+        "1225e0afb8766c3b3ad5941c2719c280",
+        "1bcad347e035c168f500ddb7fc4b9cdb",
+        "986f31af871f93d1d10499254fe15e46",
+        "86e9b6abf2a38c7c5c2e4567eac51d2b",
+        "e988f1aecbf658bff47d3f103a2f98e6",
+        "836bd6d6d00c41378768a34b1e2bbe30",
+        "6c022d4cee9c6fde05022c38fa8b55f5",
+        "bb5e183fb552fc3530872ec1f5ba296d",
+        "e12c6b4afafb081d8abaefa73bfdbc02",
+        "69b93f8ee0c0cd33765221f3efdf86e1",
+        "c7c2060e1d7a137e4e5e8a6b6f7250dd",
+        "f1a1d9c9a56dfc31d5a7a66e61de5056",
+        "c810b21546ddc87c1912c021e854f4e0"
+      ],
+      "broll_asset_ids": [
+        "pixabay-image:photo:2722386"
+      ],
+      "manual_seconds": 317.039,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 8,
+      "title": "第六章 反方與價格模型",
+      "start_seconds": 1516.056,
+      "duration_seconds": 398.304,
+      "manual_asset_ids": [
+        "bitcoin_standard_c7_p01",
+        "bitcoin_standard_c7_p02",
+        "bitcoin_standard_c7_p03",
+        "bitcoin_standard_c7_p04",
+        "bitcoin_standard_c7_p05",
+        "bitcoin_standard_c7_p06",
+        "bitcoin_standard_c7_p07",
+        "bitcoin_standard_c7_p08",
+        "bitcoin_standard_c7_p09",
+        "bitcoin_standard_c7_p10",
+        "bitcoin_standard_c7_p11",
+        "bitcoin_standard_c7_p14",
+        "bitcoin_standard_c7_p15",
+        "bitcoin_standard_c7_p17",
+        "bitcoin_standard_c7_p18",
+        "bitcoin_standard_c7_p19"
+      ],
+      "manual_asset_keys": [
+        "ad976e911b883dce27b6218ab05890d7",
+        "064bec37f207b55f3eb2eca84f901f80",
+        "37dea3b7082bbeebd461b36d4b224302",
+        "5b4164c9a33f05d2421c7ff1216827d5",
+        "8ff0333623f283854eed5e3a53590ad7",
+        "32bfdcdd29c61d229c1cdb8e05d6b803",
+        "d95c3d76f0002042a026621606daef50",
+        "c6e7cdd4a00a834cc461d92c8cf49ed7",
+        "e98c0f659742bc0babf3dfad75da32d4",
+        "4634db77fd238f8456d47e28eb980c2c",
+        "74da207fa8c58b323d31631adfc9cecc",
+        "8048801b7e69862780dd183ccf61f1eb",
+        "f76e26fcf13790d3c32593922d210d6f",
+        "97e20eb4e70a89ea1067ecfcfe8744e6",
+        "9e0baab72f415e532ff799728eaf0264",
+        "c0d134ab860e481186de1c7af9597b93"
+      ],
+      "broll_asset_ids": [
+        "pixabay-image:photo:3143739"
+      ],
+      "manual_seconds": 321.584,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    },
+    {
+      "scene": 9,
+      "title": "結尾行動清單",
+      "start_seconds": 1914.36,
+      "duration_seconds": 158.52,
+      "manual_asset_ids": [],
+      "manual_asset_keys": [],
+      "broll_asset_ids": [
+        "pixabay-image:photo:2868703",
+        "library:d7af4e781a0b14be2547f51a4f24834d"
+      ],
+      "manual_seconds": 0.0,
+      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "passed": true
+    }
+  ],
+  "verdict": "passed_for_formal_render_unlisted"
 }
