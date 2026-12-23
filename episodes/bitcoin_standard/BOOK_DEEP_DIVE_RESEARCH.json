@@ -158,8 +158,8 @@
     "must_distinguish_book_topics_from_post_publication_updates": true,
     "must_present_counterarguments": true,
     "narration_target_chars": {
-      "min": 12000,
-      "max": 14000
+      "min": 9000,
+      "max": 11500
     },
     "narrative_style": "《幣看深潛》雙主持人深度說書：比特汪從投資人／使用者角度追問、提出反例與幽默吐槽；以太喵拆解制度、技術、歷史與風險。雙方自然交替、持續互動，不得輪流朗讀百科。",
     "no_investment_guarantees": true,
