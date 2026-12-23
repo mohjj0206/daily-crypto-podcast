@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "episode_id": "bitcoin_standard",
-  "source_sha256": "8ee0ce3db72642251e9be81e59e4edfddf24af1633d0c8757f57b25b40c38310",
+  "source_sha256": "28a246fd5be82adcaeb333c2088f4a2c70c2c1d7bd2febaa32fdaa8ef1b6cc9f",
   "generated_by": "book_deep_dive_asset_curation",
   "records": [
     {
@@ -186,10 +186,10 @@
       "broll_query": "The Bitcoin Standard book economics",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
-        "bitcoin_standard_c0_p03"
+        "bitcoin_standard_c0_p05"
       ],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c0_p06",
@@ -220,9 +220,11 @@
       "entity_queries": [],
       "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [],
+      "existing_asset_ids": [
+        "bitcoin_standard_c0_p06"
+      ],
       "asset_status": "acquired_and_approved",
-      "production_note": "自動建立逐段視覺規劃；素材採集完成後更新狀態。"
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c0_p07",
@@ -254,7 +256,7 @@
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
-        "bitcoin_standard_c0_p05"
+        "bitcoin_standard_c0_p07"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -286,107 +288,6 @@
       "named_entities": [],
       "entity_queries": [],
       "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c0_p08"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c0_p09",
-      "episode_id": "bitcoin_standard",
-      "chapter": 0,
-      "chapter_title": "開場",
-      "paragraph_index": 9,
-      "host": "A",
-      "anchor_text": "本汪再補一句，為什麼這本書值得用 40 分鐘拆？因為它不只講比特幣，它講的是錢本身。很多人買過比特幣，卻從來沒認真想過，自己手上的鈔票憑什麼有價值。",
-      "narration_text": "本汪再補一句，為什麼這本書值得用 40 分鐘拆？因為它不只講比特幣，它講的是錢本身。很多人買過比特幣，卻從來沒認真想過，自己手上的鈔票憑什麼有價值。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "開場",
-      "slide_content": {
-        "headline": "本汪再補一句，為什麼這本書值得用 40 分鐘拆？因為它不只講比特幣，它講的是錢本身。很多人買過比特幣，卻從來沒認真想過，自己手上的鈔票憑什麼有價",
-        "points": [
-          "Bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c0_p06"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c0_p10",
-      "episode_id": "bitcoin_standard",
-      "chapter": 0,
-      "chapter_title": "開場",
-      "paragraph_index": 10,
-      "host": "B",
-      "anchor_text": "而且這本書的寫法很特別，它先不談技術，先談歷史和理論。讀完前七章，你會發現比特幣只是最後的應用題，前面七章才是真正的考卷。",
-      "narration_text": "而且這本書的寫法很特別，它先不談技術，先談歷史和理論。讀完前七章，你會發現比特幣只是最後的應用題，前面七章才是真正的考卷。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "開場",
-      "slide_content": {
-        "headline": "而且這本書的寫法很特別，它先不談技術，先談歷史和理論。讀完前七章，你會發現比特幣只是最後的應用題，前面七章才是真正的考卷。",
-        "points": [
-          "Bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c0_p07"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c0_p11",
-      "episode_id": "bitcoin_standard",
-      "chapter": 0,
-      "chapter_title": "開場",
-      "paragraph_index": 11,
-      "host": "A",
-      "anchor_text": "本汪再補一個背景：作者在寫這本書之前，已經在大學教了快十年的經濟學，比特幣是他在 2010 年代初就開始研究的題目。這不是一個追熱點寫的書，是一個教書的人，把自己相信的貨幣理論，完整寫成一本書。",
-      "narration_text": "本汪再補一個背景：作者在寫這本書之前，已經在大學教了快十年的經濟學，比特幣是他在 2010 年代初就開始研究的題目。這不是一個追熱點寫的書，是一個教書的人，把自己相信的貨幣理論，完整寫成一本書。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "開場",
-      "slide_content": {
-        "headline": "本汪再補一個背景：作者在寫這本書之前，已經在大學教了快十年的經濟學，比特幣是他在 2010 年代初就開始研究的題目。這不是一個追熱點寫的書，是一",
-        "points": [
-          "Bitcoin",
-          "banking"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "banking"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c0_p08"
@@ -762,100 +663,6 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c1_p10",
-      "episode_id": "bitcoin_standard",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 10,
-      "host": "A",
-      "anchor_text": "本汪再補一個問題：這本書的書名裡，到底什麼是「標準」？金本位時代，黃金就是標準，各國貨幣都要跟黃金掛鉤。作者說的比特幣標準，就是希望比特幣有一天也能成為那個錨。",
-      "narration_text": "本汪再補一個問題：這本書的書名裡，到底什麼是「標準」？金本位時代，黃金就是標準，各國貨幣都要跟黃金掛鉤。作者說的比特幣標準，就是希望比特幣有一天也能成為那個錨。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "本汪再補一個問題：這本書的書名裡，到底什麼是「標準」？金本位時代，黃金就是標準，各國貨幣都要跟黃金掛鉤。作者說的比特幣標準，就是希望比特幣有一天",
-        "points": [
-          "Bitcoin",
-          "banking",
-          "gold"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "banking",
-          "gold"
-        ],
-        "visual_prompt": "The Bitcoin Standard book economics",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [
-        {
-          "entity_type": "book",
-          "name": "The Bitcoin Standard",
-          "zh_name": "比特幣標準",
-          "query": "The Bitcoin Standard book economics"
-        }
-      ],
-      "entity_queries": [
-        "The Bitcoin Standard book economics"
-      ],
-      "broll_query": "The Bitcoin Standard book economics",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c1_p07"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c1_p11",
-      "episode_id": "bitcoin_standard",
-      "chapter": 1,
-      "chapter_title": "書本簡介",
-      "paragraph_index": 11,
-      "host": "B",
-      "anchor_text": "這個野心很大，也很有爭議。金本位是各國政府和市場長期博弈出來的制度，比特幣標準目前只是一個主張，連作者自己都承認，它還沒有成為國際貨幣體系的現實。",
-      "narration_text": "這個野心很大，也很有爭議。金本位是各國政府和市場長期博弈出來的制度，比特幣標準目前只是一個主張，連作者自己都承認，它還沒有成為國際貨幣體系的現實。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "書本簡介",
-      "slide_content": {
-        "headline": "這個野心很大，也很有爭議。金本位是各國政府和市場長期博弈出來的制度，比特幣標準目前只是一個主張，連作者自己都承認，它還沒有成為國際貨幣體系的現實",
-        "points": [
-          "Bitcoin",
-          "banking",
-          "cryptocurrency",
-          "financial"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "banking",
-          "cryptocurrency",
-          "financial"
-        ],
-        "visual_prompt": "The Bitcoin Standard book economics",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [
-        {
-          "entity_type": "book",
-          "name": "The Bitcoin Standard",
-          "zh_name": "比特幣標準",
-          "query": "The Bitcoin Standard book economics"
-        }
-      ],
-      "entity_queries": [
-        "The Bitcoin Standard book economics"
-      ],
-      "broll_query": "The Bitcoin Standard book economics",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c1_p08"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
       "id": "bitcoin_standard_c2_p01",
       "episode_id": "bitcoin_standard",
       "chapter": 2,
@@ -1170,41 +977,6 @@
       "chapter_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
       "paragraph_index": 10,
       "host": "A",
-      "anchor_text": "而且原始貨幣的例子還有一個啟示：錢的選擇，是由使用者投票投出來的，不是由學者指定的。雅浦島的人沒有開會決定用石頭，是大家在交易中慢慢接受了石頭。這個市場選擇的過程，是作者整個理論的起點。",
-      "narration_text": "而且原始貨幣的例子還有一個啟示：錢的選擇，是由使用者投票投出來的，不是由學者指定的。雅浦島的人沒有開會決定用石頭，是大家在交易中慢慢接受了石頭。這個市場選擇的過程，是作者整個理論的起點。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "slide_content": {
-        "headline": "而且原始貨幣的例子還有一個啟示：錢的選擇，是由使用者投票投出來的，不是由學者指定的。雅浦島的人沒有開會決定用石頭，是大家在交易中慢慢接受了石頭。",
-        "points": [
-          "banking",
-          "financial"
-        ],
-        "key_terms": [
-          "banking",
-          "financial"
-        ],
-        "visual_prompt": "banking global finance monetary system financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c2_p16"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c2_p11",
-      "episode_id": "bitcoin_standard",
-      "chapter": 2,
-      "chapter_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "paragraph_index": 11,
-      "host": "A",
       "anchor_text": "本汪再問一個問題：如果錢是市場選出來的，那政府在錢的歷史裡，到底扮演什麼角色？作者的說法是，政府一開始是幫忙鑄幣、保證成色，後來慢慢變成壟斷發行，這個轉變，是貨幣史最重要的轉折之一。",
       "narration_text": "本汪再問一個問題：如果錢是市場選出來的，那政府在錢的歷史裡，到底扮演什麼角色？作者的說法是，政府一開始是幫忙鑄幣、保證成色，後來慢慢變成壟斷發行，這個轉變，是貨幣史最重要的轉折之一。",
       "visual_category": "crypto_finance",
@@ -1231,78 +1003,6 @@
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c2_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c2_p12",
-      "episode_id": "bitcoin_standard",
-      "chapter": 2,
-      "chapter_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "paragraph_index": 12,
-      "host": "B",
-      "anchor_text": "鑄幣一開始確實有好處：統一重量和成色，交易比較方便。但政府很快就發現，鑄幣可以偷工減料，把金幣裡的黃金換成便宜金屬，多出來的差價就進了國庫。這就是歷史上反覆發生的貨幣貶值，羅馬帝國晚期就玩過這一招。",
-      "narration_text": "鑄幣一開始確實有好處：統一重量和成色，交易比較方便。但政府很快就發現，鑄幣可以偷工減料，把金幣裡的黃金換成便宜金屬，多出來的差價就進了國庫。這就是歷史上反覆發生的貨幣貶值，羅馬帝國晚期就玩過這一招。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "slide_content": {
-        "headline": "鑄幣一開始確實有好處：統一重量和成色，交易比較方便。但政府很快就發現，鑄幣可以偷工減料，把金幣裡的黃金換成便宜金屬，多出來的差價就進了國庫。這就",
-        "points": [
-          "banking",
-          "gold",
-          "cryptocurrency"
-        ],
-        "key_terms": [
-          "banking",
-          "gold",
-          "cryptocurrency"
-        ],
-        "visual_prompt": "banking global finance monetary system gold bullion monetary history cryptocurrency regulation government oversight",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system gold bullion monetary history cryptocurrency regulation government oversight",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c2_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c2_p13",
-      "episode_id": "bitcoin_standard",
-      "chapter": 2,
-      "chapter_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "paragraph_index": 13,
-      "host": "A",
-      "anchor_text": "所以錢的歷史，不只是市場選擇的故事，也是政府與市場拉扯的故事。市場想要一種穩定的錢，政府想要一種好用的財政工具，兩邊的目標從一開始就不一樣。",
-      "narration_text": "所以錢的歷史，不只是市場選擇的故事，也是政府與市場拉扯的故事。市場想要一種穩定的錢，政府想要一種好用的財政工具，兩邊的目標從一開始就不一樣。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第一章｜錢是什麼？從貝殼、石頭到可售性",
-      "slide_content": {
-        "headline": "所以錢的歷史，不只是市場選擇的故事，也是政府與市場拉扯的故事。市場想要一種穩定的錢，政府想要一種好用的財政工具，兩邊的目標從一開始就不一樣。",
-        "points": [
-          "cryptocurrency",
-          "financial"
-        ],
-        "key_terms": [
-          "cryptocurrency",
-          "financial"
-        ],
-        "visual_prompt": "cryptocurrency regulation government oversight financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency regulation government oversight financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c2_p19"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -1620,41 +1320,6 @@
       "chapter": 3,
       "chapter_title": "第二章｜黃金為什麼贏？存量流量比",
       "paragraph_index": 10,
-      "host": "A",
-      "anchor_text": "本汪再補一個歷史細節：白銀也曾經是重要的貨幣金屬，中國和印度長期用銀，美國在 19 世紀也辯論過金銀複本位。但白銀的產量比黃金更容易增加，存量流量比比較低，最後在競爭中輸給黃金。",
-      "narration_text": "本汪再補一個歷史細節：白銀也曾經是重要的貨幣金屬，中國和印度長期用銀，美國在 19 世紀也辯論過金銀複本位。但白銀的產量比黃金更容易增加，存量流量比比較低，最後在競爭中輸給黃金。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第二章｜黃金為什麼贏？存量流量比",
-      "slide_content": {
-        "headline": "本汪再補一個歷史細節：白銀也曾經是重要的貨幣金屬，中國和印度長期用銀，美國在 19 世紀也辯論過金銀複本位。但白銀的產量比黃金更容易增加，存量流",
-        "points": [
-          "banking",
-          "gold"
-        ],
-        "key_terms": [
-          "banking",
-          "gold"
-        ],
-        "visual_prompt": "banking global finance monetary system gold bullion monetary history",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system gold bullion monetary history",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c3_p10"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c3_p11",
-      "episode_id": "bitcoin_standard",
-      "chapter": 3,
-      "chapter_title": "第二章｜黃金為什麼贏？存量流量比",
-      "paragraph_index": 11,
       "host": "B",
       "anchor_text": "這個例子剛好說明作者的框架怎麼用：不是誰比較閃亮誰就贏，是誰的供給比較難被擴大，誰就比較能保住貨幣功能。白銀輸，不是因為它不夠好，是因為它相對容易增產。",
       "narration_text": "這個例子剛好說明作者的框架怎麼用：不是誰比較閃亮誰就贏，是誰的供給比較難被擴大，誰就比較能保住貨幣功能。白銀輸，不是因為它不夠好，是因為它相對容易增產。",
@@ -1680,78 +1345,6 @@
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c3_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c3_p12",
-      "episode_id": "bitcoin_standard",
-      "chapter": 3,
-      "chapter_title": "第二章｜黃金為什麼贏？存量流量比",
-      "paragraph_index": 12,
-      "host": "A",
-      "anchor_text": "而且黃金的勝利也不是一夜之間發生的。從羅馬時代到 19 世紀末，花了上千年，市場才慢慢把黃金推上貨幣之王的位置。這個時間尺度很重要，比特幣才出現十幾年，要談取代法幣，時間還太短。",
-      "narration_text": "而且黃金的勝利也不是一夜之間發生的。從羅馬時代到 19 世紀末，花了上千年，市場才慢慢把黃金推上貨幣之王的位置。這個時間尺度很重要，比特幣才出現十幾年，要談取代法幣，時間還太短。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第二章｜黃金為什麼贏？存量流量比",
-      "slide_content": {
-        "headline": "而且黃金的勝利也不是一夜之間發生的。從羅馬時代到 19 世紀末，花了上千年，市場才慢慢把黃金推上貨幣之王的位置。這個時間尺度很重要，比特幣才出現",
-        "points": [
-          "Bitcoin",
-          "banking",
-          "gold",
-          "financial"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "banking",
-          "gold",
-          "financial"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system gold bullion monetary history",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system gold bullion monetary history",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c3_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c3_p13",
-      "episode_id": "bitcoin_standard",
-      "chapter": 3,
-      "chapter_title": "第二章｜黃金為什麼贏？存量流量比",
-      "paragraph_index": 13,
-      "host": "B",
-      "anchor_text": "所以第二幕要帶走的結論是，黃金的勝利是長期競爭的結果，不是某一天被指定的。存量流量比解釋了方向，但歷史的過程比一個比值複雜得多。",
-      "narration_text": "所以第二幕要帶走的結論是，黃金的勝利是長期競爭的結果，不是某一天被指定的。存量流量比解釋了方向，但歷史的過程比一個比值複雜得多。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第二章｜黃金為什麼贏？存量流量比",
-      "slide_content": {
-        "headline": "所以第二幕要帶走的結論是，黃金的勝利是長期競爭的結果，不是某一天被指定的。存量流量比解釋了方向，但歷史的過程比一個比值複雜得多。",
-        "points": [
-          "gold"
-        ],
-        "key_terms": [
-          "gold"
-        ],
-        "visual_prompt": "gold bullion monetary history",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "gold bullion monetary history",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c3_p13"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -2112,43 +1705,6 @@
       "chapter": 4,
       "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
       "paragraph_index": 11,
-      "host": "A",
-      "anchor_text": "本汪再問一個實際的問題：如果政府真的不能印錢，遇到金融危機怎麼辦？金本位時代的答案是，政府的手被綁住，危機要靠市場自己調整，過程可能很痛苦，失業和倒閉都會增加。",
-      "narration_text": "本汪再問一個實際的問題：如果政府真的不能印錢，遇到金融危機怎麼辦？金本位時代的答案是，政府的手被綁住，危機要靠市場自己調整，過程可能很痛苦，失業和倒閉都會增加。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "slide_content": {
-        "headline": "本汪再問一個實際的問題：如果政府真的不能印錢，遇到金融危機怎麼辦？金本位時代的答案是，政府的手被綁住，危機要靠市場自己調整，過程可能很痛苦，失業",
-        "points": [
-          "banking",
-          "cryptocurrency",
-          "financial"
-        ],
-        "key_terms": [
-          "banking",
-          "cryptocurrency",
-          "financial"
-        ],
-        "visual_prompt": "banking global finance monetary system cryptocurrency regulation government oversight financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system cryptocurrency regulation government oversight financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c4_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c4_p12",
-      "episode_id": "bitcoin_standard",
-      "chapter": 4,
-      "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 12,
       "host": "B",
       "anchor_text": "這就是法幣支持者的核心反駁：貨幣政策是一個工具，央行可以在危機時提供流動性、穩定金融體系。把這個工具完全拿掉，代價是經濟波動更劇烈。作者認為這個代價值得，反對者認為不值得，這是價值判斷，不是數學證明。",
       "narration_text": "這就是法幣支持者的核心反駁：貨幣政策是一個工具，央行可以在危機時提供流動性、穩定金融體系。把這個工具完全拿掉，代價是經濟波動更劇烈。作者認為這個代價值得，反對者認為不值得，這是價值判斷，不是數學證明。",
@@ -2179,46 +1735,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c4_p13",
+      "id": "bitcoin_standard_c4_p12",
       "episode_id": "bitcoin_standard",
       "chapter": 4,
       "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 13,
-      "host": "A",
-      "anchor_text": "而且布列敦森林之後的法幣時代，世界經濟也經歷了很長的成長期，貧窮人口大幅下降，科技進步也很快。如果法幣一無是處，這些成長要怎麼解釋？把成長全歸功於市場、把問題全歸咎於貨幣，這個分法本身就不公平。",
-      "narration_text": "而且布列敦森林之後的法幣時代，世界經濟也經歷了很長的成長期，貧窮人口大幅下降，科技進步也很快。如果法幣一無是處，這些成長要怎麼解釋？把成長全歸功於市場、把問題全歸咎於貨幣，這個分法本身就不公平。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "slide_content": {
-        "headline": "而且布列敦森林之後的法幣時代，世界經濟也經歷了很長的成長期，貧窮人口大幅下降，科技進步也很快。如果法幣一無是處，這些成長要怎麼解釋？把成長全歸功",
-        "points": [
-          "banking",
-          "financial"
-        ],
-        "key_terms": [
-          "banking",
-          "financial"
-        ],
-        "visual_prompt": "banking global finance monetary system financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c4_p13"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c4_p14",
-      "episode_id": "bitcoin_standard",
-      "chapter": 4,
-      "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 14,
+      "paragraph_index": 12,
       "host": "B",
       "anchor_text": "換句話說，第三幕的重點是，金本位的結束有歷史原因，法幣的出現也有現實需求。理解這段歷史，是為了看懂貨幣制度的取捨，不是為了選邊站隊。",
       "narration_text": "換句話說，第三幕的重點是，金本位的結束有歷史原因，法幣的出現也有現實需求。理解這段歷史，是為了看懂貨幣制度的取捨，不是為了選邊站隊。",
@@ -2247,46 +1768,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c4_p15",
+      "id": "bitcoin_standard_c4_p13",
       "episode_id": "bitcoin_standard",
       "chapter": 4,
       "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 15,
-      "host": "A",
-      "anchor_text": "本汪再把 1971 年的轉折講得更具體一點。尼克森宣布暫停兌換的那天，美元和黃金的掛鉤正式斷了，但美元並沒有立刻崩潰，因為全世界的貿易、石油、債務都已經用美元計價，美元的地位靠的是整個體系，不是一句承諾。",
-      "narration_text": "本汪再把 1971 年的轉折講得更具體一點。尼克森宣布暫停兌換的那天，美元和黃金的掛鉤正式斷了，但美元並沒有立刻崩潰，因為全世界的貿易、石油、債務都已經用美元計價，美元的地位靠的是整個體系，不是一句承諾。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "slide_content": {
-        "headline": "本汪再把 1971 年的轉折講得更具體一點。尼克森宣布暫停兌換的那天，美元和黃金的掛鉤正式斷了，但美元並沒有立刻崩潰，因為全世界的貿易、石油、債",
-        "points": [
-          "banking",
-          "gold"
-        ],
-        "key_terms": [
-          "banking",
-          "gold"
-        ],
-        "visual_prompt": "banking global finance monetary system gold bullion monetary history",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system gold bullion monetary history",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c4_p15"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c4_p16",
-      "episode_id": "bitcoin_standard",
-      "chapter": 4,
-      "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 16,
+      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "這個例子說明，貨幣的價值不只來自背後的金屬，也來自網路效應：越多人用，就越好用。法幣時代的美元，有全世界最大的使用網路，這是金本位支持者常常低估的力量。",
       "narration_text": "這個例子說明，貨幣的價值不只來自背後的金屬，也來自網路效應：越多人用，就越好用。法幣時代的美元，有全世界最大的使用網路，這是金本位支持者常常低估的力量。",
@@ -2315,44 +1801,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c4_p17",
+      "id": "bitcoin_standard_c4_p14",
       "episode_id": "bitcoin_standard",
       "chapter": 4,
       "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 17,
-      "host": "A",
-      "anchor_text": "而且 1971 年之後，各國央行也發展出通膨目標、獨立性、透明度這些制度，試圖約束自己不要亂印錢。這些制度有沒有用，是可以辯論的，但不能說法幣時代完全沒有自我約束的機制。",
-      "narration_text": "而且 1971 年之後，各國央行也發展出通膨目標、獨立性、透明度這些制度，試圖約束自己不要亂印錢。這些制度有沒有用，是可以辯論的，但不能說法幣時代完全沒有自我約束的機制。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "slide_content": {
-        "headline": "而且 1971 年之後，各國央行也發展出通膨目標、獨立性、透明度這些制度，試圖約束自己不要亂印錢。這些制度有沒有用，是可以辯論的，但不能說法幣時",
-        "points": [
-          "banking"
-        ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c4_p17"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c4_p18",
-      "episode_id": "bitcoin_standard",
-      "chapter": 4,
-      "chapter_title": "第三章｜金本位怎麼垮的？從布列敦森林到 1971 年",
-      "paragraph_index": 18,
+      "paragraph_index": 14,
       "host": "B",
       "anchor_text": "換句話說，第三幕的歷史，不是一個善惡二分的故事。金本位有它的優點，也有它的限制；法幣有它的問題，也有它的工具。讀歷史，是為了看懂取捨，不是為了選邊。",
       "narration_text": "換句話說，第三幕的歷史，不是一個善惡二分的故事。金本位有它的優點，也有它的限制；法幣有它的問題，也有它的工具。讀歷史，是為了看懂取捨，不是為了選邊。",
@@ -2725,74 +2178,6 @@
       "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
       "paragraph_index": 11,
       "host": "B",
-      "anchor_text": "這個例子要小心，它描述的是一種誘因，不是每個人的實際行為。現實中，很多人存錢是為了安全感、為了小孩、為了退休，通膨只是其中一個因素。把儲蓄率的變化全算在貨幣頭上，會高估貨幣的影響力。",
-      "narration_text": "這個例子要小心，它描述的是一種誘因，不是每個人的實際行為。現實中，很多人存錢是為了安全感、為了小孩、為了退休，通膨只是其中一個因素。把儲蓄率的變化全算在貨幣頭上，會高估貨幣的影響力。",
-      "visual_category": "crypto_finance",
-      "layout": "comparison",
-      "visual_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "slide_content": {
-        "headline": "這個例子要小心，它描述的是一種誘因，不是每個人的實際行為。現實中，很多人存錢是為了安全感、為了小孩、為了退休，通膨只是其中一個因素。把儲蓄率的變",
-        "points": [
-          "banking",
-          "cybersecurity"
-        ],
-        "key_terms": [
-          "banking",
-          "cybersecurity"
-        ],
-        "visual_prompt": "banking global finance monetary system cybersecurity data security server",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system cybersecurity data security server",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c5_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c5_p12",
-      "episode_id": "bitcoin_standard",
-      "chapter": 5,
-      "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 12,
-      "host": "A",
-      "anchor_text": "而且作者談創新時也有一個大膽的主張：健全貨幣時代的創新是「從零到一」的突破，法幣時代的創新變成「從一到多」的複製。這個說法很有畫面感，但要證明它，需要比較不同時代的專利、研發投入和產業結構，書裡並沒有給出完整的實證。",
-      "narration_text": "而且作者談創新時也有一個大膽的主張：健全貨幣時代的創新是「從零到一」的突破，法幣時代的創新變成「從一到多」的複製。這個說法很有畫面感，但要證明它，需要比較不同時代的專利、研發投入和產業結構，書裡並沒有給出完整的實證。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "slide_content": {
-        "headline": "而且作者談創新時也有一個大膽的主張：健全貨幣時代的創新是「從零到一」的突破，法幣時代的創新變成「從一到多」的複製。這個說法很有畫面感，但要證明它",
-        "points": [
-          "banking"
-        ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c5_p12"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c5_p13",
-      "episode_id": "bitcoin_standard",
-      "chapter": 5,
-      "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 13,
-      "host": "B",
       "anchor_text": "所以第四幕要記住兩件事：第一，時間偏好確實是一個有用的概念，貨幣規則確實會影響誘因；第二，從誘因跳到整個文明的評價，中間缺了很多證據，這一步不能跟著作者一起跳過去。",
       "narration_text": "所以第四幕要記住兩件事：第一，時間偏好確實是一個有用的概念，貨幣規則確實會影響誘因；第二，從誘因跳到整個文明的評價，中間缺了很多證據，這一步不能跟著作者一起跳過去。",
       "visual_category": "crypto_finance",
@@ -2820,11 +2205,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c5_p14",
+      "id": "bitcoin_standard_c5_p12",
       "episode_id": "bitcoin_standard",
       "chapter": 5,
       "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 14,
+      "paragraph_index": 12,
       "host": "A",
       "anchor_text": "因此，讀這一章最好的態度，是把它當成一個值得認真思考的假說，而不是一個已經證明的定理。假說的價值在於它提出了好問題，不是它給了最終答案。",
       "narration_text": "因此，讀這一章最好的態度，是把它當成一個值得認真思考的假說，而不是一個已經證明的定理。假說的價值在於它提出了好問題，不是它給了最終答案。",
@@ -2854,45 +2239,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c5_p15",
+      "id": "bitcoin_standard_c5_p13",
       "episode_id": "bitcoin_standard",
       "chapter": 5,
       "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 15,
-      "host": "A",
-      "anchor_text": "本汪再問一個問題：時間偏好低，真的都是好事嗎？過度儲蓄、捨不得花錢，也可能讓經濟停滯，讓該花的投資沒有發生。作者讚美低時間偏好，但低時間偏好走到極端，也會有自己的問題。",
-      "narration_text": "本汪再問一個問題：時間偏好低，真的都是好事嗎？過度儲蓄、捨不得花錢，也可能讓經濟停滯，讓該花的投資沒有發生。作者讚美低時間偏好，但低時間偏好走到極端，也會有自己的問題。",
-      "visual_category": "crypto_finance",
-      "layout": "stakeholder_map",
-      "visual_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "slide_content": {
-        "headline": "本汪再問一個問題：時間偏好低，真的都是好事嗎？過度儲蓄、捨不得花錢，也可能讓經濟停滯，讓該花的投資沒有發生。作者讚美低時間偏好，但低時間偏好走到",
-        "points": [
-          "核心概念",
-          "制度背景",
-          "影響",
-          "風險"
-        ],
-        "key_terms": [],
-        "visual_prompt": "cryptocurrency finance technology industry",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "cryptocurrency finance technology industry",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c5_p19"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c5_p16",
-      "episode_id": "bitcoin_standard",
-      "chapter": 5,
-      "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 16,
+      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "沒錯。經濟學裡，儲蓄和消費要平衡，投資和享受也要平衡。一個社會如果所有人都不花錢，工廠的產品賣不出去，工人的收入也會下降。健全貨幣鼓勵儲蓄，但儲蓄不是越多越好，這是作者比較少談的一面。",
       "narration_text": "沒錯。經濟學裡，儲蓄和消費要平衡，投資和享受也要平衡。一個社會如果所有人都不花錢，工廠的產品賣不出去，工人的收入也會下降。健全貨幣鼓勵儲蓄，但儲蓄不是越多越好，這是作者比較少談的一面。",
@@ -2916,39 +2267,6 @@
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c5_p20"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c5_p17",
-      "episode_id": "bitcoin_standard",
-      "chapter": 5,
-      "chapter_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "paragraph_index": 17,
-      "host": "A",
-      "anchor_text": "而且時間偏好也不是只由貨幣決定的。年紀、健康、家庭、社會保障，都會影響一個人願不願意為未來打算。把時間偏好簡化成貨幣的函數，是這本書最有魅力、也最有風險的一步。",
-      "narration_text": "而且時間偏好也不是只由貨幣決定的。年紀、健康、家庭、社會保障，都會影響一個人願不願意為未來打算。把時間偏好簡化成貨幣的函數，是這本書最有魅力、也最有風險的一步。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第四章｜時間偏好——錢的品質如何改變人的選擇",
-      "slide_content": {
-        "headline": "而且時間偏好也不是只由貨幣決定的。年紀、健康、家庭、社會保障，都會影響一個人願不願意為未來打算。把時間偏好簡化成貨幣的函數，是這本書最有魅力、也",
-        "points": [
-          "banking"
-        ],
-        "key_terms": [
-          "banking"
-        ],
-        "visual_prompt": "banking global finance monetary system",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "banking global finance monetary system",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c5_p21"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -3367,41 +2685,6 @@
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
       "paragraph_index": 12,
-      "host": "A",
-      "anchor_text": "本汪再把比特幣的設計講得更具體一點。礦工競爭記帳，靠的是工作量證明：誰先算出符合難度條件的答案，誰就能打包下一個區塊。這個過程要花真實的電力，所以要改寫已經確認的交易，攻擊者要重新算過所有後面的區塊，成本非常高。",
-      "narration_text": "本汪再把比特幣的設計講得更具體一點。礦工競爭記帳，靠的是工作量證明：誰先算出符合難度條件的答案，誰就能打包下一個區塊。這個過程要花真實的電力，所以要改寫已經確認的交易，攻擊者要重新算過所有後面的區塊，成本非常高。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "本汪再把比特幣的設計講得更具體一點。礦工競爭記帳，靠的是工作量證明：誰先算出符合難度條件的答案，誰就能打包下一個區塊。這個過程要花真實的電力，所",
-        "points": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p09"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p13",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "難度調整的邏輯也很關鍵：全網算力增加，出塊會變快，系統就自動提高難度；算力減少，出塊變慢，難度就下調。目標就是讓出塊時間維持在約 10 分鐘，這個機制從 2009 年比特幣上線以來，一直在運作。",
       "narration_text": "難度調整的邏輯也很關鍵：全網算力增加，出塊會變快，系統就自動提高難度；算力減少，出塊變慢，難度就下調。目標就是讓出塊時間維持在約 10 分鐘，這個機制從 2009 年比特幣上線以來，一直在運作。",
@@ -3432,46 +2715,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p14",
+      "id": "bitcoin_standard_c6_p13",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 14,
-      "host": "A",
-      "anchor_text": "減半的時程也要講清楚：比特幣的區塊獎勵大約每 21 萬個區塊減半一次，時間上約每 4 年一次。第一次減半是 2012 年，獎勵從 50 枚降到 25 枚，之後一路減半下去，總量慢慢逼近 2,100 萬枚的上限。",
-      "narration_text": "減半的時程也要講清楚：比特幣的區塊獎勵大約每 21 萬個區塊減半一次，時間上約每 4 年一次。第一次減半是 2012 年，獎勵從 50 枚降到 25 枚，之後一路減半下去，總量慢慢逼近 2,100 萬枚的上限。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "減半的時程也要講清楚：比特幣的區塊獎勵大約每 21 萬個區塊減半一次，時間上約每 4 年一次。第一次減半是 2012 年，獎勵從 50 枚降到 ",
-        "points": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p11"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p15",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 15,
+      "paragraph_index": 13,
       "host": "B",
       "anchor_text": "這裡要提醒大家一個常見的誤解：2,100 萬枚不是現在已經挖完的數量，是最終的上限。新增發行會越來越少，最後趨近於零，礦工的收入會越來越依賴交易手續費。這個轉變能不能順利發生，是比特幣長期要面對的問題。",
       "narration_text": "這裡要提醒大家一個常見的誤解：2,100 萬枚不是現在已經挖完的數量，是最終的上限。新增發行會越來越少，最後趨近於零，礦工的收入會越來越依賴交易手續費。這個轉變能不能順利發生，是比特幣長期要面對的問題。",
@@ -3502,46 +2750,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p16",
+      "id": "bitcoin_standard_c6_p14",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 16,
-      "host": "A",
-      "anchor_text": "而且比特幣的去中心化，也不是沒有代價的。節點要儲存完整的交易歷史，驗證成本不低；區塊空間固定，交易擁擠時手續費會上漲。作者把這些取捨講成設計的必然，但使用者要付的手續費，是真實的成本。",
-      "narration_text": "而且比特幣的去中心化，也不是沒有代價的。節點要儲存完整的交易歷史，驗證成本不低；區塊空間固定，交易擁擠時手續費會上漲。作者把這些取捨講成設計的必然，但使用者要付的手續費，是真實的成本。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "而且比特幣的去中心化，也不是沒有代價的。節點要儲存完整的交易歷史，驗證成本不低；區塊空間固定，交易擁擠時手續費會上漲。作者把這些取捨講成設計的必",
-        "points": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p13"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p17",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 17,
+      "paragraph_index": 14,
       "host": "B",
       "anchor_text": "換句話說，第五幕的重點是，比特幣的稀缺不是喊出來的，是用算力、電力和共識規則一層一層鎖住的。理解這套機制，才能理解為什麼有人相信它，而不是只相信它的價格。",
       "narration_text": "換句話說，第五幕的重點是，比特幣的稀缺不是喊出來的，是用算力、電力和共識規則一層一層鎖住的。理解這套機制，才能理解為什麼有人相信它，而不是只相信它的價格。",
@@ -3574,50 +2787,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p18",
+      "id": "bitcoin_standard_c6_p15",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 18,
-      "host": "A",
-      "anchor_text": "本汪再問一個技術問題：工作量證明這麼耗電，是不是浪費？作者的回答是，耗電正是安全性的來源，就像金礦開採也要花成本一樣，成本讓偽造變得不划算。這個類比有道理，但也有反方：金礦的能源變成了實體黃金，挖礦的能源變成了帳本安全，兩者的產出不一樣。",
-      "narration_text": "本汪再問一個技術問題：工作量證明這麼耗電，是不是浪費？作者的回答是，耗電正是安全性的來源，就像金礦開採也要花成本一樣，成本讓偽造變得不划算。這個類比有道理，但也有反方：金礦的能源變成了實體黃金，挖礦的能源變成了帳本安全，兩者的產出不一樣。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "本汪再問一個技術問題：工作量證明這麼耗電，是不是浪費？作者的回答是，耗電正是安全性的來源，就像金礦開採也要花成本一樣，成本讓偽造變得不划算。這個",
-        "points": [
-          "Bitcoin",
-          "gold",
-          "cybersecurity",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "gold",
-          "cybersecurity",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency gold bullion monetary history cybersecurity data security server",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency gold bullion monetary history cybersecurity data security server",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p15"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p19",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 19,
+      "paragraph_index": 15,
       "host": "B",
       "anchor_text": "而且能源的來源也很重要：用的是水力、廢棄能源，還是燃煤發電，對環境的影響完全不同。作者在書裡沒有深入討論能源結構的問題，這是後來很多批評集中火力的地方。",
       "narration_text": "而且能源的來源也很重要：用的是水力、廢棄能源，還是燃煤發電，對環境的影響完全不同。作者在書裡沒有深入討論能源結構的問題，這是後來很多批評集中火力的地方。",
@@ -3648,48 +2822,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p20",
+      "id": "bitcoin_standard_c6_p16",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 20,
-      "host": "A",
-      "anchor_text": "再補一個數字上的提醒：減半之後，礦工的區塊獎勵會越來越少，長期要靠交易手續費維持安全。如果手續費收入不夠，算力可能下降，安全性也會跟著下降。這個問題，書裡沒有給出完整的答案。",
-      "narration_text": "再補一個數字上的提醒：減半之後，礦工的區塊獎勵會越來越少，長期要靠交易手續費維持安全。如果手續費收入不夠，算力可能下降，安全性也會跟著下降。這個問題，書裡沒有給出完整的答案。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "再補一個數字上的提醒：減半之後，礦工的區塊獎勵會越來越少，長期要靠交易手續費維持安全。如果手續費收入不夠，算力可能下降，安全性也會跟著下降。這個",
-        "points": [
-          "Bitcoin",
-          "cybersecurity",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "cybersecurity",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency cybersecurity data security server bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency cybersecurity data security server bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p17"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p21",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 21,
+      "paragraph_index": 16,
       "host": "B",
       "anchor_text": "所以第五幕的完整結論是，比特幣的設計是一套精巧的誘因工程，但它不是沒有代價、沒有未解問題的完美方案。理解它的優點，也要同時看到它的成本和限制。",
       "narration_text": "所以第五幕的完整結論是，比特幣的設計是一套精巧的誘因工程，但它不是沒有代價、沒有未解問題的完美方案。理解它的優點，也要同時看到它的成本和限制。",
@@ -3720,48 +2857,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p22",
+      "id": "bitcoin_standard_c6_p17",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 22,
-      "host": "A",
-      "anchor_text": "本汪再補一個設計細節：比特幣的帳本是公開的，任何人都可以下載、驗證每一筆交易。這個透明度，是傳統銀行體系沒有的。但公開帳本也有代價：交易的金額和地址都是公開的，隱私要靠使用者自己另外處理。",
-      "narration_text": "本汪再補一個設計細節：比特幣的帳本是公開的，任何人都可以下載、驗證每一筆交易。這個透明度，是傳統銀行體系沒有的。但公開帳本也有代價：交易的金額和地址都是公開的，隱私要靠使用者自己另外處理。",
-      "visual_category": "crypto_finance",
-      "layout": "evidence",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "本汪再補一個設計細節：比特幣的帳本是公開的，任何人都可以下載、驗證每一筆交易。這個透明度，是傳統銀行體系沒有的。但公開帳本也有代價：交易的金額和",
-        "points": [
-          "Bitcoin",
-          "banking",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "banking",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency banking global finance monetary system bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency banking global finance monetary system bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p19"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p23",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 23,
+      "paragraph_index": 17,
       "host": "B",
       "anchor_text": "而且比特幣的規則，改起來非常困難。任何改動都要經過礦工、節點、開發者、交易所和持有人的共識，這個過程很慢，也常常吵架。作者把這個難改的特性當成優點，因為它保護了持有人的規則；反方會說，難改也代表出了問題很難修。",
       "narration_text": "而且比特幣的規則，改起來非常困難。任何改動都要經過礦工、節點、開發者、交易所和持有人的共識，這個過程很慢，也常常吵架。作者把這個難改的特性當成優點，因為它保護了持有人的規則；反方會說，難改也代表出了問題很難修。",
@@ -3794,46 +2894,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c6_p24",
+      "id": "bitcoin_standard_c6_p18",
       "episode_id": "bitcoin_standard",
       "chapter": 6,
       "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 24,
-      "host": "A",
-      "anchor_text": "這個兩面性，就是比特幣設計的核心張力：越難改，越可信；越可信，越僵硬。理解這個張力，才能理解為什麼比特幣社群對任何升級提案都這麼謹慎。",
-      "narration_text": "這個兩面性，就是比特幣設計的核心張力：越難改，越可信；越可信，越僵硬。理解這個張力，才能理解為什麼比特幣社群對任何升級提案都這麼謹慎。",
-      "visual_category": "crypto_finance",
-      "layout": "process",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "這個兩面性，就是比特幣設計的核心張力：越難改，越可信；越可信，越僵硬。理解這個張力，才能理解為什麼比特幣社群對任何升級提案都這麼謹慎。",
-        "points": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency bitcoin mining data center",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p21"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p25",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 25,
+      "paragraph_index": 18,
       "host": "A",
       "anchor_text": "本汪再補一個問題：比特幣的供給上限，是寫死的，但比特幣的價格，卻是市場決定的。供給固定，不代表需求固定，更不代表價格固定。把供給稀缺直接等同於價格上漲，是最常見的誤讀。",
       "narration_text": "本汪再補一個問題：比特幣的供給上限，是寫死的，但比特幣的價格，卻是市場決定的。供給固定，不代表需求固定，更不代表價格固定。把供給稀缺直接等同於價格上漲，是最常見的誤讀。",
@@ -3861,45 +2926,6 @@
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c6_p22"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c6_p26",
-      "episode_id": "bitcoin_standard",
-      "chapter": 6,
-      "chapter_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "paragraph_index": 26,
-      "host": "B",
-      "anchor_text": "這個誤讀要特別小心。黃金的供給也很難增加，但黃金的價格一樣會大漲大跌。稀缺可以解釋為什麼東西有價值，不能解釋它明天值多少錢。價格是供給和需求一起決定的，少看任何一邊都會出錯。",
-      "narration_text": "這個誤讀要特別小心。黃金的供給也很難增加，但黃金的價格一樣會大漲大跌。稀缺可以解釋為什麼東西有價值，不能解釋它明天值多少錢。價格是供給和需求一起決定的，少看任何一邊都會出錯。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第五章｜比特幣的設計——數位稀缺、挖礦與 2,100 萬枚上限",
-      "slide_content": {
-        "headline": "這個誤讀要特別小心。黃金的供給也很難增加，但黃金的價格一樣會大漲大跌。稀缺可以解釋為什麼東西有價值，不能解釋它明天值多少錢。價格是供給和需求一起",
-        "points": [
-          "Bitcoin",
-          "gold",
-          "financial",
-          "bitcoin"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "gold",
-          "financial",
-          "bitcoin"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency gold bullion monetary history financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency gold bullion monetary history financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c6_p23"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -4450,50 +3476,6 @@
       "chapter": 7,
       "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
       "paragraph_index": 15,
-      "host": "A",
-      "anchor_text": "而且要提醒大家，作者本人後來又寫了《法幣標準》，把對法幣的批評寫得更尖銳，也引發更多爭議。這本書的立場，只會越來越鮮明，讀者更需要帶著反方一起讀。",
-      "narration_text": "而且要提醒大家，作者本人後來又寫了《法幣標準》，把對法幣的批評寫得更尖銳，也引發更多爭議。這本書的立場，只會越來越鮮明，讀者更需要帶著反方一起讀。",
-      "visual_category": "crypto_finance",
-      "layout": "timeline",
-      "visual_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "slide_content": {
-        "headline": "而且要提醒大家，作者本人後來又寫了《法幣標準》，把對法幣的批評寫得更尖銳，也引發更多爭議。這本書的立場，只會越來越鮮明，讀者更需要帶著反方一起讀",
-        "points": [
-          "Bitcoin",
-          "financial"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "financial"
-        ],
-        "visual_prompt": "法幣標準 book",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [
-        {
-          "entity_type": "book",
-          "name": "法幣標準",
-          "zh_name": "法幣標準",
-          "query": "法幣標準 book"
-        }
-      ],
-      "entity_queries": [
-        "法幣標準 book"
-      ],
-      "broll_query": "法幣標準 book",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c7_p13"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c7_p16",
-      "episode_id": "bitcoin_standard",
-      "chapter": 7,
-      "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 16,
       "host": "B",
       "anchor_text": "所以第六幕的結論是，比特幣的用途，要分層次看：價值儲存是作者最有信心的定位，跨境轉移是已經在發生的用途，國際結算還在早期，全球計價單位更是遠方的願景。每一層的證據強度都不一樣，不能混在一起講。",
       "narration_text": "所以第六幕的結論是，比特幣的用途，要分層次看：價值儲存是作者最有信心的定位，跨境轉移是已經在發生的用途，國際結算還在早期，全球計價單位更是遠方的願景。每一層的證據強度都不一樣，不能混在一起講。",
@@ -4526,11 +3508,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c7_p17",
+      "id": "bitcoin_standard_c7_p16",
       "episode_id": "bitcoin_standard",
       "chapter": 7,
       "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 17,
+      "paragraph_index": 16,
       "host": "A",
       "anchor_text": "因此，讀完這本書，最好的收穫不是一個買賣決定，而是一組檢查問題：這個貨幣的供給能不能被隨意增加？誰有權改規則？持有人的價值靠什麼保護？這三個問題，可以拿去問任何一種錢。",
       "narration_text": "因此，讀完這本書，最好的收穫不是一個買賣決定，而是一組檢查問題：這個貨幣的供給能不能被隨意增加？誰有權改規則？持有人的價值靠什麼保護？這三個問題，可以拿去問任何一種錢。",
@@ -4563,11 +3545,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c7_p18",
+      "id": "bitcoin_standard_c7_p17",
       "episode_id": "bitcoin_standard",
       "chapter": 7,
       "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 18,
+      "paragraph_index": 17,
       "host": "A",
       "anchor_text": "本汪再把第六幕的反方整理成三句話：第一，歷史不要挑著講，金本位和法幣都有優點和缺點；第二，框架不要直接當價格預測，稀缺可以解釋價值，不能算出明年的價格；第三，理論不要代替實務，知道為什麼重要，不等於知道怎麼做才安全。",
       "narration_text": "本汪再把第六幕的反方整理成三句話：第一，歷史不要挑著講，金本位和法幣都有優點和缺點；第二，框架不要直接當價格預測，稀缺可以解釋價值，不能算出明年的價格；第三，理論不要代替實務，知道為什麼重要，不等於知道怎麼做才安全。",
@@ -4600,11 +3582,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c7_p19",
+      "id": "bitcoin_standard_c7_p18",
       "episode_id": "bitcoin_standard",
       "chapter": 7,
       "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 19,
+      "paragraph_index": 18,
       "host": "A",
       "anchor_text": "本汪再問最後一個反方問題：如果比特幣真的這麼好，為什麼到現在，大多數人還是用法幣買東西、領薪水、繳房貸？作者的回答是，採用需要時間，金本位花了上千年，比特幣才十幾年。這個回答有道理，但也留下一個問題：要等多久，才算證明？",
       "narration_text": "本汪再問最後一個反方問題：如果比特幣真的這麼好，為什麼到現在，大多數人還是用法幣買東西、領薪水、繳房貸？作者的回答是，採用需要時間，金本位花了上千年，比特幣才十幾年。這個回答有道理，但也留下一個問題：要等多久，才算證明？",
@@ -4635,11 +3617,11 @@
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
-      "id": "bitcoin_standard_c7_p20",
+      "id": "bitcoin_standard_c7_p19",
       "episode_id": "bitcoin_standard",
       "chapter": 7,
       "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 20,
+      "paragraph_index": 19,
       "host": "B",
       "anchor_text": "而且法幣體系也在演變：央行數位貨幣、即時支付、穩定幣，都在試圖解決法幣的問題。比特幣不是唯一的改革方案，它是其中一個選項。把比特幣當成唯一的答案，會忽略其他正在發生的變化。",
       "narration_text": "而且法幣體系也在演變：央行數位貨幣、即時支付、穩定幣，都在試圖解決法幣的問題。比特幣不是唯一的改革方案，它是其中一個選項。把比特幣當成唯一的答案，會忽略其他正在發生的變化。",
@@ -4670,41 +3652,6 @@
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
         "bitcoin_standard_c7_p21"
-      ],
-      "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
-    },
-    {
-      "id": "bitcoin_standard_c7_p21",
-      "episode_id": "bitcoin_standard",
-      "chapter": 7,
-      "chapter_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "paragraph_index": 21,
-      "host": "A",
-      "anchor_text": "所以第六幕最後的提醒是，比特幣的未來，要看它能不能在競爭中繼續證明自己，而不是看一本書寫得多有說服力。書可以提供框架，市場會給出答案。",
-      "narration_text": "所以第六幕最後的提醒是，比特幣的未來，要看它能不能在競爭中繼續證明自己，而不是看一本書寫得多有說服力。書可以提供框架，市場會給出答案。",
-      "visual_category": "crypto_finance",
-      "layout": "risk_matrix",
-      "visual_title": "第六章｜比特幣能幹嘛、不能幹嘛？反方、問答與價格模型教訓",
-      "slide_content": {
-        "headline": "所以第六幕最後的提醒是，比特幣的未來，要看它能不能在競爭中繼續證明自己，而不是看一本書寫得多有說服力。書可以提供框架，市場會給出答案。",
-        "points": [
-          "Bitcoin",
-          "financial"
-        ],
-        "key_terms": [
-          "Bitcoin",
-          "financial"
-        ],
-        "visual_prompt": "Bitcoin BTC cryptocurrency financial market price volatility trading",
-        "source_note": "人物、事件與數據必須以本集研究來源核實；概念素材不得冒充史實照片。"
-      },
-      "named_entities": [],
-      "entity_queries": [],
-      "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
-      "visual_treatment": "original_slide_plus_broll",
-      "existing_asset_ids": [
-        "bitcoin_standard_c7_p22"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -4751,7 +3698,7 @@
         "bitcoin_standard_c8_p01"
       ],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p02",
@@ -4888,7 +3835,7 @@
       "broll_query": "Bitcoin BTC cryptocurrency financial market price volatility trading",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
-        "bitcoin_standard_c8_p04"
+        "bitcoin_standard_c8_p05"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
@@ -4998,7 +3945,7 @@
       "broll_query": "cryptocurrency finance technology industry",
       "visual_treatment": "original_slide_plus_broll",
       "existing_asset_ids": [
-        "bitcoin_standard_c8_p06"
+        "bitcoin_standard_c8_p08"
       ],
       "asset_status": "acquired_and_approved",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"

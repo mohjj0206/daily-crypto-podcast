@@ -1,21 +1,21 @@
 {
   "episode_id": "bitcoin_standard",
   "mode": "missing_only",
-  "paragraph_count": 140,
-  "assigned_count": 140,
-  "approved_count": 140,
-  "new_count": 26,
+  "paragraph_count": 111,
+  "assigned_count": 111,
+  "approved_count": 111,
+  "new_count": 18,
   "missing_count": 0,
   "missing_paragraph_ids": [],
   "manifest": "assets/book_deep_dive/bitcoin_standard/assets.json",
   "visual_plan": "assets/book_deep_dive/bitcoin_standard/paragraph_visual_plan.json",
   "library": {
-    "assets": 325,
-    "videos": 172,
-    "images": 153,
-    "bytes": 262038641
+    "assets": 326,
+    "videos": 170,
+    "images": 156,
+    "bytes": 260463843
   },
-  "pixabay_videos_collected": 2,
+  "pixabay_videos_collected": 0,
   "wikimedia_commons_collected": 0,
   "wiki_entities_collected": 0
 }
