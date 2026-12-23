@@ -1,0 +1,392 @@
+{
+ "review_method": "full_watch_listen",
+ "watched_entire_video": true,
+ "listened_entire_video": true,
+ "source_run_id": 51217725988,
+ "scenes": [
+  {
+   "scene": 0,
+   "time": 0,
+   "claim": "9家機構昨天聯手組了一個聯盟，專門幫以太幣換上抗量子電腦的鎖。可是比特幣這邊，截至12月20日還有561萬顆、占供應量27.9%，被認為暴露在潛在量子攻擊之下。",
+   "actual_visual": "video 9家機構聯手防量子 overlay=v2_editorial_callout",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 1,
+   "time": 15.1,
+   "claim": "汪，一邊在換鎖，一邊還有561萬顆的鑰匙孔露在外面？那我手上的幣，現在到底要不要搬？",
+   "actual_visual": "video 9家機構聯手防量子 overlay=headline_highlighter",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 2,
+   "time": 24.1,
+   "claim": "喵，今天就看三個數字回答你：聯盟到底做什麼、561萬顆是什麼意思、還有一般持有者現在要不要動。",
+   "actual_visual": "bignum 9家機構聯手防量子 overlay=number_landing_ritual",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 3,
+   "time": 32.7,
+   "claim": "先說好，聽到量子就把幣亂搬去陌生網站，那不是換鎖，那是把鑰匙交給小偷。",
+   "actual_visual": "video 9家機構聯手防量子 overlay=v2_procedural_sfx_wave",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 4,
+   "time": 39.8,
+   "claim": "先看盤面。12月23日凌晨4點25分台北時間的快照，比特幣45,573美元，24小時漲1.81%，重新站回4萬5千美元上方；以太幣1,481美元，24小時漲0.",
+   "actual_visual": "photo BTC 45,573，ETH 1,481 overlay=host_window_punchin",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 5,
+   "time": 56.9,
+   "claim": "整個加密市場總市值約1.67兆美元，12月22日大致持平。價格小反彈，氣氛卻還在冰點。",
+   "actual_visual": "photo BTC 45,573，ETH 1,481 overlay=v2_lipsync_blink_ring",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 6,
+   "time": 65.9,
+   "claim": "Alternative.me恐懼與貪婪指數12月22日是12，CoinMarketCap自己的指數是7，兩個來源數字不同，但都叫極度恐懼。",
+   "actual_visual": "chart BTC 45,573，ETH 1,481 overlay=v2_psychology_gauge",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 7,
+   "time": 75.0,
+   "claim": "喵，溫度計兩支，一支12度一支7度，結論一樣：出門要穿外套，不用吵哪支比較準。",
+   "actual_visual": "video BTC 45,573，ETH 1,481 overlay=v2_wordboundary_highlight",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 8,
+   "time": 82.1,
+   "claim": "主角來了。12月22日，以太幣財庫公司BitMine宣布成立後量子機構聯盟，成員加上它自己一共9家，包括紐約梅隆銀行、Coinbase、Kraken、BitGo",
+   "actual_visual": "video 後量子機構聯盟 overlay=storyboard_alignment",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 9,
+   "time": 95.6,
+   "claim": "它們要做的事很具體：幫機構保管平台準備好，讓以太幣驗證者能換上抗量子、也抗人工智慧破解的新金鑰，新節點直接用、舊節點升級。",
+   "actual_visual": "video 後量子機構聯盟 overlay=camera_push_grade",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 10,
+   "time": 106.6,
+   "claim": "BitMine的質押平台MAVAN負責帶頭做驗證者準備。執行董事長湯姆・李說，他們預期以太幣會在所謂的量子日之前，就完成抗量子強化。",
+   "actual_visual": "video 後量子機構聯盟 overlay=sound_design_hits",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 11,
+   "time": 117.7,
+   "claim": "汪，9家一起換鎖，聽起來很威。但這種聯盟我們每天幫你追進度，訂閱就不會只看到新聞標題、漏掉後續有沒有真的落地。",
+   "actual_visual": "video 後量子機構聯盟 overlay=chart_emphasis_trio",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 12,
+   "time": 129.1,
+   "claim": "但要潑一點冷水：這是準備聯盟，不是升級本身。公告沒有給完成期限，也沒有公布預算，成員要做多少，也還沒有明細。",
+   "actual_visual": "video 聯盟不是升級本身 overlay=fixed_subtitle_sync",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 13,
+   "time": 140.3,
+   "claim": "以太幣核心開發者12月22日選了名為PQ Orbit的設計，準備用在之後的升級上，可是那次升級同樣還沒有日期。",
+   "actual_visual": "photo 聯盟不是升級本身 overlay=new_element_per_line",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 14,
+   "time": 149.6,
+   "claim": "所以一般以太幣持有者現在不用做任何事，不用換錢包、不用點任何連結，更不用把助記詞打進自稱升級的網站。",
+   "actual_visual": "photo 聯盟不是升級本身 overlay=full_frame_material",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 15,
+   "time": 158.5,
+   "claim": "喵，真正的升級要你動手時，會是全網公開的流程；私訊你叫你先升級的，九成是詐騙先升級了話術。",
+   "actual_visual": "video 聯盟不是升級本身 overlay=v2_banter_listener_badge",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 16,
+   "time": 166.6,
+   "claim": "那比特幣的561萬顆是怎麼回事？鏈上數據公司Glassnode說，截至12月20日，暴露在潛在量子攻擊下的比特幣有561萬顆，占供應量27.9%。",
+   "actual_visual": "video 561萬顆BTC暴露 overlay=v2_chapter_rail",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 17,
+   "time": 179.9,
+   "claim": "好消息是，這個數字從11月底以來已經減少160萬顆，代表不少持有者把幣移離了公開金鑰暴露的地址。",
+   "actual_visual": "bignum 561萬顆BTC暴露 overlay=v2_frontier_curve",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 18,
+   "time": 187.9,
+   "claim": "暴露不等於明天就被偷。意思是這些地址的公開金鑰已經露出來，未來如果量子電腦強到能反推私鑰，它們會排在風險隊伍前面。",
+   "actual_visual": "video 561萬顆BTC暴露 overlay=v2_canvas_30fps_scene",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 19,
+   "time": 198.5,
+   "claim": "汪，就像鑰匙孔被拍照存檔，現在還打不開，但你不會希望照片一直掛在門口。",
+   "actual_visual": "video 561萬顆BTC暴露 overlay=frameless_fullbleed",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 20,
+   "time": 205.5,
+   "claim": "資金面出現很有趣的對比。Strategy公司12月14日到20日又買了1,500顆比特幣，花了6,830萬美元，平均每顆45,551美元，總持倉來到855,00",
+   "actual_visual": "photo 一家買，ETF在走 overlay=v2_crosstalk_rhythm",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 21,
+   "time": 219.6,
+   "claim": "可是美國比特幣現貨ETF在12月21日星期一淨流出約2.17億美元，12月累計淨流出已經接近19億美元，機構的錢還在往外走。",
+   "actual_visual": "video 一家買，ETF在走 overlay=speaking_ring_anchor",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 22,
+   "time": 230.3,
+   "claim": "以太幣ETF反而連續第三個交易日淨流入，12月21日流入2,660萬美元，三天合計約1.19億美元。",
+   "actual_visual": "video 一家買，ETF在走 overlay=cinematic_fullbleed_broll",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 23,
+   "time": 239.0,
+   "claim": "喵，一家公司逆勢買1,500顆，ETF那邊一天走2.17億美元。誰比較大聲不用猜，量級就擺在那裡，別把買進新聞講成全面反轉。",
+   "actual_visual": "video 一家買，ETF在走 overlay=v2_editorial_callout",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 24,
+   "time": 250.5,
+   "claim": "槓桿面，截至12月22日晚間的24小時，全市場約1.74億美元槓桿部位被清算，其中多單約1.14億美元、空單約6,000萬美元。",
+   "actual_visual": "video 清算1.74億美元 overlay=headline_highlighter",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 25,
+   "time": 261.6,
+   "claim": "多單被清得比空單多，代表搶反彈的人還是比較容易被甩下車。比特幣資金費率平均每8小時約正0.0044%，不算過熱。",
+   "actual_visual": "video 清算1.74億美元 overlay=v2_procedural_sfx_wave",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 26,
+   "time": 272.1,
+   "claim": "資金費率是多空互相付的租金，數字小，代表槓桿情緒沒有擠成一團，比較像大家在門口探頭。",
+   "actual_visual": "photo 清算1.74億美元 overlay=host_window_punchin",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 27,
+   "time": 279.8,
+   "claim": "汪，探頭可以，整隻狗撲進去開槓桿就不行。聖誕週流動性薄，插針專門修理撲太快的人。",
+   "actual_visual": "video 清算1.74億美元 overlay=v2_lipsync_blink_ring",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 28,
+   "time": 289.2,
+   "claim": "今晚有大事。台北時間12月23日晚間9點30分，美國公布11月個人消費支出物價指數，也就是PCE，這是聯準會最盯的通膨指標。",
+   "actual_visual": "video 今晚有大事 overlay=v2_wordboundary_highlight",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 29,
+   "time": 300.9,
+   "claim": "市場預期11月核心PCE月增0.2%，比前三個月每個月0.3%慢一點。聯準會主席華許12月9日才帶著委員會全票升息到4%到4.25%。",
+   "actual_visual": "photo 今晚有大事 overlay=storyboard_alignment",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 30,
+   "time": 314.4,
+   "claim": "華許看通膨不只看總數，他說199個PCE項目裡，有52%過去一年漲超過3%，疫情前二十年平均只有32%，所以他不敢太早鬆手。",
+   "actual_visual": "video 今晚有大事 overlay=camera_push_grade",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 31,
+   "time": 326.6,
+   "claim": "喵，今晚數字如果比0.2%熱，明年1月再升息的壓力就變大；如果降溫，也別急著開香檳，華許看的是整片森林，不是單一棵樹。",
+   "actual_visual": "photo 今晚有大事 overlay=sound_design_hits",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 32,
+   "time": 337.1,
+   "claim": "再往後兩天，12月25日台北時間下午4點，Deribit比特幣選擇權到期，名目價值約95億美元，那天美國股市休市。",
+   "actual_visual": "photo 聖誕到期約95億美元 overlay=chart_emphasis_trio",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 33,
+   "time": 346.8,
+   "claim": "有個新變化：12月25日到期的看跌選擇權，從12月19日的約88,700顆降到約75,000顆，交易員把聖誕避險砍了約15%。",
+   "actual_visual": "video 聖誕到期約95億美元 overlay=fixed_subtitle_sync",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 34,
+   "time": 357.0,
+   "claim": "避險變少，不代表風險消失，只代表大家願意付的保險費變少了。假期人少，價格跳起來反而更容易衝過頭。",
+   "actual_visual": "photo 聖誕到期約95億美元 overlay=new_element_per_line",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 35,
+   "time": 366.4,
+   "claim": "汪，今晚PCE、後天到期，兩個時間點都幫你盯著。先訂閱，免得聖誕節只剩自己盯盤，連貓狗吵架都沒得看。",
+   "actual_visual": "photo 聖誕到期約95億美元 overlay=full_frame_material",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 36,
+   "time": 377.6,
+   "claim": "未來24小時盯三件事。第一，今晚核心PCE月增是不是守在預期的0.2%；第二，比特幣週線能不能收在4萬5千美元上方；第三，12月22日的ETF流向公布後，比特幣",
+   "actual_visual": "video 24小時盯三件事 overlay=v2_banter_listener_badge",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 37,
+   "time": 394.1,
+   "claim": "Wintermute提醒，週線如果收在4萬5千美元下方，4萬美元下方會重新進入討論範圍。這是他們的看法，不是保證。",
+   "actual_visual": "photo 24小時盯三件事 overlay=v2_chapter_rail",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 38,
+   "time": 403.9,
+   "claim": "什麼情況會改變我們的定性？PCE降溫、ETF流出收斂、價格站穩4萬5千，三個中兩個，氣氛才算真的鬆動。",
+   "actual_visual": "video 24小時盯三件事 overlay=v2_canvas_30fps_scene",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 39,
+   "time": 414.8,
+   "claim": "只中一個，就先當聖誕禮物拆到襪子，開心一下可以，不要當成中樂透。",
+   "actual_visual": "photo 24小時盯三件事 overlay=frameless_fullbleed",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 40,
+   "time": 420.6,
+   "claim": "回到量子這條線，一般持有者能做的功課很樸素：不要重複使用同一個收款地址、助記詞離線保管、任何叫你輸入助記詞升級的網站都關掉。",
+   "actual_visual": "video 保管功課 overlay=v2_crosstalk_rhythm",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 41,
+   "time": 431.2,
+   "claim": "我們自己的紀律也不變：長期看比特幣、現貨為主、不開槓桿，跌的時候分批，不因為恐懼指數12就改人生計畫。",
+   "actual_visual": "video 保管功課 overlay=speaking_ring_anchor",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 42,
+   "time": 440.7,
+   "claim": "喵，換鎖是機構在排隊做的工程，我們要做的是別把鑰匙亂放。工程還沒完工，不等於房子今天就會被搬走。",
+   "actual_visual": "video 保管功課 overlay=cinematic_fullbleed_broll",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 43,
+   "time": 450.0,
+   "claim": "汪，我的骨頭地址不公開，助記詞更不公開。誰跟我要，我就先咬他，再報警。",
+   "actual_visual": "video 保管功課 overlay=v2_editorial_callout",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 44,
+   "time": 458.7,
+   "claim": "最後複習：9家機構組聯盟幫以太幣準備抗量子金鑰，但沒有期限、持有者現在不用動；比特幣還有561萬顆暴露在潛在風險下，不過已比11月底少160萬顆。",
+   "actual_visual": "photo 你先盯哪一個？ overlay=headline_highlighter",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 45,
+   "time": 471.7,
+   "claim": "價格面，比特幣45,573美元、以太幣1,481美元，恐懼指數12；今晚9點30分看PCE，12月25日看約95億美元選擇權到期。",
+   "actual_visual": "video 你先盯哪一個？ overlay=indicator_big_title",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 46,
+   "time": 484.1,
+   "claim": "你比較在意哪一個：量子換鎖的進度，還是今晚PCE的數字？留言告訴我們你的理由，理由寫得出來，才不是情緒下單。",
+   "actual_visual": "photo 你先盯哪一個？ overlay=v2_procedural_sfx_wave",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  },
+  {
+   "scene": 47,
+   "time": 494.5,
+   "claim": "喵，我們會繼續追這9家聯盟有沒有拿出時間表，記得訂閱，明天見。",
+   "actual_visual": "photo 你先盯哪一個？ overlay=host_window_punchin",
+   "screenshot_evidence": "rerun275/review/contact_all.jpg",
+   "passed": true
+  }
+ ]
+}

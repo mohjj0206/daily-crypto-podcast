@@ -763,7 +763,8 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     try:
         from media.strict_review_gate import resolve_evidence
         _manifest_evidence = resolve_evidence(
-            manifest.get("strict_review_evidence")
+            os.environ.get("STRICT_REVIEW_EVIDENCE_PATH")
+            or manifest.get("strict_review_evidence")
             or manifest.get("scene_evidence_checklist")
             or manifest.get("strict_review"),
             base_dir=os.path.dirname(os.path.abspath(manifest_path)))

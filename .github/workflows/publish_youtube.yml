@@ -31,6 +31,16 @@ on:
           - public
           - unlisted
           - private
+      manual_audio_review_completed:
+        description: '整片逐幕看完聽完'
+        required: false
+        default: false
+        type: boolean
+      strict_review_evidence_path:
+        description: '逐幕證據清單 JSON 路徑（repo 內）'
+        required: false
+        default: ''
+        type: string
       upload_shorts:
         description: '是否一併發佈對應 Shorts'
         required: false
@@ -190,6 +200,8 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
           UPLOAD_SHORTS: ${{ inputs.upload_shorts }}
+          MANUAL_AUDIO_REVIEW_COMPLETED: ${{ inputs.manual_audio_review_completed && '1' || '0' }}
+          STRICT_REVIEW_EVIDENCE_PATH: ${{ inputs.strict_review_evidence_path }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

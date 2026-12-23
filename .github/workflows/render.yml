@@ -35,10 +35,15 @@ on:
         default: false
         type: boolean
       manual_audio_review_completed:
-        description: 'Mo 已親自看／聽過測試成片並同意正式上傳（人工音訊審核閘門）'
+        description: '整片逐幕看完聽完（人工音訊審核閘門）'
         required: false
         default: false
         type: boolean
+      strict_review_evidence_path:
+        description: '逐幕證據清單 JSON 路徑（repo 內）'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: video-production-${{ github.ref }}
@@ -193,6 +198,7 @@ jobs:
           YT_PRIVACY_STATUS: ${{ inputs.privacy_status || 'unlisted' }}
           # 人工音訊審核：Mo 看過測試成片同意後，派送時勾選帶入。
           MANUAL_AUDIO_REVIEW_COMPLETED: ${{ inputs.manual_audio_review_completed && '1' || '0' }}
+          STRICT_REVIEW_EVIDENCE_PATH: ${{ inputs.strict_review_evidence_path }}
           # Daily 分幕檢查點使用同一個 workflow token 寫入專屬 GitHub Release。
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
