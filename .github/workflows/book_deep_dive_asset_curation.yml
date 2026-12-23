@@ -83,6 +83,12 @@ jobs:
           restore-keys: |
             media-library-v1-${{ runner.os }}-
 
+      - name: Download media library vault (persistent, overrides stale cache)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/media_library_vault.py download --dir .asset-library-cache || echo "::warning::vault 下載失敗，改用 cache 素材庫"
+
       - name: Unlock shared media library
         env:
           ASSET_LIBRARY_KEY: ${{ secrets.ASSET_LIBRARY_KEY }}
@@ -161,6 +167,14 @@ jobs:
         with:
           path: .asset-library-cache/
           key: media-library-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload media library vault
+        if: ${{ success() && steps.pack.outputs.encrypted == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/media_library_vault.py upload --dir .asset-library-cache
 
       - name: Commit episode asset manifest and paragraph plans
         if: ${{ success() }}
