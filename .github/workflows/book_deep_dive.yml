@@ -199,6 +199,7 @@ jobs:
         env:
           TEST_MODE: ${{ inputs.test_mode && 'true' || 'false' }}
           MANUAL_AUDIO_REVIEW_COMPLETED: ${{ inputs.manual_audio_review_completed && '1' || '0' }}
+          STRICT_REVIEW_EVIDENCE_PATH: episodes/${{ steps.resolve_episode.outputs.episode_id }}/strict_review_evidence.json
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
