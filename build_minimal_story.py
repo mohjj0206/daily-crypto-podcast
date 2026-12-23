@@ -1566,7 +1566,8 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("asset") if cached_entry and has_broll_visual else None
                     ),
                     manual_visual_asset_count=len(manual_assets_for_scene),
-                    manual_visual_asset_ids=[str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
+                    manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    manual_visual_asset_keys=[str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
                     manual_visual_seconds=round(manual_visual_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
@@ -1635,7 +1636,8 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("source") if cached_entry else
                         "Pixabay" if pixabay_seconds > 0 else "native_fallback"
                     ),
-                    "manual_visual_asset_ids": [str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
+                    "manual_visual_asset_ids": [str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    "manual_visual_asset_keys": [str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
                     "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
@@ -1698,6 +1700,9 @@ def render_main_story(story, production_core=None):
                 # even though the Revideo scene rendered the manual overlays.
                 timeline_item["manual_visual_asset_ids"] = list(
                     visual_record.get("manual_visual_asset_ids") or []
+                )
+                timeline_item["manual_visual_asset_keys"] = list(
+                    visual_record.get("manual_visual_asset_keys") or []
                 )
                 timeline_item["manual_visual_asset_seconds"] = round(
                     float(visual_record.get("manual_visual_asset_seconds") or 0.0), 3
