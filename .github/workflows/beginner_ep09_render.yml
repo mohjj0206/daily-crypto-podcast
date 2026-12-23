@@ -27,6 +27,8 @@ jobs:
         with:
           path: out_beginner_ep09/work/audio
           key: ep09-tts-${{ hashFiles('video_engine_v2/beginner_ep09_script.json') }}
+          restore-keys: |
+            ep09-tts-
       - name: Claim screenshot gate (EP09 official screenshots)
         run: python3 scripts/claim_screenshot_gate.py beginner_btc_09
       - name: Render Beginner EP09 Main (Azure TTS, fixed intro/outro)
