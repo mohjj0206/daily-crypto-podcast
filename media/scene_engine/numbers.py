@@ -359,9 +359,11 @@ def meaning_context(text: str, start: int, end: int, kind: str,
             return f"{asset_zh}資金費率" if asset_zh else "資金費率"
         if any(w in seg or w in clause for w in
                ("PCE", "個人消費支出物價指數", "核心通膨", "通膨")):
-            month_m = re.search(r"(\d{1,2})月", seg) or \
-                re.search(r"(\d{1,2})月", clause)
-            month = f"{int(month_m.group(1))}月" if month_m else ""
+            # 資料月份取數字前最後一個月份：「12月23日公布，11月
+            # 個人消費支出物價指數年增3.8%」公布月在前、資料月在後，
+            # 取第一個會誤標成12月PCE（2026-12-24 日報 scene26）。
+            months = re.findall(r"(\d{1,2})月", clause)
+            month = f"{int(months[-1])}月" if months else ""
             # 核心只看數字所在子段：「整體年增3.8%，核心年增3.4%」
             # 第一個數字不得被後段核心串台。
             core = "核心" if "核心" in seg else ""
