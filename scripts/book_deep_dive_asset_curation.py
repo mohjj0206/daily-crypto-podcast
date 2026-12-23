@@ -413,10 +413,16 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     # 開場（chapter 0）與結尾（最後一章）是 story_pages 額外頁，沒有
     # slide 可掛 manual 素材；策展給它們只會浪費素材池、渲染時被跳過。
     max_plan_chapter = max((int(item.get("chapter") or 0) for item in plan["records"]), default=0)
+    chapters_present = {int(item.get("chapter") or 0) for item in plan["records"]}
+    # 只有完整 plan（開場＋簡介＋幕＋結尾）才排除開場/結尾；
+    # 部分 plan（測試或未完成腳本）維持原行為。
+    exclude_opening_closing = (
+        max_plan_chapter >= 3 and 1 in chapters_present and (max_plan_chapter - 1) in chapters_present
+    )
     out_of_scope_anchors = {
         _normalize_anchor(item.get("anchor_text") or "")
         for item in plan["records"]
-        if int(item.get("chapter") or 0) in (0, max_plan_chapter)
+        if exclude_opening_closing and int(item.get("chapter") or 0) in (0, max_plan_chapter)
     }
     seen_entry_keys = set()
     pruned_entries = []
@@ -459,7 +465,7 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     missing = []
     added = []
     for item in plan["records"]:
-        if int(item.get("chapter") or 0) in (0, max_plan_chapter):
+        if exclude_opening_closing and int(item.get("chapter") or 0) in (0, max_plan_chapter):
             item["asset_status"] = "visual_plan_only"
             item["production_note"] = "開場／結尾頁不掛 manual 素材，使用頁面本身視覺。"
             continue
