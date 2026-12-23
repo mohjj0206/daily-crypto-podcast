@@ -916,6 +916,16 @@ def render_main_story(story, production_core=None):
     # Resolve actual TTS durations before B-roll search; reject overlapping manual
     # visual windows early so a bad schedule never wastes the long render stage.
     from media.revideo_renderer import _manual_asset_schedule
+    # 同片素材不重複：manual 已用 key 先灌入 B-roll 已用清單。
+    try:
+        broll_engine.seed_episode_used_ids(
+            asset.get("library_asset_key")
+            for item in page_data
+            for asset in (item["page"].get("manual_visual_assets") or [])
+            if isinstance(asset, dict)
+        )
+    except Exception:
+        pass
     manual_schedule_audit = []
     for page_index, item in enumerate(page_data, 1):
         manual_assets = item["page"].get("manual_visual_assets") or []
@@ -1556,7 +1566,7 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("asset") if cached_entry and has_broll_visual else None
                     ),
                     manual_visual_asset_count=len(manual_assets_for_scene),
-                    manual_visual_asset_ids=[str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    manual_visual_asset_ids=[str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
                     manual_visual_seconds=round(manual_visual_seconds, 3),
                     native_fallback_seconds=round(native_fallback_seconds, 3),
                     preflight_decision=scene_record.get("decision"),
@@ -1625,7 +1635,7 @@ def render_main_story(story, production_core=None):
                         cached_broll_record.get("source") if cached_entry else
                         "Pixabay" if pixabay_seconds > 0 else "native_fallback"
                     ),
-                    "manual_visual_asset_ids": [str(asset.get("id") or "") for asset in manual_assets_for_scene],
+                    "manual_visual_asset_ids": [str(asset.get("library_asset_key") or asset.get("content_sha256") or asset.get("source_url") or asset.get("id") or "") for asset in manual_assets_for_scene],
                     "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
                     "pixabay_seconds": round(pixabay_seconds, 3),
                     "pixabay_video_seconds": round(pixabay_video_seconds, 3),
