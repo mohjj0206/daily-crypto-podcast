@@ -1208,7 +1208,7 @@
       "existing_asset_ids": [
         "bitcoin_standard_c3_p06"
       ],
-      "asset_status": "acquired_and_approved",
+      "asset_status": "visual_plan_only",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
@@ -1865,7 +1865,7 @@
       "existing_asset_ids": [
         "bitcoin_standard_c5_p01"
       ],
-      "asset_status": "acquired_and_approved",
+      "asset_status": "visual_plan_only",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
@@ -1964,7 +1964,7 @@
       "existing_asset_ids": [
         "bitcoin_standard_c5_p04"
       ],
-      "asset_status": "acquired_and_approved",
+      "asset_status": "visual_plan_only",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
@@ -3194,8 +3194,8 @@
       "existing_asset_ids": [
         "bitcoin_standard_c7_p07"
       ],
-      "asset_status": "visual_plan_only",
-      "production_note": "未找到通過授權與視覺相關性檢查的媒體；保留原創圖卡，不以無關素材填補。"
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p08",
@@ -3270,8 +3270,8 @@
       "existing_asset_ids": [
         "bitcoin_standard_c7_p09"
       ],
-      "asset_status": "visual_plan_only",
-      "production_note": "未找到通過授權與視覺相關性檢查的媒體；保留原創圖卡，不以無關素材填補。"
+      "asset_status": "acquired_and_approved",
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p10",
@@ -3468,7 +3468,7 @@
         "bitcoin_standard_c7_p14"
       ],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
+      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c7_p15",
@@ -3838,7 +3838,7 @@
         "bitcoin_standard_c8_p05"
       ],
       "asset_status": "acquired_and_approved",
-      "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
+      "production_note": "已自動取得 Wikimedia Commons 素材並通過視覺相關性檢查。"
     },
     {
       "id": "bitcoin_standard_c8_p06",
@@ -3947,7 +3947,7 @@
       "existing_asset_ids": [
         "bitcoin_standard_c8_p08"
       ],
-      "asset_status": "acquired_and_approved",
+      "asset_status": "visual_plan_only",
       "production_note": "已自動取得 Pixabay 素材並通過視覺相關性檢查。"
     },
     {
