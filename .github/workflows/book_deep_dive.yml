@@ -19,7 +19,7 @@ on:
           - 'EP104｜比特幣新手10堂課 第4堂'
           - 'EP105｜比特幣新手10堂課 第5堂'
       target_minutes:
-        description: '製作目標片長（分鐘；每集 15–20 分鐘，超過 20 分鐘走拆集邏輯）'
+        description: '製作目標片長（分鐘；一般 15–20 分鐘，EP04 單支旗艦特輯選 40，split 政策依各集 editorial_policy）'
         required: true
         default: '20'
         type: choice
@@ -27,6 +27,8 @@ on:
           - '15'
           - '16'
           - '20'
+          - '35'
+          - '40'
       test_mode:
         description: '安全測試模式（預設開啟；不更新正式快取、不上傳）'
         required: true
@@ -182,7 +184,7 @@ jobs:
           TEST_MODE: 'true'
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || inputs.target_minutes == '35' && '2100' || inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -199,7 +201,7 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
-          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
+          BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || inputs.target_minutes == '35' && '2100' || inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
