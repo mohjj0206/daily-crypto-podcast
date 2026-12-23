@@ -149,6 +149,32 @@ def _validate_or_repair_payload(scene_payload, slide_index):
     return scene_payload, "ok", []
 
 
+
+def _technique_payload(scene, cards):
+    """動態選簡報技巧帶進 Revideo payload（2026-12-23 盤點修復）。
+
+    以前 payload 不帶技巧名，54+34 技巧池在好書/story 正式路徑
+    完全不參與。現在依 scene 內容組 spec 走 choose_for_line
+    （歷史罰分輪替），失敗回空 dict 不擋片。
+    """
+    try:
+        from media.presentation_capability import choose_for_line
+        series = []
+        for c in cards or []:
+            if isinstance(c, dict) and isinstance(c.get("value"), (int, float)):
+                series.append({"label": str(c.get("label") or ""),
+                               "value": c["value"]})
+        spec = {"title_zh": str(scene.get("title") or scene.get("headline") or ""),
+                "series": series,
+                "events": scene.get("events") or []}
+        pick = choose_for_line("book", spec)
+        return {"combo": pick.get("combo", ""),
+                "chartType": pick.get("chart_type", ""),
+                "layout": pick.get("layout", ""),
+                "overlayTechniques": pick.get("overlay_techniques") or []}
+    except Exception:
+        return {}
+
 def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_role="native"):
     scene = scene if isinstance(scene, dict) else {}
     design = scene.get("visual_elements") if isinstance(scene.get("visual_elements"), dict) else {}
@@ -248,6 +274,7 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
         "chart": _chart_payload(scene.get("chart")),
+        "technique": _technique_payload(scene, cards),
         "steps": _items(steps),
         "events": _items(events),
         "left": [_text(item, 90) for item in left[:3]] if isinstance(left, list) else [],
