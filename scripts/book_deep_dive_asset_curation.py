@@ -480,6 +480,11 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
             continue
         record, evidence = candidate
         key = str(record.get("asset_key") or "")
+        if key and key in used_keys:
+            # 硬守門：任何來源（庫/Pixabay fallback）回傳已用 key 都退圖卡。
+            missing.append(item["id"])
+            item["asset_status"] = "visual_plan_only"
+            continue
         if not re.fullmatch(r"[a-f0-9]{32}", key):
             missing.append(item["id"])
             continue
