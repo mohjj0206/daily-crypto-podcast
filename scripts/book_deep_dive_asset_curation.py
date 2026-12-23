@@ -410,11 +410,21 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     # 清過期殘留與同 key 重複指派（Mo 2026-12-23）：anchor 已不在
     # 現行 plan 的自動素材刪掉；同一 library key 只保留第一筆。
     plan_anchors = {_normalize_anchor(item.get("anchor_text") or "") for item in plan["records"]}
+    # 開場（chapter 0）與結尾（最後一章）是 story_pages 額外頁，沒有
+    # slide 可掛 manual 素材；策展給它們只會浪費素材池、渲染時被跳過。
+    max_plan_chapter = max((int(item.get("chapter") or 0) for item in plan["records"]), default=0)
+    out_of_scope_anchors = {
+        _normalize_anchor(item.get("anchor_text") or "")
+        for item in plan["records"]
+        if int(item.get("chapter") or 0) in (0, max_plan_chapter)
+    }
     seen_entry_keys = set()
     pruned_entries = []
     for item in entries:
         key = str(item.get("library_asset_key") or "")
         if item.get("auto_generated") and _normalize_anchor(item.get("anchor_text") or "") not in plan_anchors:
+            continue
+        if item.get("auto_generated") and _normalize_anchor(item.get("anchor_text") or "") in out_of_scope_anchors:
             continue
         if key and key in seen_entry_keys:
             continue
@@ -449,6 +459,10 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     missing = []
     added = []
     for item in plan["records"]:
+        if int(item.get("chapter") or 0) in (0, max_plan_chapter):
+            item["asset_status"] = "visual_plan_only"
+            item["production_note"] = "開場／結尾頁不掛 manual 素材，使用頁面本身視覺。"
+            continue
         matched_entry = next((existing for existing in entries if _paragraph_is_assigned(existing, item)), None)
         if matched_entry:
             # plan chapter 0=開場、1=簡介、2-7=六幕、8=結尾；
