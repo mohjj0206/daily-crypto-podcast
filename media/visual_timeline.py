@@ -89,9 +89,12 @@ def normalize_visual_timeline(timeline):
         manual_asset_values = item.get("manual_visual_asset_ids") or []
         if isinstance(manual_asset_values, str):
             manual_asset_values = [manual_asset_values]
+        manual_key_values = item.get("manual_visual_asset_keys") or manual_asset_values
+        if isinstance(manual_key_values, str):
+            manual_key_values = [manual_key_values]
         # Manual and automatically retrieved assets both contribute to visual
         # diversity, while their time coverage remains reported separately.
-        asset_values = list(asset_values) + list(manual_asset_values)
+        asset_values = list(asset_values) + list(manual_key_values)
         normalized.append({
             "segment": item.get("segment", item.get("slide", index)),
             "start_seconds": round(start, 3),
@@ -111,6 +114,7 @@ def normalize_visual_timeline(timeline):
             "pixabay_seconds": round(pixabay_seconds, 3),
             "manual_visual_asset_seconds": round(manual_visual_seconds, 3),
             "manual_visual_asset_ids": [str(value).strip() for value in manual_asset_values if str(value).strip()],
+            "manual_visual_asset_keys": [str(value).strip() for value in manual_key_values if str(value).strip()],
             "manual_visual_asset_count": max(0, int(item.get("manual_visual_asset_count") or len(manual_asset_values))),
             "pixabay_video_seconds": (
                 _safe_nonnegative_seconds(item.get("pixabay_video_seconds"))
