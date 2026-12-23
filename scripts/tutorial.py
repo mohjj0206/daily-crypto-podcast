@@ -80,6 +80,8 @@ def _structured_tutorial_cards(payload, sections, lesson):
             "overlay_text": item.get("overlay_text") or "",
             "emphasis_words": item.get("emphasis_words") if isinstance(item.get("emphasis_words"), list) else [],
             "transition": item.get("transition") or "fade",
+            "chart": item.get("chart") if isinstance(item.get("chart"), dict) else {},
+            "metrics": item.get("metrics") if isinstance(item.get("metrics"), list) else [],
         })
         if len(cards) == 13:
             cards[-1]["layout"] = "chart"
