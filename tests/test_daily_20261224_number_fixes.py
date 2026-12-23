@@ -33,6 +33,14 @@ class TestDaily20261224NumberFixes(unittest.TestCase):
         self.assertIn("11月PCE年增", labels)
         self.assertIn("11月核心PCE年增", labels)
 
+    def test_pce_data_month_not_publish_month(self):
+        nums = extract_numbers(
+            "美國經濟分析局12月23日公布，11月個人消費支出物價指數"
+            "年增3.8%，核心通膨年增3.4%，月增0.2%。")
+        labels = [n.context_zh for n in nums if n.kind == "percent_change"]
+        self.assertIn("11月PCE年增", labels)
+        self.assertNotIn("12月PCE年增", labels)
+
     def test_thumb_hook_no_near_duplicate(self):
         sdata = {
             "video_title": "121億選擇權聖誕到期！BTC 47,120、恐懼指數只剩10，誰先眨眼？",
