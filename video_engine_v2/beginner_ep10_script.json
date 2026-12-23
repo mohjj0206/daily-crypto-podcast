@@ -1,0 +1,1238 @@
+{
+ "episode": "比特幣新手10堂課 第10堂",
+ "topic": "長期持有與防詐總結＋冷錢包賺幣：ETH 質押原理、CoolWallet Kiln 質押池機制、APY 浮動與風險、BTC 無原生質押與 Lombard LBTC 對照、紀錄與稅務基本概念、防詐清單與畢業檢查",
+ "hook_beats": 2,
+ "beats": [
+  {
+   "id": "b001",
+   "speaker": "cat",
+   "tts": "比特幣搬進冷錢包了，然後呢？就這樣放著嗎？冷錢包裡那個賺幣按鈕，按下去幣還在自己手上嗎？",
+   "display_sub": "冷錢包賺幣：幣還在自己手上嗎？",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "冷錢包賺幣：幣還在自己手上嗎？",
+   "chapter": "開場 Hook"
+  },
+  {
+   "id": "b002",
+   "speaker": "dog",
+   "tts": "最後一堂講三件事：幣放著能不能賺一點、長期持有要留什麼紀錄、怎麼不被騙走。先說清楚，這是老莫個人經驗分享，不是推薦，也不是投資建議。",
+   "display_sub": "第10堂：賺幣、紀錄、防詐",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "第10堂：賺幣、紀錄、防詐"
+  },
+  {
+   "id": "b003",
+   "speaker": "cat",
+   "tts": "歡迎來到幣圈報報比特幣新手十堂課第十堂，我是以太喵，他是比特汪，今天把賺幣的原理和風險，一次講清楚。",
+   "display_sub": "比特幣新手10堂課・第10堂",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "比特幣新手10堂課・第10堂",
+   "chapter": "固定片頭"
+  },
+  {
+   "id": "b004",
+   "speaker": "dog",
+   "tts": "第一部分，先建立判斷框架。賺幣不是免費午餐，你拿什麼去換收益，就決定你冒什麼風險。",
+   "display_sub": "PART 1 賺幣先問收益哪來",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 1 賺幣先問收益哪來",
+   "ch_num": "PART 1",
+   "ch_title": "賺幣先問收益哪來",
+   "ch_subtitle": "PART 1 賺幣先問收益哪來",
+   "progress_frac": 0.14285714285714285
+  },
+  {
+   "id": "b005",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方頁面截圖，紅框是官方寫的賺幣支援十三種資產。第八堂只帶過賺幣入口，今天我們把以太幣質押和比特幣賺幣，拆開來看它們完全不一樣。",
+   "display_sub": "CoolWallet 官方頁面截圖：賺幣支援 13 種資產",
+   "source_url": "https://www.coolwallet.io/pages/staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/01-cw-earn.jpg",
+   "callout_box": [
+    0.16,
+    0.13,
+    0.84,
+    0.19
+   ],
+   "points": [
+    "紅框：官方賺幣總覽",
+    "ETH 與 BTC 機制不同",
+    "今天逐一拆開看"
+   ],
+   "title": "CoolWallet 官方頁面截圖：賺幣支援 13 種資產",
+   "source_label": "CoolWallet 官方頁面截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b006",
+   "speaker": "dog",
+   "tts": "先記住一句話：收益不會憑空出現。有人付你收益，一定是你的幣被拿去做了某件事，或是你承擔了某種風險。看不懂收益從哪來，就先不要碰。",
+   "display_sub": "收益不會憑空出現",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "收益一定有來源",
+    "幣被拿去做事，或你承擔風險",
+    "來源講不清就先停",
+    "保證收益更要小心"
+   ],
+   "title": "賺幣第一原則",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b007",
+   "speaker": "cat",
+   "tts": "小回報先給你：今天聽完，你會分得出協議原生質押，和包裝出來的賺幣。這種把原理拆清楚的講法對你有幫助，順手訂閱幣圈報報，畢業後我們日報見。",
+   "display_sub": "分得出原生質押與包裝賺幣",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "分得出原生質押與包裝賺幣"
+  },
+  {
+   "id": "b008",
+   "speaker": "dog",
+   "tts": "用以太幣當例子，是因為以太幣的質押是協議本身就有的機制。比特幣沒有這個機制，兩者的賺幣長得像，骨子裡完全不同，等一下你會看到差別有多重要。",
+   "display_sub": "ETH 有原生質押，BTC 沒有",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "先分清兩種賺幣",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "cols": [
+    {
+     "head": "以太幣 ETH",
+     "lines": [
+      "協議原生質押",
+      "驗證者領獎勵",
+      "保證金會被罰沒",
+      "今天先講這個"
+     ]
+    },
+    {
+     "head": "比特幣 BTC",
+     "lines": [
+      "挖礦幣，無原生質押",
+      "賺幣是包裝機制",
+      "幣會離開冷錢包",
+      "後面再對照"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b009",
+   "speaker": "cat",
+   "tts": "第二部分，以太幣質押原理。質押到底是什麼？聽起來像把錢押在賭桌上。",
+   "display_sub": "PART 2 ETH 質押原理",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 2 ETH 質押原理",
+   "ch_num": "PART 2",
+   "ch_title": "ETH 質押原理",
+   "ch_subtitle": "PART 2 ETH 質押原理",
+   "progress_frac": 0.2857142857142857
+  },
+  {
+   "id": "b010",
+   "speaker": "dog",
+   "tts": "比較像保證金。以太坊不用礦工挖礦，改由驗證者輪流記帳、互相檢查。你押上以太幣當保證金，認真做事領獎勵，作弊就扣保證金。",
+   "display_sub": "質押像保證金，不是賭桌",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "質押像保證金，不是賭桌"
+  },
+  {
+   "id": "b011",
+   "speaker": "cat",
+   "tts": "畫面這張是 ethereum.org 官方頁面截圖，紅框是官方質押總覽的標題區。官方把質押講成參與網路運作：驗證者提議新區塊、檢查別人的工作，押的幣讓投票可信。",
+   "display_sub": "ethereum.org 官方頁面截圖：質押總覽",
+   "source_url": "https://ethereum.org/staking/",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/02-eth-staking.jpg",
+   "callout_box": [
+    0.02,
+    0.27,
+    0.66,
+    0.68
+   ],
+   "points": [
+    "紅框：官方質押總覽",
+    "驗證者記帳與檢查",
+    "押幣讓投票可信"
+   ],
+   "title": "ethereum.org 官方頁面截圖：質押總覽",
+   "source_label": "ethereum.org 官方頁面截圖",
+   "badge": "ethereum.org 官方"
+  },
+  {
+   "id": "b012",
+   "speaker": "dog",
+   "tts": "獎勵從哪來？兩部分：協議新發行的以太幣，加上使用者付的交易手續費分潤。不是有人拿你的錢去投資，再把賺的錢分給你，這一點和借貸型賺幣不同。",
+   "display_sub": "獎勵來源：增發＋手續費",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "驗證者認真記帳",
+    "協議發行獎勵",
+    "手續費分潤",
+    "獎勵進質押池"
+   ],
+   "title": "ETH 獎勵從哪來（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b013",
+   "speaker": "cat",
+   "tts": "那我自己當驗證者，不就不用被抽服務費了嗎？",
+   "display_sub": "自己當驗證者行不行？",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "自己當驗證者行不行？"
+  },
+  {
+   "id": "b014",
+   "speaker": "dog",
+   "tts": "門檻是三十二顆以太幣，還要一台電腦近乎二十四小時連網維護，離線還會被小額扣款。大部分人沒有這個條件，所以才有第二種做法，叫質押池。",
+   "display_sub": "自己跑驗證者：32 ETH 門檻",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "bignumber",
+   "rows": [
+    "還要近乎 24 小時連網維護",
+    "離線會小額扣款、錯過獎勵"
+   ],
+   "title": "自己當驗證者的門檻",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "big_label": "自行質押門檻（官方查證）",
+   "code": "32 ETH"
+  },
+  {
+   "id": "b015",
+   "speaker": "cat",
+   "tts": "畫面這張是 ethereum.org 官方頁面截圖，紅框是官方講質押池的區塊。質押池就是大家湊錢，湊滿三十二顆，交給專業服務商跑驗證者，獎勵扣掉服務費再分給大家。",
+   "display_sub": "ethereum.org 官方頁面截圖：質押池",
+   "source_url": "https://ethereum.org/staking/pools/",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/03-eth-pools.jpg",
+   "callout_box": [
+    0.01,
+    0.18,
+    0.46,
+    0.48
+   ],
+   "points": [
+    "紅框：官方質押池說明",
+    "大家湊滿 32 ETH",
+    "服務商跑驗證者"
+   ],
+   "title": "ethereum.org 官方頁面截圖：質押池",
+   "source_label": "ethereum.org 官方頁面截圖",
+   "badge": "ethereum.org 官方"
+  },
+  {
+   "id": "b016",
+   "speaker": "dog",
+   "tts": "還有一種叫流動性質押，押完拿到一張流動性代幣憑證，可以轉讓、可以拿去別的地方用。方便，但多一層合約風險，憑證市價也可能低於背後的幣。冷錢包這條不是這一種。",
+   "display_sub": "流動性質押多一張憑證",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "質押池 vs 流動性質押（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "cols": [
+    {
+     "head": "質押池（冷錢包這條）",
+     "lines": [
+      "湊錢交服務商",
+      "獎勵扣費後分配",
+      "沒有流動憑證可賣",
+      "解質押要等"
+     ]
+    },
+    {
+     "head": "流動性質押",
+     "lines": [
+      "拿到憑證代幣",
+      "可轉讓、可再利用",
+      "多一層合約風險",
+      "憑證可能折價"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b017",
+   "speaker": "dog",
+   "tts": "第三部分，冷錢包裡實際怎麼運作。CoolWallet 整合的是 Kiln 這家質押服務商的質押池。",
+   "display_sub": "PART 3 CoolWallet 質押池機制",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 3 CoolWallet 質押池機制",
+   "ch_num": "PART 3",
+   "ch_title": "CoolWallet 質押池機制",
+   "ch_subtitle": "PART 3 CoolWallet 質押池機制",
+   "progress_frac": 0.42857142857142855
+  },
+  {
+   "id": "b018",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方寫的質押池和 Kiln，最低零點一顆以太幣就能參加。操作路徑在 App 裡面：錢包、賺幣、以太幣、質押管理。",
+   "display_sub": "CoolWallet 官方說明截圖：Kiln 質押池、最低 0.1 ETH",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/eth-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/04-cw-eth-kiln.jpg",
+   "callout_box": [
+    0.01,
+    0.82,
+    0.99,
+    0.93
+   ],
+   "points": [
+    "紅框：Kiln 質押池",
+    "最低 0.1 ETH",
+    "App 賺幣頁操作"
+   ],
+   "title": "CoolWallet 官方說明截圖：Kiln 質押池、最低 0.1 ETH",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b019",
+   "speaker": "cat",
+   "tts": "等等，幣在冷錢包裡質押，是不是代表幣從來沒離開過我的錢包？",
+   "display_sub": "幣沒離開過錢包嗎？",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "幣沒離開過錢包嗎？"
+  },
+  {
+   "id": "b020",
+   "speaker": "dog",
+   "tts": "這是最容易誤會的地方。私鑰一直在你的卡片裡，簽名也是卡片簽的；但你簽的那筆交易，是把以太幣送進質押池的智能合約鎖起來。私鑰在手，不等於資產沒離開。",
+   "display_sub": "私鑰在手 ≠ 資產沒離開",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "私鑰在手，資產已進合約（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "cols": [
+    {
+     "head": "私鑰",
+     "lines": [
+      "一直在卡片晶片裡",
+      "簽名在卡片上完成",
+      "沒有交給服務商"
+     ]
+    },
+    {
+     "head": "資產",
+     "lines": [
+      "簽交易送進池合約",
+      "質押期間被鎖定",
+      "不能轉帳、不能賣"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b021",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方示意圖，紅框是官方示意的質押管理畫面。這是官方的操作示意，不是任何人的帳號；你自己操作時，確認地址和金額，再用卡片完成交易驗證。",
+   "display_sub": "CoolWallet 官方示意圖：質押管理畫面",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/eth-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/05-cw-eth-app.jpg",
+   "callout_box": [
+    0.37,
+    0.325,
+    0.64,
+    0.375
+   ],
+   "points": [
+    "紅框：官方示意畫面",
+    "確認地址與金額",
+    "卡片完成交易驗證"
+   ],
+   "title": "CoolWallet 官方示意圖：質押管理畫面",
+   "source_label": "CoolWallet 官方示意圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b022",
+   "speaker": "dog",
+   "tts": "官方還建議保留少量以太幣付後續手續費。質押、申請解除、提領，每一步都是一筆鏈上交易，都要付 Gas，金額隨網路壅塞浮動，沒有固定數字可以背。",
+   "display_sub": "每一步都要付 Gas",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "保留少量 ETH 付手續費",
+    "質押是一筆交易",
+    "解除與提領各一筆",
+    "Gas 隨網路浮動"
+   ],
+   "title": "不要把 ETH 全部押滿",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b023",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方寫的複利獎勵機制。質押期間獎勵自動轉為質押資產滾進去複利，要等解除質押後才能連本金一起領，不能單獨領出來花。",
+   "display_sub": "CoolWallet 官方說明截圖：複利獎勵機制",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/eth-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/06-cw-eth-lock.jpg",
+   "callout_box": [
+    0.05,
+    0.375,
+    0.78,
+    0.46
+   ],
+   "points": [
+    "紅框：複利獎勵機制",
+    "獎勵自動滾進質押",
+    "解除後才能一起領"
+   ],
+   "title": "CoolWallet 官方說明截圖：複利獎勵機制",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b024",
+   "speaker": "dog",
+   "tts": "同一地址新增質押會自動合併計算。池子累積滿三十二顆，官方說會自動啟用驗證節點，你不用自己盯著節點，但你要接受幣被鎖住這件事。",
+   "display_sub": "新增質押自動合併",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "新增質押自動合併"
+  },
+  {
+   "id": "b025",
+   "speaker": "cat",
+   "tts": "第四部分，收益到底多少，風險又有哪些？畫面上那個百分比，是真的嗎？",
+   "display_sub": "PART 4 收益與風險",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 4 收益與風險",
+   "ch_num": "PART 4",
+   "ch_title": "收益與風險",
+   "ch_subtitle": "PART 4 收益與風險",
+   "progress_frac": 0.5714285714285714
+  },
+  {
+   "id": "b026",
+   "speaker": "dog",
+   "tts": "截圖當下 App 顯示年化大約百分之二點六四，查證日期是二零二六年十二月二十三日。注意三個字：會變動。它不是銀行定存利率，網路越熱鬧、質押的人越少，獎勵率就不同。",
+   "display_sub": "App 顯示約 2.64%，會變動",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "bignumber",
+   "rows": [
+    "2026-12-23 App 截圖當下顯示",
+    "浮動、非保證，不是定存利率"
+   ],
+   "title": "百分比會變動，不要當保證",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "big_label": "ETH 質押年化（截圖當下）",
+   "code": "約 2.64%"
+  },
+  {
+   "id": "b027",
+   "speaker": "cat",
+   "tts": "服務費還會從獎勵裡扣，比例官方沒有公開，我們不亂猜數字。操作前在確認畫面看清楚；官網和 App 顯示不一致時，以你操作當下 App 確認畫面為準。",
+   "display_sub": "服務費比例官方未公開",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "服務費從獎勵中扣除",
+    "比例官方未公開，不編數字",
+    "操作前看確認畫面",
+    "顯示不一致以 App 為準"
+   ],
+   "title": "服務費：官方未公開比例",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b028",
+   "speaker": "dog",
+   "tts": "算給你看：假設年化百分之二點六四不變，押一顆以太幣，一年大約多零點零二六四顆。但如果這一年以太幣價格跌三成，你的總價值還是跌的。賺到更多顆，不等於賺到更多台幣。",
+   "display_sub": "假設試算：1 ETH 一年約多 0.0264 顆",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "bignumber",
+   "rows": [
+    "假設年化不變，非保證",
+    "幣價跌 30%，獎勵補不回來"
+   ],
+   "title": "賺到更多顆 ≠ 賺到更多台幣",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "big_label": "假設試算 · 非保證收益",
+   "code": "1 → 約 1.0264 ETH"
+  },
+  {
+   "id": "b029",
+   "speaker": "dog",
+   "tts": "比特汪補一句價格風險：年化百分之二點六四，換算一個月大約零點二二個百分點。幣價一天跌百分之五，就把一年多的獎勵吃掉，這筆帳要先算。",
+   "display_sub": "一個月獎勵抵不過一天大跌",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "一個月獎勵抵不過一天大跌"
+  },
+  {
+   "id": "b030",
+   "speaker": "cat",
+   "tts": "那想拿回來呢？按個按鈕就好？",
+   "display_sub": "想拿回來要等多久？",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "想拿回來要等多久？"
+  },
+  {
+   "id": "b031",
+   "speaker": "dog",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方寫的解除質押說明。可以隨時申請，但要一次全部解除，不能只拿一半；一般約三十天解鎖，之後還要再簽一筆提領交易。",
+   "display_sub": "CoolWallet 官方說明截圖：全額解除、約 30 天",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/eth-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/07-cw-eth-unstake.jpg",
+   "callout_box": [
+    0.01,
+    0.05,
+    0.99,
+    0.46
+   ],
+   "points": [
+    "紅框：解除質押說明",
+    "一次全部解除",
+    "約 30 天＋提領交易"
+   ],
+   "title": "CoolWallet 官方說明截圖：全額解除、約 30 天",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b032",
+   "speaker": "cat",
+   "tts": "三十天是官方的一般情況，不是保證天數，人多排隊可能更久。急用錢的時候，它幫不了你。所以拿去質押的，應該是短期用不到的那一部分。",
+   "display_sub": "約 30 天非保證，急用拿不回",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "全額解除，不能只拿一半",
+    "約 30 天，可能更久",
+    "解鎖後再簽提領交易",
+    "只押短期用不到的錢"
+   ],
+   "title": "流動性風險先想清楚",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b033",
+   "speaker": "dog",
+   "tts": "解質押時間軸再走一次：今天申請、全額進入等待、約三十天解鎖、再簽提領交易、本金和獎勵一起回原地址。中間任何一步，都不能加速。",
+   "display_sub": "解質押時間軸",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "申請全額解除",
+    "等待約 30 天",
+    "解鎖後簽提領",
+    "本金獎勵一起回"
+   ],
+   "title": "解質押五步驟（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b034",
+   "speaker": "dog",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方自己列的風險問題。驗證者作弊會被罰沒一部分保證金，叫 slashing；離線會小額扣款。官方說服務商有審計和保障機制，但那是官方說法，風險不是零。",
+   "display_sub": "CoolWallet 官方說明截圖：slashing 風險",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/eth-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/08-cw-eth-risk.jpg",
+   "callout_box": [
+    0.01,
+    0.55,
+    0.99,
+    0.98
+   ],
+   "points": [
+    "紅框：官方列的風險",
+    "slashing 會扣保證金",
+    "保障是官方說法，非零風險"
+   ],
+   "title": "CoolWallet 官方說明截圖：slashing 風險",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b035",
+   "speaker": "cat",
+   "tts": "再加上智能合約本身的風險：幣進了合約，就多了合約漏洞、服務商出問題的可能。這跟比特幣躺在冷錢包裡不動，是完全不同的風險等級，不要混為一談。",
+   "display_sub": "合約風險 ≠ 冷錢包靜置",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "合約漏洞風險",
+    "服務商營運風險",
+    "條款可能變更",
+    "和靜置冷錢包不同等級"
+   ],
+   "title": "多一層合約，就多一層風險",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b036",
+   "speaker": "laomo",
+   "tts": "老莫判斷第一問：收益從哪來？以太幣質押的獎勵來自協議增發和手續費分潤，來源講得清楚，這一關算是過了。講不清楚來源的賺幣，直接跳過。",
+   "display_sub": "老莫四問：收益從哪來",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "收益從哪來，先講清楚",
+    "幣去哪裡，私鑰在手不等於沒離開",
+    "多久拿得回來，約三十天全額解除",
+    "最壞會怎樣，罰沒與合約風險",
+    "四問都答得出，再考慮做不做"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b037",
+   "speaker": "laomo",
+   "tts": "第二問：幣去哪裡？以太幣進了質押池合約鎖定，私鑰在你卡片裡，但資產不在你地址上隨時可動。這句話聽懂，再往下看。",
+   "display_sub": "老莫四問：幣去哪裡",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "收益從哪來，先講清楚",
+    "幣去哪裡，私鑰在手不等於沒離開",
+    "多久拿得回來，約三十天全額解除",
+    "最壞會怎樣，罰沒與合約風險",
+    "四問都答得出，再考慮做不做"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b038",
+   "speaker": "laomo",
+   "tts": "第三問：多久拿得回來？全額解除、約三十天、再一筆提領交易。急用錢拿不回來，所以只押用不到的錢，不押生活費。",
+   "display_sub": "老莫四問：多久拿得回來",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "收益從哪來，先講清楚",
+    "幣去哪裡，私鑰在手不等於沒離開",
+    "多久拿得回來，約三十天全額解除",
+    "最壞會怎樣，罰沒與合約風險",
+    "四問都答得出，再考慮做不做"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b039",
+   "speaker": "laomo",
+   "tts": "第四問：最壞會怎樣？罰沒、合約漏洞、服務商出問題、幣價大跌，獎勵補不回來。最壞情況你承受得起，才有資格談收益。",
+   "display_sub": "老莫四問：最壞會怎樣",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "收益從哪來，先講清楚",
+    "幣去哪裡，私鑰在手不等於沒離開",
+    "多久拿得回來，約三十天全額解除",
+    "最壞會怎樣，罰沒與合約風險",
+    "四問都答得出，再考慮做不做"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b040",
+   "speaker": "laomo",
+   "tts": "四個問題都答得出來，再考慮要不要做。答不出來還按下去，那不叫賺幣，那叫把判斷交給別人。",
+   "display_sub": "老莫四問：答得出再做",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "收益從哪來，先講清楚",
+    "幣去哪裡，私鑰在手不等於沒離開",
+    "多久拿得回來，約三十天全額解除",
+    "最壞會怎樣，罰沒與合約風險",
+    "四問都答得出，再考慮做不做"
+   ],
+   "active_idx": 4
+  },
+  {
+   "id": "b041",
+   "speaker": "cat",
+   "tts": "聽起來不是不能做，是要知道自己在換什麼。",
+   "display_sub": "知道自己在換什麼",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "知道自己在換什麼"
+  },
+  {
+   "id": "b042",
+   "speaker": "dog",
+   "tts": "對，這就是這堂課想教的判斷力。覺得這種講法對你有用，訂閱起來，以後日報我們也這樣拆給你看，不喊保證收益。",
+   "display_sub": "判斷力比百分比重要",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "判斷力比百分比重要"
+  },
+  {
+   "id": "b043",
+   "speaker": "cat",
+   "tts": "第五部分，比特幣呢？賺幣頁面裡，比特幣也有百分比啊。",
+   "display_sub": "PART 5 BTC 賺幣對照",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 5 BTC 賺幣對照",
+   "ch_num": "PART 5",
+   "ch_title": "BTC 賺幣對照",
+   "ch_subtitle": "PART 5 BTC 賺幣對照",
+   "progress_frac": 0.7142857142857143
+  },
+  {
+   "id": "b044",
+   "speaker": "dog",
+   "tts": "比特幣沒有原生質押，它是挖礦的幣，協議裡根本沒有質押這回事。所以比特幣的賺幣，一定是別的東西包裝出來的，包裝裡面是什麼，要打開來看。",
+   "display_sub": "BTC 無原生質押",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "比特幣是 PoW 挖礦幣",
+    "協議沒有質押機制",
+    "賺幣必是包裝機制",
+    "包裝內容要打開看"
+   ],
+   "title": "先講結論：BTC 無原生質押",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b045",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方寫的比特幣收益運作方式。透過 Lombard 把比特幣存進去，換回一張叫 LBTC 的憑證代幣，比特幣由託管商保管在隔離帳戶。",
+   "display_sub": "CoolWallet 官方說明截圖：Lombard 與 LBTC",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/btc-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/09-cw-btc-lbtc.jpg",
+   "callout_box": [
+    0.01,
+    0.22,
+    0.99,
+    0.46
+   ],
+   "points": [
+    "紅框：LBTC 運作方式",
+    "BTC 進託管隔離帳戶",
+    "手上剩 LBTC 憑證"
+   ],
+   "title": "CoolWallet 官方說明截圖：Lombard 與 LBTC",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b046",
+   "speaker": "dog",
+   "tts": "畫面這張是 CoolWallet 官方說明截圖，紅框是官方寫的收益來源。收益來自選擇權策略的權利金，約五到六成儲備投入策略，其餘當流動性緩衝。官方也寫了，收益來源以前換過，之後也可能再換。",
+   "display_sub": "CoolWallet 官方說明截圖：covered call 權利金",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog/btc-staking",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/10-cw-btc-yield.jpg",
+   "callout_box": [
+    0.01,
+    0.47,
+    0.99,
+    0.78
+   ],
+   "points": [
+    "紅框：選擇權權利金來源",
+    "約 50–60% 儲備投入",
+    "收益來源可能被更改"
+   ],
+   "title": "CoolWallet 官方說明截圖：covered call 權利金",
+   "source_label": "CoolWallet 官方說明截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b047",
+   "speaker": "cat",
+   "tts": "提領要等七到十天，每次提領還收一筆固定網路安全費，只支援 Taproot 地址。憑證市價可能偏離贖回價，策略也可能虧損或被低波動壓縮收益。",
+   "display_sub": "BTC 提領 7–10 天",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "提領約 7–10 天",
+    "每次收固定網路安全費",
+    "只支援 Taproot（bc1p）地址",
+    "LBTC 市價可能偏離贖回價"
+   ],
+   "title": "BTC 賺幣的代價",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b048",
+   "speaker": "dog",
+   "tts": "聽懂了嗎？第九堂我們千辛萬苦把比特幣搬進自己手裡，賺幣是再把它交出去，換一張憑證。為了那一點收益，我個人不做。這是我的選擇，不是叫你照做。",
+   "display_sub": "老莫個人選擇：BTC 不拿去賺幣",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "老莫個人選擇：BTC 不拿去賺幣"
+  },
+  {
+   "id": "b049",
+   "speaker": "cat",
+   "tts": "第八堂我們把比特幣賺幣簡化講成第三方類型，今天修正成準確版：它不是借貸，是託管加選擇權策略加包裝代幣。學東西就是這樣，講錯簡化了，就回來講準確。",
+   "display_sub": "修正第8堂簡化說法",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "兩種賺幣，一次對照（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡",
+   "cols": [
+    {
+     "head": "ETH 質押",
+     "lines": [
+      "協議原生機制",
+      "幣進質押池合約",
+      "獎勵來自協議",
+      "約 30 天全額解除"
+     ]
+    },
+    {
+     "head": "BTC 賺幣",
+     "lines": [
+      "無原生質押",
+      "幣進託管、換 LBTC",
+      "收益來自選擇權",
+      "提領 7–10 天"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b050",
+   "speaker": "dog",
+   "tts": "第六部分，長期持有平常要做什麼。第一件事，留紀錄。",
+   "display_sub": "PART 6 紀錄與稅務概念",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 6 紀錄與稅務概念",
+   "ch_num": "PART 6",
+   "ch_title": "紀錄與稅務概念",
+   "ch_subtitle": "PART 6 紀錄與稅務概念",
+   "progress_frac": 0.8571428571428571
+  },
+  {
+   "id": "b051",
+   "speaker": "cat",
+   "tts": "每一筆買入、轉帳、獎勵，日期、數量、台幣成本、手續費、交易編號，記下來備份。幾年後要算成本、要報稅，靠的就是它，交易所紀錄不要假設永遠都在。",
+   "display_sub": "每筆都留紀錄",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "日期、數量、台幣成本",
+    "手續費、交易編號 TXID",
+    "平台對帳單匯出備份",
+    "獎勵也要記日期與價值"
+   ],
+   "title": "紀錄範例欄位（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b052",
+   "speaker": "dog",
+   "tts": "紀錄和助記詞要分開存放。紀錄可以雲端備份，助記詞絕對不上雲端、不拍照。把兩件事混在一起，是新手最常見的保管錯誤。",
+   "display_sub": "紀錄可備份，助記詞不上雲端",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "紀錄：可雲端備份",
+    "助記詞：不上雲端",
+    "助記詞：不拍照",
+    "兩者分開存放"
+   ],
+   "title": "分開存放，別混在一起",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b053",
+   "speaker": "cat",
+   "tts": "畫面這張是財政部官方頁面截圖，紅框是財政部說明虛擬資產所得的段落。稅只講基本概念：個人買賣虛擬資產的獲利屬於財產交易所得，賣價減成本和費用計算。",
+   "display_sub": "財政部官方頁面截圖：財產交易所得",
+   "source_url": "https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=8a1a083b299e49828ecb86da6463b2e0",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/11-mof-tax.jpg",
+   "callout_box": [
+    0.25,
+    0.36,
+    0.99,
+    0.65
+   ],
+   "points": [
+    "紅框：財政部官方說明",
+    "財產交易所得框架",
+    "賣價減成本與費用"
+   ],
+   "title": "財政部官方頁面截圖：財產交易所得",
+   "source_label": "財政部官方頁面截圖",
+   "badge": "財政部官方"
+  },
+  {
+   "id": "b054",
+   "speaker": "dog",
+   "tts": "海外所得達到門檻也要申報，門檻以當年度財政部和國稅局公告為準。質押獎勵怎麼分類，官方沒有專門講法，我不亂猜，金額大了，找會計師問清楚再申報。",
+   "display_sub": "質押獎勵分類無官方定論",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "海外所得達門檻須申報",
+    "門檻看當年度公告",
+    "質押獎勵分類無專門函釋",
+    "金額大就諮詢會計師"
+   ],
+   "title": "稅務只講概念，不亂猜",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b055",
+   "speaker": "cat",
+   "tts": "第七部分，防詐和畢業。幣圈被騙的人，多半不是被駭，是自己把門打開的。",
+   "display_sub": "PART 7 防詐與畢業",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "PART 7 防詐與畢業",
+   "ch_num": "PART 7",
+   "ch_title": "防詐與畢業",
+   "ch_subtitle": "PART 7 防詐與畢業",
+   "progress_frac": 1.0
+  },
+  {
+   "id": "b056",
+   "speaker": "dog",
+   "tts": "畫面這張是 ethereum.org 官方頁面截圖，紅框是官方防詐頁的重點。清單唸給你聽：主動私訊的假客服、假空投送幣、叫你升級遷移的假通知、看不懂就叫你簽名的授權釣魚。",
+   "display_sub": "ethereum.org 官方頁面截圖：防詐清單",
+   "source_url": "https://ethereum.org/security/scams/",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/12-eth-scams.jpg",
+   "callout_box": [
+    0.02,
+    0.39,
+    0.95,
+    0.55
+   ],
+   "points": [
+    "紅框：官方防詐重點",
+    "假客服、假空投",
+    "假升級、授權釣魚"
+   ],
+   "title": "ethereum.org 官方頁面截圖：防詐清單",
+   "source_label": "ethereum.org 官方頁面截圖",
+   "badge": "ethereum.org 官方"
+  },
+  {
+   "id": "b057",
+   "speaker": "cat",
+   "tts": "還有任何要你助記詞的人。記住，官方永遠不會要你的助記詞、私鑰或登入碼，也不會叫你先轉幣才能解鎖收益。保證收益的質押教學，一律先當詐騙。",
+   "display_sub": "官方永遠不要助記詞",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "要助記詞＝詐騙",
+    "要私鑰、登入碼＝詐騙",
+    "先轉幣解鎖收益＝詐騙",
+    "保證收益＝先當詐騙"
+   ],
+   "title": "助記詞誰都不給",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b058",
+   "speaker": "dog",
+   "tts": "畫面這張是 CoolWallet 官方頁面截圖，紅框是官方部落格公告列表。連官方都公告過資料系統被存取、提醒大家防冒名客服。有人拿著你的部分資料找上門，不代表他是官方。",
+   "display_sub": "CoolWallet 官方頁面截圖：官方公告列表",
+   "source_url": "https://www.coolwallet.io/zh/blogs/blog",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/13-cw-blog.jpg",
+   "callout_box": [
+    0.02,
+    0.5,
+    0.98,
+    0.64
+   ],
+   "points": [
+    "紅框：官方公告列表",
+    "官方提醒防冒名客服",
+    "有你的資料≠是官方"
+   ],
+   "title": "CoolWallet 官方頁面截圖：官方公告列表",
+   "source_label": "CoolWallet 官方頁面截圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b059",
+   "speaker": "cat",
+   "tts": "畫面這張是 165 官方頁面截圖，紅框是一六五全民防騙網的標題區。遇到可疑的，先停下來，不要點連結、不要簽名，打一六五查證，再決定下一步。",
+   "display_sub": "165 官方頁面截圖：全民防騙網",
+   "source_url": "https://165.npa.gov.tw/",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep10/14-tw165.jpg",
+   "callout_box": [
+    0.01,
+    0.02,
+    0.2,
+    0.11
+   ],
+   "points": [
+    "紅框：165 全民防騙網",
+    "可疑先停、不點不簽",
+    "打 165 查證"
+   ],
+   "title": "165 官方頁面截圖：全民防騙網",
+   "source_label": "165 官方頁面截圖",
+   "badge": "165 官方"
+  },
+  {
+   "id": "b060",
+   "speaker": "dog",
+   "tts": "授權清單也要定期清理：以前連過的網站、給過的授權額度，不用的就撤銷。很多被盜不是私鑰外洩，是很久以前簽過的授權還留著，簽名前看懂內容最重要。",
+   "display_sub": "定期清理授權",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "連過的網站逐一檢查",
+    "不用授權就撤銷",
+    "簽名前看懂內容與額度",
+    "看不懂就不要簽"
+   ],
+   "title": "授權清理也是防詐",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b061",
+   "speaker": "cat",
+   "tts": "家人也要知道有這回事，但不要碰。備份地點防火防水防他人，繼承安排點到為止，重點是不要只有你一個人知道，出了事沒人接得上。",
+   "display_sub": "家人知道有這回事就好",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "家人知道有這回事就好"
+  },
+  {
+   "id": "b062",
+   "speaker": "dog",
+   "tts": "畢業檢查一，紀錄留好：每一筆買入、轉帳、獎勵的日期、數量、台幣成本和交易編號都有備份，幾年後還查得到。",
+   "display_sub": "畢業檢查 1 紀錄留好",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "紀錄留好：日期、數量、成本、費用、TXID",
+    "賺幣四問：來源、去向、時間、最壞情況",
+    "助記詞不給任何人，官方也不會要",
+    "定期檢查：卡片能用、備份還在、字看得懂"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b063",
+   "speaker": "cat",
+   "tts": "檢查二，賺幣四問：收益從哪來、幣去哪裡、多久拿得回來、最壞會怎樣，四個都答得出來，才考慮要不要做。",
+   "display_sub": "畢業檢查 2 賺幣四問",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "紀錄留好：日期、數量、成本、費用、TXID",
+    "賺幣四問：來源、去向、時間、最壞情況",
+    "助記詞不給任何人，官方也不會要",
+    "定期檢查：卡片能用、備份還在、字看得懂"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b064",
+   "speaker": "dog",
+   "tts": "檢查三，助記詞不給任何人：假客服、假升級、假質押教學，誰要助記詞誰就是詐騙，可疑就打一六五查證。",
+   "display_sub": "畢業檢查 3 助記詞不外洩",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "紀錄留好：日期、數量、成本、費用、TXID",
+    "賺幣四問：來源、去向、時間、最壞情況",
+    "助記詞不給任何人，官方也不會要",
+    "定期檢查：卡片能用、備份還在、字看得懂"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b065",
+   "speaker": "cat",
+   "tts": "檢查四，定期檢查：卡片還能不能用、助記詞備份還在不在、字還看不看得懂。只確認存在就好，不要拍照、不要上傳雲端。",
+   "display_sub": "畢業檢查 4 定期檢查",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "紀錄留好：日期、數量、成本、費用、TXID",
+    "賺幣四問：來源、去向、時間、最壞情況",
+    "助記詞不給任何人，官方也不會要",
+    "定期檢查：卡片能用、備份還在、字看得懂"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b066",
+   "speaker": "dog",
+   "tts": "回頭看這條路：台幣入金買 USDT、轉到 OKX、買比特幣、進冷錢包、驗證在自己手上。今天再加上賺幣先問四個問題、紀錄留好、助記詞誰都不給。",
+   "display_sub": "十堂課路線回顧",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "MAX 入金買 USDT",
+    "轉 OKX 買 BTC",
+    "進 CoolWallet 冷錢包",
+    "長期持有與防詐"
+   ],
+   "title": "從台幣到冷錢包（示意）",
+   "subtitle": "官方頁面查證 · 2026-12-23 · 以你當下頁面為準 · 自製示意卡"
+  },
+  {
+   "id": "b067",
+   "speaker": "cat",
+   "tts": "這十堂課的重點其實只有一句：你的幣，你自己保管，也自己負責。畢業快樂。覺得這系列幫到你，訂閱頻道，我們日報見。",
+   "display_sub": "你的幣，自己保管自己負責",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "你的幣，自己保管自己負責"
+  },
+  {
+   "id": "b068",
+   "speaker": "dog",
+   "tts": "留言告訴我們，你卡在哪一堂，地址、網路、費用還是賺幣看不懂都可以問，我們挑問題在日報回答。畢業不是結束，是你開始自己判斷。",
+   "display_sub": "留言提問，畢業快樂",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "留言提問，畢業快樂"
+  }
+ ]
+}
