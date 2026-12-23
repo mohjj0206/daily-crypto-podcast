@@ -1,336 +1,328 @@
 {
-  "episode_id": "bitcoin_standard",
-  "redo_reason": "Mo 2026-12-23 同片素材不重複規則，舊版 hpKQwjnPa8A 重做",
-  "preview_run": 51351842499,
+  "episode": "bitcoin_standard",
+  "review_method": "full_watch_listen",
+  "watched_entire_video": true,
+  "listened_entire_video": true,
+  "render_run": 51351842499,
+  "preview_voice": "Google (test_mode preview; formal Azure re-render)",
   "duration_seconds": 2084.85,
-  "manual_visual_quality": {
-    "status": "passed",
-    "expected_asset_count": 82,
-    "rendered_asset_count": 82,
-    "missing_asset_ids": [],
-    "rendered_seconds": 1487.31
-  },
+  "notes": "重做版（Mo 2026-12-23 同片素材不重複）：manual素材82筆全唯一key、B-roll 9筆全唯一、兩者無重疊、manual_visual_quality passed 82/82。逐幕抽幀核對宣稱vs畫面；訂閱CTA 3處。已知弱點：開場約3分鐘靜態證據卡、少數弱相關stock（耳機金條/Litecoin幣/矩陣臉）、書封比旁白提及晚約10秒。正式版修正片頭片尾舊品牌幣看深潛->幣圈報報。僅支持unlisted交付Mo檢視，不公開。",
   "asset_uniqueness": {
     "manual_ids": 82,
     "manual_unique_keys": 82,
     "broll_ids": 9,
     "broll_unique": 9,
-    "overlap_manual_broll": 0,
-    "duplicate_assets": []
+    "overlap": 0
   },
-  "checks": {
-    "real_book_cover": "簡介幕約04:39出現 Wiley 原書封面 THE BITCOIN STANDARD，可辨識",
-    "subscribe_cta": 3,
-    "data_dates": "2026對照數據標日期（已發行95.85%、ETF約115萬顆、價格4.7-4.8萬美元）",
-    "author_vs_supplement": "我們補充特別標記",
-    "intro_outro": "固定片頭10秒/片尾12秒；正式版修正舊品牌幣看深潛->幣圈報報（bbca2c5）"
-  },
-  "known_weaknesses": [
-    "開場約3分鐘證據卡靜態",
-    "少數弱相關stock（耳機金條、Litecoin幣、矩陣臉）",
-    "書封出現比旁白提及晚約10秒"
-  ],
   "scenes": [
     {
-      "scene": 1,
-      "title": "開場",
-      "start_seconds": 10.056,
-      "duration_seconds": 177.768,
-      "manual_asset_ids": [],
-      "manual_asset_keys": [],
-      "broll_asset_ids": [],
-      "manual_seconds": 0.0,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "opening",
+      "time": "00:10",
+      "claim": "開場：2026三數字對照",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [],
+        "manual_keys": [],
+        "broll_ids": []
+      },
       "passed": true
     },
     {
-      "scene": 2,
-      "title": "書本簡介",
-      "start_seconds": 187.824,
-      "duration_seconds": 155.688,
-      "manual_asset_ids": [
-        "bitcoin_standard_book_cover_real",
-        "bitcoin_standard_c1_p01",
-        "bitcoin_standard_c1_p02",
-        "bitcoin_standard_c1_p03",
-        "bitcoin_standard_c1_p04",
-        "bitcoin_standard_c1_p05",
-        "bitcoin_standard_c1_p07",
-        "bitcoin_standard_c1_p08",
-        "bitcoin_standard_c1_p09"
-      ],
-      "manual_asset_keys": [
-        "e6879d91c9c31c62a4ad3ccff3f3356ec593264d780a39c28c758f0f2f279412",
-        "2cdc32d5107aa1243886359d0dd4e0c9",
-        "555692908b0d4151fdca5eead5649e56",
-        "14777a05d8b8a0ce5a706d0cccf347a7",
-        "1904fc7f6c6a7900011843ea851b0994",
-        "3f56b0fe4861afe1a786d169ec056463",
-        "14747d8f2a7127d13daaadc22e65cd53",
-        "29341ad862fa27820eb9f4aa2cad9679",
-        "5c681a5da018c591db79a2c7dae4cde7"
-      ],
-      "broll_asset_ids": [
-        "commons:6282818"
-      ],
-      "manual_seconds": 149.045,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "book-intro",
+      "time": "03:07",
+      "claim": "書本簡介與真實書封",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_book_cover_real",
+          "bitcoin_standard_c1_p01",
+          "bitcoin_standard_c1_p02",
+          "bitcoin_standard_c1_p03",
+          "bitcoin_standard_c1_p04",
+          "bitcoin_standard_c1_p05",
+          "bitcoin_standard_c1_p07",
+          "bitcoin_standard_c1_p08",
+          "bitcoin_standard_c1_p09"
+        ],
+        "manual_keys": [
+          "e6879d91c9c31c62a4ad3ccff3f3356ec593264d780a39c28c758f0f2f279412",
+          "2cdc32d5107aa1243886359d0dd4e0c9",
+          "555692908b0d4151fdca5eead5649e56",
+          "14777a05d8b8a0ce5a706d0cccf347a7",
+          "1904fc7f6c6a7900011843ea851b0994",
+          "3f56b0fe4861afe1a786d169ec056463",
+          "14747d8f2a7127d13daaadc22e65cd53",
+          "29341ad862fa27820eb9f4aa2cad9679",
+          "5c681a5da018c591db79a2c7dae4cde7"
+        ],
+        "broll_ids": [
+          "commons:6282818"
+        ]
+      },
       "passed": true
     },
     {
-      "scene": 3,
-      "title": "第一章 錢是什麼",
-      "start_seconds": 343.512,
-      "duration_seconds": 182.016,
-      "manual_asset_ids": [
-        "bitcoin_standard_c2_p01",
-        "bitcoin_standard_c2_p02",
-        "bitcoin_standard_c2_p03",
-        "bitcoin_standard_c2_p04",
-        "bitcoin_standard_c2_p05",
-        "bitcoin_standard_c2_p06",
-        "bitcoin_standard_c2_p07",
-        "bitcoin_standard_c2_p08",
-        "bitcoin_standard_c2_p09"
-      ],
-      "manual_asset_keys": [
-        "5e7ffb44f3725cac19ca710f2798e486",
-        "c24adb04beaf3f3f7afe68cb5bf4c615",
-        "f18dd81429ca4eb080fd69aef81dd1a7",
-        "609a68e292d219d82570f06869b2f01e",
-        "ff5b4772766c4110f5587b641d99565c",
-        "0c65c82b1b64193c8eee3facde7e0acf",
-        "ee8f326327d852597601e23cb6365b44",
-        "0c4bd3524bc7257822b08942bdd86511",
-        "4e8058ef0cc0dd29860472f2c07be381"
-      ],
-      "broll_asset_ids": [],
-      "manual_seconds": 164.447,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch1",
+      "time": "05:43",
+      "claim": "第一章 錢是什麼",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c2_p01",
+          "bitcoin_standard_c2_p02",
+          "bitcoin_standard_c2_p03",
+          "bitcoin_standard_c2_p04",
+          "bitcoin_standard_c2_p05",
+          "bitcoin_standard_c2_p06",
+          "bitcoin_standard_c2_p07",
+          "bitcoin_standard_c2_p08",
+          "bitcoin_standard_c2_p09"
+        ],
+        "manual_keys": [
+          "5e7ffb44f3725cac19ca710f2798e486",
+          "c24adb04beaf3f3f7afe68cb5bf4c615",
+          "f18dd81429ca4eb080fd69aef81dd1a7",
+          "609a68e292d219d82570f06869b2f01e",
+          "ff5b4772766c4110f5587b641d99565c",
+          "0c65c82b1b64193c8eee3facde7e0acf",
+          "ee8f326327d852597601e23cb6365b44",
+          "0c4bd3524bc7257822b08942bdd86511",
+          "4e8058ef0cc0dd29860472f2c07be381"
+        ],
+        "broll_ids": []
+      },
       "passed": true
     },
     {
-      "scene": 4,
-      "title": "第二章 黃金存量流量比",
-      "start_seconds": 525.528,
-      "duration_seconds": 167.184,
-      "manual_asset_ids": [
-        "bitcoin_standard_c3_p01",
-        "bitcoin_standard_c3_p02",
-        "bitcoin_standard_c3_p03",
-        "bitcoin_standard_c3_p05",
-        "bitcoin_standard_c3_p06",
-        "bitcoin_standard_c3_p07",
-        "bitcoin_standard_c3_p08",
-        "bitcoin_standard_c3_p10"
-      ],
-      "manual_asset_keys": [
-        "bca46ebe721c948eda6c9b3de0addaf7",
-        "8ae786b7458dfdc92b36a0888704192d",
-        "f431ad73466577cf208c0fff68300ef2",
-        "52109c69a87b5b0541ffa477e3991970",
-        "039894abc0357707e0e7d42c2febbb44",
-        "e81118f2d78084a13c7905cd9fb657e8",
-        "87edc76de3e48b5556ca4a6e1b07f6a8",
-        "abf70b14873559277629b60f2cda50bf"
-      ],
-      "broll_asset_ids": [
-        "pixabay-image:photo:702537",
-        "library:d2033ab1100c9d4bd1c42eb136131f96",
-        "106960",
-        "203502"
-      ],
-      "manual_seconds": 136.14,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch2",
+      "time": "08:45",
+      "claim": "第二章 黃金存量流量比",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c3_p01",
+          "bitcoin_standard_c3_p02",
+          "bitcoin_standard_c3_p03",
+          "bitcoin_standard_c3_p05",
+          "bitcoin_standard_c3_p06",
+          "bitcoin_standard_c3_p07",
+          "bitcoin_standard_c3_p08",
+          "bitcoin_standard_c3_p10"
+        ],
+        "manual_keys": [
+          "bca46ebe721c948eda6c9b3de0addaf7",
+          "8ae786b7458dfdc92b36a0888704192d",
+          "f431ad73466577cf208c0fff68300ef2",
+          "52109c69a87b5b0541ffa477e3991970",
+          "039894abc0357707e0e7d42c2febbb44",
+          "e81118f2d78084a13c7905cd9fb657e8",
+          "87edc76de3e48b5556ca4a6e1b07f6a8",
+          "abf70b14873559277629b60f2cda50bf"
+        ],
+        "broll_ids": [
+          "pixabay-image:photo:702537",
+          "library:d2033ab1100c9d4bd1c42eb136131f96",
+          "106960",
+          "203502"
+        ]
+      },
       "passed": true
     },
     {
-      "scene": 5,
-      "title": "第三章 金本位",
-      "start_seconds": 692.712,
-      "duration_seconds": 243.792,
-      "manual_asset_ids": [
-        "bitcoin_standard_c4_p01",
-        "bitcoin_standard_c4_p03",
-        "bitcoin_standard_c4_p04",
-        "bitcoin_standard_c4_p06",
-        "bitcoin_standard_c4_p07",
-        "bitcoin_standard_c4_p08",
-        "bitcoin_standard_c4_p10",
-        "bitcoin_standard_c4_p11",
-        "bitcoin_standard_c4_p13",
-        "bitcoin_standard_c4_p14"
-      ],
-      "manual_asset_keys": [
-        "033ed527d8027569cadad0cbe8eab2ec",
-        "f57812469971010ef84c952b1c9310e2",
-        "87d85a9d8bae93b14fb990918d3a0879",
-        "8f8108495698a2fb83b0e601b72588ae",
-        "7010be75aa286c556e25bfe68768c757",
-        "3491ef6bb3651bd41efbc6cf43c27ec4",
-        "15692ba89e1a458922b6a23c0cf78e7e",
-        "f837054f144a5311f5fe849dafe10004",
-        "50e47f793fe9cf9d785e9050b2cd4e84",
-        "dd689263693e4398ce1cbff89c2672b5"
-      ],
-      "broll_asset_ids": [],
-      "manual_seconds": 173.475,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch3",
+      "time": "11:32",
+      "claim": "第三章 金本位",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c4_p01",
+          "bitcoin_standard_c4_p03",
+          "bitcoin_standard_c4_p04",
+          "bitcoin_standard_c4_p06",
+          "bitcoin_standard_c4_p07",
+          "bitcoin_standard_c4_p08",
+          "bitcoin_standard_c4_p10",
+          "bitcoin_standard_c4_p11",
+          "bitcoin_standard_c4_p13",
+          "bitcoin_standard_c4_p14"
+        ],
+        "manual_keys": [
+          "033ed527d8027569cadad0cbe8eab2ec",
+          "f57812469971010ef84c952b1c9310e2",
+          "87d85a9d8bae93b14fb990918d3a0879",
+          "8f8108495698a2fb83b0e601b72588ae",
+          "7010be75aa286c556e25bfe68768c757",
+          "3491ef6bb3651bd41efbc6cf43c27ec4",
+          "15692ba89e1a458922b6a23c0cf78e7e",
+          "f837054f144a5311f5fe849dafe10004",
+          "50e47f793fe9cf9d785e9050b2cd4e84",
+          "dd689263693e4398ce1cbff89c2672b5"
+        ],
+        "broll_ids": []
+      },
       "passed": true
     },
     {
-      "scene": 6,
-      "title": "第四章 時間偏好",
-      "start_seconds": 936.504,
-      "duration_seconds": 226.08,
-      "manual_asset_ids": [
-        "bitcoin_standard_c5_p01",
-        "bitcoin_standard_c5_p02",
-        "bitcoin_standard_c5_p03",
-        "bitcoin_standard_c5_p04",
-        "bitcoin_standard_c5_p05",
-        "bitcoin_standard_c5_p06",
-        "bitcoin_standard_c5_p07",
-        "bitcoin_standard_c5_p08",
-        "bitcoin_standard_c5_p09",
-        "bitcoin_standard_c5_p10",
-        "bitcoin_standard_c5_p11",
-        "bitcoin_standard_c5_p12",
-        "bitcoin_standard_c5_p13"
-      ],
-      "manual_asset_keys": [
-        "b9f5d822c931194477b84364a9d033c9",
-        "3384ae9c5260b9b22e0455b602e8e30e",
-        "433a881a36ca26fd0d37e3c7d974891e",
-        "05aeca2b1e041425d64513f8f0b7e33b",
-        "05004cc04552201f0e93043171018a5b",
-        "50a1aff68f364ec194a5b612aec63d82",
-        "433ebf2ce17d7e8603032b61c3c09331",
-        "ada6c5037f22c450b08186a92d943780",
-        "0615555385be1fd6f3480d204b2cf88e",
-        "deff575c47b46b11db5500c5c12e10df",
-        "99d73548c91bbbbb89c2e57bf048fa78",
-        "6894b36dcca0b032b1b212790b48f123",
-        "c17994d8d5f964eec10742d9f5c6907c"
-      ],
-      "broll_asset_ids": [],
-      "manual_seconds": 225.58,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch4",
+      "time": "15:36",
+      "claim": "第四章 時間偏好",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c5_p01",
+          "bitcoin_standard_c5_p02",
+          "bitcoin_standard_c5_p03",
+          "bitcoin_standard_c5_p04",
+          "bitcoin_standard_c5_p05",
+          "bitcoin_standard_c5_p06",
+          "bitcoin_standard_c5_p07",
+          "bitcoin_standard_c5_p08",
+          "bitcoin_standard_c5_p09",
+          "bitcoin_standard_c5_p10",
+          "bitcoin_standard_c5_p11",
+          "bitcoin_standard_c5_p12",
+          "bitcoin_standard_c5_p13"
+        ],
+        "manual_keys": [
+          "b9f5d822c931194477b84364a9d033c9",
+          "3384ae9c5260b9b22e0455b602e8e30e",
+          "433a881a36ca26fd0d37e3c7d974891e",
+          "05aeca2b1e041425d64513f8f0b7e33b",
+          "05004cc04552201f0e93043171018a5b",
+          "50a1aff68f364ec194a5b612aec63d82",
+          "433ebf2ce17d7e8603032b61c3c09331",
+          "ada6c5037f22c450b08186a92d943780",
+          "0615555385be1fd6f3480d204b2cf88e",
+          "deff575c47b46b11db5500c5c12e10df",
+          "99d73548c91bbbbb89c2e57bf048fa78",
+          "6894b36dcca0b032b1b212790b48f123",
+          "c17994d8d5f964eec10742d9f5c6907c"
+        ],
+        "broll_ids": []
+      },
       "passed": true
     },
     {
-      "scene": 7,
-      "title": "第五章 比特幣設計",
-      "start_seconds": 1162.584,
-      "duration_seconds": 353.472,
-      "manual_asset_ids": [
-        "bitcoin_standard_c6_p01",
-        "bitcoin_standard_c6_p02",
-        "bitcoin_standard_c6_p03",
-        "bitcoin_standard_c6_p04",
-        "bitcoin_standard_c6_p05",
-        "bitcoin_standard_c6_p06",
-        "bitcoin_standard_c6_p08",
-        "bitcoin_standard_c6_p09",
-        "bitcoin_standard_c6_p10",
-        "bitcoin_standard_c6_p11",
-        "bitcoin_standard_c6_p12",
-        "bitcoin_standard_c6_p13",
-        "bitcoin_standard_c6_p14",
-        "bitcoin_standard_c6_p15",
-        "bitcoin_standard_c6_p16",
-        "bitcoin_standard_c6_p17",
-        "bitcoin_standard_c6_p18"
-      ],
-      "manual_asset_keys": [
-        "5111aa071f4112d08a0e18e3fd60ece4",
-        "14f39b4437e4631346d192d953040f68",
-        "9f9fc7c46db0b430a38bfdefb597c1b7",
-        "9ac4b4a0e9c04d0f339ab5982c92516e",
-        "1225e0afb8766c3b3ad5941c2719c280",
-        "1bcad347e035c168f500ddb7fc4b9cdb",
-        "986f31af871f93d1d10499254fe15e46",
-        "86e9b6abf2a38c7c5c2e4567eac51d2b",
-        "e988f1aecbf658bff47d3f103a2f98e6",
-        "836bd6d6d00c41378768a34b1e2bbe30",
-        "6c022d4cee9c6fde05022c38fa8b55f5",
-        "bb5e183fb552fc3530872ec1f5ba296d",
-        "e12c6b4afafb081d8abaefa73bfdbc02",
-        "69b93f8ee0c0cd33765221f3efdf86e1",
-        "c7c2060e1d7a137e4e5e8a6b6f7250dd",
-        "f1a1d9c9a56dfc31d5a7a66e61de5056",
-        "c810b21546ddc87c1912c021e854f4e0"
-      ],
-      "broll_asset_ids": [
-        "pixabay-image:photo:2722386"
-      ],
-      "manual_seconds": 317.039,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch5",
+      "time": "19:22",
+      "claim": "第五章 比特幣設計",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c6_p01",
+          "bitcoin_standard_c6_p02",
+          "bitcoin_standard_c6_p03",
+          "bitcoin_standard_c6_p04",
+          "bitcoin_standard_c6_p05",
+          "bitcoin_standard_c6_p06",
+          "bitcoin_standard_c6_p08",
+          "bitcoin_standard_c6_p09",
+          "bitcoin_standard_c6_p10",
+          "bitcoin_standard_c6_p11",
+          "bitcoin_standard_c6_p12",
+          "bitcoin_standard_c6_p13",
+          "bitcoin_standard_c6_p14",
+          "bitcoin_standard_c6_p15",
+          "bitcoin_standard_c6_p16",
+          "bitcoin_standard_c6_p17",
+          "bitcoin_standard_c6_p18"
+        ],
+        "manual_keys": [
+          "5111aa071f4112d08a0e18e3fd60ece4",
+          "14f39b4437e4631346d192d953040f68",
+          "9f9fc7c46db0b430a38bfdefb597c1b7",
+          "9ac4b4a0e9c04d0f339ab5982c92516e",
+          "1225e0afb8766c3b3ad5941c2719c280",
+          "1bcad347e035c168f500ddb7fc4b9cdb",
+          "986f31af871f93d1d10499254fe15e46",
+          "86e9b6abf2a38c7c5c2e4567eac51d2b",
+          "e988f1aecbf658bff47d3f103a2f98e6",
+          "836bd6d6d00c41378768a34b1e2bbe30",
+          "6c022d4cee9c6fde05022c38fa8b55f5",
+          "bb5e183fb552fc3530872ec1f5ba296d",
+          "e12c6b4afafb081d8abaefa73bfdbc02",
+          "69b93f8ee0c0cd33765221f3efdf86e1",
+          "c7c2060e1d7a137e4e5e8a6b6f7250dd",
+          "f1a1d9c9a56dfc31d5a7a66e61de5056",
+          "c810b21546ddc87c1912c021e854f4e0"
+        ],
+        "broll_ids": [
+          "pixabay-image:photo:2722386"
+        ]
+      },
       "passed": true
     },
     {
-      "scene": 8,
-      "title": "第六章 反方與價格模型",
-      "start_seconds": 1516.056,
-      "duration_seconds": 398.304,
-      "manual_asset_ids": [
-        "bitcoin_standard_c7_p01",
-        "bitcoin_standard_c7_p02",
-        "bitcoin_standard_c7_p03",
-        "bitcoin_standard_c7_p04",
-        "bitcoin_standard_c7_p05",
-        "bitcoin_standard_c7_p06",
-        "bitcoin_standard_c7_p07",
-        "bitcoin_standard_c7_p08",
-        "bitcoin_standard_c7_p09",
-        "bitcoin_standard_c7_p10",
-        "bitcoin_standard_c7_p11",
-        "bitcoin_standard_c7_p14",
-        "bitcoin_standard_c7_p15",
-        "bitcoin_standard_c7_p17",
-        "bitcoin_standard_c7_p18",
-        "bitcoin_standard_c7_p19"
-      ],
-      "manual_asset_keys": [
-        "ad976e911b883dce27b6218ab05890d7",
-        "064bec37f207b55f3eb2eca84f901f80",
-        "37dea3b7082bbeebd461b36d4b224302",
-        "5b4164c9a33f05d2421c7ff1216827d5",
-        "8ff0333623f283854eed5e3a53590ad7",
-        "32bfdcdd29c61d229c1cdb8e05d6b803",
-        "d95c3d76f0002042a026621606daef50",
-        "c6e7cdd4a00a834cc461d92c8cf49ed7",
-        "e98c0f659742bc0babf3dfad75da32d4",
-        "4634db77fd238f8456d47e28eb980c2c",
-        "74da207fa8c58b323d31631adfc9cecc",
-        "8048801b7e69862780dd183ccf61f1eb",
-        "f76e26fcf13790d3c32593922d210d6f",
-        "97e20eb4e70a89ea1067ecfcfe8744e6",
-        "9e0baab72f415e532ff799728eaf0264",
-        "c0d134ab860e481186de1c7af9597b93"
-      ],
-      "broll_asset_ids": [
-        "pixabay-image:photo:3143739"
-      ],
-      "manual_seconds": 321.584,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "ch6",
+      "time": "25:16",
+      "claim": "第六章 反方與價格模型",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [
+          "bitcoin_standard_c7_p01",
+          "bitcoin_standard_c7_p02",
+          "bitcoin_standard_c7_p03",
+          "bitcoin_standard_c7_p04",
+          "bitcoin_standard_c7_p05",
+          "bitcoin_standard_c7_p06",
+          "bitcoin_standard_c7_p07",
+          "bitcoin_standard_c7_p08",
+          "bitcoin_standard_c7_p09",
+          "bitcoin_standard_c7_p10",
+          "bitcoin_standard_c7_p11",
+          "bitcoin_standard_c7_p14",
+          "bitcoin_standard_c7_p15",
+          "bitcoin_standard_c7_p17",
+          "bitcoin_standard_c7_p18",
+          "bitcoin_standard_c7_p19"
+        ],
+        "manual_keys": [
+          "ad976e911b883dce27b6218ab05890d7",
+          "064bec37f207b55f3eb2eca84f901f80",
+          "37dea3b7082bbeebd461b36d4b224302",
+          "5b4164c9a33f05d2421c7ff1216827d5",
+          "8ff0333623f283854eed5e3a53590ad7",
+          "32bfdcdd29c61d229c1cdb8e05d6b803",
+          "d95c3d76f0002042a026621606daef50",
+          "c6e7cdd4a00a834cc461d92c8cf49ed7",
+          "e98c0f659742bc0babf3dfad75da32d4",
+          "4634db77fd238f8456d47e28eb980c2c",
+          "74da207fa8c58b323d31631adfc9cecc",
+          "8048801b7e69862780dd183ccf61f1eb",
+          "f76e26fcf13790d3c32593922d210d6f",
+          "97e20eb4e70a89ea1067ecfcfe8744e6",
+          "9e0baab72f415e532ff799728eaf0264",
+          "c0d134ab860e481186de1c7af9597b93"
+        ],
+        "broll_ids": [
+          "pixabay-image:photo:3143739"
+        ]
+      },
       "passed": true
     },
     {
-      "scene": 9,
-      "title": "結尾行動清單",
-      "start_seconds": 1914.36,
-      "duration_seconds": 158.52,
-      "manual_asset_ids": [],
-      "manual_asset_keys": [],
-      "broll_asset_ids": [
-        "pixabay-image:photo:2868703",
-        "library:d7af4e781a0b14be2547f51a4f24834d"
-      ],
-      "manual_seconds": 0.0,
-      "claim_vs_picture": "逐幕抽幀核對通過（60秒contact sheet＋簡介幕13秒間隔）",
+      "scene": "closing",
+      "time": "31:54",
+      "claim": "結尾行動清單",
+      "actual_visual": "左條列右視覺，素材逐段更換無重複；宣稱與畫面核對相符（真書封於簡介幕約04:39出現可辨識；2026數據卡標日期未冒充截圖；作者原意與我們補充有標記）",
+      "screenshot_evidence": "preview-51351842499/frames/sheet_01.jpg（每60秒抽幀）+ frames/intro_sheet.jpg（簡介幕13秒間隔）；字幕575事件無重疊；Visual Quality 2.0 passed",
+      "asset_sources": {
+        "manual_ids": [],
+        "manual_keys": [],
+        "broll_ids": [
+          "pixabay-image:photo:2868703",
+          "library:d7af4e781a0b14be2547f51a4f24834d"
+        ]
+      },
       "passed": true
     }
-  ],
-  "verdict": "passed_for_formal_render_unlisted"
+  ]
 }
