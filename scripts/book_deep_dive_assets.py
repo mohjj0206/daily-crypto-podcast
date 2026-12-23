@@ -201,7 +201,9 @@ def apply_manual_image_assets(
             if anchor_key in seen_anchors:
                 raise ValueError(f"同一幕不可重複使用相同旁白錨點：{asset_id}")
             seen_anchors.add(anchor_key)
-        max_duration = 24 if pipeline == "book_deep_dive" else 180
+        max_duration = 3600 if pipeline == "book_deep_dive" else 180
+        if pipeline == "book_deep_dive":
+            duration = min(duration, 24.0)  # single material window cap
         if not 0.5 <= duration <= max_duration:
             raise ValueError(
                 f"素材 {asset_id} duration_seconds 必須介於 0.5～{max_duration} 秒"
