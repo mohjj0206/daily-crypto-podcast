@@ -1,0 +1,51 @@
+name: Beginner EP10 Render (Long-term Holding Earn Anti-scam) QA Artifact
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: beginner-ep10-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg & Noto CJK Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Install Python Dependencies
+        run: pip install --quiet edge-tts pillow numpy
+      - name: Restore TTS audio cache
+        uses: actions/cache@v4
+        with:
+          path: out_beginner_ep10/work/audio
+          key: ep10-tts-${{ hashFiles('video_engine_v2/beginner_ep10_script.json') }}
+      - name: Claim screenshot gate (EP10 official screenshots)
+        run: python3 scripts/claim_screenshot_gate.py beginner_btc_10
+      - name: Render Beginner EP10 Main (Azure TTS, fixed intro/outro)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 video_engine_v2/build_beginner_ep10_main.py --workers 2 --out-dir out_beginner_ep10
+      - name: Upload EP10 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep10-main
+          path: |
+            out_beginner_ep10/beginner_btc_ep10_main.mp4
+            out_beginner_ep10/beginner_ep10_thumbnail.jpg
+            out_beginner_ep10/chapters_beginner_ep10.json
+            out_beginner_ep10/qa_report_beginner_ep10.json
+            out_beginner_ep10/voice_report_beginner_ep10.json
+            out_beginner_ep10/contact_sheet_beginner_ep10.jpg
+            out_beginner_ep10/qa_intro_frame.png
+            out_beginner_ep10/qa_outro_frame.png
+            out_beginner_ep10/strict_review_evidence_beginner_ep10.json
+          retention-days: 14
