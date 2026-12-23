@@ -251,7 +251,8 @@ class SplitRenderTests(unittest.TestCase):
         book_deep_dive.configure_episode("bitcoin_standard")
         script, research = _load_episode("bitcoin_standard")
         parts = _trimmed_parts("bitcoin_standard")
-        self.assertEqual(len(parts), 2)
+        # EP04 單支 35–40 分鐘不拆集：全集一份，立場檢查照跑
+        self.assertEqual(len(parts), 1)
         for part in parts:
             part_text = book_deep_dive.build_part_script_text(part)
             # _parse_script 要求全集 6 幕，不適用於單集文字；改以章節標題
@@ -293,7 +294,7 @@ class SplitRenderTests(unittest.TestCase):
         book_deep_dive.configure_episode("bitcoin_standard")
         script, research = _load_episode("bitcoin_standard")
         parts = _trimmed_parts("bitcoin_standard")
-        self.assertEqual(len(parts), 2)
+        self.assertEqual(len(parts), 1)
         full_minimum = int(
             book_deep_dive._shared_renderer_contract(research)[
                 "MINI_STORY_TARGET_SMALL_MIN_CHARS"
@@ -338,14 +339,16 @@ class SplitRenderTests(unittest.TestCase):
         # 且章節萃取要把它列為原稿章節。
         from scripts.story_research import _extract_source_sections
 
-        book_deep_dive.configure_episode("bitcoin_standard")
-        script, research = _load_episode("bitcoin_standard")
-        parts = _trimmed_parts("bitcoin_standard")
+        # EP04 已改單支不拆；拆集回顧章節改以仍拆集的 EP02 驗證
+        book_deep_dive.configure_episode("crypto_politics")
+        script, research = _load_episode("crypto_politics")
+        parts = _trimmed_parts("crypto_politics")
+        self.assertEqual(len(parts), 2)
         lower_text = book_deep_dive.build_part_script_text(parts[1])
         self.assertIn("【上集回顧】", lower_text)
         sections = _extract_source_sections(lower_text)
         self.assertEqual(sections[0], "上集回顧")
-        package = book_deep_dive.build_part_package(parts[1], research, episode_number=4)
+        package = book_deep_dive.build_part_package(parts[1], research, episode_number=2)
         self.assertEqual(
             package["story"]["slides"][0]["source_sections"], ["上集回顧"]
         )
@@ -356,7 +359,8 @@ class SplitRenderTests(unittest.TestCase):
         book_deep_dive.configure_episode("bitcoin_standard")
         script, research = _load_episode("bitcoin_standard")
         parts = _trimmed_parts("bitcoin_standard")
-        self.assertEqual(len(parts), 2)
+        # EP04 單支：下限就是全集下限，不再按拆集佔比縮小
+        self.assertEqual(len(parts), 1)
         full_minimum = int(
             book_deep_dive._shared_renderer_contract(research)[
                 "MINI_STORY_TARGET_SMALL_MIN_CHARS"
