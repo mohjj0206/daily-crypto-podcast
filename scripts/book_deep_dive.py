@@ -599,6 +599,16 @@ def _episode_visuals(episode_id: str) -> dict[int, tuple[str, str]]:
             ("smartphone security lock authentication password", "evidence"),
             ("smartphone notebook desk learning checklist", "quote"),
         ),
+        # EP04《比特幣標準》專屬視覺（2026-12-23）：六幕依內容輪替版型，
+        # 左視覺右條列；引言卡只用本集整理句、標明非作者原句。
+        "bitcoin_standard": (
+            ("ancient shell money stone coins barter market trade history", "timeline_steps"),
+            ("gold bars vault bullion reserve stockpile mining", "evidence"),
+            ("Bretton Woods 1944 gold standard dollar Federal Reserve 1971 history", "timeline_steps"),
+            ("savings piggy bank hourglass time preference family planning future", "comparison"),
+            ("bitcoin mining data center blockchain nodes digital scarcity network", "process_flow"),
+            ("spot bitcoin ETF Wall Street custody institutional investors trading floor", "quote"),
+        ),
         "book-4c76b6c24fee": (
             ("institutional crypto capital asset managers regulated custody compliance financial market structure", "comparison"),
             ("spot bitcoin exchange traded product ETF shares brokerage custody creation redemption", "process_flow"),
