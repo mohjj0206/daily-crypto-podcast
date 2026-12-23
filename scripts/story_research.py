@@ -42,7 +42,7 @@ def _extract_source_sections(material):
         # 拆集（下）以後的【上集回顧】開場亦同：回顧投影片的 source_sections
         # 就是「上集回顧」，原稿必須顯式成章，否則渲染驗證會認定章節不存在。
         prefixes = []
-        if re.search(r"^\s*【書本簡介】\s*$", material or "", re.M):
+        if re.search(r"^\s*【書本簡介(?:[｜|][^】]*)?】\s*$", material or "", re.M):
             prefixes.append("書本簡介")
         if re.search(r"^\s*【上集回顧】\s*$", material or "", re.M):
             prefixes.append("上集回顧")
