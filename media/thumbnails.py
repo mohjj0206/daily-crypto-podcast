@@ -290,8 +290,11 @@ def _daily_thumb_hook(mdata, sdata):
             # 不要讓「在極度恐慌FNG 5與近30日現貨」這種沒結論的片段上線。
             clause = _clause_thumb_hook(title)
             if clause:
+                _conflict_core = _conflict_line.replace("美元", "").replace("美金", "")
                 return (clause + " " + _conflict_line
                         if _conflict_line and _conflict_line not in clause
+                        and _conflict_core not in clause
+                        and clause not in _conflict_core
                         else clause)
             data_hook = _data_thumb_hook(mdata)
             if data_hook:
