@@ -1044,6 +1044,7 @@ class BrollEpisodeBudgetTests(unittest.TestCase):
                 "privacy_status",
                 "use_azure",
                 "manual_audio_review_completed",
+                "strict_review_evidence_path",
             ],
         )
         self.assertNotRegex(
