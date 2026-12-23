@@ -36,6 +36,12 @@ from .numbers import (
 )
 
 REAL_SCENE_TYPES = ("video", "photo")
+# 嚴格審查實測近乎全白/全灰的素材（2026-12-24 日報 scene13/27
+# 整幕空白）：關鍵字分數再高也不得選，寧可換其他素材或降級圖表。
+_WASHED_OUT_ASSET_IDS = frozenset({
+    "lib_eb3f862021c9094d75c583457fea271f",
+    "lib_b2529fefa1c9589c3bc3e1326c4286a3",
+})
 _PERIOD_ZH = {"24h": "24 小時", "weekly": "本週", "monthly": "本月",
               "ytd": "今年以來", "last_year": "去年", "intraday": "盤中"}
 _KIND_ZH = {KIND_PRICE_USD: "價格", KIND_DATE_PRICE: "價格",
@@ -590,7 +596,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                    strict_non_recent: bool = False):
         if library is None or len(library) == 0:
             return None
-        exclude = {aid for aid, count in usage.items() if count >= max_reuse}
+        exclude = {aid for aid, count in usage.items() if count >= max_reuse} | _WASHED_OUT_ASSET_IDS
         if prev_asset_id:
             exclude.add(prev_asset_id)
         matches = library.match(_match_text(text),
@@ -657,7 +663,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         categories = scene_categories(text, slide_title)
         if not categories:
             return None
-        excluded = {aid for aid, c in usage.items() if c >= max_reuse}
+        excluded = {aid for aid, c in usage.items() if c >= max_reuse} | _WASHED_OUT_ASSET_IDS
         excluded |= set(exclude_ids or ())
         if not _allow_recent:
             excluded |= recent_ids
@@ -883,7 +889,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 scene, best,
                 f"{why}:converted_to_material:{how}:{','.join(best.reasons)}")
             return True
-        exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors
+        exclude = {aid for aid, c in usage.items() if c >= max_reuse} | neighbors | _WASHED_OUT_ASSET_IDS
         matches = library.match(_match_text(scene["text"]),
                                 exclude_ids=exclude, limit=12, min_score=6)
         if not matches:
