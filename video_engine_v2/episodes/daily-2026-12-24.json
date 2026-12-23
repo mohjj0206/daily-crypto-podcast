@@ -1,0 +1,463 @@
+{
+  "title": "121億選擇權聖誕到期！BTC 47,120、恐懼指數只剩10，誰先眨眼？ (2026年12月24日)",
+  "date": "2026-12-24",
+  "youtube_title": "121億選擇權聖誕到期！BTC 47,120、恐懼指數只剩10，誰先眨眼？ (2026年12月24日)",
+  "youtube_description": "121億選擇權聖誕到期！BTC 47,120、恐懼指數只剩10，誰先眨眼？ (2026年12月24日)\n\n資料來源：\n- Bitcoin options about $12B expires on Christmas Day (FinanceFeeds via DropsTab, 2026-12-23); Bitcoin Options Expiry $12.2B (Gate.io/AlertaChart, 2026-12-23)\n- Spot bitcoin ETFs shed $77.3M on Tuesday, second straight outflow (Farside Investors data, reported 2026-12-23); US spot bitcoin ETFs head for first calendar year of net outflows (reported 2026-12-23)\n- November PCE core rose to 3.4% (BEA release 2026-12-23, reported by CNBC/Dow Jones poll coverage and House Ways and Means statement 2026-12-23)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "121億選擇權聖誕到期！",
+  "shorts_hook_sub": "BTC 47,120、恐懼指數只剩10，誰先眨眼？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "121億選擇權聖誕到期",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "BTC 47,120，ETH 1,516",
+        "line2": "BTC 47,120美元，24小時漲約3.6%"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "漲價，恐懼卻更深",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "到期合約有多大",
+        "line2": "總名目價值約121億美元"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "最大痛點不是目標價",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "121億不等於賣壓",
+        "line2": "名目價值是合約對應規模"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "ETF連二日流出",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "今年ETF可能首度淨流出",
+        "line2": "2026年累計淨流出約76億美元"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "核心通膨3.4%",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "一家買，量級有限",
+        "line2": "Strategy一週買1,500顆BTC，花6,830萬美元"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "急拉靠空單回補",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "48小時盯四件事",
+        "line2": "結算價是否落在45,500–48,900美元"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.24",
+        "headline": "三個方向不一致",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.24",
+        "line1": "假期先別追價",
+        "line2": "現貨、長期、不碰槓桿"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "121億美元的比特幣選擇權，明天聖誕節到期；比特幣卻還站在47,120美元，恐懼與貪婪指數只剩10。價格在往上爬，情緒卻趴在地上，到底誰先眨眼？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，聖誕老人還沒來，選擇權先來敲門，而且敲的是121億美元這麼大一扇門。"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天看三個數字回答你：明天到期的合約有多大、ETF的錢還在不在往外跑、還有昨晚美國通膨數據出來後，聯準會的路變寬了還是變窄了。"
+    },
+    {
+      "id": "b04",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先把盤面攤開。台北時間12月24日清晨的快照，比特幣47,120美元，24小時漲約3.6%；以太幣1,516美元，漲約2.5%；索拉納59.24美元，漲約2.4%。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "加密總市值約1.75兆美元，24小時漲約2.2%。昨天盤中比特幣一度衝到49,588美元附近，之後又退回47,000美元上下，衝得快、退得也快。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，這叫聖誕行情先試水溫，腳伸進去覺得冷，又縮回來。主流幣一起漲是好事，但高點守不住，代表追價的人還在猶豫。"
+    },
+    {
+      "id": "b07",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "這種「漲了又退」的數字我們每天拆給你看，訂閱起來，明天到期結算完，你就不用自己去翻一堆英文報表。"
+    },
+    {
+      "id": "b08",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "情緒面跟價格完全反著走。Alternative.me恐懼與貪婪指數12月23日是10，滿分100，前一天12、大前天14，連續三天往下掉，還是極度恐懼。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "價格漲3.6%，恐懼指數反而從12掉到10。這就像餐廳門口排隊的人變多了，裡面吃飯的人卻說這家快倒了。"
+    },
+    {
+      "id": "b10",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，恐懼指數是情緒溫度計，不是價格預測。它告訴你的是：這一漲，大部分人還沒相信，甚至還在找機會離場。這種組合，漲勢的續航要靠真金白銀接棒，不能只靠空單回補。"
+    },
+    {
+      "id": "b11",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "主角登場。12月25日台北時間下午4點，也就是世界協調時間早上8點，約121億美元名目價值的比特幣選擇權到期，涵蓋約25萬6千顆比特幣的未平倉合約。"
+    },
+    {
+      "id": "b12",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "其中Deribit一家就占約76%到77%，大約92.5億美元；OKX約13.5億美元，Bybit和幣安各約7億多美元。這批合約占全部比特幣選擇權未平倉約四成。"
+    },
+    {
+      "id": "b13",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，四成合約同一天到期，又碰上聖誕假期、美國股市休市、ETF不交易。市場的人手最少的時候，結算的量最大，這個組合本身就是波動的溫床。"
+    },
+    {
+      "id": "b14",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "市場最愛吵的一個數字叫最大痛點。Deribit那邊約60,000美元，幣安約58,000美元，幾家合計約58,000到59,000美元。意思是如果價格停在那裡，到期的選擇權買方整體賠得最多。"
+    },
+    {
+      "id": "b15",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "可是比特幣現在47,120美元，離60,000美元還差約27%。一天之內要漲27%，那不是聖誕禮物，那是聖誕奇蹟。"
+    },
+    {
+      "id": "b16",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，所以最大痛點不是價格預測，它只是把合約分布畫出來給你看。選擇權定價反而顯示，市場認為明天結算價落在45,500到48,900美元之間的機率約三分之二。聽到有人拿60,000美元喊目標價，先問他：那是合約地圖，還是他自己的願望清單？"
+    },
+    {
+      "id": "b17",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "還要拆一個常見誤會：121億美元到期，不等於明天有121億美元的比特幣要被賣掉。那是合約對應的名目價值，很多合約到期時根本沒有賠付，直接歸零。"
+    },
+    {
+      "id": "b18",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "真正會動的是避險部位。做市商為了對沖選擇權風險，之前買賣的現貨和期貨，在到期後要調整，這個調整在假期薄流動性裡，價格衝擊會被放大。"
+    },
+    {
+      "id": "b19",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，121億是舞台的大小，不是明天要搬走的家具。家具搬多少，要看結算價落在哪、避險倉位有多大。把舞台誤認成家具，就會自己嚇自己。"
+    },
+    {
+      "id": "b20",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "再看機構的錢，方向還沒轉。美國現貨比特幣ETF在12月22日星期二淨流出7,730萬美元，連續第二個交易日流出，前一天12月21日流出約2.17億美元。"
+    },
+    {
+      "id": "b21",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "細部來看，貝萊德那檔12月22日反而流入830萬美元，但Bitwise那檔流出4,500萬美元、ARK那檔流出3,050萬美元，一家買、兩家賣，淨額還是負的。"
+    },
+    {
+      "id": "b22",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，以太幣ETF同一天也淨流出約3,250萬美元，結束前面連續流入的勢頭。價格反彈的這幾天，ETF的錢沒有跟著回來，這是今天最需要記住的分歧。"
+    },
+    {
+      "id": "b23",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "把時間拉長看更清楚。美國現貨比特幣ETF今年以來累計淨流出約75億到77億美元，有可能成為它上市以來第一個全年淨流出的年份。"
+    },
+    {
+      "id": "b24",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "對照一下，它在2024和2025兩年合計吸入約566億美元。從兩年吸566億，到今年吐回約76億，機構的態度不是崩盤式撤退，但確實從追買變成減碼。"
+    },
+    {
+      "id": "b25",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，以前是排隊買票進場，現在是有人陸續退票，但劇院裡還坐著很多人。累計淨流入還有約491億美元，別把減碼講成清倉，也別把反彈講成機構回歸。"
+    },
+    {
+      "id": "b26",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "這一組分歧數字，下週ETF開門後還會更新；先訂閱，明天結算加下週資金流，我們接著幫你對帳。"
+    },
+    {
+      "id": "b27",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "外部環境昨晚有新數據。美國經濟分析局12月23日公布，11月個人消費支出物價指數年增3.8%，核心通膨年增3.4%，月增0.2%，核心年增幅是三年來最高。"
+    },
+    {
+      "id": "b28",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "同一時間公布的第三季國內生產總值終值，年化成長4.3%，是三年來最快。經濟很熱，通膨也沒涼下來，這對降息預期不是好消息。"
+    },
+    {
+      "id": "b29",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，聯準會主席華許之前強調要交付物價穩定。核心通膨3.4%、離2%目標還有一段距離，代表美元資金成本短期很難變便宜。比特幣這波反彈，是在錢不便宜的背景下漲的，靠的是倉位和情緒，不是流動性放水。"
+    },
+    {
+      "id": "b30",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "買盤那一側也不是完全沒人。Strategy公司12月21日向美國證券交易委員會申報，12月14到20日那週買了1,500顆比特幣，花6,830萬美元，平均每顆45,551美元，總持倉來到855,000顆。"
+    },
+    {
+      "id": "b31",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "但同一週它賣股票募了約6.295億美元，其中3.283億美元拿去買回自家優先股，真正買比特幣的只占約一成。標題寫大買，細節是先顧資本結構。"
+    },
+    {
+      "id": "b32",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，855,000顆是很大的倉位，平均成本每顆75,340美元，現在47,120美元，帳面還在水面下。它繼續買，代表長線信念還在；但它買的量，跟ETF流出的量比，還是小巫見大巫。"
+    },
+    {
+      "id": "b33",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "槓桿面補一個背景。12月23日凌晨那波急拉，4小時內全市場清算約2.49億美元，其中空單約2.34億美元，主要是空單被迫回補把價格推上去。"
+    },
+    {
+      "id": "b34",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "比特幣永續合約資金費率當時約正0.01%，每8小時計一次，接近中性，多單沒有擠成一團。這代表槓桿情緒不熱，但也代表急拉的燃料主要是空單投降。"
+    },
+    {
+      "id": "b35",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，空單投降是一次性的買盤，燒完就沒了。明天選擇權到期如果再引發避險調整，波動會疊加，所以這兩天看到急漲急跌，先想想是不是結算和假期流動性在作怪，不要馬上改長期看法。"
+    },
+    {
+      "id": "b36",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "接下來48小時盯四件事。第一，明天下午4點選擇權結算價落在45,500到48,900美元這個市場預期區間內，還是衝出去。"
+    },
+    {
+      "id": "b37",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "第二，比特幣守不守47,000美元，昨天衝49,588美元又退回來，守不住就還是區間震盪。第三，聖誕假期後ETF重新開門，流出有沒有收斂，甚至轉流入。"
+    },
+    {
+      "id": "b38",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，第四，恐懼指數10已經貼近極端，它往上爬回20幾，代表情緒修復；繼續趴在10附近，代表反彈還沒說服大多數人。四個訊號裡，ETF資金流最關鍵，因為那是真錢的投票。"
+    },
+    {
+      "id": "b39",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "今天的盤面一句話：比特幣47,120美元、24小時漲約3.6%，恐懼指數卻只有10；明天121億美元選擇權到期，最大痛點60,000美元離現價約27%，那是合約地圖，不是目標價。"
+    },
+    {
+      "id": "b40",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "ETF12月22日再流出7,730萬美元，今年累計流出約76億美元；美國核心通膨年增3.4%，華許的聯準會沒有降息的急迫理由。"
+    },
+    {
+      "id": "b41",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，價格、情緒、資金流三個方向不一致的時候，最忌諱只挑一個講。反彈可以尊重，但在ETF的錢回來之前，把它定性成假期裡的倉位波動，會比較接近事實。"
+    },
+    {
+      "id": "b42",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "我們的原則不變：現貨、長期、不碰槓桿。聖誕假期流動性薄，價格跳動先別急著追，也別急著怕。"
+    },
+    {
+      "id": "b43",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，明天結算完、下週ETF開門，我們再把這三個數字對一次帳。想跟著我們一集一集拆，記得訂閱，陪你把訊號看清楚，我們下次見。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-24",
+    "slide_count_cache": 14,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
