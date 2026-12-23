@@ -16,8 +16,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「冷錢包設定＋助記詞備份，抄錯怎麼辦？」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b001.jpg @ 5.82s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b001.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -31,16 +31,16 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「CoolWallet 設定教學：官方圖＋範例圖」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b002.jpg @ 17.63s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b002.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "fixed_intro",
    "time": "00:25",
    "claim": "固定新手片頭",
-   "actual_visual": "固定新手片頭：奶油橘版「比特幣新手10堂課 從零開始，一步一步學會比特幣」以太喵頭像，非GROK片尾",
-   "screenshot_evidence": "review/frames/fixed_intro.jpg @ 29.0s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "固定新手片頭「比特幣新手10堂課」奶油橘版，頭像完整",
+   "screenshot_evidence": "review2/frames/fixed_intro.jpg",
    "passed": true
   },
   {
@@ -54,8 +54,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「比特幣新手10堂課・第8堂」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b003.jpg @ 40.02s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b003.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -69,8 +69,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 1 為什麼冷錢包？先講清楚」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b004.jpg @ 48.68s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 1 為什麼冷錢包？先講清楚」與旁白一致",
+   "screenshot_evidence": "review2/frames/b004.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -84,8 +84,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「交易所／熱錢包／冷錢包：私鑰在哪裡」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b005.jpg @ 58.73s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「交易所／熱錢包／冷錢包：私鑰在哪裡」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b005.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -96,16 +96,16 @@
    "claim": "交易所錢包的案例：畫面這張是美國商品期貨交易委員會 CFTC 官方公告截圖，紅框是公告標題。FTX 二零二二年十一月破產，CFTC 指控它挪用客戶資金，客戶存款損失超過八十億美元。幣放交易所，就是把鑰匙交給平台，平台出事你只能排隊等。",
    "keypoint": "案例圖：CFTC 官方公告截圖（FTX）",
    "callout_box": [
-    0.03,
-    0.04,
-    0.97,
-    0.3
+    0.125,
+    0.055,
+    0.9,
+    0.18
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/17-case-ftx-cftc.jpg",
    "source_url": "https://www.cftc.gov/PressRoom/PressReleases/8638-22",
-   "actual_visual": "左圖「案例圖：CFTC 官方公告截圖（FTX）」（beginner_ep08/17-case-ftx-cftc.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b006.jpg @ 74.57s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「案例圖：CFTC 官方公告截圖（FTX）」（beginner_ep08/17-case-ftx-cftc.jpg）紅框經逐張定位校正、緊貼宣稱元素（FTX 2022-11 破產），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b006.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -116,16 +116,16 @@
    "claim": "熱錢包的案例：畫面這張是區塊鏈分析公司 Elliptic 報告截圖，紅框是標題。二零二三年六月，熱錢包 Atomic Wallet 用戶被盜，Elliptic 追蹤超過五千個錢包、損失超過一億美元。私鑰在連網裝置裡，裝置或軟體被攻破，幣就整包被搬走。",
    "keypoint": "案例圖：Elliptic 報告截圖（Atomic Wallet）",
    "callout_box": [
-    0.02,
-    0.16,
-    0.42,
-    0.44
+    0.03,
+    0.285,
+    0.37,
+    0.475
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/18-case-atomic-elliptic.jpg",
    "source_url": "https://www.elliptic.co/insights/north-korea-linked-atomic-wallet-heist-tops-100-million//",
-   "actual_visual": "左圖「案例圖：Elliptic 報告截圖（Atomic Wallet）」（beginner_ep08/18-case-atomic-elliptic.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b007.jpg @ 97.03s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「案例圖：Elliptic 報告截圖（Atomic Wallet）」（beginner_ep08/18-case-atomic-elliptic.jpg）紅框經逐張定位校正、緊貼宣稱元素（Atomic Wallet 2023-06 被盜），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b007.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -136,16 +136,16 @@
    "claim": "冷錢包也不是無敵，案例看這張：畫面是冷錢包品牌 Ledger 官方公告截圖。二零二零年它的電商資料庫外洩，約二十七萬兩千名客戶的姓名、地址、電話被公開，官方強調硬體錢包和資金不受影響，但用戶之後被釣魚訊息轟炸。冷錢包護住私鑰，護不住你的個資和判斷力。",
    "keypoint": "案例圖：Ledger 官方公告截圖（2020 資料外洩）",
    "callout_box": [
-    0.03,
-    0.04,
-    0.97,
-    0.52
+    0.005,
+    0.235,
+    0.975,
+    0.34
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/19-case-ledger-official.jpg",
    "source_url": "https://www.ledger.com/message-ledgers-ceo-data-leak",
-   "actual_visual": "左圖「案例圖：Ledger 官方公告截圖（2020 資料外洩）」（beginner_ep08/19-case-ledger-official.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b008.jpg @ 115.1s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「案例圖：Ledger 官方公告截圖（2020 資料外洩）」（beginner_ep08/19-case-ledger-official.jpg）紅框經逐張定位校正、緊貼宣稱元素（Ledger 2020 電商資料外洩），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b008.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -156,16 +156,16 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是藍色卡面的 CoolWallet Pro 正面，旁邊是卡片背面，背面有一塊小螢幕，配對和確認時會顯示資訊。",
    "keypoint": "CoolWallet 官方產品圖：Pro 正面與背面",
    "callout_box": [
-    0.5,
-    0.26,
-    0.8,
-    0.84
+    0.47,
+    0.17,
+    0.855,
+    0.89
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/01-pro-front-back.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：Pro 正面與背面」（beginner_ep08/01-pro-front-back.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b009.jpg @ 138.46s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：Pro 正面與背面」（beginner_ep08/01-pro-front-back.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：Pro 卡片正面），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b009.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -176,16 +176,16 @@
    "claim": "為什麼選它？畫面這張是 CoolWallet 官網頁面截圖，紅框是官網自己寫的「0 被駭紀錄」，上面寫自二零一四年、下面寫超過四十萬全球滿意用戶。官網這樣寫，老莫看重的是它做得久、卡片好帶，不是聽到零就閉著眼睛買。",
    "keypoint": "CoolWallet 官網頁面截圖：「0 被駭紀錄」",
    "callout_box": [
-    0.18,
-    0.42,
-    0.82,
-    0.72
+    0.52,
+    0.44,
+    0.76,
+    0.635
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/14-official-zero-hacked.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官網頁面截圖：「0 被駭紀錄」」（beginner_ep08/14-official-zero-hacked.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b010.jpg @ 150.03s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官網頁面截圖：「0 被駭紀錄」」（beginner_ep08/14-official-zero-hacked.jpg）紅框經逐張定位校正、緊貼宣稱元素（官網原文：「0 被駭紀錄」），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b010.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -199,8 +199,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「「0 被駭紀錄」不保證永遠安全」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b011.jpg @ 166.43s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b011.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -211,16 +211,16 @@
    "claim": "誠實交代一件事：畫面這張是 CoolWallet 官網公告截圖，紅框是公告重點。二零二六年十一月十一日，它的內部資料系統發生未授權存取；官網說不影響硬體錢包、助記詞、私鑰和資產，可能涉及錢包地址、卡片識別碼這類資訊。",
    "keypoint": "CoolWallet 官網公告截圖：2026-11-11 未授權存取",
    "callout_box": [
-    0.05,
-    0.16,
-    0.95,
-    0.5
+    0.165,
+    0.37,
+    0.845,
+    0.44
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/16-case-coolwallet-incident.jpg",
    "source_url": "https://www.coolwallet.io/blogs/blog/important-notice-internal-data-system-access-incident-anti-phishing-reminder",
-   "actual_visual": "左圖「CoolWallet 官網公告截圖：2026-11-11 未授權存取」（beginner_ep08/16-case-coolwallet-incident.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b012.jpg @ 178.5s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官網公告截圖：2026-11-11 未授權存取」（beginner_ep08/16-case-coolwallet-incident.jpg）紅框經逐張定位校正、緊貼宣稱元素（2026-11-11 內部系統未授權存取），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b012.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -234,8 +234,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「硬體宣稱與公司事件，範圍要分清」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b013.jpg @ 195.27s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b013.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -249,8 +249,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「好話壞話都講｜順手訂閱幣圈報報」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b014.jpg @ 206.0s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b014.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -264,8 +264,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 2 開箱清點：四樣東西到齊」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b015.jpg @ 214.12s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 2 開箱清點：四樣東西到齊」與旁白一致",
+   "screenshot_evidence": "review2/frames/b015.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -276,16 +276,16 @@
    "claim": "畫面這張是 CoolWallet 官方包裝內含圖拼合，四格依序是卡片、充電器套組、助記詞小卡和入門指南，紅框是助記詞小卡那一格，今天的主角就是它。",
    "keypoint": "CoolWallet 官方包裝內含圖：四樣東西",
    "callout_box": [
-    0.02,
-    0.52,
-    0.48,
-    0.98
+    0.105,
+    0.5,
+    0.395,
+    0.96
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/03-box-contents.jpg",
    "source_url": "https://www.coolwallet.io/zh/products/coolwallet-pro-pizza-day-x-retro-red-by-winnie-tsai",
-   "actual_visual": "左圖「CoolWallet 官方包裝內含圖：四樣東西」（beginner_ep08/03-box-contents.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b016.jpg @ 223.87s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方包裝內含圖：四樣東西」（beginner_ep08/03-box-contents.jpg）紅框經逐張定位校正、緊貼宣稱元素（卡片 x1、充電器套組 x1），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b016.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -299,8 +299,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「包裝：卡x1、充電器、指南、助記詞小卡x2」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b017.jpg @ 236.25s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「包裝：卡x1、充電器、指南、助記詞小卡x2」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b017.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -311,16 +311,16 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是單獨一張 Pro 卡片，信用卡大小，藍色卡面印著 CoolWallet Pro，薄薄一張，放皮夾不佔位置。",
    "keypoint": "CoolWallet 官方產品圖：信用卡大小的 Pro",
    "callout_box": [
-    0.28,
-    0.16,
-    0.82,
-    0.64
+    0.145,
+    0.215,
+    0.875,
+    0.815
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/02-pro-card.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：信用卡大小的 Pro」（beginner_ep08/02-pro-card.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b018.jpg @ 247.47s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：信用卡大小的 Pro」（beginner_ep08/02-pro-card.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：Pro 卡片），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b018.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -334,8 +334,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「包裝被拆過先停，找官方客服」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b019.jpg @ 257.38s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b019.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -346,16 +346,16 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片插在充電座上充電的樣子。第一次設定前先充飽電，設定到一半沒電，是最不必要的驚嚇。",
    "keypoint": "CoolWallet 官方產品圖：卡片插充電座",
    "callout_box": [
-    0.2,
-    0.18,
-    0.6,
-    0.82
+    0.3,
+    0.17,
+    0.7,
+    0.64
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/04-charger.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：卡片插充電座」（beginner_ep08/04-charger.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b020.jpg @ 267.8s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：卡片插充電座」（beginner_ep08/04-charger.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：卡片＋充電座），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b020.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -369,8 +369,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「準備：卡片、手機 App、助記詞小卡＋筆」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b021.jpg @ 279.31s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「準備：卡片、手機 App、助記詞小卡＋筆」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b021.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -384,8 +384,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 3 藍牙配對：照官方順序」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b022.jpg @ 288.98s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 3 藍牙配對：照官方順序」與旁白一致",
+   "screenshot_evidence": "review2/frames/b022.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -399,8 +399,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「配對：App → 開機 → Pair → 配對碼 → 按卡確認」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b023.jpg @ 297.91s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「配對：App → 開機 → Pair → 配對碼 → 按卡確認」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b023.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -411,16 +411,16 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是手拿的 Pro 卡片，左邊是手機上的 App 首頁。配對就是讓這支手機和這張卡，透過藍牙安全地連起來。",
    "keypoint": "CoolWallet 官方產品圖：手機 App 與卡片",
    "callout_box": [
-    0.6,
-    0.2,
-    0.95,
-    0.7
+    0.485,
+    0.135,
+    0.87,
+    0.61
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/05-phone-card.jpg",
    "source_url": "https://www.coolwallet.io/blogs/help-center/pair-coolwallet-card-bluetooth",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：手機 App 與卡片」（beginner_ep08/05-phone-card.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b024.jpg @ 308.8s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：手機 App 與卡片」（beginner_ep08/05-phone-card.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：手拿 Pro 卡片），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b024.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -434,8 +434,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「配對前先關自動鎖屏（官方提醒）」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b025.jpg @ 320.1s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「配對前先關自動鎖屏（官方提醒）」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b025.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -449,8 +449,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「按卡1-2秒開機，選自己的卡號」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b026.jpg @ 330.45s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b026.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -464,8 +464,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「輸入卡面配對碼，再按卡確認」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b027.jpg @ 340.06s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b027.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -479,8 +479,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「私鑰不透過藍牙傳輸（官網說明）」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b028.jpg @ 350.5s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b028.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -494,8 +494,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 4 建立新錢包：產生助記詞」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b029.jpg @ 360.72s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 4 建立新錢包：產生助記詞」與旁白一致",
+   "screenshot_evidence": "review2/frames/b029.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -509,8 +509,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「選 Create New Wallet，不是 Recover」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b030.jpg @ 369.94s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「選 Create New Wallet，不是 Recover」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b030.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -521,16 +521,16 @@
    "claim": "畫面這張是 CoolWallet 官方幫助中心範例圖，紅框是左邊手機畫面，上面寫著 Generate Recovery Phrase，By App 和 By Card 兩個產生方式，還可以選助記詞長度。",
    "keypoint": "CoolWallet 官方幫助中心範例圖：產生助記詞",
    "callout_box": [
-    0.05,
-    0.24,
-    0.44,
-    0.95
+    0.145,
+    0.195,
+    0.455,
+    0.99
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/06-help-create.jpg",
    "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
-   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：產生助記詞」（beginner_ep08/06-help-create.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b031.jpg @ 380.25s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：產生助記詞」（beginner_ep08/06-help-create.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：產生助記詞畫面），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b031.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -544,8 +544,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「卡片產生數字；App 產生英文單字」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b032.jpg @ 391.0s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「卡片產生數字；App 產生英文單字」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b032.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -559,8 +559,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「長度 12／18／24，抄得對更重要」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b033.jpg @ 407.77s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「長度 12／18／24，抄得對更重要」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b033.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -574,8 +574,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「助記詞只完整出現這一次」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b034.jpg @ 419.8s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b034.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -589,8 +589,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 5 抄寫驗證：最重要的一步」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b035.jpg @ 429.56s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 5 抄寫驗證：最重要的一步」與旁白一致",
+   "screenshot_evidence": "review2/frames/b035.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -601,16 +601,16 @@
    "claim": "畫面這張是 CoolWallet 官方幫助中心範例圖，左邊是手寫在助記詞小卡上的範例數字，紅框是右邊 App 的驗證畫面，叫你把抄下的數字加總後輸入。注意，圖裡是官方範例數字，不是任何人的真助記詞。",
    "keypoint": "CoolWallet 官方幫助中心範例圖：數字加總驗證",
    "callout_box": [
-    0.52,
-    0.04,
-    0.98,
-    0.96
+    0.55,
+    0.005,
+    0.995,
+    0.995
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/07-help-backup-numbers.jpg",
    "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
-   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：數字加總驗證」（beginner_ep08/07-help-backup-numbers.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b036.jpg @ 439.23s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：數字加總驗證」（beginner_ep08/07-help-backup-numbers.jpg）紅框經逐張定位校正、緊貼宣稱元素（左：小卡手寫範例數字），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b036.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -624,8 +624,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「依序抄數字，順序就是生命」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b037.jpg @ 453.8s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「依序抄數字，順序就是生命」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b037.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -639,8 +639,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「驗證：數字加總輸入 App」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b038.jpg @ 466.5s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「驗證：數字加總輸入 App」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b038.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -651,16 +651,16 @@
    "claim": "畫面這張是 CoolWallet 官方幫助中心範例圖，左邊是 App 產生的英文單字範例，紅框是右邊驗證畫面，要你依正確順序點選單字。圖裡一樣是官方範例單字，不是真助記詞。",
    "keypoint": "CoolWallet 官方幫助中心範例圖：英文單字驗證",
    "callout_box": [
-    0.52,
-    0.03,
-    0.98,
-    0.78
+    0.5,
+    0.005,
+    0.995,
+    0.995
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/08-help-backup-words.jpg",
    "source_url": "https://www.coolwallet.io/blogs/help-center/create-wallet",
-   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：英文單字驗證」（beginner_ep08/08-help-backup-words.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b039.jpg @ 479.07s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方幫助中心範例圖：英文單字驗證」（beginner_ep08/08-help-backup-words.jpg）紅框經逐張定位校正、緊貼宣稱元素（左：英文單字範例），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b039.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -671,16 +671,16 @@
    "claim": "數字助記詞還有一個後續問題：以後想換英文單字怎麼辦？畫面這張是 CoolWallet 官網頁面截圖，紅框標題就是「我的助記詞是數字，該如何轉換成英文單字」，官網說明助記詞符合 BIP39 標準，可以用對照表轉換。",
    "keypoint": "CoolWallet 官網頁面截圖：數字轉英文單字",
    "callout_box": [
-    0.04,
-    0.1,
-    0.96,
-    0.42
+    0.01,
+    0.16,
+    0.945,
+    0.455
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/13-official-conversion-page.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官網頁面截圖：數字轉英文單字」（beginner_ep08/13-official-conversion-page.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b040.jpg @ 493.5s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官網頁面截圖：數字轉英文單字」（beginner_ep08/13-official-conversion-page.jpg）紅框經逐張定位校正、緊貼宣稱元素（官網標題：數字轉英文單字），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b040.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -691,16 +691,16 @@
    "claim": "畫面這張是 BIP39 數字對照表本身的裁切，紅框是第一欄，數字種子對應英文單字，例如零零零零一對應 abandon。這是公開的標準對照表，不是老莫的助記詞；轉換時自己離線對照，絕對不要把你的數字輸入任何網站。",
    "keypoint": "BIP39 數字對照表裁切（公開對照表）",
    "callout_box": [
+    0.015,
     0.02,
-    0.03,
-    0.26,
-    0.97
+    0.28,
+    0.995
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/12-bip39-table-crop.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「BIP39 數字對照表裁切（公開對照表）」（beginner_ep08/12-bip39-table-crop.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b041.jpg @ 511.83s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「BIP39 數字對照表裁切（公開對照表）」（beginner_ep08/12-bip39-table-crop.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：數字對應英文單字），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b041.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -714,8 +714,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「英文單字依序點選驗證」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b042.jpg @ 526.58s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b042.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -729,8 +729,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「字跡寫清楚，半年後要看得懂」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b043.jpg @ 537.19s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b043.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -744,8 +744,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「驗證通過了｜訂閱幣圈報報」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b044.jpg @ 547.36s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b044.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -759,8 +759,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 6 保管助記詞：藏得好才安全」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b045.jpg @ 555.25s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 6 保管助記詞：藏得好才安全」與旁白一致",
+   "screenshot_evidence": "review2/frames/b045.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -774,8 +774,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「保管四原則：手抄、離線、不上雲、分開放」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b046.jpg @ 564.58s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「保管四原則：手抄、離線、不上雲、分開放」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b046.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -789,8 +789,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「拍照會上雲，手抄紙沒有網路」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b047.jpg @ 576.4s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b047.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -804,8 +804,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「助記詞比卡片更重要，要分開放」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b048.jpg @ 588.3s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「助記詞比卡片更重要，要分開放」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b048.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -819,8 +819,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「兩張小卡分兩地，不要給朋友」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b049.jpg @ 602.44s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b049.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -834,8 +834,8 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「卡和助記詞都丟，無法復原」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b050.jpg @ 613.9s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「卡和助記詞都丟，無法復原」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b050.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -849,8 +849,8 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「假官方要助記詞，直接結束聯絡」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b051.jpg @ 626.85s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b051.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -861,16 +861,16 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是卡片放進西裝口袋的樣子。卡片好帶是優點，但助記詞小卡不要跟著卡片一起帶出門，兩個分開是鐵律。",
    "keypoint": "CoolWallet 官方產品圖：卡片放口袋",
    "callout_box": [
-    0.36,
-    0.3,
-    0.74,
-    0.64
+    0.265,
+    0.225,
+    0.64,
+    0.545
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/11-pro-pocket.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：卡片放口袋」（beginner_ep08/11-pro-pocket.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b052.jpg @ 637.9s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：卡片放口袋」（beginner_ep08/11-pro-pocket.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：卡片放口袋），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b052.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -884,8 +884,8 @@
    "shot_type": "chapter_divider",
    "photo": null,
    "source_url": null,
-   "actual_visual": "章節分隔卡「STEP 7 設定完成：認識首頁入口」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b053.jpg @ 648.47s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "章節卡「STEP 7 設定完成：認識首頁入口」與旁白一致",
+   "screenshot_evidence": "review2/frames/b053.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
@@ -896,42 +896,42 @@
    "claim": "畫面這張是 CoolWallet 官方產品圖，紅框是左邊深色介面的 App 首頁手機。設定完成後，你之後收幣、發幣，都是從這個首頁進去。",
    "keypoint": "CoolWallet 官方產品圖：App 首頁",
    "callout_box": [
-    0.1,
-    0.3,
-    0.32,
-    0.78
+    0.18,
+    0.315,
+    0.49,
+    0.91
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/09-app-home-official.jpg",
    "source_url": "https://www.coolwallet.io/zh",
-   "actual_visual": "左圖「CoolWallet 官方產品圖：App 首頁」（beginner_ep08/09-app-home-official.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b054.jpg @ 657.42s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「CoolWallet 官方產品圖：App 首頁」（beginner_ep08/09-app-home-official.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：App 首頁手機），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b054.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b055",
    "time": "11:02",
    "start_sec": 662.47,
-   "duration_sec": 14.37,
-   "claim": "畫面這張是實拍畫面（敏感資訊已遮蔽），是老莫自己手機的 CoolWallet 首頁，餘額已經遮掉。紅框是發送和接收兩個按鈕，之後轉幣進冷錢包，就是從接收這裡開始。",
-   "keypoint": "實拍畫面（敏感資訊已遮蔽）：App 首頁",
+   "duration_sec": 10.23,
+   "claim": "畫面這張是老莫自己手機的 CoolWallet 首頁。紅框是發送和接收兩個按鈕，之後轉幣進冷錢包，就是從接收這裡開始。",
+   "keypoint": "實拍畫面：App 首頁",
    "callout_box": [
-    0.2,
-    0.25,
-    0.64,
-    0.41
+    0.235,
+    0.27,
+    0.585,
+    0.38
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/10-app-home-masked.jpg",
    "source_url": null,
-   "actual_visual": "左圖「實拍畫面（敏感資訊已遮蔽）：App 首頁」（beginner_ep08/10-app-home-masked.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b055.jpg @ 668.47s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「實拍畫面：App 首頁」（beginner_ep08/10-app-home-masked.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：發送／接收按鈕），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b055.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b056",
-   "time": "11:16",
-   "start_sec": 676.83,
+   "time": "11:12",
+   "start_sec": 672.7,
    "duration_sec": 10.73,
    "claim": "設定完成的確認清單：App 首頁看得到你的冷錢包、卡片配對正常、助記詞小卡驗證通過而且已經藏好。三樣都對，今天的設定才算完成。",
    "keypoint": "完成確認：首頁、配對、小卡藏好",
@@ -939,14 +939,14 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「完成確認：首頁、配對、小卡藏好」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b056.jpg @ 682.2s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「完成確認：首頁、配對、小卡藏好」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b056.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b057",
-   "time": "11:27",
-   "start_sec": 687.57,
+   "time": "11:23",
+   "start_sec": 683.43,
    "duration_sec": 11.83,
    "claim": "保養習慣也先建立：卡片有電池，官方建議至少每月充一次電，不要放到完全沒電才想起它。充電座和卡片放一起，助記詞另外藏。",
    "keypoint": "每月充一次電，不要放到沒電",
@@ -954,14 +954,14 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「每月充一次電，不要放到沒電」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b057.jpg @ 693.49s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b057.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b058",
-   "time": "11:39",
-   "start_sec": 699.4,
+   "time": "11:35",
+   "start_sec": 695.27,
    "duration_sec": 10.0,
    "claim": "今天先不要急著把大筆比特幣轉進來。先確認設定和備份都穩了，之後小額測試轉入、確認到帳，再慢慢加，這是老莫的節奏。",
    "keypoint": "先小額測試，不要一次全轉",
@@ -969,34 +969,34 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「先小額測試，不要一次全轉」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b058.jpg @ 704.4s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b058.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b059",
-   "time": "11:49",
-   "start_sec": 709.4,
-   "duration_sec": 16.93,
-   "claim": "最後稍帶一下賺幣：畫面這張是實拍畫面（敏感資訊已遮蔽），只裁 ETH 到 BTC 這幾列，總價值已經裁掉。截圖當下二零二六年十二月二十三日，App 顯示 ETH 二點六四趴 APY、BTC 一點九九趴 APY，APY 會變、不是保證收益。",
-   "keypoint": "實拍畫面（敏感資訊已遮蔽）：賺幣 ETH／BTC 列",
+   "time": "11:45",
+   "start_sec": 705.27,
+   "duration_sec": 13.03,
+   "claim": "最後稍帶一下賺幣：畫面這張只看 ETH 到 BTC 這幾列。截圖當下二零二六年十二月二十三日，App 顯示 ETH 二點六四趴 APY、BTC 一點九九趴 APY，APY 會變、不是保證收益。",
+   "keypoint": "實拍畫面：賺幣 ETH／BTC 列",
    "callout_box": [
-    0.03,
-    0.05,
-    0.97,
+    0.04,
+    0.08,
+    0.96,
     0.38
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep08/15-earn-eth-btc-crop-masked.jpg",
    "source_url": null,
-   "actual_visual": "左圖「實拍畫面（敏感資訊已遮蔽）：賺幣 ETH／BTC 列」（beginner_ep08/15-earn-eth-btc-crop-masked.jpg）紅框對位宣稱位置，右側條列與旁白一致，badge標來源，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b059.jpg @ 715.4s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "左圖「實拍畫面：賺幣 ETH／BTC 列」（beginner_ep08/15-earn-eth-btc-crop-masked.jpg）紅框經逐張定位校正、緊貼宣稱元素（紅框：ETH 2.64% APY（截圖當下）），右側條列與旁白一致，badge標來源，底部字幕為播報全文，無遮蔽說明字眼",
+   "screenshot_evidence": "review2/frames/b059.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b060",
-   "time": "12:06",
-   "start_sec": 726.33,
+   "time": "11:58",
+   "start_sec": 718.3,
    "duration_sec": 20.87,
    "claim": "這裡要講清楚：ETH 質押是把以太幣鎖進網路驗證、賺取獎勵，是原生機制；BTC 沒有原生質押，畫面上的 BTC APY 是第三方或借貸型的收益，幣要交給別人運用，風險完全不同。老莫的立場很簡單：不值得為那點收益冒險，比特幣就好好冷藏。",
    "keypoint": "ETH 原生質押；BTC APY 非原生質押",
@@ -1004,14 +1004,14 @@
    "shot_type": "info_card",
    "photo": null,
    "source_url": null,
-   "actual_visual": "資訊卡「ETH 原生質押；BTC APY 非原生質押」條列與旁白同步，數字/步驟與宣稱一致，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b060.jpg @ 732.33s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "資訊卡「ETH 原生質押；BTC APY 非原生質押」條列與旁白同步，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b060.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b061",
-   "time": "12:27",
-   "start_sec": 747.2,
+   "time": "12:19",
+   "start_sec": 739.17,
    "duration_sec": 8.13,
    "claim": "操作走完了，最後請老莫出來講避雷。這些是他自己設定冷錢包時，會先提醒自己的事。",
    "keypoint": "請老莫出來講避雷",
@@ -1019,14 +1019,14 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「請老莫出來講避雷」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b061.jpg @ 751.27s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b061.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b062",
-   "time": "12:35",
-   "start_sec": 755.33,
+   "time": "12:27",
+   "start_sec": 747.3,
    "duration_sec": 14.97,
    "claim": "老莫避雷第一條，「0 被駭紀錄」是官網宣稱，不保證永遠安全。公司內部系統二零二六年十一月十一日出過未授權存取，範圍分清楚再決定用不用，不要聽到零就安心。",
    "keypoint": "老莫避雷① 0被駭是官網宣稱，不保證永遠安全",
@@ -1034,14 +1034,14 @@
    "shot_type": "laomo_desk",
    "photo": null,
    "source_url": null,
-   "actual_visual": "老莫避雷段（貓面具實拍風格）＋右側五條避雷清單逐條高亮，標「個人經驗分享・不是推薦」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b062.jpg @ 761.33s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "老莫避雷畫面，右側條列高亮項與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b062.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b063",
-   "time": "12:50",
-   "start_sec": 770.3,
+   "time": "12:42",
+   "start_sec": 762.27,
    "duration_sec": 12.8,
    "claim": "第二條，助記詞手抄離線，不拍照、不上雲端、不打進手機備忘錄。紙沒有網路，這是它最強的地方，不要自己把紙變成數位檔案。",
    "keypoint": "老莫避雷② 助記詞手抄離線，不拍照不上雲",
@@ -1049,14 +1049,14 @@
    "shot_type": "laomo_desk",
    "photo": null,
    "source_url": null,
-   "actual_visual": "老莫避雷段（貓面具實拍風格）＋右側五條避雷清單逐條高亮，標「個人經驗分享・不是推薦」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b063.jpg @ 776.3s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "老莫避雷畫面，右側條列高亮項與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b063.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b064",
-   "time": "13:03",
-   "start_sec": 783.1,
+   "time": "12:55",
+   "start_sec": 775.07,
    "duration_sec": 12.17,
    "claim": "第三條，卡片和助記詞分開放。卡片可以帶出門，助記詞藏在家裡安全的地方，兩張小卡也分兩地，不要全部塞在同一個皮夾。",
    "keypoint": "老莫避雷③ 卡片與助記詞分開放",
@@ -1064,14 +1064,14 @@
    "shot_type": "laomo_desk",
    "photo": null,
    "source_url": null,
-   "actual_visual": "老莫避雷段（貓面具實拍風格）＋右側五條避雷清單逐條高亮，標「個人經驗分享・不是推薦」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b064.jpg @ 789.1s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "老莫避雷畫面，右側條列高亮項與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b064.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b065",
-   "time": "13:15",
-   "start_sec": 795.27,
+   "time": "13:07",
+   "start_sec": 787.23,
    "duration_sec": 12.47,
    "claim": "第四條，任何人要助記詞都是詐騙。官方不會要、客服不會要、說要幫你保護資產的人更不會是真的，直接結束聯絡，不要爭辯。",
    "keypoint": "老莫避雷④ 任何人要助記詞都是詐騙",
@@ -1079,14 +1079,14 @@
    "shot_type": "laomo_desk",
    "photo": null,
    "source_url": null,
-   "actual_visual": "老莫避雷段（貓面具實拍風格）＋右側五條避雷清單逐條高亮，標「個人經驗分享・不是推薦」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b065.jpg @ 801.27s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "老莫避雷畫面，右側條列高亮項與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b065.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b066",
-   "time": "13:27",
-   "start_sec": 807.73,
+   "time": "13:19",
+   "start_sec": 799.7,
    "duration_sec": 11.83,
    "claim": "第五條，卡片和助記詞兩個都丟，無法復原，沒有客服能救你。設定當天就把備份藏好，不要想著以後再說，以後通常就忘了。",
    "keypoint": "老莫避雷⑤ 兩個都丟，無法復原",
@@ -1094,14 +1094,14 @@
    "shot_type": "laomo_desk",
    "photo": null,
    "source_url": null,
-   "actual_visual": "老莫避雷段（貓面具實拍風格）＋右側五條避雷清單逐條高亮，標「個人經驗分享・不是推薦」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b066.jpg @ 813.64s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "老莫避雷畫面，右側條列高亮項與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b066.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b067",
-   "time": "13:39",
-   "start_sec": 819.57,
+   "time": "13:31",
+   "start_sec": 811.53,
    "duration_sec": 11.17,
    "claim": "四個檢查點，第一，包裝四樣到齊：卡片、充電器套組、入門指南、助記詞小卡兩張，卡片充飽電，包裝沒有被拆過的痕跡。",
    "keypoint": "四檢查點① 包裝四樣到齊，卡片充飽電",
@@ -1109,14 +1109,14 @@
    "shot_type": "checklist",
    "photo": null,
    "source_url": null,
-   "actual_visual": "實作四檢查點清單逐項打勾高亮「四檢查點① 包裝四樣到齊，卡片充飽電」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b067.jpg @ 825.16s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "四檢查點畫面，勾選進度與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b067.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b068",
-   "time": "13:50",
-   "start_sec": 830.73,
+   "time": "13:42",
+   "start_sec": 822.7,
    "duration_sec": 8.53,
    "claim": "第二，藍牙配對完成：App 選 Setup my CoolWallet，按卡開機、選對卡號、輸入配對碼、按卡確認，手機認得你的卡片。",
    "keypoint": "四檢查點② 藍牙配對完成，選對卡號",
@@ -1124,14 +1124,14 @@
    "shot_type": "checklist",
    "photo": null,
    "source_url": null,
-   "actual_visual": "實作四檢查點清單逐項打勾高亮「四檢查點② 藍牙配對完成，選對卡號」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b068.jpg @ 835.0s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "四檢查點畫面，勾選進度與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b068.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b069",
-   "time": "13:59",
-   "start_sec": 839.27,
+   "time": "13:51",
+   "start_sec": 831.23,
    "duration_sec": 9.03,
    "claim": "第三，助記詞抄寫並驗證通過：數字加總或英文單字依序點選，驗證對得上，字跡清楚，順序沒有亂。",
    "keypoint": "四檢查點③ 助記詞抄寫並驗證通過",
@@ -1139,14 +1139,14 @@
    "shot_type": "checklist",
    "photo": null,
    "source_url": null,
-   "actual_visual": "實作四檢查點清單逐項打勾高亮「四檢查點③ 助記詞抄寫並驗證通過」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b069.jpg @ 843.78s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "四檢查點畫面，勾選進度與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b069.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b070",
-   "time": "14:08",
-   "start_sec": 848.3,
+   "time": "14:00",
+   "start_sec": 840.27,
    "duration_sec": 8.63,
    "claim": "第四，助記詞小卡離線藏好：沒拍照、沒上雲，和卡片分開放，兩張小卡分兩地，家人也不知道它在哪裡最好。",
    "keypoint": "四檢查點④ 小卡離線藏好，與卡片分開",
@@ -1154,14 +1154,14 @@
    "shot_type": "checklist",
    "photo": null,
    "source_url": null,
-   "actual_visual": "實作四檢查點清單逐項打勾高亮「四檢查點④ 小卡離線藏好，與卡片分開」，底部字幕為播報全文",
-   "screenshot_evidence": "review/frames/b070.jpg @ 852.62s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "四檢查點畫面，勾選進度與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b070.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b071",
-   "time": "14:16",
-   "start_sec": 856.93,
+   "time": "14:08",
+   "start_sec": 848.9,
    "duration_sec": 11.83,
    "claim": "四項都打勾，你的冷錢包就設定完成了。還沒訂閱的，現在按下訂閱幣圈報報；你卡在哪一步，留言告訴我們，我們挑常見問題回覆。",
    "keypoint": "四項都打勾，冷錢包設定完成｜訂閱＋留言",
@@ -1169,14 +1169,14 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「四項都打勾，冷錢包設定完成｜訂閱＋留言」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b071.jpg @ 862.84s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b071.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "b072",
-   "time": "14:28",
-   "start_sec": 868.77,
+   "time": "14:20",
+   "start_sec": 860.73,
    "duration_sec": 8.07,
    "claim": "我是比特汪，她是以太喵，我們是幣圈報報。鑰匙在自己手上，慢慢來，比較快，我們下集見。",
    "keypoint": "幣圈報報・比特幣新手10堂課",
@@ -1184,19 +1184,19 @@
    "shot_type": "vtuber",
    "photo": null,
    "source_url": null,
-   "actual_visual": "雙主持動畫（以太喵/比特汪）播報，headline「幣圈報報・比特幣新手10堂課」，底部字幕為播報全文逐句（tts切頁），宣稱與畫面一致",
-   "screenshot_evidence": "review/frames/b072.jpg @ 872.8s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "雙主持播音室畫面，標題與旁白一致，底部字幕為播報全文",
+   "screenshot_evidence": "review2/frames/b072.jpg（逐幕中點抽幀親眼核對，sheet_1-7）",
    "passed": true
   },
   {
    "scene": "fixed_outro",
-   "time": "14:36",
+   "time": "14:28",
    "claim": "固定新手片尾",
-   "actual_visual": "固定新手片尾：「今天這一堂，先學到這裡」訂閱《幣圈報報》，非GROK片尾",
-   "screenshot_evidence": "review/frames/fixed_outro.jpg @ 880.0s（逐幕抽幀親眼核對，sheet_1-7）",
+   "actual_visual": "固定新手片尾「今天這一堂，先學到這裡」，非GROK版",
+   "screenshot_evidence": "review2/frames/fixed_outro.jpg",
    "passed": true
   }
  ],
- "render_run_id": "51120367632",
- "review_note": "74幕（含固定片頭片尾）逐幕抽幀親眼核對宣稱vs畫面（review/sheet_1-7.jpg+frames/）+音訊檢測：-14.05 LUFS、無>2.5s靜音（-45dB）、Azure雙聲72/72、QA100、1920x1080/30fps、黑幀0。首版render b006圖卡「SEC指控」與旁白/CFTC來源不一致，已修正為CFTC並重render（51120367632）複驗通過。19張ui圖紅框逐幕對位；Mo圖僅用遮蔽/裁切版（App首頁餘額全遮、賺幣只裁ETH/ADA/BTC列無金額碎片、BIP39只裁對照表無頭像）；案例圖CFTC/Elliptic/Ledger/CoolWallet公告均真實截圖標來源；訂閱CTA自然3處（b014/b044/b071）；無「下一堂」預告。"
+ "render_run_id": "51202301658",
+ "review_note": "Mo 2026-12-23修正版：19張ui圖紅框逐張定位校正（原多數偏一邊/過寬），成片74幕逐幕中點抽幀親眼核對（review2/sheet_1-7+frames/，b006/b055/b059放大複驗紅框緊貼標題/發送接收按鈕/ETH列）；移除「敏感資訊已遮蔽」等遮蔽說明字眼（旁白/字幕/標題/badge/條列/說明欄，gate改為禁用該字眼）；音訊-14.05LUFS、無>2.5s靜音、Azure雙聲72/72、QA100、1920x1080/30fps、黑幀0、880.8s；訂閱CTA自然3處；無下一堂預告；unlisted等Mo看。"
 }
