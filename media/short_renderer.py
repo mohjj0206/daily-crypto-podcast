@@ -935,7 +935,7 @@ body {{
   flex:0 0 56px; display:grid; place-items:center; width:56px; height:56px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
 }}
-.short-stage .beat-copy {{ display:block; min-width:0; word-break:keep-all; overflow-wrap:normal; line-break:strict; }}
+.short-stage .beat-copy {{ display:block; min-width:0; word-break:break-all; overflow-wrap:break-word; line-break:strict; }}
 .short-stage .symbol {{ word-break:keep-all !important; overflow-wrap:normal !important; line-break:strict !important; }}
 .short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
 .short-stage .points li[data-beat="conflict"] .beat-index {{ background:#fb7185; }}

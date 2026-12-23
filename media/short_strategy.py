@@ -202,6 +202,17 @@ def build_short_beats(hook, conflict, context, call_to_action, *, total_duration
             continue
         seen.add(key)
         beats.append({"role": role, "text": text})
+    if len(beats) < 3:
+        # 去重後只剩一卡會整支靜止同卡（2026-12-23）：從 conflict/context
+        # 分句補相異重點，不編造新事實。
+        for raw in (conflict, context, hook):
+            for clause in re.split(r"[，。；！？]", str(raw or "")):
+                clause = shorten_short_beat_text(clause.strip())
+                key = re.sub(r"[\W_]+", "", clause.lower())
+                if len(clause) >= 6 and key and not any(key in prev or prev in key for prev in seen):
+                    seen.add(key); beats.insert(len(beats)-1 if beats and beats[-1]["role"]=="call_to_action" else len(beats), {"role":"context","text":clause})
+                if len(beats) >= 4: break
+            if len(beats) >= 4: break
     beats = trim_short_beats(beats)
     if not beats:
         return []

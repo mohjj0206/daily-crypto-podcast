@@ -402,7 +402,7 @@ def _draw_impact_thumb(image, hook, badges, avatar_box, get_system_font_path, ba
     stroke_width = max(3, hook_font.size // 13)
     line_height = int(hook_font.size * 1.22)
     total_height = line_height * len(hook_lines)
-    text_y = max(int(height * 0.12), int((height - total_height) * 0.43))
+    text_y = max(int(height * 0.12), int((height - total_height) * 0.52))
     for line in hook_lines:
         draw.text((text_x + 5, text_y + 5), line, font=hook_font, fill="#000000",
                   stroke_width=stroke_width, stroke_fill="#000000")

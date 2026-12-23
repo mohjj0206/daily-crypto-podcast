@@ -210,7 +210,7 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                             int(22 * s), fill=(7, 17, 34, 225),
                             outline=_CYAN, width=max(3, int(5 * s)))
         slot = bw / max(1, len(data))
-        bar_w = min(slot * 0.52, 230 * s)
+        bar_w = min(slot * 0.52, 340 * s) if len(data)==1 else min(slot * 0.52, 230 * s)
         for i, v in enumerate(data):
             bh_i = max(bh * abs(v) / mx, int(36 * s))
             cx = x0 + slot * i + slot / 2
@@ -324,13 +324,16 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                 [x, int(h * 0.32), x + int(w * 0.22), int(h * 0.48)],
                 int(18 * s), fill=_YELLOW if active else _DARK,
                 outline=_CYAN, width=max(3, int(5 * s)))
-            _fs = int(40 * s)
-            while _fs > int(24 * s) and d.textbbox(
-                    (0, 0), box_texts[i], font=_font(_fs))[2] > int(w * 0.22) - int(28 * s):
+            _txt = box_texts[i]
+            _lines = [_txt] if len(_txt) <= 6 else [_txt[:6], _txt[6:12]]
+            _fs = int(48 * s)
+            while _fs > int(28 * s) and max(d.textbbox(
+                    (0, 0), ln, font=_font(_fs))[2] for ln in _lines) > int(w * 0.22) - int(28 * s):
                 _fs -= int(2 * s)
-            d.text((x + int(w * 0.11), int(h * 0.40)), box_texts[i],
-                   fill=(15, 23, 42, 255) if active else _WHITE,
-                   font=_font(_fs), anchor="mm")
+            for _li, _ln in enumerate(_lines):
+                d.text((x + int(w * 0.11), int(h * 0.40) + int((_li - (len(_lines)-1)/2) * 58 * s)), _ln,
+                       fill=(15, 23, 42, 255) if active else _WHITE,
+                       font=_font(_fs), anchor="mm")
         chip(int(w * 0.38), int(h * 0.58), disp, _ORANGE)
     elif technique in ("fixed_subtitle_sync", "headline_highlighter"):
         # 中央帶高亮條，避開頂部標題帶與底部字幕/主播

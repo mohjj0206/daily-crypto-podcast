@@ -442,7 +442,7 @@ def _render_wow(spec, ct, emphasis):
                       fill=_charts.ACCENT if i == cur else (120, 130, 150))
         return img
     if ct == "checklist_card":
-        _rr(d, [x0 + 180, y0 + 40, x1 - 180, y1 - 10], 36,
+        _rr(d, [x0 + 180, y0 + 110, x1 - 180, y1 - 110], 36,
                             fill=(250, 248, 242))
         d.text(((x0 + x1) // 2, y0 + 140), title,
                font=_charts._fit_font(d, title, x1 - x0 - 520, 76),
@@ -454,7 +454,7 @@ def _render_wow(spec, ct, emphasis):
             # 改大字置中填滿卡面，標籤在下。
             txt = str(items[0].get("display") or items[0].get("label", ""))
             d.text(((x0 + x1) // 2, (y0 + y1) // 2 - 40), txt,
-                   font=_charts._fit_font(d, txt, x1 - x0 - 560, 150),
+                   font=_charts._fit_font(d, txt, x1 - x0 - 560, 210),
                    fill=_charts.INK, anchor="mm")
             lab = str(items[0].get("label", ""))
             if lab and lab != txt and lab != title:
