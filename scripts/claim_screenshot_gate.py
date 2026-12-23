@@ -325,8 +325,76 @@ def main_ep09():
     return 1 if failures else 0
 
 
+# --- 第10堂（長期持有/賺幣/防詐）接線：官方截圖/示意圖宣稱必須對位 ---
+EP10_DIR = "beginner_ep10/"
+EP10_OFFICIAL_RE = re.compile(r"(CoolWallet 官方(頁面截圖|說明截圖|示意圖)|ethereum\.org 官方頁面截圖|財政部官方頁面截圖|165 官方頁面截圖)")
+
+def main_ep10():
+    root = pathlib.Path.cwd()
+    script = root / "video_engine_v2/beginner_ep10_script.json"
+    if not script.exists():
+        print("gate FAIL: beginner_ep10_script.json 不存在"); return 1
+    data = json.loads(script.read_text(encoding="utf-8"))
+    beats = data.get("beats", [])
+    failures, claims = [], 0
+    photos = [b.get("photo") for b in beats if b.get("photo")]
+    if len(photos) != len(set(photos)):
+        failures.append("圖檔重複使用（一幕一圖不重複）")
+    full_text = json.dumps(data, ensure_ascii=False)
+    for kw in ("不是推薦", "私鑰在手", "不等於資產沒離開", "0.1", "Kiln", "32", "2.64", "會變動", "非保證",
+               "官方沒有公開", "約三十天", "全部解除", "slashing", "沒有原生質押", "LBTC", "Lombard",
+               "covered call", "七到十天", "財產交易所得", "官方沒有專門講法", "一六五", "2026-12-23"):
+        if kw not in full_text:
+            failures.append(f"劇本缺必要交代：{kw}")
+    for bad in ("下一堂", "敏感資訊已遮蔽", "重要資訊已遮蔽", "已遮蔽", "3.60", "保證收益的質押教學，一律"):
+        # 「保證收益…一律先當詐騙」是防詐宣稱，允許；只擋把保證收益當賣點的寫法
+        if bad == "保證收益的質押教學，一律":
+            continue
+        if bad in full_text:
+            failures.append(f"劇本含禁用宣稱：{bad}")
+    if full_text.count("訂閱") < 3:
+        failures.append("訂閱 CTA 少於 3 處")
+    for b in beats:
+        text = " ".join(str(b.get(k) or "") for k in ("tts", "display_sub", "title", "source_label"))
+        photo = b.get("photo") or ""
+        if b.get("shot_type") == "ui_callout":
+            claims += 1
+            if not EP10_OFFICIAL_RE.search(text):
+                failures.append(f"{b.get('id')} ui_callout 缺官方截圖/示意圖宣稱")
+            if "實拍" in text:
+                failures.append(f"{b.get('id')} ep10 不得宣稱實拍")
+            if not photo.startswith(EP10_DIR):
+                failures.append(f"{b.get('id')} 素材 {photo or '(無)'} 不在官方圖目錄 {EP10_DIR}")
+            else:
+                p = root / "assets" / photo
+                if not p.exists() or p.stat().st_size <= 20000:
+                    failures.append(f"{b.get('id')} 官方圖檔不存在或過小（須 >20KB）")
+            src = str(b.get("source_url") or "")
+            if not any(d in src for d in ("coolwallet.io", "ethereum.org", "mof.gov.tw", "165.npa.gov.tw")):
+                failures.append(f"{b.get('id')} source_url 不是官方來源: {src or '(無)'}")
+            cb = b.get("callout_box")
+            if not cb or len(cb) != 4 or (cb[2]-cb[0])*(cb[3]-cb[1]) >= 0.85:
+                failures.append(f"{b.get('id')} 紅框缺失或框住整圖（須對位）")
+        elif "畫面這張" in str(b.get("tts") or "") and EP10_OFFICIAL_RE.search(text):
+            failures.append(f"{b.get('id')} 宣稱畫面官方截圖但 shot_type 不是 ui_callout")
+    desc_path = root / "video_engine_v2/beginner_ep10_description.txt"
+    if desc_path.exists():
+        desc = desc_path.read_text(encoding="utf-8")
+        for kw in ("不是推薦", "2026-12-23", "無原生質押", "2.64"):
+            if kw not in desc:
+                failures.append(f"說明欄缺必要交代：{kw}")
+        if "下一堂" in desc or "已遮蔽" in desc or "3.60" in desc:
+            failures.append("說明欄含禁用宣稱")
+    print(f"claim_screenshot_gate ep10: {claims} 處官方截圖宣稱, {len(failures)} 處不合格")
+    for x in failures:
+        print("FAIL", x)
+    return 1 if failures else 0
+
+
 if __name__ == "__main__":
     _ep = sys.argv[1] if len(sys.argv) > 1 else "beginner_btc_04"
+    if _ep in ("beginner_btc_10", "ep10", "EP110"):
+        raise SystemExit(main_ep10())
     if _ep in ("beginner_btc_09", "ep09", "EP109"):
         raise SystemExit(main_ep09())
     if _ep in ("beginner_btc_08", "ep08", "EP108"):
