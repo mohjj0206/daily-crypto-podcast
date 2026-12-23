@@ -461,11 +461,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
-    # 量測字體必須 >= ASS 實際字級 68（粗體）：用 60 量測會低估
-    # 寬度，字幕左右被裁切（2026-12-24 引流 Shorts 實測）。
-    short_caption_font = ImageFont.truetype(get_system_font_path(), 74)
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 60)
     short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    short_caption_max_width = SHORT_VIDEO_WIDTH - 320
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 440
     short_subtitle_events = []
     short_subtitle_timeline = []
     narration_segments = []
@@ -482,7 +480,9 @@ def render_short_video(sdata, mdata, config, *, dependencies):
 
         def _measure_short_caption(value):
             box = short_caption_measure.textbbox((0, 0), value, font=short_caption_font)
-            return box[2] - box[0]
+            # 量測字體可能非 CJK 字體，低估中文實際寬度約 1.5 倍，
+            # 字幕左右被裁切（2026-12-24 引流 Shorts 實測）；加安全係數。
+            return (box[2] - box[0]) * 1.55
 
         subtitle_chunks = build_caption_lines(
             raw_spoken,
