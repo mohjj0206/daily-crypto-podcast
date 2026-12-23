@@ -196,19 +196,27 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
                 "title_zh": f"{period}價格與漲跌".strip(),
                 "series": series, "source_note": source_note}
     if "percent" in groups:
-        series = [{"label": n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}漲跌幅",
-                   "value": n.value, "display": n.label_zh,
-                   "highlight": i == 0}
-                  for i, n in enumerate(groups["percent"][:3])]
+        series = []
+        for n in groups["percent"][:3]:
+            label = n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}漲跌幅"
+            if any(row["label"] == label for row in series):
+                continue  # 同標籤（區間上下限）只留一條，不拆成兩條假比較
+            series.append({"label": label, "value": n.value,
+                           "display": n.label_zh,
+                           "highlight": not series})
         period = _PERIOD_ZH.get(groups["percent"][0].period or "", "")
         return {"chart_type": "bar_compare",
                 "title_zh": f"{period}漲跌幅比較".strip(),
                 "series": series, "source_note": source_note}
     if "share" in groups:
-        series = [{"label": n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}佔比",
-                   "value": n.value, "display": n.label_zh,
-                   "highlight": i == 0}
-                  for i, n in enumerate(groups["share"][:3])]
+        series = []
+        for n in groups["share"][:3]:
+            label = n.context_zh or f"{ASSET_ZH.get(n.asset, n.asset or '')}佔比"
+            if any(row["label"] == label for row in series):
+                continue  # 「占約76%到77%」是區間不是兩家比較，只留一條
+            series.append({"label": label, "value": n.value,
+                           "display": n.label_zh,
+                           "highlight": not series})
         return {"chart_type": "bar_compare", "title_zh": "佔比對比",
                 "is_share": True,
                 "series": series, "source_note": source_note}
