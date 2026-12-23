@@ -461,9 +461,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, "
         "MarginV, Effect, Text\n"
     )
-    short_caption_font = ImageFont.truetype(get_system_font_path(), 60)
+    # 量測字體必須 >= ASS 實際字級 68（粗體）：用 60 量測會低估
+    # 寬度，字幕左右被裁切（2026-12-24 引流 Shorts 實測）。
+    short_caption_font = ImageFont.truetype(get_system_font_path(), 74)
     short_caption_measure = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    short_caption_max_width = SHORT_VIDEO_WIDTH - 440
+    short_caption_max_width = SHORT_VIDEO_WIDTH - 320
     short_subtitle_events = []
     short_subtitle_timeline = []
     narration_segments = []
