@@ -488,9 +488,11 @@ def render_short_video(sdata, mdata, config, *, dependencies):
             raw_spoken,
             _measure_short_caption,
             short_caption_max_width,
+            # wrap 路徑用原始量測寬，須同步除以安全係數，否則
+            # 長子句仍整行溢出裁切（2026-12-24 Shorts 二度實測）。
             wrap_fn=lambda chunk: split_caption_by_pixel_width(
                 short_caption_measure, chunk, short_caption_font,
-                short_caption_max_width,
+                short_caption_max_width / 1.55,
             ),
         )
         caption_width_audit = validate_caption_widths(
