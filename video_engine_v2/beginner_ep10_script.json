@@ -65,10 +65,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/01-cw-earn.jpg",
    "callout_box": [
-    0.16,
-    0.13,
-    0.84,
-    0.19
+    0.192,
+    0.138,
+    0.807,
+    0.192
    ],
    "points": [
     "紅框：官方賺幣總覽",
@@ -178,10 +178,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/02-eth-staking.jpg",
    "callout_box": [
-    0.02,
-    0.27,
-    0.66,
-    0.68
+    0.018,
+    0.38,
+    0.585,
+    0.695
    ],
    "points": [
     "紅框：官方質押總覽",
@@ -250,10 +250,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/03-eth-pools.jpg",
    "callout_box": [
-    0.01,
-    0.18,
-    0.46,
-    0.48
+    0.019,
+    0.242,
+    0.655,
+    0.735
    ],
    "points": [
     "紅框：官方質押池說明",
@@ -321,10 +321,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/04-cw-eth-kiln.jpg",
    "callout_box": [
-    0.01,
-    0.82,
-    0.99,
-    0.93
+    0.026,
+    0.822,
+    0.974,
+    0.948
    ],
    "points": [
     "紅框：Kiln 質押池",
@@ -388,10 +388,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/05-cw-eth-app.jpg",
    "callout_box": [
-    0.37,
-    0.325,
-    0.64,
-    0.375
+    0.4,
+    0.318,
+    0.785,
+    0.382
    ],
    "points": [
     "紅框：官方示意畫面",
@@ -430,10 +430,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/06-cw-eth-lock.jpg",
    "callout_box": [
-    0.05,
-    0.375,
-    0.78,
-    0.46
+    0.02,
+    0.352,
+    0.785,
+    0.478
    ],
    "points": [
     "紅框：複利獎勵機制",
@@ -559,9 +559,9 @@
    "photo": "beginner_ep10/07-cw-eth-unstake.jpg",
    "callout_box": [
     0.01,
-    0.05,
-    0.99,
-    0.46
+    0.073,
+    0.955,
+    0.485
    ],
    "points": [
     "紅框：解除質押說明",
@@ -618,10 +618,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/08-cw-eth-risk.jpg",
    "callout_box": [
-    0.01,
-    0.55,
-    0.99,
-    0.98
+    0.008,
+    0.428,
+    0.98,
+    0.89
    ],
    "points": [
     "紅框：官方列的風險",
@@ -801,10 +801,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/09-cw-btc-lbtc.jpg",
    "callout_box": [
-    0.01,
-    0.22,
-    0.99,
-    0.46
+    0.016,
+    0.223,
+    0.989,
+    0.484
    ],
    "points": [
     "紅框：LBTC 運作方式",
@@ -825,10 +825,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/10-cw-btc-yield.jpg",
    "callout_box": [
-    0.01,
-    0.47,
-    0.99,
-    0.78
+    0.035,
+    0.35,
+    0.965,
+    0.95
    ],
    "points": [
     "紅框：選擇權權利金來源",
@@ -962,10 +962,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/11-mof-tax.jpg",
    "callout_box": [
-    0.25,
-    0.36,
-    0.99,
-    0.65
+    0.205,
+    0.5,
+    0.983,
+    0.798
    ],
    "points": [
     "紅框：財政部官方說明",
@@ -1018,10 +1018,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/12-eth-scams.jpg",
    "callout_box": [
-    0.02,
-    0.39,
-    0.95,
-    0.55
+    0.025,
+    0.423,
+    0.972,
+    0.614
    ],
    "points": [
     "紅框：官方防詐重點",
@@ -1060,10 +1060,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/13-cw-blog.jpg",
    "callout_box": [
-    0.02,
-    0.5,
-    0.98,
-    0.64
+    0.24,
+    0.515,
+    0.995,
+    0.628
    ],
    "points": [
     "紅框：官方公告列表",
@@ -1084,10 +1084,10 @@
    "shot_type": "ui_callout",
    "photo": "beginner_ep10/14-tw165.jpg",
    "callout_box": [
-    0.01,
-    0.02,
-    0.2,
-    0.11
+    0.045,
+    0.012,
+    0.413,
+    0.145
    ],
    "points": [
     "紅框：165 全民防騙網",
