@@ -192,7 +192,10 @@ class BookDeepDivePreflightTests(unittest.TestCase):
         workflow = Path(".github/workflows/book_deep_dive.yml").read_text(encoding="utf-8")
         self.assertIn("- '15'", workflow)
         self.assertIn("- '20'", workflow)
-        self.assertNotIn("- '40'", workflow)
+        # EP04 單支 35–40 分鐘旗艦特輯（方案 A）：workflow 另暴露 35/40，
+        # 是否拆集仍由各集 editorial_policy 的 split_at_minutes 決定。
+        self.assertIn("- '35'", workflow)
+        self.assertIn("- '40'", workflow)
         self.assertIn("default: '20'", workflow)
         self.assertIn("BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS", workflow)
         self.assertNotIn("BOOK_DEEP_DIVE_MAX_SPEECH_SECONDS", workflow)
