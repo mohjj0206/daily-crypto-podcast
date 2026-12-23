@@ -1,0 +1,86 @@
+name: Beginner EP10 Upload Unlisted (from render artifact)
+
+on:
+  workflow_dispatch:
+    inputs:
+      render_run_id:
+        description: 'Render workflow run id containing beginner-ep10-main artifact'
+        required: true
+        type: string
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Download render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: beginner-ep10-main
+          run-id: ${{ inputs.render_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ep10_artifact
+      - name: Strict review evidence gate (fail-closed)
+        env:
+          RENDER_RUN_ID: ${{ inputs.render_run_id }}
+        run: |
+          python3 scripts/claim_screenshot_gate.py beginner_btc_10
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, '.')
+          from media.strict_review_gate import evidence_reasons
+          path = 'video_engine_v2/beginner_ep10_strict_evidence.json'
+          try:
+              ev = json.load(open(path, encoding='utf-8'))
+          except Exception as e:
+              raise SystemExit(f'strict evidence missing/unreadable: {e}')
+          if str(ev.get('render_run_id')) != os.environ['RENDER_RUN_ID']:
+              raise SystemExit('strict evidence render_run_id mismatch: '
+                               f"{ev.get('render_run_id')} != {os.environ['RENDER_RUN_ID']}")
+          reasons = evidence_reasons(ev)
+          if reasons:
+              raise SystemExit('strict review gate FAIL: ' + '; '.join(reasons))
+          print(f"strict review gate PASS: {len(ev.get('scenes') or [])} scenes")
+          PY
+      - name: Build description with chapters
+        run: |
+          python3 - <<'PY'
+          import json
+          ch=json.load(open('ep10_artifact/chapters_beginner_ep10.json'))
+          lines='\n'.join(f"{c['time']} {c['label']}" for c in ch)
+          desc=open('video_engine_v2/beginner_ep10_description.txt',encoding='utf-8').read()
+          open('ep10_description.txt','w',encoding='utf-8').write(desc.replace('{{CHAPTERS}}',lines))
+          PY
+      - name: Upload main unlisted
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: unlisted
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          export SHORTS_PATH="ep10_artifact/beginner_btc_ep10_main.mp4"
+          export SHORTS_TITLE="【比特幣新手10堂課 第10堂】冷錢包賺幣，幣還在自己手上嗎？ETH 質押原理與風險、BTC 無原生質押、長期持有與防詐畢業｜幣圈報報"
+          export SHORTS_DESCRIPTION="$(cat ep10_description.txt)"
+          python scripts/upload_shorts_file.py | tee upload.log
+          VIDEO_ID="$(grep -oE '(shorts/|watch\?v=)[A-Za-z0-9_-]+' upload.log | head -1 | sed -E 's#.*[/=]##')"
+          echo "VIDEO_ID=$VIDEO_ID" >> "$GITHUB_ENV"
+          echo "Main video (unlisted): https://www.youtube.com/watch?v=$VIDEO_ID" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set thumbnail
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          THUMB_PATH: assets/beginner_ep10/thumbnail.jpg
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/set_thumbnail.py
