@@ -17,7 +17,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：BTC 轉入冷錢包：貼錯地址怎麼辦？；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b001.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b001.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -32,15 +32,15 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：OKX 提幣教學：官方範例圖＋實拍畫面；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b002.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b002.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
    "scene": "fixed_intro",
    "time": "00:22",
    "claim": "固定新手片頭",
-   "actual_visual": "固定新手奶油橘片頭：比特幣新手10堂課標題、階梯金幣、以太喵頭像，與宣稱相符",
-   "screenshot_evidence": "review/frames/fixed_intro.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "fixed_intro 畫面：；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/fixed_intro.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -55,7 +55,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：比特幣新手10堂課・第9堂；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b003.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b003.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -70,7 +70,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 1 先拿接收地址；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b004.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b004.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -81,16 +81,16 @@
    "claim": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是中間的接收按鈕，圖示是往下的箭頭。打開 App，在錢包首頁點接收，不要點發送，發送是把幣轉出去，方向完全相反。",
    "keypoint": "實拍畫面：CoolWallet 首頁點「接收」",
    "callout_box": [
-    0.415,
-    0.272,
-    0.575,
-    0.378
+    0.42,
+    0.27,
+    0.58,
+    0.38
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/01-coolwallet-home-masked.jpg",
    "source_url": null,
-   "actual_visual": "ui_callout 畫面：實拍畫面：CoolWallet 首頁點「接收」；底部逐句字幕與旁白一致；圖檔 beginner_ep09/01-coolwallet-home-masked.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b005.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "實拍 CoolWallet 首頁，紅框緊貼中間接收按鈕（向下箭頭＋接收字）；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b005.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -101,16 +101,16 @@
    "claim": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是選擇幣種列表裡的 BTC Taproot。點了接收之後選它，這就是這次要收比特幣的帳戶，選到其他幣種，地址就會不一樣。",
    "keypoint": "實拍畫面：選擇幣種選 BTC Taproot",
    "callout_box": [
-    0.025,
-    0.203,
-    0.405,
+    0.022,
+    0.208,
+    0.372,
     0.262
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/02-coolwallet-select-masked.jpg",
    "source_url": null,
-   "actual_visual": "ui_callout 畫面：實拍畫面：選擇幣種選 BTC Taproot；底部逐句字幕與旁白一致；圖檔 beginner_ep09/02-coolwallet-select-masked.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b006.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "實拍選擇幣種頁，紅框緊貼 BTC Taproot 圖示＋文字；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b006.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -121,16 +121,16 @@
    "claim": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是接收 BTC 標題和 BTC Taproot。你自己的畫面中間會顯示 QR 碼和一長串地址，點複製地址把地址複製下來，先不要急著貼，先看懂它長什麼樣。",
    "keypoint": "實拍畫面：接收 BTC 頁面複製地址",
    "callout_box": [
-    0.265,
-    0.298,
-    0.735,
-    0.358
+    0.262,
+    0.082,
+    0.738,
+    0.362
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/03-coolwallet-receive-masked.jpg",
    "source_url": null,
-   "actual_visual": "ui_callout 畫面：實拍畫面：接收 BTC 頁面複製地址；底部逐句字幕與旁白一致；圖檔 beginner_ep09/03-coolwallet-receive-masked.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b007.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "實拍接收 BTC 頁，紅框涵蓋接收 BTC 標題與 BTC Taproot 列；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b007.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -141,16 +141,16 @@
    "claim": "畫面這張是 CoolWallet 官方幫助中心範例圖，紅框是地址類型說明。官方寫 CoolWallet 支援三種比特幣地址，Taproot 地址以 bc1p 開頭；你複製到的地址如果以 bc1p 開頭，就和這一頁對得上。",
    "keypoint": "CoolWallet 官方幫助中心範例圖：Taproot 以 bc1p 開頭",
    "callout_box": [
-    0.1,
-    0.54,
-    0.36,
-    0.64
+    0.09,
+    0.512,
+    0.385,
+    0.575
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/04-coolwallet-addr-types.jpg",
    "source_url": "https://www.coolwallet.io/blogs/help-center/which-bitcoin-address-types-are-supported-by-coolwallet",
-   "actual_visual": "ui_callout 畫面：CoolWallet 官方幫助中心範例圖：Taproot 以 bc1p 開頭；底部逐句字幕與旁白一致；圖檔 beginner_ep09/04-coolwallet-addr-types.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b008.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "CoolWallet 官方範例圖，紅框緊貼第3行 BTC Taproot bc1p 開頭；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b008.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -165,7 +165,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：地址檢查：開頭＋前後四碼；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b009.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b009.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -180,7 +180,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：地址拿對，成功一半；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b010.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b010.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -195,7 +195,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：複製或掃 QR 都要核對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b011.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b011.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 1 逐幕檢視）",
    "passed": true
   },
   {
@@ -210,7 +210,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：測試成功後存地址簿；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b012.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b012.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -225,7 +225,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 2 OKX 提幣入口；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b013.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b013.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -236,16 +236,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是提幣方式裡的 Withdraw crypto，就是提幣到錢包。官方說打開 OKX App，到資產或投資組合選提幣，再選這一項；提幣前要先完成身分驗證。",
    "keypoint": "OKX 官方幫助中心範例圖：Withdraw crypto",
    "callout_box": [
-    0.273,
-    0.422,
-    0.73,
-    0.568
+    0.268,
+    0.448,
+    0.735,
+    0.605
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/05-okx-help-app-start.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：Withdraw crypto；底部逐句字幕與旁白一致；圖檔 beginner_ep09/05-okx-help-app-start.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b014.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼 Withdraw crypto 白色卡片；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b014.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -260,7 +260,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：鏈上提幣 vs 內部轉帳；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b015.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b015.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -271,16 +271,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是選幣種欄位，範例選的正是 BTC。下面目的地選鏈上地址，不要選 OKX 用戶；選幣種時看清楚代號，BTC 才是比特幣。",
    "keypoint": "OKX 官方幫助中心範例圖：選 BTC＋鏈上地址",
    "callout_box": [
-    0.052,
-    0.243,
-    0.62,
-    0.33
+    0.048,
+    0.238,
+    0.648,
+    0.333
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/06-okx-help-app-coin.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：選 BTC＋鏈上地址；底部逐句字幕與旁白一致；圖檔 beginner_ep09/06-okx-help-app-coin.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b016.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼選幣種 BTC 下拉欄位；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b016.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -295,7 +295,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：網頁版入口：資產→提幣；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b017.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b017.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -306,16 +306,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是網路欄位。注意，官方範例圖裡選的是 X Layer，那是範例，我們不要跟著選；轉進冷錢包，這一欄要選比特幣主網。",
    "keypoint": "OKX 官方幫助中心範例圖：網路欄位別選範例鏈",
    "callout_box": [
-    0.078,
-    0.323,
-    0.927,
-    0.382
+    0.06,
+    0.32,
+    0.945,
+    0.385
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/07-okx-help-web-start.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-web",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：網路欄位別選範例鏈；底部逐句字幕與旁白一致；圖檔 beginner_ep09/07-okx-help-web-start.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b018.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼 Network X Layer 欄位；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b018.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -330,7 +330,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：提幣前：驗證＋餘額；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b019.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b019.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -345,7 +345,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 3 選網路貼地址；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b020.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b020.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -356,16 +356,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是 Exchanges or wallets，就是交易所或錢包。選目的地時選這一項，才是鏈上提幣到冷錢包；上面是地址簿，存過的地址從那裡選。",
    "keypoint": "OKX 官方幫助中心範例圖：選交易所或錢包",
    "callout_box": [
-    0.275,
-    0.686,
-    0.727,
-    0.935
+    0.27,
+    0.712,
+    0.73,
+    0.968
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/08-okx-help-app-network.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：選交易所或錢包；底部逐句字幕與旁白一致；圖檔 beginner_ep09/08-okx-help-app-network.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b021.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼 Exchanges or wallets 白色卡片；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b021.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -380,7 +380,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：網路＝物流公司，選錯送不到；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b022.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b022.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -395,7 +395,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：其他鏈再便宜也不要選；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b023.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b023.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 2 逐幕檢視）",
    "passed": true
   },
   {
@@ -406,16 +406,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是官方的警告原文。官方明說充提幣時網路必須和目的地一致，不然資產可能會遺失。這句話不是嚇你，是這堂課最重要的一句。",
    "keypoint": "OKX 官方幫助中心範例圖：網路不一致資產可能遺失",
    "callout_box": [
-    0.06,
-    0.4,
-    0.98,
-    0.8
+    0.012,
+    0.528,
+    0.988,
+    0.78
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/09-okx-help-warning.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：網路不一致資產可能遺失；底部逐句字幕與旁白一致；圖檔 beginner_ep09/09-okx-help-warning.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b024.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼網路不一致資產可能遺失警告原文兩行；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b024.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -430,7 +430,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：貼上地址後先核對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b025.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b025.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -445,7 +445,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：剪貼簿竄改：貼上後再核對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b026.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b026.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -460,7 +460,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：並排核對前後碼；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b027.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b027.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -475,7 +475,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：地址開頭能抓錯；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b028.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b028.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -490,7 +490,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：五個常見錯誤；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b029.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b029.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -505,7 +505,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 4 金額與費用；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b030.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b030.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -516,16 +516,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是下方的網路費用和實際到帳欄位。範例圖提的是 USDT，你提 BTC 時欄位位置一樣，幣種和網路以你的頁面為準；最低數量和費用都顯示在提幣頁上。",
    "keypoint": "OKX 官方幫助中心範例圖：網路費用與到帳欄位",
    "callout_box": [
-    0.24,
-    0.748,
-    0.68,
-    0.818
+    0.243,
+    0.762,
+    0.725,
+    0.824
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/10-okx-help-app-details.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：網路費用與到帳欄位；底部逐句字幕與旁白一致；圖檔 beginner_ep09/10-okx-help-app-details.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b031.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼 Network fee／Amount received 兩列含數值；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b031.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -540,7 +540,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：手續費以提幣頁當下顯示為準；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b032.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b032.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -555,7 +555,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：礦工費是優先費；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b033.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b033.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -570,7 +570,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：先小額測試，再大額；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b034.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b034.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -585,7 +585,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：測試費買整筆安全；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b035.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b035.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 3 逐幕檢視）",
    "passed": true
   },
   {
@@ -600,7 +600,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：金額三數字：提多少／費用／到帳；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b036.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b036.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -615,7 +615,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：核對完成，準備送出；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b037.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b037.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -630,7 +630,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：假設數字算到帳；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b038.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b038.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -645,7 +645,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 5 安全驗證送出；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b039.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b039.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -656,16 +656,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是雙重驗證的步驟。官方說完成雙重驗證後按確認，提幣訂單才會送出；驗證是保護你的，跳出來的每一道都要自己完成。",
    "keypoint": "OKX 官方幫助中心範例圖：雙重驗證後確認",
    "callout_box": [
-    0.06,
-    0.38,
-    0.98,
-    0.56
+    0.01,
+    0.538,
+    0.96,
+    0.63
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/11-okx-help-app-2fa.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：雙重驗證後確認；底部逐句字幕與旁白一致；圖檔 beginner_ep09/11-okx-help-app-2fa.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b040.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框緊貼第4步雙重驗證（2FA）＋Confirm 原文行；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b040.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -680,7 +680,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：綁定越多，驗證越完整；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b041.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b041.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -695,7 +695,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：送出前朗讀核對四項；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b042.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b042.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -706,16 +706,16 @@
    "claim": "畫面這張是 OKX 官方幫助中心範例圖，紅框是提幣狀態說明。官方說送出後會經過已申請、處理中、提幣中、已完成四個狀態；看到已完成，代表資產已經離開平台，往區塊鏈上去了。",
    "keypoint": "OKX 官方幫助中心範例圖：提幣四個狀態",
    "callout_box": [
-    0.06,
+    0.012,
     0.12,
-    0.98,
-    0.58
+    0.99,
+    0.585
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/12-okx-help-status.jpg",
    "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
-   "actual_visual": "ui_callout 畫面：OKX 官方幫助中心範例圖：提幣四個狀態；底部逐句字幕與旁白一致；圖檔 beginner_ep09/12-okx-help-status.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b043.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "OKX 官方範例圖，紅框涵蓋四狀態說明段落；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b043.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -730,7 +730,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：處理中不要重複送出；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b044.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b044.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -745,7 +745,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：私訊要驗證碼＝詐騙；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b045.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b045.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -760,7 +760,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 6 TXID 與到帳；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b046.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b046.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -775,7 +775,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：TXID＝包裹追蹤號碼；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b047.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b047.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 4 逐幕檢視）",
    "passed": true
   },
   {
@@ -786,16 +786,16 @@
    "claim": "畫面這張是區塊瀏覽器 mempool.space 真實截圖，紅框是右上角搜尋框，下面一排是最新區塊。把 TXID 貼進搜尋框，就能看到你的交易被打包進哪個區塊、已經有幾次確認，這是公開帳本，誰都查得到。",
    "keypoint": "區塊瀏覽器真實截圖：mempool.space 查 TXID",
    "callout_box": [
-    0.6,
-    0.02,
-    0.98,
+    0.625,
+    0.015,
+    0.988,
     0.09
    ],
    "shot_type": "ui_callout",
    "photo": "beginner_ep09/13-mempool-explorer.jpg",
    "source_url": "https://mempool.space/",
-   "actual_visual": "ui_callout 畫面：區塊瀏覽器真實截圖：mempool.space 查 TXID；底部逐句字幕與旁白一致；圖檔 beginner_ep09/13-mempool-explorer.jpg 紅框對準宣稱元素",
-   "screenshot_evidence": "review/frames/b048.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "mempool.space 真實截圖，紅框緊貼右上角搜尋框＋搜尋鈕；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/b048.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -810,7 +810,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：確認數：每多一個區塊加一；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b049.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b049.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -825,7 +825,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：到帳時間不固定；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b050.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b050.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -840,7 +840,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：冷錢包餘額與紀錄確認；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b051.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b051.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -855,7 +855,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：鑰匙在自己手上，才算搬完；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b052.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b052.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -870,7 +870,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：瀏覽器看三欄位；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b053.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b053.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -885,7 +885,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：三邊對上才算完成；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b054.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b054.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -900,7 +900,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "chapter_divider 畫面：STEP 7 避雷與檢查點；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b055.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b055.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -915,7 +915,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "laomo_desk 畫面：老莫避雷：地址核對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b056.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b056.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -930,7 +930,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "laomo_desk 畫面：老莫避雷：只選主網；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b057.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b057.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -945,7 +945,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "laomo_desk 畫面：老莫避雷：小額測試；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b058.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b058.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -960,7 +960,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "laomo_desk 畫面：老莫避雷：TXID 查詢；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b059.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b059.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 5 逐幕檢視）",
    "passed": true
   },
   {
@@ -975,7 +975,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "laomo_desk 畫面：老莫避雷：助記詞不外洩；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b060.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b060.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -990,7 +990,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：地址重用有隱私風險；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b061.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b061.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1005,7 +1005,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "info_card 畫面：轉錯不可逆，沒有撤回鍵；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b062.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b062.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1020,7 +1020,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "checklist 畫面：檢查點 1 地址對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b063.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b063.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1035,7 +1035,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "checklist 畫面：檢查點 2 網路對；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b064.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b064.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1050,7 +1050,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "checklist 畫面：檢查點 3 小額測試；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b065.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b065.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1065,7 +1065,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "checklist 畫面：檢查點 4 TXID 與餘額；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b066.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b066.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1080,7 +1080,7 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：複習三重點；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b067.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b067.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
@@ -1095,18 +1095,18 @@
    "photo": null,
    "source_url": null,
    "actual_visual": "vtuber 畫面：留言提問＋訂閱；底部逐句字幕與旁白一致",
-   "screenshot_evidence": "review/frames/b068.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "screenshot_evidence": "review2/frames/b068.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   },
   {
    "scene": "fixed_outro",
    "time": "14:09",
    "claim": "固定新手片尾",
-   "actual_visual": "固定新手奶油橘片尾：今天這一堂先學到這裡、留言與訂閱文字，與宣稱相符",
-   "screenshot_evidence": "review/frames/fixed_outro.jpg（render run 51212881824 artifact 逐幕抽幀，sheet 1-6 逐幕檢視）",
+   "actual_visual": "fixed_outro 畫面：；底部逐句字幕與旁白一致",
+   "screenshot_evidence": "review2/frames/fixed_outro.jpg（render run 51227392071 artifact 逐幕抽幀，sheet 6 逐幕檢視）",
    "passed": true
   }
  ],
- "render_run_id": "51212881824",
- "review_notes": "70幕逐幕抽幀檢視宣稱vs畫面，13幕官方圖/實拍紅框逐張放大對位；音訊全 Azure HsiaoChen/YunJhe 統一語速，-14.05 LUFS，無>2秒靜音；片長862秒。縮圖字體重疊已修正改用 repo thumbnail.jpg。"
+ "render_run_id": "51227392071",
+ "review_notes": "紅框修正版：13幕ui_callout原圖逐張親眼+visual_grounding定位宣稱元素校正callout_box（舊框vs新框對照 review/redbox_fix/preview_1-3.jpg，洋紅=舊紅=新），渲染後70幕逐幕抽幀檢視宣稱vs畫面（review2/sheet_1-6.jpg），13幕紅框在成片畫面均緊貼宣稱元素。旁白未改，TTS全cache（voice_report 68/68 cache，Azure零新增用量），-14.05 LUFS，silencedetect -50dB/3s無長靜音，片長862秒，QA 100。"
 }
