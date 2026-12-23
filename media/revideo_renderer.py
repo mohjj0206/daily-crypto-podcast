@@ -596,7 +596,7 @@ def _manual_timeline_command(segments, panel_size, output, total, *, gap_fill_pa
     for index, (kind, path, seconds, start) in enumerate(segments):
         if kind == "gap" and gap_kind == "video":
             command.extend([
-                "-stream_loop", "-1", "-ss", f"{max(0.0, start):.3f}",
+                "-ss", f"{max(0.0, start):.3f}",
                 "-t", f"{seconds:.3f}", "-i", str(gap_fill_path),
             ])
             chain = cover
@@ -619,7 +619,7 @@ def _manual_timeline_command(segments, panel_size, output, total, *, gap_fill_pa
             ])
             chain = contain
         else:
-            command.extend(["-stream_loop", "-1", "-i", str(path)])
+            command.extend(["-i", str(path)])  # no loop: tpad freezes last frame
             chain = contain
         chain += (
             f",setsar=1,fps=30,tpad=stop_mode=clone:stop_duration={seconds:.3f},"
