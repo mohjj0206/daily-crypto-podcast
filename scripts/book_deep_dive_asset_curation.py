@@ -294,7 +294,7 @@ def _find_candidate(
         candidates = []
         for media_type in ("video", "image"):
             candidates.extend(media_asset_library.find_assets(
-                search_query, media_type=media_type, orientation="horizontal", limit=24
+                search_query, media_type=media_type, orientation="horizontal", limit=60
             ))
         # Rank by the editor keyword score first (CLIP only vetoes later in
         # _screen), then by the library's own metadata match score; usage
@@ -309,16 +309,16 @@ def _find_candidate(
             -float(item.get("match_score") or 0),
             int(item.get("usage_count") or 0),
         ))
-        # 跨集/同集硬排除（Mo 2026-12-18）：用過素材先全排除，
-        # 全部候選都用過才降級放行（不硬湊無關素材）。
+        # 同片素材不重複（Mo 2026-12-23）：本集已用 key 硬排除，
+        # 全部候選都用過就退圖卡，絕不降級重用同一素材。
         fresh = [r for r in candidates if r.get("asset_key") not in used_keys]
-        for record in (fresh or candidates):
+        for record in fresh:
             evidence = _screen(record, search_query)
             if evidence:
                 return record, evidence
     # If the shared library has no suitable media, search Pixabay and register
     # only an image that passes the same visual relevance gate.
-    image_path = media_asset_library.fetch_pixabay_image(queries, orientation="horizontal")
+    image_path = media_asset_library.fetch_pixabay_image(queries, orientation="horizontal", exclude_keys=used_keys)
     if image_path:
         for record in media_asset_library._read_records():
             if os.path.abspath(os.path.join(media_asset_library.ROOT, record.get("relative_path", ""))) == os.path.abspath(image_path):
@@ -407,6 +407,21 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
         if not (item.get("auto_generated") and item.get("library_asset_key")
                 and str(item.get("library_asset_key")) not in available_library_keys)
     ]
+    # 清過期殘留與同 key 重複指派（Mo 2026-12-23）：anchor 已不在
+    # 現行 plan 的自動素材刪掉；同一 library key 只保留第一筆。
+    plan_anchors = {_normalize_anchor(item.get("anchor_text") or "") for item in plan["records"]}
+    seen_entry_keys = set()
+    pruned_entries = []
+    for item in entries:
+        key = str(item.get("library_asset_key") or "")
+        if item.get("auto_generated") and _normalize_anchor(item.get("anchor_text") or "") not in plan_anchors:
+            continue
+        if key and key in seen_entry_keys:
+            continue
+        if key:
+            seen_entry_keys.add(key)
+        pruned_entries.append(item)
+    entries = pruned_entries
     has_gaps = any(
         not any(_paragraph_is_assigned(existing, item) for existing in entries)
         for item in plan["records"]
@@ -415,16 +430,16 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     pixabay_summary = _collect_episode_pixabay(plan) if has_gaps else {"collected": []}
     commons_summary = _collect_episode_commons(plan) if has_gaps else {"collected": []}
     used_keys = {str(item.get("library_asset_key") or "") for item in entries if item.get("library_asset_key")}
-    # 跨集去重（Mo 2026-12-18）：其他集數 assets.json 已用的
-    # library 素材一併硬排除，避免好書/教學各集重用同一素材；
-    # 全部候選都用過時 _find_candidate 仍降級放行，不硬湊無關素材。
+    # 跨集只作軟性參考（Mo 2026-12-23 同片不重複）：其他集用過
+    # 不再硬排除，否則可用池被壓小、反而逼出同集重複。
+    other_episode_keys = set()
     for other_manifest in sorted((ROOT / "assets" / "book_deep_dive").glob("*/assets.json")):
         if other_manifest.parent.name == episode_id:
             continue
         other = _json(other_manifest, {})
         for item in (other.get("assets") or []) if isinstance(other, dict) else []:
             if isinstance(item, dict) and item.get("library_asset_key"):
-                used_keys.add(str(item["library_asset_key"]))
+                other_episode_keys.add(str(item["library_asset_key"]))
     chapter_positions = {}
     for existing in entries:
         if existing.get("chapter") is not None:
@@ -436,8 +451,9 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
     for item in plan["records"]:
         matched_entry = next((existing for existing in entries if _paragraph_is_assigned(existing, item)), None)
         if matched_entry:
-            # Migrate legacy chapter coordinates to the current script index.
-            matched_entry["chapter"] = int(item["chapter"])
+            # plan chapter 0=開場、1=簡介、2-7=六幕、8=結尾；
+            # slide index = plan-1（開場/結尾無 slide，保留原值由渲染跳過）。
+            matched_entry["chapter"] = int(item["chapter"]) - 1
             matched_entry["paragraph_index"] = int(item["paragraph_index"])
             assigned += 1
             if matched_entry.get("library_asset_key") and str(matched_entry.get("library_asset_key")) in available_library_keys:
@@ -468,7 +484,10 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
             missing.append(item["id"])
             continue
         media_type = str(record.get("media_type") or "")
-        duration = min(8.0, float(record.get("duration_seconds") or 8.0)) if media_type == "video" else 8.0
+        # 素材停滿該段口播（約 4.92 字/秒），交界由 schedule 截斷；
+        # 每素材只出現一次，不靠 loop 補空檔。
+        narration_chars = len(str(item.get("narration_text") or item.get("anchor_text") or ""))
+        duration = max(8.0, min(24.0, narration_chars / 4.92))
         asset_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(item.get("id") or "auto_asset"))[:56]
         # A re-curation after a script edit can reuse an id that an older auto
         # entry still holds (paragraph shifted, anchor changed). Never append a
@@ -514,7 +533,7 @@ def curate_episode(episode_id: str, mode: str = AUTO_CURATE_DEFAULT_MODE, max_ne
                 "provider", "source_id", "title", "creator", "source_url",
                 "license", "license_url", "license_status", "search_query", "tags"
             )},
-            "chapter": int(item["chapter"]),
+            "chapter": int(item["chapter"]) - 1,
             "paragraph_index": int(item["paragraph_index"]),
             "anchor_text": str(item["anchor_text"]),
             "duration_seconds": duration,
