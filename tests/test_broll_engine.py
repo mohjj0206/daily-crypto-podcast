@@ -359,15 +359,12 @@ class BrollDurationProbeTests(unittest.TestCase):
         self.assertIsNotNone(result)
         stats = broll_engine.get_episode_stats()[broll_engine.HORIZONTAL]
         manifest = broll_engine.get_episode_manifest()
-        # 單一來源優先續取：同一來源（mock 的 ffprobe 一律回 12 秒）連取
-        # 兩段 4 秒，湊滿 8 秒目標；成功數以實際段數計。
-        self.assertGreaterEqual(len(manifest), 1)
+        # 同片素材不重複（Mo 2026-12-23）：同一來源只取一段 4 秒，
+        # 不續切湊滿 8 秒；部分成品（>=3 秒）仍回傳。
+        self.assertEqual(len(manifest), 1)
         self.assertEqual(stats["success"], len(manifest))
-        self.assertTrue(all(
-            item["segment_seconds"] == 4.0 for item in manifest
-        ))
         self.assertAlmostEqual(
-            sum(item["segment_seconds"] for item in manifest), 8.0
+            sum(item["segment_seconds"] for item in manifest), 4.0
         )
 
     def test_partial_reel_below_three_seconds_returns_none(self):
