@@ -708,7 +708,7 @@ def _make_thumbnail(out_path: Path) -> None:
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, 1280, 18], fill=(242, 153, 74))
     d.text((56, 70), "BTC 轉入冷錢包", font=ImageFont.truetype(FONT_BOLD, 118), fill=(245,247,250))
-    d.text((56, 250), "提幣到自己手上", font=ImageFont.truetype(FONT_BOLD, 150), fill=(250,204,21))
+    d.text((56, 250), "提幣到自己手上", font=ImageFont.truetype(FONT_BOLD, 118), fill=(250,204,21))
     d.rounded_rectangle([56, 460, 1224, 540], 20, fill=(242,153,74))
     d.text((640, 500), "取地址 → 選 BTC 主網 → 小額測試 → 到帳確認",
            font=ImageFont.truetype(FONT_BOLD, 44), fill=(10,14,26), anchor="mm")
