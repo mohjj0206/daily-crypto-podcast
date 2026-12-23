@@ -945,7 +945,7 @@ class BookDeepDivePreflightTests(unittest.TestCase):
             for index, position in enumerate(positions):
                 bound = package["story"]["slides"][index]["manual_visual_assets"][0]
                 self.assertEqual(bound["position"], position)
-                self.assertEqual(bound["duration_seconds"], 3600)
+                self.assertEqual(bound["duration_seconds"], 24)  # capped per no-repeat rule
                 markup = _slide_html({
                     "big": "版型測試",
                     "lines": ["測試文字"],
