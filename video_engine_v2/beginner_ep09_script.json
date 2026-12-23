@@ -1,0 +1,1184 @@
+{
+ "episode": "比特幣新手10堂課 第9堂",
+ "topic": "BTC 轉入冷錢包：CoolWallet 取地址、OKX 鏈上提幣、選比特幣主網、地址核對、小額測試、費用與礦工費、安全驗證、TXID 與到帳確認",
+ "hook_beats": 2,
+ "beats": [
+  {
+   "id": "b001",
+   "speaker": "cat",
+   "tts": "比特幣買好了，冷錢包也設定好了，可是按下提幣那一刻，手會不會抖？地址貼錯、網路選錯，幣還拿得回來嗎？",
+   "display_sub": "BTC 轉入冷錢包：貼錯地址怎麼辦？",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "BTC 轉入冷錢包：貼錯地址怎麼",
+   "chapter": "開場 Hook"
+  },
+  {
+   "id": "b002",
+   "speaker": "dog",
+   "tts": "今天用 OKX 官方幫助中心範例圖，加上老莫手機 CoolWallet App 實拍畫面，一步一步把比特幣從 OKX 轉進冷錢包；先說清楚，這是老莫個人經驗分享，不是推薦，也不是投資建議。",
+   "display_sub": "OKX 提幣教學：官方範例圖＋實拍畫面",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "OKX 提幣教學：官方範例圖＋實"
+  },
+  {
+   "id": "b003",
+   "speaker": "cat",
+   "tts": "歡迎來到幣圈報報比特幣新手十堂課第九堂，我是以太喵，他是比特汪，今天把比特幣，搬進自己的冷錢包。",
+   "display_sub": "比特幣新手10堂課・第9堂",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "比特幣新手10堂課・第9堂",
+   "chapter": "固定片頭"
+  },
+  {
+   "id": "b004",
+   "speaker": "cat",
+   "tts": "第一步，先到冷錢包拿接收地址。順序記住：先拿地址，再去交易所提幣，不要反過來。",
+   "display_sub": "STEP 1 先拿接收地址",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 1 先拿接收地址",
+   "ch_num": "STEP 1",
+   "ch_title": "先拿接收地址",
+   "ch_subtitle": "STEP 1 先拿接收地址",
+   "progress_frac": 0.14285714285714285
+  },
+  {
+   "id": "b005",
+   "speaker": "dog",
+   "tts": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是中間的接收按鈕，圖示是往下的箭頭。打開 App，在錢包首頁點接收，不要點發送，發送是把幣轉出去，方向完全相反。",
+   "display_sub": "實拍畫面：CoolWallet 首頁點「接收」",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/01-coolwallet-home-masked.jpg",
+   "callout_box": [
+    0.415,
+    0.272,
+    0.575,
+    0.378
+   ],
+   "points": [
+    "紅框：接收按鈕（向下箭頭）",
+    "發送＝轉出，接收＝轉入",
+    "方向先分清再點"
+   ],
+   "title": "實拍畫面：CoolWallet 首頁點「接收」",
+   "source_label": "實拍畫面",
+   "badge": "實拍畫面"
+  },
+  {
+   "id": "b006",
+   "speaker": "cat",
+   "tts": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是選擇幣種列表裡的 BTC Taproot。點了接收之後選它，這就是這次要收比特幣的帳戶，選到其他幣種，地址就會不一樣。",
+   "display_sub": "實拍畫面：選擇幣種選 BTC Taproot",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/02-coolwallet-select-masked.jpg",
+   "callout_box": [
+    0.025,
+    0.203,
+    0.405,
+    0.262
+   ],
+   "points": [
+    "紅框：BTC Taproot",
+    "選對幣種才有對的地址",
+    "選錯幣種＝地址不對"
+   ],
+   "title": "實拍畫面：選擇幣種選 BTC Taproot",
+   "source_label": "實拍畫面",
+   "badge": "實拍畫面"
+  },
+  {
+   "id": "b007",
+   "speaker": "dog",
+   "tts": "畫面這張是老莫手機 CoolWallet App 實拍畫面，紅框是接收 BTC 標題和 BTC Taproot。你自己的畫面中間會顯示 QR 碼和一長串地址，點複製地址把地址複製下來，先不要急著貼，先看懂它長什麼樣。",
+   "display_sub": "實拍畫面：接收 BTC 頁面複製地址",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/03-coolwallet-receive-masked.jpg",
+   "callout_box": [
+    0.265,
+    0.298,
+    0.735,
+    0.358
+   ],
+   "points": [
+    "紅框：接收 BTC／BTC Taproot",
+    "你的畫面會顯示 QR 與地址",
+    "點複製地址，不要手打"
+   ],
+   "title": "實拍畫面：接收 BTC 頁面複製地址",
+   "source_label": "實拍畫面",
+   "badge": "實拍畫面"
+  },
+  {
+   "id": "b008",
+   "speaker": "cat",
+   "tts": "畫面這張是 CoolWallet 官方幫助中心範例圖，紅框是地址類型說明。官方寫 CoolWallet 支援三種比特幣地址，Taproot 地址以 bc1p 開頭；你複製到的地址如果以 bc1p 開頭，就和這一頁對得上。",
+   "display_sub": "CoolWallet 官方幫助中心範例圖：Taproot 以 bc1p 開頭",
+   "source_url": "https://www.coolwallet.io/blogs/help-center/which-bitcoin-address-types-are-supported-by-coolwallet",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/04-coolwallet-addr-types.jpg",
+   "callout_box": [
+    0.1,
+    0.54,
+    0.36,
+    0.64
+   ],
+   "points": [
+    "Taproot 地址以 bc1p 開頭",
+    "官方支援三種 BTC 地址",
+    "先看開頭對不對"
+   ],
+   "title": "CoolWallet 官方幫助中心範例圖：Taproot 以 bc1p 開頭",
+   "source_label": "CoolWallet 官方幫助中心範例圖",
+   "badge": "CoolWallet 官方"
+  },
+  {
+   "id": "b009",
+   "speaker": "dog",
+   "tts": "地址先這樣檢查：開頭是 bc1p，前四碼和後四碼先記在心裡，等一下貼到 OKX 之後，要一碼一碼對回來。地址不要手打，手打一長串幾乎必錯，用複製貼上或掃 QR。",
+   "display_sub": "地址檢查：開頭＋前後四碼",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "開頭確認：Taproot 以 bc1p 開頭",
+    "記住前四碼、後四碼",
+    "用複製貼上，不手打",
+    "QR 只給自己掃，不外傳"
+   ],
+   "title": "地址先檢查三件事",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b010",
+   "speaker": "cat",
+   "tts": "小回報先給你：地址拿對了，整趟轉帳就成功一半。想跟著把比特幣一步一步搬回自己手上，順手訂閱幣圈報報，後面每一步我們都陪你核對。",
+   "display_sub": "地址拿對，成功一半",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "地址拿對，成功一半"
+  },
+  {
+   "id": "b011",
+   "speaker": "dog",
+   "tts": "以太喵問我，掃 QR 和複製貼上哪個好？同一個人操作，複製貼上最直接；掃 QR 適合兩台裝置。哪種都行，重點是最後核對前後碼，方法不重要，核對不能省。",
+   "display_sub": "複製或掃 QR 都要核對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "複製或掃 QR 都要核對"
+  },
+  {
+   "id": "b012",
+   "speaker": "cat",
+   "tts": "地址簿小技巧：官方提幣流程可以選已儲存的目的地。第一次測試成功後，把這個冷錢包地址存進地址簿，下次直接選，不用每次重新貼，少一次貼錯的機會。",
+   "display_sub": "測試成功後存地址簿",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "第一次：新目的地＋小額測試",
+    "成功後存入地址簿",
+    "下次選已儲存的目的地",
+    "存之前再核對一次地址"
+   ],
+   "title": "地址簿：少貼錯一次",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b013",
+   "speaker": "dog",
+   "tts": "第二步，去 OKX 找提幣入口。記住提幣和內部轉帳是兩回事，我們要的是提幣到鏈上地址。",
+   "display_sub": "STEP 2 OKX 提幣入口",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 2 OKX 提幣入口",
+   "ch_num": "STEP 2",
+   "ch_title": "OKX 提幣入口",
+   "ch_subtitle": "STEP 2 OKX 提幣入口",
+   "progress_frac": 0.2857142857142857
+  },
+  {
+   "id": "b014",
+   "speaker": "cat",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是提幣方式裡的 Withdraw crypto，就是提幣到錢包。官方說打開 OKX App，到資產或投資組合選提幣，再選這一項；提幣前要先完成身分驗證。",
+   "display_sub": "OKX 官方幫助中心範例圖：Withdraw crypto",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/05-okx-help-app-start.jpg",
+   "callout_box": [
+    0.273,
+    0.422,
+    0.73,
+    0.568
+   ],
+   "points": [
+    "紅框：Withdraw crypto",
+    "資產／投資組合 → 提幣",
+    "提幣前先完成身分驗證"
+   ],
+   "title": "OKX 官方幫助中心範例圖：Withdraw crypto",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b015",
+   "speaker": "dog",
+   "tts": "官方把提幣分成兩種：一種是鏈上提幣，透過區塊鏈網路把幣轉到錢包或另一家交易所；另一種是內部轉帳，轉給其他 OKX 用戶。轉進冷錢包，一定要選鏈上提幣。",
+   "display_sub": "鏈上提幣 vs 內部轉帳",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "兩種提幣別選錯",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+   "cols": [
+    {
+     "head": "鏈上提幣 ✓",
+     "lines": [
+      "轉到冷錢包選這個",
+      "走比特幣區塊鏈",
+      "有網路費用",
+      "地址＋網路都要對"
+     ]
+    },
+    {
+     "head": "內部轉帳 ✗",
+     "lines": [
+      "只轉給 OKX 用戶",
+      "不進冷錢包",
+      "零手續費即時到",
+      "這次不要選"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b016",
+   "speaker": "cat",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是選幣種欄位，範例選的正是 BTC。下面目的地選鏈上地址，不要選 OKX 用戶；選幣種時看清楚代號，BTC 才是比特幣。",
+   "display_sub": "OKX 官方幫助中心範例圖：選 BTC＋鏈上地址",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/06-okx-help-app-coin.jpg",
+   "callout_box": [
+    0.052,
+    0.243,
+    0.62,
+    0.33
+   ],
+   "points": [
+    "紅框：選幣種 BTC",
+    "目的地選鏈上地址",
+    "不要選 OKX 用戶"
+   ],
+   "title": "OKX 官方幫助中心範例圖：選 BTC＋鏈上地址",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b017",
+   "speaker": "dog",
+   "tts": "比特汪提醒：如果你習慣用網頁版，入口一樣是資產裡面的提幣，步驟和 App 大同小異。重點不是用哪個裝置，是每一步都看清楚再點下一步。",
+   "display_sub": "網頁版入口：資產→提幣",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "網頁版入口：資產→提幣"
+  },
+  {
+   "id": "b018",
+   "speaker": "cat",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是網路欄位。注意，官方範例圖裡選的是 X Layer，那是範例，我們不要跟著選；轉進冷錢包，這一欄要選比特幣主網。",
+   "display_sub": "OKX 官方幫助中心範例圖：網路欄位別選範例鏈",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-web",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/07-okx-help-web-start.jpg",
+   "callout_box": [
+    0.078,
+    0.323,
+    0.927,
+    0.382
+   ],
+   "points": [
+    "紅框：網路欄位",
+    "範例是 X Layer，不要選",
+    "我們選比特幣主網"
+   ],
+   "title": "OKX 官方幫助中心範例圖：網路欄位別選範例鏈",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b019",
+   "speaker": "dog",
+   "tts": "提幣前先確認兩件事：身分驗證完成了沒、BTC 餘額夠不夠付提幣數量加手續費。官方明說提幣需要完成身分驗證，卡在這一步就先補驗證，不要找人代提。",
+   "display_sub": "提幣前：驗證＋餘額",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "身分驗證先完成",
+    "餘額要夠數量＋手續費",
+    "不要找人代提",
+    "代提＝把幣交給陌生人"
+   ],
+   "title": "提幣前先確認",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b020",
+   "speaker": "cat",
+   "tts": "第三步，最關鍵的一步：選網路、貼地址。這一步選錯，後面做得再仔細也救不回來。",
+   "display_sub": "STEP 3 選網路貼地址",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 3 選網路、貼地址",
+   "ch_num": "STEP 3",
+   "ch_title": "選網路、貼地址",
+   "ch_subtitle": "STEP 3 選網路貼地址",
+   "progress_frac": 0.42857142857142855
+  },
+  {
+   "id": "b021",
+   "speaker": "dog",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是 Exchanges or wallets，就是交易所或錢包。選目的地時選這一項，才是鏈上提幣到冷錢包；上面是地址簿，存過的地址從那裡選。",
+   "display_sub": "OKX 官方幫助中心範例圖：選交易所或錢包",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/08-okx-help-app-network.jpg",
+   "callout_box": [
+    0.275,
+    0.686,
+    0.727,
+    0.935
+   ],
+   "points": [
+    "紅框：Exchanges or wallets",
+    "鏈上提幣到冷錢包選這項",
+    "地址簿在上面"
+   ],
+   "title": "OKX 官方幫助中心範例圖：選交易所或錢包",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b022",
+   "speaker": "cat",
+   "tts": "網路這件事用寄包裹來想：地址是收件地址，網路是物流公司。你把包裹交給錯的物流，地址寫得再對也送不到。比特幣主網就是比特幣自己的網路，冷錢包的 BTC 地址要走這條。",
+   "display_sub": "網路＝物流公司，選錯送不到",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "冷錢包 BTC 地址",
+    "比特幣主網",
+    "區塊鏈確認",
+    "冷錢包到帳"
+   ],
+   "title": "地址和網路要配成一對",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b023",
+   "speaker": "dog",
+   "tts": "危險提醒：提 BTC 時如果看到其他鏈的選項，例如 BEP20 或其他公鏈，便宜也不要選。那是把比特幣的包裝版本送到別條鏈，冷錢包的 BTC 地址收不到，幣可能就此消失。",
+   "display_sub": "其他鏈再便宜也不要選",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "只選比特幣主網（Bitcoin）",
+    "BEP20 等其他鏈不要選",
+    "便宜的鏈≠對的鏈",
+    "選錯鏈可能找不回來"
+   ],
+   "title": "選錯鏈的後果",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b024",
+   "speaker": "cat",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是官方的警告原文。官方明說充提幣時網路必須和目的地一致，不然資產可能會遺失。這句話不是嚇你，是這堂課最重要的一句。",
+   "display_sub": "OKX 官方幫助中心範例圖：網路不一致資產可能遺失",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/09-okx-help-warning.jpg",
+   "callout_box": [
+    0.06,
+    0.4,
+    0.98,
+    0.8
+   ],
+   "points": [
+    "官方警告：網路要一致",
+    "不一致資產可能遺失",
+    "送出前再看一次網路"
+   ],
+   "title": "OKX 官方幫助中心範例圖：網路不一致資產可能遺失",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b025",
+   "speaker": "dog",
+   "tts": "現在把剛才複製的地址貼上來。貼上之後不要馬上按下一步，先做核對：開頭是不是 bc1p，前四碼、後四碼和冷錢包畫面一不一致。",
+   "display_sub": "貼上地址後先核對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "貼上地址後先核對"
+  },
+  {
+   "id": "b026",
+   "speaker": "cat",
+   "tts": "剪貼簿有個老陷阱：惡意程式會偷偷把你複製的地址換成駭客的地址，你貼上的看起來很像，其實已經被換掉。所以貼上後核對前後碼不是形式，是真的能擋下這招。",
+   "display_sub": "剪貼簿竄改：貼上後再核對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "複製後可能被惡意程式換掉",
+    "貼上後核對開頭 bc1p",
+    "前四碼、後四碼逐碼對",
+    "對不上就刪掉重複製"
+   ],
+   "title": "貼上後核對，擋剪貼簿竄改",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b027",
+   "speaker": "dog",
+   "tts": "核對的方法很簡單：手機冷錢包畫面和 OKX 畫面並排，眼睛從開頭掃到結尾，至少前四碼後四碼完全一樣。有一碼不同，停下來，全部刪掉重新複製，不要自己改那一碼。",
+   "display_sub": "並排核對前後碼",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "並排核對前後碼"
+  },
+  {
+   "id": "b028",
+   "speaker": "cat",
+   "tts": "再補一個觀念：地址開頭能幫你抓錯。Taproot 是 bc1p 開頭，如果你貼上的地址開頭完全不像，先停下來，八成是複製到別的幣種或別條鏈的地址了。",
+   "display_sub": "地址開頭能抓錯",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "地址開頭能抓錯"
+  },
+  {
+   "id": "b029",
+   "speaker": "dog",
+   "tts": "常見錯誤一次看：選發送不選接收、選錯幣種、網路選其他鏈、地址貼上沒核對、一次全額提走。五個錯誤裡有四個，核對和小額測試就能擋下來。",
+   "display_sub": "五個常見錯誤",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "發送／接收搞反",
+    "幣種或網路選錯",
+    "地址沒核對就送",
+    "一次全額不測試"
+   ],
+   "title": "新手最常錯的五件事",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b030",
+   "speaker": "cat",
+   "tts": "第四步，填金額、看費用。先小額測試，確認到帳，再轉剩下的，這是老莫的鐵則。",
+   "display_sub": "STEP 4 金額與費用",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 4 金額、費用、小額測試",
+   "ch_num": "STEP 4",
+   "ch_title": "金額、費用、小額測試",
+   "ch_subtitle": "STEP 4 金額與費用",
+   "progress_frac": 0.5714285714285714
+  },
+  {
+   "id": "b031",
+   "speaker": "dog",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是下方的網路費用和實際到帳欄位。範例圖提的是 USDT，你提 BTC 時欄位位置一樣，幣種和網路以你的頁面為準；最低數量和費用都顯示在提幣頁上。",
+   "display_sub": "OKX 官方幫助中心範例圖：網路費用與到帳欄位",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/10-okx-help-app-details.jpg",
+   "callout_box": [
+    0.24,
+    0.748,
+    0.68,
+    0.818
+   ],
+   "points": [
+    "紅框：網路費用／實際到帳",
+    "範例是 USDT，你選 BTC",
+    "最低數量與費用看提幣頁"
+   ],
+   "title": "OKX 官方幫助中心範例圖：網路費用與到帳欄位",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b032",
+   "speaker": "cat",
+   "tts": "費用怎麼看：提幣頁顯示的手續費，就是這筆提幣要付的網路費用，裡面包含付給礦工的礦工費。費用會隨網路壅塞變動，今天查到的數字明天可能不同，一律以你按下確認前頁面顯示為準。",
+   "display_sub": "手續費以提幣頁當下顯示為準",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "bignumber",
+   "rows": [
+    "費用含礦工費，會隨壅塞變動",
+    "按下確認前再看一次金額"
+   ],
+   "title": "費用會變動，不要背數字",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+   "big_label": "查證日期 2026-12-23",
+   "code": "以頁面顯示為準"
+  },
+  {
+   "id": "b033",
+   "speaker": "dog",
+   "tts": "礦工費白話講：比特幣網路每大約十分鐘打包一個區塊，礦工挑交易放進去，費用就是你付的優先費。網路忙的時候費用漲，閒的時候費用降，這是市場價格，不是交易所亂收。",
+   "display_sub": "礦工費是優先費",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "礦工費是優先費"
+  },
+  {
+   "id": "b034",
+   "speaker": "cat",
+   "tts": "小額測試這樣做：第一次先提最低數量附近的小額，等它真的進冷錢包、餘額變了，再用同一個地址、同一個網路提剩下的。多付一次費用，買的是整筆錢的安全。",
+   "display_sub": "先小額測試，再大額",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "先提小額測試",
+    "確認冷錢包到帳",
+    "同地址同網路",
+    "再提剩下的"
+   ],
+   "title": "小額測試四步驟",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b035",
+   "speaker": "dog",
+   "tts": "有人問小額測試是不是浪費手續費。比特汪算給你聽：測試費用是小錢，地址或網路錯一次，賠的是整筆。老莫每次換新地址都先測試，這不是膽小，是紀律。",
+   "display_sub": "測試費買整筆安全",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "測試費買整筆安全"
+  },
+  {
+   "id": "b036",
+   "speaker": "cat",
+   "tts": "填金額時看三個數字：你要提多少、手續費多少、實際到帳多少。三個數字對得起來再往下走；如果實際到帳和你想的不一樣，先停下來看清楚扣費方式。",
+   "display_sub": "金額三數字：提多少／費用／到帳",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "提幣數量：你輸入的",
+    "手續費：頁面顯示的",
+    "實際到帳：冷錢包收到的",
+    "三個數字對起來再送"
+   ],
+   "title": "送出前看三個數字",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b037",
+   "speaker": "dog",
+   "tts": "走到這裡，地址、網路、金額都核對完了。這種一步一步核對的教學對你有幫助，訂閱幣圈報報，我們把新手最怕的每一步都拆給你看。",
+   "display_sub": "核對完成，準備送出",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "核對完成，準備送出"
+  },
+  {
+   "id": "b038",
+   "speaker": "cat",
+   "tts": "用假設數字算一次給你看：假設提零點零一顆 BTC，頁面手續費假設是零點零零零零二顆，實際到帳就是提幣數量減手續費這一類算法。數字是假設的，算法是真的，以你的頁面為準。",
+   "display_sub": "假設數字算到帳",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "bignumber",
+   "rows": [
+    "假設提 0.01 BTC、費用 0.00002 BTC",
+    "到帳約 0.00998 BTC（假設）"
+   ],
+   "title": "到帳金額怎麼算（假設）",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+   "big_label": "假設範例 · 非實際費用",
+   "code": "到帳＝數量－費用"
+  },
+  {
+   "id": "b039",
+   "speaker": "cat",
+   "tts": "第五步，安全驗證和送出。驗證碼是最後一道門，誰跟你要驗證碼，誰就是詐騙。",
+   "display_sub": "STEP 5 安全驗證送出",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 5 安全驗證、送出",
+   "ch_num": "STEP 5",
+   "ch_title": "安全驗證、送出",
+   "ch_subtitle": "STEP 5 安全驗證送出",
+   "progress_frac": 0.7142857142857143
+  },
+  {
+   "id": "b040",
+   "speaker": "dog",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是雙重驗證的步驟。官方說完成雙重驗證後按確認，提幣訂單才會送出；驗證是保護你的，跳出來的每一道都要自己完成。",
+   "display_sub": "OKX 官方幫助中心範例圖：雙重驗證後確認",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/11-okx-help-app-2fa.jpg",
+   "callout_box": [
+    0.06,
+    0.38,
+    0.98,
+    0.56
+   ],
+   "points": [
+    "完成雙重驗證（2FA）",
+    "按確認才送出訂單",
+    "驗證碼不給任何人"
+   ],
+   "title": "OKX 官方幫助中心範例圖：雙重驗證後確認",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b041",
+   "speaker": "cat",
+   "tts": "官方的驗證規則是這樣：如果你的手機、信箱和驗證器 App 都綁定了，提幣時要完成驗證器和信箱驗證。畫面跳出哪幾道，就依序完成哪幾道，不要找人代填。",
+   "display_sub": "綁定越多，驗證越完整",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "手機／信箱／驗證器先綁好",
+    "都綁定時：驗證器＋信箱驗證",
+    "驗證碼只填在官方畫面",
+    "客服不會跟你要驗證碼"
+   ],
+   "title": "安全驗證依官方規則",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b042",
+   "speaker": "dog",
+   "tts": "送出之前，最後一次朗讀核對：幣種 BTC、網路比特幣主網、地址開頭 bc1p 前後碼正確、金額和到帳數字正確。四項唸完都沒問題，才按確認。",
+   "display_sub": "送出前朗讀核對四項",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "送出前朗讀核對四項"
+  },
+  {
+   "id": "b043",
+   "speaker": "cat",
+   "tts": "畫面這張是 OKX 官方幫助中心範例圖，紅框是提幣狀態說明。官方說送出後會經過已申請、處理中、提幣中、已完成四個狀態；看到已完成，代表資產已經離開平台，往區塊鏈上去了。",
+   "display_sub": "OKX 官方幫助中心範例圖：提幣四個狀態",
+   "source_url": "https://www.okx.com/help/how-do-i-make-a-withdrawal-app",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/12-okx-help-status.jpg",
+   "callout_box": [
+    0.06,
+    0.12,
+    0.98,
+    0.58
+   ],
+   "points": [
+    "已申請→處理中→提幣中→已完成",
+    "已完成＝資產離開平台",
+    "接著查區塊鏈確認"
+   ],
+   "title": "OKX 官方幫助中心範例圖：提幣四個狀態",
+   "source_label": "OKX 官方幫助中心範例圖",
+   "badge": "OKX 官方範例"
+  },
+  {
+   "id": "b044",
+   "speaker": "dog",
+   "tts": "狀態還在處理中的時候，不要重複送出第二筆，也不要一直重新整理嚇自己。平台要先審核、再打包上鏈，這需要時間；你能做的是記下這筆提幣的紀錄，等它變成已完成。",
+   "display_sub": "處理中不要重複送出",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "不要重複按提幣",
+    "不要重複送第二筆",
+    "記下提幣紀錄",
+    "等狀態變已完成"
+   ],
+   "title": "送出後先等，不要亂按",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b045",
+   "speaker": "dog",
+   "tts": "驗證碼避雷再釘一次：官方不會用私訊跟你要驗證碼，也不會叫你把幣先轉到安全帳戶。看到這種訊息，不管頭像多像官方，都是詐騙，直接封鎖。",
+   "display_sub": "私訊要驗證碼＝詐騙",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "私訊要驗證碼＝詐騙"
+  },
+  {
+   "id": "b046",
+   "speaker": "cat",
+   "tts": "第六步，查到帳。幣離開交易所之後，用交易編號 TXID 自己查，不用相信任何人的口頭保證。",
+   "display_sub": "STEP 6 TXID 與到帳",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 6 TXID、到帳確認",
+   "ch_num": "STEP 6",
+   "ch_title": "TXID、到帳確認",
+   "ch_subtitle": "STEP 6 TXID 與到帳",
+   "progress_frac": 0.8571428571428571
+  },
+  {
+   "id": "b047",
+   "speaker": "dog",
+   "tts": "TXID 就是這筆交易的編號，像包裹的追蹤號碼。在 OKX 提幣紀錄裡找到它，複製下來，到區塊瀏覽器貼上查詢，就能看到這筆交易在區塊鏈上的狀態。",
+   "display_sub": "TXID＝包裹追蹤號碼",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "flow",
+   "rows": [
+    "OKX 提幣紀錄",
+    "複製 TXID",
+    "區塊瀏覽器查詢",
+    "看確認數"
+   ],
+   "title": "用 TXID 自己查",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b048",
+   "speaker": "cat",
+   "tts": "畫面這張是區塊瀏覽器 mempool.space 真實截圖，紅框是右上角搜尋框，下面一排是最新區塊。把 TXID 貼進搜尋框，就能看到你的交易被打包進哪個區塊、已經有幾次確認，這是公開帳本，誰都查得到。",
+   "display_sub": "區塊瀏覽器真實截圖：mempool.space 查 TXID",
+   "source_url": "https://mempool.space/",
+   "ui_image": null,
+   "shot_type": "ui_callout",
+   "photo": "beginner_ep09/13-mempool-explorer.jpg",
+   "callout_box": [
+    0.6,
+    0.02,
+    0.98,
+    0.09
+   ],
+   "points": [
+    "貼 TXID 查詢交易",
+    "看所在區塊與確認數",
+    "公開帳本自己驗證"
+   ],
+   "title": "區塊瀏覽器真實截圖：mempool.space 查 TXID",
+   "source_label": "區塊瀏覽器真實截圖",
+   "badge": "mempool.space"
+  },
+  {
+   "id": "b049",
+   "speaker": "dog",
+   "tts": "確認數白話講：交易被打包進一個區塊，叫一次確認；後面每多一個區塊，就多一次確認。比特幣平均大約十分鐘一個區塊，所以確認數會慢慢往上加，急不得。",
+   "display_sub": "確認數：每多一個區塊加一",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "進區塊＝1 次確認",
+    "每多一個區塊＋1 次",
+    "平均約 10 分鐘一個區塊",
+    "大額等多次確認更安心"
+   ],
+   "title": "確認數怎麼看",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b050",
+   "speaker": "cat",
+   "tts": "到帳時間沒有固定答案：平台處理要時間，區塊鏈打包要時間，網路壅塞還會更久。看到 TXID、看到確認數往上加，就代表幣在路上，不要因為等了半小時就以為不見了。",
+   "display_sub": "到帳時間不固定",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "到帳時間不固定"
+  },
+  {
+   "id": "b051",
+   "speaker": "dog",
+   "tts": "回到 CoolWallet App，看 BTC Taproot 的餘額有沒有增加，交易紀錄裡有沒有這筆入帳。金額對、紀錄在，這筆測試就成功了；接著用同一個地址和網路，把剩下的提過來。",
+   "display_sub": "冷錢包餘額與紀錄確認",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "冷錢包餘額與紀錄確認"
+  },
+  {
+   "id": "b052",
+   "speaker": "cat",
+   "tts": "驗證在自己手上，最後一招：冷錢包餘額對了還不夠，你要知道這筆幣的鑰匙在你的卡片和助記詞裡，不在交易所。交易所倒了、帳號被鎖了，這筆幣都不受影響，這才是搬家的意義。",
+   "display_sub": "鑰匙在自己手上，才算搬完",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "compare",
+   "rows": [],
+   "title": "搬進冷錢包的意義",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準",
+   "cols": [
+    {
+     "head": "放交易所",
+     "lines": [
+      "鑰匙在平台手上",
+      "平台出事要排隊",
+      "帳號被鎖提不了"
+     ]
+    },
+    {
+     "head": "放冷錢包 ✓",
+     "lines": [
+      "鑰匙在自己手上",
+      "平台出事不受影響",
+      "助記詞保管好就能用"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b053",
+   "speaker": "cat",
+   "tts": "區塊瀏覽器上看三個欄位就夠：交易狀態是不是已確認、確認數多少、收款地址是不是你的冷錢包地址。三個都對，這筆就真的在區塊鏈上成立了。",
+   "display_sub": "瀏覽器看三欄位",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "狀態：已確認",
+    "確認數：持續增加",
+    "收款地址：你的冷錢包地址",
+    "金額：和提幣紀錄一致"
+   ],
+   "title": "TXID 查詢看什麼",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b054",
+   "speaker": "dog",
+   "tts": "比特汪總結這一趟：交易所那邊看狀態，區塊鏈那邊看 TXID，冷錢包這邊看餘額。三邊都對上，才叫完成；只有一邊說好了，都不算。",
+   "display_sub": "三邊對上才算完成",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "三邊對上才算完成"
+  },
+  {
+   "id": "b055",
+   "speaker": "dog",
+   "tts": "第七步，老莫避雷和檢查點。前面是步驟，這一步是把最容易出事的地方再釘一次。",
+   "display_sub": "STEP 7 避雷與檢查點",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "chapter_divider",
+   "chapter": "STEP 7 避雷、檢查點",
+   "ch_num": "STEP 7",
+   "ch_title": "避雷、檢查點",
+   "ch_subtitle": "STEP 7 避雷與檢查點",
+   "progress_frac": 1.0
+  },
+  {
+   "id": "b056",
+   "speaker": "laomo",
+   "tts": "老莫避雷第一條：地址是這趟的命。複製貼上之後，前四碼後四碼對著冷錢包畫面唸出來，有一碼不對就重來。剪貼簿被換地址這種事，真的發生過。",
+   "display_sub": "老莫避雷：地址核對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "地址貼上後核對前後碼",
+    "網路只選比特幣主網",
+    "先小額測試再大額",
+    "TXID 查確認數",
+    "助記詞永遠不外洩"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b057",
+   "speaker": "laomo",
+   "tts": "第二條：網路只選比特幣主網。看到別條鏈費用便宜就心動，是新手最貴的學費。冷錢包的 BTC 地址，只收比特幣主網送來的幣。",
+   "display_sub": "老莫避雷：只選主網",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "地址貼上後核對前後碼",
+    "網路只選比特幣主網",
+    "先小額測試再大額",
+    "TXID 查確認數",
+    "助記詞永遠不外洩"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b058",
+   "speaker": "laomo",
+   "tts": "第三條：先小額測試再大額。新地址、新錢包、第一次操作，全部先測試。測試成功再放大，順序不要顛倒，也不要因為趕時間跳過。",
+   "display_sub": "老莫避雷：小額測試",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "地址貼上後核對前後碼",
+    "網路只選比特幣主網",
+    "先小額測試再大額",
+    "TXID 查確認數",
+    "助記詞永遠不外洩"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b059",
+   "speaker": "laomo",
+   "tts": "第四條：送出後用 TXID 查確認數，不要只聽別人說到帳了。公開帳本自己查，確認數往上加，心裡才踏實；冷錢包餘額和紀錄也要對上。",
+   "display_sub": "老莫避雷：TXID 查詢",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "地址貼上後核對前後碼",
+    "網路只選比特幣主網",
+    "先小額測試再大額",
+    "TXID 查確認數",
+    "助記詞永遠不外洩"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b060",
+   "speaker": "laomo",
+   "tts": "第五條：地址可以給別人看，助記詞永遠不行。有人說要幫你查帳、要你輸入助記詞或驗證碼，一律是詐騙，直接關掉，不要回話。",
+   "display_sub": "老莫避雷：助記詞不外洩",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "laomo_desk",
+   "bullets": [
+    "地址貼上後核對前後碼",
+    "網路只選比特幣主網",
+    "先小額測試再大額",
+    "TXID 查確認數",
+    "助記詞永遠不外洩"
+   ],
+   "active_idx": 4
+  },
+  {
+   "id": "b061",
+   "speaker": "cat",
+   "tts": "還有一個隱私提醒：同一個地址重複用，別人就能從公開帳本把你的收款紀錄串起來。冷錢包每次接收可以產生新地址，長期收款建議用新地址，舊地址的幣不會不見。",
+   "display_sub": "地址重用有隱私風險",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "rows",
+   "rows": [
+    "公開帳本查得到收款紀錄",
+    "同地址重用容易被串聯",
+    "每次接收可用新地址",
+    "舊地址的幣不會不見"
+   ],
+   "title": "隱私提醒：地址不要一直重用",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b062",
+   "speaker": "dog",
+   "tts": "轉錯的後果再講一次：地址錯了、網路錯了，區塊鏈沒有客服、沒有撤回鍵，幣送出去就追不回來。這不是嚇你，是叫你把核對的時間花在送出之前。",
+   "display_sub": "轉錯不可逆，沒有撤回鍵",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "info_card",
+   "variant": "danger",
+   "rows": [
+    "區塊鏈沒有撤回鍵",
+    "地址錯／網路錯都難追回",
+    "核對花在送出之前",
+    "慢，就是快"
+   ],
+   "title": "不可逆：送出前核對完",
+   "subtitle": "OKX／CoolWallet 官方頁面查證 · 2026-12-23 · 以你當下頁面為準"
+  },
+  {
+   "id": "b063",
+   "speaker": "cat",
+   "tts": "檢查點一，地址對：開頭 bc1p，前四碼後四碼和冷錢包畫面完全一致，貼上後有再核對一次。",
+   "display_sub": "檢查點 1 地址對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "地址對：bc1p 開頭，前後碼核對一致",
+    "網路對：比特幣主網，不是其他鏈",
+    "測試過：小額先到帳，再提剩下的",
+    "查得到：TXID 確認數增加，冷錢包餘額對上"
+   ],
+   "active_idx": 0
+  },
+  {
+   "id": "b064",
+   "speaker": "dog",
+   "tts": "檢查點二，網路對：選的是比特幣主網，不是 BEP20 或其他便宜的鏈，送出前有再看一次。",
+   "display_sub": "檢查點 2 網路對",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "地址對：bc1p 開頭，前後碼核對一致",
+    "網路對：比特幣主網，不是其他鏈",
+    "測試過：小額先到帳，再提剩下的",
+    "查得到：TXID 確認數增加，冷錢包餘額對上"
+   ],
+   "active_idx": 1
+  },
+  {
+   "id": "b065",
+   "speaker": "cat",
+   "tts": "檢查點三，測試過：小額先提、先到帳，確認沒問題才用同地址同網路提剩下的。",
+   "display_sub": "檢查點 3 小額測試",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "地址對：bc1p 開頭，前後碼核對一致",
+    "網路對：比特幣主網，不是其他鏈",
+    "測試過：小額先到帳，再提剩下的",
+    "查得到：TXID 確認數增加，冷錢包餘額對上"
+   ],
+   "active_idx": 2
+  },
+  {
+   "id": "b066",
+   "speaker": "dog",
+   "tts": "檢查點四，查得到：TXID 在區塊瀏覽器查得到、確認數往上加，冷錢包餘額和入帳紀錄都對上。四項全勾，比特幣就真的在自己手上了。",
+   "display_sub": "檢查點 4 TXID 與餘額",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "checklist",
+   "items": [
+    "地址對：bc1p 開頭，前後碼核對一致",
+    "網路對：比特幣主網，不是其他鏈",
+    "測試過：小額先到帳，再提剩下的",
+    "查得到：TXID 確認數增加，冷錢包餘額對上"
+   ],
+   "active_idx": 3
+  },
+  {
+   "id": "b067",
+   "speaker": "cat",
+   "tts": "複習三重點：第一，先拿冷錢包地址，貼上後核對前後碼；第二，網路只選比特幣主網，先小額測試；第三，送出後用 TXID 查確認，冷錢包餘額對上才算完成。",
+   "display_sub": "複習三重點",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "複習三重點"
+  },
+  {
+   "id": "b068",
+   "speaker": "dog",
+   "tts": "你卡在哪一步？留言告訴我們，地址、網路還是費用看不懂都可以問。覺得這堂把提幣講清楚了，訂閱幣圈報報，陪你把比特幣穩穩搬回自己手上。",
+   "display_sub": "留言提問＋訂閱",
+   "source_url": null,
+   "ui_image": null,
+   "shot_type": "vtuber",
+   "framing": "dual",
+   "emotion": "explain",
+   "headline": "留言提問＋訂閱"
+  }
+ ]
+}
