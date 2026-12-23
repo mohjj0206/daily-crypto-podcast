@@ -586,8 +586,12 @@ def render_short_video(sdata, mdata, config, *, dependencies):
         )
 
     short_highlight_state = {"remaining": 4}
+    _slide_ctx = "。".join(
+        str(d.get("slide_title") or "") for d in (sdata.get("slide_news_details") or [])
+        if isinstance(d, dict) and d.get("slide_title"))
     short_beats = build_short_beats(
-        headline_for_short, short_core_conflict, short_summary,
+        headline_for_short, short_core_conflict,
+        _slide_ctx or short_summary,
         "想看完整推演，請看今天的正片，順手訂閱",
         total_duration=short_audio_duration,
         cta_seconds=6.0,
@@ -637,7 +641,7 @@ def render_short_video(sdata, mdata, config, *, dependencies):
     # 寫入 stage class 實際影響面板位置，並記入歷史避開近集。
     try:
         from media.shorts_layout import choose_shorts_layout
-        from media.presentation_capability import load_line_history
+        from media.material_system import load_line_history
         _kind = ("data" if any(c.isdigit() for c in headline_for_short)
                  else "story" if any(w in headline_for_short for w in
                       ("故事", "人生", "日常", "經歷", "回憶"))
@@ -919,7 +923,7 @@ body {{
      深色半透明卡 rgba(5,12,25,.76) 是亮度塌陷主因之一；淺卡＋深藍字
      對比 >10:1，B-roll 深淺未知時也保證卡片區亮度與可讀性。 */
   border-radius:22px !important; color:#12263F !important; background:rgba(233,239,247,.95) !important;
-  font-size:56px !important; font-weight:900 !important; line-height:1.5 !important;
+  font-size:64px !important; font-weight:900 !important; line-height:1.45 !important;
   text-align:left !important; text-shadow:none !important;
   opacity:0 !important; visibility:hidden !important; transform:scale(.97) !important;
   transition:opacity .32s ease,transform .32s ease,visibility .32s ease !important;
@@ -935,7 +939,7 @@ body {{
   flex:0 0 56px; display:grid; place-items:center; width:56px; height:56px;
   border-radius:50%; color:#07101f; background:#fbbf24; font-size:22px; font-weight:950;
 }}
-.short-stage .beat-copy {{ display:block; min-width:0; word-break:break-all; overflow-wrap:break-word; line-break:strict; }}
+.short-stage .beat-copy {{ display:block; min-width:0; word-break:keep-all; overflow-wrap:normal; line-break:strict; }}
 .short-stage .symbol {{ word-break:keep-all !important; overflow-wrap:normal !important; line-break:strict !important; }}
 .short-stage .points li[data-beat="hook"] .beat-index {{ background:#38bdf8; }}
 .short-stage .points li[data-beat="conflict"] .beat-index {{ background:#fb7185; }}
