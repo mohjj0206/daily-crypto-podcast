@@ -185,6 +185,7 @@ jobs:
           BOOK_DEEP_DIVE_EPISODE_ID: ${{ steps.resolve_episode.outputs.episode_id }}
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || inputs.target_minutes == '35' && '2100' || inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
+          BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND: '4.92'
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -202,6 +203,7 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'false'
           BOOK_DEEP_DIVE_TARGET_MINUTES: ${{ inputs.target_minutes }}
           BOOK_DEEP_DIVE_TARGET_DURATION_SECONDS: ${{ inputs.target_minutes == '40' && '2400' || inputs.target_minutes == '35' && '2100' || inputs.target_minutes == '20' && '1200' || inputs.target_minutes == '16' && '960' || '900' }}
+          BOOK_DEEP_DIVE_ESTIMATED_CHARS_PER_SECOND: '4.92'
           BOOK_DEEP_DIVE_MIN_DURATION_SECONDS: ${{ steps.resolve_episode.outputs.min_duration_seconds }}
           BOOK_DEEP_DIVE_MIN_SPEECH_SECONDS: ${{ steps.resolve_episode.outputs.min_speech_seconds }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
