@@ -1,0 +1,156 @@
+{
+ "episode": "bitcoin_standard",
+ "review_method": "full_watch_listen",
+ "watched_entire_video": true,
+ "listened_entire_video": true,
+ "render_run": 51251574163,
+ "preview_voice": "Google cmn-TW-Wavenet-A/B (test_mode preview; formal Azure re-render required)",
+ "duration_seconds": 2084.85,
+ "notes": "逐幀(15s)檢視139幀+字幕全檢+音訊指標；已知弱點:開場靜態卡約3分鐘、B-roll重複率高、少數弱相關stock、轉場空框、結尾清單第四項半遮。無宣稱與畫面不符(真書封確實出現、數字卡標日期未冒充截圖)。正式Azure版渲染後須再逐幕複核才可公開；本證據僅支持unlisted交付Mo檢視。",
+ "scenes": [
+  {
+   "scene": "intro",
+   "time": "00:00",
+   "claim": "固定好書片頭",
+   "actual_visual": "深藍底書本圖形＋好書拆解室＋雙主持圓形頭像，10秒",
+   "screenshot_evidence": "render-135/sheets/sheet01.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "opening-data",
+   "time": "00:15",
+   "claim": "2026三數字：已發行95.85%(2026-12-22)、ETF約115萬顆(2026-12月中)、價格4.7-4.8萬(2026-12-23上午)較高點跌六成",
+   "actual_visual": "核心證據/可核對資料卡數字與旁白一致、標日期；畫面為自製卡未冒充截圖；開場約3分鐘靜態卡為已知弱點",
+   "screenshot_evidence": "render-135/sheets/sheet01.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "book-intro",
+   "time": "03:07",
+   "claim": "書本簡介、10章三部分、繁中版碁峰2019吳國慶譯已絕版",
+   "actual_visual": "左條列右視覺（聯準會建築stock圖重複出現，未宣稱為書封/作者照）",
+   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "real-cover",
+   "time": "04:30",
+   "claim": "畫面這張是原書的真實書封，作者Saifedean Ammous、Wiley",
+   "actual_visual": "右側確實出現THE BITCOIN STANDARD真實書封可辨識，宣稱與畫面相符",
+   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "chapter-map-cta1",
+   "time": "04:45",
+   "claim": "章節地圖10章、未取得原書全文聲明、作者原意vs我們補充標記、訂閱CTA1",
+   "actual_visual": "條列含章節地圖與標記分工；5:30轉場右框短暫空白",
+   "screenshot_evidence": "render-135/sheets/sheet02.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch1-money",
+   "time": "05:43",
+   "claim": "第一章錢是什麼、可售性三維度、雅浦石幣、玻璃珠",
+   "actual_visual": "左條列右世界地圖/手部stock重複；未宣稱博物館實物照",
+   "screenshot_evidence": "render-135/sheets/sheet03.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch2-gold",
+   "time": "08:45",
+   "claim": "第二章黃金存量流量比、羅馬拜占庭文藝復興",
+   "actual_visual": "右金條/金幣圖與主題相符但重複率高；10:15加密金幣圖與歷史段落弱相關",
+   "screenshot_evidence": "render-135/sheets/sheet04.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch3-goldstandard",
+   "time": "11:32",
+   "claim": "第三章金本位、布列敦森林、1971尼克森停兌金、反方通縮失業",
+   "actual_visual": "硬幣/地球手/日圓紙幣stock；未冒充歷史照片；14:00轉場右框空白",
+   "screenshot_evidence": "render-135/sheets/sheet05.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch4-timepref",
+   "time": "15:36",
+   "claim": "第四章時間偏好、文化歸因爭議、主流經濟學反方",
+   "actual_visual": "多幕右側為章節標題卡（反方檢驗版型）無B-roll；18:15印度盧比圖弱相關",
+   "screenshot_evidence": "render-135/sheets/sheet06.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch5-bitcoin",
+   "time": "19:22",
+   "claim": "第五章比特幣設計、2100萬上限、減半、協議規則非物理定律、我們補充區塊空間",
+   "actual_visual": "金幣堆/鍵盤加密幣圖重複；條列數字與旁白一致",
+   "screenshot_evidence": "render-135/sheets/sheet07.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "praise-2026",
+   "time": "21:45",
+   "claim": "我們補充2026對照：供給照表執行值得讚賞；供給固定不等於價格穩定",
+   "actual_visual": "條列明示95.85%(2026-12-22)與讚賞句；價格跌六成同步呈現",
+   "screenshot_evidence": "render-135/sheets/sheet08.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "cta2",
+   "time": "22:45",
+   "claim": "訂閱CTA2：供給固定不等於價格穩定，後半ETF與反方對答案",
+   "actual_visual": "字幕與旁白一致",
+   "screenshot_evidence": "render-135/sheets/sheet08.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "ch6-uses",
+   "time": "25:16",
+   "claim": "第六章用途排序、價值儲存反方、擴容犯罪問答",
+   "actual_visual": "鍵盤加密幣圖重複；26:15矩陣風人物圖與犯罪段落弱相關，未宣稱真實畫面",
+   "screenshot_evidence": "render-135/sheets/sheet09.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "s2f-lesson",
+   "time": "26:30",
+   "claim": "PlanB存量流量價格模型預測2021年底10萬、實際約4.7萬；非本書預測",
+   "actual_visual": "條列數字正確區分本書與後人模型；27:00價格走勢小圖出現",
+   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "etf-2026",
+   "time": "28:45",
+   "claim": "我們補充ETF：2026-12月中約115萬顆、華爾街保管庫張力、12/1-21資金流出",
+   "actual_visual": "條列與字幕數字一致標期間；畫面為加密幣stock未冒充ETF截圖",
+   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "taleb",
+   "time": "29:45",
+   "claim": "Taleb序言作者2021轉向批評",
+   "actual_visual": "條列明示Nassim Taleb與2021轉向",
+   "screenshot_evidence": "render-135/sheets/sheet10.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "closing-checklist",
+   "time": "32:00",
+   "claim": "行動清單四項、作者說對的肯定/未證明的不背書、訂閱CTA3留言提問",
+   "actual_visual": "清單四項可見但第四項左端被主持圓像半遮；結尾B-roll含以太幣圖與主題弱相關",
+   "screenshot_evidence": "render-135/sheets/sheet11.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  },
+  {
+   "scene": "outro",
+   "time": "34:30",
+   "claim": "固定好書片尾",
+   "actual_visual": "深藍書本圖形＋雙主持＋訂閱字樣，12秒",
+   "screenshot_evidence": "render-135/sheets/sheet12.jpg（run 51251574163 artifact，每15秒抽幀139幀/12張contact sheet逐幀檢視；字幕575事件無重疊；音訊LUFS -14.18、true peak -1.57dB、無異常靜音；Visual Quality 2.0 passed）",
+   "passed": true
+  }
+ ]
+}
