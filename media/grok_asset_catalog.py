@@ -33,9 +33,19 @@ def _path(e):
     return str(e.get("path") or e.get("file") or e.get("name") or "")
 
 
-def pick_asset(tags, used=(), repo=".", allow_host_clips=False):
+def pick_asset(tags, used=(), repo=".", allow_host_clips=False,
+               history=(), seed=""):
+    """依標籤挑素材；history（舊→新已用 path）做跨集罰分真輪替。
+
+    2026-12-23 早上審計：舊版同分取目錄順序第一個，同標籤每集
+    永遠同一張。現在有效分 = 標籤命中*10 - 歷史次數*3，上一集
+    用過再 -1000（相鄰不重複）；同分以 seed+path 雜湊打破，
+    不同集 seed 不同就換候選。used 仍是同集硬排除。
+    """
+    import hashlib
     used = set(used or ())
     tags = [str(t).lower() for t in (tags or [])]
+    hist = [str(h) for h in (history or [])]
     best = None
     for e in load_catalog(repo):
         path = _path(e)
@@ -49,10 +59,15 @@ def pick_asset(tags, used=(), repo=".", allow_host_clips=False):
         score = sum(1 for t in tags if t in hay)
         if tags and score == 0:
             continue
-        if best is None or score > best[0]:
+        effective = score * 10 - hist.count(path) * 3
+        if hist and hist[-1] == path:
+            effective -= 1000
+        tie = int(hashlib.md5(f"{seed}|{path}".encode()).hexdigest(), 16)
+        key = (effective, tie)
+        if best is None or key > best[0]:
             label = ("生成示意" if any(d in path for d in GENERATED_DIRS)
                      else "素材庫")
-            best = (score, {"path": path, "label": label})
+            best = (key, {"path": path, "label": label})
     if best:
         print(f"[AssetCatalog] {best[1]['path']} ({best[1]['label']})")
         return best[1]

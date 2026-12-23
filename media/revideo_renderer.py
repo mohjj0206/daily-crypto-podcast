@@ -150,24 +150,74 @@ def _validate_or_repair_payload(scene_payload, slide_index):
 
 
 
+def _chart_from_cards(cards):
+    """cards 數值合成 chart points（2026-12-23 早上審計）。
+
+    好書/story slides 幾乎不帶 scene.chart，TSX bar 分支永遠進不去；
+    cards 已有真實數值時合成 points（不編造：只用 card 原值）。
+    """
+    points = []
+    for c in cards or []:
+        if not isinstance(c, dict):
+            continue
+        raw = c.get("value", c.get("numeric_value"))
+        try:
+            number = float(str(raw).replace(",", "").replace("%", "").strip())
+        except (TypeError, ValueError):
+            continue
+        if not math.isfinite(number):
+            continue
+        points.append({
+            "label": _text(c.get("label") or c.get("title") or c.get("name"), 28),
+            "value": number,
+            "display": _text(c.get("display") or raw, 24),
+        })
+    if len(points) < 2:
+        return {"unit": "", "points": []}
+    return {"unit": "", "points": points[:5]}
+
+
 def _technique_payload(scene, cards):
     """動態選簡報技巧帶進 Revideo payload（2026-12-23 盤點修復）。
 
     以前 payload 不帶技巧名，54+34 技巧池在好書/story 正式路徑
     完全不參與。現在依 scene 內容組 spec 走 choose_for_line
     （歷史罰分輪替），失敗回空 dict 不擋片。
+    2026-12-23 早上審計：產線不再寫死 "book"（story/beginner
+    各走自己的子集與歷史）；spec 帶真實內文與 is_share/is_trend，
+    overlay 資格與 share/trend 技巧才選得到。
     """
     try:
-        from media.presentation_capability import choose_for_line
+        from media.presentation_capability import (
+            choose_for_line, resolve_story_line)
         series = []
         for c in cards or []:
-            if isinstance(c, dict) and isinstance(c.get("value"), (int, float)):
-                series.append({"label": str(c.get("label") or ""),
-                               "value": c["value"]})
-        spec = {"title_zh": str(scene.get("title") or scene.get("headline") or ""),
+            if not isinstance(c, dict):
+                continue
+            raw = c.get("value", c.get("numeric_value"))
+            try:
+                number = float(str(raw).replace(",", "").replace("%", "").strip())
+            except (TypeError, ValueError):
+                continue
+            item = {"label": str(c.get("label") or c.get("title") or ""),
+                    "value": number}
+            if c.get("time") or c.get("date"):
+                item["time_label"] = str(c.get("time") or c.get("date"))
+            series.append(item)
+        title = str(scene.get("title") or scene.get("headline") or "")
+        body_text = _text(scene.get("body") or scene.get("summary")
+                          or scene.get("lines") or scene.get("highlights"), 400)
+        spec = {"title_zh": title,
+                "text": body_text or title,
                 "series": series,
-                "events": scene.get("events") or []}
-        pick = choose_for_line("book", spec)
+                "events": scene.get("events") or [],
+                "is_share": "%" in title or any(
+                    "%" in str(c.get("value") or "") for c in (cards or [])
+                    if isinstance(c, dict)),
+                "is_trend": len(series) >= 3 and all(
+                    item.get("time_label") for item in series)}
+        line = resolve_story_line(scene.get("presentation_line"))
+        pick = choose_for_line(line, spec)
         return {"combo": pick.get("combo", ""),
                 "chartType": pick.get("chart_type", ""),
                 "layout": pick.get("layout", ""),
@@ -273,7 +323,9 @@ def _scene_payload(scene, duration, media_path=None, reveal_seconds=None, media_
         ),
         "supporting": _items(supporting_source, 4),
         "cards": _items(cards),
-        "chart": _chart_payload(scene.get("chart")),
+        "chart": (_chart_payload(scene.get("chart"))
+                  if _chart_payload(scene.get("chart"))["points"]
+                  else _chart_from_cards(cards)),
         "technique": _technique_payload(scene, cards),
         "steps": _items(steps),
         "events": _items(events),

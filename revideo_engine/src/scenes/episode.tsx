@@ -93,6 +93,12 @@ type ScenePayload = {
   // 沒有 B-roll，卡片用較亮底色 #3a4f6e 取代深色卡片，平均亮度拉回 40 以上。
   brightCard?: boolean;
   overlay?: OverlayPlan | null;
+  // 簡報技巧（media/revideo_renderer._technique_payload 依內容+歷史
+  // 罰分選）：2026-12-23 早上審計前 payload 帶了但 TSX 從未讀，
+  // 選了畫不出來。chartType 決定原生數據幕的繪製分支，
+  // overlayTechniques 決定強調色。
+  technique?: {combo?: string; chartType?: string; layout?: string;
+    overlayTechniques?: string[]};
 };
 // Rect 與 Txt 都具備的動畫介面；用結構型別避免聯集型別無法呼叫 signal 的問題。
 type TimingFn = (value: number) => number;
@@ -212,7 +218,38 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
   const variables = useScene().variables;
   const scene = variables.get<ScenePayload>('scene', {})();
   const duration = Math.max(1 / 30, Number(variables.get<number>('duration', 12)()));
-  const layout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  const sceneLayout = clean(scene.layout || 'evidence', 32).toLowerCase();
+  // 技巧真繪製：原生幕且資料齊備時，chartType 映射到對應繪製分支
+  // （bar/metric/timeline/process/comparison/evidence），不再永遠
+  // 照 scene 寫死的 layout 畫同一種。資料不齊就退回 sceneLayout，
+  // 不硬畫空圖。B-roll/圖表圖片幕不套（素材本身即版面）。
+  const techniqueChart = clean(scene.technique?.chartType || '', 48).toLowerCase();
+  const techniqueLayoutMap: Record<string, string> = {
+    bar_compare: 'bar', column_compare: 'bar', waterfall: 'bar',
+    mini_bars_array: 'bar', heatmap_tiles: 'bar', ranking_list: 'bar',
+    share_bar: 'bar', candlestick: 'bar', line_trend: 'bar',
+    area_stack: 'bar', scatter: 'bar', radar: 'bar', funnel: 'bar',
+    number_impact: 'metric', bignum_cards: 'metric', gauge_arc: 'metric',
+    index_gauge: 'metric', progress_ring: 'metric', thermometer: 'metric',
+    price_change: 'metric', donut_share: 'metric', pie_chart: 'metric',
+    timeline_events: 'timeline', milestone_steps: 'process',
+    flow_arrows: 'process', checklist_card: 'process',
+    vs_cards: 'comparison', quote_card: 'evidence',
+    headline_card: 'evidence', news_card: 'evidence',
+    section_title: 'evidence', full_bigtext: 'evidence',
+    countdown_card: 'evidence', translucent_card: 'evidence',
+  };
+  const techniqueLayout = techniqueLayoutMap[techniqueChart] || '';
+  const techniqueDataReady =
+    techniqueLayout === 'bar' ? ((scene.chart?.points?.length || 0) >= 2 || (scene.cards?.length || 0) >= 2)
+    : techniqueLayout === 'metric' ? (scene.cards?.length || 0) >= 1
+    : techniqueLayout === 'timeline' ? ((scene.events?.length || 0) >= 2 || (scene.steps?.length || 0) >= 2)
+    : techniqueLayout === 'process' ? ((scene.steps?.length || 0) >= 2 || (scene.events?.length || 0) >= 2)
+    : techniqueLayout === 'comparison' ? ((scene.left?.length || 0) >= 1 && (scene.right?.length || 0) >= 1)
+    : techniqueLayout === 'evidence';
+  const layout = (scene.mediaRole === 'native' && techniqueLayout && techniqueDataReady)
+    ? techniqueLayout : sceneLayout;
+  const overlayTechnique = clean((scene.technique?.overlayTechniques || [])[0] || '', 64);
   const title = clean(scene.title || '本集重點', 48);
   // 標題字級下限 42px（第五輪）：長標題舊版縮到 36px，是 run 49108840641
   // 實測 28–32px 小字的來源之一。42px × 2 行可容 48 字標題上限。
@@ -227,11 +264,17 @@ export default makeScene2D('幣看深潛動態分鏡', function* (view) {
         : visualBeat === 'mechanism_reveal' ? 0.92
           : visualBeat === 'evidence_reveal' ? 0.96
             : visualBeat === 'cinematic_payoff' ? 0.88 : 0.94;
-  const roleAccent = role === 'tension' || role === 'counterpoint'
+  const baseRoleAccent = role === 'tension' || role === 'counterpoint'
     ? '#e77d67'
     : role === 'mechanism' || role === 'evidence'
       ? '#39c6b0'
       : '#e7b65c';
+  // overlay 技巧真繪製（強調色輪替）：不同 overlay 技巧給不同強調色，
+  // 跨集隨技巧輪替而換色；卡片頂條/柱色/標籤色都吃 roleAccent。
+  const overlayAccentPalette = ['#e7b65c', '#39c6b0', '#e77d67', '#7ab8e7', '#b48ce7', '#e78cc0'];
+  const roleAccent = overlayTechnique
+    ? overlayAccentPalette[[...overlayTechnique].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % overlayAccentPalette.length]
+    : baseRoleAccent;
   // 亮底卡片（brightCard）上的 metric 數值文字色：原金／青／紅在 #3a4f6e
   // 亮底對比不足（金 4.46／青 3.91／紅 2.98，低於 4.5），改用同色系較淺版
   // （金 5.62／青 5.34／紅 5.53）；卡片描邊／頂條仍用原 accent（裝飾，不驗對比）。
