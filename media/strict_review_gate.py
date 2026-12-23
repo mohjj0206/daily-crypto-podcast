@@ -220,7 +220,10 @@ def resolve_evidence(value, base_dir: str = ""):
 def strict_review_reasons(*, scenes=None, evidence=None,
                           pipeline: str = "") -> list[str]:
     """宣稱核對＋證據清單的全部理由。"""
+    ev_scenes = evidence.get("scenes") if isinstance(evidence, dict) else None
     return (scene_claim_reasons(scenes, pipeline)
+            + duplicate_asset_reasons(scenes, pipeline)
+            + duplicate_asset_reasons(ev_scenes, pipeline+"-evidence")
             + evidence_reasons(evidence))
 
 
@@ -236,7 +239,7 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
     claim_mismatch = any(
-        reason.startswith("claim_vs_visual_mismatch") for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -255,7 +258,34 @@ def bundle_block_reasons(bundle, privacy: str,
         bundle.get("strict_review_evidence")
         or bundle.get("strict_review_evidence_path"), base_dir)
     reasons += evidence_reasons(evidence)
+    if isinstance(evidence, dict):
+        reasons += duplicate_asset_reasons(evidence.get("scenes"), "bundle-evidence")
     scenes = (bundle.get("scene_claims") or bundle.get("scenes")
               or bundle.get("assets"))
     reasons += scene_claim_reasons(scenes, "bundle")
+    reasons += duplicate_asset_reasons(scenes, "bundle")
+    return reasons
+
+# 同片素材不重複（Mo 2026-12-23 19:46 CST）：同一影片相同素材不得用兩次以上。
+_ASSET_ID_KEYS = ("asset_id","material_id","asset_path","material_path","image_path","video_path","file_path","filename","asset_url","material_url","source_url","material_source","asset_source_id")
+_EXEMPT_MARKERS = ("intro","outro","host_library","channel_branding","logo","subtitle")
+def _asset_identity(scene):
+    if not isinstance(scene, dict): return ""
+    sources=[scene]+[scene[k] for k in ("asset","material","visual","media") if isinstance(scene.get(k),dict)]
+    for s in sources:
+        for k in _ASSET_ID_KEYS:
+            v=str(s.get(k) or "").strip()
+            if v: return v
+    for k in ("asset","material"):
+        if isinstance(scene.get(k),str) and scene[k].strip(): return scene[k].strip()
+    return ""
+def duplicate_asset_reasons(scenes, pipeline=""):
+    seen={}; reasons=[]
+    for i,scene in enumerate(scenes or []):
+        ident=_asset_identity(scene)
+        if not ident or any(m in ident.lower() for m in _EXEMPT_MARKERS): continue
+        key=ident.lower().split("?")[0].rstrip("/")
+        if key in seen:
+            reasons.append(f"duplicate_asset_in_video:{pipeline or 'scene'}[{seen[key]}]+[{i}]:相同素材重複使用兩次以上:{ident}（Mo 2026-12-23同片素材不重複，不合格重做）")
+        else: seen[key]=i
     return reasons
