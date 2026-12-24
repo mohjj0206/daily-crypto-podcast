@@ -247,6 +247,42 @@ class OrchestratorGateTests(unittest.TestCase):
                     RuntimeError, "strict_review_evidence_missing"):
                 require_publish_ready(path, pipeline="daily")
 
+    def test_unlisted_review_upload_exempts_missing_evidence(self):
+        # 2026-12-25 日報 run 51666107192：主片渲染完成、唯一 hard
+        # failure 是證據缺失，unlisted 驗收上傳被擋＝死結（證據是
+        # 審查驗收片之後才產生的）。不公開放行，公開照擋。
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "qa.json")
+            update_production_qa_report(
+                _write_manifest(directory, _clean_manifest()),
+                output_path=report_path,
+                integrity_path=os.path.join(directory, "missing.json"))
+            require_publish_ready(report_path, pipeline="daily",
+                                  privacy_status="unlisted")
+            require_publish_ready(report_path, pipeline="daily",
+                                  privacy_status="private")
+            with self.assertRaises(RuntimeError):
+                require_publish_ready(report_path, pipeline="daily",
+                                      privacy_status="public")
+            # 未指定 privacy 且環境未設＝fail-closed 當 public。
+            with mock.patch.dict(os.environ, {}, clear=True):
+                with self.assertRaises(RuntimeError):
+                    require_publish_ready(report_path, pipeline="daily")
+
+    def test_claim_mismatch_blocks_even_unlisted_review_upload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report_path = os.path.join(directory, "qa.json")
+            update_production_qa_report(
+                _write_manifest(directory, _clean_manifest(
+                    strict_review_evidence=GOOD_EVIDENCE,
+                    scene_claims=[LESSON4_STOCK_SCENE])),
+                output_path=report_path,
+                integrity_path=os.path.join(directory, "missing.json"))
+            with self.assertRaises(RuntimeError):
+                require_publish_ready(report_path, pipeline="daily",
+                                      privacy_status="unlisted")
+
+
 
 if __name__ == "__main__":
     unittest.main()
