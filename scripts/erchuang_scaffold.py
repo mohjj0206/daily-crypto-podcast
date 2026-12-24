@@ -50,7 +50,7 @@ def scaffold(spec, out_root="episodes"):
 if __name__ == "__main__":
     print(scaffold(json.load(open(sys.argv[1]))))
 
-BANNED_WORDS = ["拆解"]  # Mo 2026-12-24 23:55: 只是分享與討論,不說拆解
+BANNED_WORDS = ["拆解", "我們沒這麼偉大", "沒這麼偉大"]  # Mo 23:55分享討論;12-25討論用語零外露
 CARD_FPS = 30  # 圖卡動畫30fps連續不跳格
 def validate_style(scenes):
     # 言選解讀融合: 開場->判斷一/二...編號章節->這些說法能信嗎查核->結尾
@@ -60,4 +60,11 @@ def validate_style(scenes):
     for s in scenes:
         for w in BANNED_WORDS:
             assert w not in str(s), f"禁用措辭 {w} in {s[0]}"
+    # Mo 12-25: 訪談前先講重點, 評論引用關鍵句回應, 字幕逐句連續對位
+    for i, s in enumerate(scenes):
+        if s[1] == "I":
+            assert i > 0 and "先聽重點" in str(scenes[i-1][2]), f"{s[0]} 訪談前須有先聽重點幕"
+            assert "「" in str(s[5][3]), f"{s[0]} 評論須引用他剛說的關鍵句"
+            subs = s[5][2]
+            assert all(abs(subs[j+1][0] - subs[j][1]) < 0.01 for j in range(len(subs)-1)), f"{s[0]} 字幕須逐句連續對位"
     return True
