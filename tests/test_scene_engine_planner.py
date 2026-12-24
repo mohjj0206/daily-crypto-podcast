@@ -217,3 +217,45 @@ def test_source_note_audience_wording():
         {"source_note": "CoinGecko"}) == "來源：CoinGecko"
     assert audience_source_note(
         {"source_note": "來源：美國勞工部"}) == "來源：美國勞工部"
+
+
+def _library_items(tmp_path, items):
+    scene_dir = tmp_path / "assets" / "scene_library"
+    scene_dir.mkdir(parents=True)
+    (scene_dir / "manifest.json").write_text(
+        json.dumps({"schema_version": 1, "items": items}, ensure_ascii=False),
+        encoding="utf-8")
+    return load_library(tmp_path)
+
+
+def test_single_category_zero_keyword_asset_not_assigned(tmp_path):
+    # 合理性（Mo 2026-12-24）：單類別重疊＋關鍵字零命中＝泛配
+    # （紡織廠配 PCE 形狀，2026-12-23 scene28），降級圖卡不硬湊。
+    lib = _library_items(tmp_path, [
+        {"id": "saylor_photo", "type": "photo", "file": "saylor.jpg",
+         "title_zh": "塞勒", "keywords": ["塞勒"], "entities": ["塞勒"],
+         "pinned": True},
+        {"id": "textile_factory", "type": "photo", "file": "textile.jpg",
+         "title_zh": "紡織廠", "keywords": ["紡織廠", "織布機"],
+         "entities": [], "categories": ["central_bank"]},
+    ])
+    result = plan_episode(
+        [_seg("塞勒宣布再次增持比特幣"),
+         _seg("今晚公布物價指數，市場屏息等待結果")], lib)
+    assert result["scenes"][1]["asset_id"] != "textile_factory"
+
+
+def test_two_category_zero_keyword_asset_still_assignable(tmp_path):
+    # 零關鍵字但兩類別同主題重疊＝合理同主題 B-roll，不誤擋。
+    lib = _library_items(tmp_path, [
+        {"id": "saylor_photo", "type": "photo", "file": "saylor.jpg",
+         "title_zh": "塞勒", "keywords": ["塞勒"], "entities": ["塞勒"],
+         "pinned": True},
+        {"id": "gov_building", "type": "photo", "file": "gov.jpg",
+         "title_zh": "政府大樓", "keywords": ["石柱大樓"],
+         "entities": [], "categories": ["central_bank", "regulation_us"]},
+    ])
+    result = plan_episode(
+        [_seg("塞勒宣布再次增持比特幣"),
+         _seg("今晚公布物價指數，委員會也同步開會討論")], lib)
+    assert result["scenes"][1]["asset_id"] == "gov_building"
