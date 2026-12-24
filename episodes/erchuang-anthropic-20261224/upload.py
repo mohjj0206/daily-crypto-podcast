@@ -11,12 +11,12 @@ for m in meta:
         seen.add(m["chapter"]); s = int(m["start"])
         chapters.append(f"{s//60}:{s%60:02d} {m['chapter']}")
 desc = ("Anthropic 用 AI 寫了 541 頁格密碼論文，格密碼攻擊成本高到「2^1000 次量子運算還不夠」——但那筆帳不是比特幣的，比特幣被攻破了嗎？"
-        "三週後 222 篇未打磨的密碼學粗略筆記（rough notes、as-is、無保證，非正式論文、未背書比特幣安全）又幫比特幣抗量子設計挑出三處邊界問題。幣圈報報拿兩份原文逐句查核：好消息是真的，但存量舊幣那個洞還沒補。\n\n"
+        "三週後 222 篇未打磨的密碼學粗略筆記（rough notes、as-is、無保證，非正式論文、未背書比特幣安全）又幫比特幣抗量子設計挑出三處邊界問題。幣圈報報整理公開訪談與兩份原文，和大家分享討論：好消息是真的，但存量舊幣那個洞還沒補。\n\n"
         "章節：\n" + "\n".join(chapters) + "\n\n來源：\n"
         "- 鉅亨號／ChainCatcher《Claude 撰寫540頁格密碼論文：比特幣並未遭攻破，但安全預期已被重新評估》https://hao.cnyes.com/post/281128\n"
         "- 原片訪談 Dario Amodei × Cleo Abram（2026-12-17）節錄 35:46、41:14、42:54、44:26、46:37、47:31 https://www.youtube.com/watch?v=GZ5yON9Bhpk\n"
         "- 鉅亨網《Claude凌晨開源222篇密碼學筆記，比特幣、ZEC暴力拉升，市場哪些傳言是錯的？》https://news.cnyes.com/news/id/6702304\n\n"
-        "畫面證據卡為自製引文卡（非截圖），原文與頻道立場分開標示。本片為資訊整理與評論，非投資建議。\n\n"
+        "主要資料來源：\n- Anthropic 格密碼論文（2026-11-30，541頁）與 CIRG 評估，經鉅亨號／ChainCatcher 報導\n- Anthropic crypto-notes 222篇粗略筆記（2026-12-22），經鉅亨網報導\n- Dario Amodei × Cleo Abram 公開訪談（2026-12-17）\n\n本片內容整理自公開節目、新聞報導與公開資料；片中說法為受訪者與原文作者的說法，不代表已經查證；畫面證據卡為自製引文卡（非截圖），原文與頻道分享討論分開標示。不構成任何投資建議。如有錯誤或疏漏，歡迎在留言區指正。\n\n"
         "#比特幣 #Anthropic #量子計算 #密碼學 #後量子密碼")
 yt = youtube_uploader.build_youtube_client()
 main_id = youtube_uploader._insert_video(
@@ -26,7 +26,7 @@ main_id = youtube_uploader._insert_video(
     "二創主片", privacy_status="unlisted")
 print("MAIN", main_id)
 youtube_uploader.upload_thumbnail(yt, main_id, "thumbnail.jpg")
-shorts_desc = f"完整拆解在主片：https://www.youtube.com/watch?v={main_id}\n#比特幣 #Anthropic #量子計算 #密碼學"
+shorts_desc = f"完整分享在主片：https://www.youtube.com/watch?v={main_id}\n#比特幣 #Anthropic #量子計算 #密碼學"
 shorts_id = youtube_uploader._insert_video(
     yt, "shorts-azure.mp4", "2^1000是格密碼的帳，不是比特幣的 #shorts",
     shorts_desc, ["Shorts", "比特幣", "BTC", "Anthropic", "加密貨幣"],
