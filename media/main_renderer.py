@@ -373,20 +373,58 @@ def script_market_numbers_tagged(sdata, mdata=None):
     run 49131675876 教訓：舊版只回裸數字，模板一律當成 24H 漲幅，
     「近30日現貨成交量激增 52.65%」就被四處寫成 BTC 漲幅。
     """
+    # 結構化 facts 優先（2026-12-25 日報）：第一張投影片標題
+    # 「比特幣昨天衝到49,975美元」被正則誤抓成現價，縮圖／說明欄／
+    # hook 卡寫 BTC $49,975（24H +0.00%），口播現價卻是 48,346
+    # ＋2.6%。facts 有 BTC 現價／24 小時漲幅就以它為單一事實來源。
+    _facts = (sdata or {}).get("facts") if isinstance(sdata, dict) else None
+    _fact_price = _fact_pct = None
+    for _fact in _facts or []:
+        if not isinstance(_fact, dict):
+            continue
+        _entity = str(_fact.get("entity") or "")
+        _value = _fact.get("value")
+        if not isinstance(_value, (int, float)) or isinstance(_value, bool):
+            continue
+        if _entity == "BTC現價":
+            _fact_price = float(_value)
+        elif _entity.startswith("BTC") and "24小時漲" in _entity:
+            _fact_pct = float(_value)
+    if _fact_price is not None:
+        from scripts.formatting import PCT_KIND_PRICE_CHANGE_24H, TaggedPercent
+        _tagged = (TaggedPercent(_fact_pct, PCT_KIND_PRICE_CHANGE_24H, "24H")
+                   if _fact_pct is not None else None)
+        _fng = None
+        for _text in _script_search_texts(sdata):
+            _m = _SCRIPT_FNG_RE.search(_text)
+            if _m:
+                try:
+                    _c = int(_m.group(1) or _m.group(2))
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= _c <= 100:
+                    _fng = _c
+                    break
+        return _fact_price, _tagged, _fng
     texts = _script_search_texts(sdata)
     price_value, fng_num = None, None
     price_match = None
     price_text = None
     for text in texts:
-        match = _SCRIPT_PRICE_RE.search(text)
-        if not match:
-            continue
-        try:
-            candidate = float(match.group(1).replace(",", ""))
-        except ValueError:
-            continue
-        price_value, price_match, price_text = candidate, match, text
-        break
+        for match in _SCRIPT_PRICE_RE.finditer(text):
+            # 衝到／摸到／最高／盤中高是高點不是現價，跳過找下一個。
+            _context = text[max(0, match.start() - 6):match.end()]
+            if any(cue in _context for cue in
+                   ("衝到", "摸到", "最高", "盤中高", "高點")):
+                continue
+            try:
+                candidate = float(match.group(1).replace(",", ""))
+            except ValueError:
+                continue
+            price_value, price_match, price_text = candidate, match, text
+            break
+        if price_value is not None:
+            break
     if price_value is None:
         raise RuntimeError(
             "劇本未提供 BTC 現價（Hook／縮圖／首評論無法與口播同步）："
