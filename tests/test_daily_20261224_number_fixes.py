@@ -4,6 +4,7 @@ import unittest
 from media.main_renderer import _SCRIPT_FNG_RE
 from media.scene_engine.numbers import extract_numbers
 from media.thumbnails import _daily_thumb_hook
+from media.v2_overlay import BADGE_SYMBOLS
 
 
 class TestDaily20261224NumberFixes(unittest.TestCase):
@@ -49,6 +50,12 @@ class TestDaily20261224NumberFixes(unittest.TestCase):
         }
         hook = _daily_thumb_hook({}, sdata)
         self.assertNotIn("121億美元選擇權聖誕到期", hook)
+
+
+    def test_badge_symbols_never_numeric(self):
+        # 徽章符號不得是數字，避免被讀成數據值（scene7 綠色「12」）。
+        for sym in BADGE_SYMBOLS.values():
+            self.assertFalse(any(ch.isdigit() for ch in sym), sym)
 
 
 if __name__ == "__main__":
