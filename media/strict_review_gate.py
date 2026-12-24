@@ -317,6 +317,17 @@ def rationality_gate_reasons(scenes, pipeline: str = "") -> list[str]:
         return []
 
 
+def host_clip_gate_reasons(scenes, pipeline: str = "") -> list[str]:
+    """主播片段規則（Mo 2026-12-24 21:11-21:13）：耳朵忽隱忽現隔離、
+    旁白段只准 speaking（閉嘴摸耳機聆聽片段不得配播報聲）、同片
+    主播片段不重複（換偏移也算）、資訊卡來源小字不被圖例遮擋。"""
+    try:
+        from media.host_clip_rules import host_clip_reasons
+        return host_clip_reasons(scenes, pipeline)
+    except Exception as exc:  # fail-closed：檢查壞掉擋交付
+        return [f"host_clip_gate_error:{exc}"]
+
+
 def internal_quality_gate(scenes) -> dict:
     """內部品質門檻：未達標 send_to_mo=False，自己修到達標才送。"""
     try:
@@ -337,6 +348,7 @@ def strict_review_reasons(*, scenes=None, evidence=None,
             + internal_label_reasons(scenes, pipeline)
             + duplicate_on_screen_text_reasons(scenes, pipeline)
             + duplicate_asset_reasons(scenes, pipeline)
+            + host_clip_gate_reasons(scenes, pipeline)
             + duplicate_asset_reasons(ev_scenes, pipeline+"-evidence")
             + evidence_reasons(evidence))
 
@@ -353,7 +365,7 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
     claim_mismatch = any(
-        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text","rationality_")) for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text","rationality_","host_clip_","info_card_source_covered")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -381,6 +393,7 @@ def bundle_block_reasons(bundle, privacy: str,
     reasons += internal_label_reasons(scenes, "bundle")
     reasons += duplicate_on_screen_text_reasons(scenes, "bundle")
     reasons += duplicate_asset_reasons(scenes, "bundle")
+    reasons += host_clip_gate_reasons(scenes, "bundle")
     return reasons
 
 # 同片素材不重複（Mo 2026-12-23 19:46 CST）：同一影片相同素材不得用兩次以上。
