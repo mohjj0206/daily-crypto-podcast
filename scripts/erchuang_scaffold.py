@@ -20,3 +20,13 @@ def scaffold(spec,out_root="episodes"):
     return d
 if __name__=="__main__":
     print(scaffold(json.load(open(sys.argv[1]))))
+
+# 版型策略（Mo 20:19）：先 2-3 種固定共用，OK 再增加；主題邏輯選版型，同版型不連續重複。
+LAYOUTS={"A":"訪談全幅+底部評論穿插","B":"以太喵大隻評論+背景素材","C":"圖卡數字（低頻）"}
+def choose_layout(scene,prev=None):
+    kind,kw,text=scene[1],str(scene[3]),str(scene[4])
+    if kind=="I": want="A"
+    elif kind=="C" or any(k in kw+text for k in ["億","%","美元","筆","頁"]): want="C"
+    else: want="B"
+    if want==prev and want!="A": want="B" if prev!="B" else "C"
+    return want

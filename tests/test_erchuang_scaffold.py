@@ -8,3 +8,9 @@ def test_scaffold_ratios_and_guardrails():
     try:
         scaffold({"slug":"x","guardrails":[],"scenes":[]},tempfile.mkdtemp());assert False
     except AssertionError:pass
+def test_choose_layout_no_consecutive_repeat():
+    from erchuang_scaffold import choose_layout
+    assert choose_layout(["i","I","c","k",""])=="A"
+    assert choose_layout(["s","E","c","數字","漲了10億美元"])=="C"
+    assert choose_layout(["s","E","c","數字","漲了10億美元"],prev="C")=="B"
+    assert choose_layout(["s","E","c","觀點","我認為"])=="B"
