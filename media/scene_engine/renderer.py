@@ -128,8 +128,10 @@ def _text_spec(scene, slide_title):
             _label = str(label)
             if str(meaning).endswith(("跌幅", "漲幅")):
                 _label = _label.lstrip("+-")
-            line = f"{meaning} {_label}"
-            if not is_meaningless_line(line):
+            # 意義已含在標籤內不重複（恐懼貪婪指數 恐懼貪婪指數 10）
+            line = _label if str(_label).startswith(str(meaning)) \
+                else f"{meaning} {_label}"
+            if not is_meaningless_line(line) and line not in lines:
                 lines.append(line)
     # 標題用編輯標題（slide_title），不用素材描述（「手機交易 App：手指
     # 滑動比特幣 K 線」是素材說明不是節目標題，2026-12-14 實幀抓到）。
