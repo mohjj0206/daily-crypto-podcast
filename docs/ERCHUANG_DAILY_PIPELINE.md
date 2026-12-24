@@ -6,3 +6,8 @@ E 以太喵大隻 VTuber 評論（庫片段整幅不去背、左資訊右主播�
 縮圖公式：左 2 行超大粗字白/黃/紅高對比、紅/黃橫幅疑問句、右單一主體半幅、黃箭頭、深色圖表底。
 流程：spec.json -> scripts/erchuang_scaffold.py -> episode build（Azure HsiaoChen、3.2s 節流防 429）-> 逐幕證據幀 -> unlisted 上傳（Mo 同意才公開）。
 事實護欄必填：數字歸屬、日期時區、因果未證明標示、rough notes 等定性。
+
+## 選題與影響分析（Mo 20:21）
+只做加密貨幣與總經相關主題。找到訪談目標後理性分析對加密貨幣的好處/壞處/實際影響，
+影響當縮圖內容，評論與影片講實際影響。spec 必填 impact: {benefit, harm, actual_impact,
+verified_numbers, timeline_coincidence, causality_proven: false 標示}；因果未證明不得宣稱。

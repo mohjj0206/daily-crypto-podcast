@@ -15,6 +15,9 @@ def choose_layout(scene, prev=None):
     return want
 def scaffold(spec, out_root="episodes"):
     assert spec.get("guardrails"), "事實護欄必填"
+    imp=spec.get("impact") or {}
+    assert all(imp.get(k) for k in ("benefit","harm","actual_impact","verified_numbers")), "影響分析必填: 好處/壞處/實際影響/查證數字"
+    assert "causality_proven" in imp, "因果證明標示必填"
     kinds = [s[1] for s in spec["scenes"]]
     assert kinds.count("I") >= 1, "須含真實訪談節錄"
     assert kinds.count("C") <= max(1, len(kinds) // 3), "圖卡最少"
