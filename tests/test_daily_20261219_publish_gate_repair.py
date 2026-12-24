@@ -14,7 +14,9 @@ from media.scene_engine.numbers import extract_numbers
 from media.scene_engine.planner import _chart_spec, presentation_spec_for_scene
 from media.scene_engine.renderer import _text_spec
 from media.meaning_gate import card_reasons
-from script_writer import check_title_content_consistency, repair_title_for_opening
+from script_writer import (align_packaging_market_data,
+                           check_title_content_consistency,
+                           repair_title_for_opening)
 
 
 class TitleRepair(unittest.TestCase):
@@ -70,6 +72,29 @@ class TitleKeywordTrailingVerb(unittest.TestCase):
             "女：[SLIDE_1]比特幣今天下跌，價格一路往下，"
             "恐懼指數只有13。男：汪，先別急著接刀。")
         self.assertTrue(result["publish_blocked"])
+
+
+class PackagingDataAlignment(unittest.TestCase):
+    def test_reuse_script_packaging_matches_narration_facts(self):
+        # 2026-12-25：縮圖/說明欄 BTC $49,975 +0.00% vs 口播
+        # 48,346 +2.6%。包裝數據以劇本 facts 為準。
+        mdata = {"cur_p": "49975", "btc_pct": 0.0, "fng_num": 13}
+        sdata = {"facts": [
+            {"entity": "BTC盤中最高價（OKX）", "value": 49975},
+            {"entity": "BTC現價", "value": 48346},
+            {"entity": "BTC 24小時漲幅", "value": 2.6},
+        ]}
+        aligned, ok = align_packaging_market_data(mdata, sdata)
+        self.assertTrue(ok)
+        self.assertEqual(aligned["cur_p"], "48346")
+        self.assertEqual(aligned["btc_pct"], 2.6)
+        self.assertEqual(mdata["cur_p"], "49975")  # 不改原 dict
+
+    def test_no_fact_keeps_market_data(self):
+        mdata = {"cur_p": "49975", "btc_pct": 0.0}
+        aligned, ok = align_packaging_market_data(mdata, {"facts": []})
+        self.assertFalse(ok)
+        self.assertEqual(aligned, mdata)
 
 class MeaninglessSourceFilter(unittest.TestCase):
     def test_text_spec_drops_generic_meaning_lines(self):
