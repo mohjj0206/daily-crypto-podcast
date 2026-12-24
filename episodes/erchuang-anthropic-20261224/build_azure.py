@@ -15,7 +15,8 @@ ACC={"Y":Y,"CY":CY,"R":R,"G":G,"O":O,"P":P}
 def run(c): subprocess.run(c,check=True)
 def dur(f): return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f]))
 def clamp(x): return max(0,min(1,x))
-def stage(p,i,n=3): return clamp((p-i/(n+1))*4)
+def stage(p,i,n=3):
+    x=clamp((p-i/(n+1))*4); return x*x*(3-2*x)  # smoothstep平滑揭示
 
 def ass_time(s): return f"{int(s//3600)}:{int(s%3600//60):02d}:{s%60:05.2f}"
 def make_ass(name,lines):
@@ -30,7 +31,7 @@ Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-
 Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: Chap,Noto Sans CJK TC,26,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
-Style: Key,Noto Sans CJK TC,50,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
+Style: Key,Noto Sans CJK TC,50,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,1,48,48,120,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -103,7 +104,7 @@ def arrow(d,x1,y1,x2,y2,c,w=8):
     for da in (2.7,-2.7): d.line([(x2,y2),(x2+26*math.cos(a+da),y2+26*math.sin(a+da))],fill=c,width=w)
 
 def d_roadmap(p):
-    im,d=bg("八個問題，一次拆完")
+    im,d=bg("八個問題，一次聊完")
     items=["兩件事分清楚","格密碼是什麼","銀河級成本","比特幣為什麼沒事","222篇筆記審查","存量舊幣隱患","頻道立場"]
     for i,t in enumerate(items):
         s=stage(p,i,7)
@@ -242,13 +243,13 @@ DESIGNS={k:v for k,v in list(globals().items()) if k.startswith("d_")}
 CATFILE={"normal":"ether-meow-normal-v1.mp4","explain":"ether-meow-explain-v1.mp4","warn":"ether-meow-warn-v1.mp4",
 "audit":"ether-meow-audit-v1.mp4","serious":"ether-meow-serious-v2.mp4","listen":"ether-meow-listen-v1.mp4","shocked":"ether-meow-shocked-v1.mp4"}
 
-BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏"]
+BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏","拆解"]  # Mo 23:55 只是分享與討論
 for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
 assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
 assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
 assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
-FPS=12;meta=[];t0=0.0
+FPS=30  # Mo 23:55 圖卡30fps連續動畫不跳格;meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     total=dur(extra[0]) if kind=="I" else tts(name,text)
     meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)})
@@ -262,7 +263,7 @@ for name,kind,chap,key,text,extra in SCENES:
         assert _cov/_span>=0.95, f"{name} interview translation coverage {_cov/_span:.2f} < 0.95 (漏句)"
         assert all(subs[i+1][0]-subs[i][1]<=2.0 for i in range(len(subs)-1)), f"{name} interview sub gap >2s"
         _scale=total/subs[-1][1]
-        ass=[(0,total,"SrcOrig",src),(0,total,"Key",key.replace("\n","\\N"))]
+        ass=[(0,total,"SrcOrig",src),(0,total,"Chap",chap),(0,total,"Key",key.replace("\n","\\N"))]
         ass+=[(x*_scale,y*_scale,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
         run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]scale=1280:720,ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
@@ -294,7 +295,7 @@ for name,kind,chap,key,text,extra in SCENES:
         im.save(f"{name}_card.png")
         srcstyle="SrcOrig" if substyle=="SubOrig" else "SrcCmt"
         split=total*0.55
-        ass=[(0,total,srcstyle,src),
+        ass=[(0,total,srcstyle,src),(0,total,"Chap",chap),
              (0,split,"Key","{\\pos(48,470)}"+key.replace("\n","\\N")),(split,total,"Key","{\\pos(48,470)}"+key2.replace("\n","\\N"))]
         ass+=sub_lines(text,total,substyle)
         make_ass(name,ass)
@@ -305,7 +306,7 @@ for name,kind,chap,key,text,extra in SCENES:
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     else:
         emo=extra[0];fn=DESIGNS[key]
-        ass=[(0,total,"SrcCmt","幣圈報報 · 解讀")]+sub_lines(text,total,"SubCmt")
+        ass=[(0,total,"SrcCmt","幣圈報報 · 分享與討論"),(0,total,"Chap",chap)]+sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
         frames=int(total*FPS);host=f"{HOSTDIR}/{CATFILE[emo]}"
         cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r",str(FPS),"-i","-",
@@ -328,7 +329,7 @@ assert _tot>=600, f"total {_tot:.0f}s below 10min"
 
 
 # ---- Shorts (Azure voice, same card design as r1) ----
-SHORTS_TEXT="AI寫了五百四十一頁論文，比特幣被破解了嗎？審查小組說，就算給攻擊者二的一千次方次量子運算，攻擊格密碼還是遠遠不夠。那筆帳不是比特幣的，比特幣用的根本是另一把鎖。但三週後兩百二十二篇筆記，又挑出三處實戰隱患，還有一個洞沒補。完整拆解在主片，點進來看，順手訂閱幣圈報報。"
+SHORTS_TEXT="AI寫了五百四十一頁論文，比特幣被破解了嗎？審查小組說，就算給攻擊者二的一千次方次量子運算，攻擊格密碼還是遠遠不夠。那筆帳不是比特幣的，比特幣用的根本是另一把鎖。但三週後兩百二十二篇筆記，又挑出三處實戰隱患，還有一個洞沒補。完整分享在主片，點進來看一起討論，順手訂閱幣圈報報。"
 stotal=tts("shorts",SHORTS_TEXT)
 im=Image.new("RGB",(1080,1920),(10,14,30));d=ImageDraw.Draw(im)
 for yy in range(1920):
@@ -341,7 +342,7 @@ d.rounded_rectangle([90,660,990,790],24,fill=(16,90,55),outline=G,width=5)
 d.text((540,695),"這是格密碼的帳，不是比特幣的",font=F(46),fill=W,anchor="ma")
 d.text((540,850),"但有一個洞沒補…",font=F(54),fill=R,anchor="ma")
 d.rounded_rectangle([240,1420,840,1540],20,outline=Y,width=4)
-d.text((540,1452),"完整拆解 → 主片",font=F(54),fill=Y,anchor="ma")
+d.text((540,1452),"完整分享 → 主片",font=F(54),fill=Y,anchor="ma")
 im.save("shorts_card.png")
 head="[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Sub,Noto Sans CJK TC,54,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,1,2,50,50,120,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
 ev="".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Sub,,0,0,0,,{tx}\n" for a,b,_,tx in sub_lines(SHORTS_TEXT,stotal,"Sub"))
