@@ -572,11 +572,20 @@ def render_presentation(spec: dict, presentation: dict,
     if ct in WOW_TECHNIQUES:
         return _render_wow(spec, ct, emphasis)
     series = list(spec.get("series") or [])[:6]
+    try:
+        from media.rationality_gate import sanitize_series
+        series = sanitize_series(series)
+    except Exception:
+        pass
     title = str(spec.get("title_zh") or "數據圖表")
     # 標題只畫一次：fallback 內圖改為不帶 header（見下方 else），
     # 來源註記改由外層 canvas 畫，不再內外各一份重複
     # （2026-12-22 日報：標題 fallback 內圖重複根因）。
-    img, d = _canvas(title, str(spec.get("source_note") or ""))
+    # 版型變體自帶標題帶時底層不重畫標題（橘條壓標題缺陷：
+    # top_title/grok 標題與 canvas 標題重疊半遮）
+    _canvas_title = "" if layout in ("top_title_bottom_chart",
+                                     "grok_long_panel") else title
+    img, d = _canvas(_canvas_title, str(spec.get("source_note") or ""))
     x0, y0, x1, y1 = SAFE_RECT
     top = y0 + 150
     # 版面輪替：左圖右條列時圖表區縮左、右側放條列摘要
@@ -664,8 +673,16 @@ def render_presentation(spec: dict, presentation: dict,
             p = _reveal(i, n, emphasis)
             cx = x0 + 40 + slot * i + slot / 2
             bh = (abs(values[i]) / vmax) * (base_y - top - 130) * p
-            color = (_charts.ACCENT if s.get("highlight")
-                     else _charts.TEAL if values[i] >= 0 else _charts.DOWN)
+            try:
+                from media.rationality_gate import flow_sign
+                _fs = flow_sign(s)
+            except Exception:
+                _fs = 0
+            color = (_charts.DOWN if _fs < 0
+                     else _charts.UP if _fs > 0
+                     else _charts.ACCENT if s.get("highlight")
+                     else _charts.TEAL if values[i] >= 0
+                     else _charts.DOWN)
             _rr(d, [cx - slot * 0.3, base_y - bh,
                                  cx + slot * 0.3, base_y], 14, fill=color)
             disp = _count_up(str(s.get("display") or values[i]),
@@ -765,11 +782,24 @@ def render_presentation(spec: dict, presentation: dict,
             ty = axis_y - 190 if above else axis_y + 70
             d.line([(px, axis_y), (px, ty + (90 if above else 0))],
                    fill=_charts.MUTED, width=4)
-            d.text((px, ty), str(ev.get("time_label") or ev.get("label", "")),
-                   font=_charts._font(42, True), fill=_charts.ACCENT,
-                   anchor="ma")
-            d.text((px, ty + 58), str(ev.get("display") or ev.get("text", "")),
-                   font=_charts._font(40), fill=_charts.INK, anchor="ma")
+            _lab = str(ev.get("time_label") or ev.get("label", ""))
+            _disp = str(ev.get("display") or ev.get("text", ""))
+            # 同名標籤重複（盤面觀察 x3）不畫標籤，只畫內容
+            _labs = [str(e.get("time_label") or e.get("label", ""))
+                     for e in events]
+            if _lab and _labs.count(_lab) > 1:
+                _lab = ""
+            if _lab:
+                d.text((px, ty), _lab,
+                       font=_charts._font(42, True), fill=_charts.ACCENT,
+                       anchor="ma")
+                d.text((px, ty + 58), _disp,
+                       font=_charts._font(40), fill=_charts.INK,
+                       anchor="ma")
+            else:
+                d.text((px, ty + 29), _disp,
+                       font=_charts._font(44, True), fill=_charts.INK,
+                       anchor="ma")
     elif ct == "bignum_cards":
         n = min(len(series), 3)
         card_w = min((x1 - x0 - 60 * (n - 1)) / max(1, n), 620)
@@ -1090,8 +1120,15 @@ def render_presentation(spec: dict, presentation: dict,
         n = len(series)
         slot = (x1 - x0 - 120) / max(1, n)
         base_y, top_y = y1 - 120, top + 130
+        # 資金流方向：流出為負（原綠柱缺陷：流出畫綠色）
+        try:
+            from media.rationality_gate import flow_sign
+            _signed = [(-abs(v) if flow_sign(s) < 0 else v)
+                       for s, v in zip(series, values)]
+        except Exception:
+            _signed = list(values)
         cum, levels = 0.0, []
-        for v in values:
+        for v in _signed:
             levels.append((cum, cum + v))
             cum += v
         lo = min(0.0, min(min(a, b) for a, b in levels))
@@ -1107,8 +1144,8 @@ def render_presentation(spec: dict, presentation: dict,
             a, b = levels[i]
             y_a, y_b = _wy(max(a, b)), _wy(min(a, b))
             y_b = max(y_b, y_a + 16)
-            color = _charts.UP if values[i] >= 0 else _charts.DOWN
-            if s.get("highlight"):
+            color = _charts.UP if _signed[i] >= 0 else _charts.DOWN
+            if s.get("highlight") and _signed[i] >= 0:
                 color = _charts.ACCENT
             _h = max(4.0, (y_b - y_a) * p)
             _rr(d, [cx - slot * 0.3, y_b - _h,
