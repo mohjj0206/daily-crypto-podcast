@@ -1,0 +1,57 @@
+name: Beginner Shorts EP07
+
+on:
+  workflow_dispatch:
+    inputs:
+      privacy_status:
+        description: '隱私狀態'
+        required: false
+        default: unlisted
+        type: choice
+        options: [unlisted, public, private]
+
+jobs:
+  render-upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg); fc-list | grep -qi 'Noto Sans CJK' || sudo apt-get install -y -qq fonts-noto-cjk
+          pip install -q pillow
+          pip install -q -r requirements-youtube.txt
+      - name: Render Shorts (Azure HsiaoChen, fixed type scale)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          SHORTS_OUT: beginner_ep07_shorts.mp4
+        run: python scripts/beginner_shorts_ep07.py
+      - name: Upload
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          SHORTS_PATH: beginner_ep07_shorts.mp4
+          SHORTS_TITLE: 'USDT到了卻買不了？餘額不足卡在哪 #Shorts'
+          SHORTS_DESCRIPTION: |-
+            完整第7堂主片：https://www.youtube.com/watch?v=YhO32TFs__o
+            比特幣新手10堂課 第7堂｜OKX 現貨買 BTC：USDT 到了卻顯示可用餘額不足？限價 vs 市價、手續費實算。
+            教育分享，非投資建議。幣圈報報 · 以太喵陪你慢慢學。
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          FRESH_RENDER_IN_THIS_RUN: '1'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: set -o pipefail; python scripts/upload_shorts_file.py 2>&1 | tee upload.log || { tail -5 upload.log | while IFS= read -r l; do echo "::error title=upload::$l"; done; exit 1; }
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-ep07-shorts
+          path: beginner_ep07_shorts.mp4
