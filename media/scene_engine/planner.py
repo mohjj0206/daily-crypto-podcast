@@ -104,6 +104,24 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
         return None
     spec = dict(spec)
     spec["series"] = series
+    # 優化第一階段第2步：series label 產出時跑 fact 一致性 report
+    # （report 模式 blocking=False，零阻擋、只記錄）。segment 帶
+    # explicit facts（04:30 查證輸出）優先，否則 SemanticNumber
+    # 衍生同源對照。結果附 spec 進 scene plan artifact + log 一行。
+    try:
+        from media.fact_consistency import report_for_chart_spec
+        report = report_for_chart_spec(
+            spec, [n.to_dict() for n in numbers], segment,
+            narration=str(segment.get("text") or ""))
+        spec["fact_report"] = report
+        print(f"[FactReport] origin={report['origin']} "
+              f"checked={report['checked']} "
+              f"unpaired={report['unpaired_claims']} "
+              f"reasons={report['reasons']}", flush=True)
+    except Exception as exc:  # report 永不擋渲染
+        spec["fact_report"] = {"mode": "report", "blocking": False,
+                               "checked": 0, "reasons": [],
+                               "error": repr(exc)}
     return spec
 
 

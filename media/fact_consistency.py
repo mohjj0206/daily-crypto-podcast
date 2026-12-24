@@ -137,7 +137,10 @@ def check_claim_against_fact(fact, claim, where: str = "claim") -> list[str]:
     # 2) 實體誤標：標籤點名別家實體、且事實主體不在標籤裡。
     fact_entity = _fact_entity_canonical(str(f.get("entity") or ""))
     label_entities = _label_entities(label)
-    if label_entities and fact_entity not in label_entities:
+    # fact 主體不是已知實體（泛用 context/unknown）時不判誤標，
+    # 否則標籤點名任何機構都會誤報（report 模式寧漏勿誤）。
+    if label_entities and fact_entity in ENTITY_ALIASES \
+            and fact_entity not in label_entities:
         reasons.append(
             f"entity_label_mismatch:{where}:label={sorted(label_entities)}"
             f":fact={fact_entity}")
@@ -184,7 +187,10 @@ def check_claim_against_fact(fact, claim, where: str = "claim") -> list[str]:
     m = re.search(r"([+\-])\s*\d", display)
     if m:
         display_sign = 1 if m.group(1) == "+" else -1
-    elif isinstance(claim_value, (int, float)) and claim_value != 0:
+    elif isinstance(claim_value, (int, float)) and claim_value != 0 \
+            and f.get("kind") in ("percent_change", "percent_share"):
+        # 金額/數量是無號量級（流出 7,730 萬顯示正數），不可由
+        # claim_value 正負推方向，否則正常流出幕全誤報。
         display_sign = 1 if claim_value > 0 else -1
     if fact_sign and display_sign and fact_sign != display_sign:
         reasons.append(
@@ -289,3 +295,146 @@ def scene_still_report(scenes) -> dict:
         reasons += check_scene_still(scene, where=f"scene[{i}]")
     return {"mode": "report", "blocking": False,
             "checked": len(scenes or []), "reasons": reasons}
+
+
+# ---- fact 產生端（第一階段第2步，2026-12-24） ----
+# 優先序：劇本 explicit facts（04:30 查證輸出）> mdata 結構欄位 >
+# planner SemanticNumber 衍生。缺欄位標 "unknown"，絕不編造；
+# 衍生 fact 與 claim 同源，只能抓標籤/月份/符號內部矛盾，
+# 不是獨立查證——explicit facts 進來後才有對照意義。
+
+UNKNOWN = "unknown"
+
+_MDATA_FACT_KEYS = {
+    # mdata key: (entity, unit, kind)
+    "fear_greed": ("恐懼貪婪指數", "", "index"),
+    "fear_greed_index": ("恐懼貪婪指數", "", "index"),
+    "btc_price_usd": ("比特幣", "美元", "price_usd"),
+    "btc_change_24h_pct": ("比特幣", "%", "percent_change"),
+    "eth_price_usd": ("以太幣", "美元", "price_usd"),
+    "eth_change_24h_pct": ("以太幣", "%", "percent_change"),
+}
+
+
+def _norm_fact(raw) -> dict:
+    f = _as_fact(raw)
+    out = {"value": f.get("value"),
+           "entity": str(f.get("entity") or UNKNOWN),
+           "period": str(f.get("period") or UNKNOWN),
+           "source": str(f.get("source") or UNKNOWN),
+           "unit": str(f.get("unit") or ""),
+           "sign": int(f.get("sign") or 0),
+           "kind": str(f.get("kind") or ""),
+           "published_period": str(f.get("published_period") or "")}
+    if not out["sign"] and isinstance(out["value"], (int, float)) \
+            and out["kind"] in ("percent_change", "percent_share") \
+            and out["value"]:
+        out["sign"] = 1 if out["value"] > 0 else -1
+    return out
+
+
+def facts_from_cache_script(cache) -> dict:
+    """日報 cache script -> {facts, unknowns, origin}。
+
+    cache 實際形狀（2026-12-24）：visual_slides/slide_news_details
+    只有文字、無 mdata、無 facts 欄位——此時 facts=[]，每張 slide
+    列入 unknowns 明標未結構化，不從文案正則撈數字冒充查證。
+    04:30 寫稿開始輸出 facts 欄位後，本函式直接消費。
+    """
+    cache = cache or {}
+    facts, origin = [], "none"
+    explicit = cache.get("facts") or []
+    if isinstance(explicit, list) and explicit:
+        facts = [_norm_fact(f) for f in explicit if isinstance(f, dict)]
+        origin = "explicit_facts"
+    mdata = cache.get("mdata") or {}
+    if isinstance(mdata, dict):
+        for key, (entity, unit, kind) in _MDATA_FACT_KEYS.items():
+            value = mdata.get(key)
+            if isinstance(value, (int, float)):
+                facts.append(_norm_fact({
+                    "value": value, "entity": entity, "unit": unit,
+                    "kind": kind,
+                    "period": mdata.get("period") or UNKNOWN,
+                    "source": mdata.get("source") or UNKNOWN}))
+                origin = ("mdata" if origin in ("none", "mdata")
+                          else origin + "+mdata")
+    unknowns = []
+    if not facts:
+        for i, slide in enumerate(cache.get("visual_slides") or []):
+            title = str((slide or {}).get("title") or f"slide[{i}]")
+            unknowns.append(f"no_structured_fact:{title}")
+    return {"facts": facts, "unknowns": unknowns, "origin": origin}
+
+
+def fact_from_semantic_number(number, segment=None) -> dict:
+    """planner SemanticNumber dict -> Fact（衍生，同源對照用）。"""
+    n = number or {}
+    segment = segment or {}
+    entity = str(n.get("context_zh") or "").strip() or UNKNOWN
+    # context 常是「貝萊德ETF流出」這類標籤；含已知實體時收斂主體
+    for canonical in ENTITY_ALIASES:
+        if canonical in entity:
+            entity = canonical
+            break
+    return _norm_fact({
+        "value": n.get("value"), "entity": entity,
+        "period": n.get("period") or UNKNOWN,
+        "source": segment.get("source_note") or UNKNOWN,
+        "unit": n.get("unit") or "", "kind": n.get("kind") or ""})
+
+
+def claims_from_chart_spec(spec, narration: str = "") -> list[dict]:
+    claims = []
+    for row in (spec or {}).get("series") or []:
+        if not isinstance(row, dict) or row.get("value") is None:
+            continue
+        claims.append({"label": str(row.get("label") or ""),
+                       "display": str(row.get("display") or ""),
+                       "value": row.get("value"),
+                       "narration": narration})
+    return claims
+
+
+def report_for_chart_spec(spec, numbers=None, segment=None,
+                          narration: str = "") -> dict:
+    """planner series 產出時跑 report（blocking=False，零阻擋）。
+
+    配對：segment explicit facts 優先，否則 SemanticNumber 衍生；
+    以數值相等配 claim，配不到的 claim 計入 unpaired 不硬湊。
+    """
+    segment = segment or {}
+    explicit = segment.get("facts") or []
+    if isinstance(explicit, list) and explicit:
+        facts = [_norm_fact(f) for f in explicit if isinstance(f, dict)]
+        origin = "explicit_facts"
+    else:
+        facts = [fact_from_semantic_number(n, segment)
+                 for n in (numbers or [])]
+        origin = "semantic_numbers" if facts else "none"
+    pairs, unpaired = [], 0
+    used = set()
+    for claim in claims_from_chart_spec(spec, narration):
+        match = None
+        for i, fact in enumerate(facts):
+            if i in used:
+                continue
+            fv, cv = fact.get("value"), claim.get("value")
+            if isinstance(fv, (int, float)) and \
+                    isinstance(cv, (int, float)) and \
+                    abs(float(fv) - float(cv)) <= 1e-9:
+                match = i
+                break
+        if match is None:
+            unpaired += 1
+        else:
+            used.add(match)
+            pairs.append((facts[match], claim))
+    report = fact_consistency_report(pairs)
+    report["origin"] = origin
+    report["unpaired_claims"] = unpaired
+    report["unknown_fields"] = sum(
+        1 for fact in facts
+        for key in ("entity", "period", "source")
+        if fact.get(key) == UNKNOWN)
+    return report
