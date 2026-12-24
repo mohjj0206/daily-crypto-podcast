@@ -242,6 +242,9 @@ DESIGNS={k:v for k,v in list(globals().items()) if k.startswith("d_")}
 CATFILE={"normal":"ether-meow-normal-v1.mp4","explain":"ether-meow-explain-v1.mp4","warn":"ether-meow-warn-v1.mp4",
 "audit":"ether-meow-audit-v1.mp4","serious":"ether-meow-serious-v2.mp4","listen":"ether-meow-listen-v1.mp4","shocked":"ether-meow-shocked-v1.mp4"}
 
+BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏"]
+for _sc in SCENES:
+    for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
 FPS=12;meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     total=dur(extra[0]) if kind=="I" else tts(name,text)
