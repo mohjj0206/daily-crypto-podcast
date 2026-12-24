@@ -258,12 +258,55 @@ def internal_label_reasons(scenes, pipeline: str = "") -> list[str]:
     return reasons
 
 
+
+# 同幕上畫面文字不得重複（Mo 2026-12-24 09:17 截圖：今天日報
+# 「假期先別追價」標題條＋highlighter 黃條＋白字同文三次、
+# 「三個方向不一致」標題＋callout 同文；逐幕審查漏抓，因清單
+# 無同幕文字去重項）。豁免明定：slide_title/title_zh/chapter
+# 為同一標題槽別名（章節名與標題 legit 同文只算一次，如章節
+# 「保管功課」與標題不同文更不觸發）；標題槽與其他上畫面欄位
+# 同文、或任一文字出現 >=3 處，一律 flag 硬擋。
+_TITLE_SLOT_KEYS = ("slide_title", "title_zh", "chapter")
+
+def _norm_screen_text(value) -> str:
+    return re.sub(r"[\s，。；：、！？·・|/\\\-_()（）\[\]]+", "",
+                  str(value or "")).lower()
+
+def duplicate_on_screen_text_reasons(scenes, pipeline: str = "") -> list[str]:
+    reasons = []
+    for idx, scene in enumerate(scenes or []):
+        if not isinstance(scene, dict):
+            continue
+        title_norms = set()
+        others = []
+        for key, value in _on_screen_texts(scene):
+            norm = _norm_screen_text(value)
+            if len(norm) < 2:
+                continue
+            if key in _TITLE_SLOT_KEYS:
+                title_norms.add(norm)
+            else:
+                others.append((key, norm, value))
+        counts = {}
+        for norm in title_norms:
+            counts[norm] = counts.get(norm, 0) + 1
+        for _key, norm, _value in others:
+            counts[norm] = counts.get(norm, 0) + 1
+        for norm, count in counts.items():
+            if count >= 2:
+                keys = sorted({k for k, n, _v in others if n == norm})
+                reasons.append(
+                    f"duplicate_on_screen_text:{pipeline}:scene[{idx}]"
+                    f":{norm}x{count}:{'+'.join(keys)}")
+    return reasons
+
 def strict_review_reasons(*, scenes=None, evidence=None,
                           pipeline: str = "") -> list[str]:
     """宣稱核對＋證據清單的全部理由。"""
     ev_scenes = evidence.get("scenes") if isinstance(evidence, dict) else None
     return (scene_claim_reasons(scenes, pipeline)
             + internal_label_reasons(scenes, pipeline)
+            + duplicate_on_screen_text_reasons(scenes, pipeline)
             + duplicate_asset_reasons(scenes, pipeline)
             + duplicate_asset_reasons(ev_scenes, pipeline+"-evidence")
             + evidence_reasons(evidence))
@@ -281,7 +324,7 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
     claim_mismatch = any(
-        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen")) for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -306,6 +349,7 @@ def bundle_block_reasons(bundle, privacy: str,
               or bundle.get("assets"))
     reasons += scene_claim_reasons(scenes, "bundle")
     reasons += internal_label_reasons(scenes, "bundle")
+    reasons += duplicate_on_screen_text_reasons(scenes, "bundle")
     reasons += duplicate_asset_reasons(scenes, "bundle")
     return reasons
 
