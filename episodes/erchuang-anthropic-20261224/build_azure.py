@@ -25,12 +25,12 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,42,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,34,1
+Style: SubCmt,Noto Sans CJK TC,40,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,50,350,30,1
 Style: SubOrig,Noto Sans CJK TC,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,34,1
 Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: Chap,Noto Sans CJK TC,26,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
-Style: Key,Noto Sans CJK TC,64,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,4,56,56,0,1
+Style: Key,Noto Sans CJK TC,46,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -96,7 +96,6 @@ def bg(title):
     for x in range(0,900,56): d.line([(x,0),(x,720)],fill=(26,36,60))
     d.rectangle([0,0,1280,8],fill=Y);d.text((44,30),title,font=F(44),fill=Y)
     d.text((44,640),"幣圈報報 · 自製圖表",font=F(20,False),fill=M)
-    d.rounded_rectangle([908,238,1272,602],14,outline=Y,width=4)
     return im,d
 def big(d,xy,t,s,c,anchor="la"): d.text(xy,t,font=F(s),fill=c,anchor=anchor,stroke_width=2,stroke_fill=(0,0,0))
 def arrow(d,x1,y1,x2,y2,c,w=8):
@@ -109,9 +108,9 @@ def d_roadmap(p):
     for i,t in enumerate(items):
         s=stage(p,i,7)
         if s<=0: continue
-        x=60+(i%2)*430;y=150+(i//2)*105
-        d.rounded_rectangle([x,y,x+400,y+82],14,outline=CY,width=4)
-        big(d,(x+24,y+18),f"{i+1}",36,Y);big(d,(x+80,y+22),t,30,W)
+        x=60;y=130+i*68
+        d.rounded_rectangle([x,y,x+820,y+58],14,outline=CY,width=4)
+        big(d,(x+24,y+10),f"{i+1}",32,Y);big(d,(x+80,y+12),t,28,W)
     return im
 def d_two_events(p):
     im,d=bg("先恐慌，後狂歡")
@@ -137,11 +136,12 @@ def d_lattice(p):
 def d_pages(p):
     im,d=bg("四篇論文：一攻三守")
     s=stage(p,0);big(d,(60,165),"攻擊篇",34,R)
-    d.rounded_rectangle([60,220,60+int(700*s),300],12,fill=R)
-    big(d,(76+int(700*s),235),f"{int(283*s)} 頁",36,R)
+    d.rounded_rectangle([60,220,60+int(760*s),300],12,fill=R)
+    big(d,(84,238),"283 頁 · 銀河級量子演算法",32,(20,20,20))
     big(d,(60,330),"銀河級量子演算法 · 挑戰格密碼",28,W)
     s2=stage(p,1);big(d,(60,415),"防守三篇",34,G)
-    d.rounded_rectangle([60,470,60+int(640*s2),535],12,fill=G)
+    d.rounded_rectangle([60,470,60+int(700*s2),535],12,fill=G)
+    big(d,(84,484),"258 頁 · 三篇防守",32,(20,20,20))
     big(d,(60,555),"補強非結構化格密碼理論基礎",28,W)
     return im
 def d_cost(p):
@@ -253,20 +253,20 @@ for name,kind,chap,key,text,extra in SCENES:
     if os.path.exists(f"seg_{name}.mp4") and os.path.getsize(f"seg_{name}.mp4")>100000:
         print(name,"cached",flush=True);continue
     if kind=="I":
-        clip,src,subs=extra
-        ass=[(0,total,"SrcOrig",src),(0,total,"Chap",chap),(0,total,"Key",key.replace("\n","\\N"))]
+        clip,src,subs,cmt=extra
+        ass=[(0,total,"SrcOrig",src),(0,total,"Key",key.replace("\n","\\N"))]
         ass+=[(x,y,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
-        run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
+        run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]scale=1280:720,ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
              "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}_orig.mp4"])
         # Mo 20:06: commentary voice+ yellow subtitle interleaved under interview (freeze frame)
-        cmt={"i01":"喵解讀：他說的攻破，是後量子標準那把鎖，不是比特幣現在用的那把。","i02":"喵解讀：安全邊際是好消息，但趨勢才是他真正擔心的，別只聽天還沒塌。"}[name]
+
         cdur=tts(f"{name}_cmt",cmt)
         run(["ffmpeg","-y","-v","error","-sseof","-0.5","-i",clip,"-frames:v","1",f"{name}_freeze.jpg"])
-        cass=[(0,cdur,"SrcCmt","幣圈報報 · 評論"),(0,cdur,"Chap",chap)]+sub_lines(cmt,cdur,"SubCmt")
+        cass=[(0,cdur,"SrcCmt","幣圈報報 · 評論")]+sub_lines(cmt,cdur,"SubCmt")
         make_ass(f"{name}_cmt",cass)
-        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_freeze.jpg","-i",f"{name}_cmt.mp3",
-             "-filter_complex",f"[0:v]ass={name}_cmt.ass[v]","-map","[v]","-map","1:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
+        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_freeze.jpg","-stream_loop","-1","-i",f"{HOSTDIR}/ether-meow-explain-v1.mp4","-i",f"{name}_cmt.mp3",
+             "-filter_complex",f"[0:v]scale=1280:720[bg];[1:v]crop=520:520:320:90,scale=280:280[h];[bg][h]overlay=972:412,ass={name}_cmt.ass[v]","-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
         open(f"{name}_list.txt","w").write(f"file 'seg_{name}_orig.mp4'\nfile 'seg_{name}_cmt.mp4'\n")
         run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",f"{name}_list.txt","-c","copy",f"seg_{name}.mp4"])
         total=total+cdur; meta[-1]["dur"]=round(total,2); t0+=cdur
@@ -286,23 +286,23 @@ for name,kind,chap,key,text,extra in SCENES:
         im.save(f"{name}_card.png")
         srcstyle="SrcOrig" if substyle=="SubOrig" else "SrcCmt"
         split=total*0.55
-        ass=[(0,total,srcstyle,src),(0,total,"Chap",chap),
-             (0,split,"Key",key.replace("\n","\\N")),(split,total,"Key",key2.replace("\n","\\N"))]
+        ass=[(0,total,srcstyle,src),
+             (0,split,"Key","{\\pos(48,470)}"+key.replace("\n","\\N")),(split,total,"Key","{\\pos(48,470)}"+key2.replace("\n","\\N"))]
         ass+=sub_lines(text,total,substyle)
         make_ass(name,ass)
         emo=["explain","normal","audit","listen"][len(meta)%4]
         host=f"{HOSTDIR}/{CATFILE[emo]}"
         run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=600:600[h];[0:v][h]overlay=660:60,ass={name}.ass[v]",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     else:
         emo=extra[0];fn=DESIGNS[key]
-        ass=[(0,total,"SrcCmt","幣圈報報 · 解讀"),(0,total,"Chap",chap)]+sub_lines(text,total,"SubCmt")
+        ass=[(0,total,"SrcCmt","幣圈報報 · 解讀")]+sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
         frames=int(total*FPS);host=f"{HOSTDIR}/{CATFILE[emo]}"
         cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r",str(FPS),"-i","-",
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=560:560[h];[0:v][h]overlay=700:110,ass={name}.ass,fps=30[v]",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass,fps=30[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"]
         proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(frames): proc.stdin.write(fn(i/max(frames-1,1)).tobytes())
@@ -313,7 +313,9 @@ with open("list.txt","w") as f:
     for s in SCENES: f.write(f"file 'seg_{s[0]}.mp4'\n")
 run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","list.txt","-c","copy","long-azure.mp4"])
 json.dump(meta,open("meta-azure.json","w"),ensure_ascii=False,indent=1)
-print("TOTAL",round(dur("long-azure.mp4"),1),"chars",sum(m["chars"] for m in meta))
+_iv=sum(m["dur"] for m in meta if m["type"]=="I");_tot=dur("long-azure.mp4")
+print("TOTAL",round(_tot,1),"interview",round(_iv,1),"ratio",round(_iv/_tot,3))
+assert _iv/_tot>=0.50, "interview ratio below 50%"
 
 
 # ---- Shorts (Azure voice, same card design as r1) ----
