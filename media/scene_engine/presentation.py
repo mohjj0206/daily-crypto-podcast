@@ -63,8 +63,11 @@ KIND_PRESENTATIONS = {
     # single 不放 thermometer/progress_ring：單一小數（如資金費率
     # -0.01%）不是 0-100 指數，硬套溫度計會把費率畫成恐懼指數
     # （2026-12-22 日報根因）。溫度計只在 index kind 出現。
+    # single 單一數字只用大數字/比例呈現，bar_compare 需>=2值
+    # 對比，單柱圖是 2026-12-24 日報亂配根因，移出 single 池。
     "single": ["number_impact", "full_bigtext", "bignum_cards",
-               "headline_card", "news_card", "bar_compare"],
+               "headline_card", "news_card", "translucent_card",
+               "checklist_card"],
     # 無數字、只有標題/旁白重點的降級幕（Mo 2026-12-15）：也要進
     # 輪替，用文字卡格式呈現，絕不反覆同一張白底「關鍵數字」卡。
     # progress_ring/bar_compare 需要數值，不硬套。
@@ -163,6 +166,21 @@ def choose_presentation(spec: dict, history: list[dict],
                                    or spec.get("title_zh")
                                    or spec.get("title")):
             options.append(_ht)
+    # 合理性守門（Mo 2026-12-24）：圖表類需>=2數據點，單一數字
+    # 不得選柱狀/折線/圓餅等對比圖；無適配降級大數字卡不卡片。
+    _needs_two = {"bar_compare", "column_compare", "line_trend",
+                  "pie_chart", "donut_share", "share_bar",
+                  "ranking_list", "vs_cards", "heatmap_tiles",
+                  "flow_arrows", "waterfall", "radar", "funnel",
+                  "scatter", "area_stack", "mini_bars_array",
+                  "candlestick"}
+    _n = len([r for r in (spec.get("series") or [])
+              if r.get("value") is not None])
+    if _n < 2:
+        options = [o for o in options if o not in _needs_two]
+    if not options:
+        options = ["bignum_cards"]
+        print(f"[Rationality] kind={kind} n={_n} 無適配降級 bignum_cards")
     used_list = list(used_this_episode or [])
     used = set(used_list)
     # 近期使用計分：最近一集權重最高，往前遞減

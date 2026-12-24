@@ -103,6 +103,10 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     if len(series) < minimum:
         return None
     spec = dict(spec)
+    if spec.get("chart_type") == "bar_compare" and len(series) < 2:
+        # 合理性降級：單值不成對比圖，改大數字卡照常出片
+        spec["chart_type"] = "bignum_cards"
+        spec["single_beat"] = True
     spec["series"] = series
     # 優化第一階段第2步：series label 產出時跑 fact 一致性 report
     # （report 模式 blocking=False，零阻擋、只記錄）。segment 帶
@@ -300,7 +304,9 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
         label = (primary.context_zh or "").strip() or (
             f"{ASSET_ZH.get(primary.asset, '')}"
             f"{_KIND_ZH.get(primary.kind, '')}").strip() or "本集重點"
-        return {"chart_type": "bar_compare", "single_beat": True,
+        # 單一數字用大數字卡，不用 bar_compare 畫單柱圖
+        # （Mo 2026-12-24 合理性匹配）。
+        return {"chart_type": "bignum_cards", "single_beat": True,
                 "title_zh": label,
                 "series": [{"label": label, "value": primary.value,
                             "display": primary.label_zh,

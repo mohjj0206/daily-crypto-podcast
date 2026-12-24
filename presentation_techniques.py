@@ -177,7 +177,8 @@ _LIGHT_OVERLAY = {
     "speaking_ring_anchor", "cinematic_fullbleed_broll",
     "camera_push_grade", "host_window_punchin",
     "sound_design_hits", "indicator_big_title",
-    "chart_emphasis_trio",
+    "chart_emphasis_trio", "v2_evidence_board",
+    "v2_expectation_flip",
 }
 
 
@@ -220,6 +221,103 @@ def _overlay_context(scene=None, spec=None, context=None) -> dict:
     return ctx
 
 
+# === 技巧合理性匹配（Mo 2026-12-24 11:04-11:05）===
+# 匹配順序：數據形狀×主題語意先決定候選，適配主排序，輪替/歷史
+# 罰分只在適配候選內次要排序；未宣告技巧預設不合格（fail-closed，
+# 舊 rules.get(t, True) 黑名單式放行是音波/名牌/WiFi弧亂入根因）。
+# 無適配技巧自動降級安全預設，合理性檢查失敗換預設並 log，
+# 整片照常產出不卡片；硬錯誤（事實/內部標籤/同文）才擋公開。
+SAFE_DEFAULT_OVERLAY = "fixed_subtitle_sync"  # 素材全幅+字幕同步
+
+# 每項技巧宣告適用數據形狀：single單數字 compare兩值對比 trend序列
+# share占比 index指數 flow資金流 dialogue對話 sound聲音 network網路
+# material素材幕 text文字重點 topic主題限定
+TECHNIQUE_SHAPES = {
+    "v2_canvas_30fps_scene": ("text", "material"),
+    "v2_banter_listener_badge": ("dialogue",),
+    "v2_lipsync_blink_ring": ("dialogue",),
+    "v2_wordboundary_highlight": ("text", "single"),
+    "v2_surge_chart": ("single", "compare", "trend"),
+    "v2_fear_gauge": ("index",), "v2_psychology_gauge": ("index",),
+    "v2_etf_tugofwar": ("flow", "compare"),
+    "v2_crosstalk_rhythm": ("dialogue",),
+    "v2_procedural_sfx_wave": ("sound",),
+    "v2_shorts_9x16_frame": ("topic",),
+    "v2_laomo_gesture_tvcard": ("topic",), "v2_laomo_desk": ("topic",),
+    "v2_scale_metaphor": ("compare",),
+    "v2_editorial_callout": ("text", "single"),
+    "v2_frontier_curve": ("index", "trend"),
+    "v2_chapter_rail": ("text",),
+    "v2_sol_chapter_divider": ("topic",), "v2_sol_quote_card": ("topic",),
+    "v2_sol_cycle_chart": ("topic", "trend"),
+    "v2_sol_etf_flows": ("topic", "flow"), "v2_sol_timeline": ("topic", "trend"),
+    "v2_evidence_board": ("text", "single"),
+    "v2_hidden_mechanism": ("single", "compare"),
+    "v2_timeline_domino": ("trend",),
+    "v2_cw_protection_boundary": ("topic",),
+    "v2_cw_address_anatomy": ("topic",), "v2_cw_signature_types": ("topic",),
+    "v2_macro_contagion": ("topic", "flow"),
+    "v2_leverage_decay": ("topic", "trend"),
+    "v2_orderflow_ledger": ("topic", "flow"),
+    "v2_expectation_flip": ("text",), "v2_stablecoin_ebb_tide": ("topic", "flow"),
+    "full_frame_material": ("material",),
+    "indicator_big_title": ("index", "single"),
+    "chart_emphasis_trio": ("compare",),
+    "split_screen_compare": ("compare",),
+    "metaphor_scene": ("compare",), "simplified_redraw": ("compare",),
+    "table_crop_circle": ("compare",),
+    "new_element_per_line": ("compare",), "storyboard_alignment": ("compare",),
+    "fixed_subtitle_sync": ("text",), "frameless_fullbleed": ("material",),
+    "smooth_rolling_number": ("single",), "headline_highlighter": ("text", "single"),
+    "fund_flow_particles": ("flow",), "conflict_number_hook": ("compare",),
+    "speaking_ring_anchor": ("dialogue",), "host_window_punchin": ("dialogue",),
+    "cinematic_fullbleed_broll": ("material",),
+    "camera_push_grade": ("network",),
+    "sound_design_hits": ("sound",), "number_landing_ritual": ("single",),
+}
+
+
+def data_shape(scene=None, spec=None, context=None) -> str:
+    """由數據形狀+主題語意判定本幕形狀（匹配第一步）。"""
+    ctx = _overlay_context(scene, spec, context)
+    text = ctx["text"]
+    if any(w in text for w in ("聲音", "音效", "廣播", "播客", "podcast",
+                               "訪談", "演講", "聽眾", "音波")):
+        return "sound"
+    if any(w in text for w in ("網路", "訊號", "連線", "傳輸", "直播",
+                               "節點", "區塊鏈網路")):
+        return "network"
+    if ctx["scene_type"] in ("video", "photo") and not ctx["has_number"]:
+        return "material"
+    if ctx["index_value"] is not None and any(
+            w in text for w in ("恐懼", "貪婪", "情緒", "指數")):
+        return "index"
+    if ctx["n_series"] >= 3 and ctx["has_date"]:
+        return "trend"
+    if ctx["n_series"] >= 2:
+        return "compare"
+    if ctx["n_series"] == 1:
+        return "single"
+    if ctx["has_speaker"] and ctx["has_text"]:
+        return "dialogue"
+    return "text"
+
+
+def rationality_check(technique, scene=None, spec=None,
+                      context=None) -> tuple:
+    """合理性檢查：技巧是否與本幕數據形狀/主題匹配。
+
+    回 (ok, reason)。失敗不擋出片，caller 換安全預設並 log。
+    """
+    if technique not in TECHNIQUE_SHAPES:
+        return False, f"未宣告適用形狀:{technique}（fail-closed）"
+    if technique in eligible_overlay_techniques(scene, spec, context):
+        return True, f"形狀{data_shape(scene, spec, context)}適配"
+    return False, (f"{technique} 不適配形狀"
+                   f"{data_shape(scene, spec, context)}，降級安全預設")
+
+
+
 def eligible_overlay_techniques(scene=None, spec=None,
                                 context=None) -> list[str]:
     """內容資格判定（2026-12-22 審計：8 內容不對位、8 空殼）。
@@ -234,12 +332,11 @@ def eligible_overlay_techniques(scene=None, spec=None,
     if scene is None and spec is None and context is None:
         return pool
     ctx = _overlay_context(scene, spec, context)
-    if not ctx["text"].strip() and not ctx["has_title"]:
-        # 內容未知（舊呼叫只給 series）：不臆測對位，全池可選；
-        # 正式 planner/renderer 都帶旁白與標題，走下方資格判定。
-        pool = pool if ctx["scene_type"] not in ("video", "photo") \
-            else [t for t in pool if t in _LIGHT_OVERLAY]
-        return pool
+    if not ctx["text"].strip() and not ctx["has_title"] \
+            and not ctx["has_number"]:
+        # 內容未知：不臆測對位、不全池放行；回空池由 caller
+        # 降級安全預設（素材全幅+字幕），不卡出片。
+        return []
     text, low = ctx["text"], ctx["text"].lower()
     sol = bool(ctx.get("is_solana")) or "solana" in low or "sol " in low
     laomo = bool(ctx.get("is_laomo")) or "老莫" in text
@@ -251,6 +348,24 @@ def eligible_overlay_techniques(scene=None, spec=None,
     flow = etf or any(w in text for w in ("資金", "費率", "搬移", "轉移"))
     indicator = fear or any(w in text for w in (
         "指數", "rsi", "mvrv", "指標", "費率"))
+    sound_topic = bool(ctx.get("is_sound")) or any(w in text for w in (
+        "聲音", "音效", "廣播", "播客", "訪談", "演講", "聽眾", "音波")) \
+        or "podcast" in low
+    network_topic = bool(ctx.get("is_network")) or any(w in text for w in (
+        "網路", "訊號", "連線", "傳輸", "直播", "節點"))
+    material_scene = ctx["scene_type"] in ("video", "photo") or bool(ctx.get("is_material"))
+    # 對話技巧須有實際台詞：speaker+旁白文字，dual_host 須明確
+    # 傳入（舊預設 True 使空名牌永遠合格，2026-12-24 根因）。
+    # 氣泡已帶說話者+台詞摘句（v2_overlay），有台詞即合理；
+    # 無台詞（空名牌）不合格。dual_host 明確 False 時排除。
+    dialogue = ctx["has_speaker"] and ctx["has_text"] and \
+        ctx.get("dual_host") is not False
+    # 多框技巧每框完整意義：至少兩列有意義標籤（誰/什麼+值），
+    # 不切旁白碎片湊框（Strategy/1,500/比特幣價格三框根因）。
+    labelled_rows = [r for r in ctx["rows"]
+                     if len(str(r.get("label") or "").strip()) >= 4
+                     and r.get("value") is not None]
+    multi_box = len(labelled_rows) >= 2
     cold_wallet = bool(ctx.get("is_cold_wallet")) or any(
         w in text for w in ("冷錢包", "熱錢包", "助記詞", "盲簽",
                             "地址投毒", "硬體錢包"))
@@ -290,33 +405,34 @@ def eligible_overlay_techniques(scene=None, spec=None,
         "v2_editorial_callout": ctx["has_title"] or ctx["has_text"],
         "v2_chapter_rail": ctx["has_title"],
         "v2_wordboundary_highlight": ctx["has_text"] or ctx["has_title"],
-        "v2_banter_listener_badge": ctx["has_speaker"]
-        or bool(ctx.get("dual_host", True)),
-        "v2_crosstalk_rhythm": ctx["has_speaker"]
-        or bool(ctx.get("dual_host", True)),
-        "v2_lipsync_blink_ring": ctx["has_speaker"]
-        or bool(ctx.get("dual_host", True)),
+        "v2_banter_listener_badge": dialogue,
+        "v2_crosstalk_rhythm": dialogue,
+        "v2_lipsync_blink_ring": dialogue,
         "indicator_big_title": indicator and ctx["has_number"],
-        "chart_emphasis_trio": ctx["has_number"],
+        "chart_emphasis_trio": ctx["n_series"] >= 2,
         "split_screen_compare": ctx["n_series"] >= 2,
         "conflict_number_hook": ctx["n_series"] >= 2,
-        "metaphor_scene": ctx["has_number"] and (
-            ctx["has_text"] or ctx["has_title"]),
-        "simplified_redraw": ctx["has_number"],
+        "metaphor_scene": ctx["n_series"] >= 2,
+        "simplified_redraw": ctx["n_series"] >= 2,
         "table_crop_circle": ctx["n_series"] >= 2,
         "smooth_rolling_number": ctx["has_number"],
         "number_landing_ritual": ctx["has_number"],
         "fund_flow_particles": flow,
         "headline_highlighter": ctx["has_title"] or ctx["has_text"],
         "fixed_subtitle_sync": ctx["has_text"],
-        "new_element_per_line": ctx["has_text"] or ctx["n_series"] >= 2,
-        "storyboard_alignment": ctx["has_text"] or ctx["has_title"],
-        "speaking_ring_anchor": ctx["has_speaker"]
-        or bool(ctx.get("dual_host", True)),
-        "host_window_punchin": ctx["has_speaker"]
-        or bool(ctx.get("dual_host", True)),
+        "new_element_per_line": multi_box,
+        "storyboard_alignment": multi_box,
+        "speaking_ring_anchor": dialogue,
+        "host_window_punchin": dialogue,
+        "v2_canvas_30fps_scene": ctx["has_text"] or ctx["has_title"],
+        "v2_procedural_sfx_wave": sound_topic,
+        "sound_design_hits": sound_topic,
+        "camera_push_grade": network_topic,  # 同心弧只准網路/訊號主題
+        "full_frame_material": material_scene,
+        "frameless_fullbleed": material_scene,
+        "cinematic_fullbleed_broll": material_scene,
     }
-    eligible = [t for t in pool if rules.get(t, True)]
+    eligible = [t for t in pool if rules.get(t, False)]  # fail-closed
     if ctx["scene_type"] in ("video", "photo"):
         eligible = [t for t in eligible if t in _LIGHT_OVERLAY]
     return eligible
@@ -352,6 +468,13 @@ def choose_overlay_techniques(history, count: int = 3,
     from collections import Counter
     used_counts = Counter(used_this_episode or [])
     pool = eligible_overlay_techniques(scene, spec, context)
+    shape = data_shape(scene, spec, context) if (
+        scene is not None or spec is not None or context) else None
+    if not pool:
+        # 無適配技巧：降級安全預設（素材全幅+字幕），不卡出片
+        print(f"[Rationality] shape={shape} candidates=[] "
+              f"chosen={SAFE_DEFAULT_OVERLAY} reason=無適配降級預設")
+        return [SAFE_DEFAULT_OVERLAY] * count
 
     def score(name: str) -> tuple:
         stale = min(last_age.get(name, 99), 12)
@@ -360,9 +483,14 @@ def choose_overlay_techniques(history, count: int = 3,
                    + total.get(name, 0) * 0.35
                    - stale * 1.2)
         tie = int(hashlib.sha256(name.encode()).hexdigest()[:8], 16)
+        # 適配主排序=資格過濾（不合格者不進候選池）；池內
+        # 輪替罰分次要排序，不加形狀分避免霸榜餓死輪替。
         return (penalty, tie)
 
-    return sorted(pool, key=score)[:count]
+    picks = sorted(pool, key=score)[:count]
+    print(f"[Rationality] shape={shape} candidates={len(pool)} "
+          f"chosen={picks} reason=數據形狀匹配+輪替次序")
+    return picks
 
 
 def simulate_overlay_rotation(episodes: int = 30, per_episode: int = 3,
@@ -374,7 +502,8 @@ def simulate_overlay_rotation(episodes: int = 30, per_episode: int = 3,
     from collections import Counter
     rich = {"is_solana": True, "is_laomo": True, "is_vertical": True,
             "is_index": True, "dual_host": True,
-            "is_cold_wallet": True}
+            "is_cold_wallet": True, "is_material": True,
+            "is_sound": True, "is_network": True}
     rich.update(context or {})
     scene = {"text": "恐懼貪婪指數14，ETF資金流出，Solana老莫分析，"
                      "12月23日選擇權到期，冷錢包盲簽防護，美債殖利率利差清算，槓桿震盪耗損，散戶止損訂單流造市，穩定幣供應退潮",
