@@ -248,7 +248,16 @@ def pick_frame_layout(history_names=None, kind="news", seed=""):
     import hashlib
     def tie(n):
         return int(hashlib.sha256(f"{seed}|{n}".encode()).hexdigest()[:8], 16)
-    return min(names, key=lambda n: score.get(n, 0.0) + tie(n) / 2**32)
+    # GROK版型優先（Mo 2026-12-24 14:07：下一次用在要產生的影片）：
+    # grok_panel_stage 近3集未用時強力優先（下一支晚上Shorts必選，
+    # 歷史最後title_bottom、grok從未用）；用過後近3集不優先，
+    # 回到正常輪替，不固定同一版型。
+    def total(n):
+        v = score.get(n, 0.0) + tie(n) / 2**32
+        if n == "grok_panel_stage" and n not in hist[-3:]:
+            v -= 10.0
+        return v
+    return min(names, key=total)
 
 
 def frame_layout_geometry(name):
