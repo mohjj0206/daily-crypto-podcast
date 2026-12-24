@@ -1,0 +1,451 @@
+{
+  "title": "差25美元碰5萬！BTC退回48,346、恐懼指數13，誰在買？ (2026年12月25日)",
+  "date": "2026-12-25",
+  "youtube_title": "差25美元碰5萬！BTC退回48,346、恐懼指數13，誰在買？ (2026年12月25日)",
+  "youtube_description": "差25美元碰5萬！BTC退回48,346、恐懼指數13，誰在買？ (2026年12月25日)\n\n資料來源：\n- Bitcoin nears $50K for second time this week, high $49,838 (CoinMarketCap, 2026-12-24); OKX high24h 49,974.9 snapshot 2026-12-25 Taipei morning\n- Spot Bitcoin ETFs took in $19.8M Wednesday after losing $294.1M over previous two sessions; Ether ETFs lost $13.7M (SoSoValue/Farside, reported 2026-12-24)\n- 21Shares, ProShares to close eight US crypto ETFs in January 2027; US crypto ETFs over $5B net outflows in 2026 (crypto.news, 2026-12-24; issuer announcements 2026-12-23/12-09)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "差25美元碰5萬！",
+  "shorts_hook_sub": "BTC退回48,346、恐懼指數13，誰在買？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "差25美元碰5萬",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "BTC 48,346，ETH 1,538",
+        "line2": "BTC 48,346美元，24小時漲約2.6%"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "50,000美元門口",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "恐懼13，溢價消失",
+        "line2": "恐懼與貪婪指數13（12月24日）"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "ETF只補回6.7%",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "ETH ETF續流出",
+        "line2": "ETH現貨ETF 12月23日流出1,370萬美元"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "漲勢靠空單回補",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "貿易休戰延長",
+        "line2": "美中休戰延長6個月至2027年7月10日"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "8檔加密ETF關門",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "以太坊抗量子",
+        "line2": "開發者12月22日選定抗量子共識設計"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "兩條監管路線",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "今天下午4點結算",
+        "line2": "選擇權結算預期區間45,500–48,900美元"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.25",
+        "headline": "價格試，錢未跟",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.25",
+        "line1": "假期先別追價",
+        "line2": "現貨、長期、不碰槓桿"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "比特幣昨天衝到49,975美元，距離50,000美元只差25美元，結果還是退回來，現在48,346美元；恐懼與貪婪指數只有13，美國比特幣ETF好不容易回流，卻只回來1,980萬美元。門都摸到了，為什麼就是進不去？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，25美元，連一頓像樣的聖誕大餐都買不起，比特幣卻在門口轉身走了。這一退，退的是價格，還是大家的信心？"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天拆三件事：衝50,000美元失敗代表什麼、ETF那1,980萬美元到底算不算錢回來、還有明年1月有8檔加密ETF要關門，這件事跟你的持倉有什麼關係。"
+    },
+    {
+      "id": "b04",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先看盤面，台北時間12月25日清晨快照。比特幣48,346美元，24小時漲約2.6%；以太幣1,538美元，漲約1.5%，盤中一度摸到1,599美元。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "索拉納59.93美元，漲約1.2%；瑞波幣約0.80美元，漲約3.1%，是主流幣裡漲得比較多的；幣安幣457美元，漲約0.9%。加密總市值約1.79兆美元。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，主流幣整排是綠的，但漲幅都在個位數，比較像聖誕假期裡的溫和反彈，不像有人拿著大把鈔票衝進來掃貨。"
+    },
+    {
+      "id": "b07",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "關鍵在50,000美元這個整數關口。昨天是本週第二次逼近，OKX盤中最高49,975美元，只差25美元；CoinMarketCap記錄的高點是49,838美元，兩家交易所數字略有不同，結論一樣：沒站上去。"
+    },
+    {
+      "id": "b08",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "整數關口就像百貨公司週年慶的門，門外擠滿想進去的人，門內也擠滿等著賣的人。衝到門口被推回來，代表50,000美元附近的賣壓還在，而且不小。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，這種「差25美元」的細節，我們每天幫你盯著；訂閱起來，下次它真的站上50,000美元，你第一時間就知道那是站穩，還是又一次摸門把。"
+    },
+    {
+      "id": "b10",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "情緒面跟價格還是對不起來。Alternative.me恐懼與貪婪指數12月24日是13，滿分100，雖然從前一天的10回升，還是極度恐懼。"
+    },
+    {
+      "id": "b11",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "韓國買家也不再搶了。CryptoQuant數據顯示，韓國市場的泡菜溢價12月17日到23日平均只剩0.96%，12月4日還有4.81%。以前韓國人願意多付將近5%買比特幣，現在溢價幾乎消失。"
+    },
+    {
+      "id": "b12",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，有趣的是迷因幣那邊還很熱，Pump.fun的代幣昨天漲了18.6%。大盤在極度恐懼，迷因幣在開派對，這個市場現在是客廳很冷、陽台很吵。"
+    },
+    {
+      "id": "b13",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "再看機構的錢，這是今天最重要的分歧。美國現貨比特幣ETF在12月23日淨流入1,980萬美元，結束連續兩個交易日的流出。"
+    },
+    {
+      "id": "b14",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "可是前兩個交易日流出了多少？合計2.941億美元。回流的1,980萬美元，只補回流出的大約6.7%。細部看，貝萊德那檔流入5,870萬美元，灰度那檔流出3,920萬美元，一進一出，淨額才剩1,980萬美元。"
+    },
+    {
+      "id": "b15",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，所以這不叫機構回歸，這叫流出暫時踩了煞車。聖誕節美國市場休市，今天沒有新的ETF數字，要等假期結束重新開門，才知道這是轉折還是喘口氣。"
+    },
+    {
+      "id": "b16",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "以太幣ETF那邊更弱。12月23日淨流出1,370萬美元，前一天12月22日流出3,250萬美元，連續兩天往外走，而且流出主要集中在貝萊德那一檔。"
+    },
+    {
+      "id": "b17",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "瑞波幣的現貨ETF在12月23日淨流量是零，不進也不出。比特幣小回流、以太幣續流出、瑞波幣沒動靜，三檔的態度完全不一樣。"
+    },
+    {
+      "id": "b18",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，價格這幾天是比特幣、以太幣一起漲，錢卻是分開走的。漲幅可以靠倉位推動，趨勢要靠錢跟上，現在錢還沒跟上。"
+    },
+    {
+      "id": "b19",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "槓桿面也證實這波漲勢不是追價追出來的。OKX比特幣永續合約資金費率約負0.0017%，以太幣約負0.0008%，都接近零、還略為負值，代表做多的人沒有擠成一團。"
+    },
+    {
+      "id": "b20",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "那價格是誰推上去的？CoinGlass數據顯示，過去24小時比特幣空單清算約4,621萬美元，以太幣空單清算約2,272萬美元，有一部分是空單被迫回補。"
+    },
+    {
+      "id": "b21",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，空單回補的買盤是一次性的，燒完就沒了。資金費率不熱是好事，代表沒有槓桿泡沫；但也代表，這波反彈還沒有新的槓桿資金願意進來幫忙推。"
+    },
+    {
+      "id": "b22",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "外部環境其實有個利多。美國財政部長貝森特和貿易代表葛里爾12月23日宣布，美中貿易休戰延長6個月，到2027年7月10日，原本1月10日就要到期。"
+    },
+    {
+      "id": "b23",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "中國商務部12月24日也確認了延長。關稅戰暫時不升級，對風險資產是減壓，比特幣這波反彈，時間點跟這個消息是對得上的。"
+    },
+    {
+      "id": "b24",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，貿易休戰是把頭上的烏雲移開，但烏雲移開不代表太陽就出來了。ETF的錢還沒回來，情緒還在13，這波漲比較像鬆一口氣，不是慶祝行情。這種消息跟資金的對照，我們會持續追，訂閱起來陪我們一起對帳。"
+    },
+    {
+      "id": "b25",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "結構面有一件事要看清楚。21Shares宣布關閉6檔美國上市的加密ETF，2027年1月4日最後交易，1月8日按淨值自動贖回；ProShares關閉2檔比特幣與以太幣的期貨ETF，最後交易日是1月5日。"
+    },
+    {
+      "id": "b26",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "兩家合計關17檔，但其中9檔跟加密無關，真正加密的是8檔，標題如果寫17檔加密ETF關門，那是把數字灌水了。而且關的是槓桿、指數和期貨型產品，不是你買的那種現貨比特幣ETF。"
+    },
+    {
+      "id": "b27",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，背景是美國加密ETF今年以來淨流出超過50億美元，產品太多、需求太少，小型基金收不到足夠費用就退場。這是產業洗牌，不是比特幣被判死刑，但它告訴你：今年機構的熱情，確實退了。"
+    },
+    {
+      "id": "b28",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "以太幣這邊有個長線消息。開發者在12月22日的會議上，選定一種抗量子共識設計，作為下一個名為Izar升級的主要功能；不過Izar還沒有上線日期，多個團隊認為2027年第一季上線不切實際。"
+    },
+    {
+      "id": "b29",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "Coinbase機構部門12月22日的報告也說，2027年上半年，經濟狀況和量子技術的擔憂，會是影響加密價格最重要的兩件事；資金成本如果不再往上，ETF需求可能回來。"
+    },
+    {
+      "id": "b30",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，抗量子升級是幫未來的鎖換更堅固的鎖芯，方向正確，但鎖芯還沒做完。短線看錢，長線看技術，兩件事不要混在一起下判斷。"
+    },
+    {
+      "id": "b31",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "監管地圖這週出現兩個相反方向。中國國家發展和改革委員會12月22日發布草案，要把礦機的製造、進口、銷售、儲存、維修，連同礦池和挖礦軟體，全部算進挖礦禁令的定義，徵求意見到2027年1月21日，還不是定案。"
+    },
+    {
+      "id": "b32",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "另一邊，烏克蘭總統簽署法律，對加密貨幣收益課23%的稅，大部分條款2027年7月1日生效，交易所和服務商需要取得授權。"
+    },
+    {
+      "id": "b33",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，一邊是把產業鏈整條定義成禁止，一邊是課稅加發照、納入管理。對長期持有的人來說，第二種路徑反而是讓市場變大的那一種，稅率多少可以吵，規則明確本身就是進展。"
+    },
+    {
+      "id": "b34",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "今天下午4點台北時間，聖誕節到期的比特幣選擇權要結算，市場先前預期的結算區間是45,500到48,900美元，現在48,346美元，在區間的上半部。"
+    },
+    {
+      "id": "b35",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "交易公司Wintermute的說法很具體：比特幣週線收盤要站上51,600美元，而且ETF要有資金流入，他們才會轉為更樂觀。週線收盤是台北時間週一清晨7點59分。"
+    },
+    {
+      "id": "b36",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，51,600美元離現在還有約3,200美元，假期流動性這麼薄，要一次到位不容易。接下來盯三件事：結算價落在哪、50,000美元能不能站穩、假期後ETF開門是流入還是續流出。"
+    },
+    {
+      "id": "b37",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "今天三個數字放在一起看：比特幣摸到49,975美元、差25美元碰50,000美元，現在48,346美元；恐懼指數13，還是極度恐懼；ETF回流1,980萬美元，只補回前兩天流出的6.7%。"
+    },
+    {
+      "id": "b38",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "貿易休戰延長到2027年7月10日是利多，8檔加密ETF明年1月關門是產業洗牌，中國礦機草案和烏克蘭23%稅法，是兩條完全不同的監管路線。"
+    },
+    {
+      "id": "b39",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，價格在往上試，情緒和資金還沒跟上。在ETF的錢真正回來之前，這波反彈定性成假期裡的倉位波動，會比定性成趨勢反轉更接近事實。什麼情況會讓我們改變看法？ETF連續流入、週線收盤站上51,600美元，兩個一起出現，我們就把定性改過來。"
+    },
+    {
+      "id": "b40",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "我們的原則不變：現貨、長期、不碰槓桿。聖誕假期流動性薄，差25美元的戲碼還可能再演，看到急漲急跌，先想想是不是結算和假期在作怪。"
+    },
+    {
+      "id": "b41",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，下週ETF重新開門，我們再把資金流對一次帳，看那1,980萬美元是起點還是插曲。想跟著我們把訊號一集一集看清楚，記得訂閱，我們下次見。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-25",
+    "slide_count_cache": 14,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
