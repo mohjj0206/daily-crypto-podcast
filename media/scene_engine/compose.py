@@ -469,9 +469,12 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         frame_count = len(manifest["frames"])
         hold = max(0.0, dur - frame_count / float(FPS))
         ef = int(emph * FPS)
-        # 聚焦縮放 smoothstep easing（起訖都緩），24 幀完成，避免線性
-        # 14 幀的頓挫感（Mo 2026-12-15：動畫鈍鈍卡卡）。
-        _p = f"min(max((on-{ef})/24,0),1)"
+        # 聚焦縮放（Mo 2026-12-24 動畫變卡根因修復）：舊版 24 幀
+        # （0.8s）推完後整幕靜止，長幕 90% 時間是死圖；GROK 原生
+        # 是全幕持續微動。改為強調點起以 smoothstep 緩推到幕尾，
+        # 全程有動、幅度不變（1.0→1.055），不裁切安全區。
+        _span = max(24, int(round(dur * FPS)) - ef)
+        _p = f"min(max((on-{ef})/{_span},0),1)"
         _e = f"({_p}*{_p}*(3-2*{_p}))"
         z = f"1.0+0.055*{_e}"
         vf = (f"tpad=stop_mode=clone:stop_duration={hold:.3f},fps={FPS},"
@@ -485,8 +488,13 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         if _tech_path:
             _ov_inputs = ["-loop", "1", "-framerate", str(FPS),
                           "-i", _tech_path]
-            _ov_filter = (";[1:v]format=rgba[ov];"
-                          "[bg][ov]overlay=0:0,format=yuv420p[v]")
+            # overlay 不再整幕靜態硬疊：0.45s 淡入＋18px 上滑
+            # easing（同 stage overlay 曲線），與 GROK stagger 一致。
+            _ov_filter = (";[1:v]format=rgba,"
+                          f"fade=t=in:st={emph:.3f}:d=0.45:alpha=1[ov];"
+                          "[bg][ov]overlay=0:"
+                          f"y='18*pow(1-min(max((t-{emph:.3f})/0.45,0),1),2)'"
+                          ":eval=frame,format=yuv420p[v]")
         if not _ov_filter:
             _ov_filter = ";[bg]format=yuv420p[v]"
         _run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS),

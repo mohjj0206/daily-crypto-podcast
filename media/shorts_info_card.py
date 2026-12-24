@@ -34,6 +34,25 @@ from media.presentation_capability import (
     choose_for_line, render_technique)
 
 CARD_SIZE = (828, 386)
+# 動畫順暢定版（Mo 2026-12-24：移植後動畫變慢/卡卡）：
+# GROK 原生 30fps + 元素揭示 0.5-0.9s stagger；Muse 本機 Shorts
+# 組裝曾用 FPS=20（17 支 build.py 實測）且揭示綁幕長比例
+# （12s 幕揭示拖 4.2s）。定版：組裝一律 30fps、揭示以秒計
+# 1.2s 內完成，不隨幕長拉長。
+SHORTS_FPS = 30
+REVEAL_SEC = 1.2
+
+
+def reveal_progress(progress: float, scene_dur_sec: float = 0.0) -> float:
+    """幕進度 0..1 → 揭示進度 0..1（smoothstep 前由呼叫端做）。
+
+    給 scene_dur_sec 時揭示固定 REVEAL_SEC 秒完成；未給時維持
+    舊比例行為（相容既有組裝腳本），但上限壓到前 20%。
+    """
+    progress = min(1.0, max(float(progress), 0.0))
+    if scene_dur_sec and scene_dur_sec > 0:
+        return min(1.0, progress * float(scene_dur_sec) / REVEAL_SEC)
+    return min(1.0, progress / 0.20)
 _pick_cache: dict[str, dict] = {}
 
 
@@ -73,7 +92,8 @@ def pick_technique(spec: dict, used_this_episode=None) -> dict:
 
 def info_card_frame(spec: dict, progress: float,
                     size: tuple[int, int] = CARD_SIZE,
-                    used_this_episode=None) -> Image.Image:
+                    used_this_episode=None,
+                    scene_dur_sec: float = 0.0) -> Image.Image:
     """回傳資訊卡一幀（RGBA，圓角深藍卡＋技巧揭示內容）。
 
     progress 0..1：0..0.35 映射 emphasis 0.3→1.0 逐項揭示/count-up，
@@ -88,7 +108,7 @@ def info_card_frame(spec: dict, progress: float,
     if _bad:
         raise ValueError("資訊卡意義閘門未過：" + "；".join(_bad))
     pick = pick_technique(spec, used_this_episode)
-    p = min(1.0, max(progress, 0.0) / 0.35)
+    p = reveal_progress(progress, scene_dur_sec)
     emphasis = 0.3 + 0.7 * (p * p * (3 - 2 * p))
     inner = render_technique(spec, pick["chart_type"],
                              (size[0] - 24, size[1] - 24), emphasis,
@@ -150,6 +170,6 @@ def info_card_frames(spec: dict, steps: int = 4,
                      used_this_episode=None) -> list[Image.Image]:
     """揭示幀序列（測試/小樣用）：progress 均分 0..0.35。"""
     steps = max(2, steps)
-    return [info_card_frame(spec, 0.35 * i / (steps - 1), size,
+    return [info_card_frame(spec, 0.20 * i / (steps - 1), size,
                             used_this_episode)
             for i in range(steps)]
