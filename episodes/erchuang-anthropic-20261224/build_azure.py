@@ -59,7 +59,7 @@ def tts(name,text):
     global AZURE_CHARS
     if not os.path.exists(f"{name}.mp3"):
         key=os.environ["AZURE_SPEECH_KEY"]; region=os.environ.get("AZURE_SPEECH_REGION","eastasia")
-        ssml=f"<speak version='1.0' xml:lang='zh-TW'><voice name='zh-TW-HsiaoChenNeural'><prosody rate='-8%'>{html.escape(text)}</prosody></voice></speak>"
+        ssml=f"<speak version='1.0' xml:lang='zh-TW'><voice name='zh-TW-HsiaoChenNeural'><prosody rate='+20%'>{html.escape(text)}</prosody></voice></speak>"
         req=urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",data=ssml.encode(),headers={"Ocp-Apim-Subscription-Key":key,"Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-96kbitrate-mono-mp3","User-Agent":"daily-crypto-podcast"})
         for attempt in range(3):
             try:
@@ -247,84 +247,42 @@ BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版
 for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
 
-# v5 gates (Mo 12-25): interview preceded by 重點 intro; commentary quotes key sentence; subs contiguous aligned
+# v6 gates (Mo 12-25 07:41): narration-led, short proof clips only, no charts, cat absent during clips
 for _i,_sc in enumerate(SCENES):
+    assert _sc[1] in ("N","I"), f"{_sc[0]} chart/card scenes banned in v6"
     if _sc[1]=="I":
-        assert _i>0 and "先聽重點" in SCENES[_i-1][2], f"{_sc[0]} interview must be preceded by 先聽重點 scene"
-        assert "「" in _sc[5][3] and "」" in _sc[5][3], f"{_sc[0]} commentary must quote key sentence"
-        _subs=_sc[5][2]
-        assert all(abs(_subs[j+1][0]-_subs[j][1])<0.01 for j in range(len(_subs)-1)), f"{_sc[0]} subs not contiguous/aligned"
-assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
-assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
+        _clip,_a,_b,_subs,_src=_sc[5]
+        assert _b-_a<=12, f"{_sc[0]} proof clip {_b-_a:.1f}s > 12s (不要長放訪談)"
+        assert _subs and abs(_subs[0][0])<0.01 and abs(_subs[-1][1]-(_b-_a))<0.15, f"{_sc[0]} clip subs must align to clip"
+        assert all(abs(_subs[j+1][0]-_subs[j][1])<0.01 for j in range(len(_subs)-1)), f"{_sc[0]} subs contiguous"
+assert SCENES[0][2].startswith("開場") and SCENES[-1][2].startswith("結尾")
 assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
-FPS=30  # Mo 23:55 圖卡30fps
 meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
-    total=dur(extra[0]) if kind=="I" else tts(name,text)
-    meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)})
-    t0+=total
-    if os.path.exists(f"seg_{name}.mp4") and os.path.getsize(f"seg_{name}.mp4")>100000:
-        print(name,"cached",flush=True);continue
     if kind=="I":
-        clip,src,subs,cmt=extra
-        assert subs and subs[0][0]<=1.0, f"{name} interview subs must start at 0"
-        _cov=sum(y-x for x,y,_ in subs); _span=subs[-1][1]-subs[0][0]
-        assert _cov/_span>=0.95, f"{name} interview translation coverage {_cov/_span:.2f} < 0.95 (漏句)"
-        assert all(subs[i+1][0]-subs[i][1]<=2.0 for i in range(len(subs)-1)), f"{name} interview sub gap >2s"
-        _scale=total/subs[-1][1]
+        clip,a,b,subs,src=extra; total=b-a
+        meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":0}); t0+=total
         ass=[(0,total,"SrcOrig",src),(0,total,"Chap",chap),(0,total,"Key",key.replace("\n","\\N"))]
-        ass+=[(x*_scale,y*_scale,"SubOrig",tx) for x,y,tx in subs]
+        ass+=[(x,y,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
-        run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]scale=1280:720,ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
-             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}_orig.mp4"])
-        # Mo 20:06: commentary voice+ yellow subtitle interleaved under interview (freeze frame)
-
-        cdur=tts(f"{name}_cmt",cmt)
-        run(["ffmpeg","-y","-v","error","-sseof","-0.5","-i",clip,"-frames:v","1",f"{name}_freeze.jpg"])
-        cass=[(0,cdur,"SrcCmt","幣圈報報 · 評論")]+sub_lines(cmt,cdur,"SubCmt")
-        make_ass(f"{name}_cmt",cass)
-        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_freeze.jpg","-stream_loop","-1","-i",f"{HOSTDIR}/ether-meow-explain-v1.mp4","-i",f"{name}_cmt.mp3",
-             "-filter_complex",f"[0:v]scale=1280:720[bg];[1:v]crop=520:520:320:90,scale=280:280[h];[bg][h]overlay=972:412,ass={name}_cmt.ass[v]","-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
-        open(f"{name}_list.txt","w").write(f"file 'seg_{name}_orig.mp4'\nfile 'seg_{name}_cmt.mp4'\n")
-        run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",f"{name}_list.txt","-c","copy",f"seg_{name}.mp4"])
-        total=total+cdur; meta[-1]["dur"]=round(total,2); t0+=cdur
-    elif kind=="E":
-        # Mo 20:01 style: big VTuber host explains, minimal left info, no dense card
-        title,lines,src,acc,substyle,key2=extra
-        im=Image.new("RGB",(1280,720),(11,16,32));d=ImageDraw.Draw(im)
-        for yy in range(720):
-            d.line([(0,yy),(1280,yy)],fill=(11+int(14*yy/720),16+int(10*yy/720),32+int(22*yy/720)))
-        for x in range(0,700,56): d.line([(x,0),(x,720)],fill=(24,34,58))
-        d.rectangle([0,0,1280,8],fill=Y)
-        d.text((48,70),title,font=F(40),fill=ACC[acc])
-        yy=150
-        for ln in lines[:4]:
-            d.text((48,yy),ln,font=F(30,False),fill=W);yy+=52
-        d.text((48,640),"自製引文整理 · 非截圖",font=F(20,False),fill=M)
-        im.save(f"{name}_card.png")
-        srcstyle="SrcOrig" if substyle=="SubOrig" else "SrcCmt"
-        split=total*0.55
-        ass=[(0,total,srcstyle,src),(0,total,"Chap",chap),
-             (0,split,"Key","{\\pos(48,470)}"+key.replace("\n","\\N")),(split,total,"Key","{\\pos(48,470)}"+key2.replace("\n","\\N"))]
-        ass+=sub_lines(text,total,substyle)
-        make_ass(name,ass)
-        emo=["explain","normal","audit","shocked"][len(meta)%4]
-        host=f"{HOSTDIR}/{CATFILE[emo]}"
-        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass[v]",
-             "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
+        # original clip only, NO cat overlay during proof clip
+        run(["ffmpeg","-y","-v","error","-ss",str(a),"-t",str(total),"-i",clip,
+             "-filter_complex",f"[0:v]scale=1280:720,ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
+             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}.mp4"])
     else:
-        emo=extra[0];fn=DESIGNS[key]
-        ass=[(0,total,"SrcCmt","幣圈報報 · 分享與討論"),(0,total,"Chap",chap)]+sub_lines(text,total,"SubCmt")
+        bg,off,lines=extra; total=tts(name,text)
+        meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)}); t0+=total
+        keytext=key.replace("\n","\\N")+"\\N"+"\\N".join("・"+ln for ln in lines)
+        ass=[(0,total,"SrcCmt","幣圈報報 · 分享與討論"),(0,total,"Chap",chap),
+             (0,total,"Key","{\\an7\\pos(48,105)}"+keytext)]
+        ass+=sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
-        frames=int(total*FPS);host=f"{HOSTDIR}/{CATFILE[emo]}"
-        cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r",str(FPS),"-i","-",
+        emo=["explain","normal","audit","serious"][len(meta)%4]; host=f"{HOSTDIR}/{CATFILE[emo]}"
+        # background material video blurred+darkened, key text on top, cat bottom-right explaining
+        run(["ffmpeg","-y","-v","error","-stream_loop","-1","-ss",str(off),"-i",bg,
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass,fps=30[v]",
-             "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"]
-        proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-        for i in range(frames): proc.stdin.write(fn(i/max(frames-1,1)).tobytes())
-        proc.stdin.close();proc.wait();assert proc.returncode==0,name
+             "-filter_complex",f"[0:v]scale=1280:720,gblur=sigma=18,eq=brightness=-0.18:saturation=0.7[bg];[1:v]crop=520:520:320:90,scale=280:280[h];[bg][h]overlay=972:412,ass={name}.ass[v]",
+             "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     print(name,kind,chap,round(total,1),flush=True)
 
 with open("list.txt","w") as f:
@@ -333,8 +291,8 @@ run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","list.txt","-c","
 json.dump(meta,open("meta-azure.json","w"),ensure_ascii=False,indent=1)
 _iv=sum(m["dur"] for m in meta if m["type"]=="I");_tot=dur("long-azure.mp4")
 print("TOTAL",round(_tot,1),"interview",round(_iv,1),"ratio",round(_iv/_tot,3))
-assert _iv/_tot>=0.50, "interview ratio below 50%"
-assert _tot>=600, f"total {_tot:.0f}s below 10min"
+assert _iv/_tot<=0.25, "proof clips must stay short (v6 narration-led)"
+assert _tot>=420, f"total {_tot:.0f}s too short"
 
 
 # ---- Shorts (Azure voice, same card design as r1) ----
