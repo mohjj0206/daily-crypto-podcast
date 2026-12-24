@@ -3014,7 +3014,9 @@ def main():
             {"short": {"path": "story_short.mp4", "tolerance": 1.25}},
         )
     print(f"[Minimal Render QA] 影音檔完整性通過：{render_validation}")
-    require_publish_ready("production_qa_report.json", pipeline="story")
+    from media.meaning_gate import env_privacy as _env_privacy
+    require_publish_ready("production_qa_report.json", pipeline="story",
+                          privacy_status=_env_privacy())
     # 圖卡意義閘門（Mo 2026-12-18）：story／好書共用引擎 slides
     # 全查（含引流 Shorts 同批 slides），裸數字擋公開。
     from media.meaning_gate import (
