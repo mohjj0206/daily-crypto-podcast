@@ -279,7 +279,11 @@ def duplicate_on_screen_text_reasons(scenes, pipeline: str = "") -> list[str]:
             continue
         title_norms = set()
         others = []
-        for key, value in _on_screen_texts(scene):
+        # 只算頂層上畫面欄位：巢狀 series label 在資料結構裡
+        # 合法重複（同一指標多處引用），不是畫面同文三次
+        for key, value in scene.items():
+            if key not in _ON_SCREEN_KEYS or not isinstance(value, str):
+                continue
             norm = _norm_screen_text(value)
             if len(norm) < 2:
                 continue
