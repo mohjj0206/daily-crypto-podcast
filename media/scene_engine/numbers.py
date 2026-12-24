@@ -407,6 +407,12 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         action = "買盤"
     # 數字後才講用途（3.283億拿去買回自家優先股，2026-12-24
     # preview 兩柱無標籤）：後文動作也要認。
+    if "空單" in seg:
+        action = "空單清算"
+    elif "多單" in seg and "清算" in clause:
+        action = "多單清算"
+    elif "全市場清算" in seg or "全市場清算" in clause:
+        action = "全市場清算"
     if "買回" in after and "優先股" in text[end:end + 16]:
         action = "買回優先股"
     elif not action and "買比特幣" in text[end:end + 12]:
@@ -443,7 +449,8 @@ def meaning_context(text: str, start: int, end: int, kind: str,
     label = "".join(parts)
     # 只有動作、沒有主體也沒有期間 = 無法解讀（裸「流出」），不上卡
     if label == action and action not in (
-            "募資", "買回優先股", "買比特幣"):
+            "募資", "買回優先股", "買比特幣", "清算", "爆倉",
+            "空單清算", "多單清算", "全市場清算"):
         return ""
     return label
 
