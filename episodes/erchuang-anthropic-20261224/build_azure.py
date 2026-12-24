@@ -248,7 +248,18 @@ for name,kind,chap,key,text,extra in SCENES:
         ass+=[(x,y,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
         run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
-             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}.mp4"])
+             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}_orig.mp4"])
+        # Mo 20:06: commentary voice+ yellow subtitle interleaved under interview (freeze frame)
+        cmt={"i01":"喵解讀：他說的攻破，是後量子標準那把鎖，不是比特幣現在用的那把。","i02":"喵解讀：安全邊際是好消息，但趨勢才是他真正擔心的，別只聽天還沒塌。"}[name]
+        cdur=tts(f"{name}_cmt",cmt)
+        run(["ffmpeg","-y","-v","error","-sseof","-0.5","-i",clip,"-frames:v","1",f"{name}_freeze.jpg"])
+        cass=[(0,cdur,"SrcCmt","幣圈報報 · 評論"),(0,cdur,"Chap",chap)]+sub_lines(cmt,cdur,"SubCmt")
+        make_ass(f"{name}_cmt",cass)
+        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_freeze.jpg","-i",f"{name}_cmt.mp3",
+             "-filter_complex",f"[0:v]ass={name}_cmt.ass[v]","-map","[v]","-map","1:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
+        open(f"{name}_list.txt","w").write(f"file 'seg_{name}_orig.mp4'\nfile 'seg_{name}_cmt.mp4'\n")
+        run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",f"{name}_list.txt","-c","copy",f"seg_{name}.mp4"])
+        total=total+cdur; meta[-1]["dur"]=round(total,2); t0+=cdur
     elif kind=="E":
         # Mo 20:01 style: big VTuber host explains, minimal left info, no dense card
         title,lines,src,acc,substyle,key2=extra
