@@ -213,7 +213,8 @@ def check_claim_against_fact(fact, claim, where: str = "claim") -> list[str]:
                 f":display_sign={display_sign}")
     if re.search(r"跌幅\s*\+|漲幅\s*-|流出\s*\+|流入\s*-",
                  f"{label} {display}"):
-        reasons.append(f"label_direction_word_vs_sign:{where}")
+        reasons.append(f"label_direction_word_vs_sign:{where}"
+                       f":label={label[:30]}:display={display[:20]}")
     return reasons
 
 
