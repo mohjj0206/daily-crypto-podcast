@@ -605,14 +605,22 @@ def apply_v2_overlay_image(img, technique, scene=None):
         d.text((mid, y + bh // 2), "VS", fill=(20, 20, 20, 255),
                font=_font(int(36 * s)), anchor="mm")
     elif technique == "v2_crosstalk_rhythm":
-        # 相聲節奏雙氣泡：只顯示主持名，內部角色標籤不得上畫面（Mo 2026-12-24）
-        for i, (txt, col) in enumerate((("比特汪", _CYAN), ("以太喵", _ORANGE))):
-            x = int(w * 0.36) + i * int(190 * s); y = int(h * 0.30)
-            d.rounded_rectangle([x, y, x + int(164 * s),
-                                 y + int(74 * s)], int(34 * s), fill=col)
-            d.text((x + int(82 * s), y + int(37 * s)), txt,
-                   fill=(15, 23, 42, 255), font=_font(int(42 * s)),
-                   anchor="mm")
+        # 相聲節奏氣泡帶實際台詞（Mo 2026-12-24：空主持名牌禁止，
+        # 資格已要求 speaker+台詞+dual_host；氣泡顯示說話者+台詞摘句）
+        _line = str(scene.get("text") or scene.get("slide_title") or "").strip()[:18]
+        _who = "以太喵" if str(scene.get("speaker") or "") in (
+            "female", "meow", "以太喵") else "比特汪"
+        _col = _ORANGE if _who == "以太喵" else _CYAN
+        if _line:
+            x, y = int(w * 0.30), int(h * 0.28)
+            d.rounded_rectangle([x, y, x + int(w * 0.40),
+                                 y + int(120 * s)], int(34 * s), fill=_col)
+            d.text((x + int(28 * s), y + int(36 * s)), _who,
+                   fill=(15, 23, 42, 255), font=_font(int(36 * s)),
+                   anchor="lm")
+            d.text((x + int(28 * s), y + int(84 * s)), _line,
+                   fill=(15, 23, 42, 255), font=_font(int(40 * s)),
+                   anchor="lm")
     elif technique == "v2_procedural_sfx_wave":
         # 程序化音效聲波條（視覺落點；音效本體走 media/audio SFX bank）
         base_y = int(h * 0.68)

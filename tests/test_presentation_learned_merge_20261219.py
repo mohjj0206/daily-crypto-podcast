@@ -66,8 +66,15 @@ class TestOverlayWiredIntoProduction(unittest.TestCase):
                 combos += [pick["combo"], f"{t}/overlay"]
             hist.append({"date": f"sim-{ep}", "combos": combos})
             reset_line_episode("daily")
-        # overlay 只排可繪 v2 技巧（2026-12-22）；全被排到、不霸榜
-        self.assertEqual(set(seen), set(drawable_overlay_techniques()))
+        # 合理性匹配（Mo 2026-12-24）：同一幕只輪替適配技巧，
+        # 主題限定/聲音/空名牌技巧不得為了全覆蓋亂入此幕；
+        # 全池覆蓋由模擬富情境幕驗證（test_daily_20261222）。
+        self.assertTrue(set(seen) <= set(drawable_overlay_techniques()))
+        self.assertGreaterEqual(len(seen), 5)
+        for irrational in ("sound_design_hits", "v2_procedural_sfx_wave",
+                           "v2_crosstalk_rhythm", "camera_push_grade",
+                           "v2_laomo_desk", "v2_sol_etf_flows"):
+            self.assertNotIn(irrational, seen)
         self.assertLessEqual(max(seen.values()), 6)
 
 
