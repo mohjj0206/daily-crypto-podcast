@@ -1,0 +1,411 @@
+{
+ "date": "2026-12-24",
+ "run_id": 51502637246,
+ "main_head": "2fcb3ef",
+ "checks": {
+  "duplicate_on_screen_text": 0,
+  "internal_labels": 0,
+  "single_bar_chart": 0,
+  "waveform_misuse": 0,
+  "empty_host_nameplate": 0,
+  "wifi_arc_misuse": 0,
+  "fear_greed": 10,
+  "btc": 47120,
+  "presentation_gate_reasons": [],
+  "planner_violations": []
+ },
+ "residual_notes": [
+  "scene18 bignum shows 1.21e+10 scientific notation beside 121億美元 (logged for program fix, not fact error)",
+  "three-box callouts remain on ETF/48h scenes but labels carry meaning; 0美元 box on 48h scene logged"
+ ],
+ "review_method": "contact sheets 23 frames + key frames + QA report; not full human listen",
+ "scenes": [
+  {
+   "scene": 0,
+   "approx_time_sec": 35.0,
+   "claim": "121億選擇權聖誕到期 | 121億美元的比特幣選擇權，明天聖誕節到期；比特幣卻還站在47,120美元，恐懼與貪婪指數只剩10。價格在往上爬，情緒卻",
+   "actual_visual": "video overlay=['v2_evidence_board']",
+   "technique_match_reason": "['keyword:盤面(+1)', 'keyword:價格(+1)', 'keyword:情緒(+1)', 'keyword:恐懼(+3)', 'keyword:貪婪(+3)', 'keyword:資金(+1)', 'keyword:行情(+1)', 'keyword:指數(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 1,
+   "approx_time_sec": 49.0,
+   "claim": "121億選擇權聖誕到期 | 汪，聖誕老人還沒來，選擇權先來敲門，而且敲的是121億美元這麼大一扇門。",
+   "actual_visual": "bignum overlay=['table_crop_circle']",
+   "technique_match_reason": "kind=events;least_recently_used:full_bigtext/top_title_bottom_chart",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 2,
+   "approx_time_sec": 56.6,
+   "claim": "121億選擇權聖誕到期 | 喵，今天看三個數字回答你：明天到期的合約有多大、ETF的錢還在不在往外跑、還有昨晚美國通膨數據出來後，聯準會的路變寬了還",
+   "actual_visual": "video overlay=['v2_expectation_flip']",
+   "technique_match_reason": "['entity_exact:聯準會', 'keyword:通膨(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 3,
+   "approx_time_sec": 67.7,
+   "claim": "BTC 47,120，ETH 1,516 | 先把盤面攤開。台北時間12月24日清晨的快照，比特幣47,120美元，24小時漲約3.6%；以太幣1,516美元，漲約2",
+   "actual_visual": "chart overlay=['v2_sol_quote_card']",
+   "technique_match_reason": "kind=price;least_recently_used:section_title/full",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 4,
+   "approx_time_sec": 85.3,
+   "claim": "BTC 47,120，ETH 1,516 | 加密總市值約1.75兆美元，24小時漲約2.2%。昨天盤中比特幣一度衝到49,588美元附近，之後又退回47,000美元",
+   "actual_visual": "video overlay=['v2_lipsync_blink_ring']",
+   "technique_match_reason": "['keyword:比特幣(+3)', 'keyword:資金(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 5,
+   "approx_time_sec": 99.3,
+   "claim": "BTC 47,120，ETH 1,516 | 汪，這叫聖誕行情先試水溫，腳伸進去覺得冷，又縮回來。主流幣一起漲是好事，但高點守不住，代表追價的人還在猶豫。",
+   "actual_visual": "video overlay=['v2_wordboundary_highlight']",
+   "technique_match_reason": "['keyword:比特幣(+3)', 'keyword:資金(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 6,
+   "approx_time_sec": 111.1,
+   "claim": "BTC 47,120，ETH 1,516 | 這種「漲了又退」的數字我們每天拆給你看，訂閱起來，明天到期結算完，你就不用自己去翻一堆英文報表。",
+   "actual_visual": "video overlay=['fixed_subtitle_sync']",
+   "technique_match_reason": "['keyword:比特幣(+3)', 'keyword:資金(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 7,
+   "approx_time_sec": 119.0,
+   "claim": "漲價，恐懼卻更深 | 情緒面跟價格完全反著走。Alternative.me恐懼與貪婪指數12月23日是10，滿分100，前一天12、大前天14",
+   "actual_visual": "chart overlay=['v2_fear_gauge']",
+   "technique_match_reason": "kind=index;least_recently_used:bignum_cards/left_chart_right_list",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 8,
+   "approx_time_sec": 131.6,
+   "claim": "漲價，恐懼卻更深 | 價格漲3.6%，恐懼指數反而從12掉到10。這就像餐廳門口排隊的人變多了，裡面吃飯的人卻說這家快倒了。",
+   "actual_visual": "video overlay=['indicator_big_title']",
+   "technique_match_reason": "['keyword:價格(+1)', 'keyword:指數(+3)', 'keyword:排隊(+3)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 9,
+   "approx_time_sec": 141.6,
+   "claim": "漲價，恐懼卻更深 | 喵，恐懼指數是情緒溫度計，不是價格預測。它告訴你的是：這一漲，大部分人還沒相信，甚至還在找機會離場。這種組合，漲勢的續航",
+   "actual_visual": "video overlay=['full_frame_material']",
+   "technique_match_reason": "['keyword:價格(+1)', 'keyword:恐懼(+3)', 'keyword:情緒(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 10,
+   "approx_time_sec": 157.0,
+   "claim": "到期合約有多大 | 主角登場。12月25日台北時間下午4點，也就是世界協調時間早上8點，約121億美元名目價值的比特幣選擇權到期，涵蓋約25",
+   "actual_visual": "photo overlay=['v2_banter_listener_badge']",
+   "technique_match_reason": "['entity_exact:台北']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 11,
+   "approx_time_sec": 170.7,
+   "claim": "到期合約有多大 | 其中Deribit一家就占約76%到77%，大約92.5億美元；OKX約13.5億美元，Bybit和幣安各約7億多美元。",
+   "actual_visual": "video overlay=['storyboard_alignment']",
+   "technique_match_reason": "['generic_entity:比特幣(+3)', 'keyword:比特幣(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 12,
+   "approx_time_sec": 185.0,
+   "claim": "到期合約有多大 | 汪，四成合約同一天到期，又碰上聖誕假期、美國股市休市、ETF不交易。市場的人手最少的時候，結算的量最大，這個組合本身就是",
+   "actual_visual": "video overlay=['v2_chapter_rail']",
+   "technique_match_reason": "['keyword:交易(+3)', 'keyword:市場(+1)', 'keyword:手(+1)', 'keyword:波動(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 13,
+   "approx_time_sec": 199.0,
+   "claim": "最大痛點不是目標價 | 市場最愛吵的一個數字叫最大痛點。Deribit那邊約60,000美元，幣安約58,000美元，幾家合計約58,000到5",
+   "actual_visual": "video overlay=['v2_canvas_30fps_scene']",
+   "technique_match_reason": "['keyword:市場(+1)', 'keyword:比特幣(+3)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 14,
+   "approx_time_sec": 214.5,
+   "claim": "最大痛點不是目標價 | 可是比特幣現在47,120美元，離60,000美元還差約27%。一天之內要漲27%，那不是聖誕禮物，那是聖誕奇蹟。",
+   "actual_visual": "photo overlay=['chart_emphasis_trio']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 15,
+   "approx_time_sec": 225.8,
+   "claim": "最大痛點不是目標價 | 喵，所以最大痛點不是價格預測，它只是把合約分布畫出來給你看。選擇權定價反而顯示，市場認為明天結算價落在45,500到48",
+   "actual_visual": "photo overlay=['v2_editorial_callout']",
+   "technique_match_reason": "['keyword:市場(+1)', 'keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 16,
+   "approx_time_sec": 246.5,
+   "claim": "121億不等於賣壓 | 還要拆一個常見誤會：121億美元到期，不等於明天有121億美元的比特幣要被賣掉。那是合約對應的名目價值，很多合約到期時根",
+   "actual_visual": "photo overlay=['headline_highlighter']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 17,
+   "approx_time_sec": 259.5,
+   "claim": "121億不等於賣壓 | 真正會動的是避險部位。做市商為了對沖選擇權風險，之前買賣的現貨和期貨，在到期後要調整，這個調整在假期薄流動性裡，價格衝擊",
+   "actual_visual": "video overlay=['host_window_punchin']",
+   "technique_match_reason": "['keyword:期貨(+3)', 'keyword:風險(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 18,
+   "approx_time_sec": 271.7,
+   "claim": "121億不等於賣壓 | 汪，121億是舞台的大小，不是明天要搬走的家具。家具搬多少，要看結算價落在哪、避險倉位有多大。把舞台誤認成家具，就會自己",
+   "actual_visual": "bignum overlay=['split_screen_compare']",
+   "technique_match_reason": "kind=events;least_recently_used:timeline_events/full",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 19,
+   "approx_time_sec": 286.2,
+   "claim": "ETF連二日流出 | 再看機構的錢，方向還沒轉。美國現貨比特幣ETF在12月22日星期二淨流出7,730萬美元，連續第二個交易日流出，前一天1",
+   "actual_visual": "photo overlay=['new_element_per_line']",
+   "technique_match_reason": "['keyword:ETF(+3)', 'keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 20,
+   "approx_time_sec": 300.6,
+   "claim": "ETF連二日流出 | 細部來看，貝萊德那檔12月22日反而流入830萬美元，但Bitwise那檔流出4,500萬美元、ARK那檔流出3,050",
+   "actual_visual": "chart overlay=['fund_flow_particles']",
+   "technique_match_reason": "kind=compare;least_recently_used:waterfall/top_title_bottom_chart",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 21,
+   "approx_time_sec": 314.0,
+   "claim": "ETF連二日流出 | 喵，以太幣ETF同一天也淨流出約3,250萬美元，結束前面連續流入的勢頭。價格反彈的這幾天，ETF的錢沒有跟著回來，這是",
+   "actual_visual": "video overlay=['frameless_fullbleed']",
+   "technique_match_reason": "['keyword:資金(+1)', 'keyword:流入(+3)', 'keyword:流出(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 22,
+   "approx_time_sec": 327.3,
+   "claim": "今年ETF可能首度淨流出 | 把時間拉長看更清楚。美國現貨比特幣ETF今年以來累計淨流出約75億到77億美元，有可能成為它上市以來第一個全年淨流出的年",
+   "actual_visual": "photo overlay=['v2_crosstalk_rhythm']",
+   "technique_match_reason": "['keyword:ETF(+3)', 'keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 23,
+   "approx_time_sec": 338.1,
+   "claim": "今年ETF可能首度淨流出 | 對照一下，它在2024和2025兩年合計吸入約566億美元。從兩年吸566億，到今年吐回約76億，機構的態度不是崩盤式撤",
+   "actual_visual": "video overlay=['speaking_ring_anchor']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:資金(+1)', 'keyword:排隊(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 24,
+   "approx_time_sec": 352.4,
+   "claim": "今年ETF可能首度淨流出 | 汪，以前是排隊買票進場，現在是有人陸續退票，但劇院裡還坐著很多人。累計淨流入還有約491億美元，別把減碼講成清倉，也別把",
+   "actual_visual": "video overlay=['cinematic_fullbleed_broll']",
+   "technique_match_reason": "['keyword:機構(+1)', 'keyword:流入(+3)', 'keyword:反彈(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 25,
+   "approx_time_sec": 366.1,
+   "claim": "今年ETF可能首度淨流出 | 這一組分歧數字，下週ETF開門後還會更新；先訂閱，明天結算加下週資金流，我們接著幫你對帳。",
+   "actual_visual": "photo overlay=['v2_evidence_board']",
+   "technique_match_reason": "['keyword:崩盤(+3)', 'keyword:比特幣(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 26,
+   "approx_time_sec": 374.3,
+   "claim": "核心通膨3.4% | 外部環境昨晚有新數據。美國經濟分析局12月23日公布，11月個人消費支出物價指數年增3.8%，核心通膨年增3.4%，月增",
+   "actual_visual": "chart overlay=['v2_scale_metaphor']",
+   "technique_match_reason": "kind=compare;least_recently_used:radar/full",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 27,
+   "approx_time_sec": 389.8,
+   "claim": "核心通膨3.4% | 同一時間公布的第三季國內生產總值終值，年化成長4.3%，是三年來最快。經濟很熱，通膨也沒涼下來，這對降息預期不是好消息。",
+   "actual_visual": "photo overlay=['v2_expectation_flip']",
+   "technique_match_reason": "['keyword:成長(+3)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 28,
+   "approx_time_sec": 402.6,
+   "claim": "核心通膨3.4% | 喵，聯準會主席華許之前強調要交付物價穩定。核心通膨3.4%、離2%目標還有一段距離，代表美元資金成本短期很難變便宜。比特",
+   "actual_visual": "photo overlay=['v2_lipsync_blink_ring']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 29,
+   "approx_time_sec": 421.4,
+   "claim": "一家買，量級有限 | 買盤那一側也不是完全沒人。Strategy公司12月21日向美國證券交易委員會申報，12月14到20日那週買了1,500",
+   "actual_visual": "photo overlay=['v2_wordboundary_highlight']",
+   "technique_match_reason": "['entity_exact:美國證券交易委員會', 'entity_exact:證券交易委員會', 'keyword:證券(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 30,
+   "approx_time_sec": 438.4,
+   "claim": "一家買，量級有限 | 但同一週它賣股票募了約6.295億美元，其中3.283億美元拿去買回自家優先股，真正買比特幣的只占約一成。標題寫大買，細",
+   "actual_visual": "photo overlay=['chart_emphasis_trio']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:股票(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 31,
+   "approx_time_sec": 451.0,
+   "claim": "一家買，量級有限 | 汪，855,000顆是很大的倉位，平均成本每顆75,340美元，現在47,120美元，帳面還在水面下。它繼續買，代表長線",
+   "actual_visual": "video overlay=['fixed_subtitle_sync']",
+   "technique_match_reason": "['keyword:strategy(+6)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 32,
+   "approx_time_sec": 469.1,
+   "claim": "急拉靠空單回補 | 槓桿面補一個背景。12月23日凌晨那波急拉，4小時內全市場清算約2.49億美元，其中空單約2.34億美元，主要是空單被迫",
+   "actual_visual": "video overlay=['full_frame_material']",
+   "technique_match_reason": "['keyword:市場(+1)', 'keyword:槓桿(+3)', 'keyword:清算(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 33,
+   "approx_time_sec": 482.4,
+   "claim": "急拉靠空單回補 | 比特幣永續合約資金費率當時約正0.01%，每8小時計一次，接近中性，多單沒有擠成一團。這代表槓桿情緒不熱，但也代表急拉的",
+   "actual_visual": "video overlay=['v2_banter_listener_badge']",
+   "technique_match_reason": "['keyword:比特幣(+3)', 'keyword:資金(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 34,
+   "approx_time_sec": 495.8,
+   "claim": "急拉靠空單回補 | 喵，空單投降是一次性的買盤，燒完就沒了。明天選擇權到期如果再引發避險調整，波動會疊加，所以這兩天看到急漲急跌，先想想是不",
+   "actual_visual": "photo overlay=['v2_chapter_rail']",
+   "technique_match_reason": "['keyword:市場(+1)', 'keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 35,
+   "approx_time_sec": 511.1,
+   "claim": "48小時盯四件事 | 接下來48小時盯四件事。第一，明天下午4點選擇權結算價落在45,500到48,900美元這個市場預期區間內，還是衝出去。",
+   "actual_visual": "photo overlay=['v2_canvas_30fps_scene']",
+   "technique_match_reason": "['keyword:市場(+1)', 'keyword:幣(+1)', 'keyword:比特幣(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 36,
+   "approx_time_sec": 522.4,
+   "claim": "48小時盯四件事 | 第二，比特幣守不守47,000美元，昨天衝49,588美元又退回來，守不住就還是區間震盪。第三，聖誕假期後ETF重新開門",
+   "actual_visual": "video overlay=['storyboard_alignment']",
+   "technique_match_reason": "['keyword:價格(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)', 'keyword:震盪(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 37,
+   "approx_time_sec": 536.4,
+   "claim": "48小時盯四件事 | 汪，第四，恐懼指數10已經貼近極端，它往上爬回20幾，代表情緒修復；繼續趴在10附近，代表反彈還沒說服大多數人。四個訊號",
+   "actual_visual": "photo overlay=['camera_push_grade']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 38,
+   "approx_time_sec": 553.3,
+   "claim": "三個方向不一致 | 今天的盤面一句話：比特幣47,120美元、24小時漲約3.6%，恐懼指數卻只有10；明天121億美元選擇權到期，最大痛點",
+   "actual_visual": "video overlay=['indicator_big_title']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)', 'keyword:盤面(+1)', 'keyword:行情(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 39,
+   "approx_time_sec": 569.4,
+   "claim": "三個方向不一致 | ETF12月22日再流出7,730萬美元，今年累計流出約76億美元；美國核心通膨年增3.4%，華許的聯準會沒有降息的急迫",
+   "actual_visual": "photo overlay=['v2_editorial_callout']",
+   "technique_match_reason": "['keyword:幣(+1)', 'keyword:比特幣(+3)', 'keyword:資金(+1)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 40,
+   "approx_time_sec": 580.9,
+   "claim": "三個方向不一致 | 喵，價格、情緒、資金流三個方向不一致的時候，最忌諱只挑一個講。反彈可以尊重，但在ETF的錢回來之前，把它定性成假期裡的倉",
+   "actual_visual": "video overlay=['headline_highlighter']",
+   "technique_match_reason": "['keyword:價格(+1)', 'keyword:資金(+1)', 'keyword:波動(+3)']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 41,
+   "approx_time_sec": 593.9,
+   "claim": "假期先別追價 | 我們的原則不變：現貨、長期、不碰槓桿。聖誕假期流動性薄，價格跳動先別急著追，也別急著怕。",
+   "actual_visual": "video overlay=['host_window_punchin']",
+   "technique_match_reason": "['category:closing,spot_longterm']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  },
+  {
+   "scene": 42,
+   "approx_time_sec": 604.3,
+   "claim": "假期先別追價 | 喵，明天結算完、下週ETF開門，我們再把這三個數字對一次帳。想跟著我們一集一集拆，記得訂閱，陪你把訊號看清楚，我們下次見",
+   "actual_visual": "video overlay=['camera_push_grade']",
+   "technique_match_reason": "['category:closing,spot_longterm']",
+   "screenshot": "frames contact sheets sheet0-2 (23 sampled frames incl old problem times 155/286/335/414/437)",
+   "pass": true
+  }
+ ]
+}
