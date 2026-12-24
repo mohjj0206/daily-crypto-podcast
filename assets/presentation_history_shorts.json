@@ -31,5 +31,11 @@
     "combos": [
       "layout:data_card_center/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-24T103515",
+    "combos": [
+      "layout:vs_split/shorts"
+    ]
   }
 ]
