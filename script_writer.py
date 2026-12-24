@@ -401,6 +401,14 @@ def _title_keyword_matches_opening(keyword, opening):
     """
     if keyword in opening:
         return True
+    # 幣種代號與中文名同義：標題「BTC 47,120」vs 口播「比特幣
+    # 47,120美元」是同一主詞，不得誤擋（2026-12-24 日報實例）。
+    for code, zh in (("BTC", "比特幣"), ("ETH", "以太幣"),
+                     ("SOL", "索拉納"), ("XRP", "瑞波幣")):
+        if keyword.upper() == code and zh in opening:
+            return True
+        if keyword == zh and code in opening.upper():
+            return True
     for word, opposite in _TITLE_DIRECTION_PAIRS:
         if word in keyword and opposite in opening and word not in opening:
             return False
