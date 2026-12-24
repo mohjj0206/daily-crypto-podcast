@@ -590,7 +590,8 @@ def main():
                 "::warning::測試模式預寫 publish_bundle.json 失敗，"
                 f"artifact 將缺首評論驗收檔：{type(bundle_error).__name__}: {bundle_error}"
             )
-    require_publish_ready("production_qa_report.json", pipeline="daily")
+    require_publish_ready("production_qa_report.json", pipeline="daily",
+                          privacy_status=youtube_uploader.env_privacy_status())
     # Shorts 無產出＝run 明確失敗（第五輪，run 49108840641）：安全區驗收
     # 失敗已被 render_optional_output 記進 short_render_status，這裡不再
     # 讓流程帶著 publishable_short_file=false 繼續上傳主片、最後報
