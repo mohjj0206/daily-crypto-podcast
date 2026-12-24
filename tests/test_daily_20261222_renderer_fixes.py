@@ -287,6 +287,31 @@ class TestWholeAudit20261222(unittest.TestCase):
         _price, pct, _fng = script_market_numbers_tagged(sdata, {})
         self.assertEqual(pct.value, -4.39)
 
+    def test_packaging_price_prefers_facts_over_intraday_high(self):
+        # 2026-12-25：投影片標題「比特幣昨天衝到49,975美元」被誤抓
+        # 成現價，縮圖/說明欄寫 $49,975 +0.00%，口播現價 48,346。
+        from media.main_renderer import script_market_numbers_tagged
+        sdata = {
+            "visual_slides": [{
+                "title": "比特幣昨天衝到49,975美元",
+                "body": "比特幣昨天衝到49,975美元，現在48,346美元，"
+                        "24小時漲約2.6%，恐懼與貪婪指數只有13"}],
+            "full_script": "比特幣昨天衝到49,975美元，現在48,346美元",
+            "facts": [
+                {"entity": "BTC盤中最高價（OKX）", "value": 49975},
+                {"entity": "BTC現價", "value": 48346},
+                {"entity": "BTC 24小時漲幅", "value": 2.6},
+            ],
+        }
+        price, pct, fng = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(price, 48346)
+        self.assertEqual(pct.value, 2.6)
+        self.assertEqual(fng, 13)
+        # 無 facts 時正則也要跳過「衝到」高點，抓現價。
+        sdata.pop("facts")
+        price2, _pct2, _fng2 = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(price2, 48346)
+
     def test_qa_not_checked_blocks_publish_ready(self):
         import json, tempfile, os
         from scripts.orchestrator import require_publish_ready
