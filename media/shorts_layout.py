@@ -221,6 +221,11 @@ FRAME_LAYOUTS = {
     "number_first": dict(title=(72, 760, 88), host=(72, 1030, 700, 428),
                          card=(72, 80, 828, 600), subtitle_y=1500,
                          couplet="host"),
+    # GROK Solana Shorts 照抄骨架（build_sol_ep02_shorts.py 原始參數）：
+    # 標題banner上、資訊面板 y248..825、主播窗 y846、字幕底1534
+    "grok_panel_stage": dict(title=(48, 52, 54), host=(28, 846, 1024, 558),
+                             card=(48, 248, 984, 577), subtitle_y=1400,
+                             couplet="none"),
 }
 
 
