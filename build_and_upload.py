@@ -280,6 +280,13 @@ def main():
     }, ensure_ascii=False))
     print("[3/5] 呼叫 Gemini 生成雙人對話腳本與摘要...")
     sdata = script_writer.generate_script(mdata, dca_data, config)
+    if reuse_script:
+        # 包裝（縮圖／說明欄／首評論）數據與口播一致：以劇本 facts
+        # 覆蓋渲染時重抓的即時行情，避免宣稱不一致（2026-12-25）。
+        mdata, _aligned = script_writer.align_packaging_market_data(mdata, sdata)
+        print("[Packaging Data] reuse_script 包裝數據"
+              + (f"已對齊劇本 facts：BTC {mdata.get('cur_p')}／{mdata.get('btc_pct')}%" if _aligned
+                 else "無 BTC 現價 fact，沿用即時行情（公開前須人工核對）"))
     # 發布閘門接線（第 5 項補接）：淡日 preview_only，或包裝 QA／差異化檢查
     # 阻擋時，跳過所有 YouTube 上傳，只保留 GitHub Release 預覽。
     _packaging_check = sdata.get("packaging_check") or {}
