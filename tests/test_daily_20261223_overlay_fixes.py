@@ -34,16 +34,26 @@ class TestDaily20261223Fixes(unittest.TestCase):
         self.assertEqual(out.getpixel((300, 600)), (80, 100, 120))
 
     def test_storyboard_boxes_distinct(self):
-        # 以像素差驗證三框內容相異（同題三框會像素相同）
-        scene = {"slide_title": "聯盟不是升級本身",
-                 "text": "以太幣核心開發者12月22日選了名為PQ Orbit的設計，"
-                         "準備用在之後的升級上，可是那次升級同樣還沒有日期。",
-                 "numbers": []}
+        # Mo 2026-12-24 13:21：旁白碎片三框禁止，降級單卡；
+        # 完整意義 rows 才畫三框且內容相異。
+        frag = {"slide_title": "聯盟不是升級本身",
+                "text": "以太幣核心開發者12月22日選了名為PQ Orbit的設計，"
+                        "準備用在之後的升級上，可是那次升級同樣還沒有日期。",
+                "numbers": []}
+        out = apply_v2_overlay_image(_base(), "storyboard_alignment", frag)
+        # 降級單卡：原三框位置不應有黃色中框
+        self.assertNotEqual(out.getpixel((960, 432)), (250, 204, 21, 255))
+        scene = {"slide_title": "到期占比",
+                 "numbers": [{"label": "Deribit", "value": 76,
+                              "display": "76%"},
+                             {"label": "OKX", "value": 13.5,
+                              "display": "13.5億"},
+                             {"label": "Bybit", "value": 7,
+                              "display": "7億多"}]}
         out = apply_v2_overlay_image(_base(), "storyboard_alignment", scene)
         boxes = [out.crop((int(1920 * (0.14 + 0.25 * i)), int(1080 * 0.32),
                            int(1920 * (0.36 + 0.25 * i)), int(1080 * 0.48)))
                  for i in range(3)]
-        # 中框黃底不同色；左右框同底色，文字不同則像素不同
         self.assertNotEqual(boxes[0].tobytes(), boxes[2].tobytes())
 
     def test_count_up_missing_value_keeps_text(self):

@@ -153,6 +153,15 @@ def choose_presentation(spec: dict, history: list[dict],
     越新的權重越高；同集已用組合強力避開。回傳 {chart_type, layout,
     combo, kind, reason}。
     """
+    # 合理性第二批（Mo 2026-12-24 13:21）：先清洗 series
+    # （去零值框/衍生百分比柱/同名標籤區分/科學記號格式化），
+    # 再分類選圖；雷達圖/VS 資格在下方守門。
+    try:
+        from media.rationality_gate import sanitize_series
+        if spec.get("series"):
+            spec = {**spec, "series": sanitize_series(spec["series"])}
+    except Exception:
+        pass
     kind = classify_data(spec)
     options = list(KIND_PRESENTATIONS[kind])
     # 跨 kind 驚艷池（2026-12-22 下午審計）：_HINT_BONUS 的開場
@@ -214,9 +223,26 @@ def choose_presentation(spec: dict, history: list[dict],
             if chart_type in ("pie_chart", "donut_share", "share_bar",
                               "waterfall") and _n < 2:
                 continue
-            if chart_type in ("candlestick", "area_stack", "radar",
+            if chart_type in ("candlestick", "area_stack",
                               "funnel", "scatter") and _n < 3:
                 continue
+            # 雷達圖至少5同口徑維度（Mo 2026-12-24：PCE三值混
+            # 年增月增畫怪三角形）；不合格降級橫條比較在池內。
+            if chart_type == "radar":
+                try:
+                    from media.rationality_gate import radar_eligible
+                    if not radar_eligible(spec.get("series")):
+                        continue
+                except Exception:
+                    continue
+            # VS兩側須實質內容，空標題框禁止（同批截圖）。
+            if chart_type == "vs_cards":
+                try:
+                    from media.rationality_gate import vs_eligible
+                    if not vs_eligible((spec.get("series") or [])[:2]):
+                        continue
+                except Exception:
+                    pass
             # 溫度計/進度環只收真正的 0-100 指數/佔比：負值不取
             # abs 冒充（資金費率 -0.01% 不是恐懼指數 0.01），
             # 無 value 也不硬套（2026-12-22 日報根因）。

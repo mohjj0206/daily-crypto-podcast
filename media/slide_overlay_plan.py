@@ -128,7 +128,7 @@ def _two_line_split(text, limit, font_size):
             if pieces and pieces[-1] != " ":
                 pieces.append(" ")
             continue
-        pieces.extend([token] if text_width(token, font_size) <= soft_limit else list(token))
+        pieces.extend([token] if (text_width(token, font_size) <= soft_limit or token[:1].isascii() and token[:1].isalpha()) else list(token))
     best = None
     for index in range(1, len(pieces)):
         first = "".join(pieces[:index]).rstrip()
@@ -171,7 +171,7 @@ def _wrap_greedy(text, width, font_size, max_lines=None):
                     line.append(" ")
                     used += glyph_width(" ", font_size)
                 continue
-            pieces = [token] if text_width(token, font_size) <= soft_limit else list(token)
+            pieces = [token] if (text_width(token, font_size) <= soft_limit or token[:1].isascii() and token[:1].isalpha()) else list(token)
             for piece in pieces:
                 piece_width = text_width(piece, font_size)
                 if not line or used + piece_width <= soft_limit:

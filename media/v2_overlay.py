@@ -235,11 +235,18 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                 _num0.get("label_zh") if isinstance(_num0, dict) else "",
                 _num0.get("context_zh") if isinstance(_num0, dict) else "",
                 scene.get("chapter")])[:24]
-    disp = _distinct_overlay_text(
-        scene,
-        [rows[0].get("display") if rows else "",
-         f"{vals[0]:,.4g}" if vals else ""],
-        taken=(label,))[:24]
+    # 科學記號禁止上畫面（1.21e+10 -> 121 億，Mo 2026-12-24）
+    try:
+        from media.rationality_gate import (clean_display_text,
+                                            format_display_value)
+        _disp_cands = [clean_display_text(rows[0].get("display"))
+                       if rows else "",
+                       format_display_value(vals[0]) if vals else ""]
+    except Exception:
+        _disp_cands = [rows[0].get("display") if rows else "",
+                       f"{vals[0]:,.0f}" if vals else ""]
+    disp = _distinct_overlay_text(scene, _disp_cands,
+                                  taken=(label,))[:24]
     text = str(scene.get("text") or title)
 
     def chip(x, y, txt, fill, ink=(15, 23, 42, 255), size=42):
@@ -326,6 +333,15 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                        int(w * 0.50) + r, int(h * 0.55) + r],
                       outline=_RED, width=max(4, int(9 * s)))
     elif technique in ("split_screen_compare", "conflict_number_hook"):
+        # VS空標題框禁止（大家的直覺/鏈上的現實無內容）
+        try:
+            from media.rationality_gate import vs_eligible
+            if not vs_eligible(rows[:2]):
+                chip(int(w * 0.38), int(h * 0.42),
+                     f"{label} {disp}".strip()[:26], _YELLOW)
+                return
+        except Exception:
+            pass
         d.rectangle([0, int(h * 0.24), w // 2, int(h * 0.78)],
                     fill=(10, 40, 70, 165))
         d.rectangle([w // 2, int(h * 0.24), w, int(h * 0.78)],
@@ -351,31 +367,25 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         # 比喻/簡化重畫：物件柱＋標籤（高度=查證值比例）
         bars(int(w * 0.26), int(h * 0.40), int(w * 0.48), int(h * 0.30))
     elif technique in ("new_element_per_line", "storyboard_alignment"):
-        # 三框內容必須相異：rows 標籤 -> 旁白分句 -> 數值顯示；
-        # 絕不三框同題（2026-12-23 scene8/13/29/34）。
-        clauses = [c.strip() for c in re.split(r"[，。；、]", text)
-                   if len(c.strip()) >= 4]
-        # 長分句再切成相異短語，三框依序呈現旁白推進，不重複同文
-        phrases = []
-        for c in clauses:
-            while len(c) > 12:
-                cut = max(c.rfind(k, 4, 13) for k in "的了在用選是把被")
-                if cut < 4:
-                    cut = 10
-                phrases.append(c[:cut + 1]); c = c[cut + 1:]
-            if len(c) >= 3:
-                phrases.append(c)
+        # 三框碎片禁止（Mo 2026-12-24 13:21）：框須 label+value
+        # 完整意義，旁白切碎片（再看機構的錢/方向還沒轉）不准；
+        # 不足三框完整意義降級單卡，不畫空框/重點N 佔位。
+        try:
+            from media.rationality_gate import multi_box_eligible
+            _eligible = multi_box_eligible(rows)
+        except Exception:
+            _eligible = False
+        if not _eligible:
+            chip(int(w * 0.38), int(h * 0.42),
+                 f"{label} {disp}".strip()[:26], _YELLOW)
+            return
         box_texts = []
         for i in range(3):
-            cand = ""
-            if i < len(rows) and rows[i].get("label"):
-                cand = str(rows[i]["label"])
-            if not cand or cand == title or cand[:12] in box_texts:
-                cand = next((c for c in phrases
-                             if c[:12] not in box_texts and c != title), "")
-            if not cand and i < len(rows):
-                cand = str(rows[i].get("display") or "")
-            box_texts.append(cand[:12] or f"重點{i + 1}")
+            row = rows[i]
+            cand = str(row.get("label") or "")
+            if row.get("display"):
+                cand = f"{cand} {row['display']}"
+            box_texts.append(cand[:16])
         for i in range(3):
             x = int(w * (0.14 + 0.25 * i))
             active = i == 1
@@ -384,7 +394,13 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                 int(18 * s), fill=_YELLOW if active else _DARK,
                 outline=_CYAN, width=max(3, int(5 * s)))
             _txt = box_texts[i]
-            _lines = [_txt] if len(_txt) <= 6 else [_txt[:6], _txt[6:12]]
+            # 英文專有名詞不斷字（Deribit 不得斷 Deribi/t）
+            try:
+                from media.rationality_gate import wrap_protect_english
+                _lines = wrap_protect_english(_txt, 8)[:2]
+            except Exception:
+                _lines = [_txt] if len(_txt) <= 6 else [_txt[:6],
+                                                         _txt[6:12]]
             _fs = int(48 * s)
             while _fs > int(28 * s) and max(d.textbbox(
                     (0, 0), ln, font=_font(_fs))[2] for ln in _lines) > int(w * 0.22) - int(28 * s):
@@ -395,17 +411,27 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                        font=_font(_fs), anchor="mm")
         chip(int(w * 0.38), int(h * 0.58), disp, _ORANGE)
     elif technique in ("fixed_subtitle_sync", "headline_highlighter"):
-        # 中央帶高亮條，避開頂部標題帶與底部字幕/主播
+        # 中央帶高亮條，避開頂部標題帶與底部字幕/主播。
+        # 空條/佔位禁止（Mo 2026-12-24：本集重點空條、單字汪條）：
+        # 無完整內容就不畫，不拿佔位詞填。
+        try:
+            from media.rationality_gate import box_content_ok
+            if not box_content_ok(label):
+                label = ""
+            if not box_content_ok(disp):
+                disp = ""
+        except Exception:
+            pass
         if not label and not disp:
-            label = '本集重點'
+            return
         y = int(h * 0.42)
         x0, x1 = int(w * 0.22), int(w * 0.78)
         d.rounded_rectangle([x0, y, x1, y + int(104 * s)],
                             int(16 * s), fill=_DARK)
-        d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
-                             x0 + int(w * 0.30), y + int(88 * s)],
-                            int(10 * s), fill=_YELLOW)
         if label:
+            d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
+                                 x0 + int(w * 0.30), y + int(88 * s)],
+                                int(10 * s), fill=_YELLOW)
             d.text((x0 + int(32 * s), y + int(52 * s)), label[:12],
                    fill=(15, 23, 42, 255), font=_font(int(44 * s)),
                    anchor="lm")

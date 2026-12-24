@@ -304,11 +304,36 @@ def duplicate_on_screen_text_reasons(scenes, pipeline: str = "") -> list[str]:
                     f":{norm}x{count}:{'+'.join(keys)}")
     return reasons
 
+def rationality_gate_reasons(scenes, pipeline: str = "") -> list[str]:
+    """合理性第二批逐幕檢查（Mo 2026-12-24 13:21/13:22）。
+
+    把關不過不送 Mo、不公開，自己修到達標才送；理由清單即
+    內部品質門檻（media.rationality_gate.internal_quality_gate）。
+    """
+    try:
+        from media.rationality_gate import rationality_reasons
+        return rationality_reasons(scenes)
+    except Exception:
+        return []
+
+
+def internal_quality_gate(scenes) -> dict:
+    """內部品質門檻：未達標 send_to_mo=False，自己修到達標才送。"""
+    try:
+        from media.rationality_gate import internal_quality_gate as _gate
+        return _gate(scenes)
+    except Exception as exc:  # fail-closed：檢查壞掉不送不公開
+        return {"passed": False, "reasons": [f"rationality_gate_error:{exc}"],
+                "send_to_mo": False, "publish": False,
+                "action": "fix_internally_do_not_send"}
+
+
 def strict_review_reasons(*, scenes=None, evidence=None,
                           pipeline: str = "") -> list[str]:
     """宣稱核對＋證據清單的全部理由。"""
     ev_scenes = evidence.get("scenes") if isinstance(evidence, dict) else None
     return (scene_claim_reasons(scenes, pipeline)
+            + rationality_gate_reasons(scenes, pipeline)
             + internal_label_reasons(scenes, pipeline)
             + duplicate_on_screen_text_reasons(scenes, pipeline)
             + duplicate_asset_reasons(scenes, pipeline)
@@ -328,7 +353,7 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
     claim_mismatch = any(
-        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text")) for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text","rationality_")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -352,6 +377,7 @@ def bundle_block_reasons(bundle, privacy: str,
     scenes = (bundle.get("scene_claims") or bundle.get("scenes")
               or bundle.get("assets"))
     reasons += scene_claim_reasons(scenes, "bundle")
+    reasons += rationality_gate_reasons(scenes, "bundle")
     reasons += internal_label_reasons(scenes, "bundle")
     reasons += duplicate_on_screen_text_reasons(scenes, "bundle")
     reasons += duplicate_asset_reasons(scenes, "bundle")
