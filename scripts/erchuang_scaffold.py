@@ -60,6 +60,10 @@ def validate_style(scenes):
     for s in scenes:
         for w in BANNED_WORDS:
             assert w not in str(s), f"禁用措辭 {w} in {s[0]}"
+    # Mo 12-25 07:43 開頭先介紹訪問人與被訪問人背景(名字秀出)再進重點
+    _pre = scenes[:next((i for i, x in enumerate(scenes) if x[1] == "I"), len(scenes))]
+    _txt = " ".join(str(x[2]) + str(x[3]) + str(x[4]) + str(x[5]) for x in _pre)
+    assert "主持人" in _txt and ("被訪" in _txt or "主角" in _txt), "開頭須介紹訪問人與被訪問人背景"
     # Mo 12-25 07:41 言選節奏: 旁白解釋為主,原片只插幾秒印證,不做圖表,播原片以太喵不出現
     for i, s in enumerate(scenes):
         assert s[1] in ("N", "I"), f"{s[0]} 不做圖表/圖卡幕"
