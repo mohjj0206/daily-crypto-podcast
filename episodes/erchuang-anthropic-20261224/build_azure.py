@@ -52,7 +52,7 @@ badge=Image.new("RGBA",(160,160),(0,0,0,0));badge.paste(cat,(5,5),mask)
 ImageDraw.Draw(badge).ellipse([5,5,155,155],outline=(255,200,60,255),width=4)
 badge.save("cat_badge.png")
 
-import html, urllib.request
+import html, urllib.request, urllib.error, time
 AZURE_CHARS=0
 def tts(name,text):
     global AZURE_CHARS
@@ -60,7 +60,14 @@ def tts(name,text):
         key=os.environ["AZURE_SPEECH_KEY"]; region=os.environ.get("AZURE_SPEECH_REGION","eastasia")
         ssml=f"<speak version='1.0' xml:lang='zh-TW'><voice name='zh-TW-HsiaoChenNeural'><prosody rate='-8%'>{html.escape(text)}</prosody></voice></speak>"
         req=urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",data=ssml.encode(),headers={"Ocp-Apim-Subscription-Key":key,"Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-96kbitrate-mono-mp3","User-Agent":"daily-crypto-podcast"})
-        open(f"{name}_raw.mp3","wb").write(urllib.request.urlopen(req,timeout=120).read())
+        for attempt in range(3):
+            try:
+                data=urllib.request.urlopen(req,timeout=120).read(); break
+            except urllib.error.HTTPError as e:
+                print("Azure HTTP",e.code,name,flush=True)
+                if e.code==429 and attempt<2: time.sleep(25); continue
+                raise
+        open(f"{name}_raw.mp3","wb").write(data); time.sleep(3.2)
         AZURE_CHARS+=len(text)
         run(["ffmpeg","-y","-v","error","-i",f"{name}_raw.mp3","-filter:a","loudnorm=I=-14:TP=-1.5",f"{name}.mp3"])
     return dur(f"{name}.mp3")

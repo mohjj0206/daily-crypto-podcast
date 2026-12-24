@@ -1,0 +1,16 @@
+name: Erchuang Daily Scaffold
+on:
+  workflow_dispatch:
+    inputs:
+      spec_path:
+        description: 'repo 內 spec.json 路徑'
+        required: true
+        type: string
+jobs:
+  scaffold:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python scripts/erchuang_scaffold.py "${{ inputs.spec_path }}"
