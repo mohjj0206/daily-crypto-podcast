@@ -20,7 +20,8 @@ class PublishPreviewPreflightTests(unittest.TestCase):
             with mock.patch("publish_preview_to_youtube.require_publish_ready", return_value={"technical_status":"passed"}) as qa, mock.patch("media.ffmpeg_utils.subprocess.run",side_effect=[self._probe_result(),portrait_short]) as probe:
                 self.assertIs(publish_preview_to_youtube._validate_bundle(bundle),bundle)
                 self.assertEqual(probe.call_count,2)
-                qa.assert_called_once_with("production_qa_report.json", pipeline="story")
+                qa.assert_called_once_with("production_qa_report.json", pipeline="story",
+                                          privacy_status="unlisted")
 
     def test_valid_landscape_main_does_not_allow_landscape_shorts_upload(self):
         with tempfile.TemporaryDirectory() as directory:
