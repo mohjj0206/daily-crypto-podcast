@@ -250,20 +250,30 @@ for name,kind,chap,key,text,extra in SCENES:
         run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
              "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}.mp4"])
     elif kind=="E":
+        # Mo 20:01 style: big VTuber host explains, minimal left info, no dense card
         title,lines,src,acc,substyle,key2=extra
-        evidence_card(name,title,lines,ACC[acc])
+        im=Image.new("RGB",(1280,720),(11,16,32));d=ImageDraw.Draw(im)
+        for yy in range(720):
+            d.line([(0,yy),(1280,yy)],fill=(11+int(14*yy/720),16+int(10*yy/720),32+int(22*yy/720)))
+        for x in range(0,700,56): d.line([(x,0),(x,720)],fill=(24,34,58))
+        d.rectangle([0,0,1280,8],fill=Y)
+        d.text((48,70),title,font=F(40),fill=ACC[acc])
+        yy=150
+        for ln in lines[:4]:
+            d.text((48,yy),ln,font=F(30,False),fill=W);yy+=52
+        d.text((48,640),"自製引文整理 · 非截圖",font=F(20,False),fill=M)
+        im.save(f"{name}_card.png")
         srcstyle="SrcOrig" if substyle=="SubOrig" else "SrcCmt"
         split=total*0.55
         ass=[(0,total,srcstyle,src),(0,total,"Chap",chap),
              (0,split,"Key",key.replace("\n","\\N")),(split,total,"Key",key2.replace("\n","\\N"))]
         ass+=sub_lines(text,total,substyle)
         make_ass(name,ass)
-        frames=int(total*30)
-        vf=(f"[0:v]scale=2560:1440,zoompan=z='1+0.06*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps=30,ass={name}.ass[bg];"
-            f"[bg][2:v]overlay=W-w-24:H-h-96[v]")
-        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-i",f"{name}.mp3","-i","cat_badge.png",
-             "-filter_complex",vf,"-map","[v]","-map","1:a","-c:v","libx264","-preset","veryfast","-r","30",
-             "-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
+        emo=["explain","normal","audit","listen"][len(meta)%4]
+        host=f"{HOSTDIR}/{CATFILE[emo]}"
+        run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=600:600[h];[0:v][h]overlay=660:60,ass={name}.ass[v]",
+             "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     else:
         emo=extra[0];fn=DESIGNS[key]
         ass=[(0,total,"SrcCmt","幣圈報報 · 解讀"),(0,total,"Chap",chap)]+sub_lines(text,total,"SubCmt")
@@ -271,7 +281,7 @@ for name,kind,chap,key,text,extra in SCENES:
         frames=int(total*FPS);host=f"{HOSTDIR}/{CATFILE[emo]}"
         cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r",str(FPS),"-i","-",
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=356:356[h];[0:v][h]overlay=912:242,ass={name}.ass,fps=30[v]",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=560:560[h];[0:v][h]overlay=700:110,ass={name}.ass,fps=30[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"]
         proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(frames): proc.stdin.write(fn(i/max(frames-1,1)).tobytes())
