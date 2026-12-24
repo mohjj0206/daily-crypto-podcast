@@ -57,6 +57,14 @@ LEARNED_OVERLAY_TECHNIQUES = (
 )
 DRAWABLE_OVERLAY_TECHNIQUES = V2_TECHNIQUES + LEARNED_OVERLAY_TECHNIQUES
 
+# 簡報底圖上的技巧徽章符號：絕不用數字，否則會被讀成數據值
+# （2026-12-24 日報 scene7 恐懼指數 10 旁出現綠色「12」徽章，
+# 與旁白矛盾，嚴格審查擋公開）。
+BADGE_SYMBOLS = {"gauge": "+", "chart": "%", "tug": "VS",
+                 "badge": "!", "wave": "~", "rail": ">",
+                 "callout": "?", "highlight": "*", "curve": "/",
+                 "ring": "o", "board": "#", "card": "="}
+
 
 # GROK BOT 手法參數（拆解自 video_engine_v2，見
 # docs/GROKBOT_TECHNIQUE_PLAYBOOK.md；供各線重用與補庫 brief）
@@ -433,11 +441,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
                              (w - m, int(h * 0.80), -1, -1)):
             d.line([(x, y), (x + dx * ln, y)], fill=col, width=wd)
             d.line([(x, y), (x, y + dy * ln)], fill=col, width=wd)
-        symbols = {"gauge": "12", "chart": "%", "tug": "VS",
-                   "badge": "!", "wave": "~", "rail": ">",
-                   "callout": "?", "highlight": "*", "curve": "/",
-                   "ring": "o", "board": "#", "card": "="}
-        sym = next((v for k, v in symbols.items() if k in technique), "!")
+        sym = next((v for k, v in BADGE_SYMBOLS.items()
+                    if k in technique), "!")
         r = int(52 * s); cx, cy = w - r - int(44 * s), int(h * 0.27)
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col,
                   outline=_DARK, width=max(3, int(5 * s)))
