@@ -13,6 +13,7 @@ sprite 耳位未符一前一後定版，不得換正式主播；本模組只學�
 from __future__ import annotations
 
 import math
+import re
 
 V2_TECHNIQUES = (
     "v2_canvas_30fps_scene", "v2_banter_listener_badge",
@@ -112,6 +113,45 @@ _DARK = (7, 17, 34, 215)
 _WHITE = (255, 255, 255, 255)
 
 
+# 同幕文字去重（Mo 2026-12-24 09:17 截圖：今天日報同一幕
+# 「假期先別追價」標題條＋highlighter 黃條＋白字同文三次、
+# 「三個方向不一致」標題＋callout 同文）。底層標題條已畫
+# slide_title，overlay 不得再畫相同正規化文字；無不同資訊
+# （數字/意義標籤/章節）就只畫圖形不畫字，不退回固定版型。
+def _norm_text(value) -> str:
+    return re.sub(r"[\s，。；：、！？·・|/\\\-_()（）\[\]]+",
+                  "", str(value or "")).lower()
+
+def _scene_title(scene) -> str:
+    scene = scene or {}
+    return str(scene.get("slide_title") or scene.get("title_zh")
+               or "").strip()
+
+def _distinct_overlay_text(scene, candidates, taken=()) -> str:
+    """回傳第一個與標題及 taken 皆不同的候選文字，否則空字串。"""
+    blocked = {_norm_text(_scene_title(scene))}
+    blocked |= {_norm_text(t) for t in taken}
+    blocked.discard("")
+    for cand in candidates or []:
+        text = str(cand or "").strip()
+        if text and _norm_text(text) not in blocked:
+            return text
+    return ""
+
+def _overlay_label(scene, taken=()) -> str:
+    """overlay 可畫的不同資訊：rows label/display、章節、數字標籤。"""
+    scene = scene or {}
+    rows = merged_scene_rows(scene)
+    cands = []
+    for row in rows:
+        cands += [row.get("label"), row.get("display")]
+    cands.append(scene.get("chapter"))
+    for num in scene.get("numbers") or []:
+        if isinstance(num, dict):
+            cands += [num.get("label_zh"), num.get("context_zh")]
+    return _distinct_overlay_text(scene, cands, taken)
+
+
 def _font(size):
     from PIL import ImageFont
     for p in ("/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
@@ -186,16 +226,27 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
     rows = merged_scene_rows(scene)
     vals = [float(r["value"]) for r in rows
             if isinstance(r.get("value"), (int, float))]
-    title = str(scene.get("slide_title") or scene.get("title_zh")
-                or scene.get("chapter") or "本集重點")[:24]
-    label = str((rows[0].get("label") if rows else "") or title)[:24]
-    disp = str((rows[0].get("display") if rows else "")
-               or (f"{vals[0]:,.4g}" if vals else title))[:24]
+    title = _scene_title(scene) or str(scene.get("chapter") or "本集重點")
+    title = title[:24]
+    # 去重：label/disp 只用與標題不同的資訊，退回 title 即三重複
+    _num0 = (scene.get("numbers") or [{}])[0]
+    label = _distinct_overlay_text(
+        scene, [rows[0].get("label") if rows else "",
+                _num0.get("label_zh") if isinstance(_num0, dict) else "",
+                _num0.get("context_zh") if isinstance(_num0, dict) else "",
+                scene.get("chapter")])[:24]
+    disp = _distinct_overlay_text(
+        scene,
+        [rows[0].get("display") if rows else "",
+         f"{vals[0]:,.4g}" if vals else ""],
+        taken=(label,))[:24]
     text = str(scene.get("text") or title)
 
     def chip(x, y, txt, fill, ink=(15, 23, 42, 255), size=42):
         # 實測文字寬＋夾在畫面內（2026-12-23：估寬 chip 截斷/溢出）
-        txt = str(txt or "")
+        txt = str(txt or "").strip()
+        if not txt:
+            return 0
         font = _font(int(size * s))
         max_tw = w - int(96 * s)
         while txt and d.textbbox((0, 0), txt, font=font)[2] > max_tw - int(56 * s):
@@ -352,11 +403,13 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
                              x0 + int(w * 0.30), y + int(88 * s)],
                             int(10 * s), fill=_YELLOW)
-        d.text((x0 + int(32 * s), y + int(52 * s)), label[:12],
-               fill=(15, 23, 42, 255), font=_font(int(44 * s)),
-               anchor="lm")
-        d.text((x0 + int(w * 0.33), y + int(52 * s)), disp[:14],
-               fill=_WHITE, font=_font(int(52 * s)), anchor="lm")
+        if label:
+            d.text((x0 + int(32 * s), y + int(52 * s)), label[:12],
+                   fill=(15, 23, 42, 255), font=_font(int(44 * s)),
+                   anchor="lm")
+        if disp:
+            d.text((x0 + int(w * 0.33), y + int(52 * s)), disp[:14],
+                   fill=_WHITE, font=_font(int(52 * s)), anchor="lm")
     elif technique == "fund_flow_particles":
         y = int(h * 0.58)
         d.line([(int(w * 0.14), y), (int(w * 0.86), y)],
@@ -493,17 +546,18 @@ def apply_v2_overlay_image(img, technique, scene=None):
             if not disp and _m:
                 disp = _m.group(0).replace(" ", "")
             if not label:
-                label = (_re.split(r"[，。；]", _text)[0][:12]
-                         or str(scene.get("slide_title") or "關鍵數字")[:12])
+                label = _distinct_overlay_text(
+                    scene, [_re.split(r"[，。；]", _text)[0]])[:12]
         y = int(h * 0.40); bh = int(96 * s)
         x0, x1 = int(w * 0.22), int(w * 0.78)
         d.rounded_rectangle([x0, y, x1, y + bh], int(18 * s), fill=_DARK)
         d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
                              x0 + int(w * 0.28), y + bh - int(16 * s)],
                             int(10 * s), fill=_YELLOW)
-        d.text((x0 + int(32 * s), y + bh // 2), label,
-               fill=(20, 20, 20, 255), font=_font(int(42 * s)),
-               anchor="lm")
+        if label:
+            d.text((x0 + int(32 * s), y + bh // 2), label,
+                   fill=(20, 20, 20, 255), font=_font(int(42 * s)),
+                   anchor="lm")
         if disp:
             d.text((x0 + int(w * 0.31), y + bh // 2), disp, fill=_WHITE,
                    font=_font(int(48 * s)), anchor="lm")
@@ -549,8 +603,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
         d.text((mid, y + bh // 2), "VS", fill=(20, 20, 20, 255),
                font=_font(int(36 * s)), anchor="mm")
     elif technique == "v2_crosstalk_rhythm":
-        # 相聲節奏：逗哏/捧哏雙氣泡（左上，不遮字幕）
-        for i, (txt, col) in enumerate((("逗哏", _CYAN), ("捧哏", _ORANGE))):
+        # 相聲節奏雙氣泡：只顯示主持名，內部角色標籤不得上畫面（Mo 2026-12-24）
+        for i, (txt, col) in enumerate((("比特汪", _CYAN), ("以太喵", _ORANGE))):
             x = int(w * 0.36) + i * int(190 * s); y = int(h * 0.30)
             d.rounded_rectangle([x, y, x + int(164 * s),
                                  y + int(74 * s)], int(34 * s), fill=col)
@@ -597,8 +651,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 d.text((cx, base_y-bh-int(64*s)), f"{v:,.4g}", fill=_WHITE,
                        font=_font(int(52*s)), anchor="mm")
     elif technique == "v2_editorial_callout":
-        label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "編輯註解")[:20]
+        label = _overlay_label(scene)[:20]
         x0, y0 = int(w*0.14), int(h*0.30)
         x1, y1 = int(w*0.52), y0 + int(120*s)
         d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
@@ -608,8 +661,9 @@ def apply_v2_overlay_image(img, technique, scene=None):
         r = int(14*s)
         d.ellipse([int(w*0.66)-r, int(h*0.52)-r, int(w*0.66)+r,
                    int(h*0.52)+r], fill=_YELLOW)
-        d.text((x0+int(28*s), (y0+y1)//2), label, fill=_WHITE,
-               font=_font(int(44*s)), anchor="lm")
+        if label:
+            d.text((x0+int(28*s), (y0+y1)//2), label, fill=_WHITE,
+                   font=_font(int(44*s)), anchor="lm")
     elif technique == "v2_frontier_curve":
         pts = [(w*0.10 + w*0.78*i/40, h*0.84 - h*0.58*(1-(1-i/40)**2))
                for i in range(41)]
@@ -622,24 +676,27 @@ def apply_v2_overlay_image(img, technique, scene=None):
             d.text((x, y-int(56*s)), f"{v:.0f}", fill=_WHITE,
                    font=_font(int(48*s)), anchor="mm")
     elif technique == "v2_chapter_rail":
-        label = str(scene.get("chapter") or scene.get("slide_title")
-                    or "本章重點")[:16]
+        label = _distinct_overlay_text(
+            scene, [scene.get("chapter")])[:16]
         d.rectangle([0, 0, w, max(4, int(6*s))], fill=_CYAN)
         d.rectangle([0, 0, int(w*0.38), max(4, int(6*s))], fill=_YELLOW)
-        _tw = d.textbbox((0, 0), label, font=_font(int(40*s)))[2]
-        d.rounded_rectangle([int(w*0.38), int(h*0.26),
-                             int(w*0.38)+_tw+int(56*s),
-                             int(h*0.26)+int(76*s)], int(14*s), fill=_DARK,
-                            outline=_CYAN, width=max(2, int(3*s)))
-        d.text((int(w*0.38)+int(28*s), int(h*0.26)+int(38*s)), label,
-               fill=_WHITE, font=_font(int(40*s)), anchor="lm")
+        if label:
+            _tw = d.textbbox((0, 0), label, font=_font(int(40*s)))[2]
+            d.rounded_rectangle([int(w*0.38), int(h*0.26),
+                                 int(w*0.38)+_tw+int(56*s),
+                                 int(h*0.26)+int(76*s)], int(14*s),
+                                fill=_DARK, outline=_CYAN,
+                                width=max(2, int(3*s)))
+            d.text((int(w*0.38)+int(28*s), int(h*0.26)+int(38*s)),
+                   label, fill=_WHITE, font=_font(int(40*s)),
+                   anchor="lm")
 
     elif technique in ("v2_sol_chapter_divider", "v2_sol_quote_card",
                        "v2_sol_cycle_chart", "v2_sol_etf_flows",
                        "v2_sol_timeline"):
         # Cycle 4 sol_visuals 手法通用化：數字只用 scene 查證值
         label = str(scene.get("chapter") or scene.get("slide_title")
-                    or scene.get("title_zh") or "Solana 深潛")[:24]
+                    or scene.get("title_zh") or "本集重點")[:24]
         vals = [float(r["value"]) for r in merged_scene_rows(scene)
                 if isinstance(r.get("value"), (int, float))]
         if technique == "v2_sol_chapter_divider":
@@ -680,7 +737,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
 
     elif technique in ("v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk"):
         # Cycle 5 v5 手法通用化：數字只用 scene 查證值
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "證據")[:24]
+        label = _overlay_label(scene)[:24]
         if technique == "v2_psychology_gauge":
             # 深色面板襯底：白字在淺色簡報底上不可見（scene6）
             d.rounded_rectangle([int(w*0.10), int(h*0.28),
@@ -711,7 +768,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
 
     elif technique in ("v2_hidden_mechanism", "v2_timeline_domino"):
         # Cycle 6 v6 手法通用化：數字/日期只用 scene 查證值，無值不畫
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "底層機制")[:24]
+        label = _overlay_label(scene)[:24]
         if technique == "v2_hidden_mechanism":
             # 左表面敘事卡 -> 中央 X 光掃描橋 -> 右查證長條
             d.rounded_rectangle([int(w*0.06),int(h*0.30),int(w*0.30),int(h*0.66)],int(18*s),fill=_DARK,outline=_RED,width=max(3,int(5*s)))
@@ -745,7 +802,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_cw_signature_types"):
         # 冷錢包概念圖（981fc65）：只畫概念，數字只用 scene 查證值，
         # 原 visuals 的未查證統計（83%/99% 等）不移植上片。
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "冷錢包安全")[:24]
+        label = _overlay_label(scene)[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
@@ -788,8 +845,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_orderflow_ledger"):
         # Cycle 7 v7（855db90）：概念圖，數字只用 scene 查證值，
         # 原模板示範數字不移植上片。
-        label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "市場機制")[:24]
+        label = _overlay_label(scene)[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
@@ -839,8 +895,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
 
     elif technique in ("v2_expectation_flip", "v2_stablecoin_ebb_tide"):
         # Cycle 8 v8（4f78787）：概念圖，數字只用 scene 查證值。
-        label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "市場機制")[:24]
+        label = _overlay_label(scene)[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
