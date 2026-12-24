@@ -237,7 +237,8 @@ class WorkflowSafetyContractTests(unittest.TestCase):
             source = self._read(path)
             self.assertIn("production_qa_report.json", source, path)
         publisher = self._read("publish_preview_to_youtube.py")
-        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline,", publisher)
+        self.assertIn("privacy_status=_privacy_status())", publisher)
         uploader = self._read("youtube_uploader.py")
         self.assertIn('"qa_report_path": qa_report_path', uploader)
     def test_ci_runs_when_any_workflow_or_composite_action_changes(self):
@@ -258,10 +259,10 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertNotIn('select(.conclusion == "success")', source)
         self.assertIn("可發布影片候選清單", source)
         publisher = self._read("publish_preview_to_youtube.py")
-        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline,", publisher)
         self.assertIn("不支援或缺少 pipeline_type", self._read("publish_preview_to_youtube.py"))
         publisher = self._read("publish_preview_to_youtube.py")
-        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", publisher)
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline,", publisher)
         for path in (
             ".github/workflows/render.yml",
             ".github/workflows/minimal_story.yml",
@@ -277,7 +278,7 @@ class WorkflowSafetyContractTests(unittest.TestCase):
         self.assertIn("缺少 publish_bundle.json", source)
         self.assertIn("略過節目類型不符的 Artifact", source)
         self.assertIn("SELECTED_POSITION=$((SELECTED_POSITION + 1))", source)
-        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline)", self._read("publish_preview_to_youtube.py"))
+        self.assertIn("require_publish_ready(qa_report_path, pipeline=pipeline,", self._read("publish_preview_to_youtube.py"))
 
 if __name__ == "__main__":
     unittest.main()
