@@ -666,9 +666,20 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return videos[0]
         return best
 
+    def _raw_keyword_hit(item, haystack: str) -> bool:
+        # 字面命中也算相關訊號：泛用詞（如「盤面」）被 match 計分
+        # 過濾為 0 分，但素材標題/關鍵字真的出現在旁白裡不是泛配。
+        low = str(haystack or "").lower()
+        words = [str(getattr(item, "title_zh", "") or "")]
+        words += [str(k or "") for k in
+                  (getattr(item, "keywords", []) or [])]
+        return any(len(w.strip()) >= 2 and w.strip().lower() in low
+                   for w in words)
+
     def category_match(text: str, slide_title: str = "",
                        exclude_ids=(), _allow_recent: bool = False,
-                       strict_non_recent: bool = False) -> Match | None:
+                       strict_non_recent: bool = False,
+                       allow_filler: bool = False) -> Match | None:
         """同主題類別擴大匹配：未用素材中類別與本幕主題相符者。
 
         特定人物/機構（person/entity_specific）未被旁白提及時不靠
@@ -705,10 +716,16 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 continue
             if not _institution_ok(item, f"{slide_title} {text}"):
                 continue
-            # 只靠 leverage_risk 類別、關鍵字零命中者不配（台積電段
-            # 配到金庫磚牆、冷錢包的根源）：寧可降級圖卡，不硬湊無關素材。
-            if overlap == {"leverage_risk"} and \
-                    keyword_scores.get(item.id, 0.0) <= 0:
+            # 合理性（Mo 2026-12-24）：只靠單一類別、關鍵字零命中
+            # 者不配——單類別重疊是泛配形狀（紡織廠配 PCE、杜拜
+            # 天際線、金條配避險，2026-12-23 scene28/31/34）。
+            # 零關鍵字須至少兩類別重疊才算同主題；否則降級圖卡，
+            # 不硬湊無關素材、不擋出片。
+            # allow_filler 只給真實占比/連續卡救援（convert_to_material）：
+            # 一般選材寧可降級圖卡，救援時才用單類別泛配且 reason 可稽核。
+            if not allow_filler and len(overlap) < 2 and \
+                    keyword_scores.get(item.id, 0.0) <= 0 and \
+                    not _raw_keyword_hit(item, f"{slide_title} {text}"):
                 continue
             score = (4.0 * len(overlap)
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
@@ -720,7 +737,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if not candidates:
             if not _allow_recent and recent_ids and not strict_non_recent:
                 return category_match(text, slide_title, exclude_ids,
-                                      _allow_recent=True)
+                                      _allow_recent=True,
+                                      allow_filler=allow_filler)
             return None
         candidates.sort(key=lambda c: c[:3])
         _, _, _, item, overlap = candidates[0]
@@ -730,7 +748,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     def pick_expanded(text: str, segment: dict,
                       prev_asset_id: str | None,
                       exclude_ids=(),
-                      strict_non_recent: bool = False) -> tuple[Match | None, str]:
+                      strict_non_recent: bool = False,
+                      allow_filler: bool = False) -> tuple[Match | None, str]:
         """降級前擴大匹配：弱關鍵字 -> 同分鏡主題 -> 類別標籤。
 
         素材庫未用完前不應大量降級 bignum（Mo 2026-12-15）；每一層
@@ -760,14 +779,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         match = category_match(text, slide_title,
                                exclude_ids={prev_asset_id, *exclude_ids}
                                - {None},
-                               strict_non_recent=strict_non_recent)
+                               strict_non_recent=strict_non_recent,
+                               allow_filler=allow_filler)
         if match:
-            return match, "category_match"
+            return match, ("category_filler_rescue" if allow_filler
+                           else "category_match")
         if topic_text and topic_text != text:
             match = category_match(topic_text, slide_title,
                                    exclude_ids={prev_asset_id, *exclude_ids}
                                    - {None},
-                                   strict_non_recent=strict_non_recent)
+                                   strict_non_recent=strict_non_recent,
+                                   allow_filler=allow_filler)
             if match:
                 return match, "topic_category_match"
         return None, ""
@@ -899,7 +921,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return False
         if allow_weak:
             best, how = pick_expanded(scene["text"], scene["_segment"],
-                                      None, exclude_ids=neighbors)
+                                      None, exclude_ids=neighbors,
+                                      allow_filler=True)
             if not best:
                 return False
             release_material(scene)
@@ -1039,7 +1062,10 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                     keyword = keyword_scores.get(item.id, 0.0)
                     if not overlap and keyword < 3:
                         continue
-                    if overlap == {"leverage_risk"} and keyword <= 0:
+                    # 同 category_match 合理性規則：單類別＋零關鍵字
+                    # 不借調（泛配形狀），寧可連續卡也不硬湊。
+                    if len(overlap) < 2 and keyword <= 0 and \
+                            not _raw_keyword_hit(item, target["text"]):
                         continue
                     if not _institution_ok(item, target["text"]):
                         continue
