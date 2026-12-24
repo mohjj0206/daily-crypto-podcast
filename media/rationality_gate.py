@@ -87,13 +87,40 @@ def radar_eligible(series) -> bool:
 
 
 def is_derived_percent(row, series) -> bool:
-    """衍生百分比列（兩值差距 +27%）：標註即可，不另畫柱。"""
+    """衍生百分比列（兩值差距 +27%）：標註即可，不另畫柱。
+
+    繪製層缺陷（2026-12-24 preview）：+27% 列 label 為空、kind=
+    percent_change，舊判定只看 label 關鍵詞而漏放，畫成小黃柱。
+    百分比列混在 >=2 個非百分比值之間即衍生差距，不畫柱。"""
     label = _row_label(row)
-    if not any(k in label for k in ("差距", "漲幅", "跌幅", "相差", "增幅")):
-        return False
     others = [r for r in series if r is not row
               and r.get("value") is not None]
-    return len(others) >= 2
+    if any(k in label for k in ("差距", "漲幅", "跌幅", "相差", "增幅")):
+        return len(others) >= 2
+    is_pct = (str(row.get("kind") or "") == "percent_change"
+              or str(row.get("unit") or "") == "%"
+              or _row_display(row).strip().endswith("%"))
+    if not is_pct:
+        return False
+    non_pct = [r for r in others
+               if str(r.get("kind") or "") != "percent_change"
+               and not _row_display(r).strip().endswith("%")]
+    return len(non_pct) >= 2
+
+
+def flow_sign(row) -> int:
+    """資金流方向：流出/淨流出/賣出為負，流入/買進為正，其餘 0。
+
+    繪製層缺陷（2026-12-24 preview）：ETF 流出值為正數，瀑布圖
+    以 value>=0 畫綠柱，流出變綠色。方向由標籤語意決定。"""
+    text = _row_label(row) + _row_display(row)
+    if any(k in text for k in ("淨流出", "流出", "賣出", "拋售",
+                               "減持", "撤出", "贖回")):
+        return -1
+    if any(k in text for k in ("淨流入", "流入", "買進", "買入",
+                               "增持", "申購")):
+        return 1
+    return 0
 
 
 def sanitize_series(series) -> list[dict]:
@@ -112,12 +139,14 @@ def sanitize_series(series) -> list[dict]:
                 continue  # 零值框（0 美元）禁止
             if fv is not None and is_derived_percent(row, rows):
                 continue  # +27% 標註即可，不畫小黃柱
-            key = (fv, _row_display(row).replace("+", "").strip())
-            if fv is not None and fv in seen_values and \
-                    not _row_label(row):
+            # 同值同顯示只呈現一次（121億到期幕同值出現兩次，
+            # 繪製層畫成標籤+大字重複）；同值不同標籤才保留。
+            key = (fv, _row_display(row).replace("+", "").replace(
+                " ", "").strip())
+            if fv is not None and key in seen_values:
                 continue
             if fv is not None:
-                seen_values.add(fv)
+                seen_values.add(key)
         if _row_display(row):
             row["display"] = clean_display_text(_row_display(row))
         out.append(row)
