@@ -172,6 +172,21 @@ jobs:
             clip-vit-b32-laion-v1-
 
 
+      - name: Restore scene clip cache (incremental rerender)
+        id: restore_scene_clips
+        # 優化第一階段第4步：逐幕 clip 跨 run 保存，只重渲改過的幕。
+        # 重用判定在 compose.scene_clip_cache_key（規格+asset 指紋+
+        # 程式自動指紋+時長），key 不符自動重渲，保存舊 clip 不會
+        # 誤用；命中數看 render log 的 [SceneCache] cached X/Y。
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            scene_engine_work/scene*.mp4
+            scene_engine_work/scene*.mp4.hash
+          key: scene-clips-v1-${{ runner.os }}-seed
+          restore-keys: |
+            scene-clips-v1-${{ runner.os }}-
+
       - name: Run render and upload script
         id: build_video
         env:
@@ -369,6 +384,26 @@ jobs:
             azure_usage.jsonl
             .tts_cache
           key: production-learning-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Report scene clip cache size
+        id: scene_clip_cache_size
+        if: ${{ always() }}
+        run: |
+          COUNT="$(ls scene_engine_work/scene*.mp4 2>/dev/null | wc -l | tr -d ' ')"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "[SceneCacheSave] scene clips=$COUNT size=$(du -sh scene_engine_work 2>/dev/null | cut -f1)"
+          grep -h "\[SceneCache\] cached" production_render.log 2>/dev/null | tail -1 || true
+
+      - name: Save scene clip cache (incremental rerender)
+        id: save_scene_clips
+        # always：render 中途失敗也保存已完成幕，下次重跑只補未完成幕。
+        if: ${{ always() && steps.scene_clip_cache_size.outputs.count != '0' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            scene_engine_work/scene*.mp4
+            scene_engine_work/scene*.mp4.hash
+          key: scene-clips-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Capture cache-save failure if any
         id: final_failure_snapshot
