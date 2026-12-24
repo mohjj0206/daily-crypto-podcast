@@ -1131,6 +1131,7 @@ def generate_script(mdata, dca_data, config):
 11. 建立 counter_evidence：列出最有力的反方證據、替代解釋或可能推翻主結論的觀察；若目前沒有足夠反證，明確寫「尚無足夠資料判定」，不可為了平衡而捏造。
 12. 建立 unknowns：列出會影響結論、但本次資料無法確認的關鍵未知；不要把系統抓取失敗或資料缺漏寫進口播。
 13. 投影片文案必須有層次且具資訊量：主標是完整編輯標題，不得只是內文第一句的開頭；畫面不追求文字塞滿：每頁只保留 1 個主標與 1～3 個最能支撐論點的短證據，其他細節交給口播；能用大型數字、原生圖表、事件實景、時間軸或因果流程呈現時，優先使用視覺物件而不是文字卡。每個文字區塊仍須是有上下文的完整短語，不得只放孤立數字或殘句。版型需依內容在單一關鍵數字主視覺、同口徑橫向長條比較、事件時間線、因果流程、新聞證據、雙方論點、數據卡與重點引言間輪替，連續頁不得使用相同版型；鏡頭動態也不得連續重複，依場景主體選擇推近、拉遠、平移或視差，沒有明確理由時使用 auto 讓系統按頁序輪替。若有 2～4 個可比較且單位、期間一致的數值，優先 bar_comparison；單一最重要指標搭配基準值或解讀，優先 metric_spotlight；事件有明確日期或先後次序，優先 timeline；有因果步驟才用 process_flow。禁止把不同比例、不同期間或不同單位的數字放在同一長條圖；沒有可靠數據就不要畫圖，改用新聞證據或引言。主內容充分利用畫面中央可用區域，避免大面積空白，也不可為塞字而密密麻麻。
+14. 建立 facts：本集真正用到、且能在今日輸入資料中找到的關鍵查證數字，3～12 項。每項含 value（純數字，不帶單位與逗號）、entity（主體，如 Bitwise、恐懼貪婪指數、比特幣）、period（資料期間，如 2026-11、24H、2026-12-24）、source（來源名稱，輸入未提供就寫 unknown）、unit（%、美元、億美元、顆等）、sign（方向：流入/上漲 1、流出/下跌 -1、無方向 0）、kind（index/percent_change/percent_share/price_usd/amount_usd/count 擇一）、published_period（公布期間與資料期間不同時才填，如 PCE 資料月 2026-11、公布月 2026-12）。只能列輸入中實際存在的數字，不得估算、不得把日期數字當指數值；查不到的欄位寫 unknown，不要編造。
 
 只輸出合法 JSON：
 {{
@@ -1149,7 +1150,8 @@ def generate_script(mdata, dca_data, config):
   "unknowns": "尚未能確認、會影響結論的關鍵未知",
   "slide_plan": [{{"source_slot": 1, "title": "完整編輯主標", "layout_type": "quote_impact|versus_split|news_highlight|metric_cards|process_flow|timeline|bar_comparison|metric_spotlight", "chart_spec": {{"dataset":"btc_price|eth_price|btc_rsi|major_coin_24h|btc_eth_relative|stablecoin_mcap|btc_spot_volume|onchain_transfer_volume|onchain_transactions","chart_type":"line|bar|area","title":"圖表標題","y_label":"縱軸單位","period":"統計期間"}}, "highlight_keywords": ["關鍵字或數字"], "visual_elements": {{"quote": "金句", "supporting_points": [], "speaker_tag": "以太喵", "asset_tag": "BTC", "left_title": "左側標題", "left_points": [], "right_title": "右側標題", "right_points": [], "source": "已提供來源", "headline": "新聞標題", "excerpt": "新聞佐證摘要", "takeaway": "核心結論", "cards": [{{"label": "指標", "value": "數值", "trend": "變化", "detail": "口徑"}}], "steps": [{{"label": "步驟", "detail": "說明"}}], "events": [{{"time": "日期/階段", "title": "事件", "detail": "影響"}}], "bars": [{{"label": "項目", "value": 12.5, "unit": "%", "period": "同一觀察期間", "detail": "統計口徑"}}], "label": "指標名稱", "value": "主數值", "unit": "%", "comparison_label": "比較基準", "comparison_value": "基準值", "comparison_unit": "%", "period": "觀察期間", "context": "數值解讀"}}, "visual_type": "broll|photo|chart|infographic|native", "composition": "full_bleed|split_panel|chart_support|none", "visual_query": "具體英文搜尋詞", "visual_prompt": "構圖與視覺主體描述", "motion": "auto|slow_zoom_in|slow_zoom_out|pan_left|pan_right|pan_up|pan_down|parallax|static", "overlay_text": "畫面重點短句", "emphasis_words": ["重點詞"], "transition": "fade|cut|dissolve|wipe"}}],
   "slide_news": [{{"source_news_number": 1, "source_title": "原始新聞標題", "slide_title": "圖卡標題", "positive": "有來源支持的事實", "risk": "限制或反方"}}],
-  "slide_week": []
+  "slide_week": [],
+  "facts": [{{"value": 10, "entity": "恐懼貪婪指數", "period": "2026-12-24", "source": "unknown", "unit": "", "sign": 0, "kind": "index", "published_period": ""}}]
 }}"""
 
     brief_raw = call_gemini(brief_prompt, max_output_tokens=8192, timeout=120, json_mode=True)
@@ -1557,6 +1559,10 @@ def generate_script(mdata, dca_data, config):
         "packaging_title_candidates": packaging_selection.get("candidates") or [],
         "packaging_check": build_packaging_check(ai_title, full_script, packaging_selection),
         "audience_feedback": audience_feedback,
+        # explicit facts（查證數字結構化供給）：隨 cache 保存，
+        # renderer 附到 segment 供 fact 一致性 report 對照；
+        # 空清單時下游退回 semantic_numbers，不擋出片。
+        "facts": editorial_brief.get("facts") or [],
     }
     _attach_differentiation(
         result, ai_title, slide_titles,

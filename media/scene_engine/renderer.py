@@ -508,6 +508,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         # 不再等 renderer 在呈現輪替外才補標題（版型呆板根因）。
         group["slide_title"] = slide_titles[group["slide"] - 1] \
             if 0 < group["slide"] <= len(slide_titles) else ""
+        # explicit facts 供給（優化第一階段）：劇本查證數字附到每個
+        # segment，planner fact report 以 explicit_facts 對照圖卡
+        # 宣稱；劇本無 facts 時不附，退回 semantic_numbers 同源對照。
+        if sdata.get("facts"):
+            group["facts"] = sdata["facts"]
     library = load_library("assets/scene_library")
     # 規劃前先剔除檔案不存在的素材（manifest 有、檔案被淘汰/未還原）：
     # planner 選中不存在的檔案會在 compose ffprobe 炸掉整集

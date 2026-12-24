@@ -92,6 +92,55 @@ def _pad_slide_week(week, mdata):
     return [str(item).strip() for item in week if str(item).strip()][:3]
 
 
+def _normalize_facts(raw_facts):
+    """總編輯 facts -> 結構化查證事實清單（優化第一階段 explicit facts 供給）。
+
+    只保留 value 可解析為數字的項目；缺欄位標 "unknown" 不編造；
+    entity/period/source/unit/kind 截斷防呆，sign 只接受 -1/0/1；
+    以 (entity, value, period) 去重，上限 16 項。模型沒輸出或形狀
+    不對時回空清單，下游自動退回 semantic_numbers 同源對照，
+    不擋寫稿、不擋出片。
+    """
+    if not isinstance(raw_facts, list):
+        return []
+    facts, seen = [], set()
+    for item in raw_facts:
+        if not isinstance(item, dict):
+            continue
+        value = item.get("value")
+        if isinstance(value, str):
+            try:
+                value = float(value.replace(",", "").strip())
+            except ValueError:
+                continue
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            continue
+        entity = str(item.get("entity") or "").strip()[:40] or "unknown"
+        period = str(item.get("period") or "").strip()[:40] or "unknown"
+        key = (entity, float(value), period)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            sign = int(item.get("sign") or 0)
+        except (TypeError, ValueError):
+            sign = 0
+        facts.append({
+            "value": value,
+            "entity": entity,
+            "period": period,
+            "source": str(item.get("source") or "").strip()[:60] or "unknown",
+            "unit": str(item.get("unit") or "").strip()[:20],
+            "sign": sign if sign in (-1, 0, 1) else 0,
+            "kind": str(item.get("kind") or "").strip()[:30],
+            "published_period": str(
+                item.get("published_period") or "").strip()[:40],
+        })
+        if len(facts) >= 16:
+            break
+    return facts
+
+
 def _parse_editorial_brief(raw_text, mdata=None, slide_title_count=14):
     text = str(raw_text or "").strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
@@ -147,6 +196,7 @@ def _parse_editorial_brief(raw_text, mdata=None, slide_title_count=14):
         "unknowns": unknowns,
         "slide_titles": slide_titles,
         "slide_plan": slide_plan,
+        "facts": _normalize_facts(payload.get("facts")),
         "slide_news": slide_news,
         "slide_week": slide_week,
     }
