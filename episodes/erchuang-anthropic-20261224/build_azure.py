@@ -249,7 +249,8 @@ for _sc in SCENES:
 assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
 assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
 assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
-FPS=30  # Mo 23:55 圖卡30fps連續動畫不跳格;meta=[];t0=0.0
+FPS=30  # Mo 23:55 圖卡30fps
+meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     total=dur(extra[0]) if kind=="I" else tts(name,text)
     meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)})
