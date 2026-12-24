@@ -33,7 +33,7 @@ SAFE_RECT = (150, 90, W - 150, SUBTITLE_TOP - 70)  # x0,y0,x1,y1
 MAX_ZOOM = 1.10
 
 LAYOUTS = ("full", "left_chart_right_list", "top_title_bottom_chart",
-           "card_array")
+           "card_array", "grok_long_panel")  # GROK長片照抄（Mo 2026-12-24）
 
 # 數據性質 -> 可用呈現（依適合度排序；輪替在其中選最近最少用者）
 # 全部格式皆 PIL 程式繪製、依數據參數自動生成（GitHub runner 可重現，
@@ -213,8 +213,10 @@ def choose_presentation(spec: dict, history: list[dict],
             if chart_type == "timeline_events" and layout == "card_array":
                 continue
             if chart_type in _FULL_ONLY and layout not in (
-                    "full", "top_title_bottom_chart"):
+                    "full", "top_title_bottom_chart", "grok_long_panel"):
                 continue
+            if chart_type in WOW_TECHNIQUES and layout == "grok_long_panel":
+                continue  # wow幕不走layout variant，grok只給真的畫得出來的幕
             if chart_type == "vs_cards" and len(spec.get("series") or []) != 2:
                 continue
             if chart_type == "heatmap_tiles" and len(spec.get("series") or []) < 3:
@@ -286,6 +288,19 @@ def choose_presentation(spec: dict, history: list[dict],
                 penalty += 8 * _type_count
             if used_list and chart_type == used_list[-1].split("/")[0]:
                 penalty += 50  # 連續幕版型必須明顯不同
+            # GROK長片版型優先（Mo 2026-12-24 14:07：下一支日報起使用）：
+            # 本集尚未用grok且上一集未用時加分，保證下一支日報至少
+            # 一幕grok_long_panel；同集用過後不再加分，輪替分散不霸版。
+            if layout == "grok_long_panel":
+                _used_layouts = [c.split("/")[1] for c in used_list
+                                 if "/" in c]
+                _last_layouts = [c.split("/")[1]
+                                 for c in ((history or [{}])[-1].get("combos")
+                                           or []) if "/" in c] \
+                    if history else []
+                if ("grok_long_panel" not in _used_layouts
+                        and "grok_long_panel" not in _last_layouts):
+                    penalty -= 6.0
             # 適合度微調：同分時選性質最合、版面最穩者（決定性）
             if chart_type in _HINT_BONUS.get(spec.get("_hint"), set()):
                 # 情境對位優先驚艷手法；加分須蓋過長期未用獎勵上限
@@ -1353,7 +1368,8 @@ def render_presentation(spec: dict, presentation: dict,
 def _apply_layout_variant(img, layout, title, series, emphasis):
     """top_title_bottom_chart / card_array 真繪製（2026-12-22 早上
     審計：兩版型原無分支、選中與 full 同畫面假輪替）。"""
-    if layout not in ("top_title_bottom_chart", "card_array"):
+    if layout not in ("top_title_bottom_chart", "card_array",
+                      "grok_long_panel"):
         return img
     from PIL import ImageDraw
     d = ImageDraw.Draw(img)
@@ -1365,6 +1381,27 @@ def _apply_layout_variant(img, layout, title, series, emphasis):
             d, title, x1 - x0, 72), fill=(10, 10, 10), anchor="lm")
         d.rectangle([x0 - 24, 190, x1 + 24, SUBTITLE_TOP - 40],
                     outline=(245, 158, 11), width=6)
+        return img
+    if layout == "grok_long_panel":
+        # GROK長片深潛照抄（media/grok_template.GROK_LONG，來源
+        # build_eth_ep01_long.py）：header漸層126px+左accent bar+
+        # kicker/headline、章節面板(160,210)-(1760,770)框、左視覺
+        # 字幕區（下18%）不侵入。
+        from media.grok_template import GROK_LONG
+        _h = GROK_LONG["header"]; _ch = GROK_LONG["chapter"]
+        d.rectangle([0, 0, W, _h["gradient_h"]], fill=GROK_LONG["bg"])
+        _ab = _h["accent_bar"]
+        d.rectangle([_ab[0], _ab[1], _ab[2], _ab[3]],
+                    fill=(255, 209, 102))
+        d.text(_h["kicker_xy"], "幣圈報報", font=_charts._font(
+            _h["kicker_font"], True), fill=(153, 69, 255))
+        d.text(_h["headline_xy"], title, font=_charts._fit_font(
+            d, title, W - 200, _h["headline_font"]),
+            fill=(255, 255, 255))
+        _p = _ch["panel"]
+        d.rounded_rectangle([_p[0], _p[1], _p[2], _p[3]],
+                            _ch["radius"], outline=(153, 69, 255),
+                            width=4)
         return img
     # card_array：底部卡片陣列列出各項標籤/數值
     items = [s for s in series if s.get("label")][:4]
