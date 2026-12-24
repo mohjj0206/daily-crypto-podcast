@@ -435,6 +435,8 @@ def presentation_spec_for_scene(scene: dict) -> dict:
     slide_title = str(scene.get("slide_title")
                       or segment.get("slide_title") or "").strip()
     title = str(bignum.get("title_zh") or "").strip() or slide_title
+    if title in ("關鍵數字", "本集重點", "數據圖表") and slide_title:
+        title = slide_title  # 泛用標題不上畫面，用分鏡主題名
     numbers = scene.get("numbers") or []
     # 依 beat 選圖：主 beat 不是指數時，順帶的恐懼指數不進
     # series 搶畫面（字幕資金費率、畫面恐懼的根因，2026-12-22）。
