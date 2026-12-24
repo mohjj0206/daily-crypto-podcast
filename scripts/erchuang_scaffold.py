@@ -32,7 +32,7 @@ def scaffold(spec, out_root="episodes"):
     imp=spec.get("impact") or {}
     assert all(imp.get(k) for k in ("benefit","harm","actual_impact","verified_numbers")), "影響分析必填: 好處/壞處/實際影響/查證數字"
     assert "causality_proven" in imp, "因果證明標示必填"
-    validate_scenes(spec["scenes"])
+    validate_scenes(spec["scenes"]); validate_style(spec["scenes"])
     _fonts = spec.get("subtitle_fonts") or SUBTITLE_FONT_FLOOR
     assert all(_fonts.get(k, 0) >= v for k, v in SUBTITLE_FONT_FLOOR.items()), "字幕字級低於下限"
     kinds = [s[1] for s in spec["scenes"]]
@@ -49,3 +49,15 @@ def scaffold(spec, out_root="episodes"):
     return d
 if __name__ == "__main__":
     print(scaffold(json.load(open(sys.argv[1]))))
+
+BANNED_WORDS = ["拆解"]  # Mo 2026-12-24 23:55: 只是分享與討論,不說拆解
+CARD_FPS = 30  # 圖卡動畫30fps連續不跳格
+def validate_style(scenes):
+    # 言選解讀融合: 開場->判斷一/二...編號章節->這些說法能信嗎查核->結尾
+    chapters = [str(s[2]) for s in scenes]
+    assert any(c.startswith("判斷一") for c in chapters), "判斷式編號章節必填"
+    assert any("能信嗎" in c for c in chapters), "結尾前須有「這些說法能信嗎」查核段"
+    for s in scenes:
+        for w in BANNED_WORDS:
+            assert w not in str(s), f"禁用措辭 {w} in {s[0]}"
+    return True
