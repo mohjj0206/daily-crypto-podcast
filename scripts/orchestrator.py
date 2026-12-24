@@ -860,8 +860,40 @@ def update_production_qa_report(manifest_path, *, output_path=None, integrity_pa
     return previous
 
 
-def require_publish_ready(report_path="production_qa_report.json", *, pipeline=None):
-    """Fail closed unless the current programme has a verified main MP4."""
+# 不公開驗收上傳（unlisted/private）與 test_mode 預覽同理：成品是
+# 拿來做整片逐幕審查的，逐幕證據清單是審查「之後」才產生的，要求
+# 上傳前先有證據＝死結（2026-12-25 日報 run 51666107192：主片
+# 621.3s 渲染完成、唯一 hard failure 是
+# strict_review_evidence_missing，unlisted 驗收上傳被擋、Mo 無片
+# 可看）。證據缺失類理由只擋 public；宣稱與畫面不符
+# （claim_vs_visual_mismatch）、逐幕未通過
+# （strict_review_scene_failed）與其他 hard failure 不公開也照擋，
+# 不合格成品不得交付。privacy 未指定時讀 YT_PRIVACY_STATUS，未設
+# 或非法值一律當 public（fail-closed，呼叫端必須明傳實際隱私）。
+_REVIEW_UPLOAD_EXEMPT_CODES = frozenset({
+    "manual_audio_review_pending",
+    "strict_review_evidence_missing",
+    "strict_review_not_full_watch_listen",
+    "strict_review_scene_incomplete",
+})
+
+
+def _resolve_privacy_status(privacy_status):
+    value = privacy_status
+    if value is None:
+        value = os.environ.get("YT_PRIVACY_STATUS")
+    value = str(value or "").strip().lower()
+    return value if value in {"public", "unlisted", "private"} else "public"
+
+
+def require_publish_ready(report_path="production_qa_report.json", *, pipeline=None,
+                          privacy_status=None):
+    """Fail closed unless the current programme has a verified main MP4.
+
+    privacy_status=unlisted/private 是不公開驗收上傳：逐幕證據缺失
+    類理由與人工試聽待辦不擋（審查在驗收片上做，公開前再複核），
+    其餘 hard failure 照擋。public／未指定一律全擋。
+    """
     report = _read_json(report_path)
     expected = normalize_pipeline_name(pipeline) if pipeline else None
     actual = normalize_pipeline_name(report.get("pipeline"))
@@ -881,23 +913,28 @@ def require_publish_ready(report_path="production_qa_report.json", *, pipeline=N
     # 用的片，證據清單缺失類理由不擋預覽；但宣稱與畫面不符
     # （claim_vs_visual_mismatch）與逐幕未通過（strict_review_scene_failed）
     # 是不合格成品，預覽也照擋，不得交付。
-    if str(os.environ.get("TEST_MODE") or "").strip().lower() in {"1", "true", "yes", "on"}:
+    _is_test = str(os.environ.get("TEST_MODE") or "").strip().lower() in {
+        "1", "true", "yes", "on"}
+    _privacy = _resolve_privacy_status(privacy_status)
+    _review_upload = _is_test or _privacy != "public"
+    if _review_upload:
+        _exempted = [item["code"] for item in stored_failures
+                     if item["code"] in _REVIEW_UPLOAD_EXEMPT_CODES]
+        if _exempted:
+            print("[Production QA] 不公開驗收上傳（privacy=" + _privacy
+                  + "）：逐幕證據／試聽待辦公開前複核，本次不擋："
+                  + ", ".join(_exempted))
         stored_failures = [
             item for item in stored_failures
-            if item["code"] not in {
-                "manual_audio_review_pending",
-                "strict_review_evidence_missing",
-                "strict_review_not_full_watch_listen",
-                "strict_review_scene_incomplete",
-            }
+            if item["code"] not in _REVIEW_UPLOAD_EXEMPT_CODES
         ]
     failure_codes = ", ".join(item["code"] for item in stored_failures)
-    _test_preview_ok = (
-        str(os.environ.get("TEST_MODE") or "").strip().lower() in {"1", "true", "yes", "on"}
+    _review_upload_ok = (
+        _review_upload
         and not stored_failures
         and main.get("status") == "passed"
     )
-    if not _test_preview_ok and (
+    if not _review_upload_ok and (
         report.get("technical_status") != "passed" or main.get("status") != "passed"
     ):
         raise RuntimeError(
@@ -943,5 +980,7 @@ class ProductionOrchestrator:
         _atomic_json(self.report_path, report)
         return report
 
-    def require_publish_ready(self):
-        return require_publish_ready(self.report_path, pipeline=self.pipeline)
+    def require_publish_ready(self, privacy_status=None):
+        return require_publish_ready(
+            self.report_path, pipeline=self.pipeline,
+            privacy_status=privacy_status)
