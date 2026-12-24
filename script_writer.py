@@ -169,6 +169,39 @@ def _attach_differentiation(result, title, slide_titles, visual_queries=None, **
             packaging["publish_blocked"] = True
     return differentiation
 
+def align_packaging_market_data(mdata, sdata):
+    """reuse_script 時包裝數據以劇本 facts 為準，與口播一致。
+
+    說明欄寫「本集數據（與口播一致）」、縮圖底欄同源 mdata；即時
+    行情在渲染時重抓，與清晨劇本快照不同就會出現縮圖／說明欄
+    「BTC 現價 $49,975（24H +0.00%）」vs 口播「48,346、漲約
+    2.6%」的宣稱不一致（2026-12-25 日報 run 51682067212）。
+    facts 有 BTC 現價／24 小時漲幅就覆蓋 mdata 的 cur_p／btc_pct；
+    沒有就原樣回傳並由呼叫端 log，不得編造。
+    回傳 (mdata, aligned_bool)。
+    """
+    facts = (sdata or {}).get("facts") or []
+    price = pct = None
+    for fact in facts:
+        if not isinstance(fact, dict):
+            continue
+        entity = str(fact.get("entity") or "")
+        value = fact.get("value")
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            continue
+        if entity == "BTC現價":
+            price = value
+        elif entity.startswith("BTC") and "24小時漲" in entity:
+            pct = value
+    if price is None:
+        return mdata, False
+    aligned = dict(mdata or {})
+    aligned["cur_p"] = str(int(round(price))) if float(price).is_integer() else str(price)
+    if pct is not None:
+        aligned["btc_pct"] = float(pct)
+    return aligned, True
+
+
 from scripts.brief import (
     _ensure_slide_anchors,
     _log_length_gate,
