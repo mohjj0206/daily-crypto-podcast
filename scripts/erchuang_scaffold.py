@@ -19,7 +19,9 @@ def scaffold(spec, out_root="episodes"):
     assert all(imp.get(k) for k in ("benefit","harm","actual_impact","verified_numbers")), "影響分析必填: 好處/壞處/實際影響/查證數字"
     assert "causality_proven" in imp, "因果證明標示必填"
     kinds = [s[1] for s in spec["scenes"]]
-    assert kinds.count("I") >= 1, "須含真實訪談節錄"
+    assert kinds.count("I") >= 3, "訪談須多段貫穿"
+    _iv=spec.get("interview_seconds"); _tot=spec.get("total_seconds")
+    assert _iv and _tot and _iv/_tot>=0.50, "訪談佔整片須>=50%（Mo 2026-12-24）"
     assert kinds.count("C") <= max(1, len(kinds) // 3), "圖卡最少"
     d = os.path.join(out_root, "erchuang-" + spec["slug"])
     os.makedirs(d, exist_ok=True)
