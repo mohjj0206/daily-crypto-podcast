@@ -678,7 +678,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
 
     def category_match(text: str, slide_title: str = "",
                        exclude_ids=(), _allow_recent: bool = False,
-                       strict_non_recent: bool = False) -> Match | None:
+                       strict_non_recent: bool = False,
+                       allow_filler: bool = False) -> Match | None:
         """同主題類別擴大匹配：未用素材中類別與本幕主題相符者。
 
         特定人物/機構（person/entity_specific）未被旁白提及時不靠
@@ -720,7 +721,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             # 天際線、金條配避險，2026-12-23 scene28/31/34）。
             # 零關鍵字須至少兩類別重疊才算同主題；否則降級圖卡，
             # 不硬湊無關素材、不擋出片。
-            if len(overlap) < 2 and \
+            # allow_filler 只給真實占比/連續卡救援（convert_to_material）：
+            # 一般選材寧可降級圖卡，救援時才用單類別泛配且 reason 可稽核。
+            if not allow_filler and len(overlap) < 2 and \
                     keyword_scores.get(item.id, 0.0) <= 0 and \
                     not _raw_keyword_hit(item, f"{slide_title} {text}"):
                 continue
@@ -734,7 +737,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if not candidates:
             if not _allow_recent and recent_ids and not strict_non_recent:
                 return category_match(text, slide_title, exclude_ids,
-                                      _allow_recent=True)
+                                      _allow_recent=True,
+                                      allow_filler=allow_filler)
             return None
         candidates.sort(key=lambda c: c[:3])
         _, _, _, item, overlap = candidates[0]
@@ -744,7 +748,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     def pick_expanded(text: str, segment: dict,
                       prev_asset_id: str | None,
                       exclude_ids=(),
-                      strict_non_recent: bool = False) -> tuple[Match | None, str]:
+                      strict_non_recent: bool = False,
+                      allow_filler: bool = False) -> tuple[Match | None, str]:
         """降級前擴大匹配：弱關鍵字 -> 同分鏡主題 -> 類別標籤。
 
         素材庫未用完前不應大量降級 bignum（Mo 2026-12-15）；每一層
@@ -774,14 +779,17 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         match = category_match(text, slide_title,
                                exclude_ids={prev_asset_id, *exclude_ids}
                                - {None},
-                               strict_non_recent=strict_non_recent)
+                               strict_non_recent=strict_non_recent,
+                               allow_filler=allow_filler)
         if match:
-            return match, "category_match"
+            return match, ("category_filler_rescue" if allow_filler
+                           else "category_match")
         if topic_text and topic_text != text:
             match = category_match(topic_text, slide_title,
                                    exclude_ids={prev_asset_id, *exclude_ids}
                                    - {None},
-                                   strict_non_recent=strict_non_recent)
+                                   strict_non_recent=strict_non_recent,
+                                   allow_filler=allow_filler)
             if match:
                 return match, "topic_category_match"
         return None, ""
@@ -913,7 +921,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return False
         if allow_weak:
             best, how = pick_expanded(scene["text"], scene["_segment"],
-                                      None, exclude_ids=neighbors)
+                                      None, exclude_ids=neighbors,
+                                      allow_filler=True)
             if not best:
                 return False
             release_material(scene)
