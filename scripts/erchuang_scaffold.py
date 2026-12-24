@@ -1,7 +1,21 @@
 # 二創每日一篇 scaffold: Muse 備 spec.json, 程式建 episode 目錄。
 # 版型 A 訪談全幅+底部評論穿插 / B 以太喵大隻評論+背景素材 / C 圖卡數字(低頻)
 import json, os, sys
-LAYOUTS = {"A": "訪談全幅+底部評論穿插", "B": "以太喵大隻評論+背景素材", "C": "圖卡數字(低頻)"}
+LAYOUTS = {"A": "訪談全幅+底部評論穿插", "B": "以太喵右下角小隻評論+背景素材", "C": "圖卡數字(低頻)"}
+SUBTITLE_FONT_FLOOR = {"SubOrig": 58, "SubCmt": 56}  # 1280x720 手機可讀下限 (Mo 2026-12-24 23:03)
+def validate_scenes(scenes):
+    assert scenes and str(scenes[0][2]).startswith("開場"), "開場說明必填: 第一幕 chapter 須以開場開頭"
+    assert str(scenes[-1][2]).startswith("結尾"), "結尾必填: 最後一幕 chapter 須以結尾開頭"
+    for sc in scenes:
+        if sc[1] != "I":
+            continue
+        subs = sc[5][2]
+        assert subs, f"{sc[0]} 訪談翻譯字幕必填"
+        assert subs[0][0] <= 1.0, f"{sc[0]} 訪談字幕須從段首開始"
+        cov = sum(y - x for x, y, _ in subs) / (subs[-1][1] - subs[0][0])
+        assert cov >= 0.95, f"{sc[0]} 訪談翻譯覆蓋 {cov:.2f} < 0.95 (漏句)"
+        assert all(subs[i+1][0] - subs[i][1] <= 2.0 for i in range(len(subs)-1)), f"{sc[0]} 訪談字幕間隔 >2s"
+    return True
 def choose_layout(scene, prev=None):
     kind, kw, text = scene[1], str(scene[3]), str(scene[4])
     if kind == "I":
@@ -18,6 +32,9 @@ def scaffold(spec, out_root="episodes"):
     imp=spec.get("impact") or {}
     assert all(imp.get(k) for k in ("benefit","harm","actual_impact","verified_numbers")), "影響分析必填: 好處/壞處/實際影響/查證數字"
     assert "causality_proven" in imp, "因果證明標示必填"
+    validate_scenes(spec["scenes"])
+    _fonts = spec.get("subtitle_fonts") or SUBTITLE_FONT_FLOOR
+    assert all(_fonts.get(k, 0) >= v for k, v in SUBTITLE_FONT_FLOOR.items()), "字幕字級低於下限"
     kinds = [s[1] for s in spec["scenes"]]
     assert kinds.count("I") >= 3, "訪談須多段貫穿"
     _iv=spec.get("interview_seconds"); _tot=spec.get("total_seconds")
