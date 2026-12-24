@@ -686,10 +686,53 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     if gate_reasons:
         print(f"[SceneEngine] 呈現斷言未過（正式版擋公開）：{gate_reasons}")
     print("[SceneEngine] 幕計畫：" + json.dumps(plan_check, ensure_ascii=False))
+    # 優化第一階段第3步：組裝前靜幀預檢 report（blocking=False）。
+    # scenes 已定案（presentation/overlay/text_spec 補齊）、逐幕
+    # clip 尚未編碼，是最便宜的檢查點：規格形狀查單值空框/
+    # storyboard 同題/checklist 稀疏/重複標籤，photo 素材另算
+    # 縮圖亮度查近全白/全灰。try/except 包裹，永不擋渲染；
+    # 結果附 scene_plan.json 與 [StillReport] log 供逐幕證據對照。
+    still_report = {"mode": "report", "blocking": False,
+                    "checked": 0, "flagged_scenes": [], "reasons": []}
+    try:
+        from media.fact_consistency import (
+            frame_luminance_stats, scene_still_report_for_scenes)
+        _luminance = {}
+        for _i, _scene in enumerate(scenes):
+            if _scene.get("scene_type") != "photo":
+                continue
+            _asset = _scene.get("asset") or {}
+            _path = _asset.get("path") or _asset.get("file")
+            if _path and not os.path.isabs(_path):
+                _path = os.path.join("assets/scene_library", _path)
+            if not _path or not os.path.exists(_path):
+                continue
+            try:
+                from PIL import Image
+                with Image.open(_path) as _im:
+                    _thumb = _im.convert("L").resize((64, 36))
+                    _luminance[_i] = frame_luminance_stats(
+                        list(_thumb.getdata()))
+            except Exception:
+                continue  # 單張素材讀不到只跳過亮度，不臆測
+        still_report = scene_still_report_for_scenes(
+            scenes, luminance_by_index=_luminance)
+        for _i, _reasons in (
+                still_report.get("per_scene_reasons") or {}).items():
+            scenes[int(_i)]["still_report_reasons"] = _reasons
+        print(f"[StillReport] checked={still_report['checked']} "
+              f"flagged={still_report['flagged_scenes']} "
+              f"reasons={still_report['reasons']}", flush=True)
+    except Exception as _se:  # report 永不擋渲染
+        still_report = {"mode": "report", "blocking": False,
+                        "checked": 0, "flagged_scenes": [],
+                        "reasons": [], "error": repr(_se)}
+        print(f"[StillReport] 略過：{_se}", flush=True)
     with open("scene_plan.json", "w", encoding="utf-8") as f:
         json.dump({"scenes": scenes, "check": plan_check,
                    "presentation_gate_reasons": gate_reasons,
-                   "planner_violations": _plan["violations"]}, f,
+                   "planner_violations": _plan["violations"],
+                   "still_report": still_report}, f,
                   ensure_ascii=False, indent=1, default=str)
 
     # ── 逐幕組裝（平行編碼，逐幕邏輯不變） ─────────────────────────
