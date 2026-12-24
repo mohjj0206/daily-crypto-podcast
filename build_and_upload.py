@@ -291,7 +291,18 @@ def main():
         sdata.get("publish_recommendation") == "preview_only"
         or _packaging_check.get("publish_blocked")
     )
-    if publish_blocked:
+    # 發布閘門擋的是「公開」：unlisted/private 是給 Mo 驗收的預覽
+    # 上傳，擋掉只會讓驗收無片可看（2026-12-25 日報 run
+    # 51678668542：標題關鍵詞「美元碰」誤判，unlisted 上傳被擋、
+    # run 卻報 success）。比照 Presentation Gate／嚴格審查閘門：
+    # 不公開警告放行並保留理由，public 才阻擋；理由寫進
+    # publish_block_reasons 供公開前複核，不得默默消失。
+    if publish_blocked and (is_test
+                            or youtube_uploader.env_privacy_status() != "public"):
+        print("[Publish Gate] 警告（公開時將阻擋，不公開驗收上傳放行）："
+              + "；".join(publish_block_reasons))
+        publish_blocked = False
+    elif publish_blocked:
         print("[Publish Gate] 跳過 YouTube 上傳，只保留 GitHub Release 預覽："
               + "；".join(publish_block_reasons))
     studio_report = research_report.get("notebooklm_studio") or {}
