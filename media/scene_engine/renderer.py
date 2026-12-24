@@ -793,6 +793,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
     with ThreadPoolExecutor(max_workers=3) as pool:
         clip_metas = list(pool.map(lambda pair: _prepare_clip(*pair),
                                    list(enumerate(scenes))))
+    # 增量重渲觀察（第4步）：cached 幕數/總幕數，跨 run 保存
+    # scene_engine_work 開啟後以此驗證真的省到，不靠宣稱。
+    _cached = sum(1 for _m in clip_metas if _m.get("cached"))
+    print(f"[SceneCache] cached {_cached}/{len(clip_metas)} scenes",
+          flush=True)
     if not is_test:
         _applied_combos = [sc["presentation"]["combo"] for sc in scenes
                            if sc.get("presentation")]
