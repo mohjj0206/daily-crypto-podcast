@@ -705,9 +705,12 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 continue
             if not _institution_ok(item, f"{slide_title} {text}"):
                 continue
-            # 只靠 leverage_risk 類別、關鍵字零命中者不配（台積電段
-            # 配到金庫磚牆、冷錢包的根源）：寧可降級圖卡，不硬湊無關素材。
-            if overlap == {"leverage_risk"} and \
+            # 合理性（Mo 2026-12-24）：只靠單一類別、關鍵字零命中
+            # 者不配——單類別重疊是泛配形狀（紡織廠配 PCE、杜拜
+            # 天際線、金條配避險，2026-12-23 scene28/31/34）。
+            # 零關鍵字須至少兩類別重疊才算同主題；否則降級圖卡，
+            # 不硬湊無關素材、不擋出片。
+            if len(overlap) < 2 and \
                     keyword_scores.get(item.id, 0.0) <= 0:
                 continue
             score = (4.0 * len(overlap)
@@ -1039,7 +1042,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                     keyword = keyword_scores.get(item.id, 0.0)
                     if not overlap and keyword < 3:
                         continue
-                    if overlap == {"leverage_risk"} and keyword <= 0:
+                    # 同 category_match 合理性規則：單類別＋零關鍵字
+                    # 不借調（泛配形狀），寧可連續卡也不硬湊。
+                    if len(overlap) < 2 and keyword <= 0:
                         continue
                     if not _institution_ok(item, target["text"]):
                         continue
