@@ -1,17 +1,5 @@
-op01 E 開場說明 29.3
-iA I 訪談：嚇人的標題 78.7
-s01 E 兩件事分清楚 24.8
-iD I 訪談：做不做研究 59.0
-s32 C 市場反應 21.8
-iB I 訪談：天還沒塌 102.1
-s10 C 銀河級成本 19.2
-iC I 訪談：不是緊急事件 53.6
-s20 C 222篇筆記審查 23.6
-iE I 訪談：不能只靠一家 62.2
-s24 C 存量舊幣隱患 18.2
-iF I 訪談：揭露的時鐘 58.2
-s27 E 頻道立場 22.7
-cl01 E 結尾 27.2
-TOTAL 601.2 interview 413.8 ratio 0.688
-SHORTS 32.4 chars 134
-AZURE_CHARS 1137
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/episodes/erchuang-anthropic-20261224/build_azure.py", line 255, in <module>
+    meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)})
+    ^^^^
+NameError: name 'meta' is not defined
