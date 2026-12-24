@@ -310,7 +310,8 @@ def render_tutorial_episode(
     tutorial_broll_credits = format_broll_attribution(
         production_core.get_broll_manifest()
     )
-    require_publish_ready("production_qa_report.json", pipeline="tutorial")
+    require_publish_ready("production_qa_report.json", pipeline="tutorial",
+                          privacy_status=env_privacy())
     # 版型跨集輪替（Mo 2026-12-18）：主片完成後寫入 tutorial
     # 歷史，下一課 choose_for_line 避開近集 combo。is_test 未傳
     # 時讀 TEST_MODE；失敗不擋片。
