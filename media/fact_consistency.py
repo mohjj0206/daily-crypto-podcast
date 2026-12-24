@@ -248,6 +248,11 @@ def frame_luminance_stats(pixels) -> dict:
     return {"mean": mean, "std": var ** 0.5, "count": len(values)}
 
 
+_BARS_OVERLAY_TECHNIQUES = ("chart_emphasis_trio", "table_crop_circle",
+                            "metaphor_scene", "simplified_redraw")
+_STORYBOARD_TECHNIQUES = ("storyboard_alignment", "new_element_per_line")
+
+
 def check_scene_still(scene, where: str = "scene") -> list[str]:
     """單幕靜幀/規格預檢：近全白、全灰空白、單值 chart 空框、
     storyboard 三框同題。scene 為 dict，可帶：
@@ -280,6 +285,20 @@ def check_scene_still(scene, where: str = "scene") -> list[str]:
         labels = [x for x in labels if x]
         if len(labels) >= 2 and len(set(labels)) == 1:
             reasons.append(f"duplicate_series_labels:{where}:{labels[0]}")
+        # bars 類 overlay 單值同樣變藍色大空框（2026-12-23 日報
+        # scene11/32 chart_emphasis_trio 根因）；index_gauge 等單值
+        # 有意義的幕不套 bars overlay 時不判。
+        bars_ov = [t for t in (scene.get("overlay_techniques") or [])
+                   if t in _BARS_OVERLAY_TECHNIQUES]
+        if bars_ov and len(series) < 2:
+            reasons.append(
+                f"single_value_bars_overlay:{where}:{bars_ov[0]}")
+        # 單條目 checklist 大半空白（2026-12-23 scene17 形狀）。
+        # presentation.py 已有單條目大字置中緩解，report 仍標記
+        # 供逐幕證據對照，不代表成品必不合格。
+        if spec.get("chart_type") == "checklist_card" \
+                and len(series) < 2:
+            reasons.append(f"checklist_sparse:{where}:items={len(series)}")
     frames = [str(x or "").strip()
               for x in (scene.get("storyboard_frames") or [])]
     frames = [x for x in frames if x]
@@ -295,6 +314,99 @@ def scene_still_report(scenes) -> dict:
         reasons += check_scene_still(scene, where=f"scene[{i}]")
     return {"mode": "report", "blocking": False,
             "checked": len(scenes or []), "reasons": reasons}
+
+def still_check_input_from_scene(scene, luminance=None) -> dict:
+    """renderer scene dict -> check_scene_still 輸入（組裝前規格層）。
+
+    實際形狀（2026-12-24 查核）：chart 幕 scene["chart_spec"]、
+    bignum/降級幕 scene["presentation_spec"]、呈現選擇
+    scene["presentation"]={chart_type,layout,combo}、overlay
+    scene["overlay_techniques"]、旁白 scene["text"]。storyboard
+    三框由 v2_overlay 以 rows 標籤->旁白分句->display 組字；
+    rows 全空/全同標題且分句不足 2 個相異短語時，即 2026-12-23
+    三框同題事故形狀，標記 frames=[title]*3 供 report flag。
+    不修改原 scene/spec。
+    """
+    scene = scene or {}
+    spec = scene.get("chart_spec") or scene.get("presentation_spec") or {}
+    spec = dict(spec) if isinstance(spec, dict) else {}
+    pres = scene.get("presentation") or {}
+    if isinstance(pres, dict) and pres.get("chart_type"):
+        # 呈現層選到的 chart_type 才是上屏形狀（如 checklist_card
+        # 蓋在 bignum spec 上）；series 仍取 spec 原值。
+        spec["chart_type"] = pres["chart_type"]
+    out: dict = {}
+    if spec:
+        out["chart_spec"] = spec
+    overlays = list(scene.get("overlay_techniques") or [])
+    if overlays:
+        out["overlay_techniques"] = overlays
+    if luminance:
+        out["luminance"] = luminance
+    if any(t in _STORYBOARD_TECHNIQUES for t in overlays):
+        title = str(spec.get("title_zh")
+                    or scene.get("slide_title") or "").strip()
+        rows = [r for r in (spec.get("series") or [])
+                if isinstance(r, dict)]
+        row_labels = [str(r.get("label") or "").strip() for r in rows]
+        text = str(scene.get("text") or "")
+        phrases = []
+        for clause in re.split(r"[，。；、]", text):
+            clause = clause.strip()
+            while len(clause) > 12:
+                cut = max(clause.rfind(k, 4, 13)
+                          for k in "的了在用選是把被")
+                if cut < 4:
+                    cut = 10
+                phrases.append(clause[:cut + 1])
+                clause = clause[cut + 1:]
+            if len(clause) >= 3:
+                phrases.append(clause)
+        distinct_phrases = {c[:12] for c in phrases if c != title}
+        usable_labels = [x for x in row_labels if x and x != title]
+        if not usable_labels and len(distinct_phrases) < 2:
+            out["storyboard_frames"] = [title or "重點"] * 3
+        else:
+            frames: list[str] = []
+            for i in range(3):
+                cand = ""
+                if i < len(row_labels) and row_labels[i] \
+                        and row_labels[i] != title \
+                        and row_labels[i][:12] not in frames:
+                    cand = row_labels[i]
+                if not cand:
+                    cand = next((c for c in phrases
+                                 if c[:12] not in frames
+                                 and c != title), "")
+                if not cand and i < len(rows):
+                    cand = str(rows[i].get("display") or "")
+                frames.append((cand[:12] or f"重點{i + 1}"))
+            out["storyboard_frames"] = frames
+    return out
+
+
+def scene_still_report_for_scenes(scenes, luminance_by_index=None) -> dict:
+    """整集組裝前靜幀預檢 report（blocking=False，永不擋渲染）。
+
+    luminance_by_index: {scene_index: {mean,std}}，呼叫端對 photo
+    素材縮圖計算；無像素資料的幕只判規格形狀，不臆測亮度。
+    """
+    reasons: list[str] = []
+    flagged: list[int] = []
+    per_scene: dict[str, list[str]] = {}
+    luminance_by_index = luminance_by_index or {}
+    for i, scene in enumerate(scenes or []):
+        scene_reasons = check_scene_still(
+            still_check_input_from_scene(
+                scene, luminance=luminance_by_index.get(i)),
+            where=f"scene[{i}]")
+        if scene_reasons:
+            flagged.append(i)
+            per_scene[str(i)] = scene_reasons
+            reasons += scene_reasons
+    return {"mode": "report", "blocking": False,
+            "checked": len(scenes or []), "flagged_scenes": flagged,
+            "per_scene_reasons": per_scene, "reasons": reasons}
 
 
 # ---- fact 產生端（第一階段第2步，2026-12-24） ----
