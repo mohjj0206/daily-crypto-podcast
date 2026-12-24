@@ -279,6 +279,91 @@ def _photo_frame(asset_path, subject_box):
     return ImageOps.fit(im, (W, H), centering=(cx, cy)).convert("RGBA")
 
 
+# ── scene clip cache key（優化第一階段第4步，2026-12-24）──────────
+# 舊 key 只含規格欄位＋手寫版本字串：同規格換素材會誤重用舊 clip，
+# 改程式忘 bump 字串也會重用舊畫面。key 補 asset 身分/檔案指紋與
+# 影響畫面模組的內容 hash（自動指紋）；指紋 unknown 一律不 hit、
+# 不寫 hash，避免把「不知道是什麼素材」當成可重用證據。
+_PROGRAM_MODULES = ("compose.py", "presentation.py", "charts.py",
+                    "renderer.py", "../v2_overlay.py")
+
+
+def file_fingerprint(path):
+    """檔案指紋：size＋頭尾各 1MiB 的 sha256。不存在回 "unknown"。"""
+    import hashlib as _hl
+    if not path or not os.path.isfile(path):
+        return "unknown"
+    try:
+        size = os.path.getsize(path)
+        h = _hl.sha256(str(size).encode())
+        with open(path, "rb") as f:
+            h.update(f.read(1024 * 1024))
+            if size > 1024 * 1024:
+                f.seek(max(0, size - 1024 * 1024))
+                h.update(f.read(1024 * 1024))
+        return h.hexdigest()
+    except OSError:
+        return "unknown"
+
+
+def program_fingerprint(module_paths=None):
+    """影響畫面模組內容的自動指紋，取代手寫版本字串的人工 bump。"""
+    import hashlib as _hl
+    base = os.path.dirname(os.path.abspath(__file__))
+    h = _hl.sha256()
+    for rel in (module_paths or _PROGRAM_MODULES):
+        path = rel if os.path.isabs(rel) else os.path.normpath(
+            os.path.join(base, rel))
+        h.update(rel.encode())
+        h.update(file_fingerprint(path).encode())
+    return h.hexdigest()
+
+
+def scene_clip_cache_key(scene, asset_path, chart_png=None,
+                         prog_fingerprint=None):
+    """回傳 (cache_key, cacheable, parts)。
+
+    cacheable=False 表示必要指紋 unknown：不得 hit、不得寫 hash。
+    """
+    import hashlib as _hl
+    import json as _json
+    asset = scene.get("asset") or {}
+    asset_id = scene.get("asset_id") or asset.get("id") or "unknown"
+    asset_fp = file_fingerprint(asset_path)
+    chart_fp = file_fingerprint(chart_png) if chart_png else None
+    kind = scene.get("scene_type")
+    cacheable = True
+    if kind in ("video", "photo") and asset_fp == "unknown":
+        cacheable = False
+    if chart_png and chart_fp == "unknown":
+        cacheable = False
+    parts = {
+        "spec": {k: scene.get(k) for k in
+                 ("scene_type", "duration_sec", "text_spec", "chart_spec",
+                  "bignum_spec", "subject_box", "emphasis_at_sec",
+                  "usable_range_sec", "presentation", "presentation_spec",
+                  # overlay 技巧進 key：換技巧仍重用舊 clip，
+                  # applied 是假證據（2026-12-22 審計）。
+                  "overlay_techniques", "slide_title", "text", "numbers",
+                  # compose/v2_overlay 實際讀的欄位全進 key（2026-12-24
+                  # 早上審計：跨 run 保存前補齊，漏欄位會誤重用舊 overlay
+                  # 文字）：text_safe_side 決定文字側，chapter/title_zh/
+                  # series/_base_has_content 決定 overlay 畫什麼。
+                  "text_safe_side", "chapter", "title_zh", "series",
+                  "_base_has_content")},
+        "asset_id": asset_id,
+        "asset_fingerprint": asset_fp,
+        "chart_fingerprint": chart_fp,
+        "program_fingerprint": prog_fingerprint or program_fingerprint(),
+        # 保留舊字串作世代標記；正確性靠自動指紋，不靠人工 bump。
+        "generation": "compose-v7-asset-program-fingerprint",
+    }
+    key = _hl.sha256(_json.dumps(
+        parts, sort_keys=True, ensure_ascii=False,
+        default=str).encode()).hexdigest()
+    return key, cacheable, parts
+
+
 def render_scene_clip(scene, asset_path, out_path, work_dir, *,
                       chart_png=None):
     """把一幕組裝成無音軌 mp4（音軌在整集組裝時統一處理）。
@@ -312,22 +397,18 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         meta["text_box_px"] and meta["subject_box_px"]
         and boxes_overlap(meta["text_box_px"], meta["subject_box_px"]))
 
-    # 快取重用：同幕 clip 已存在、時長相符且規格 hash 相同才重用。
-    # 只比時長會在本機驗證時靜默重用舊版靜態 clip（2026-12-14 教訓）。
-    import hashlib as _hl
-    import json as _json
-    cache_key = _hl.sha256(_json.dumps(
-        {k: scene.get(k) for k in
-         ("scene_type", "duration_sec", "text_spec", "chart_spec",
-          "bignum_spec", "subject_box", "emphasis_at_sec",
-          "usable_range_sec", "presentation", "presentation_spec",
-          # overlay 技巧進 cache key：舊 key 不含技巧，換技巧仍
-          # 重用舊 clip，applied 是假證據（2026-12-22 審計）。
-          "overlay_techniques", "slide_title", "text", "numbers")},
-        sort_keys=True, ensure_ascii=False, default=str).encode()
-+ b"|compose-v6-overlay46-coverage").hexdigest()
+    # 快取重用：同幕 clip 已存在、時長相符且 cache key 相同才重用。
+    # key 含規格＋asset 指紋＋程式自動指紋（第4步補強）；指紋
+    # unknown 不 hit、不寫 hash。只比時長會靜默重用舊 clip
+    # （2026-12-14 教訓）。
+    cache_key, cacheable, cache_parts = scene_clip_cache_key(
+        scene, asset_path, chart_png=chart_png)
+    meta["cache_key"] = cache_key
+    meta["cacheable"] = cacheable
+    meta["asset_fingerprint"] = cache_parts["asset_fingerprint"]
     hash_path = out_path + ".hash"
-    if os.path.isfile(out_path) and os.path.getsize(out_path) > 10000:
+    if (cacheable and os.path.isfile(out_path)
+            and os.path.getsize(out_path) > 10000):
         try:
             if (abs(probe_duration(out_path) - dur) < 0.25
                     and os.path.isfile(hash_path)
@@ -560,10 +641,11 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         raise RuntimeError(
             f"scene clip duration short after pad: {out_path} "
             f"expected {dur:.2f}s got {actual:.2f}s")
-    try:
-        with open(hash_path, "w") as _f:
-            _f.write(cache_key)
-    except OSError:
-        pass
+    if cacheable:
+        try:
+            with open(hash_path, "w") as _f:
+                _f.write(cache_key)
+        except OSError:
+            pass
     meta["clip_path"] = out_path
     return meta
