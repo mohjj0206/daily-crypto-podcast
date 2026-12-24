@@ -37,5 +37,17 @@
     "combos": [
       "layout:vs_split/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-24T162507",
+    "combos": [
+      "layout:ranking_stack/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-25T063410",
+    "combos": [
+      "layout:big_number_top/shorts"
+    ]
   }
 ]
