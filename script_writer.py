@@ -465,6 +465,16 @@ def _title_keyword_matches_opening(keyword, opening):
                         break
                 else:
                     return True
+    # 三字中文關鍵詞尾字常是標題壓縮出的單字動詞（「差25美元碰5萬」
+    # 抽出「美元碰」，口播說「衝到49,975美元…只差25美元」沒有
+    # 「碰」字，2026-12-25 日報 run 51678668542 誤擋上傳）：前兩字
+    # 詞幹在開頭口播原文命中即算對題；方向反義已在上方擋下
+    # （漲/跌等），尾字是方向詞時不適用此容忍。
+    if len(stripped_keyword) == 3 and all(
+            "\u4e00" <= ch <= "\u9fff" for ch in stripped_keyword) \
+            and stripped_keyword[-1] not in "漲跌流入出買賣多空" \
+            and stripped_keyword[:2] in stripped_opening:
+        return True
     # 中文關鍵詞容忍口播插入時間/數字等短語：標題「以太幣漲」vs
     # 口播「以太幣24小時漲10.57%」字元依序出現、跨度在關鍵詞長
     # +8 字內即算命中（2026-12-18 實例）；方向反義已在上方擋下，
