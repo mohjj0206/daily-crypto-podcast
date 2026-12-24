@@ -51,7 +51,7 @@ KIND_PRESENTATIONS = {
               "bignum_cards"],
     "ranking": ["ranking_list", "heatmap_tiles", "bar_compare",
                 "funnel", "column_compare", "scatter",
-                "milestone_steps"],
+                "milestone_steps", "radar"],
     "events": ["timeline_events", "news_card", "countdown_card",
                "headline_card", "quote_card", "section_title",
                "checklist_card", "ranking_list"],

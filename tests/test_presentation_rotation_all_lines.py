@@ -17,7 +17,12 @@ from presentation_techniques import (
 SPECS = [
     {"series": [{"value": v, "time_label": f"d{i}"}
                 for i, v in enumerate([44, 45, 43, 46, 47])]},
-    {"series": [{"value": 3}, {"value": -2}]},  # vs_cards 可達
+    {"series": [{"label": "多方", "value": 3, "display": "+3%"},
+                {"label": "空方", "value": -2, "display": "-2%"}]},
+    # vs_cards 須實質內容（Mo 2026-12-24 合理性第二批）
+    {"series": [{"label": f"維度{i}年增", "value": v}
+                for i, v in enumerate([9, 7, 5, 3, 1])]},
+    # radar 須>=5同口徑維度（同批）
     {"series": [{"value": 60}, {"value": 40}], "is_share": True},
     {"series": [{"value": v} for v in [9, 7, 5, 3, 1]]},
     {"chart_type": "index_gauge", "series": [{"value": 5}]},
@@ -70,7 +75,8 @@ class TestAllLinesRotate(unittest.TestCase):
         for line in LINES:
             eps = run_line(line)
             counts = Counter(c.split("/")[0] for e in eps for c in e)
-            self.assertLessEqual(max(counts.values()), 4,
+            # 10 幕/集（2026-12-24 加 radar 合格形狀幕）上限 5
+            self.assertLessEqual(max(counts.values()), 5,
                                  f"{line} 單一技巧霸榜 {counts}")
 
     def test_daily_10_episodes_covers_all_34(self):
