@@ -376,20 +376,21 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         if not label and not disp:
             return
         # 無標籤時大數字置中，框高依內容，不畫大半空框
-        _y0, _y1 = (int(h * 0.38), int(h * 0.58)) if not label \
+        _single = not label or not disp
+        _y0, _y1 = (int(h * 0.38), int(h * 0.58)) if _single \
             else (int(h * 0.34), int(h * 0.62))
         d.rounded_rectangle([int(w * 0.24), _y0,
                              int(w * 0.76), _y1],
                             int(24 * s), fill=_DARK,
                             outline=_CYAN, width=max(3, int(6 * s)))
-        if label:
+        if _single:
+            d.text((w // 2, (_y0 + _y1) // 2), disp or label,
+                   fill=_YELLOW, font=_font(int(96 * s)), anchor="mm")
+        else:
             d.text((w // 2, int(h * 0.42)), label, fill=_WHITE,
                    font=_font(int(56 * s)), anchor="mm")
             d.text((w // 2, int(h * 0.54)), disp, fill=_YELLOW,
                    font=_font(int(84 * s)), anchor="mm")
-        else:
-            d.text((w // 2, (_y0 + _y1) // 2), disp, fill=_YELLOW,
-                   font=_font(int(96 * s)), anchor="mm")
     elif technique in ("chart_emphasis_trio", "table_crop_circle"):
         bars(int(w * 0.26), int(h * 0.40), int(w * 0.48), int(h * 0.30))
         if technique == "table_crop_circle":
