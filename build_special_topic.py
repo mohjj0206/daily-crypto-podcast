@@ -1566,7 +1566,8 @@ def run_coin_special():
     production_core.write_broll_audit_report(
         "topic_broll_audit.json", topic_episode_report
     )
-    require_publish_ready("production_qa_report.json", pipeline="coin_special")
+    require_publish_ready("production_qa_report.json", pipeline="coin_special",
+                          privacy_status=youtube_uploader.env_privacy_status())
     # 圖卡意義閘門（Mo 2026-12-18）：專題 slides 全查並留紀錄；
     # 本線 upload_video 固定 unlisted，之後改公開前須先清 reasons。
     from media.meaning_gate import enforce_meaning_gate, slides_to_cards
