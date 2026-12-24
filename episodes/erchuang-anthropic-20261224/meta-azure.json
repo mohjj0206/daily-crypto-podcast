@@ -8,98 +8,146 @@
   "chars": 133
  },
  {
+  "id": "preA",
+  "type": "E",
+  "chapter": "判斷一：先聽重點",
+  "start": 29.26,
+  "dur": 15.34,
+  "chars": 63
+ },
+ {
   "id": "iA",
   "type": "I",
   "chapter": "判斷一：攻破的是後量子密碼",
-  "start": 29.26,
-  "dur": 78.7,
+  "start": 44.59,
+  "dur": 84.46,
   "chars": 0
  },
  {
   "id": "s01",
   "type": "E",
   "chapter": "判斷一：兩件事分清楚",
-  "start": 107.96,
+  "start": 129.05,
   "dur": 24.84,
   "chars": 103
+ },
+ {
+  "id": "preD",
+  "type": "E",
+  "chapter": "判斷二：先聽重點",
+  "start": 153.89,
+  "dur": 14.4,
+  "chars": 58
  },
  {
   "id": "iD",
   "type": "I",
   "chapter": "判斷二：不研究是把頭埋進沙裡",
-  "start": 132.8,
-  "dur": 58.98,
+  "start": 168.29,
+  "dur": 62.39,
   "chars": 0
  },
  {
   "id": "s32",
   "type": "C",
   "chapter": "判斷二：市場先歡呼",
-  "start": 191.78,
+  "start": 230.68,
   "dur": 21.82,
   "chars": 89
+ },
+ {
+  "id": "preB",
+  "type": "E",
+  "chapter": "判斷三：先聽重點",
+  "start": 252.5,
+  "dur": 14.35,
+  "chars": 54
  },
  {
   "id": "iB",
   "type": "I",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 213.59,
-  "dur": 102.14,
+  "start": 266.85,
+  "dur": 105.78,
   "chars": 0
  },
  {
   "id": "s10",
   "type": "C",
   "chapter": "判斷三：2^1000是格密碼的帳",
-  "start": 315.73,
+  "start": 372.63,
   "dur": 19.15,
   "chars": 78
+ },
+ {
+  "id": "preC",
+  "type": "E",
+  "chapter": "判斷四：先聽重點",
+  "start": 391.79,
+  "dur": 11.9,
+  "chars": 47
  },
  {
   "id": "iC",
   "type": "I",
   "chapter": "判斷四：不是緊急事件，趨勢要盯",
-  "start": 334.88,
-  "dur": 53.57,
+  "start": 403.69,
+  "dur": 57.8,
   "chars": 0
  },
  {
   "id": "s20",
   "type": "C",
   "chapter": "判斷四：222篇筆記挑出三處隱患",
-  "start": 388.45,
+  "start": 461.48,
   "dur": 23.64,
   "chars": 101
+ },
+ {
+  "id": "preE",
+  "type": "E",
+  "chapter": "判斷五：先聽重點",
+  "start": 485.12,
+  "dur": 11.02,
+  "chars": 44
  },
  {
   "id": "iE",
   "type": "I",
   "chapter": "判斷五：不能只靠任何一方",
-  "start": 412.09,
-  "dur": 62.22,
+  "start": 496.14,
+  "dur": 67.69,
   "chars": 0
  },
  {
   "id": "s24",
   "type": "C",
   "chapter": "判斷五：存量舊幣那個洞",
-  "start": 474.31,
+  "start": 563.83,
   "dur": 18.24,
   "chars": 73
+ },
+ {
+  "id": "preF",
+  "type": "E",
+  "chapter": "判斷六：先聽重點",
+  "start": 582.07,
+  "dur": 9.31,
+  "chars": 37
  },
  {
   "id": "iF",
   "type": "I",
   "chapter": "判斷六：揭露也有時鐘",
-  "start": 492.55,
-  "dur": 58.18,
+  "start": 591.38,
+  "dur": 62.86,
   "chars": 0
  },
  {
   "id": "s27",
   "type": "E",
   "chapter": "這些說法能信嗎：查核結論",
-  "start": 550.74,
+  "start": 654.25,
   "dur": 31.78,
   "chars": 122
  },
@@ -107,8 +155,8 @@
   "id": "cl01",
   "type": "E",
   "chapter": "結尾：分享與討論",
-  "start": 582.51,
-  "dur": 33.6,
-  "chars": 135
+  "start": 686.02,
+  "dur": 32.02,
+  "chars": 127
  }
 ]
