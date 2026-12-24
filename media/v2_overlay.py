@@ -549,8 +549,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
         d.text((mid, y + bh // 2), "VS", fill=(20, 20, 20, 255),
                font=_font(int(36 * s)), anchor="mm")
     elif technique == "v2_crosstalk_rhythm":
-        # 相聲節奏：逗哏/捧哏雙氣泡（左上，不遮字幕）
-        for i, (txt, col) in enumerate((("逗哏", _CYAN), ("捧哏", _ORANGE))):
+        # 相聲節奏雙氣泡：只顯示主持名，內部角色標籤不得上畫面（Mo 2026-12-24）
+        for i, (txt, col) in enumerate((("比特汪", _CYAN), ("以太喵", _ORANGE))):
             x = int(w * 0.36) + i * int(190 * s); y = int(h * 0.30)
             d.rounded_rectangle([x, y, x + int(164 * s),
                                  y + int(74 * s)], int(34 * s), fill=col)
@@ -598,7 +598,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        font=_font(int(52*s)), anchor="mm")
     elif technique == "v2_editorial_callout":
         label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "編輯註解")[:20]
+                    or "本集重點")[:20]
         x0, y0 = int(w*0.14), int(h*0.30)
         x1, y1 = int(w*0.52), y0 + int(120*s)
         d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
@@ -639,7 +639,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_sol_timeline"):
         # Cycle 4 sol_visuals 手法通用化：數字只用 scene 查證值
         label = str(scene.get("chapter") or scene.get("slide_title")
-                    or scene.get("title_zh") or "Solana 深潛")[:24]
+                    or scene.get("title_zh") or "本集重點")[:24]
         vals = [float(r["value"]) for r in merged_scene_rows(scene)
                 if isinstance(r.get("value"), (int, float))]
         if technique == "v2_sol_chapter_divider":
@@ -680,7 +680,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
 
     elif technique in ("v2_psychology_gauge", "v2_evidence_board", "v2_laomo_desk"):
         # Cycle 5 v5 手法通用化：數字只用 scene 查證值
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "證據")[:24]
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "本集重點")[:24]
         if technique == "v2_psychology_gauge":
             # 深色面板襯底：白字在淺色簡報底上不可見（scene6）
             d.rounded_rectangle([int(w*0.10), int(h*0.28),
@@ -711,7 +711,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
 
     elif technique in ("v2_hidden_mechanism", "v2_timeline_domino"):
         # Cycle 6 v6 手法通用化：數字/日期只用 scene 查證值，無值不畫
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "底層機制")[:24]
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "本集重點")[:24]
         if technique == "v2_hidden_mechanism":
             # 左表面敘事卡 -> 中央 X 光掃描橋 -> 右查證長條
             d.rounded_rectangle([int(w*0.06),int(h*0.30),int(w*0.30),int(h*0.66)],int(18*s),fill=_DARK,outline=_RED,width=max(3,int(5*s)))
@@ -745,7 +745,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_cw_signature_types"):
         # 冷錢包概念圖（981fc65）：只畫概念，數字只用 scene 查證值，
         # 原 visuals 的未查證統計（83%/99% 等）不移植上片。
-        label = str(scene.get("slide_title") or scene.get("title_zh") or "冷錢包安全")[:24]
+        label = str(scene.get("slide_title") or scene.get("title_zh") or "本集重點")[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
@@ -789,7 +789,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
         # Cycle 7 v7（855db90）：概念圖，數字只用 scene 查證值，
         # 原模板示範數字不移植上片。
         label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "市場機制")[:24]
+                    or "本集重點")[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
@@ -840,7 +840,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique in ("v2_expectation_flip", "v2_stablecoin_ebb_tide"):
         # Cycle 8 v8（4f78787）：概念圖，數字只用 scene 查證值。
         label = str(scene.get("slide_title") or scene.get("title_zh")
-                    or "市場機制")[:24]
+                    or "本集重點")[:24]
         d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
         d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
                font=_font(int(52*s)), anchor="mm")
