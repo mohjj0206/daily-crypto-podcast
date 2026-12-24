@@ -25,12 +25,12 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,40,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,50,350,30,1
-Style: SubOrig,Noto Sans CJK TC,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,34,1
+Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,360,36,1
+Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,40,40,1
 Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: Chap,Noto Sans CJK TC,26,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
-Style: Key,Noto Sans CJK TC,46,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
+Style: Key,Noto Sans CJK TC,50,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -39,7 +39,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def sub_lines(text,total,style):
     raw=[p for p in re.split(r"(?<=[。？！：，、；])",text) if p];parts=[]
     for p in raw:
-        while len(p)>20: parts.append(p[:20]);p=p[20:]
+        while len(p)>15: parts.append(p[:15]);p=p[15:]
         if p: parts.append(p)
     lines=[];t=0
     for p in parts:
@@ -245,6 +245,9 @@ CATFILE={"normal":"ether-meow-normal-v1.mp4","explain":"ether-meow-explain-v1.mp
 BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏"]
 for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
+assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
+assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
+assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
 FPS=12;meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     total=dur(extra[0]) if kind=="I" else tts(name,text)
@@ -254,8 +257,13 @@ for name,kind,chap,key,text,extra in SCENES:
         print(name,"cached",flush=True);continue
     if kind=="I":
         clip,src,subs,cmt=extra
+        assert subs and subs[0][0]<=1.0, f"{name} interview subs must start at 0"
+        _cov=sum(y-x for x,y,_ in subs); _span=subs[-1][1]-subs[0][0]
+        assert _cov/_span>=0.95, f"{name} interview translation coverage {_cov/_span:.2f} < 0.95 (漏句)"
+        assert all(subs[i+1][0]-subs[i][1]<=2.0 for i in range(len(subs)-1)), f"{name} interview sub gap >2s"
+        _scale=total/subs[-1][1]
         ass=[(0,total,"SrcOrig",src),(0,total,"Key",key.replace("\n","\\N"))]
-        ass+=[(x,y,"SubOrig",tx) for x,y,tx in subs]
+        ass+=[(x*_scale,y*_scale,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
         run(["ffmpeg","-y","-v","error","-i",clip,"-filter_complex",f"[0:v]scale=1280:720,ass={name}.ass[v];[0:a]loudnorm=I=-14:TP=-1.5[a]",
              "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2",f"seg_{name}_orig.mp4"])
@@ -290,7 +298,7 @@ for name,kind,chap,key,text,extra in SCENES:
              (0,split,"Key","{\\pos(48,470)}"+key.replace("\n","\\N")),(split,total,"Key","{\\pos(48,470)}"+key2.replace("\n","\\N"))]
         ass+=sub_lines(text,total,substyle)
         make_ass(name,ass)
-        emo=["explain","normal","audit","listen"][len(meta)%4]
+        emo=["explain","normal","audit","shocked"][len(meta)%4]
         host=f"{HOSTDIR}/{CATFILE[emo]}"
         run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
              "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass[v]",
@@ -316,6 +324,7 @@ json.dump(meta,open("meta-azure.json","w"),ensure_ascii=False,indent=1)
 _iv=sum(m["dur"] for m in meta if m["type"]=="I");_tot=dur("long-azure.mp4")
 print("TOTAL",round(_tot,1),"interview",round(_iv,1),"ratio",round(_iv/_tot,3))
 assert _iv/_tot>=0.50, "interview ratio below 50%"
+assert _tot>=600, f"total {_tot:.0f}s below 10min"
 
 
 # ---- Shorts (Azure voice, same card design as r1) ----
