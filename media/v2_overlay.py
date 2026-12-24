@@ -373,14 +373,23 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                 d.arc([w // 2 - r, h // 2 - r, w // 2 + r, h // 2 + r],
                       200, 340, fill=_CYAN, width=max(2, int(4 * s)))
     elif technique == "indicator_big_title":
-        d.rounded_rectangle([int(w * 0.24), int(h * 0.34),
-                             int(w * 0.76), int(h * 0.62)],
+        if not label and not disp:
+            return
+        # 無標籤時大數字置中，框高依內容，不畫大半空框
+        _y0, _y1 = (int(h * 0.38), int(h * 0.58)) if not label \
+            else (int(h * 0.34), int(h * 0.62))
+        d.rounded_rectangle([int(w * 0.24), _y0,
+                             int(w * 0.76), _y1],
                             int(24 * s), fill=_DARK,
                             outline=_CYAN, width=max(3, int(6 * s)))
-        d.text((w // 2, int(h * 0.42)), label, fill=_WHITE,
-               font=_font(int(56 * s)), anchor="mm")
-        d.text((w // 2, int(h * 0.54)), disp, fill=_YELLOW,
-               font=_font(int(84 * s)), anchor="mm")
+        if label:
+            d.text((w // 2, int(h * 0.42)), label, fill=_WHITE,
+                   font=_font(int(56 * s)), anchor="mm")
+            d.text((w // 2, int(h * 0.54)), disp, fill=_YELLOW,
+                   font=_font(int(84 * s)), anchor="mm")
+        else:
+            d.text((w // 2, (_y0 + _y1) // 2), disp, fill=_YELLOW,
+                   font=_font(int(96 * s)), anchor="mm")
     elif technique in ("chart_emphasis_trio", "table_crop_circle"):
         bars(int(w * 0.26), int(h * 0.40), int(w * 0.48), int(h * 0.30))
         if technique == "table_crop_circle":
@@ -482,11 +491,18 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
             return
         y = int(h * 0.42)
         x0, x1 = int(w * 0.22), int(w * 0.78)
+        if not disp:
+            # 無右側內容時條寬貼合標籤，不留空黑段
+            _tw = d.textbbox((0, 0), label[:12],
+                             font=_font(int(44 * s)))[2]
+            x1 = x0 + int(64 * s) + _tw
         d.rounded_rectangle([x0, y, x1, y + int(104 * s)],
                             int(16 * s), fill=_DARK)
         if label:
             d.rounded_rectangle([x0 + int(16 * s), y + int(16 * s),
-                                 x0 + int(w * 0.30), y + int(88 * s)],
+                                 x1 - int(16 * s) if not disp
+                                 else x0 + int(w * 0.30),
+                                 y + int(88 * s)],
                                 int(10 * s), fill=_YELLOW)
             d.text((x0 + int(32 * s), y + int(52 * s)), label[:12],
                    fill=(15, 23, 42, 255), font=_font(int(44 * s)),
@@ -868,7 +884,9 @@ def apply_v2_overlay_image(img, technique, scene=None):
             for r in _rows:
                 _lab = str(r.get("label") or "").strip()
                 _disp = str(r.get("display") or "").strip()
-                if _lab and _disp and _disp not in _lab:
+                if _lab and _disp and _disp.startswith(_lab):
+                    _lines.append(_disp)
+                elif _lab and _disp and _disp not in _lab:
                     _lines.append(f"{_lab} {_disp}")
                 elif _disp or _lab:
                     _lines.append(_disp or _lab)
