@@ -217,11 +217,53 @@ def resolve_evidence(value, base_dir: str = ""):
     return None
 
 
+# 內部標籤不得上畫面（Mo 2026-12-24 09:05 截圖：12/23 日報 7:26
+# 出現「逗哏」「捧哏」藥丸）。只掃上畫面文字欄位，不掃旁白/字幕
+# （主持人口頭講相聲分工是內容，畫面標籤是流程外露）。
+_INTERNAL_LABEL_RE = re.compile(
+    r"逗哏|捧哏|衝突開場|編輯註解|v2_[a-z_]+|"
+    r"\b(?:hook|overlay|storyboard|checklist|placeholder|lorem)\b",
+    re.IGNORECASE)
+_ON_SCREEN_KEYS = (
+    "slide_title", "title_zh", "chapter", "label", "headline",
+    "overlay_text", "badge", "pill", "rail_label", "callout",
+    "card_title", "banner_text", "tag_text",
+)
+
+def _on_screen_texts(obj, depth=0):
+    if depth > 4 or not isinstance(obj, dict):
+        return
+    for key, value in obj.items():
+        if key in _ON_SCREEN_KEYS and isinstance(value, str):
+            yield key, value
+        elif isinstance(value, dict):
+            yield from _on_screen_texts(value, depth + 1)
+        elif isinstance(value, list):
+            for item in value:
+                if isinstance(item, dict):
+                    yield from _on_screen_texts(item, depth + 1)
+
+def internal_label_reasons(scenes, pipeline: str = "") -> list[str]:
+    """上畫面欄位命中內部標籤黑名單即 flag（硬擋公開，見 enforce）。"""
+    reasons = []
+    for idx, scene in enumerate(scenes or []):
+        if not isinstance(scene, dict):
+            continue
+        for key, value in _on_screen_texts(scene):
+            match = _INTERNAL_LABEL_RE.search(value)
+            if match:
+                reasons.append(
+                    f"internal_label_on_screen:{pipeline}:scene[{idx}]"
+                    f":{key}={match.group(0)}")
+    return reasons
+
+
 def strict_review_reasons(*, scenes=None, evidence=None,
                           pipeline: str = "") -> list[str]:
     """宣稱核對＋證據清單的全部理由。"""
     ev_scenes = evidence.get("scenes") if isinstance(evidence, dict) else None
     return (scene_claim_reasons(scenes, pipeline)
+            + internal_label_reasons(scenes, pipeline)
             + duplicate_asset_reasons(scenes, pipeline)
             + duplicate_asset_reasons(ev_scenes, pipeline+"-evidence")
             + evidence_reasons(evidence))
@@ -239,7 +281,7 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
     claim_mismatch = any(
-        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video")) for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -263,6 +305,7 @@ def bundle_block_reasons(bundle, privacy: str,
     scenes = (bundle.get("scene_claims") or bundle.get("scenes")
               or bundle.get("assets"))
     reasons += scene_claim_reasons(scenes, "bundle")
+    reasons += internal_label_reasons(scenes, "bundle")
     reasons += duplicate_asset_reasons(scenes, "bundle")
     return reasons
 
