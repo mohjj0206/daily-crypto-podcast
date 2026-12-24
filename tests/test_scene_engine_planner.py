@@ -240,7 +240,7 @@ def test_single_category_zero_keyword_asset_not_assigned(tmp_path):
          "entities": [], "categories": ["central_bank"]},
     ])
     result = plan_episode(
-        [_seg("塞勒宣布再次增持比特幣"),
+        [_seg("塞勒宣布再次增持比特幣", duration=30.0),
          _seg("今晚公布物價指數，市場屏息等待結果")], lib)
     assert result["scenes"][1]["asset_id"] != "textile_factory"
 
