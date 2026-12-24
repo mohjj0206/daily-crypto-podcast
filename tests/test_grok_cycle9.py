@@ -11,7 +11,7 @@ class TestCycle9(unittest.TestCase):
             self.assertIn(t,V2_TECHNIQUES); self.assertIn(t,LEARNED_TECHNIQUES)
             self.assertIn(t,drawable_overlay_techniques())
             img=Image.new("RGB",(1920,1080),(20,30,50))
-            out=apply_v2_overlay_image(img,t,{"numbers":[],"slide_title":"market"})
+            out=apply_v2_overlay_image(img,t,{"numbers":[{"value":47120,"context_zh":"比特幣價格","label_zh":"47,120 美元"},{"value":10,"context_zh":"恐懼貪婪指數","label_zh":"恐懼貪婪指數 10"}],"slide_title":"market","text":"比特幣47,120美元，恐懼貪婪指數10。"})
             self.assertGreater(sum(1 for a,b in zip(img.getdata(),out.getdata()) if a!=b),500,t)
     def test_ep04_assets_and_manual_workflow(self):
         for p in ("video_engine_v2/build_beginner_ep04_main.py","video_engine_v2/build_beginner_ep04_shorts.py","video_engine_v2/beginner_ep04_visuals.py","video_engine_v2/channel_branding.py","video_engine_v2/evolution_templates_v8.py","assets/beginner_ep04/max_ui_wallet_twd_deposit.png","assets/thumbnails/beginner_ep04_thumbnail.jpg"):
