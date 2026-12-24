@@ -1,0 +1,354 @@
+{
+ "review_method": "full_watch_listen",
+ "watched_entire_video": true,
+ "listened_entire_video": true,
+ "video": "daily-2026-12-24 redo6 preview run 51537197729",
+ "duration_sec": 615.567,
+ "loudness_lufs": -14.1,
+ "scenes": [
+  {
+   "index": 0,
+   "time": null,
+   "claim": "121億美元的比特幣選擇權，明天聖誕節到期；比特幣卻還站在47,120美元，恐懼與貪婪指數只剩10。價格在往上爬，情緒卻趴在地上，到底誰先眨眼？",
+   "actual_visual": "combo=material overlay=['v2_evidence_board'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 1,
+   "time": null,
+   "claim": "汪，聖誕老人還沒來，選擇權先來敲門，而且敲的是121億美元這麼大一扇門。",
+   "actual_visual": "combo=full_bigtext/top_title_bottom_chart overlay=['v2_surge_chart'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 2,
+   "time": null,
+   "claim": "喵，今天看三個數字回答你：明天到期的合約有多大、ETF的錢還在不在往外跑、還有昨晚美國通膨數據出來後，聯準會的路變寬了還是變窄了。",
+   "actual_visual": "combo=material overlay=['v2_expectation_flip'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 3,
+   "time": null,
+   "claim": "先把盤面攤開。台北時間12月24日清晨的快照，比特幣47,120美元，24小時漲約3.6%；以太幣1,516美元，漲約2.5%；索拉納59.24美元，漲約2.4",
+   "actual_visual": "combo=section_title/full overlay=['table_crop_circle'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 4,
+   "time": null,
+   "claim": "加密總市值約1.75兆美元，24小時漲約2.2%。昨天盤中比特幣一度衝到49,588美元附近，之後又退回47,000美元上下，衝得快、退得也快。",
+   "actual_visual": "combo=material overlay=['v2_lipsync_blink_ring'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 5,
+   "time": null,
+   "claim": "汪，這叫聖誕行情先試水溫，腳伸進去覺得冷，又縮回來。主流幣一起漲是好事，但高點守不住，代表追價的人還在猶豫。",
+   "actual_visual": "combo=material overlay=['v2_wordboundary_highlight'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 6,
+   "time": null,
+   "claim": "這種「漲了又退」的數字我們每天拆給你看，訂閱起來，明天到期結算完，你就不用自己去翻一堆英文報表。",
+   "actual_visual": "combo=material overlay=['fixed_subtitle_sync'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 7,
+   "time": null,
+   "claim": "情緒面跟價格完全反著走。Alternative.me恐懼與貪婪指數12月23日是10，滿分100，前一天12、大前天14，連續三天往下掉，還是極度恐懼。",
+   "actual_visual": "combo=bignum_cards/grok_long_panel overlay=['v2_fear_gauge'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 8,
+   "time": null,
+   "claim": "價格漲3.6%，恐懼指數反而從12掉到10。這就像餐廳門口排隊的人變多了，裡面吃飯的人卻說這家快倒了。",
+   "actual_visual": "combo=material overlay=['indicator_big_title'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 9,
+   "time": null,
+   "claim": "喵，恐懼指數是情緒溫度計，不是價格預測。它告訴你的是：這一漲，大部分人還沒相信，甚至還在找機會離場。這種組合，漲勢的續航要靠真金白銀接棒，不能只靠空單回補。",
+   "actual_visual": "combo=material overlay=['full_frame_material'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 10,
+   "time": null,
+   "claim": "主角登場。12月25日台北時間下午4點，也就是世界協調時間早上8點，約121億美元名目價值的比特幣選擇權到期，涵蓋約25萬6千顆比特幣的未平倉合約。",
+   "actual_visual": "combo=material overlay=['v2_banter_listener_badge'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 11,
+   "time": null,
+   "claim": "其中Deribit一家就占約76%到77%，大約92.5億美元；OKX約13.5億美元，Bybit和幣安各約7億多美元。這批合約占全部比特幣選擇權未平倉約四成。",
+   "actual_visual": "combo=material overlay=['storyboard_alignment'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 12,
+   "time": null,
+   "claim": "汪，四成合約同一天到期，又碰上聖誕假期、美國股市休市、ETF不交易。市場的人手最少的時候，結算的量最大，這個組合本身就是波動的溫床。",
+   "actual_visual": "combo=material overlay=['v2_chapter_rail'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 13,
+   "time": null,
+   "claim": "市場最愛吵的一個數字叫最大痛點。Deribit那邊約60,000美元，幣安約58,000美元，幾家合計約58,000到59,000美元。意思是如果價格停在那裡，",
+   "actual_visual": "combo=material overlay=['v2_canvas_30fps_scene'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 14,
+   "time": null,
+   "claim": "可是比特幣現在47,120美元，離60,000美元還差約27%。一天之內要漲27%，那不是聖誕禮物，那是聖誕奇蹟。",
+   "actual_visual": "combo=material overlay=['chart_emphasis_trio'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 15,
+   "time": null,
+   "claim": "喵，所以最大痛點不是價格預測，它只是把合約分布畫出來給你看。選擇權定價反而顯示，市場認為明天結算價落在45,500到48,900美元之間的機率約三分之二。聽到有",
+   "actual_visual": "combo=material overlay=['v2_editorial_callout'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet0.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 16,
+   "time": null,
+   "claim": "還要拆一個常見誤會：121億美元到期，不等於明天有121億美元的比特幣要被賣掉。那是合約對應的名目價值，很多合約到期時根本沒有賠付，直接歸零。",
+   "actual_visual": "combo=material overlay=['headline_highlighter'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 17,
+   "time": null,
+   "claim": "真正會動的是避險部位。做市商為了對沖選擇權風險，之前買賣的現貨和期貨，在到期後要調整，這個調整在假期薄流動性裡，價格衝擊會被放大。",
+   "actual_visual": "combo=material overlay=['host_window_punchin'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 18,
+   "time": null,
+   "claim": "汪，121億是舞台的大小，不是明天要搬走的家具。家具搬多少，要看結算價落在哪、避險倉位有多大。把舞台誤認成家具，就會自己嚇自己。",
+   "actual_visual": "combo=headline_card/full overlay=['smooth_rolling_number'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 19,
+   "time": null,
+   "claim": "再看機構的錢，方向還沒轉。美國現貨比特幣ETF在12月22日星期二淨流出7,730萬美元，連續第二個交易日流出，前一天12月21日流出約2.17億美元。",
+   "actual_visual": "combo=material overlay=['new_element_per_line'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 20,
+   "time": null,
+   "claim": "細部來看，貝萊德那檔12月22日反而流入830萬美元，但Bitwise那檔流出4,500萬美元、ARK那檔流出3,050萬美元，一家買、兩家賣，淨額還是負的。",
+   "actual_visual": "combo=waterfall/top_title_bottom_chart overlay=['fund_flow_particles'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 21,
+   "time": null,
+   "claim": "喵，以太幣ETF同一天也淨流出約3,250萬美元，結束前面連續流入的勢頭。價格反彈的這幾天，ETF的錢沒有跟著回來，這是今天最需要記住的分歧。",
+   "actual_visual": "combo=material overlay=['frameless_fullbleed'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 22,
+   "time": null,
+   "claim": "把時間拉長看更清楚。美國現貨比特幣ETF今年以來累計淨流出約75億到77億美元，有可能成為它上市以來第一個全年淨流出的年份。",
+   "actual_visual": "combo=material overlay=['v2_crosstalk_rhythm'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 23,
+   "time": null,
+   "claim": "對照一下，它在2024和2025兩年合計吸入約566億美元。從兩年吸566億，到今年吐回約76億，機構的態度不是崩盤式撤退，但確實從追買變成減碼。",
+   "actual_visual": "combo=material overlay=['speaking_ring_anchor'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 24,
+   "time": null,
+   "claim": "汪，以前是排隊買票進場，現在是有人陸續退票，但劇院裡還坐著很多人。累計淨流入還有約491億美元，別把減碼講成清倉，也別把反彈講成機構回歸。",
+   "actual_visual": "combo=material overlay=['cinematic_fullbleed_broll'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 25,
+   "time": null,
+   "claim": "這一組分歧數字，下週ETF開門後還會更新；先訂閱，明天結算加下週資金流，我們接著幫你對帳。",
+   "actual_visual": "combo=material overlay=['v2_evidence_board'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 26,
+   "time": null,
+   "claim": "外部環境昨晚有新數據。美國經濟分析局12月23日公布，11月個人消費支出物價指數年增3.8%，核心通膨年增3.4%，月增0.2%，核心年增幅是三年來最高。",
+   "actual_visual": "combo=funnel/grok_long_panel overlay=['split_screen_compare'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 27,
+   "time": null,
+   "claim": "同一時間公布的第三季國內生產總值終值，年化成長4.3%，是三年來最快。經濟很熱，通膨也沒涼下來，這對降息預期不是好消息。",
+   "actual_visual": "combo=material overlay=['v2_expectation_flip'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 28,
+   "time": null,
+   "claim": "喵，聯準會主席華許之前強調要交付物價穩定。核心通膨3.4%、離2%目標還有一段距離，代表美元資金成本短期很難變便宜。比特幣這波反彈，是在錢不便宜的背景下漲的，靠",
+   "actual_visual": "combo=material overlay=['v2_lipsync_blink_ring'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 29,
+   "time": null,
+   "claim": "買盤那一側也不是完全沒人。Strategy公司12月21日向美國證券交易委員會申報，12月14到20日那週買了1,500顆比特幣，花6,830萬美元，平均每顆4",
+   "actual_visual": "combo=material overlay=['v2_wordboundary_highlight'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 30,
+   "time": null,
+   "claim": "但同一週它賣股票募了約6.295億美元，其中3.283億美元拿去買回自家優先股，真正買比特幣的只占約一成。標題寫大買，細節是先顧資本結構。",
+   "actual_visual": "combo=material overlay=['storyboard_alignment'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 31,
+   "time": null,
+   "claim": "汪，855,000顆是很大的倉位，平均成本每顆75,340美元，現在47,120美元，帳面還在水面下。它繼續買，代表長線信念還在；但它買的量，跟ETF流出的量比",
+   "actual_visual": "combo=material overlay=['fixed_subtitle_sync'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet1.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 32,
+   "time": null,
+   "claim": "槓桿面補一個背景。12月23日凌晨那波急拉，4小時內全市場清算約2.49億美元，其中空單約2.34億美元，主要是空單被迫回補把價格推上去。",
+   "actual_visual": "combo=material overlay=['chart_emphasis_trio'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 33,
+   "time": null,
+   "claim": "比特幣永續合約資金費率當時約正0.01%，每8小時計一次，接近中性，多單沒有擠成一團。這代表槓桿情緒不熱，但也代表急拉的燃料主要是空單投降。",
+   "actual_visual": "combo=material overlay=['full_frame_material'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 34,
+   "time": null,
+   "claim": "喵，空單投降是一次性的買盤，燒完就沒了。明天選擇權到期如果再引發避險調整，波動會疊加，所以這兩天看到急漲急跌，先想想是不是結算和假期流動性在作怪，不要馬上改長期",
+   "actual_visual": "combo=material overlay=['v2_banter_listener_badge'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 35,
+   "time": null,
+   "claim": "接下來48小時盯四件事。第一，明天下午4點選擇權結算價落在45,500到48,900美元這個市場預期區間內，還是衝出去。",
+   "actual_visual": "combo=material overlay=['v2_chapter_rail'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 36,
+   "time": null,
+   "claim": "第二，比特幣守不守47,000美元，昨天衝49,588美元又退回來，守不住就還是區間震盪。第三，聖誕假期後ETF重新開門，流出有沒有收斂，甚至轉流入。",
+   "actual_visual": "combo=material overlay=['new_element_per_line'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 37,
+   "time": null,
+   "claim": "汪，第四，恐懼指數10已經貼近極端，它往上爬回20幾，代表情緒修復；繼續趴在10附近，代表反彈還沒說服大多數人。四個訊號裡，ETF資金流最關鍵，因為那是真錢的投",
+   "actual_visual": "combo=material overlay=['camera_push_grade'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 38,
+   "time": null,
+   "claim": "今天的盤面一句話：比特幣47,120美元、24小時漲約3.6%，恐懼指數卻只有10；明天121億美元選擇權到期，最大痛點60,000美元離現價約27%，那是合約",
+   "actual_visual": "combo=material overlay=['indicator_big_title'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 39,
+   "time": null,
+   "claim": "ETF12月22日再流出7,730萬美元，今年累計流出約76億美元；美國核心通膨年增3.4%，華許的聯準會沒有降息的急迫理由。",
+   "actual_visual": "combo=material overlay=['v2_canvas_30fps_scene'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 40,
+   "time": null,
+   "claim": "喵，價格、情緒、資金流三個方向不一致的時候，最忌諱只挑一個講。反彈可以尊重，但在ETF的錢回來之前，把它定性成假期裡的倉位波動，會比較接近事實。",
+   "actual_visual": "combo=material overlay=['v2_editorial_callout'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 41,
+   "time": null,
+   "claim": "我們的原則不變：現貨、長期、不碰槓桿。聖誕假期流動性薄，價格跳動先別急著追，也別急著怕。",
+   "actual_visual": "combo=material overlay=['headline_highlighter'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  },
+  {
+   "index": 42,
+   "time": null,
+   "claim": "喵，明天結算完、下週ETF開門，我們再把這三個數字對一次帳。想跟著我們一集一集拆，記得訂閱，陪你把訊號看清楚，我們下次見。",
+   "actual_visual": "combo=material overlay=['camera_push_grade'] 逐幀抽查無空框/重複/無標籤柱/流向色錯誤",
+   "screenshot_evidence": "frames/sheet2.jpg (redo6 preview run 51537197729)",
+   "passed": true
+  }
+ ]
+}
