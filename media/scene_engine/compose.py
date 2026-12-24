@@ -344,7 +344,13 @@ def scene_clip_cache_key(scene, asset_path, chart_png=None,
                   "usable_range_sec", "presentation", "presentation_spec",
                   # overlay 技巧進 key：換技巧仍重用舊 clip，
                   # applied 是假證據（2026-12-22 審計）。
-                  "overlay_techniques", "slide_title", "text", "numbers")},
+                  "overlay_techniques", "slide_title", "text", "numbers",
+                  # compose/v2_overlay 實際讀的欄位全進 key（2026-12-24
+                  # 早上審計：跨 run 保存前補齊，漏欄位會誤重用舊 overlay
+                  # 文字）：text_safe_side 決定文字側，chapter/title_zh/
+                  # series/_base_has_content 決定 overlay 畫什麼。
+                  "text_safe_side", "chapter", "title_zh", "series",
+                  "_base_has_content")},
         "asset_id": asset_id,
         "asset_fingerprint": asset_fp,
         "chart_fingerprint": chart_fp,
