@@ -243,9 +243,17 @@ DESIGNS={k:v for k,v in list(globals().items()) if k.startswith("d_")}
 CATFILE={"normal":"ether-meow-normal-v1.mp4","explain":"ether-meow-explain-v1.mp4","warn":"ether-meow-warn-v1.mp4",
 "audit":"ether-meow-audit-v1.mp4","serious":"ether-meow-serious-v2.mp4","listen":"ether-meow-listen-v1.mp4","shocked":"ether-meow-shocked-v1.mp4"}
 
-BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏","拆解"]  # Mo 23:55 只是分享與討論
+BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏","拆解","我們沒這麼偉大","沒這麼偉大"]  # Mo 23:55分享討論;12-25討論用語零外露
 for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
+
+# v5 gates (Mo 12-25): interview preceded by 重點 intro; commentary quotes key sentence; subs contiguous aligned
+for _i,_sc in enumerate(SCENES):
+    if _sc[1]=="I":
+        assert _i>0 and "先聽重點" in SCENES[_i-1][2], f"{_sc[0]} interview must be preceded by 先聽重點 scene"
+        assert "「" in _sc[5][3] and "」" in _sc[5][3], f"{_sc[0]} commentary must quote key sentence"
+        _subs=_sc[5][2]
+        assert all(abs(_subs[j+1][0]-_subs[j][1])<0.01 for j in range(len(_subs)-1)), f"{_sc[0]} subs not contiguous/aligned"
 assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
 assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
 assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
