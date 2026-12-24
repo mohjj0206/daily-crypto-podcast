@@ -43,8 +43,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in episodes/erchuang-anthropic-20261224/evidence episodes/erchuang-anthropic-20261224/meta-azure.json episodes/erchuang-anthropic-20261224/azure_usage.json episodes/erchuang-anthropic-20261224/build.log; do git add "$f" 2>/dev/null || true; done
           git commit -m "erchuang anthropic azure evidence" || echo nothing
-          git push origin HEAD:erchuang-anthropic-azure
-      - uses: actions/upload-artifact@v4
+          git push --force origin HEAD:erchuang-anthropic-azure
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: erchuang-anthropic-azure
           path: |
