@@ -1,5 +1,17 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/episodes/erchuang-anthropic-20261224/build_azure.py", line 255, in <module>
-    meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)})
-    ^^^^
-NameError: name 'meta' is not defined
+op01 E 開場：主角與兩則新聞 29.3
+iA I 判斷一：攻破的是後量子密碼 78.7
+s01 E 判斷一：兩件事分清楚 24.8
+iD I 判斷二：不研究是把頭埋進沙裡 59.0
+s32 C 判斷二：市場先歡呼 21.8
+iB I 判斷三：安全邊際還在，天還沒塌 102.1
+s10 C 判斷三：2^1000是格密碼的帳 19.2
+iC I 判斷四：不是緊急事件，趨勢要盯 53.6
+s20 C 判斷四：222篇筆記挑出三處隱患 23.6
+iE I 判斷五：不能只靠任何一方 62.2
+s24 C 判斷五：存量舊幣那個洞 18.2
+iF I 判斷六：揭露也有時鐘 58.2
+s27 E 這些說法能信嗎：查核結論 31.8
+cl01 E 結尾：分享與討論 33.6
+TOTAL 616.6 interview 413.8 ratio 0.671
+SHORTS 33.3 chars 138
+AZURE_CHARS 1201
