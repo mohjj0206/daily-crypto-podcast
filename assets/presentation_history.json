@@ -168,8 +168,7 @@
     "combos": [
       "number_impact/full",
       "section_title/top_title_bottom_chart",
-      "candlestick/grok_long_panel",
-      "fixed_subtitle_sync/overlay"
+      "candlestick/grok_long_panel"
     ]
   }
 ]

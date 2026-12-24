@@ -49,5 +49,11 @@
     "combos": [
       "layout:big_number_top/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-25T070015",
+    "combos": [
+      "layout:data_card_bottom/shorts"
+    ]
   }
 ]
