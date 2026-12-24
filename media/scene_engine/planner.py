@@ -481,9 +481,11 @@ def presentation_spec_for_scene(scene: dict) -> dict:
     label = (_CATEGORY_ZH.get(categories[0]) if categories else "") \
         or slide_title or "本集重點"
     # 標籤用主題名，不用「重點 2/3」佔位字（2026-12-18 自檢缺陷）。
-    series = [{"label": label,
+    # 每列同名類別標籤（盤面觀察 x3）與下一子句重複小字禁止：
+    # 標題已講主題，列只放子句本身（2026-12-24 preview）。
+    series = [{"label": "",
                "value": None, "display": clause,
-               "text": clauses[i + 1] if i + 1 < len(clauses) else "",
+               "text": "",
                "highlight": i == 0}
               for i, clause in enumerate(clauses)]
     return {"chart_type": "text_card", "kind_hint": "text",
