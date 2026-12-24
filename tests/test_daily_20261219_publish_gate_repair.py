@@ -14,7 +14,7 @@ from media.scene_engine.numbers import extract_numbers
 from media.scene_engine.planner import _chart_spec, presentation_spec_for_scene
 from media.scene_engine.renderer import _text_spec
 from media.meaning_gate import card_reasons
-from script_writer import repair_title_for_opening
+from script_writer import check_title_content_consistency, repair_title_for_opening
 
 
 class TitleRepair(unittest.TestCase):
@@ -50,6 +50,26 @@ class TitleRepair(unittest.TestCase):
         self.assertEqual(title, "恐慌指數摜破12！空頭真的勝券在握了嗎？")
         self.assertIsNone(repaired_from)
 
+
+
+class TitleKeywordTrailingVerb(unittest.TestCase):
+    def test_usd_touch_keyword_matches_opening(self):
+        # 2026-12-25 日報 run 51678668542：標題「差25美元碰5萬」
+        # 抽出關鍵詞「美元碰」，開頭口播沒有「碰」字被誤擋上傳。
+        result = check_title_content_consistency(
+            "差25美元碰5萬！BTC退回48,346、恐懼指數13，誰在買？",
+            "女：[SLIDE_1]比特幣昨天衝到49,975美元，距離50,000美元"
+            "只差25美元，結果還是退回來，現在48,346美元；"
+            "恐懼與貪婪指數只有13。男：汪，25美元連聖誕大餐都買不起。")
+        self.assertNotIn("美元碰", result["missing_keywords"])
+
+    def test_direction_keyword_still_blocked(self):
+        # 尾字是方向詞不適用容忍：標題說漲、口播說跌照擋。
+        result = check_title_content_consistency(
+            "比特幣漲翻天！多頭全面進攻",
+            "女：[SLIDE_1]比特幣今天下跌，價格一路往下，"
+            "恐懼指數只有13。男：汪，先別急著接刀。")
+        self.assertTrue(result["publish_blocked"])
 
 class MeaninglessSourceFilter(unittest.TestCase):
     def test_text_spec_drops_generic_meaning_lines(self):
