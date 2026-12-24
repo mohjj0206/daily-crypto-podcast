@@ -127,15 +127,38 @@ def _scene_title(scene) -> str:
     return str(scene.get("slide_title") or scene.get("title_zh")
                or "").strip()
 
+def _numeric_core(value) -> str:
+    """數字核心：+3.6% / 3.6 / 121億美元 / 121億 視為同值。"""
+    m = re.search(r"[+-]?[\d,]+(?:\.\d+)?", str(value or ""))
+    if not m:
+        return ""
+    try:
+        return f"{float(m.group(0).replace(',', '')):g}"
+    except ValueError:
+        return ""
+
+
 def _distinct_overlay_text(scene, candidates, taken=()) -> str:
-    """回傳第一個與標題及 taken 皆不同的候選文字，否則空字串。"""
+    """回傳第一個與標題及 taken 皆不同的候選文字，否則空字串。
+
+    同值數字不同寫法（+3.6% 與 3.6、121億美元 與 121億）也算
+    重複（2026-12-24 preview 繪製層缺陷：同值畫兩次）。"""
     blocked = {_norm_text(_scene_title(scene))}
     blocked |= {_norm_text(t) for t in taken}
     blocked.discard("")
+    blocked_num = {_numeric_core(t) for t in taken}
+    blocked_num.discard("")
     for cand in candidates or []:
         text = str(cand or "").strip()
-        if text and _norm_text(text) not in blocked:
-            return text
+        if not text or _norm_text(text) in blocked:
+            continue
+        core = _numeric_core(text)
+        # 純數字候選與已用同值即重複；帶意義詞的標籤不受影響
+        if core and core in blocked_num and \
+                re.fullmatch(r"[+\-]?[\d,.]+\s*(%|億美元|億|萬美元|萬|美元|顆)?",
+                             text):
+            continue
+        return text
     return ""
 
 def _overlay_label(scene, taken=()) -> str:
@@ -197,8 +220,31 @@ def merged_scene_rows(scene):
                 "display": str(row.get("display")
                                or row.get("label_zh") or ""),
                 "kind": row.get("kind"),
+                "unit": row.get("unit"),
                 "time_label": row.get("time_label"),
             })
+    # 繪製層守門（2026-12-24 preview）：overlay 繞過 choose 的
+    # sanitize，衍生百分比小柱/同值重複/同名標籤直接上畫面。
+    try:
+        from media.rationality_gate import sanitize_series
+        rows = sanitize_series(rows)
+    except Exception:
+        pass
+    # 同名標籤區分：現價 vs 最大痛點（標題/旁白有最大痛點時），
+    # 其餘同名依序加對照詞，柱下標籤必須可區分。
+    labels = [r.get("label") or "" for r in rows]
+    haystack = str(scene.get("slide_title") or "") + str(
+        scene.get("text") or "")
+    seen_dup: dict[str, int] = {}
+    for row in rows:
+        lab = row.get("label") or ""
+        if lab and labels.count(lab) > 1:
+            idx = seen_dup.get(lab, 0)
+            seen_dup[lab] = idx + 1
+            if "最大痛點" in haystack and "價格" in lab:
+                row["label"] = ("現價" if idx == 0 else "最大痛點")
+            elif idx:
+                row["label"] = f"{lab}（對照）"
     return rows
 
 
@@ -280,10 +326,20 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         for i, v in enumerate(data):
             bh_i = max(bh * abs(v) / mx, int(36 * s))
             cx = x0 + slot * i + slot / 2
+            _col = colors[i % len(colors)]
+            try:
+                from media.rationality_gate import flow_sign
+                _sign = flow_sign(rows[i]) if i < len(rows) else 0
+            except Exception:
+                _sign = 0
+            if _sign < 0:
+                _col = _RED  # 流出紅柱（原綠柱缺陷）
+            elif _sign > 0:
+                _col = _GREEN
             d.rounded_rectangle(
                 [cx - bar_w / 2, y0 + bh - bh_i,
                  cx + bar_w / 2, y0 + bh], int(12 * s),
-                fill=colors[i % len(colors)])
+                fill=_col)
             d.text((cx, y0 + bh - bh_i - int(40 * s)),
                    str(rows[i].get("display") or f"{v:,.4g}")[:14]
                    if i < len(rows) else f"{v:,.4g}",
@@ -473,12 +529,12 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                         (x1, y1)], fill=_ORANGE,
                        width=max(3, int(7 * s)))
     elif technique in ("speaking_ring_anchor", "host_window_punchin"):
-        cx, cy = w - int(230 * s), h - int(230 * s)
-        for i, r0 in enumerate((120, 165, 210)):
-            r = int(r0 * s)
-            d.arc([cx - r, cy - r, cx + r, cy + r], -70, 250,
-                  fill=_CYAN if i % 2 == 0 else _ORANGE,
-                  width=max(4, int(9 * s)))
+        # 說話環只貼主播頭像外圈一圈，不畫三層 WiFi 弧
+        # （2026-12-24 preview：豬公仔旁說話弧像訊號圖示）。
+        cx, cy = w - int(190 * s), h - int(190 * s)
+        r = int(168 * s)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r],
+                  outline=_CYAN, width=max(4, int(8 * s)))
         if technique == "host_window_punchin":
             d.rounded_rectangle(
                 [cx - int(150 * s), cy - int(150 * s),
@@ -553,13 +609,11 @@ def apply_v2_overlay_image(img, technique, scene=None):
         d.text((cx, cy), "!", fill=(20, 20, 20, 255),
                font=_font(int(84 * s)), anchor="mm")
     elif technique == "v2_lipsync_blink_ring":
-        # 說話聲波環錨點（右下主播窗外圈脈動感靜幀）
+        # 主播頭像外圈一圈（不畫多層聲波弧，避免 WiFi 弧誤讀）
         cx, cy = w - int(190 * s), h - int(190 * s)
-        for i, r in enumerate((70, 105, 140)):
-            r = int(r * s)
-            d.arc([cx - r, cy - r, cx + r, cy + r], start=-60, end=240,
-                  fill=_CYAN if i % 2 == 0 else _ORANGE,
-                  width=max(3, int(6 * s)))
+        r = int(168 * s)
+        d.ellipse([cx - r, cy - r, cx + r, cy + r],
+                  outline=_ORANGE, width=max(3, int(7 * s)))
     elif technique == "v2_wordboundary_highlight":
         # 逐字同步關鍵詞高亮條（中央帶，避標題帶；顯示值用
         # rows display 帶單位，不裸數字截斷）
@@ -574,8 +628,20 @@ def apply_v2_overlay_image(img, technique, scene=None):
             if not disp and _m:
                 disp = _m.group(0).replace(" ", "")
             if not label:
-                label = _distinct_overlay_text(
-                    scene, [_re.split(r"[，。；]", _text)[0]])[:12]
+                _first = _re.sub(r"^(喵|汪)[，、]?", "",
+                                 _re.split(r"[，。；]", _text)[0])
+                label = _distinct_overlay_text(scene, [_first])[:12]
+        # 空條/單字條禁止（汪條缺陷）：內容不合格就不畫
+        try:
+            from media.rationality_gate import box_content_ok
+            if not box_content_ok(label):
+                label = ""
+            if not box_content_ok(disp):
+                disp = ""
+        except Exception:
+            pass
+        if not label and not disp:
+            return Image.alpha_composite(base, ov).convert(img.mode)
         y = int(h * 0.40); bh = int(96 * s)
         x0, x1 = int(w * 0.22), int(w * 0.78)
         d.rounded_rectangle([x0, y, x1, y + bh], int(18 * s), fill=_DARK)
@@ -689,7 +755,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique == "v2_editorial_callout":
         label = _overlay_label(scene)[:20]
         if not label:
-            label = '本集重點'
+            return Image.alpha_composite(base, ov).convert(img.mode)
         x0, y0 = int(w*0.14), int(h*0.30)
         x1, y1 = int(w*0.52), y0 + int(120*s)
         d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
@@ -734,7 +800,9 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_sol_timeline"):
         # Cycle 4 sol_visuals 手法通用化：數字只用 scene 查證值
         label = (_distinct_overlay_text(scene, [scene.get("chapter")])
-                 or "本集重點")[:24]
+                 or _overlay_label(scene))[:24]
+        if not label:
+            return Image.alpha_composite(base, ov).convert(img.mode)
         vals = [float(r["value"]) for r in merged_scene_rows(scene)
                 if isinstance(r.get("value"), (int, float))]
         if technique == "v2_sol_chapter_divider":
@@ -791,13 +859,31 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 d.text((cx, cy+int(70*s)), f"{v:.0f}", fill=_WHITE, font=_font(int(72*s)), anchor="mm")
             d.text((int(w*0.62), int(h*0.50)), label, fill=_WHITE, font=_font(int(52*s)), anchor="lm")
         elif technique == "v2_evidence_board":
-            x0,y0,x1,y1=int(w*0.14),int(h*0.28),int(w*0.86),int(h*0.74)
+            # 證據板只列有意義標籤+數值的列，面板高度依列數，
+            # 不畫壓住標題帶的空大框（2026-12-24 preview 缺陷：
+            # 空框壓標題、只有 121億美元 一行在框底）。
+            _rows = [r for r in merged_scene_rows(scene)
+                     if (r.get("label") or r.get("display"))][:3]
+            _lines = []
+            for r in _rows:
+                _lab = str(r.get("label") or "").strip()
+                _disp = str(r.get("display") or "").strip()
+                if _lab and _disp and _disp not in _lab:
+                    _lines.append(f"{_lab} {_disp}")
+                elif _disp or _lab:
+                    _lines.append(_disp or _lab)
+            _lines = list(dict.fromkeys(_lines))
+            if not _lines:
+                return Image.alpha_composite(base, ov).convert(img.mode)
+            x0, x1 = int(w*0.30), int(w*0.86)
+            y0 = int(h*0.36)
+            y1 = y0 + int((70 + 92*len(_lines))*s)
             d.rounded_rectangle([x0,y0,x1,y1],int(20*s),fill=(20,16,12,225),outline=_ORANGE,width=max(3,int(5*s)))
-            for i in range(3):
-                px=int(w*(0.22+0.28*i)); py=int(h*0.30)
-                d.ellipse([px-int(16*s),py-int(16*s),px+int(16*s),py+int(16*s)],fill=_RED)
-                if i<2: d.line([(px,py),(int(w*(0.50+0.28*i)),py)],fill=_YELLOW,width=max(2,int(4*s)))
-            d.text(((x0+x1)//2,int(h*0.58)),label,fill=_WHITE,font=_font(int(54*s)),anchor="mm")
+            for i, _ln in enumerate(_lines):
+                py = y0 + int((62 + 92*i)*s)
+                d.ellipse([x0+int(34*s),py-int(13*s),x0+int(60*s),py+int(13*s)],fill=_RED)
+                d.text((x0+int(84*s),py),_ln[:26],fill=_WHITE,
+                       font=_font(int(50*s)),anchor="lm")
         else:  # laomo desk: TV frame inset, whole clip, no keying
             x0,y0,x1,y1=int(w*0.52),int(h*0.28),int(w*0.90),int(h*0.68)
             d.rounded_rectangle([x0,y0,x1,y1],int(18*s),fill=_DARK,outline=_CYAN,width=max(4,int(8*s)))
@@ -934,19 +1020,36 @@ def apply_v2_overlay_image(img, technique, scene=None):
     elif technique in ("v2_expectation_flip", "v2_stablecoin_ebb_tide"):
         # Cycle 8 v8（4f78787）：概念圖，數字只用 scene 查證值。
         label = _overlay_label(scene)[:24]
-        d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
-        d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
-               font=_font(int(52*s)), anchor="mm")
+        # 空標籤不畫空條（2026-12-24 preview：頂部空黑條）
+        try:
+            from media.rationality_gate import box_content_ok
+            if not box_content_ok(label):
+                label = ""
+        except Exception:
+            pass
+        if label:
+            d.rounded_rectangle([int(w*0.30), int(h*0.24), int(w*0.70), int(h*0.24)+int(84*s)], int(16*s), fill=_DARK)
+            d.text((int(w*0.50), int(h*0.24)+int(42*s)), label, fill=_WHITE,
+                   font=_font(int(52*s)), anchor="mm")
         if technique == "v2_expectation_flip":
-            for i, (t_, col) in enumerate((("大家的直覺", _CYAN),
-                                           ("鏈上的現實", _YELLOW))):
+            # VS 框須有實質內容：兩側放查證列 label+display，
+            # 不足兩列就不畫空 VS 框（大家的直覺/鏈上的現實缺陷）。
+            _rows = [r for r in merged_scene_rows(scene)
+                     if r.get("display") or r.get("label")][:2]
+            if len(_rows) < 2:
+                # 只留標籤條（若有），不畫空 VS 框、不重畫同值數字
+                return Image.alpha_composite(base, ov).convert(img.mode)
+            for i, col in enumerate((_CYAN, _YELLOW)):
                 x = int(w*(0.27+0.46*i))
                 d.rounded_rectangle([x-int(300*s), int(h*0.36),
                                      x+int(300*s), int(h*0.66)],
                                     int(18*s), fill=_DARK, outline=col,
                                     width=max(3, int(6*s)))
-                d.text((x, int(h*0.51)), t_, fill=_WHITE,
-                       font=_font(int(52*s)), anchor="mm")
+                _r = _rows[i]
+                d.text((x, int(h*0.46)), str(_r.get("label") or "")[:14],
+                       fill=_WHITE, font=_font(int(48*s)), anchor="mm")
+                d.text((x, int(h*0.56)), str(_r.get("display") or "")[:16],
+                       fill=col, font=_font(int(64*s)), anchor="mm")
             d.text((int(w*0.50), int(h*0.51)), "vs", fill=_RED,
                    font=_font(int(56*s)), anchor="mm")
         else:
@@ -964,8 +1067,14 @@ def apply_v2_overlay_image(img, technique, scene=None):
                 d.text((int(w*0.11), int(h*(0.30+0.22*lane))), name,
                        fill=col, font=_font(int(44*s)), anchor="lm")
         v = _scene_value(scene)
-        if v is not None:
-            d.text((int(w*0.50), int(h*0.76)), f"{v:g}", fill=_YELLOW,
+        if v is not None and not _numeric_core(label):
+            # 標籤已含同值數字時不重畫裸數字（+4.3% 與 4.3 缺陷）
+            try:
+                from media.rationality_gate import format_display_value
+                _vt = format_display_value(v)
+            except Exception:
+                _vt = f"{v:g}"
+            d.text((int(w*0.50), int(h*0.76)), _vt, fill=_YELLOW,
                    font=_font(int(52*s)), anchor="mm")
 
     return Image.alpha_composite(base, ov).convert(img.mode)
