@@ -102,6 +102,10 @@ def is_derived_percent(row, series) -> bool:
               or _row_display(row).strip().endswith("%"))
     if not is_pct:
         return False
+    # 有意義標籤的百分比是占比/費率本身（Deribit佔比76%），
+    # 不是衍生差距；只有無標籤百分比才是兩值差距標註。
+    if label and not any(k in label for k in ("差距", "相差")):
+        return False
     non_pct = [r for r in others
                if str(r.get("kind") or "") != "percent_change"
                and not _row_display(r).strip().endswith("%")]
