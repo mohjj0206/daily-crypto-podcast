@@ -50,3 +50,14 @@ class VoiceTextTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NarrationSubtitleConsistencyTests(unittest.TestCase):
+    def test_platform_names_kept_in_narration_and_display(self):
+        # 合理性（Mo 2026-12-24）：口播與字幕具名一致，不洗成
+        # 「公開資訊」（2026-12-23 scene8 Coinbase/Kraken）。
+        text = "包括Coinbase、Kraken在內的機構"
+        self.assertIn("Coinbase", voice_text.sanitize_text(text))
+        self.assertIn("Kraken", voice_text.sanitize_text(text))
+        self.assertNotIn("公開資訊", voice_text.sanitize_text(text))
+        self.assertIn("Coinbase", voice_text.display_text(text))
