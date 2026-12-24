@@ -396,6 +396,8 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         chip(int(w * 0.38), int(h * 0.58), disp, _ORANGE)
     elif technique in ("fixed_subtitle_sync", "headline_highlighter"):
         # 中央帶高亮條，避開頂部標題帶與底部字幕/主播
+        if not label and not disp:
+            label = '本集重點'
         y = int(h * 0.42)
         x0, x1 = int(w * 0.22), int(w * 0.78)
         d.rounded_rectangle([x0, y, x1, y + int(104 * s)],
@@ -652,6 +654,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        font=_font(int(52*s)), anchor="mm")
     elif technique == "v2_editorial_callout":
         label = _overlay_label(scene)[:20]
+        if not label:
+            label = '本集重點'
         x0, y0 = int(w*0.14), int(h*0.30)
         x1, y1 = int(w*0.52), y0 + int(120*s)
         d.rounded_rectangle([x0, y0, x1, y1], int(18*s), fill=_DARK,
@@ -695,8 +699,8 @@ def apply_v2_overlay_image(img, technique, scene=None):
                        "v2_sol_cycle_chart", "v2_sol_etf_flows",
                        "v2_sol_timeline"):
         # Cycle 4 sol_visuals 手法通用化：數字只用 scene 查證值
-        label = str(scene.get("chapter") or scene.get("slide_title")
-                    or scene.get("title_zh") or "本集重點")[:24]
+        label = (_distinct_overlay_text(scene, [scene.get("chapter")])
+                 or "本集重點")[:24]
         vals = [float(r["value"]) for r in merged_scene_rows(scene)
                 if isinstance(r.get("value"), (int, float))]
         if technique == "v2_sol_chapter_divider":
