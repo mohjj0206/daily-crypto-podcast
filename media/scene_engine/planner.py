@@ -666,6 +666,16 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return videos[0]
         return best
 
+    def _raw_keyword_hit(item, haystack: str) -> bool:
+        # 字面命中也算相關訊號：泛用詞（如「盤面」）被 match 計分
+        # 過濾為 0 分，但素材標題/關鍵字真的出現在旁白裡不是泛配。
+        low = str(haystack or "").lower()
+        words = [str(getattr(item, "title_zh", "") or "")]
+        words += [str(k or "") for k in
+                  (getattr(item, "keywords", []) or [])]
+        return any(len(w.strip()) >= 2 and w.strip().lower() in low
+                   for w in words)
+
     def category_match(text: str, slide_title: str = "",
                        exclude_ids=(), _allow_recent: bool = False,
                        strict_non_recent: bool = False) -> Match | None:
@@ -711,7 +721,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             # 零關鍵字須至少兩類別重疊才算同主題；否則降級圖卡，
             # 不硬湊無關素材、不擋出片。
             if len(overlap) < 2 and \
-                    keyword_scores.get(item.id, 0.0) <= 0:
+                    keyword_scores.get(item.id, 0.0) <= 0 and \
+                    not _raw_keyword_hit(item, f"{slide_title} {text}"):
                 continue
             score = (4.0 * len(overlap)
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
@@ -1044,7 +1055,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                         continue
                     # 同 category_match 合理性規則：單類別＋零關鍵字
                     # 不借調（泛配形狀），寧可連續卡也不硬湊。
-                    if len(overlap) < 2 and keyword <= 0:
+                    if len(overlap) < 2 and keyword <= 0 and \
+                            not _raw_keyword_hit(item, target["text"]):
                         continue
                     if not _institution_ok(item, target["text"]):
                         continue
