@@ -1,0 +1,114 @@
+[
+ {
+  "id": "op01",
+  "type": "E",
+  "chapter": "開場說明",
+  "start": 0.0,
+  "dur": 29.26,
+  "chars": 133
+ },
+ {
+  "id": "iA",
+  "type": "I",
+  "chapter": "訪談：嚇人的標題",
+  "start": 29.26,
+  "dur": 78.7,
+  "chars": 0
+ },
+ {
+  "id": "s01",
+  "type": "E",
+  "chapter": "兩件事分清楚",
+  "start": 107.96,
+  "dur": 24.84,
+  "chars": 103
+ },
+ {
+  "id": "iD",
+  "type": "I",
+  "chapter": "訪談：做不做研究",
+  "start": 132.8,
+  "dur": 58.98,
+  "chars": 0
+ },
+ {
+  "id": "s32",
+  "type": "C",
+  "chapter": "市場反應",
+  "start": 191.78,
+  "dur": 21.82,
+  "chars": 89
+ },
+ {
+  "id": "iB",
+  "type": "I",
+  "chapter": "訪談：天還沒塌",
+  "start": 213.59,
+  "dur": 102.14,
+  "chars": 0
+ },
+ {
+  "id": "s10",
+  "type": "C",
+  "chapter": "銀河級成本",
+  "start": 315.73,
+  "dur": 19.15,
+  "chars": 78
+ },
+ {
+  "id": "iC",
+  "type": "I",
+  "chapter": "訪談：不是緊急事件",
+  "start": 334.88,
+  "dur": 53.57,
+  "chars": 0
+ },
+ {
+  "id": "s20",
+  "type": "C",
+  "chapter": "222篇筆記審查",
+  "start": 388.45,
+  "dur": 23.64,
+  "chars": 101
+ },
+ {
+  "id": "iE",
+  "type": "I",
+  "chapter": "訪談：不能只靠一家",
+  "start": 412.09,
+  "dur": 62.22,
+  "chars": 0
+ },
+ {
+  "id": "s24",
+  "type": "C",
+  "chapter": "存量舊幣隱患",
+  "start": 474.31,
+  "dur": 18.24,
+  "chars": 73
+ },
+ {
+  "id": "iF",
+  "type": "I",
+  "chapter": "訪談：揭露的時鐘",
+  "start": 492.55,
+  "dur": 58.18,
+  "chars": 0
+ },
+ {
+  "id": "s27",
+  "type": "E",
+  "chapter": "頻道立場",
+  "start": 550.74,
+  "dur": 22.73,
+  "chars": 88
+ },
+ {
+  "id": "cl01",
+  "type": "E",
+  "chapter": "結尾",
+  "start": 573.46,
+  "dur": 27.22,
+  "chars": 109
+ }
+]
