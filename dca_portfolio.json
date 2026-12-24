@@ -125,6 +125,15 @@
       "btc_price_twd": 1966956.28,
       "twd_rate": 32.921,
       "btc_bought": 0.005084
+    },
+    {
+      "date": "2026-12-25",
+      "twd_invested": 10000,
+      "usd_invested": 303.15,
+      "btc_price_usd": 49357.24,
+      "btc_price_twd": 1628147.2,
+      "twd_rate": 32.987,
+      "btc_bought": 0.00614195
     }
   ],
   "start_date": "2025-10-25",
@@ -188,21 +197,25 @@
     "2026-11": {
       "twd_invested": 10000.0,
       "btc_bought": "0.00508400"
+    },
+    "2026-12": {
+      "twd_invested": 10000.0,
+      "btc_bought": "0.00614195"
     }
   },
-  "total_twd": 140000.0,
-  "total_btc": "0.05787416",
-  "avg_buy_price_twd": 2419041.59,
-  "avg_buy_price_usd": 76161.8,
-  "current_btc_usd": 44464.0,
-  "current_twd_rate": 33.098,
-  "current_market_value_usd": 2573.32,
-  "current_market_value_twd": 85171.63,
-  "unrealized_pnl_usd": -1834.48,
-  "unrealized_pnl_twd": -54828.37,
-  "total_return_pct": -39.16,
-  "total_invested_usd": 4407.8,
-  "current_value_usd": 2573.32,
-  "roi_pct": -41.62,
+  "total_twd": 150000.0,
+  "total_btc": "0.06401611",
+  "avg_buy_price_twd": 2343160.18,
+  "avg_buy_price_usd": 73590.07,
+  "current_btc_usd": 49387.0,
+  "current_twd_rate": 32.987,
+  "current_market_value_usd": 3161.56,
+  "current_market_value_twd": 104290.5,
+  "unrealized_pnl_usd": -1549.39,
+  "unrealized_pnl_twd": -45709.5,
+  "total_return_pct": -30.47,
+  "total_invested_usd": 4710.95,
+  "current_value_usd": 3161.56,
+  "roi_pct": -32.89,
   "contribution_note": "自 2025-10-25 起，每月 25 日固定投入 NT$10,000（依當日 USD/TWD 匯率換算為美元買進 BTC）。"
 }
