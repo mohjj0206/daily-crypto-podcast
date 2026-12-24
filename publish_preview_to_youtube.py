@@ -67,7 +67,8 @@ def _validate_bundle(bundle):
     qa_report_path = str(bundle.get("qa_report_path") or "").strip()
     if not qa_report_path:
         raise ValueError("發布清單缺少 qa_report_path；沒有本次製片 QA 報告不得上傳。")
-    require_publish_ready(qa_report_path, pipeline=pipeline)
+    require_publish_ready(qa_report_path, pipeline=pipeline,
+                          privacy_status=_privacy_status())
     main_path = _require_file(bundle.get("main_video_path"), "主片")
     _probe_video(main_path, "主片")
     short_path = bundle.get("short_video_path")
