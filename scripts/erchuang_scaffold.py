@@ -9,7 +9,7 @@ def validate_scenes(scenes):
     for sc in scenes:
         if sc[1] != "I":
             continue
-        subs = sc[5][2]
+        subs = sc[5][3]  # v6: (clip,start,end,subs,src)
         assert subs, f"{sc[0]} 訪談翻譯字幕必填"
         assert subs[0][0] <= 1.0, f"{sc[0]} 訪談字幕須從段首開始"
         cov = sum(y - x for x, y, _ in subs) / (subs[-1][1] - subs[0][0])
@@ -38,7 +38,7 @@ def scaffold(spec, out_root="episodes"):
     kinds = [s[1] for s in spec["scenes"]]
     assert kinds.count("I") >= 3, "訪談須多段貫穿"
     _iv=spec.get("interview_seconds"); _tot=spec.get("total_seconds")
-    assert _iv and _tot and _iv/_tot>=0.50, "訪談佔整片須>=50%（Mo 2026-12-24）"
+    assert _iv and _tot and _iv/_tot<=0.25, "原片段印證為主,佔整片<=25%（Mo 2026-12-25 言選節奏）"
     assert kinds.count("C") <= max(1, len(kinds) // 3), "圖卡最少"
     d = os.path.join(out_root, "erchuang-" + spec["slug"])
     os.makedirs(d, exist_ok=True)
@@ -60,11 +60,11 @@ def validate_style(scenes):
     for s in scenes:
         for w in BANNED_WORDS:
             assert w not in str(s), f"禁用措辭 {w} in {s[0]}"
-    # Mo 12-25: 訪談前先講重點, 評論引用關鍵句回應, 字幕逐句連續對位
+    # Mo 12-25 07:41 言選節奏: 旁白解釋為主,原片只插幾秒印證,不做圖表,播原片以太喵不出現
     for i, s in enumerate(scenes):
+        assert s[1] in ("N", "I"), f"{s[0]} 不做圖表/圖卡幕"
         if s[1] == "I":
-            assert i > 0 and "先聽重點" in str(scenes[i-1][2]), f"{s[0]} 訪談前須有先聽重點幕"
-            assert "「" in str(s[5][3]), f"{s[0]} 評論須引用他剛說的關鍵句"
-            subs = s[5][2]
+            assert s[5][2] - s[5][1] <= 12, f"{s[0]} 原片段須<=12秒,不要長放訪談"
+            subs = s[5][3]
             assert all(abs(subs[j+1][0] - subs[j][1]) < 0.01 for j in range(len(subs)-1)), f"{s[0]} 字幕須逐句連續對位"
     return True
