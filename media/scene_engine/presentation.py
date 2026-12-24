@@ -789,17 +789,22 @@ def render_presentation(spec: dict, presentation: dict,
                      for e in events]
             if _lab and _labs.count(_lab) > 1:
                 _lab = ""
+            # 文字夾在安全區內不切字（左端子句被裁缺陷）
+            _slot = (x1 - x0 - 320) / max(1, len(events) - 1) \
+                if len(events) > 1 else (x1 - x0)
+            _maxw = int(min(_slot + 160, x1 - x0 - 80))
+            _cx = max(x0 + _maxw // 2, min(px, x1 - _maxw // 2))
             if _lab:
-                d.text((px, ty), _lab,
-                       font=_charts._font(42, True), fill=_charts.ACCENT,
-                       anchor="ma")
-                d.text((px, ty + 58), _disp,
-                       font=_charts._font(40), fill=_charts.INK,
-                       anchor="ma")
+                d.text((_cx, ty), _lab,
+                       font=_charts._fit_font(d, _lab, _maxw, 42),
+                       fill=_charts.ACCENT, anchor="ma")
+                d.text((_cx, ty + 58), _disp,
+                       font=_charts._fit_font(d, _disp, _maxw, 40),
+                       fill=_charts.INK, anchor="ma")
             else:
-                d.text((px, ty + 29), _disp,
-                       font=_charts._font(44, True), fill=_charts.INK,
-                       anchor="ma")
+                d.text((_cx, ty + 29), _disp,
+                       font=_charts._fit_font(d, _disp, _maxw, 44),
+                       fill=_charts.INK, anchor="ma")
     elif ct == "bignum_cards":
         n = min(len(series), 3)
         card_w = min((x1 - x0 - 60 * (n - 1)) / max(1, n), 620)
