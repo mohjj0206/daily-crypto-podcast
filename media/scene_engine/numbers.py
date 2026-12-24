@@ -326,6 +326,7 @@ _ACTIONS = (("淨流出", "淨流出"), ("淨流入", "淨流入"), ("流出", "
             ("清算", "清算"), ("爆倉", "爆倉"), ("差距拉開到", "差距"),
             ("差距", "差距"), ("總市值", "總市值"), ("市值", "市值"),
             ("供給", "供給"), ("持有", "持有"), ("募資", "募資"),
+            ("募了", "募資"), ("賣股票募", "募資"), ("買回", "買回優先股"),
             ("損失", "損失"), ("成交額", "成交額"), ("買盤", "買盤"), ("撤了", "流出"), ("鎖倉", "鎖倉"),
             ("選擇權到期", "選擇權到期"), ("偷走", "被偷損失"),
             ("還剩", "池中剩餘"), ("到期", "到期金額"))
@@ -404,6 +405,12 @@ def meaning_context(text: str, start: int, end: int, kind: str,
         action = "淨流出"
     if not action and "買盤" in after[:6]:
         action = "買盤"
+    # 數字後才講用途（3.283億拿去買回自家優先股，2026-12-24
+    # preview 兩柱無標籤）：後文動作也要認。
+    if "買回" in after and "優先股" in text[end:end + 16]:
+        action = "買回優先股"
+    elif not action and "買比特幣" in text[end:end + 12]:
+        action = "買比特幣"
     span = "" if action in ("市值", "總市值", "供給", "持有") else \
         next((lab for w, lab in _SPANS if w in seg), "")
     date_m = re.search(r"(\d{1,2})月(\d{1,2})日", clause)
@@ -435,7 +442,8 @@ def meaning_context(text: str, start: int, end: int, kind: str,
     parts.append(action[overlap:])
     label = "".join(parts)
     # 只有動作、沒有主體也沒有期間 = 無法解讀（裸「流出」），不上卡
-    if label == action:
+    if label == action and action not in (
+            "募資", "買回優先股", "買比特幣"):
         return ""
     return label
 
