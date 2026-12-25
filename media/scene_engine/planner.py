@@ -1334,10 +1334,10 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                             if sc.get("asset_id")}
                 # 保底不依庫存順序拿第一個未用素材（庫存偏比特幣
                 # 圓圖就整段圓圖）：依相關性＋視覺多樣性挑。
+                # 保底不碰 recent（overlap 預算已自癒降級的幕，
+                # 保底再拿 recent 會把 overlap 拉回超標）。
                 picked = _pick_diverse_fallback(
                     scene, used_ids | recent_ids)
-                if picked is None:
-                    picked = _pick_diverse_fallback(scene, used_ids)
                 if picked is not None:
                     from .library import Match as _Match
                     assign_material(scene, _Match(item=picked, score=1,
@@ -1395,7 +1395,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         for scene in targets:
             used_ids = {sc["asset_id"] for sc in scenes
                         if sc.get("asset_id")} - {scene["asset_id"]}
-            picked = _pick_diverse_fallback(scene, used_ids)
+            # 再平衡不拿 recent 換材，避免破壞 overlap 預算自癒。
+            picked = _pick_diverse_fallback(
+                scene, used_ids | recent_ids)
             if picked is None or picked.id == scene["asset_id"]:
                 continue
             old_subject = _subject_of(scene.get("asset"))
