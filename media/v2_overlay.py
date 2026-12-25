@@ -293,6 +293,11 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
                        f"{vals[0]:,.0f}" if vals else ""]
     disp = _distinct_overlay_text(scene, _disp_cands,
                                   taken=(label,))[:24]
+    try:
+        from media.rationality_gate import strip_duplicate_number
+        disp = strip_duplicate_number(label, disp)
+    except Exception:
+        pass
     text = str(scene.get("text") or title)
 
     def chip(x, y, txt, fill, ink=(15, 23, 42, 255), size=42):
@@ -315,6 +320,12 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
     def bars(x0, y0, bw, bh, colors=(_CYAN, _ORANGE, _YELLOW, _GREEN)):
         # 深色面板＋柱寬上限：單值不再變整片藍色空框（2026-12-23
         # scene11/32）；標籤在柱下、數值在柱上，都在面板內。
+        try:
+            from media.rationality_gate import chart_eligible
+            if not chart_eligible(rows[:4], "column_compare"):
+                return  # 無意義圖卡不畫，素材全幅+字幕（Mo 12-25）
+        except Exception:
+            return
         data = vals[:4] or [1.0]
         mx = max(abs(v) for v in data) or 1.0
         d.rounded_rectangle([x0 - int(36 * s), y0 - int(84 * s),
@@ -324,7 +335,7 @@ def _draw_learned_overlay(d, technique, scene, w, h, s):
         slot = bw / max(1, len(data))
         bar_w = min(slot * 0.52, 340 * s) if len(data)==1 else min(slot * 0.52, 230 * s)
         for i, v in enumerate(data):
-            bh_i = max(bh * abs(v) / mx, int(36 * s))
+            bh_i = bh * abs(v) / mx  # 真比例，不墊最小高
             cx = x0 + slot * i + slot / 2
             _col = colors[i % len(colors)]
             try:
@@ -720,16 +731,7 @@ def apply_v2_overlay_image(img, technique, scene=None):
         _who = "以太喵" if str(scene.get("speaker") or "") in (
             "female", "meow", "以太喵") else "比特汪"
         _col = _ORANGE if _who == "以太喵" else _CYAN
-        if _line:
-            x, y = int(w * 0.30), int(h * 0.28)
-            d.rounded_rectangle([x, y, x + int(w * 0.40),
-                                 y + int(120 * s)], int(34 * s), fill=_col)
-            d.text((x + int(28 * s), y + int(36 * s)), _who,
-                   fill=(15, 23, 42, 255), font=_font(int(36 * s)),
-                   anchor="lm")
-            d.text((x + int(28 * s), y + int(84 * s)), _line,
-                   fill=(15, 23, 42, 255), font=_font(int(40 * s)),
-                   anchor="lm")
+        pass  # 氣泡壓素材且與字幕重複，不畫（Mo 2026-12-25）
     elif technique == "v2_procedural_sfx_wave":
         # 程序化音效聲波條（視覺落點；音效本體走 media/audio SFX bank）
         base_y = int(h * 0.68)
