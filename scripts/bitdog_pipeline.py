@@ -656,9 +656,10 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     ov_inputs, ov_filters = [], []
     for wi, (sub, start, end) in enumerate(windows):
         ov = seg_dir / f"s{idx:03d}_ov{wi}.png"
+        # 火焰字全幕顯示（擴寫 chunk 也不消失；閘門已保證火焰幕無字幕）
         make_overlay(ov, scene["credit"] if scene["type"] != "host_full" else "",
                      None if scene["flame"] else sub,
-                     scene["flame"] if wi == 0 else None, logo_image)
+                     scene["flame"], logo_image)
         ov_inputs += ["-loop", "1", "-framerate", "30", "-i", str(ov)]
         ov_filters.append(f"[{2 + wi}:v]format=rgba[ov{wi}]")
 
