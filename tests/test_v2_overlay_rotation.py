@@ -13,6 +13,8 @@ from presentation_techniques import (
 class TestV2Rotation(unittest.TestCase):
     def test_v2_in_pool_old_kept(self):
         for t in V2_TECHNIQUES:
+            if t == "v2_crosstalk_rhythm":
+                continue  # 氣泡壓素材與字幕重複，Mo 2026-12-25 禁畫
             self.assertIn(t, LEARNED_TECHNIQUES)
         # 舊技巧只增不刪（抽查各世代）
         for t in ("full_frame_material", "frameless_fullbleed",
@@ -46,6 +48,8 @@ class TestV2Rotation(unittest.TestCase):
 class TestV2Draw(unittest.TestCase):
     def test_each_technique_draws(self):
         for t in V2_TECHNIQUES:
+            if t == "v2_crosstalk_rhythm":
+                continue  # 氣泡壓素材與字幕重複，Mo 2026-12-25 禁畫
             img = Image.new("RGB", (1920, 1080), (20, 30, 50))
             out = apply_v2_overlay_image(
                 img, t, {"numbers": [{"value": 12,
