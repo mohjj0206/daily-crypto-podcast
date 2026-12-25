@@ -1,9 +1,39 @@
+# 建立（或找到同名）播放清單並加入一支影片（參數化，2026-12-25）。
+# 既有呼叫相容：只給 playlist_title + video_id 行為不變；
+# playlist_description 未給 = 新建清單空說明（不再寫死二創說明）；
+# result_commit_path 未給 = 只存 artifact、不 commit 回 repo
+# （舊版寫死 commit 到二創 evidence 路徑，現改為呼叫端指定）。
 name: Playlist Create And Add
 on:
   workflow_dispatch:
     inputs:
-      playlist_title: {required: true, type: string}
-      video_id: {required: true, type: string}
+      playlist_title:
+        description: '播放清單標題（同名清單已存在就沿用）'
+        required: true
+        type: string
+      video_id:
+        description: '要加入的影片 id'
+        required: true
+        type: string
+      playlist_description:
+        description: '新建清單說明（選填；既有清單不改說明）'
+        required: false
+        default: ''
+        type: string
+      playlist_privacy:
+        description: '新建清單隱私（預設 public，維持既有行為）'
+        required: false
+        default: public
+        type: choice
+        options:
+          - public
+          - unlisted
+          - private
+      result_commit_path:
+        description: '結果 JSON commit 回 repo 的路徑（選填；空白 = 不 commit，只存 artifact）'
+        required: false
+        default: ''
+        type: string
 jobs:
   create:
     runs-on: ubuntu-24.04
@@ -18,6 +48,8 @@ jobs:
           TEST_MODE: 'false'
           YT_PLAYLIST_TITLE: ${{ inputs.playlist_title }}
           YT_VIDEO_ID: ${{ inputs.video_id }}
+          YT_PLAYLIST_DESCRIPTION: ${{ inputs.playlist_description }}
+          YT_PLAYLIST_PRIVACY: ${{ inputs.playlist_privacy }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -25,12 +57,14 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: playlist-result, path: playlist_result.json}
-      - if: always()
+      - if: ${{ always() && inputs.result_commit_path != '' }}
+        env:
+          RESULT_COMMIT_PATH: ${{ inputs.result_commit_path }}
         run: |
-          mkdir -p episodes/erchuang-anthropic-20261224/evidence
-          cp playlist_result.json episodes/erchuang-anthropic-20261224/evidence/playlist_result.json || true
+          mkdir -p "$(dirname "$RESULT_COMMIT_PATH")"
+          cp playlist_result.json "$RESULT_COMMIT_PATH" || true
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git add episodes/erchuang-anthropic-20261224/evidence/playlist_result.json
+          git add "$RESULT_COMMIT_PATH"
           git commit -m "playlist result" || true
           git push || true
