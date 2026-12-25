@@ -57,6 +57,10 @@ def host_path(emo):
     raise FileNotFoundError(CAT[emo])
 
 def ensure_orig():
+    # Pre-cut excerpt clips in repo: Actions must not re-download the original
+    # (YouTube bot check blocks yt-dlp on runners intermittently).
+    if all(os.path.exists(f"clips/k0{i}.mp4") for i in range(1, 10)) and os.path.exists("thumb_src.jpg"):
+        return
     if os.path.exists("orig.mp4") and os.path.getsize("orig.mp4") > 10_000_000:
         return
     local = os.environ.get("ORIG_MP4", "")
@@ -181,7 +185,8 @@ def make_card(name, title, lines, bg_sec, chapter):
     im.save(f"{name}_card.jpg", quality=90)
 
 def make_thumbnail():
-    frame_at(125, "thumb_src.jpg")
+    if not os.path.exists("thumb_src.jpg"):
+        frame_at(125, "thumb_src.jpg")
     src = Image.open("thumb_src.jpg").convert("RGB")  # Caitlin, green jacket
     # crop person (center-right of frame), place right side with edge fade
     person = src.crop((600, 0, 1280, 720)).resize((980, 1080))
@@ -253,7 +258,10 @@ def main():
                 if idx < len(en):
                     events.append((a, bb, "SubEn", en[idx], 10))
             write_ass(sid, events)
-            run(["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", "orig.mp4",
+            clip = f"clips/{sid}.mp4"
+            src_args = (["-i", clip] if os.path.exists(clip)
+                        else ["-ss", str(start), "-i", "orig.mp4"])
+            run(["ffmpeg", "-y", "-v", "error"] + src_args + [
                  "-t", str(total),
                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
                         f"crop={W}:{H},ass={sid}.ass",
