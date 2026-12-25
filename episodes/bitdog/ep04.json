@@ -1500,7 +1500,8 @@
     }
    ],
    "claim": "美元鈔票示意懸賞金額｜來源 S2",
-   "flame": null
+   "flame": null,
+   "allow_loop": true
   },
   {
    "type": "material_full",
