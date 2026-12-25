@@ -38,7 +38,7 @@ jobs:
           def esc(s): return s.replace("%","%25").replace("\r","%0D").replace("\n","%0A")
           print(f"::notice title=audit-summary::{esc(json.dumps({'channel':ch['snippet'].get('title',''),'total':len(rows),'counts':dict(counts)},ensure_ascii=False))}")
           for x in rows:
-              if x["privacy"]=="private":
+              if x["privacy"]!="public" and x["publishedAt"]>="2026-12-24":
                   print(f"::notice title=private-video::{esc(json.dumps(x,ensure_ascii=False))}")
           with open("private_videos_audit.json","w",encoding="utf-8") as f: json.dump({"counts":dict(counts),"videos":rows},f,ensure_ascii=False,indent=2)
           PY
