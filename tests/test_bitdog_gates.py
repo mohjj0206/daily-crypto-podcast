@@ -25,7 +25,7 @@ def make_episode(tmpdir):
     scenes = [{
         "type": "host_full", "host": "excited",
         "flame": "8,000顆BTC丟進垃圾場！",
-        "chunks": [{"subtitle": None, "narration": "八千顆比特幣丟進垃圾場"}],
+        "chunks": [{"subtitle": "8,000顆BTC丟進垃圾場", "narration": "八千顆比特幣丟進垃圾場"}],
     }]
     for i in range(3):
         scenes.append({
@@ -92,10 +92,27 @@ class BitdogGateTests(unittest.TestCase):
         ep["scenes"][2]["material_id"] = ep["scenes"][1]["material_id"]
         self.assertTrue(any("重複" in e for e in self.errors_of(ep)))
 
-    def test_flame_subtitle_coexist_gate(self):
+    def test_flame_subtitle_coexist_in_separate_zones(self):
+        # 火焰字只關鍵幕、位於字幕保留區上方分區共存，字幕全程保留
+        self.assertEqual(self.errors_of(copy.deepcopy(self.ep)), [])
+        self.assertEqual(bp.overlay_overlap_errors(
+            "Credit: X", "字幕在底部保留區", "火焰大字"), [])
+
+    def test_missing_subtitle_blocked(self):
         ep = copy.deepcopy(self.ep)
-        ep["scenes"][0]["chunks"][0]["subtitle"] = "同時出現字幕"
-        self.assertTrue(any("火焰大字與字幕共存" in e for e in self.errors_of(ep)))
+        ep["scenes"][1]["chunks"][0]["subtitle"] = None
+        self.assertTrue(any("缺旁白字幕" in e for e in self.errors_of(ep)))
+
+    def test_subtitle_coverage_and_zone(self):
+        ep = copy.deepcopy(self.ep)
+        ep["scenes"][1]["chunks"][0] = {
+            "subtitles": ["這一段旁白", "說明事情經過"],
+            "narration": "這一段旁白說明事情經過"}
+        self.assertEqual(self.errors_of(ep), [])
+        ep["scenes"][1]["chunks"][0]["subtitles"] = ["只剩一半"]
+        self.assertTrue(any("未完整覆蓋" in e for e in self.errors_of(ep)))
+        # 字幕過寬會侵入 logo 區，座標檢查擋下
+        self.assertTrue(bp.overlay_overlap_errors("", "字" * 40, None))
 
     def test_subtitle_gates(self):
         for bad, keyword in [("，行首標點", "行首標點"),
