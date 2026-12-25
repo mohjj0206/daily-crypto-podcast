@@ -1,4 +1,4 @@
-name: Erchuang Anthropic Azure Render + Unlisted Upload
+name: Erchuang Caitlin Long Azure Render + Unlisted Upload
 on:
   workflow_dispatch:
     inputs:
@@ -20,16 +20,16 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
-          pip install pillow -r requirements-youtube.txt
+          pip install pillow yt-dlp -r requirements-youtube.txt
       - name: Azure HsiaoChen render main + shorts
-        working-directory: episodes/erchuang-anthropic-20261224
+        working-directory: episodes/erchuang-caitlin-long-20261225
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-        run: python build_azure.py 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+        run: python build.py 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
       - name: Upload unlisted
         if: inputs.upload
-        working-directory: episodes/erchuang-anthropic-20261224
+        working-directory: episodes/erchuang-caitlin-long-20261225
         env:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -41,14 +41,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in episodes/erchuang-anthropic-20261224/evidence episodes/erchuang-anthropic-20261224/meta-azure.json episodes/erchuang-anthropic-20261224/azure_usage.json episodes/erchuang-anthropic-20261224/build.log; do git add "$f" 2>/dev/null || true; done
-          git commit -m "erchuang anthropic azure evidence" || echo nothing
-          git push --force origin HEAD:erchuang-anthropic-azure
+          for f in episodes/erchuang-caitlin-long-20261225/evidence episodes/erchuang-caitlin-long-20261225/meta.json episodes/erchuang-caitlin-long-20261225/upload_result.json episodes/erchuang-caitlin-long-20261225/build.log; do git add "$f" 2>/dev/null || true; done
+          git commit -m "erchuang caitlin long azure evidence" || echo nothing
+          git push --force origin HEAD:erchuang-caitlin-long-azure
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: erchuang-anthropic-azure
+          name: erchuang-caitlin-long-azure
           path: |
-            episodes/erchuang-anthropic-20261224/long-azure.mp4
-            episodes/erchuang-anthropic-20261224/shorts-azure.mp4
-            episodes/erchuang-anthropic-20261224/evidence
+            episodes/erchuang-caitlin-long-20261225/long.mp4
+            episodes/erchuang-caitlin-long-20261225/thumbnail.jpg
+            episodes/erchuang-caitlin-long-20261225/evidence
