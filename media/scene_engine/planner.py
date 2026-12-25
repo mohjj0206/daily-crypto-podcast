@@ -1237,7 +1237,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 picked = None
                 if library is not None:
                     for item in list(library):
-                        if item.id not in used_ids:
+                        if item.id not in used_ids and item.id not in recent_ids:
                             picked = item
                             break
                 if picked is not None:
