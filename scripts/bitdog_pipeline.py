@@ -22,6 +22,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import os
 import re
 import shutil
@@ -44,6 +45,9 @@ SUB_FONT_SIZE, SUB_BOTTOM, SUB_MAX_WIDTH = 42, 36, 1120
 CREDIT_FONT_SIZE, CREDIT_MAX_WIDTH = 24, 1100
 FLAME_FONT_SIZE, FLAME_MAX_WIDTH = 72, 1160
 LOGO_CX, LOGO_CY, LOGO_R = 1232, 672, 34  # 右下小圓 logo，安全區完整不裁切
+SUB_SAFE_MAX_WIDTH = 1040  # 字幕安全寬：置中右緣 <=1160，避開 logo（x>=1198）
+SUB_ZONE_Y = (620, 692)  # 字幕專屬保留區（底部，避開主播臉/Credit）
+FLAME_MAX_RATIO = 0.25  # subtitle_mode=full 時火焰字只准關鍵幕
 SCENE_TYPES = {"host_full", "material_full", "material_static"}
 FORMAL_MIN_SEC, FORMAL_MAX_SEC = 900, 1200
 DYNAMIC_MIN_RATIO = 0.70
@@ -170,6 +174,53 @@ def host_clip_path(ep, name):
 
 
 # ---------------------------------------------------------------- 閘門（渲染前）
+def split_subtitles(text, max_chars=20):
+    """旁白切成單行字幕短句（依標點切、合併至 <=max_chars）。"""
+    parts = re.split(r"(?<=[。！？；：，、])", text)
+    out, cur = [], ""
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        while len(part) > max_chars:
+            if cur:
+                out.append(cur); cur = ""
+            out.append(part[:max_chars]); part = part[max_chars:]
+        if cur and len(cur) + len(part) > max_chars:
+            out.append(cur); cur = part
+        else:
+            cur += part
+    if cur:
+        out.append(cur)
+    return [re.sub(r"[。，、；：]+$", "", x.lstrip("。，、；：！？")) for x in out if x.strip("。，、；：！？")]
+
+
+def _box_overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def layout_boxes(credit, subtitle, flame):
+    """回傳各元素 bbox (x0,y0,x1,y1)，供遮擋檢查（字幕最上層、專屬保留區）。"""
+    boxes = {"logo": (LOGO_CX - LOGO_R, LOGO_CY - LOGO_R,
+                      LOGO_CX + LOGO_R, LOGO_CY + LOGO_R)}
+    if credit:
+        cf = _font(FONT_CANDIDATES, CREDIT_FONT_SIZE)
+        boxes["credit"] = (10, 8, 10 + cf.getlength(credit), 8 + CREDIT_FONT_SIZE)
+    if flame:
+        ff = _font(FONTB_CANDIDATES, FLAME_FONT_SIZE)
+        w = ff.getlength(flame)
+        x = min((W - w) / 2, LOGO_CX - LOGO_R - 10 - w)  # 右緣避開 logo
+        y = H - SUB_BOTTOM - 84
+        boxes["flame"] = (x, y, x + w, y + FLAME_FONT_SIZE)
+    if subtitle:
+        sf = sub_font()
+        w = sf.getlength(subtitle)
+        x = (W - w) / 2
+        y = H - SUB_BOTTOM - SUB_FONT_SIZE - 8
+        boxes["subtitle"] = (x, y, x + w, y + SUB_FONT_SIZE)
+    return boxes
+
+
 def _cn_numeral_hit(text):
     t = text
     for w in CN_NUM_ALLOW:
@@ -243,6 +294,38 @@ def validate(ep, check_files=True):
                 if h in seen_hash:
                     errors.append(f"幕{i} 素材內容與幕{seen_hash[h]} 相同（hash 重複）")
                 seen_hash[h] = i
+
+
+    if ep.get("subtitle_mode") == "full":
+        flame_scenes = [i for i, s in enumerate(scenes, 1) if s["flame"]]
+        if len(flame_scenes) > max(1, int(len(scenes) * FLAME_MAX_RATIO)):
+            errors.append(f"火焰字幕數 {len(flame_scenes)} 超過關鍵幕上限 "
+                          f"{FLAME_MAX_RATIO:.0%}（全程字幕模式火焰字只准關鍵幕）")
+        for i, s in enumerate(scenes, 1):
+            credit = s["credit"] if s["type"] != "host_full" else ""
+            if s["flame"]:
+                boxes = layout_boxes(credit, None, s["flame"])
+                for other in ("logo", "credit"):
+                    if other in boxes and _box_overlap(boxes["flame"], boxes[other]):
+                        errors.append(f"幕{i} 火焰字與 {other} 座標重疊（遮擋）")
+                continue
+            pieces = []
+            for c in s["chunks"]:
+                pieces += [c["subtitle"]] if c["subtitle"] else split_subtitles(c["narration"])
+            if not pieces:
+                errors.append(f"幕{i} 全程字幕模式缺字幕（無火焰字也無字幕）")
+            for piece in pieces:
+                boxes = layout_boxes(credit, piece, None)
+                sb = boxes["subtitle"]
+                if sb[2] - sb[0] > SUB_SAFE_MAX_WIDTH:
+                    errors.append(f"幕{i} 字幕過寬 {sb[2]-sb[0]:.0f}px>{SUB_SAFE_MAX_WIDTH}（避開 logo）：{piece}")
+                if not (SUB_ZONE_Y[0] <= sb[1] and sb[3] <= SUB_ZONE_Y[1]):
+                    errors.append(f"幕{i} 字幕超出專屬保留區 {SUB_ZONE_Y}：{piece}")
+                for other in ("logo", "credit"):
+                    if other in boxes and _box_overlap(sb, boxes[other]):
+                        errors.append(f"幕{i} 字幕與 {other} 座標重疊（遮擋）：{piece}")
+                if piece and piece[0] in LINE_START_PUNCT:
+                    errors.append(f"幕{i} 字幕行首標點：{piece}")
 
     total_chars = 0
     subscribe_mentions = 0
@@ -324,6 +407,9 @@ def validate(ep, check_files=True):
         "dynamic_ratio_scenes": round(len(dyn) / len(mat), 4) if mat else 0,
         "narration_chars": total_chars, "estimated_seconds": round(est_sec, 1),
         "subscribe_mentions": subscribe_mentions,
+        "subtitle_mode": ep.get("subtitle_mode"),
+        "flame_scenes": sum(1 for s in scenes if s["flame"]),
+        "subtitle_scenes": sum(1 for s in scenes if not s["flame"]),
     }
     return errors, warnings, stats
 
@@ -524,25 +610,7 @@ def group_chunks(chunks, max_chars):
 def make_overlay(path, credit, subtitle, flame, logo_image=None):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    if credit:
-        size = CREDIT_FONT_SIZE
-        cf = _font(FONT_CANDIDATES, size)
-        while cf.getlength(credit) > CREDIT_MAX_WIDTH and size > 16:
-            size -= 2
-            cf = _font(FONT_CANDIDATES, size)
-        d.text((10, 8), credit, font=cf, fill="white", stroke_width=2, stroke_fill="black")
-    if flame:
-        ff = _font(FONTB_CANDIDATES, FLAME_FONT_SIZE)
-        x = (W - ff.getlength(flame)) / 2
-        d.text((x, H - SUB_BOTTOM - 84), flame, font=ff, fill=(255, 190, 0),
-               stroke_width=8, stroke_fill=(160, 30, 0))
-    elif subtitle:
-        sf = sub_font()
-        x = (W - sf.getlength(subtitle)) / 2
-        y = H - SUB_BOTTOM - SUB_FONT_SIZE - 8
-        assert y >= 560, "字幕超出底部保留區"
-        d.text((x, y), subtitle, font=sf, fill="white", stroke_width=3, stroke_fill="black")
-    # 右下小圓汪 logo
+    # 底層：右下小圓汪 logo（先畫，字幕/火焰字在最上層不被擋）
     if logo_image and Path(logo_image).exists():
         logo = Image.open(logo_image).convert("RGBA").resize((LOGO_R * 2, LOGO_R * 2))
         mask = Image.new("L", logo.size, 0)
@@ -556,17 +624,31 @@ def make_overlay(path, credit, subtitle, flame, logo_image=None):
         lf = _font(FONTB_CANDIDATES, 38)
         d.text((LOGO_CX - lf.getlength("汪") / 2, LOGO_CY - 27), "汪", font=lf,
                fill="white", stroke_width=2, stroke_fill=(160, 30, 0))
+    if credit:
+        size = CREDIT_FONT_SIZE
+        cf = _font(FONT_CANDIDATES, size)
+        while cf.getlength(credit) > CREDIT_MAX_WIDTH and size > 16:
+            size -= 2
+            cf = _font(FONT_CANDIDATES, size)
+        d.text((10, 8), credit, font=cf, fill="white", stroke_width=2, stroke_fill="black")
+    # 最上層：火焰字（關鍵幕取代字幕）或字幕（白字黑描邊、底部置中單行、專屬保留區）
+    if flame:
+        ff = _font(FONTB_CANDIDATES, FLAME_FONT_SIZE)
+        w = ff.getlength(flame)
+        x = min((W - w) / 2, LOGO_CX - LOGO_R - 10 - w)
+        d.text((x, H - SUB_BOTTOM - 84), flame, font=ff, fill=(255, 190, 0),
+               stroke_width=8, stroke_fill=(160, 30, 0))
+    elif subtitle:
+        size = SUB_FONT_SIZE
+        sf = _font(FONTB_CANDIDATES, size)
+        while sf.getlength(subtitle) > SUB_SAFE_MAX_WIDTH and size > 28:
+            size -= 2
+            sf = _font(FONTB_CANDIDATES, size)
+        x = (W - sf.getlength(subtitle)) / 2
+        y = H - SUB_BOTTOM - SUB_FONT_SIZE - 8
+        assert SUB_ZONE_Y[0] <= y and y + SUB_FONT_SIZE <= SUB_ZONE_Y[1], "字幕超出專屬保留區"
+        d.text((x, y), subtitle, font=sf, fill="white", stroke_width=3, stroke_fill="black")
     img.save(path)
-
-
-# 素材下載限流：Wikimedia 對並發大檔下載回 429（2026-12-25 EP01 首跑
-# run 51722766115，4 workers 同時抓 upload.wikimedia.org 被擋）。
-# 最多 2 並發 + 429/5xx 退避重試（尊重 Retry-After），UA 依 Wikimedia
-# 政策帶工具名與聯絡頁。
-_DOWNLOAD_SEM = threading.Semaphore(2)
-_DOWNLOAD_UA = ("MeowWoofCrypto-bitdog/1.0 "
-                "(https://www.youtube.com/@MeowWoofCrypto) python-urllib")
-
 
 def fetch_material(scene, download_dir: Path):
     """material.url 時下載到 cache（正式集素材不進 git，workflow 內抓取）。"""
@@ -641,7 +723,17 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         acc = t
         for c, wgt in zip(group, weights):
             span = speech_dur * wgt / sum(weights)
-            windows.append((c["subtitle"], acc, acc + span + (0.25 if c is group[-1] else 0)))
+            tail = 0.25 if c is group[-1] else 0
+            if ep.get("subtitle_mode") == "full" and not scene["flame"] and not c["subtitle"]:
+                pieces = split_subtitles(c["narration"]) or [None]
+                pw = [max(len(x or ""), 1) for x in pieces]
+                pacc = acc
+                for pi, piece in enumerate(pieces):
+                    pspan = span * pw[pi] / sum(pw)
+                    windows.append((piece, pacc, pacc + pspan + (tail if pi == len(pieces) - 1 else 0)))
+                    pacc += pspan
+            else:
+                windows.append((c["subtitle"], acc, acc + span + tail))
             acc += span
         t += total_dur
     scene_dur = t
