@@ -1,0 +1,26 @@
+name: Playlist Create And Add
+on:
+  workflow_dispatch:
+    inputs:
+      playlist_title: {required: true, type: string}
+      video_id: {required: true, type: string}
+jobs:
+  create:
+    runs-on: ubuntu-24.04
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements-youtube.txt
+      - env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PLAYLIST_TITLE: ${{ inputs.playlist_title }}
+          YT_VIDEO_ID: ${{ inputs.video_id }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/playlist_create_add.py
+      - uses: actions/upload-artifact@v4
+        with: {name: playlist-result, path: playlist_result.json}
