@@ -1,0 +1,19 @@
+name: Azure TTS BTC Rebound Shorts 2026-12-25
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthesize Azure HsiaoChen
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python scripts/azure_btc_rebound_20261225.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btc-rebound-azure-audio
+          path: azure_out/
