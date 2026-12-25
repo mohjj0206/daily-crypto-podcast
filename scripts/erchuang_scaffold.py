@@ -3,6 +3,23 @@
 import json, os, sys
 LAYOUTS = {"A": "訪談全幅+底部評論穿插", "B": "以太喵右下角小隻評論+背景素材", "C": "圖卡數字(低頻)"}
 SUBTITLE_FONT_FLOOR = {"SubOrig": 58, "SubCmt": 56}  # 1280x720 手機可讀下限 (Mo 2026-12-24 23:03)
+# Mo 2026-12-25 08:22: 評論字幕下方全寬置中, 只避開右下角以太喵, 不得限制中左窄框
+# 舊值 MarginL=40/MarginR=360 把字幕框壓成 40..920 (中心480) 是中偏左根因
+SUBTITLE_LAYOUT = {"play_res_x": 1280, "play_res_y": 720, "alignment": 2,
+                   "margin_l": 48, "margin_r": 48, "margin_v": 28,
+                   "cat_overlay": {"x": 992, "y": 340, "w": 260, "h": 260}}
+def validate_subtitle_layout(layout=None):
+    lay = layout or SUBTITLE_LAYOUT
+    box_w = lay["play_res_x"] - lay["margin_l"] - lay["margin_r"]
+    center = lay["margin_l"] + box_w / 2
+    assert lay["alignment"] == 2, "字幕須下方置中 alignment=2"
+    assert lay["margin_l"] <= 64 and lay["margin_r"] <= 64, "字幕左右邊距不得把框壓成窄框"
+    assert box_w >= 1152, f"字幕框寬 {box_w} < 1152, 非全寬"
+    assert center == lay["play_res_x"] / 2, f"字幕中心 {center} 非畫面中心"
+    cat = lay["cat_overlay"]
+    sub_top = lay["play_res_y"] - lay["margin_v"] - 67  # 56px 字級單行高約67
+    assert cat["y"] + cat["h"] <= sub_top, "以太喵底邊須在字幕帶上方, 不得遮字幕"
+    return True
 def validate_scenes(scenes):
     assert scenes and str(scenes[0][2]).startswith("開場"), "開場說明必填: 第一幕 chapter 須以開場開頭"
     assert str(scenes[-1][2]).startswith("結尾"), "結尾必填: 最後一幕 chapter 須以結尾開頭"
@@ -35,6 +52,7 @@ def scaffold(spec, out_root="episodes"):
     validate_scenes(spec["scenes"])
     _fonts = spec.get("subtitle_fonts") or SUBTITLE_FONT_FLOOR
     assert all(_fonts.get(k, 0) >= v for k, v in SUBTITLE_FONT_FLOOR.items()), "字幕字級低於下限"
+    validate_subtitle_layout(spec.get("subtitle_layout"))
     kinds = [s[1] for s in spec["scenes"]]
     assert kinds.count("I") >= 3, "訪談須多段貫穿"
     _iv=spec.get("interview_seconds"); _tot=spec.get("total_seconds")
