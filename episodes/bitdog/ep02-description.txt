@@ -1,0 +1,23 @@
+2016年，有人從交易所Bitfinex偷走119,754顆比特幣。五年多後，美國政府追回約95,000顆。可是自稱「華爾街鱷魚」的饒舌歌手Heather Morgan，最後只判18個月；她的丈夫Ilya Lichtenstein判60個月。金額和刑期為什麼不成比例？答案藏在角色分工、合作減刑，還有私鑰被找到的那一刻。
+
+本集重點：2016年2,000多筆未授權交易與36.067%客戶分攤損失、五年洗錢手法（假身分、暗網、混幣、跨鏈跳躍、金幣埋藏）、2022年曼哈頓逮捕與私鑰檔案、2023年認罪、檢方建議18個月與60個月的理由，以及託管與私鑰保管教訓。
+
+數字口徑：119,754顆與2,000多筆交易採美國司法部法院文件口徑；追回採司法部官方約數約95,000顆（扣押時約36億美元），逮捕後另扣押約4.75億美元相關資產；2016年約7,200萬美元與2022年約45億美元為不同時間點估值，不可混算。Morgan起初不知來源、較低層級參與者等說法為檢方與量刑報導口徑，律師與法官說法在片中分開表述。
+
+畫面說明：標示「示意」的畫面為同類場景示意，非涉案人物、非Morgan的饒舌MV、非Bitfinex或本案法庭實拍；饒舌舞台、交易所、法院、紐約等畫面均為授權示意素材。逐幕作者與授權見畫面左上Credit。
+
+資料來源：
+[S1] 美國司法部，Lichtenstein判刑公告 https://www.justice.gov/usao-dc/pr/bitfinex-hacker-sentenced-money-laundering-conspiracy-involving-billions-stolen
+[S2] 美國司法部，2023年認罪公告 https://www.justice.gov/archives/opa/pr/bitfinex-hacker-and-wife-plead-guilty-money-laundering-conspiracy-involving-billions
+[S3] 美國司法部，2022年逮捕公告 https://www.justice.gov/archives/opa/pr/two-arrested-alleged-conspiracy-launder-45-billion-stolen-cryptocurrency
+[S4] CoinDesk，2024-11-18，Morgan判18個月 https://www.coindesk.com/policy/2024/11/18/bitfinex-hack-launderer-heather-razzlekhan-morgan-sentenced-to-18-months-in-prison
+[S5] Bloomberg經Moneyweb轉載，Morgan量刑報導 https://www.moneyweb.co.za/moneyweb-crypto/crocodile-of-wall-street-gets-18-months-in-crypto-case/
+[S6] Cointelegraph，Lichtenstein判5年與檢方建議理由 https://cointelegraph.com/news/bitfinex-hack-money-laundering-ilya-lichtenstein-sentenced
+[S7] South China Morning Post，Razzlekhan與Forbes撰稿人身分 https://www.scmp.com/news/world/united-states-canada/article/3166476/razzlekhan-and-dutch-us-couple-charged-laundering
+[S8] Reuters經Business Recorder轉載，2016年估值與36.067%分攤損失、BFX代幣 https://fp.brecorder.com/2016/08/2016080872914/
+[S9] 2022年聯邦起訴文件事實陳述（CourtListener存檔） https://storage.courtlistener.com/recap/gov.uscourts.dcd.239932/gov.uscourts.dcd.239932.1.1_1.pdf
+[S10] Cointelegraph，檢方請求Morgan判18個月的理由 https://Cointelegraph.Com/news/feds-ask-18-months-jail-bitfinex-hacker-heather-morgan-razzlekhan
+
+免責聲明：本集為公開資料整理與評論，不構成投資、法律或保管建議。案件數字與刑期以法院與司法部公開文件為準；追回資產的權利主張與處置須經法律程序，不代表已返還客戶或回到市場。自己保管資產前，請先確認私鑰備份、繼承與風險承擔方式。
+
+#比特幣 #Bitcoin #Bitfinex #Razzlekhan #華爾街鱷魚 #私鑰 #幣圈故事
