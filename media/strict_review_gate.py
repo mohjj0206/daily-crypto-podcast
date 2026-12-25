@@ -30,6 +30,12 @@ Shorts／日常生活 Shorts／老莫段）：
 3. QA not_checked 不得 publish：主片 production_quality_audit 核心
    維度 not_checked 永遠硬擋；非核心量測維度 not_checked 且無
    合格逐幕證據清單時同樣硬擋（scripts/orchestrator.py 接線）。
+4. 字幕完整呈現（Mo 2026-12-25 14:21-14:24，media/subtitle_gate.py）：
+   全程旁白字幕燒入同步、專屬保留區零遮擋、火焰字只准關鍵幕、
+   每 10 秒抽幀逐張核對字幕存在可讀零遮擋。strict_review_reasons
+   納入字幕理由（證據內嵌 subtitle_evidence 全查；一般 scene 清單
+   只查明確帶字幕欄位的幕）；bundle 公開複核字幕證據，缺證據
+   fail-closed 擋公開（教訓：比特汪 EP01 火焰字全幕擠掉字幕）。
 
 test_mode 預覽是「做審查用的片」，不是交付／公開：
 require_publish_ready 在 TEST_MODE 下只豁免證據清單缺失類理由
@@ -339,9 +345,41 @@ def internal_quality_gate(scenes) -> dict:
                 "action": "fix_internally_do_not_send"}
 
 
+def subtitle_gate_reasons_for(scenes=None, evidence=None,
+                              pipeline: str = "") -> list[str]:
+    """字幕閘門理由（Mo 2026-12-25，media/subtitle_gate.py）。
+
+    證據內嵌 subtitle_evidence 時全查（逐幕字幕／強調字占比／
+    保留區幾何／每 10 秒抽幀）；未內嵌時只查 scene 清單中明確
+    帶字幕欄位或幾何欄位的幕的實際缺陷，缺字幕證據本身由
+    bundle 公開複核 fail-closed（不公開驗收版先看片補證據，
+    比照逐幕證據清單的死結避免方式）。閘門壞掉 fail-closed。
+    """
+    try:
+        from media.subtitle_gate import (
+            emphasis_reasons, extract_subtitle_evidence,
+            geometry_reasons, subtitle_gate_reasons,
+            subtitle_text_reasons)
+        nested = extract_subtitle_evidence(evidence) \
+            if isinstance(evidence, dict) else None
+        if isinstance(nested, dict):
+            return subtitle_gate_reasons(nested, pipeline)
+        if isinstance(nested, str):
+            resolved = resolve_evidence(nested)
+            if isinstance(resolved, dict):
+                return subtitle_gate_reasons(resolved, pipeline)
+            return [f"subtitle_evidence_missing:字幕證據檔不存在或"
+                    f"無法解析：{nested}"]
+        return (subtitle_text_reasons(scenes, pipeline)
+                + emphasis_reasons(scenes, pipeline=pipeline)
+                + geometry_reasons(scenes, pipeline=pipeline))
+    except Exception as exc:  # fail-closed：檢查壞掉擋交付
+        return [f"subtitle_gate_error:{exc}"]
+
+
 def strict_review_reasons(*, scenes=None, evidence=None,
                           pipeline: str = "") -> list[str]:
-    """宣稱核對＋證據清單的全部理由。"""
+    """宣稱核對＋證據清單＋字幕閘門的全部理由。"""
     ev_scenes = evidence.get("scenes") if isinstance(evidence, dict) else None
     return (scene_claim_reasons(scenes, pipeline)
             + rationality_gate_reasons(scenes, pipeline)
@@ -349,6 +387,7 @@ def strict_review_reasons(*, scenes=None, evidence=None,
             + duplicate_on_screen_text_reasons(scenes, pipeline)
             + duplicate_asset_reasons(scenes, pipeline)
             + host_clip_gate_reasons(scenes, pipeline)
+            + subtitle_gate_reasons_for(scenes, evidence, pipeline)
             + duplicate_asset_reasons(ev_scenes, pipeline+"-evidence")
             + evidence_reasons(evidence))
 
@@ -364,8 +403,12 @@ def enforce_strict_review_gate(scenes=None, evidence=None, *,
         return reasons
     message = (f"[Strict Review Gate] {pipeline} 嚴格審查閘門未過："
                + "；".join(reasons))
+    # 字幕實際缺陷（無字幕／對位錯／火焰字全幕／遮擋／保留區外／
+    # 字級行數／抽幀核對未過）比照宣稱不符硬擋，含不公開驗收版；
+    # 只有缺字幕證據（subtitle_evidence_missing）是公開才擋，
+    # 驗收版先看片、補證據後再公開複核。
     claim_mismatch = any(
-        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text","rationality_","host_clip_","info_card_source_covered")) for reason in reasons)
+        reason.startswith(("claim_vs_visual_mismatch","duplicate_asset_in_video","internal_label_on_screen","duplicate_on_screen_text","rationality_","host_clip_","info_card_source_covered","subtitle_missing","subtitle_narration_mismatch","subtitle_emphasis_overuse","subtitle_outside_reserved_zone","subtitle_occluded","subtitle_font_too_small","subtitle_too_many_lines","subtitle_geometry","subtitle_frame_check","subtitle_evidence_incomplete","subtitle_gate_error")) for reason in reasons)
     if claim_mismatch or str(privacy or "").strip().lower() == "public":
         raise RuntimeError(message + "（擋交付／公開）")
     print(message + "（不公開驗收放行，公開前必須補證據清單）")
@@ -394,6 +437,27 @@ def bundle_block_reasons(bundle, privacy: str,
     reasons += duplicate_on_screen_text_reasons(scenes, "bundle")
     reasons += duplicate_asset_reasons(scenes, "bundle")
     reasons += host_clip_gate_reasons(scenes, "bundle")
+    # 字幕完整呈現公開複核（Mo 2026-12-25）：bundle 帶
+    # subtitle_evidence（dict 或路徑）或逐幕證據內嵌同名字段；
+    # 兩者皆無＝呼叫端未傳／舊產物，公開 fail-closed，不得假裝
+    # 字幕已核對。生產端記錄的 subtitle_gate_reasons 一併複核。
+    reasons += [str(r) for r in bundle.get("subtitle_gate_reasons") or []]
+    subtitle_evidence = resolve_evidence(
+        bundle.get("subtitle_evidence")
+        or bundle.get("subtitle_evidence_path"), base_dir)
+    if subtitle_evidence is None and isinstance(evidence, dict):
+        try:
+            from media.subtitle_gate import extract_subtitle_evidence
+            nested = extract_subtitle_evidence(evidence)
+        except Exception:
+            nested = None
+        subtitle_evidence = resolve_evidence(nested, base_dir) \
+            if nested is not None else None
+    try:
+        from media.subtitle_gate import subtitle_gate_reasons
+        reasons += subtitle_gate_reasons(subtitle_evidence, "bundle")
+    except Exception as exc:  # fail-closed
+        reasons.append(f"subtitle_gate_error:{exc}")
     return reasons
 
 # 同片素材不重複（Mo 2026-12-23 19:46 CST）：同一影片相同素材不得用兩次以上。

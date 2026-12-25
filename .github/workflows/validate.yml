@@ -129,6 +129,8 @@ jobs:
             media/short_strategy.py \
             media/visual_qa.py \
             media/strict_review_gate.py \
+            media/subtitle_gate.py \
+            scripts/frame_check_10s.py \
             media/emotional_reactions.py \
             media/storyboard.py \
             media/story_visual_query.py \
