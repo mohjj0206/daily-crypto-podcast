@@ -244,7 +244,7 @@ def _resolve_daily_broll_query(planned_item, title, body, layout, presentation):
 # 現價必須認中文寫法（劇本常寫「比特幣站回47,795美元」而非「BTC 47,795美元」），
 # 且要搜全部投影片（價格不一定在第 1 頁），不能只看 slides[0]。
 _SCRIPT_PRICE_RE = re.compile(
-    r"(?:BTC|比特幣|現價|站回|收回|報價|報收|來到)[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)",
+    r"(?:BTC|比特幣|現價|站回|收回|報價|報收|來到|現在|目前)[^0-9]{0,8}([\d,]+(?:\.\d+)?)\s*(?:美元|USD)",
     re.IGNORECASE,
 )
 _SCRIPT_PCT_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)\s*%")
