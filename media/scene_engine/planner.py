@@ -1224,6 +1224,35 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 f"={recent_n / total_n:.2f}>{_OVERLAP_MAX}:"
                 "no_non_recent_material")
 
+    # ---- 圖卡類型全刪（Mo 2026-12-25 09:33）----
+    # 柱圖/黃條chip/標籤線/價格條/大數字count-up 全部停用，
+    # 日報只用素材全幅＋字幕＋標題文字。chart/bignum 幕一律
+    # 轉素材幕；配不到就用未用過的庫存素材保底，絕不畫圖卡。
+    for scene in scenes:
+        if scene["scene_type"] in ("chart", "bignum"):
+            if not convert_to_material(scene, "cards_disabled_20261225",
+                                       allow_weak=True):
+                used_ids = {sc["asset_id"] for sc in scenes
+                            if sc.get("asset_id")}
+                picked = None
+                if library is not None:
+                    for item in list(library):
+                        if item.id not in used_ids:
+                            picked = item
+                            break
+                if picked is not None:
+                    from .library import Match as _Match
+                    assign_material(scene, _Match(item=picked, score=1,
+                                                  reasons=["cards_disabled_fallback"]),
+                                    "cards_disabled_20261225:fallback_material")
+                else:
+                    scene["needs_material"] = True
+                    violations.append(
+                        f"cards_disabled_no_material:scene{scene['index']}")
+        scene["overlay_techniques"] = []
+        scene["presentation"] = None
+        scene["presentation_spec"] = None
+
     # ---- 呈現輪替（Mo 2026-12-14 19:52；2026-12-15 全覆蓋）：
     # 所有 chart/bignum 幕都進輪替，含無 value 的降級文字卡（舊邏輯
     # 只給有 value 者，19 幕 presentation=None 反覆白底關鍵數字卡）。
@@ -1241,7 +1270,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         if is_section_start:
             section_no += 1
         prev_slide = slide_now or prev_slide
-        if scene["scene_type"] in ("chart", "bignum"):
+        if False and scene["scene_type"] in ("chart", "bignum"):
             spec = presentation_spec_for_scene(scene)
             # 情境提示（Mo 2026-12-15 驚艷手法進正式流程）：第一張
             # 卡幕數字衝擊、段落首幕段落標題、最後一張卡幕清單卡。
@@ -1323,10 +1352,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                 presentation_history or [], count=1,
                 used_this_episode=used_overlay[-3:],
                 scene=scene, spec=_spec_for_overlay)
-        scene["overlay_techniques"] = _overlay
+        scene["overlay_techniques"] = []  # 圖卡全刪 2026-12-25
         if scene.get("presentation"):
-            scene["presentation"]["overlay_techniques"] = _overlay
-        used_overlay.extend(_overlay)
+            scene["presentation"]["overlay_techniques"] = []
     card_scenes = [sc for sc in scenes
                    if sc["scene_type"] in ("chart", "bignum")]
     missing_pres = [sc["index"] for sc in card_scenes
