@@ -63,20 +63,19 @@
    "flame": "76,000客戶被欠加幣215,000,000"
   },
   {
-   "type": "material_full",
+   "type": "material_static",
    "material": {
-    "id": "File:Lockdown 21 Jaipur police deploy drones to survey the city.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6b/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm.720p.vp9.webm",
-    "credit": "Credit: The Times of India / Wikimedia Commons (CC BY 3.0)",
-    "start": 10,
-    "end": 24.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm",
-    "author": "The Times of India",
-    "license": "CC BY 3.0",
-    "duration_sec": 64.763,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm"
+    "id": "File:Jaipur-Hawa Mahal-Panoramic view-20131017.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Jaipur-Hawa_Mahal-Panoramic_view-20131017.jpg/1280px-Jaipur-Hawa_Mahal-Panoramic_view-20131017.jpg",
+    "credit": "Credit: Daniel VILLAFRUELA / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 12,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Jaipur-Hawa_Mahal-Panoramic_view-20131017.jpg",
+    "author": "Daniel VILLAFRUELA",
+    "license": "CC BY-SA 3.0",
+    "width": 7920,
+    "height": 3577,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Jaipur-Hawa_Mahal-Panoramic_view-20131017.jpg"
    },
    "chunks": [
     {
@@ -84,7 +83,7 @@
      "subtitle": null
     }
    ],
-   "claim": "印度齋浦爾空拍實景（警用無人機巡查畫面，非2018年當時畫面）｜來源 S1 S5 S11"
+   "claim": "印度齋浦爾風之宮殿Hawa Mahal實景照片（非2018年當時畫面）｜來源 S1 S5 S11"
   },
   {
    "type": "material_full",
@@ -315,8 +314,8 @@
     "id": "File:Sign-1014844, Dingle Peninsula, Co. Kerry, Ireland.webm",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0e/Sign-1014844%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.webm/Sign-1014844%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.webm.1080p.vp9.webm",
     "credit": "示意 Credit: Maoileann / Wikimedia Commons (CC BY-SA 4.0)",
-    "start": 3,
-    "end": 18.6,
+    "start": 0,
+    "end": 17.9,
     "source_page": "https://commons.wikimedia.org/wiki/File:Sign-1014844,_Dingle_Peninsula,_Co._Kerry,_Ireland.webm",
     "author": "Maoileann",
     "license": "CC BY-SA 4.0",
