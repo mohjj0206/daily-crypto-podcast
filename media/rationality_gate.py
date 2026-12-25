@@ -417,3 +417,35 @@ def internal_quality_gate(scenes) -> dict:
             "send_to_mo": passed, "publish": False,
             "action": "send_unlisted_to_mo" if passed
             else "fix_internally_do_not_send"}
+
+# ── 圖卡類型全刪（Mo 2026-12-25 09:33）────────────────────────
+# 重做版仍無意義：三行比特幣價格溢出框、黃條、沙漏標籤線、
+# 礦機價格條、Solana 大數字配瑞波字幕。Mo 明令這幾種圖卡類型
+# 全部刪掉停用，日報只用素材全幅＋字幕＋標題文字。
+DISABLED_CARD_TYPES = frozenset({
+    "column_compare", "bar_compare", "candlestick", "line_trend",
+    "share_bar", "pie_chart", "donut_share", "waterfall",
+    "area_stack", "scatter", "radar", "funnel", "heatmap_tiles",
+    "index_gauge", "gauge_arc", "thermometer", "progress_ring",
+    "price_change", "number_impact", "bignum", "chart",
+    "chip", "callout", "label_line", "price_bar", "count_up",
+    "vs_cards", "card_array", "ranking_list", "milestone_steps",
+    "timeline_events", "checklist", "three_box", "quote_card",
+})
+
+def strip_disabled_cards(scenes):
+    """停用清單落地：清掉 overlay/presentation，圖卡幕標記待轉素材。
+
+    回傳被清掉的幕數。planner 負責把 chart/bignum 轉素材幕；
+    renderer 再呼叫一次確保 fallback 路徑也不漏。
+    """
+    stripped = 0
+    for scene in scenes or []:
+        if scene.get("overlay_techniques") or scene.get("presentation"):
+            stripped += 1
+        scene["overlay_techniques"] = []
+        scene["presentation"] = None
+        scene["presentation_spec"] = None
+        if scene.get("scene_type") in ("chart", "bignum"):
+            scene["needs_material"] = True
+    return stripped
