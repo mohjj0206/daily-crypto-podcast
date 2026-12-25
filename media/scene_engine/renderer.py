@@ -689,6 +689,11 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
             asset["subject_box"] = [sb.get("x0"), sb.get("y0"),
                                     sb.get("x1"), sb.get("y1")] \
                 if sb.get("x0") is not None else None
+    # 標題位置輪替（2026-12-26）：圖卡全刪後版型只剩素材＋標題，
+    # 無安全約束幕標題左右換邊，避免整集 photo_tl/video_tl 被
+    # 版型多樣性閘門擋下；有安全標記/主體框的幕不輪替。
+    _text_sides = compose.plan_preferred_text_sides(scenes)
+    print(f"[SceneEngine] 標題位置輪替：{_text_sides}")
     plan_check = verify.check_scene_plan(scenes)
     # 正式產出三斷言（Mo 2026-12-16）：覆蓋率 100%、照片佔比上限、
     # planner violations 擋公開。理由隨回傳值交 build_and_upload
