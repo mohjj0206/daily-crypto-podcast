@@ -1170,20 +1170,18 @@
    "flame": "117,000英鎊訴訟費"
   },
   {
-   "type": "material_full",
+   "type": "material_static",
    "material": {
-    "id": "File:Disconnect - Shortfilm on Social Media.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/19/Disconnect_-_Shortfilm_on_Social_Media.webm/Disconnect_-_Shortfilm_on_Social_Media.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Yoghurt Man / Wikimedia Commons (CC BY-SA 4.0)",
-    "start": 20,
-    "end": 33.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Disconnect_-_Shortfilm_on_Social_Media.webm",
-    "author": "Yoghurt Man",
-    "license": "CC BY-SA 4.0",
-    "duration_sec": 133.7,
-    "width": 960,
-    "height": 540,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Disconnect_-_Shortfilm_on_Social_Media.webm"
+    "id": "File:Scrolling on phone.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Scrolling_on_phone.jpg",
+    "credit": "示意 Credit: Japanexperterna.se / Wikimedia Commons (CC BY-SA)",
+    "start": 0,
+    "end": 18,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Scrolling_on_phone.jpg",
+    "author": "Japanexperterna.se",
+    "license": "CC BY-SA",
+    "width": 1024,
+    "height": 576
    },
    "chunks": [
     {
@@ -1195,7 +1193,7 @@
      "subtitle": null
     }
    ],
-   "claim": "社群媒體示意公開宣布放棄挖掘｜來源 S10 S11",
+   "claim": "滑手機看消息示意公開宣布放棄挖掘，非本人畫面｜來源 S10 S11",
    "flame": "2025年8月：不再挖了"
   },
   {
