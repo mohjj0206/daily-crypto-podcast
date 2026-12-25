@@ -324,8 +324,8 @@
     "id": "File:First National Bank Mayfield CCTV.webm",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/First_National_Bank_Mayfield_CCTV.webm/First_National_Bank_Mayfield_CCTV.webm.480p.vp9.webm",
     "credit": "示意 Credit: First National Bank (Mayfield, Kentucky) / Wikimedia Commons (Public domain)",
-    "start": 5,
-    "end": 23.7,
+    "start": 20,
+    "end": 38.7,
     "source_page": "https://commons.wikimedia.org/wiki/File:First_National_Bank_Mayfield_CCTV.webm",
     "author": "First National Bank (Mayfield, Kentucky)",
     "license": "Public domain",
@@ -421,18 +421,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Business Meeting with Singtel (Singapore) of Philippines President Bongbong Marcos – 15 July 2026.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Philippine Government - Radio Television M / Wikimedia Commons (Public domain)",
-    "start": 5,
-    "end": 22.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Business_Meeting_with_Singtel_(Singapore)_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm",
-    "author": "Philippine Government - Radio Television Malacañang",
-    "license": "Public domain",
-    "duration_sec": 31.221,
-    "width": 1920,
+    "id": "File:Wiki Loves Folklore 2025 Online Meeting Persian.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm.480p.vp9.webm",
+    "credit": "示意 Credit: WASP-Outis / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 120,
+    "end": 137.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm",
+    "author": "WASP-Outis",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 975.191,
+    "width": 2001,
     "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm"
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm"
    },
    "chunks": [
     {
@@ -440,7 +440,7 @@
      "subtitle": null
     }
    ],
-   "claim": "商務會議畫面示意行銷公司工作，非SalesFolk實拍｜來源 S5 S7",
+   "claim": "線上會議畫面示意行銷公司工作，非SalesFolk實拍｜來源 S5 S7",
    "flame": "她經營行銷公司"
   },
   {
@@ -1099,20 +1099,20 @@
    "flame": "偷得到，不等於藏得住"
   },
   {
-   "type": "material_full",
+   "type": "material_static",
    "material": {
-    "id": "File:N. Cruz court hearing in Florida, February 2018.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
-    "credit": "示意 Credit: County of Broward, State of Florida / Wikimedia Commons (Public domain)",
-    "start": 30,
-    "end": 47.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
-    "author": "County of Broward, State of Florida",
-    "license": "Public domain",
-    "duration_sec": 181.5,
-    "width": 640,
-    "height": 360,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm"
+    "id": "File:Cardiff Crown Court.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Cardiff_Crown_Court.JPG/1280px-Cardiff_Crown_Court.JPG",
+    "credit": "示意 Credit: Ham / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 17.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cardiff_Crown_Court.JPG",
+    "author": "Ham",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 4022,
+    "height": 3216,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Cardiff_Crown_Court.JPG"
    },
    "chunks": [
     {
@@ -1120,7 +1120,7 @@
      "subtitle": null
     }
    ],
-   "claim": "法庭聽證畫面示意認罪程序，非本案庭審｜來源 S1 S2 S6",
+   "claim": "法院建築照片，認罪程序示意，非本案法院｜來源 S1 S2 S6",
    "flame": "2023年8月3日，兩人認罪"
   },
   {
@@ -1251,18 +1251,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Attorneys argue public access to murder suspect Tyler Robinson’s court hearings.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm.480p.vp9.webm",
-    "credit": "示意 Credit: KSL News Utah / Wikimedia Commons (CC BY 3.0)",
+    "id": "File:Trial of Hamid Noury - VOA report from the appeal court's opening (2023-01-11).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: VOA Farsi / Wikimedia Commons (Public domain)",
     "start": 30,
     "end": 46.8,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm",
-    "author": "KSL News Utah",
-    "license": "CC BY 3.0",
-    "duration_sec": 170.976,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_(2023-01-11).webm",
+    "author": "VOA Farsi",
+    "license": "Public domain",
+    "duration_sec": 234.621,
     "width": 1920,
     "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm"
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm"
    },
    "chunks": [
     {
@@ -1270,24 +1270,24 @@
      "subtitle": null
     }
    ],
-   "claim": "律師法庭陳述示意辯方主張，非本案庭審｜來源 S5 S10",
+   "claim": "法庭審理畫面示意辯方主張，非本案庭審｜來源 S5 S10",
    "flame": "律師：她是在丈夫指示下有限參與"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "File:Court Scale Green Screen.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Court_Scale_Green_Screen.webm/Court_Scale_Green_Screen.webm.720p.vp9.webm",
-    "credit": "示意 Credit: HD Green Screen HD Green Screen / Wikimedia Commons (CC BY 3.0)",
-    "start": 5,
-    "end": 20.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Court_Scale_Green_Screen.webm",
-    "author": "HD Green Screen HD Green Screen",
-    "license": "CC BY 3.0",
-    "duration_sec": 29.996000000000002,
+    "id": "File:Senator Judge Lito Lapid during the Impeachment Trial of Vice President Sara Duterte - 15 September 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Senate of the Phil / Wikimedia Commons (Public domain)",
+    "start": 60,
+    "end": 75.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm",
+    "author": "Philippine Government - Senate of the Philippines",
+    "license": "Public domain",
+    "duration_sec": 197.04,
     "width": 1920,
     "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Court_Scale_Green_Screen.webm"
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm"
    },
    "chunks": [
     {
@@ -1295,7 +1295,7 @@
      "subtitle": null
     }
    ],
-   "claim": "法庭天秤示意法官量刑判斷，非本案法官｜來源 S5",
+   "claim": "法官主持庭審示意量刑判斷，非本案法官｜來源 S5",
    "flame": "法官：行為是故意的"
   },
   {
@@ -1451,18 +1451,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:EU Health and Food Safety - Audit and Non-Audit work explained.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm.720p.vp9.webm",
-    "credit": "示意 Credit: European Commission / Wikimedia Commons (CC BY 3.0)",
+    "id": "File:Spreadsheet tricks for evaluating and updating large sets of Wikimedia content - a tale of Google, ORES and Wikidata — Lightning Talks — Wikimania 2017 in Montréal, Canada.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm.480p.vp9.webm",
+    "credit": "示意 Credit: User:Fuzheado through his YouTube channel / Wikimedia Commons (CC BY 3.0)",
     "start": 30,
     "end": 47.2,
-    "source_page": "https://commons.wikimedia.org/wiki/File:EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm",
-    "author": "European Commission",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google,_ORES_and_Wikidata_—_Lightning_Talks_—_Wikimania_2017_in_Montréal,_Canada.webm",
+    "author": "User:Fuzheado through his YouTube channel",
     "license": "CC BY 3.0",
-    "duration_sec": 153.654,
-    "width": 1280,
-    "height": 720,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm"
+    "duration_sec": 395.02,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm"
    },
    "chunks": [
     {
@@ -1470,7 +1470,7 @@
      "subtitle": null
     }
    ],
-   "claim": "查核工作畫面示意儲備與負債查核，非涉案帳目",
+   "claim": "試算表查核畫面示意儲備與負債查核，非涉案帳目",
    "flame": "儲備證明要連負債一起看"
   },
   {
@@ -1504,8 +1504,8 @@
     "id": "File:B-roll- US, Tunisia conduct forensic training during African Lion 2026 (1003820).webm",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm.480p.vp9.webm",
     "credit": "示意 Credit: U.S. Army video by Capt. Joseph Proctor / Wikimedia Commons (Public domain)",
-    "start": 5,
-    "end": 19.5,
+    "start": 20,
+    "end": 34.5,
     "source_page": "https://commons.wikimedia.org/wiki/File:B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_(1003820).webm",
     "author": "U.S. Army video by Capt. Joseph Proctor",
     "license": "Public domain",
@@ -1551,18 +1551,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Venezuelans queuing at banks in Caracas.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm/Venezuelans_queuing_at_banks_in_Caracas.webm.360p.mpeg4.mov",
-    "credit": "示意 Credit: VOA / Wikimedia Commons (Public domain)",
+    "id": "File:Queue à la Banque de France - AI111432.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Sauvageot Camille / Wikimedia Commons (CC BY-SA 4.0)",
     "start": 20,
     "end": 38.3,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Venezuelans_queuing_at_banks_in_Caracas.webm",
-    "author": "VOA",
-    "license": "Public domain",
-    "duration_sec": 126.324,
-    "width": 640,
-    "height": 360,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm"
+    "source_page": "https://commons.wikimedia.org/wiki/File:Queue_à_la_Banque_de_France_-_AI111432.webm",
+    "author": "Sauvageot Camille",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 86.528,
+    "width": 768,
+    "height": 576,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm"
    },
    "chunks": [
     {
