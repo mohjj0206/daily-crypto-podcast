@@ -91,5 +91,11 @@
     "combos": [
       "layout:data_card_center/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-26T071410",
+    "combos": [
+      "layout:vs_split/shorts"
+    ]
   }
 ]
