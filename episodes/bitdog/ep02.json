@@ -270,7 +270,7 @@
     "url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/720p.mp4",
     "credit": "示意 Credit: Coverr (Coverr License)",
     "start": 0,
-    "end": 17.5,
+    "end": 17.6,
     "source_page": "https://coverr.co/videos/extreme-close-up-of-coins-falling-qtf9lwl5ni",
     "author": "Coverr contributor（Coverr平台）",
     "license": "Coverr License（免費商用，免標示；本集仍標示）",
@@ -281,7 +281,7 @@
    },
    "chunks": [
     {
-     "narration": "Bitfinex沒有立刻倒下。它把損失分攤到所有客戶帳戶，每個帳戶扣36.067%，再發BFX代幣記錄欠客戶多少。沒被偷的人，也一起承擔了這場災難。這叫分攤損失：平台先活下來，客戶先吞下折扣。",
+     "narration": "Bitfinex沒有立刻倒下。它把損失分攤到所有客戶帳戶，每個帳戶扣36.067%，再發BFX代幣記錄欠客戶多少。沒被偷的人，也一起承擔了這場災難。分攤損失，就是這樣。",
      "subtitle": null
     }
    ],
@@ -318,7 +318,7 @@
     "id": "File:First National Bank Mayfield CCTV.webm",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/First_National_Bank_Mayfield_CCTV.webm/First_National_Bank_Mayfield_CCTV.webm.480p.vp9.webm",
     "credit": "示意 Credit: First National Bank (Mayfield, Kentucky) / Wikimedia Commons (Public domain)",
-    "start": 20,
+    "start": 16.5,
     "end": 38.7,
     "source_page": "https://commons.wikimedia.org/wiki/File:First_National_Bank_Mayfield_CCTV.webm",
     "author": "First National Bank (Mayfield, Kentucky)",
@@ -594,8 +594,8 @@
     "id": "Coverr:4twPoDmGBs A guy working on a PC",
     "url": "https://cdn.coverr.co/videos/coverr-a-guy-working-on-a-pc-18/720p.mp4",
     "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 18.3,
+    "start": 0.5,
+    "end": 18.5,
     "source_page": "https://coverr.co/videos/a-guy-working-on-a-pc-4twpodmgbs",
     "author": "Coverr contributor（Coverr平台）",
     "license": "Coverr License（免費商用，免標示；本集仍標示）",
@@ -606,7 +606,7 @@
    },
    "chunks": [
     {
-     "narration": "剩下94,000多顆大多躺在原錢包裡，並不代表沒人注意。比特幣地址公開，任何人都能看餘額和轉出紀錄。錢越久不動，越像一座被標記的金山，搬動時立刻有人發現。地址公開，代表追蹤的人不用入侵，只要耐心看。",
+     "narration": "剩下94,000多顆大多躺在原錢包裡，並不代表沒人注意。比特幣地址公開，任何人都能看餘額和轉出紀錄。錢越久不動，越像一座被標記的金山，搬動時立刻有人發現。追蹤的人只要耐心看。",
      "subtitle": null
     }
    ],
@@ -643,7 +643,7 @@
     "url": "https://cdn.coverr.co/videos/coverr-a-man-looking-at-his-phone-in-his-home-late-at-night-631/720p.mp4",
     "credit": "示意 Credit: Coverr (Coverr License)",
     "start": 0,
-    "end": 15.0,
+    "end": 15.3,
     "source_page": "https://coverr.co/videos/a-man-looking-at-his-phone-in-his-home-late-at-night-d7asxhulmu",
     "author": "Coverr contributor（Coverr平台）",
     "license": "Coverr License（免費商用，免標示；本集仍標示）",
@@ -654,7 +654,7 @@
    },
    "chunks": [
     {
-     "narration": "資金還進出暗網市場和多家加密貨幣交易所，存進去再提領出來。司法部說，這種做法會切斷資金流，讓交易歷史變得破碎，追起來更困難。進去再出來，表面上來源就換了一個名字。",
+     "narration": "資金還進出暗網市場和多家加密貨幣交易所，存進去再提領出來。司法部說，這種做法會切斷資金流，讓交易歷史變得破碎，追起來更困難。來源表面上就換了名字。",
      "subtitle": null
     }
    ],
@@ -1481,7 +1481,7 @@
     "url": "https://cdn.coverr.co/videos/coverr-a-screen-showing-financial-analysis-of-a-cryptocurrency-3490/720p.mp4",
     "credit": "示意 Credit: Coverr (Coverr License)",
     "start": 0,
-    "end": 16.0,
+    "end": 16.8,
     "source_page": "https://coverr.co/videos/a-screen-showing-financial-analysis-of-a-cryptocurrency-9fto6dpno2",
     "author": "Coverr contributor（Coverr平台）",
     "license": "Coverr License（免費商用，免標示；本集仍標示）",
@@ -1492,7 +1492,7 @@
    },
    "chunks": [
     {
-     "narration": "這案子也讓鏈上分析變成執法和交易所風控的核心工具。以前大家以為比特幣匿名，現在更準確的說法是化名：地址沒有名字，但行為模式會替你自我介紹。化名和匿名，差的就是行為模式這一層。",
+     "narration": "這案子也讓鏈上分析變成執法和交易所風控的核心工具。以前大家以為比特幣匿名，現在更準確的說法是化名：地址沒有名字，但行為模式會替你自我介紹。差的就是行為模式。",
      "subtitle": null
     }
    ],
