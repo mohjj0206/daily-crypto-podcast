@@ -67,5 +67,11 @@
     "combos": [
       "layout:vs_split/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-25T085523",
+    "combos": [
+      "layout:ranking_stack/shorts"
+    ]
   }
 ]

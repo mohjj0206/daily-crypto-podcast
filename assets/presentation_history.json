@@ -168,7 +168,36 @@
     "combos": [
       "number_impact/full",
       "section_title/top_title_bottom_chart",
-      "candlestick/grok_long_panel"
+      "candlestick/grok_long_panel",
+      "v2_evidence_board/overlay",
+      "v2_lipsync_blink_ring/overlay",
+      "v2_wordboundary_highlight/overlay",
+      "table_crop_circle/overlay",
+      "full_frame_material/overlay",
+      "v2_banter_listener_badge/overlay",
+      "v2_chapter_rail/overlay",
+      "v2_fear_gauge/overlay",
+      "v2_canvas_30fps_scene/overlay",
+      "indicator_big_title/overlay",
+      "v2_editorial_callout/overlay",
+      "storyboard_alignment/overlay",
+      "host_window_punchin/overlay",
+      "frameless_fullbleed/overlay",
+      "speaking_ring_anchor/overlay",
+      "cinematic_fullbleed_broll/overlay",
+      "v2_lipsync_blink_ring/overlay",
+      "v2_wordboundary_highlight/overlay",
+      "fixed_subtitle_sync/overlay",
+      "full_frame_material/overlay",
+      "v2_banter_listener_badge/overlay",
+      "v2_chapter_rail/overlay",
+      "v2_canvas_30fps_scene/overlay",
+      "host_window_punchin/overlay",
+      "frameless_fullbleed/overlay",
+      "fund_flow_particles/overlay",
+      "speaking_ring_anchor/overlay",
+      "cinematic_fullbleed_broll/overlay",
+      "camera_push_grade/overlay"
     ]
   }
 ]
