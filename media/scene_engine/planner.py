@@ -1248,6 +1248,9 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                                                   reasons=["cards_disabled_fallback"]),
                                     "cards_disabled_20261225:fallback_material")
                 else:
+                    scene["scene_type"] = "photo"
+                    scene["chart_spec"] = None
+                    scene["bignum_spec"] = None
                     scene["needs_material"] = True
                     violations.append(
                         f"cards_disabled_no_material:scene{scene['index']}")
@@ -1367,6 +1370,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     if len(used_combos) != len(set(used_combos)):
         violations.append("presentation_combo_repeated_in_episode")
 
+    duplicates = sorted(aid for aid, c in usage.items() if c > max_reuse)
     total_duration = sum(s["duration_sec"] for s in scenes)
     stats = {
         "scene_count": len(scenes),
