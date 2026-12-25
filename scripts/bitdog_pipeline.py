@@ -875,7 +875,8 @@ def render(ep, out_dir: Path, workers=4):
     if (ep.get("audio") or {}).get("loudnorm"):
         # 兩段式 loudnorm：單段 dynamic 實測只到 -16.6 LUFS（目標 -14），
         # 先量測再帶 measured 參數套用；量測失敗退回單段。
-        loud = "loudnorm=I=-14:TP=-3:LRA=11"
+        # 目標 I=-11.5/TP=-1.5：raw -23.1 LUFS、TP -4.1，I=-14 兩段式實測只到 -16.9
+        loud = "loudnorm=I=-11.5:TP=-1.5:LRA=11"
         meas = subprocess.run(
             ["ffmpeg", "-v", "info", "-f", "concat", "-safe", "0",
              "-i", str(list_file), "-vn", "-af", loud + ":print_format=json",
