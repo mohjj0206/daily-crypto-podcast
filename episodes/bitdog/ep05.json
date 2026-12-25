@@ -1,0 +1,1391 @@
+{
+ "episode_id": "bitdog-ep05",
+ "title": "自稱中本聰8年，法院判他說謊偽造？9,110億英鎊藐視法庭！",
+ "formal": true,
+ "tags": [
+  "比特幣",
+  "Bitcoin",
+  "Craig Wright",
+  "中本聰",
+  "Satoshi Nakamoto",
+  "COPA",
+  "法院",
+  "藐視法庭",
+  "私鑰簽名",
+  "幣圈故事"
+ ],
+ "tts": {
+  "provider": "azure",
+  "voice": "zh-TW-YunJheNeural",
+  "rate_percent": 20,
+  "allow_fallback": false,
+  "cache_dir": ".tts_cache/bitdog",
+  "max_chars_per_request": 48
+ },
+ "host_clip_dir": "assets/vtuber_speaker_bound_clips",
+ "host_clip_pattern": "dog_solo_{name}.mp4",
+ "logo_image": null,
+ "audio": {
+  "loudnorm": true
+ },
+ "render": {
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "thumbnail": {
+  "background_image": "assets/bitdog/ep05_thumbnail_bg.jpg",
+  "host_image": "assets/bitdog/host_frame.jpg",
+  "lines": [
+   {
+    "text": "自稱中本聰8年"
+   },
+   {
+    "text": "£911,000,000,000"
+   },
+   {
+    "text": "法院判藐視法庭"
+   }
+  ],
+  "background_credit": "Credit: DP Singh Bhullar / Wikimedia Commons (CC BY-SA 4.0)，正義女神像示意"
+ },
+ "scenes": [
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "比特幣的發明者中本聰到底是誰，至今沒有答案。但英國法院在2024年先回答了另一個問題：不是Craig Wright。他自稱中本聰8年、到處提告，最後被法官認定說謊偽造，還因為一場9,110億英鎊的訴訟被判藐視法庭。這集不猜中本聰是誰，只看法院文件怎麼說。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開場：法院回答了「不是他」｜主持播報｜來源 S1 S4",
+   "flame": "中本聰不是他"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Bitcoin Cash wallet and whitepaper.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Bitcoin_Cash_wallet_and_whitepaper.jpg/1280px-Bitcoin_Cash_wallet_and_whitepaper.jpg",
+    "credit": "示意 Credit: BitcoinXio / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 26.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_Cash_wallet_and_whitepaper.jpg",
+    "author": "BitcoinXio",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 1814,
+    "height": 1371,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Bitcoin_Cash_wallet_and_whitepaper.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "先講背景。2008年，一份署名中本聰的白皮書提出比特幣，2009年系統上線，之後中本聰在2011年左右淡出。他的真實身分一直是謎，這個謎也成了許多人冒名或自稱的舞台。也正因為本人從不現身，任何自稱都必須拿出能驗證的證據，而不是只靠故事講得像。",
+     "subtitle": null
+    }
+   ],
+   "claim": "白皮書紙本與錢包示意，非2008年原稿｜來源 S1",
+   "flame": "2008年白皮書，作者成謎"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Liverpool Street Station Bishopsgate Hamilton Hall Heron Tower City of London England.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c6/Liverpool_Street_Station_Bishopsgate_Hamilton_Hall_Heron_Tower_City_of_London_England.webm/Liverpool_Street_Station_Bishopsgate_Hamilton_Hall_Heron_Tower_City_of_London_England.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Acabashi / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 24.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Liverpool_Street_Station_Bishopsgate_Hamilton_Hall_Heron_Tower_City_of_London_England.webm",
+    "author": "Acabashi",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 32.348,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Liverpool_Street_Station_Bishopsgate_Hamilton_Hall_Heron_Tower_City_of_London_England.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2024年3月14日，倫敦高等法院法官當庭宣告四點：Wright不是比特幣白皮書作者、不是2008到2011年使用中本聰化名的人、不是比特幣系統的創造者，也不是早期軟體的作者。四句話，關上了8年的爭論。",
+     "subtitle": null
+    }
+   ],
+   "claim": "倫敦市街景示意，非高等法院實拍｜來源 S1",
+   "flame": "倫敦高等法院的答案"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Contract Signing of the Philippines North-South Commuter Railway Project - 6 October 2022.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Radio Television M / Wikimedia Commons (Public domain)",
+    "start": 10,
+    "end": 35.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm",
+    "author": "Philippine Government - Radio Television Malacañang",
+    "license": "Public domain",
+    "duration_sec": 46.08,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm"
+   },
+   "chunks": [
+    {
+     "narration": "最諷刺的是，證明自己是中本聰本來有個很簡單的方法：用中本聰早期的私鑰簽署一則新訊息。簽得出來，全世界立刻閉嘴。Wright從來沒有公開做到這件事，他選擇的是文件、演講和訴訟。這也是整案最核心的對照：密碼學證明只要幾分鐘，訴訟卻打了好幾年。",
+     "subtitle": null
+    }
+   ],
+   "claim": "簽署文件示意私鑰簽名證明，非密碼學簽名畫面｜來源 S5",
+   "flame": "證明身分，本來很簡單"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "如果你也好奇，一個人怎麼能自稱發明者8年，還把官司打到被判藐視法庭，順手訂閱比特汪。我們會看法院怎麼一步步拆掉他的證據，也看這對比特幣開發者有什麼實際影響。先把時間線拉直，你會看到每一步都有文件紀錄。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開場：法院回答了「不是他」｜主持播報",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Time-lapse of boat and ferry traffic at Circular Quay on Sydney Harbour.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4d/Time-lapse_of_boat_and_ferry_traffic_at_Circular_Quay_on_Sydney_Harbour.webm/Time-lapse_of_boat_and_ferry_traffic_at_Circular_Quay_on_Sydney_Harbour.webm.480p.vp9.webm",
+    "credit": "Credit: John Heller / Wikimedia Commons (CC BY 3.0)",
+    "start": 20,
+    "end": 45.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Time-lapse_of_boat_and_ferry_traffic_at_Circular_Quay_on_Sydney_Harbour.webm",
+    "author": "John Heller",
+    "license": "CC BY 3.0",
+    "duration_sec": 144,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Time-lapse_of_boat_and_ferry_traffic_at_Circular_Quay_on_Sydney_Harbour.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Craig Wright是澳洲電腦科學家與商人。2015年12月，媒體報導懷疑他可能就是中本聰；當時他沒有公開承認。真正的轉折在2016年5月，他親自站出來說：我就是中本聰。從被媒體猜測，到自己公開承認，性質完全不同，後面的責任也完全不同。",
+     "subtitle": null
+    }
+   ],
+   "claim": "雪梨港實景，澳洲背景｜來源 S5",
+   "flame": "澳洲電腦科學家"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cynhadledd i'r Wasg Press Conference - 06.01.21.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d9/Cynhadledd_i%27r_Wasg_Press_Conference_-_06.01.21.webm/Cynhadledd_i%27r_Wasg_Press_Conference_-_06.01.21.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Welsh Government / Llywodraeth Cymru / Wikimedia Commons (CC BY 3.0)",
+    "start": 120,
+    "end": 137.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cynhadledd_i%27r_Wasg_Press_Conference_-_06.01.21.webm",
+    "author": "Welsh Government / Llywodraeth Cymru\n\nInstitution:Senedd Cymru – Welsh Parliament",
+    "license": "CC BY 3.0",
+    "duration_sec": 3182.016,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Cynhadledd_i%27r_Wasg_Press_Conference_-_06.01.21.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2016年5月2日，他接受BBC等媒體訪問，宣稱自己是比特幣發明者，並在部落格貼出所謂的密碼學證明，說自己能用與早期比特幣區塊相關的鑰匙簽名。消息一出，全球媒體立刻跟進。",
+     "subtitle": null
+    }
+   ],
+   "claim": "記者會示意2016年媒體訪問，非BBC畫面、非Wright本人｜來源 S5",
+   "flame": "2016年公開自稱"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:How to Use Cline with Open Router in VS Code – Step-by-step guide (free AI coding assistant).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/How_to_Use_Cline_with_Open_Router_in_VS_Code_%E2%80%93_Step-by-step_guide_%28free_AI_coding_assistant%29.webm",
+    "credit": "示意 Credit: Coding Ape / Wikimedia Commons (CC BY 3.0)",
+    "start": 60,
+    "end": 85.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:How_to_Use_Cline_with_Open_Router_in_VS_Code_%E2%80%93_Step-by-step_guide_(free_AI_coding_assistant).webm",
+    "author": "Coding Ape",
+    "license": "CC BY 3.0",
+    "duration_sec": 307.76800000000003,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/How_to_Use_Cline_with_Open_Router_in_VS_Code_%E2%80%93_Step-by-step_guide_%28free_AI_coding_assistant%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "但證明很快被專家打臉。安全研究者指出，他貼出的簽名其實是重用2009年一筆公開交易裡早就存在的簽名，任何人都能從區塊鏈上抄下來。用舊簽名證明你持有私鑰，就像拿別人的舊收據證明你是老闆。專家檢查的速度也很快，因為區塊鏈紀錄本來就公開可查。",
+     "subtitle": null
+    }
+   ],
+   "claim": "程式碼畫面示意專家檢查簽名，非當年畫面｜來源 S5",
+   "flame": "簽名被指是舊的"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:SRF Wissen - Wie funktioniert eine Blockchain?.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e3/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Distribution Wissen SRF / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 48.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm",
+    "author": "Distribution Wissen SRF",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 87.665,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm"
+   },
+   "chunks": [
+    {
+     "narration": "那筆簽名來自比特幣早期第九個區塊的交易，涉及中本聰轉給早期參與者Hal Finney的紀錄。因為交易本身公開，簽名也公開；重貼一次，不能證明你現在握有私鑰。專家要的是簽一則新的、指定的訊息，他沒有做。換句話說，舊簽名只能證明那筆交易發生過，不能證明簽名的人就是你。",
+     "subtitle": null
+    }
+   ],
+   "claim": "區塊鏈動畫示意早期區塊交易，非第9區塊截圖｜來源 S5",
+   "flame": "第9區塊的舊交易"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Using two computer screens in a laptop for Tamil Wikisource external view.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/45/Using_two_computer_screens_in_a_laptop_for_Tamil_Wikisource_external_view.webm/Using_two_computer_screens_in_a_laptop_for_Tamil_Wikisource_external_view.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Info-farmer / Wikimedia Commons (CC0)",
+    "start": 30,
+    "end": 51.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Using_two_computer_screens_in_a_laptop_for_Tamil_Wikisource_external_view.webm",
+    "author": "Info-farmer",
+    "license": "CC0",
+    "duration_sec": 258.05400000000003,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Using_two_computer_screens_in_a_laptop_for_Tamil_Wikisource_external_view.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他原本承諾提出更強的證據，幾天後卻退縮，說自己沒有勇氣繼續。部落格關閉，證明沒有下文。但自稱中本聰這件事，他沒有收回，反而在之後幾年越講越堅定。退縮本身不證明他不是，但承諾跳票，讓質疑從此有了具體理由。",
+     "subtitle": null
+    }
+   ],
+   "claim": "筆電使用示意部落格關閉前後，非Wright部落格畫面｜來源 S5",
+   "flame": "承諾的證明沒有來"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Vice President JD Vance Delivers Remarks at Bitcoin 2025 Conference.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Vice_President_JD_Vance_Delivers_Remarks_at_Bitcoin_2025_Conference.webm/Vice_President_JD_Vance_Delivers_Remarks_at_Bitcoin_2025_Conference.webm.480p.vp9.webm",
+    "credit": "示意 Credit: The White House / Wikimedia Commons (Public domain)",
+    "start": 180,
+    "end": 206.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Vice_President_JD_Vance_Delivers_Remarks_at_Bitcoin_2025_Conference.webm",
+    "author": "The White House",
+    "license": "Public domain",
+    "duration_sec": 1635.708,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Vice_President_JD_Vance_Delivers_Remarks_at_Bitcoin_2025_Conference.webm"
+   },
+   "chunks": [
+    {
+     "narration": "之後Wright成為比特幣分叉幣Bitcoin SV的主要支持者之一，主張自己理解中本聰的原始設計。身分宣稱不只是個人名聲，還牽動一整條鏈的正統性之爭：誰說了算，成了市場與社群的拉鋸。支持者把身分當成正統性的來源，質疑者則要求先證明身分再談正統。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣大會舞台示意陣營之爭，非Bitcoin SV活動、非Wright｜來源 S6",
+   "flame": "從自稱到陣營"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Different Types of USPS Flat Rate Envelopes - eBay Shipping.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/26/Different_Types_of_USPS_Flat_Rate_Envelopes_-_eBay_Shipping.webm/Different_Types_of_USPS_Flat_Rate_Envelopes_-_eBay_Shipping.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Akil McLeod / Wikimedia Commons (CC BY 3.0)",
+    "start": 60,
+    "end": 87.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Different_Types_of_USPS_Flat_Rate_Envelopes_-_eBay_Shipping.webm",
+    "author": "Akil McLeod",
+    "license": "CC BY 3.0",
+    "duration_sec": 326.481,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Different_Types_of_USPS_Flat_Rate_Envelopes_-_eBay_Shipping.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2019年開始，Wright對公開質疑他的人提告或威脅提告。挪威評論者Hodlonaut在社群上說他是騙子，收到律師函；播客主持人Peter McCormack也因為類似言論，在倫敦被告誹謗。律師函的壓力在於，就算你相信自己說的是事實，也要先想清楚打官司的成本。",
+     "subtitle": null
+    }
+   ],
+   "claim": "信封示意律師函寄達，非本案律師函｜來源 S6",
+   "flame": "律師函先到"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:AFN Naples Podcast - Stars and Stripes Ski Resorts (1030322).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9f/AFN_Naples_Podcast_-_Stars_and_Stripes_Ski_Resorts_%281030322%29.webm/AFN_Naples_Podcast_-_Stars_and_Stripes_Ski_Resorts_%281030322%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: U.S. Navy video by Petty Officer 2nd Class / Wikimedia Commons (Public domain)",
+    "start": 2,
+    "end": 29.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:AFN_Naples_Podcast_-_Stars_and_Stripes_Ski_Resorts_(1030322).webm",
+    "author": "U.S. Navy video by Petty Officer 2nd Class Caleb Foote",
+    "license": "Public domain",
+    "duration_sec": 30.03,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/AFN_Naples_Podcast_-_Stars_and_Stripes_Ski_Resorts_%281030322%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "McCormack案打了幾年。2022年8月1日，法官認定他的言論確實造成Wright名譽嚴重受損，但同時認定Wright提出的損害主張與證據是蓄意虛假。結果非常罕見：Wright贏了官司，只拿到1英鎊賠償。贏下誹謗、卻被認定證據蓄意虛假，這種組合在判決裡非常少見。",
+     "subtitle": null
+    }
+   ],
+   "claim": "播客錄製示意，非McCormack節目畫面｜來源 S6",
+   "flame": "播客主持人被告"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:OnePoundCoin-P1010041.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/OnePoundCoin-P1010041.jpg/1280px-OnePoundCoin-P1010041.jpg",
+    "credit": "Credit: Tkbwikmed / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 17.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:OnePoundCoin-P1010041.jpg",
+    "author": "Tkbwikmed",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 1314,
+    "height": 554,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/OnePoundCoin-P1010041.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "1英鎊是名義賠償，意思接近法院承認你受損，但你的作法讓法院不願給你更多。法官後來還命令Wright支付對方訴訟費。這場官司本想證明清白，卻先在證據誠信上留下紀錄。",
+     "subtitle": null
+    }
+   ],
+   "claim": "1英鎊硬幣照片，名義賠償示意金額｜來源 S6",
+   "flame": "贏了，只賠1英鎊"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Oslo IMG 3980 Supreme Court.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Oslo_IMG_3980_Supreme_Court.JPG/1280px-Oslo_IMG_3980_Supreme_Court.JPG",
+    "credit": "示意 Credit: Bjoertvedt / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 29.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Oslo_IMG_3980_Supreme_Court.JPG",
+    "author": "Bjoertvedt",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 4000,
+    "height": 3000,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Oslo_IMG_3980_Supreme_Court.JPG"
+   },
+   "chunks": [
+    {
+     "narration": "Hodlonaut則主動在挪威提告，要求法院宣告自己的言論合法。2022年10月，奧斯陸地方法院判Hodlonaut勝訴，認為他有充分事實基礎質疑Wright，並命令Wright支付訴訟費用。兩國法院，都沒有站到Wright那邊。挪威判決的重點，是質疑有事實基礎，不是憑空抹黑。",
+     "subtitle": null
+    }
+   ],
+   "claim": "奧斯陸最高法院建築實景，非判Hodlonaut勝訴的地方法院｜來源 S6",
+   "flame": "挪威法院判他敗訴"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Kickoff and Orientation @WMA Hackathon 2025.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ec/Kickoff_and_Orientation_%40WMA_Hackathon_2025.webm/Kickoff_and_Orientation_%40WMA_Hackathon_2025.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Macocobovi / Wikimedia Commons (CC0)",
+    "start": 120,
+    "end": 145.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Kickoff_and_Orientation_%40WMA_Hackathon_2025.webm",
+    "author": "Macocobovi",
+    "license": "CC0",
+    "duration_sec": 916.2,
+    "width": 1686,
+    "height": 768,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Kickoff_and_Orientation_%40WMA_Hackathon_2025.webm"
+   },
+   "chunks": [
+    {
+     "narration": "壓力不只落在評論者身上。Wright相關公司還對比特幣核心開發者提起訴訟，主張開發者有義務協助他找回聲稱被駭走的比特幣。對一群維護開源軟體的志願者來說，訴訟本身就是沉重的威脅。開發者維護的是公開程式碼，卻要為別人的身分宣稱付出法律成本。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開發者聚會示意開源貢獻者，非比特幣核心開發者本人｜來源 S3 S9",
+   "flame": "開發者也被捲入"
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "講到這裡要看清楚一件事：當身分宣稱配上律師函，質疑的成本就變高了。不是每個人都打得起跨國官司。法院後來形容這種作法造成寒蟬效應，讓人不敢公開討論比特幣的歷史。寒蟬效應最麻煩的地方，是很多人根本不會走到法庭那一步，就先選擇沉默。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第二章：提告的8年｜主持播報｜來源 S3",
+   "flame": "訴訟變成武器"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Business Meeting with Singtel (Singapore) of Philippines President Bongbong Marcos – 15 July 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Radio Television M / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 30.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Business_Meeting_with_Singtel_(Singapore)_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm",
+    "author": "Philippine Government - Radio Television Malacañang",
+    "license": "Public domain",
+    "duration_sec": 31.221,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2021年，加密貨幣開放專利聯盟COPA出手。這個由產業公司組成的聯盟向英國法院請求宣告：Wright不是比特幣白皮書作者，也不能再以中本聰身分主張權利。與其被動挨告，不如請法院一次判清楚。COPA的策略是把問題一次問清楚，而不是陪對方一場一場打下去。",
+     "subtitle": null
+    }
+   ],
+   "claim": "企業會議示意專利聯盟集結，非COPA會議畫面｜來源 S3 S7",
+   "flame": "COPA決定反擊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Trial of Hamid Noury - VOA report from the appeal court's opening (2023-01-11).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: VOA Farsi / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 56.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_(2023-01-11).webm",
+    "author": "VOA Farsi",
+    "license": "Public domain",
+    "duration_sec": 234.621,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "審判在2024年2月到3月於倫敦高等法院進行，前後數週。法官James Mellor要回答的問題很單純：Wright到底是不是中本聰？雙方搬出大量文件、專家證詞與技術分析，法庭變成了鑑識實驗室。這不是陪審團看表演的案子，而是法官逐份檢查文件的案子。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭開庭示意，非COPA案庭審畫面｜來源 S1 S2",
+   "flame": "2024年2月開庭"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:B-roll- US, Tunisia conduct forensic training during African Lion 2026 (1003820).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: U.S. Army video by Capt. Joseph Proctor / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 31.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_(1003820).webm",
+    "author": "U.S. Army video by Capt. Joseph Proctor",
+    "license": "Public domain",
+    "duration_sec": 37.537,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "COPA指控Wright用來證明身分的文件大規模偽造，並列出50份文件的偽造指控明細。鑑識專家檢查檔案的後設資料，也就是文件自己記錄的建立與修改時間，發現許多時間對不上宣稱的年代。50份文件逐份列出指控，代表這不是一兩個小錯誤，而是系統性的問題。",
+     "subtitle": null
+    }
+   ],
+   "claim": "鑑識訓練示意文件鑑識，非本案鑑識過程｜來源 S7",
+   "flame": "文件鑑識上場"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Caslon 1841 specimen Canon No. 2 fat face typeface.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Caslon_1841_specimen_Canon_No._2_fat_face_typeface.jpg/1280px-Caslon_1841_specimen_Canon_No._2_fat_face_typeface.jpg",
+    "credit": "示意 Credit: Caslon Type Foundry, 1841 / Wikimedia Commons (Public domain)",
+    "start": 0,
+    "end": 20.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Caslon_1841_specimen_Canon_No._2_fat_face_typeface.jpg",
+    "author": "Caslon Type Foundry, 1841",
+    "license": "Public domain",
+    "duration_sec": null,
+    "width": 5195,
+    "height": 3041,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Caslon_1841_specimen_Canon_No._2_fat_face_typeface.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "最戲劇性的證據來自字體。有些宣稱寫於2000年代的文件，用了當年根本還不存在的字體，例如Calibri Light與Nirmala UI。文件說自己很老，字體卻很年輕，這種矛盾很難用記錯來解釋。",
+     "subtitle": null
+    }
+   ],
+   "claim": "字體樣張示意字體年代證據，非涉案文件｜來源 S7",
+   "flame": "字體出賣了年代"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:LibreOffice Writer – The Basics.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/18/LibreOffice_Writer_%E2%80%93_The_Basics.webm/LibreOffice_Writer_%E2%80%93_The_Basics.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Free I.T. Athens / Wikimedia Commons (CC BY 3.0)",
+    "start": 180,
+    "end": 209.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:LibreOffice_Writer_%E2%80%93_The_Basics.webm",
+    "author": "Free I.T. Athens",
+    "license": "CC BY 3.0",
+    "duration_sec": 1259.806,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/LibreOffice_Writer_%E2%80%93_The_Basics.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Wright宣稱自己用LaTeX排版比特幣白皮書，但鑑識顯示原始白皮書是用OpenOffice製作的；他提交的LaTeX檔案，被法官認定是2023年才從已發表的白皮書逆向重建出來的。想證明自己是作者，卻連工具都說錯。工具說錯之所以致命，是因為真正的作者通常最清楚自己用了什麼工具。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件編輯軟體畫面示意OpenOffice類工具，非白皮書原檔｜來源 S7",
+   "flame": "白皮書不是用LaTeX寫的"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Clock repairer.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/80/Clock_repairer.webm/Clock_repairer.webm.480p.vp9.webm",
+    "credit": "示意 Credit: daSupremo / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 25.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Clock_repairer.webm",
+    "author": "daSupremo",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 28.423000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Clock_repairer.webm"
+   },
+   "chunks": [
+    {
+     "narration": "專家還追蹤到文件被倒填日期的痕跡：電腦時鐘被調回2007年左右，實際編輯卻發生在2023年。換句話說，有些證據不是當年留下的紀錄，而是多年後為了訴訟補做的道具。倒填日期一旦被抓到，文件證據的可信度就會整批崩塌。",
+     "subtitle": null
+    }
+   ],
+   "claim": "調整時鐘示意倒填日期，非涉案電腦畫面｜來源 S7",
+   "flame": "把電腦時鐘調回過去"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Attorneys argue public access to murder suspect Tyler Robinson’s court hearings.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm.480p.vp9.webm",
+    "credit": "示意 Credit: KSL News Utah / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 52.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm",
+    "author": "KSL News Utah",
+    "license": "CC BY 3.0",
+    "duration_sec": 170.976,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Wright親自出庭作證，接受多日交叉詰問。法官在判決中寫道，他在書面與口頭證詞中廣泛且反覆說謊。這不是輸了辯論的評語，而是法官對證人誠信的正式認定。交叉詰問考驗的不是口才，而是說法能不能前後一致、對得上文件。",
+     "subtitle": null
+    }
+   ],
+   "claim": "律師法庭發言示意交叉詰問壓力，非本案庭審｜來源 S2",
+   "flame": "交叉詰問的壓力"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Senator Judge Lito Lapid during the Impeachment Trial of Vice President Sara Duterte - 15 September 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Senate of the Phil / Wikimedia Commons (Public domain)",
+    "start": 60,
+    "end": 85.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm",
+    "author": "Philippine Government - Senate of the Philippines",
+    "license": "Public domain",
+    "duration_sec": 197.04,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2024年3月14日，結辯一結束，法官罕見地當庭宣布結果，不等書面判決。宣告共四點：非白皮書作者、非中本聰化名使用者、非比特幣系統創造者、非早期軟體作者。8年的自稱，在一天內被法院否定。法官當庭宣布，顯示在他心中證據已經沒有懸念，不需要再等。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法官席示意當庭宣告，非Mellor法官、非本案法庭｜來源 S1",
+   "flame": "2024-03-14，當庭宣告"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Close-up of Lady Justice statue holding scales, symbolizing justice and fairness.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg/1280px-Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg",
+    "credit": "示意 Credit: DP Singh Bhullar / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 16.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg",
+    "author": "DP Singh Bhullar",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 8192,
+    "height": 5464,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "法官形容證據是壓倒性的。這個詞在判決裡很有份量，代表不是證據不足所以判輸，而是證據一面倒地顯示他不是中本聰。法院沒有說中本聰是誰，但非常確定地說了不是他。",
+     "subtitle": null
+    }
+   ],
+   "claim": "正義女神天平示意證據壓倒性｜來源 S1 S4",
+   "flame": "證據「壓倒性」"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Documents stacks in a repository at The National Archives.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg/1280px-Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "credit": "示意 Credit: The National Archives (United Kingdom) / Wikimedia Commons (CC BY 3.0)",
+    "start": 0,
+    "end": 24.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "author": "The National Archives (United Kingdom)",
+    "license": "CC BY 3.0",
+    "duration_sec": null,
+    "width": 2100,
+    "height": 1357,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "2024年5月20日，書面判決出爐，話說得更重。法官認定Wright大規模偽造文件、廣泛且反覆說謊，並形容他把法院當成詐欺的工具。這是民事判決的認定，份量遠超過一般敗訴。書面判決把理由完整寫下，之後任何法院都能引用這份紀錄。",
+     "subtitle": null
+    }
+   ],
+   "claim": "英國國家檔案館文件堆示意書面判決份量，非判決書本身｜來源 S2",
+   "flame": "2024-05-20書面判決"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:BIC Brite Liner highlighter, orange.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/BIC_Brite_Liner_highlighter%2C_orange.jpg/1280px-BIC_Brite_Liner_highlighter%2C_orange.jpg",
+    "credit": "示意 Credit: ShyAndroid / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 22.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:BIC_Brite_Liner_highlighter%2C_orange.jpg",
+    "author": "ShyAndroid",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 3971,
+    "height": 1682,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/BIC_Brite_Liner_highlighter%2C_orange.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "把法院當成詐欺工具，是判決中最著名的一句。法官的意思是，訴訟不只是為了贏，而是被用來支撐一個虛假身分、壓制質疑者。法院對這種用法，給出了最嚴厲的評價。這句話等於宣告：法院不接受自己被當成支撐虛假身分的舞台。",
+     "subtitle": null
+    }
+   ],
+   "claim": "螢光筆示意標記判決引句，非判決頁面｜來源 S2 S3",
+   "flame": "「把法院當詐欺工具」"
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "這裡也要分清楚：這是民事案件。法官認定他說謊偽造，不等於他被以偽證或偽造罪刑事起訴定罪。2024年7月，法官把文件移送皇家檢察署考慮是否起訴；查證範圍內，未見刑事定罪紀錄。分清這一點很重要，準確描述判決，才不會把民事認定講成刑事定罪。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第四章：判決書的重話｜主持播報｜來源 S3",
+   "flame": "民事判決，不是刑事定罪"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:World map 2004 CIA large 1.7m whitespace removed.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/World_map_2004_CIA_large_1.7m_whitespace_removed.jpg/1280px-World_map_2004_CIA_large_1.7m_whitespace_removed.jpg",
+    "credit": "示意 Credit: Wikimedia Commons contributor / Wikimedia Commons (Public domain)",
+    "start": 0,
+    "end": 26.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:World_map_2004_CIA_large_1.7m_whitespace_removed.jpg",
+    "author": "Wikimedia Commons contributor",
+    "license": "Public domain",
+    "duration_sec": null,
+    "width": 3599,
+    "height": 1826,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/World_map_2004_CIA_large_1.7m_whitespace_removed.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "2024年7月16日，法院發出廣泛禁制令，禁止Wright再以中本聰身分在任何地方提起或威脅訴訟，也要求他公開更正。目的是切斷他用身分宣稱當武器的路，讓開發者與評論者不再被官司追著跑。禁制令的範圍刻意寫得很廣，就是不讓他換個國家、換個說法再來一次。",
+     "subtitle": null
+    }
+   ],
+   "claim": "世界地圖示意全球禁制令範圍，非禁制令文件｜來源 S3 S9",
+   "flame": "全球禁制令"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Brunsviga Nova 13Z Mechanical Calculator.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Brunsviga_Nova_13Z_Mechanical_Calculator.webm/Brunsviga_Nova_13Z_Mechanical_Calculator.webm.480p.vp9.webm",
+    "credit": "示意 Credit: You can do basic mathematical operations w / Wikimedia Commons (CC BY 3.0)",
+    "start": 5,
+    "end": 20.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Brunsviga_Nova_13Z_Mechanical_Calculator.webm",
+    "author": "You can do basic mathematical operations with the calculator: addition, subtraction, multiplication and division., Sound  recorder & video recorder: Antti Makkonen, Photographer: Antti Hannunen",
+    "license": "CC BY 3.0",
+    "duration_sec": 31.587,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Brunsviga_Nova_13Z_Mechanical_Calculator.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他還要負擔對方訴訟費，相關案件陸續撤回。曾經用官司施壓別人的人，現在被法院命令付錢、更正、停手。故事到這裡看似結束了，但Wright顯然不這麼想。",
+     "subtitle": null
+    }
+   ],
+   "claim": "機械計算機示意訴訟費計算｜來源 S3",
+   "flame": "訴訟費的代價"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:London eye timelapse.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/London_eye_timelapse.webm/London_eye_timelapse.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Vasco Marques / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 34.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:London_eye_timelapse.webm",
+    "author": "Vasco Marques",
+    "license": "CC BY 3.0",
+    "duration_sec": 59.921,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/London_eye_timelapse.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他試圖上訴推翻不是中本聰的判決，2024年11月，上訴許可被拒絕。也就是說，高等法院的認定站穩了。正常情況下，這應該是收尾的時候；但幾週前，他已經做了一件更驚人的事。上訴許可被拒，代表上級法院不認為這份判決有值得重審的理由。",
+     "subtitle": null
+    }
+   ],
+   "claim": "倫敦眼縮時示意上訴被拒的倫敦背景，非上訴法院｜來源 S4",
+   "flame": "上訴被拒"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:حافة عملة الواحد جنيه استرليني1985.edge of a one-pound coin.mpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/82/%D8%AD%D8%A7%D9%81%D8%A9_%D8%B9%D9%85%D9%84%D8%A9_%D8%A7%D9%84%D9%88%D8%A7%D8%AD%D8%AF_%D8%AC%D9%86%D9%8A%D9%87_%D8%A7%D8%B3%D8%AA%D8%B1%D9%84%D9%8A%D9%86%D9%8A1985.edge_of_a_one-pound_coin.mpg/%D8%AD%D8%A7%D9%81%D8%A9_%D8%B9%D9%85%D9%84%D8%A9_%D8%A7%D9%84%D9%88%D8%A7%D8%AD%D8%AF_%D8%AC%D9%86%D9%8A%D9%87_%D8%A7%D8%B3%D8%AA%D8%B1%D9%84%D9%8A%D9%86%D9%8A1985.edge_of_a_one-pound_coin.mpg.480p.vp9.webm",
+    "credit": "Credit: LihUlv / Wikimedia Commons (CC0)",
+    "start": 5,
+    "end": 33.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:%D8%AD%D8%A7%D9%81%D8%A9_%D8%B9%D9%85%D9%84%D8%A9_%D8%A7%D9%84%D9%88%D8%A7%D8%AD%D8%AF_%D8%AC%D9%86%D9%8A%D9%87_%D8%A7%D8%B3%D8%AA%D8%B1%D9%84%D9%8A%D9%86%D9%8A1985.edge_of_a_one-pound_coin.mpg",
+    "author": "LihUlv",
+    "license": "CC0",
+    "duration_sec": 40.03333333333333,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/%D8%AD%D8%A7%D9%81%D8%A9_%D8%B9%D9%85%D9%84%D8%A9_%D8%A7%D9%84%D9%88%D8%A7%D8%AD%D8%AF_%D8%AC%D9%86%D9%8A%D9%87_%D8%A7%D8%B3%D8%AA%D8%B1%D9%84%D9%8A%D9%86%D9%8A1985.edge_of_a_one-pound_coin.mpg"
+   },
+   "chunks": [
+    {
+     "narration": "2024年10月，Wright又在倫敦提起新訴訟，對象包括比特幣開發者與Block旗下的Square Up Europe，主張金額高達9,110億英鎊，約1.2兆美元。這個數字大到接近許多國家的全年產值。金額大到這個程度，本身就顯示這不是一般求償，而是刻意製造壓力。",
+     "subtitle": null
+    }
+   ],
+   "claim": "1英鎊硬幣邊緣特寫，示意9,110億英鎊主張金額｜來源 S4 S9",
+   "flame": "£911,000,000,000新訴訟"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Eben Moglen and Lawrence Lessig - Document Licenses and the Future — Wikimania 2006 in Cambridge, Massachusetts, United States.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/00/Eben_Moglen_and_Lawrence_Lessig_-_Document_Licenses_and_the_Future_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm/Eben_Moglen_and_Lawrence_Lessig_-_Document_Licenses_and_the_Future_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Wikimania 2006 Organizing Team / Wikimedia Commons (CC BY 3.0)",
+    "start": 120,
+    "end": 143.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Eben_Moglen_and_Lawrence_Lessig_-_Document_Licenses_and_the_Future_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm",
+    "author": "Wikimania 2006 Organizing Team",
+    "license": "CC BY 3.0",
+    "duration_sec": 485.421,
+    "width": 1440,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Eben_Moglen_and_Lawrence_Lessig_-_Document_Licenses_and_the_Future_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm"
+   },
+   "chunks": [
+    {
+     "narration": "新訴訟換了法律包裝，主張對方把比特幣冒充成真正的比特幣。但法院看穿本質：這仍然建立在他自稱中本聰、擁有相關權利的前提上，正好違反7月的禁制令。換標籤，改變不了內容。法院看的是實質，不是標籤；換法律名稱，繞不過禁制令。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件權利演講示意換包裝主張，非本案文件｜來源 S9",
+   "flame": "換個說法，還是同件事"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Harvard's Ames Courtroom prior to Lawrence Lessig — Wikimania 2006 in Cambridge, Massachusetts, United States.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/39/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Wikimania 2006 Organizing Team / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 27.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm",
+    "author": "Wikimania 2006 Organizing Team",
+    "license": "CC BY 3.0",
+    "duration_sec": 28.541,
+    "width": 1440,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm"
+   },
+   "chunks": [
+    {
+     "narration": "COPA申請以藐視法庭處理。2024年12月18日的聽證，Wright沒有親自到庭；隔天法官宣布，五項藐視指控全部成立，而且是用刑事標準、排除合理懷疑來認定。藐視法庭用刑事標準認定，門檻比一般民事爭議高得多，五項卻全部成立。",
+     "subtitle": null
+    }
+   ],
+   "claim": "空法庭示意人未到庭，非本案法庭｜來源 S4 S10",
+   "flame": "人沒到庭"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Wiki Loves Folklore 2025 Online Meeting Persian.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm.480p.vp9.webm",
+    "credit": "示意 Credit: WASP-Outis / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 120,
+    "end": 143.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm",
+    "author": "WASP-Outis",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 975.191,
+    "width": 2001,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm"
+   },
+   "chunks": [
+    {
+     "narration": "量刑時他以遠端方式出現，只說自己人在亞洲，拒絕透露在哪個國家。法官判他12個月徒刑，緩刑2年：緩刑期間若再違反禁制令，刑期就可能啟動執行。他還要支付145,000英鎊訴訟費。拒絕透露所在地，也讓法院更難相信他會遵守命令。",
+     "subtitle": null
+    }
+   ],
+   "claim": "線上會議畫面示意遠端出庭，非本案連線畫面｜來源 S4 S10",
+   "flame": "遠端出庭，不說在哪"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Denied insurance rejected stamp.png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Denied_insurance_rejected_stamp.png/1280px-Denied_insurance_rejected_stamp.png",
+    "credit": "示意 Credit: tswedensky / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 23.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Denied_insurance_rejected_stamp.png",
+    "author": "tswedensky",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1221,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Denied_insurance_rejected_stamp.png"
+   },
+   "chunks": [
+    {
+     "narration": "那場9,110億英鎊的訴訟同時被法院駁回。從自稱發明者、到被判不是、到違反禁制令再告、到藐視法庭緩刑，Wright用8年時間，把一場身分爭論打成了法院紀錄裡的完整案例。到這一步，8年的身分爭論在法院紀錄裡已經完整走完一輪。",
+     "subtitle": null
+    }
+   ],
+   "claim": "駁回章示意天價訴訟被駁回，非法院文件｜來源 S9 S10",
+   "flame": "天價訴訟被駁回"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "看到這裡，如果你開始覺得查證比口號重要，這集就值得了。順手訂閱比特汪，下一集我們繼續看那些名氣很大、證據卻經不起檢查的故事。接下來看這場判決實際改變了什麼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第五章：9,110億英鎊與藐視法庭｜主持播報",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Overview of the Wikimedia projects @WMA Hackathon 2025.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ed/Overview_of_the_Wikimedia_projects_%40WMA_Hackathon_2025.webm/Overview_of_the_Wikimedia_projects_%40WMA_Hackathon_2025.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Macocobovi / Wikimedia Commons (CC0)",
+    "start": 120,
+    "end": 144.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Overview_of_the_Wikimedia_projects_%40WMA_Hackathon_2025.webm",
+    "author": "Macocobovi",
+    "license": "CC0",
+    "duration_sec": 816.2,
+    "width": 1686,
+    "height": 768,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Overview_of_the_Wikimedia_projects_%40WMA_Hackathon_2025.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這判決最實際的影響，是解除開發者的訴訟壓力。維護比特幣軟體的多是開源貢獻者，過去要面對以中本聰名義來的官司威脅；禁制令之後，這條施壓的路被法院堵住，寒蟬效應明顯減輕。開發者不用再為維護開源軟體，隨時擔心收到以發明者名義來的訴狀。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開發者活動示意訴訟壓力解除，非比特幣開發者本人｜來源 S3",
+   "flame": "開發者終於鬆口氣"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Compiling toybox from source code.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5d/Compiling_toybox_from_source_code.webm/Compiling_toybox_from_source_code.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Robert Landley / Wikimedia Commons (CC BY 3.0)",
+    "start": 180,
+    "end": 197.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Compiling_toybox_from_source_code.webm",
+    "author": "Robert Landley",
+    "license": "CC BY 3.0",
+    "duration_sec": 1057.028,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Compiling_toybox_from_source_code.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第二，白皮書的著作權不能被冒名者拿來當武器。比特幣的治理本來就靠開源社群與節點共識，不靠某個發明者的權威。法院的判決，等於替這種去中心化治理掃除了法律上的假權威。",
+     "subtitle": null
+    }
+   ],
+   "claim": "原始碼編譯畫面示意開源治理｜來源 S3",
+   "flame": "開源治理回到社群"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Signature du partenariat entre les Archives nationales et Wikimédia France.mpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/44/Signature_du_partenariat_entre_les_Archives_nationales_et_Wikim%C3%A9dia_France.mpg/Signature_du_partenariat_entre_les_Archives_nationales_et_Wikim%C3%A9dia_France.mpg.480p.vp9.webm",
+    "credit": "示意 Credit: Archives nationales (France) / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 30,
+    "end": 52.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Signature_du_partenariat_entre_les_Archives_nationales_et_Wikim%C3%A9dia_France.mpg",
+    "author": "Archives nationales (France)",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 146.69921864882366,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Signature_du_partenariat_entre_les_Archives_nationales_et_Wikim%C3%A9dia_France.mpg"
+   },
+   "chunks": [
+    {
+     "narration": "第三，這案子立下一個清楚標準：宣稱自己是中本聰，就拿出私鑰簽名。文件可以偽造、演講可以包裝、訴訟可以施壓，但密碼學證明騙不了人。查證的方法，比特幣自己早就準備好了。這個標準對任何未來的自稱者都一樣適用，沒有例外。",
+     "subtitle": null
+    }
+   ],
+   "claim": "簽署儀式示意身分要用簽名證明，非私鑰簽名｜來源 S5",
+   "flame": "身分要用簽名證明"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Polarizing microscope.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9b/Polarizing_microscope.ogv/Polarizing_microscope.ogv.480p.vp9.webm",
+    "credit": "示意 Credit: Jubobroff / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 41.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Polarizing_microscope.ogv",
+    "author": "Jubobroff",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 108.05625,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Polarizing_microscope.ogv"
+   },
+   "chunks": [
+    {
+     "narration": "第四，偽造證據的下場被完整示範。字體年代、檔案後設資料、軟體版本，這些平常沒人注意的細節，在法庭上成了決定性的證據。想改寫歷史的人，先要過得了鑑識這一關。鑑識細節不會配合故事，它只記錄檔案實際發生過什麼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "顯微鏡示意鑑識細節，非涉案文件檢查｜來源 S7",
+   "flame": "細節會說話"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Hooded man on bench (Unsplash).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Hooded_man_on_bench_%28Unsplash%29.jpg/1280px-Hooded_man_on_bench_%28Unsplash%29.jpg",
+    "credit": "示意 Credit: James Sutton jamessutton_photography / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 16.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Hooded_man_on_bench_(Unsplash).jpg",
+    "author": "James Sutton jamessutton_photography",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 5184,
+    "height": 3456,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Hooded_man_on_bench_%28Unsplash%29.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "也要提醒，法院沒有揭曉中本聰是誰。真正的發明者可能永遠匿名，這不影響比特幣運作。去中心化系統的設計，本來就不依賴創辦人站出來背書；這正是它和傳統公司最大的不同。",
+     "subtitle": null
+    }
+   ],
+   "claim": "兜帽男子示意中本聰匿名，非中本聰本人｜來源 S1",
+   "flame": "中本聰仍是謎"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:LibreOffice Conference 2019 – Watermarking - a secure way to share documents.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f6/LibreOffice_Conference_2019_%E2%80%93_Watermarking_-_a_secure_way_to_share_documents.webm/LibreOffice_Conference_2019_%E2%80%93_Watermarking_-_a_secure_way_to_share_documents.webm.480p.vp9.webm",
+    "credit": "示意 Credit: LibreOffice - The Document Foundation / Wikimedia Commons (CC BY 3.0)",
+    "start": 180,
+    "end": 204.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:LibreOffice_Conference_2019_%E2%80%93_Watermarking_-_a_secure_way_to_share_documents.webm",
+    "author": "LibreOffice - The Document Foundation",
+    "license": "CC BY 3.0",
+    "duration_sec": 986.136,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/LibreOffice_Conference_2019_%E2%80%93_Watermarking_-_a_secure_way_to_share_documents.webm"
+   },
+   "chunks": [
+    {
+     "narration": "對投資人來說，教訓同樣直接：名氣、頭銜、媒體訪問，都不能取代可驗證的證據。有人宣稱自己發明了什麼、掌握了什麼，先問能不能當場證明。證明不了，就把宣稱當故事聽，不要當事實買。投資前多問一句能不能驗證，往往就能避開大部分故事型陷阱。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件浮水印演講示意查證文件真偽｜來源 S5 S6",
+   "flame": "名氣不等於證據"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:N. Cruz court hearing in Florida, February 2018.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
+    "credit": "示意 Credit: County of Broward, State of Florida / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 55.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
+    "author": "County of Broward, State of Florida",
+    "license": "Public domain",
+    "duration_sec": 181.5,
+    "width": 640,
+    "height": 360,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm"
+   },
+   "chunks": [
+    {
+     "narration": "最後把法律狀態收好：Wright在民事判決中被認定不是中本聰、說謊偽造，之後因違反禁制令被判藐視法庭、12個月徒刑緩刑2年。他沒有因此被判詐欺罪；把這幾件事分清楚，才是準確的說法。把民事、禁制令、藐視法庭三層分開，整案就一點都不混亂。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭聽證示意民事與刑事分清，非本案庭審｜來源 S3",
+   "flame": "分清民事與刑事"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Speed typing with dvorak.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a3/Speed_typing_with_dvorak.webm/Speed_typing_with_dvorak.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Enteryourname0000 / Wikimedia Commons (CC0)",
+    "start": 15,
+    "end": 39.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Speed_typing_with_dvorak.webm",
+    "author": "Enteryourname0000",
+    "license": "CC0",
+    "duration_sec": 76.909,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Speed_typing_with_dvorak.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這案子也給所有人上了一堂文件鑑識課。電子文件會留下建立時間、修改時間、使用的軟體與字體；這些痕跡平常沒人看，一旦進了法庭，就成了檢驗真假的指紋。想靠補做文件改寫過去，技術上越來越難。這也是為什麼補做文件越來越難，痕跡比故事誠實。",
+     "subtitle": null
+    }
+   ],
+   "claim": "打字示意電子文件留下編輯痕跡｜來源 S7",
+   "flame": "後設資料不會說謊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Simpleshow-foundation Road to Burnout.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Simpleshow-foundation_Road_to_Burnout.webm/Simpleshow-foundation_Road_to_Burnout.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Ilya at Simpleshow Foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 30,
+    "end": 53.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Simpleshow-foundation_Road_to_Burnout.webm",
+    "author": "Ilya at Simpleshow Foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 131.504,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Simpleshow-foundation_Road_to_Burnout.webm"
+   },
+   "chunks": [
+    {
+     "narration": "寒蟬效應的成本也很真實。當評論者與開發者要花幾年時間、幾十萬英鎊應付官司，就算最後贏了，時間與金錢也回不來。法院的禁制令不只是判一個人輸，而是把這種施壓模式整體叫停。禁制令保護的不只是當事人，而是所有想公開討論的人。",
+     "subtitle": null
+    }
+   ],
+   "claim": "倦怠動畫示意寒蟬效應成本｜來源 S3 S6",
+   "flame": "寒蟬效應的真實成本"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:One Page Calendar 2021.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/One_Page_Calendar_2021.jpg",
+    "credit": "示意 Credit: AnonymousUnknown author / Wikimedia Commons (Public domain)",
+    "start": 0,
+    "end": 25.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:One_Page_Calendar_2021.jpg",
+    "author": "AnonymousUnknown author",
+    "license": "Public domain",
+    "duration_sec": null,
+    "width": 960,
+    "height": 648,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/One_Page_Calendar_2021.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "緩刑也要講清楚：12個月徒刑不是立刻坐牢，而是先懸著，2年內若再違反禁制令，法院就可能啟動執行。對Wright來說，這等於頭上懸著一把劍；對法院來說，這是確保命令被遵守的最後手段。緩刑是警告，也是最後機會，命令再被違反，後果就不再只是付錢。",
+     "subtitle": null
+    }
+   ],
+   "claim": "單頁年曆示意緩刑2年期間｜來源 S10",
+   "flame": "緩刑是什麼意思"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Crossroads near Lobith 0001.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/07/Crossroads_near_Lobith_0001.webm/Crossroads_near_Lobith_0001.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Quahadi / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 3,
+    "end": 23.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Crossroads_near_Lobith_0001.webm",
+    "author": "Quahadi",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 34.29,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Crossroads_near_Lobith_0001.webm"
+   },
+   "chunks": [
+    {
+     "narration": "對比特幣分叉幣的正統性之爭，這判決同樣降溫。當自稱中本聰的人被法院認定不是中本聰，任何建立在這個身分上的權威主張，都失去了地基。市場可以繼續支持任何一條鏈，但理由必須回到技術與使用，而不是冒名權威。",
+     "subtitle": null
+    }
+   ],
+   "claim": "道路分叉示意分叉幣正統性之爭降溫｜來源 S6",
+   "flame": "正統性之爭降溫"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Slowmotion med Smartphone - 2025.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e0/Slowmotion_med_Smartphone_-_2025.webm/Slowmotion_med_Smartphone_-_2025.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Foto: Jonn Leffmann / Wikimedia Commons (CC BY 4.0)",
+    "start": 5,
+    "end": 27.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Slowmotion_med_Smartphone_-_2025.webm",
+    "author": "Foto: Jonn Leffmann",
+    "license": "CC BY 4.0",
+    "duration_sec": 33.833,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Slowmotion_med_Smartphone_-_2025.webm"
+   },
+   "chunks": [
+    {
+     "narration": "觀眾能帶走的習慣很簡單：聽到重大宣稱，先問證據能不能當場驗證。簽名、鏈上紀錄、公開文件，這些查得到的東西，比任何演講都可靠。比特幣教會市場的，不只是貨幣，還有驗證的文化。驗證文化帶得走，用在任何宣稱上都成立。",
+     "subtitle": null
+    }
+   ],
+   "claim": "手機使用示意觀眾自行驗證習慣｜來源 S5",
+   "flame": "驗證習慣帶回家"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cleaning a tiny 500-year-old embroidered book - In the Conservation Studio - British Library.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ad/Cleaning_a_tiny_500-year-old_embroidered_book_-_In_the_Conservation_Studio_-_British_Library.webm/Cleaning_a_tiny_500-year-old_embroidered_book_-_In_the_Conservation_Studio_-_British_Library.webm.480p.vp9.webm",
+    "credit": "示意 Credit: British Library / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 53.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cleaning_a_tiny_500-year-old_embroidered_book_-_In_the_Conservation_Studio_-_British_Library.webm",
+    "author": "British Library",
+    "license": "CC BY 3.0",
+    "duration_sec": 186.421,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cleaning_a_tiny_500-year-old_embroidered_book_-_In_the_Conservation_Studio_-_British_Library.webm"
+   },
+   "chunks": [
+    {
+     "narration": "更深一層看，這案子守住的是歷史紀錄本身。比特幣的起源有白皮書、有公開的早期交易、有社群記憶；這些紀錄互相印證，不是一個人靠文件與官司就能改寫的。法院做的，是把紀錄和冒名者分開。公開紀錄互相印證，才是比特幣歷史最堅固的部分。",
+     "subtitle": null
+    }
+   ],
+   "claim": "古書保存示意歷史紀錄維護，非比特幣文獻｜來源 S1 S2",
+   "flame": "歷史不能靠訴訟改寫"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Propak weigher and bagger onions.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/Propak_weigher_and_bagger_onions.webm/Propak_weigher_and_bagger_onions.webm.480p.vp9.webm",
+    "credit": "示意 Credit: John kirpestein / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 15,
+    "end": 38.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Propak_weigher_and_bagger_onions.webm",
+    "author": "John kirpestein",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 71.919,
+    "width": 1440,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Propak_weigher_and_bagger_onions.webm"
+   },
+   "chunks": [
+    {
+     "narration": "把整案濃縮成一句話，就是宣稱與證據的距離。Wright的宣稱維持了8年，證據卻在鑑識專家面前逐份崩解。當距離大到法院用壓倒性來形容，結局其實早就寫好了，只是需要一場審判把它說出來。距離一旦被法院量出來，故事就再也蓋不住證據。",
+     "subtitle": null
+    }
+   ],
+   "claim": "秤重設備示意宣稱與證據衡量｜來源 S2 S7",
+   "flame": "宣稱與證據的距離"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Desk calendar 2022 July 11 - 03-53PM.jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Desk_calendar_2022_July_11_-_03-53PM.jpeg/1280px-Desk_calendar_2022_July_11_-_03-53PM.jpeg",
+    "credit": "示意 Credit: Nesnad / Wikimedia Commons (CC BY 4.0)",
+    "start": 0,
+    "end": 20.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Desk_calendar_2022_July_11_-_03-53PM.jpeg",
+    "author": "Nesnad",
+    "license": "CC BY 4.0",
+    "duration_sec": null,
+    "width": 4032,
+    "height": 3024,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Desk_calendar_2022_July_11_-_03-53PM.jpeg"
+   },
+   "chunks": [
+    {
+     "narration": "回頭看時間線：2016年自稱中本聰、2019年開始提告、2022年只贏1英鎊、2024年3月被判不是中本聰、7月被禁制令綁住、12月因9,110億英鎊訴訟被判藐視法庭。每一站，都有法院文件。",
+     "subtitle": null
+    }
+   ],
+   "claim": "桌曆示意8年時間線，非案情日曆｜來源 S5 S1 S4",
+   "flame": "8年時間線"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin explained in 3 minutes.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/12/Bitcoin_explained_in_3_minutes.webm/Bitcoin_explained_in_3_minutes.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Simpleshow foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 60,
+    "end": 82.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_explained_in_3_minutes.webm",
+    "author": "Simpleshow foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 165.284,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Bitcoin_explained_in_3_minutes.webm"
+   },
+   "chunks": [
+    {
+     "narration": "而比特幣本身，從頭到尾照常運轉。區塊照樣產生，交易照樣確認，沒有因為誰自稱發明者而改變，也沒有因為法院判決而停下。這大概是最符合中本聰設計的結局：系統不需要他現身。去中心化在這裡不是口號，而是真的不需要創辦人站台。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意網路照常運轉｜來源 S1",
+   "flame": "比特幣照常運轉"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:VR-documentaire 'The Last Chair'.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/86/VR-documentaire_%27The_Last_Chair%27.webm/VR-documentaire_%27The_Last_Chair%27.webm.480p.vp9.webm",
+    "credit": "示意 Credit: DWDD / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 50.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:VR-documentaire_%27The_Last_Chair%27.webm",
+    "author": "DWDD",
+    "license": "CC BY 3.0",
+    "duration_sec": 133.541,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/86/VR-documentaire_%27The_Last_Chair%27.webm"
+   },
+   "chunks": [
+    {
+     "narration": "所以標題的問題有了答案：他被判說謊偽造，是因為證據顯示文件大規模偽造、證詞反覆不實；他被判藐視法庭，是因為判決後還用同一身分提起天價訴訟，違反法院命令。兩個問題、兩個答案，都有法院文件支撐。",
+     "subtitle": null
+    }
+   ],
+   "claim": "椅子示意發明者席位仍空著｜來源 S1",
+   "flame": "發明者席位仍空著"
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "下次有人告訴你他是某個偉大發明的作者，先請他當場證明。訂閱比特汪，陪你把這些離譜故事看完，也學會用證據看事情。我們下一集見。證明得了，我們就相信；證明不了，就先當故事聽。",
+     "subtitle": null
+    }
+   ],
+   "claim": "結尾：不是他｜主持播報｜來源 S5",
+   "flame": "證明不了，就別相信"
+  }
+ ],
+ "publish": {
+  "title": "自稱中本聰8年，法院判他說謊偽造？9,110億英鎊藐視法庭！",
+  "description_file": "ep05-description.txt",
+  "tags": [
+   "比特幣",
+   "Bitcoin",
+   "Craig Wright",
+   "中本聰",
+   "Satoshi Nakamoto",
+   "COPA",
+   "法院",
+   "藐視法庭",
+   "私鑰簽名",
+   "幣圈故事"
+  ]
+ }
+}
