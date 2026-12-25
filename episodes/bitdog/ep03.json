@@ -1610,18 +1610,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:WARNING - Domestic (DHS).webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/WARNING_-_Domestic_%28DHS%29.webm/WARNING_-_Domestic_%28DHS%29.webm.720p.vp9.webm",
-    "credit": "示意 Credit: U.S. Department of Homeland Security / Wikimedia Commons (Public domain)",
-    "start": 10,
-    "end": 24.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:WARNING_-_Domestic_(DHS).webm",
-    "author": "U.S. Department of Homeland Security",
+    "id": "File:BLK-HDPTZ12 Security Camera Parking Lot Surveillance Video.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Supercircuits / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 46.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm",
+    "author": "Supercircuits",
     "license": "Public domain",
-    "duration_sec": 60.088,
+    "duration_sec": 316.7,
     "width": 1920,
     "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/WARNING_-_Domestic_%28DHS%29.webm"
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm"
    },
    "chunks": [
     {
@@ -1629,7 +1629,7 @@
      "subtitle": null
     }
    ],
-   "claim": "警示影片示意不要只相信老闆與招牌｜來源 S1 S3",
+   "claim": "監視器畫面示意監督與查核不能被信任取代，非QuadrigaCX監控畫面｜來源 S1 S3",
    "flame": "不要只相信老闆的人格"
   },
   {
