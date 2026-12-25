@@ -1,0 +1,87 @@
+name: Miaodong EP04 Upload Scheduled
+on:
+  workflow_dispatch:
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet -r requirements-youtube.txt
+      - run: cat tmp_ep04/main.part* > tmp_ep04/main.mp4 && ls -lh tmp_ep04/
+      - name: Upload main and shorts scheduled
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 - <<'PY' 2>&1 | tee /tmp/out.txt
+          import json
+          from googleapiclient.http import MediaFileUpload
+          import youtube_uploader
+
+          yt = youtube_uploader.build_youtube_client()
+
+          def insert(path, title, desc, tags, publish_at):
+              req = yt.videos().insert(
+                  part="snippet,status",
+                  body={
+                      "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "27"},
+                      "status": {"privacyStatus": "private", "publishAt": publish_at, "selfDeclaredMadeForKids": False},
+                  },
+                  media_body=MediaFileUpload(path, chunksize=1024*1024*5, resumable=True),
+              )
+              resp = None
+              while resp is None:
+                  _, resp = req.next_chunk()
+              return resp["id"]
+
+          meta = json.load(open("tmp_ep04/meta.json", encoding="utf-8"))
+          # duplicate guard
+          ch = yt.channels().list(part="contentDetails", mine=True).execute()
+          pl = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=pl, maxResults=25).execute()["items"]
+          for i in items:
+              if i["snippet"]["title"] == meta["title"]:
+                  print("DUPLICATE_EXISTS", i["contentDetails"]["videoId"])
+                  raise SystemExit(2)
+
+          main_id = insert("tmp_ep04/main.mp4", meta["title"], meta["description"], meta["tags"], "2026-12-26T00:00:00Z")
+          print(f"MAIN_ID={main_id}")
+          print(f"MAIN_URL=https://www.youtube.com/watch?v={main_id}")
+          try:
+              yt.thumbnails().set(videoId=main_id, media_body=MediaFileUpload("tmp_ep04/thumbnail.jpg", mimetype="image/jpeg")).execute()
+              print("THUMB_OK")
+          except Exception as e:
+              print("THUMB_FAIL", e)
+          try:
+              yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": "PLR-agGGia84Y", "resourceId": {"kind": "youtube#video", "videoId": main_id}}}).execute()
+              print("PLAYLIST_OK PLR-agGGia84Y")
+          except Exception as e:
+              print("PLAYLIST_FAIL", e)
+
+          shorts_desc = f"https://www.youtube.com/watch?v={main_id}\n{meta['shorts_description']}"
+          shorts_id = insert("tmp_ep04/shorts.mp4", meta["shorts_title"], shorts_desc, meta["tags"], "2026-12-26T00:05:00Z")
+          print(f"SHORTS_ID={shorts_id}")
+          print(f"SHORTS_URL=https://youtube.com/shorts/{shorts_id}")
+
+          for vid in (main_id, shorts_id):
+              v = yt.videos().list(part="status,snippet", id=vid).execute()["items"][0]
+              print("VERIFY", vid, v["status"]["privacyStatus"], v["status"].get("publishAt"), v["snippet"]["title"])
+          json.dump({"main_id": main_id, "shorts_id": shorts_id}, open("tmp_ep04/result.json", "w"))
+          PY
+          grep -q MAIN_ID /tmp/out.txt
+      - name: Commit result
+        if: always()
+        run: |
+          cp /tmp/out.txt tmp_ep04/upload_log.txt || true
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add tmp_ep04/result.json tmp_ep04/upload_log.txt || true
+          git commit -m "chore: ep04 upload result" || true
+          git push || true
