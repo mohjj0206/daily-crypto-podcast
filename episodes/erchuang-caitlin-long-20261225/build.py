@@ -51,6 +51,8 @@ def host_path(emo):
     raise FileNotFoundError(CAT[emo])
 
 def ensure_orig():
+    if os.path.exists("clip_k01.mp4") and os.path.exists("thumb_src.jpg"):
+        return  # pre-extracted excerpt clips + frames committed (Actions yt-dlp bot-blocked)
     if os.path.exists("orig.mp4") and os.path.getsize("orig.mp4") > 10_000_000:
         return
     local = os.environ.get("ORIG_MP4", "")
@@ -135,6 +137,8 @@ def split_subs(text, total):
 
 # ---------- cards / thumbnail ----------
 def frame_at(sec, out):
+    if os.path.exists(out) and os.path.getsize(out) > 1000:
+        return out
     run(["ffmpeg", "-y", "-v", "error", "-ss", str(sec), "-i", "orig.mp4",
          "-frames:v", "1", out])
     return out
@@ -256,7 +260,9 @@ def main():
                 if idx < len(en):
                     events.append((a, bb, "SubEn", en[idx], 10))
             write_ass(sid, events)
-            run(["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", "orig.mp4",
+            clip = f"clip_{sid}.mp4"
+            src, ss = (clip, 0) if os.path.exists(clip) else ("orig.mp4", start)
+            run(["ffmpeg", "-y", "-v", "error", "-ss", str(ss), "-i", src,
                  "-t", str(total),
                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
                         f"crop={W}:{H},ass={sid}.ass",
