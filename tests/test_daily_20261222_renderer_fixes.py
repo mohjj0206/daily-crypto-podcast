@@ -251,10 +251,11 @@ class TestWholeAudit20261222(unittest.TestCase):
         scenes[0]["presentation"] = {"combo": "thermometer/full"}
         scenes[1]["presentation"] = {"combo": "bignum_cards/full"}
         reasons = presentation_gate_reasons(scenes, [])
-        self.assertTrue(any("visible_technique_coverage" in r
-                            for r in reasons), reasons)
-        self.assertTrue(any("data_scene_without_visible" in r
-                            for r in reasons), reasons)
+        # 圖卡全刪 Mo 2026-12-25：不再要求技巧覆蓋
+        self.assertFalse(any("visible_technique_coverage" in r
+                             for r in reasons), reasons)
+        self.assertFalse(any("data_scene_without_visible" in r
+                             for r in reasons), reasons)
 
     def test_sign_and_semantic_labels(self):
         from media.meaning_gate import semantic_fact_reasons
