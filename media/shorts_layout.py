@@ -180,7 +180,7 @@ def choose_shorts_layout(kind: str, history=None,
     return ranked[0]
 
 
-# ── 獨立時事 Shorts 整片骨架輪替（2026-12-22 Mo 指出版型一模一樣）──
+# ── 獨立時事 Shorts 整片骨架（2026-12-25 Mo 定版固定 GROK 版型）──
 # 根因：獨立 Shorts 組裝不在 repo、每集複製上一集 build.py 改文案，
 # 骨架座標（標題 y64/132、主播窗 (72,377) 936x572、資訊卡 (72,1004)
 # 828x386、字幕 y1448）從未輪替；只有資訊卡「內部」技巧在換，
@@ -229,35 +229,21 @@ FRAME_LAYOUTS = {
 }
 
 
-def pick_frame_layout(history_names=None, kind="news", seed=""):
-    """選整片骨架：近集用過強力避開（上一集永不重複）、長期未用優先。
+# Mo 2026-12-25 12:49 定版：Shorts 固定用 GROK 版型，不再輪替骨架。
+# 其他骨架保留在 FRAME_LAYOUTS 供查閱/回退，生產選版一律不選。
+# 引流 Shorts 若共用本函數同樣固定 GROK；日常生活 Shorts（Mo 手機
+# 素材型態）不走本函數，不受影響。資訊卡技巧輪替不在此列、不變。
+FIXED_FRAME_LAYOUT = "grok_panel_stage"
 
-    history_names: 依時間舊→新的骨架名清單（組裝端從
-    hidden_files/shorts-frame-layout-history.json 讀，組完寫回）。
-    決定性：同 history 必同結果，可模擬驗證分布。
+
+def pick_frame_layout(history_names=None, kind="news", seed=""):
+    """選整片骨架：固定回 grok_panel_stage（Mo 2026-12-25 定版）。
+
+    history_names/kind/seed 保留參數相容既有呼叫端，但不再影響結果：
+    不論歷史、題材、seed，連跑多次皆 grok_panel_stage，照
+    media/grok_template.py GROK_SHORTS 參數渲染。
     """
-    names = list(FRAME_LAYOUTS)
-    hist = [n for n in (history_names or []) if n in FRAME_LAYOUTS]
-    score = {}
-    for age, name in enumerate(reversed(hist)):
-        # 最近一集權重壓倒性，保證相鄰不重複；越舊越輕
-        score[name] = score.get(name, 0.0) + (1000.0 if age == 0
-                                              else 2.0 / age)
-    # 同分時以本集 seed（標題/日期）雜湊打破固定順序，避免機械循環；
-    # 歷史罰分仍主導，相鄰不重複與長期未用優先不變。
-    import hashlib
-    def tie(n):
-        return int(hashlib.sha256(f"{seed}|{n}".encode()).hexdigest()[:8], 16)
-    # GROK版型優先（Mo 2026-12-24 14:07：下一次用在要產生的影片）：
-    # grok_panel_stage 近3集未用時強力優先（下一支晚上Shorts必選，
-    # 歷史最後title_bottom、grok從未用）；用過後近3集不優先，
-    # 回到正常輪替，不固定同一版型。
-    def total(n):
-        v = score.get(n, 0.0) + tie(n) / 2**32
-        if n == "grok_panel_stage" and n not in hist[-3:]:
-            v -= 10.0
-        return v
-    return min(names, key=total)
+    return FIXED_FRAME_LAYOUT
 
 
 def frame_layout_geometry(name):
