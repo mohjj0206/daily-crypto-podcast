@@ -559,6 +559,15 @@ def make_overlay(path, credit, subtitle, flame, logo_image=None):
     img.save(path)
 
 
+# 素材下載限流：Wikimedia 對並發大檔下載回 429（2026-12-25 EP01 首跑
+# run 51722766115，4 workers 同時抓 upload.wikimedia.org 被擋）。
+# 最多 2 並發 + 429/5xx 退避重試（尊重 Retry-After），UA 依 Wikimedia
+# 政策帶工具名與聯絡頁。
+_DOWNLOAD_SEM = threading.Semaphore(2)
+_DOWNLOAD_UA = ("MeowWoofCrypto-bitdog/1.0 "
+                "(https://www.youtube.com/@MeowWoofCrypto) python-urllib")
+
+
 def fetch_material(scene, download_dir: Path):
     """material.url 時下載到 cache（正式集素材不進 git，workflow 內抓取）。"""
     if scene["material_path"]:
@@ -570,10 +579,37 @@ def fetch_material(scene, download_dir: Path):
     if not str(url).lower().startswith(("https://", "http://")):
         raise ValueError(f"素材 url 只准 http/https：{url}")
     if not dest.exists() or dest.stat().st_size == 0:
-        req = urllib.request.Request(url, headers={"User-Agent": "bitdog-pipeline"})
         tmp = dest.with_suffix(dest.suffix + ".part")
-        with urllib.request.urlopen(req, timeout=300) as resp, open(tmp, "wb") as fh:
-            shutil.copyfileobj(resp, fh, length=1 << 20)
+        last_exc = None
+        for attempt in range(6):
+            try:
+                with _DOWNLOAD_SEM:
+                    req = urllib.request.Request(
+                        url, headers={"User-Agent": _DOWNLOAD_UA})
+                    with urllib.request.urlopen(req, timeout=300) as resp, \
+                            open(tmp, "wb") as fh:
+                        shutil.copyfileobj(resp, fh, length=1 << 20)
+                break
+            except urllib.error.HTTPError as exc:
+                last_exc = exc
+                if exc.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                    raise
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                wait = min(int(retry_after), 180) if str(retry_after).isdigit() \
+                    else min(10 * (2 ** attempt), 120)
+                print(f"[fetch] HTTP {exc.code}，{wait}s 後重試 "
+                      f"({attempt + 1}/6)：{url[:90]}", file=sys.stderr)
+                time.sleep(wait)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                last_exc = exc
+                if attempt == 5:
+                    raise
+                wait = min(10 * (2 ** attempt), 120)
+                print(f"[fetch] {exc}，{wait}s 後重試 ({attempt + 1}/6)",
+                      file=sys.stderr)
+                time.sleep(wait)
+        else:
+            raise RuntimeError(f"素材下載重試耗盡：{url}（{last_exc}）")
         tmp.replace(dest)
     scene["material_path"] = dest
     return dest
