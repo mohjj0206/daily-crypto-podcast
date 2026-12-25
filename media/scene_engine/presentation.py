@@ -620,6 +620,33 @@ def render_presentation(spec: dict, presentation: dict,
         "progress_ring", "thermometer", "gauge_arc", "index_gauge",
         "bar_compare", "price_change", "milestone_steps",
         "flow_arrows", "mini_bars_array", "ranking_list"}
+    _chart_ct = {"bar_compare", "column_compare", "candlestick",
+                 "line_trend", "waterfall", "amount_compare",
+                 "share_bar", "pie_chart", "donut_share"}
+    if ct in _chart_ct and series:
+        try:
+            from media.rationality_gate import chart_eligible
+            _ok = chart_eligible(series, ct)
+        except Exception:
+            _ok = False
+        if not _ok:
+            # 不懂圖卡就不要用（Mo 2026-12-25）：降級大數字文字行
+            lines = []
+            for s in series[:3]:
+                txt = " ".join(x for x in (str(s.get("label") or ""),
+                               str(s.get("display") or "")) if x).strip()
+                if txt and txt not in lines:
+                    lines.append(txt)
+            if not lines:
+                lines = [title]
+            _rr(d, [x0 + 120, top + 60, x1 - 120, y1 - 60], 32,
+                fill=(255, 255, 255), outline=_charts.ACCENT, width=6)
+            for i, line in enumerate(lines):
+                yy = top + 220 + i * 150
+                d.text(((x0 + x1) // 2, yy), line,
+                       font=_charts._fit_font(d, line, x1 - x0 - 360, 84),
+                       fill=_charts.INK, anchor="mm")
+            return img
     if ct in _numeric_ct and not any(
             s.get("value") is not None for s in series):
         lines = []
