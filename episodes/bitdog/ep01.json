@@ -1348,18 +1348,17 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:This is Wikipedia.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4b/This_is_Wikipedia.webm/This_is_Wikipedia.webm.720p.vp9.webm",
-    "credit": "示意 Credit: VGrigas (WMF) / Wikimedia Commons (CC BY-SA 3.0)",
-    "start": 60,
-    "end": 77.1,
-    "source_page": "https://commons.wikimedia.org/wiki/File:This_is_Wikipedia.webm",
-    "author": "VGrigas (WMF)",
-    "license": "CC BY-SA 3.0",
-    "duration_sec": 110.2,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/This_is_Wikipedia.webm"
+    "id": "File:What's Inside This Decommissioned Data Center-.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5e/What%27s_Inside_This_Decommissioned_Data_Center-.webm/What%27s_Inside_This_Decommissioned_Data_Center-.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Lawrence Systems / Wikimedia Commons (CC BY 3.0)",
+    "start": 180,
+    "end": 201.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:What%27s_Inside_This_Decommissioned_Data_Center-.webm",
+    "author": "Lawrence Systems",
+    "license": "CC BY 3.0",
+    "duration_sec": 547,
+    "width": 1280,
+    "height": 720
    },
    "chunks": [
     {
@@ -1371,7 +1370,7 @@
      "subtitle": null
     }
    ],
-   "claim": "伺服器與網路示意區塊鏈紀錄仍在｜來源 S1",
+   "claim": "資料中心機房示意區塊鏈紀錄仍在，非比特幣節點實拍｜來源 S1",
    "flame": "幣還在，市場卻用不了"
   },
   {
