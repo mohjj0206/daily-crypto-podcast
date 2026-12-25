@@ -1626,7 +1626,15 @@ def _write_tutorial_publish_bundle(rendered, tutorial, main_video_id):
         + rendered.get("broll_credits", "")
         + "\n#Shorts #幣看深潛 #比特幣"
     )
+    # 字幕證據生產端（Mo 2026-12-25）：subs_topic.ass 實際燒入
+    # 字幕產 subtitle_evidence.json 傳入 bundle，公開複核。
+    from media.subtitle_evidence import produce_for_bundle
+    _sub_path, _sub_reasons = produce_for_bundle(
+        "subs_topic.ass", layout_preset="broadcast_ass",
+        pipeline="tutorial")
     youtube_uploader.write_publish_bundle(
+        subtitle_evidence=_sub_path,
+        subtitle_gate_reasons=_sub_reasons,
         pipeline_type="tutorial",
         main_video_path="tutorial_main.mp4",
         short_video_path=rendered.get("short_path"),

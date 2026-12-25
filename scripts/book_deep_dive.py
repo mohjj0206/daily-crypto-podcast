@@ -1474,7 +1474,27 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         print("[Meaning Gate] book 圖卡意義閘門未過："
               + "；".join(_meaning_reasons)
               + "（不公開驗收放行，公開前必須修正）")
+    # 字幕證據生產端（Mo 2026-12-25）：由實際燒入
+    # book_deep_dive_subs.ass 產 subtitle_evidence 內嵌 QA，
+    # publish 公開複核直接讀 qa["subtitle_evidence"]；
+    # frame_checks 未逐張親眼填寫前 reasons 非空擋公開。
+    from media.subtitle_evidence import produce_for_bundle
+    _sub_path, _sub_reasons = produce_for_bundle(
+        str(OUTPUT_DIR / "book_deep_dive_subs.ass"),
+        out_path=str(OUTPUT_DIR / "subtitle_evidence.json"),
+        layout_preset="story_ass", pipeline="book",
+        duration_seconds=duration)
+    _subtitle_evidence = None
+    if _sub_path:
+        try:
+            _subtitle_evidence = json.loads(
+                Path(_sub_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _subtitle_evidence = None
     qa = {
+        "subtitle_evidence": _subtitle_evidence,
+        "subtitle_evidence_path": _sub_path,
+        "subtitle_gate_reasons": _sub_reasons,
         "meaning_gate_reasons": _meaning_reasons,
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),

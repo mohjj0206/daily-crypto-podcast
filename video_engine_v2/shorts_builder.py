@@ -157,6 +157,43 @@ def build_companion_short(
 
     qa = audit_video(out_path)
     qa["source_window"] = {"start_s": t0, "end_s": round(t0 + dur, 3), "shots": used_ids}
+    # 字幕證據生產端（Mo 2026-12-25）：引流 Shorts 字幕是主片
+    # 燒入字幕隨 1080x608 框縮放（y640 起），逐 shot 文字取
+    # timeline；無文字欄位時證據 scenes 空、閘門誠實擋公開，
+    # 不編造。frame_checks 未逐張填寫前 reasons 非空。
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from media.subtitle_evidence import write_subtitle_evidence
+    _sub_scenes = []
+    for _shot in tl.get("shots", []):
+        _text = (_shot.get("subtitle_text") or _shot.get("subtitle")
+                 or _shot.get("narration_text")
+                 or _shot.get("narration") or _shot.get("text") or "")
+        _start = max(float(_shot.get("start", 0)) - t0, 0.0)
+        _end = min(float(_shot.get("end", 0)) - t0, dur)
+        if _end <= 0 or _start >= dur or not str(_text).strip():
+            continue
+        _sub_scenes.append({
+            "scene": _shot.get("id"),
+            "start_seconds": round(_start, 3),
+            "end_seconds": round(_end, 3),
+            "narration_text": str(_text),
+            "subtitle_text": str(_text),
+            "subtitle_source": "main_burned_scaled",
+            "subtitle_bbox": [120/1920, (640+608*0.88)/1920,
+                              1800/1920, 1248/1920],
+            "font_size_px": round(54 * 1080 / 1920),
+            "line_count": 1,
+        })
+    _evidence_path = out_path.parent / "subtitle_evidence.json"
+    _ev, _reasons = write_subtitle_evidence(
+        str(_evidence_path), _sub_scenes, duration_seconds=dur,
+        frame_width=1080, frame_height=1920,
+        layout={"reserved_zone": [0.02, (640+608*0.80)/1920,
+                                  0.98, 1248/1920]},
+        pipeline="shorts_funnel")
+    qa["subtitle_evidence_path"] = str(_evidence_path)
+    qa["subtitle_gate_reasons"] = _reasons
     if contact_sheet_path:
         make_portrait_contact_sheet(out_path, Path(contact_sheet_path), cols=4, rows=2)
         qa["contact_sheet"] = str(contact_sheet_path)

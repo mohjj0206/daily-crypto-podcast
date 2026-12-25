@@ -1070,6 +1070,28 @@ def main() -> None:
         unique_assets,
         used_clips,
     )
+    # 字幕證據生產端（Mo 2026-12-25）：beats 的 display 是實際
+    # 燒入字幕、tts 是旁白，組共用 subtitle_evidence.json 放
+    # 成片旁（上傳端 SUBTITLE_EVIDENCE_PATH 指它）；frame_checks
+    # 未逐張親眼填寫前 reasons 非空，公開 fail-closed。
+    sys.path.insert(0, str(REPO_ROOT))
+    from media.subtitle_evidence import write_subtitle_evidence
+    _sub_scenes = [{
+        "scene": b["id"],
+        "start_seconds": b["start"],
+        "end_seconds": b["start"] + b["shot_dur"],
+        "narration_text": b.get("tts") or b["display"].replace("\n", ""),
+        "subtitle_text": b["display"].replace("\n", ""),
+        "line_count": b["display"].count("\n") + 1,
+    } for b in tl]
+    _sub_evidence, _sub_reasons = write_subtitle_evidence(
+        str(out.parent / "subtitle_evidence.json"), _sub_scenes,
+        duration_seconds=rep.get("duration_sec")
+        or sum(b["shot_dur"] for b in tl),
+        layout_preset="shorts_grok_1080x1920", pipeline="shorts")
+    rep["subtitle_evidence_path"] = str(
+        out.parent / "subtitle_evidence.json")
+    rep["subtitle_gate_reasons"] = _sub_reasons
     (out.parent / "qa_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({
         "timeline": [(b["id"], b["speaker"], b["framing"], b["visual"], round(b["start"], 2), round(b["shot_dur"], 2)) for b in tl],

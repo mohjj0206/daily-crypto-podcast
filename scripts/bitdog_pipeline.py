@@ -1116,7 +1116,8 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         for c, wgt in zip(group, weights):
             span = speech_dur * wgt / sum(weights)
             tail = 0.25 if c is group[-1] else 0
-            windows.append({"subtitle": c["subtitle"], "start": acc,
+            windows.append({"subtitle": c["subtitle"],
+                            "narration": c["narration"], "start": acc,
                             "end": acc + span + tail})
             acc += span
         t += total_dur
@@ -1146,6 +1147,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
                                 "start": win["start"], "end": win["end"]})
         overlay_records.append({
             "scene": idx, "window": wi, "subtitle": win["subtitle"],
+            "narration": win.get("narration", ""),
             "flame": win["flame"], "start": round(win["start"], 3),
             "end": round(win["end"], 3),
             "base_overlay": str(base_ov), "subtitle_overlay": str(sub_ov),
@@ -1340,6 +1342,48 @@ def write_evidence(ep, report, out_dir: Path):
             f"| {s['index']} | {s['start_sec']:.1f}-{s['end_sec']:.1f}s | {s['type']} "
             f"| {Path(s['source']).name} | {s['credit'] or '-'} | {s['claim'] or '-'} "
             f"| {subs} | {Path(s['evidence_frame']).name} | {gate} | ☐ |")
+    # 字幕證據共用格式（Mo 2026-12-25，media/subtitle_evidence.py）：
+    # 逐窗攤平（火焰窗 emphasis、其餘字幕窗），旁白逐窗對位、
+    # bbox/occluders 取實際 layout_boxes；frame_checks 三欄留
+    # null 待逐張親眼填（像素 ok 只當輔助欄，不代填），未填
+    # 公開 fail-closed。另寫 subtitle_evidence.json 供上傳複核。
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from media.subtitle_evidence import write_subtitle_evidence
+    _sub_scenes = []
+    for _scene in report["scenes"]:
+        for _win in _scene.get("windows") or []:
+            _boxes = _win.get("bboxes") or {}
+            _sub_scenes.append({
+                "scene": _scene["index"],
+                "start_seconds": round(
+                    _scene.get("start_sec", 0) + _win["start"], 3),
+                "end_seconds": round(
+                    _scene.get("start_sec", 0) + _win["end"], 3),
+                "narration_text": _win.get("narration", ""),
+                "subtitle_text": _win.get("subtitle") or "",
+                "emphasis": bool(_win.get("flame")),
+                "emphasis_text": _win.get("flame") or "",
+                "subtitle_bbox": _boxes.get("subtitle"),
+                "font_size_px": SUB_FONT_SIZE,
+                "line_count": 1,
+                "occluders": {k: v for k, v in _boxes.items()
+                              if k in ("logo", "credit", "flame")},
+            })
+    _frame_checks = [{
+        "time_seconds": c["t"], "frame": c.get("frame", ""),
+        "subtitle_visible": None, "subtitle_readable": None,
+        "subtitle_occluded": None, "pixel_ok": c.get("ok"),
+    } for c in report.get("frame_subtitle_checks") or []]
+    _sub_evidence, _sub_reasons = write_subtitle_evidence(
+        str(out_dir / "subtitle_evidence.json"), _sub_scenes,
+        duration_seconds=report["total_duration"],
+        layout_preset="bitdog_720p", pipeline="bitdog",
+        frame_checks=_frame_checks or None)
+    report["subtitle_evidence"] = _sub_evidence
+    report["subtitle_evidence_path"] = str(
+        out_dir / "subtitle_evidence.json")
+    report["subtitle_gate_reasons"] = _sub_reasons
     (out_dir / "evidence.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out_dir / "evidence.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
