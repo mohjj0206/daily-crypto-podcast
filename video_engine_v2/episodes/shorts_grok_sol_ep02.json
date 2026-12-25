@@ -1,0 +1,256 @@
+{
+  "asset_dir": "assets/sol_ep02_long",
+  "banner_label": "加密貨幣深入介紹 EP02",
+  "beats": [
+    {
+      "asset": "sol_ftx_phoenix.jpg",
+      "display": "SOL 從 $295.40 跌到 $60，\n恐慌指數掉到 11！",
+      "emotion": "shocked",
+      "framing": "solo",
+      "id": "s1",
+      "panel": {
+        "badge_text": "極度恐慌指數：11 – 13",
+        "drop_label_prefix": "暴跌 -",
+        "drop_pct": 80,
+        "footer_text": "SOLANA 歷史高點回撤實況（2026）",
+        "price_from": 295.4,
+        "price_from_decimals": 2,
+        "price_to": 60.0
+      },
+      "sfx": "impact",
+      "speaker": "cat",
+      "tts": "索拉納從兩百九十五點四美元暴跌到六十美元，恐慌指數掉到十一！",
+      "visual": "hook_crash"
+    },
+    {
+      "asset": null,
+      "display": "全網都在喊又變「停機鏈」了，\n上次 FTX 摔到 $8 還沒學乖？",
+      "emotion": "deadpan",
+      "framing": "solo",
+      "id": "s2",
+      "panel": {
+        "heading": "社群最常罵 Solana 的三件事",
+        "items": [
+          {
+            "desc": "$260 → $8（-97%）差點歸零",
+            "tag": "2022 FTX 崩盤"
+          },
+          {
+            "desc": "早年多次中斷被封「停機鏈」",
+            "tag": "停機黑歷史"
+          },
+          {
+            "desc": "Pump.fun 98% 新幣最終歸零",
+            "tag": "迷因幣賭場"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "dog",
+      "tts": "全網又在罵停機鏈，上次埃夫提艾克斯摔到八美元還沒學乖嗎？",
+      "visual": "doubt_card"
+    },
+    {
+      "asset": null,
+      "display": "單看幣價這樣想很合理，\n但華爾街的報表卻剛好相反！",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s3",
+      "panel": {
+        "left": {
+          "heading": "散戶社群",
+          "main": "恐慌砍倉",
+          "metric_text": "極度恐慌 11",
+          "quote": "「這條鏈又完蛋了」"
+        },
+        "right": {
+          "countup_decimals": 2,
+          "countup_prefix": "+$",
+          "countup_suffix": " 億",
+          "countup_value": 6.24,
+          "heading": "華爾街資金",
+          "main": "逆勢買進",
+          "quote": "「現貨 ETF 持續吸金」"
+        }
+      },
+      "sfx": "whoosh",
+      "speaker": "cat",
+      "tts": "單看幣價這樣想很合理，但華爾街的報表卻完全相反！",
+      "visual": "paradox_split"
+    },
+    {
+      "asset": null,
+      "display": "2026 熊市美國現貨 SOL ETF\n仍淨流入 +$6.24 億、累計 $13.9 億！",
+      "emotion": "excited",
+      "framing": "dual",
+      "id": "s4",
+      "panel": {
+        "badge_text": "美國現貨 SOL ETF 真實數據",
+        "bars": [
+          {
+            "bar_fraction": 0.68,
+            "decimals": 2,
+            "label": "2026 熊市全年淨流入",
+            "prefix": "+$",
+            "suffix": " 億",
+            "value": 6.24
+          },
+          {
+            "bar_fraction": 0.96,
+            "decimals": 1,
+            "label": "上線至今累計淨流入（2025/10 起）",
+            "prefix": "$",
+            "suffix": " 億",
+            "value": 13.9
+          }
+        ]
+      },
+      "sfx": "chime",
+      "speaker": "dog",
+      "tts": "二零二六年熊市裡，美國現貨索拉納伊提埃夫仍淨流入六點二四億美元，累計十三點九億！",
+      "visual": "etf_bars"
+    },
+    {
+      "asset": "sol_firedancer_engine.jpg",
+      "display": "因為 Firedancer 加 Alpenglow，\n把終局性壓到 150ms！",
+      "emotion": "emphasize",
+      "framing": "solo",
+      "id": "s5",
+      "panel": {
+        "badge_text": "Firedancer ＋ Alpenglow 升級",
+        "bottom": {
+          "bar_fraction": 0.45,
+          "from_value": 12800,
+          "label": "Solana Alpenglow 終局性",
+          "to_value": 150,
+          "unit": "ms"
+        },
+        "footnote": "比眨眼快 2 倍！（12.8 秒 → 150 毫秒）",
+        "top": {
+          "bar_fraction": 0.9,
+          "label": "人類眨一次眼睛",
+          "value_text": "300 ms"
+        }
+      },
+      "sfx": "whoosh",
+      "speaker": "cat",
+      "tts": "因為火舞者加上阿爾彭格洛升級，把終局性壓到一百五十毫秒！",
+      "visual": "alpenglow_speed"
+    },
+    {
+      "asset": null,
+      "display": "人類眨眼要 300ms，\n眼睛還沒眨完就結算完成！",
+      "emotion": "excited",
+      "framing": "solo",
+      "id": "s6",
+      "panel": {
+        "badge_text": "Firedancer ＋ Alpenglow 升級",
+        "bottom": {
+          "bar_fraction": 0.45,
+          "from_value": 12800,
+          "label": "Solana Alpenglow 終局性",
+          "to_value": 150,
+          "unit": "ms"
+        },
+        "footnote": "比眨眼快 2 倍！（12.8 秒 → 150 毫秒）",
+        "top": {
+          "bar_fraction": 0.9,
+          "label": "人類眨一次眼睛",
+          "value_text": "300 ms"
+        }
+      },
+      "sfx": null,
+      "speaker": "dog",
+      "tts": "人類眨一次眼要三百毫秒，眼睛還沒眨完就結算完成了！",
+      "visual": "alpenglow_speed"
+    },
+    {
+      "asset": "sol_sealevel_highway.jpg",
+      "display": "先別急著衝！驗證者只剩 659 家，\nSIMD-0228 通膨之戰還沒解！",
+      "emotion": "warn",
+      "framing": "dual",
+      "id": "s7",
+      "panel": {
+        "heading": "進場前必看！Solana 四大硬傷",
+        "items": [
+          {
+            "num": "01",
+            "sub": "節點硬體與投票成本高",
+            "title": "驗證者縮減至 659 家"
+          },
+          {
+            "num": "02",
+            "sub": "通膨降溫爭議仍未解決",
+            "title": "SIMD-0228 闖關失敗"
+          },
+          {
+            "num": "03",
+            "sub": "熱潮退去恐衝擊鏈上收入",
+            "title": "迷因幣賭場依賴"
+          },
+          {
+            "num": "04",
+            "sub": "$60 仍可能面臨再腰斬",
+            "title": "熊市波動極大"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "speaker": "dog",
+      "tts": "先別急著衝！活躍驗證者只剩六百五十九家，SIMD零二二八通膨之戰還沒解！",
+      "visual": "risks_panel"
+    },
+    {
+      "asset": null,
+      "display": "加上迷因賭場爭議，\n$60 也不保證不會再腰斬！",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s8",
+      "panel": {
+        "heading": "進場前必看！Solana 四大硬傷",
+        "items": [
+          {
+            "num": "01",
+            "sub": "節點硬體與投票成本高",
+            "title": "驗證者縮減至 659 家"
+          },
+          {
+            "num": "02",
+            "sub": "通膨降溫爭議仍未解決",
+            "title": "SIMD-0228 闖關失敗"
+          },
+          {
+            "num": "03",
+            "sub": "熱潮退去恐衝擊鏈上收入",
+            "title": "迷因幣賭場依賴"
+          },
+          {
+            "num": "04",
+            "sub": "$60 仍可能面臨再腰斬",
+            "title": "熊市波動極大"
+          }
+        ]
+      },
+      "sfx": null,
+      "speaker": "cat",
+      "tts": "加上迷因幣賭場爭議，六十美元也不保證不會再腰斬！",
+      "visual": "risks_panel"
+    },
+    {
+      "asset": "thumb_sol_ep02_long.jpg",
+      "display": "Solana 到底是鳳凰還是賭場？\n點下方相關影片看完整 35 分鐘！",
+      "emotion": "explain",
+      "framing": "solo",
+      "id": "s9",
+      "panel": {
+        "cta_text": "▼ 點下方「相關影片」看完整 35 分鐘 EP02"
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "索拉納是鳳凰還是賭場？點下方相關影片看完整三十五分鐘！",
+      "visual": "cta_ep02"
+    }
+  ],
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "Solana (SOL) 跌 80%，華爾街為何還在買？"
+}
