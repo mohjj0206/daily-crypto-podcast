@@ -30,6 +30,27 @@ GOOD_EVIDENCE = {
         "screenshot_evidence": "evidence/scene01.png",
         "passed": True,
     }],
+    # 字幕完整呈現閘門（Mo 2026-12-25）：bundle 公開複核字幕
+    # 證據，合格夾具須帶 subtitle_evidence（逐幕字幕＋保留區
+    # 幾何＋每 10 秒抽幀核對），缺了公開 fail-closed。
+    "subtitle_evidence": {
+        "duration_seconds": 12,
+        "frame_width": 1920, "frame_height": 1080,
+        "scenes": [{
+            "scene": 1, "start_seconds": 0, "end_seconds": 12,
+            "narration_text": "畫面這張是官方入金教學頁的真實截圖",
+            "subtitle_text": "畫面這張是官方入金教學頁的真實截圖",
+            "emphasis": False,
+            "subtitle_bbox": [0.2, 0.85, 0.8, 0.93],
+            "font_size_px": 48, "line_count": 1,
+            "occluders": {"logo": [0.92, 0.02, 0.98, 0.08]},
+        }],
+        "frame_checks": [{
+            "time_seconds": 5, "frame": "evidence/t0005.jpg",
+            "subtitle_visible": True, "subtitle_readable": True,
+            "subtitle_occluded": False,
+        }],
+    },
 }
 
 # 第 4 堂教訓形狀：宣稱真實截圖，素材是 library stock。
