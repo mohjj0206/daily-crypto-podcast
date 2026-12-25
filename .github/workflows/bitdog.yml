@@ -1,0 +1,163 @@
+# 比特汪正式集：參數化渲染 + 上傳（2026-12-25 進 repo）。
+# episode JSON 在 repo 內（episodes/bitdog/*.json）；素材用 JSON 內 url
+# 在 workflow 內下載，不進 git。主持片段用 repo 既有
+# assets/vtuber_speaker_bound_clips/dog_solo_*.mp4。
+# test_mode=true（預設）只渲染存 artifact，絕不上傳；
+# test_mode=false 才上傳，privacy 預設 unlisted，絕不預設 public。
+name: BitDog Episode Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: 'episode JSON 路徑（repo 內，如 episodes/bitdog/ep01.json）'
+        required: true
+        type: string
+      test_mode:
+        description: '測試模式（只渲染存 artifact，不上傳）'
+        required: false
+        default: true
+        type: boolean
+      azure_in_test_mode:
+        description: 'test_mode 也用 Azure YunJhe 合成（預設不用，省額度；正式集 test 渲染需開，cache 命中不重複計費）'
+        required: false
+        default: false
+        type: boolean
+      privacy_status:
+        description: 'YouTube 上傳隱私狀態（預設 unlisted）'
+        required: false
+        default: unlisted
+        type: choice
+        options:
+          - unlisted
+          - private
+          - public
+      title:
+        description: '上傳標題覆寫（空白 = episode JSON publish.title / title）'
+        required: false
+        default: ''
+        type: string
+      description_file:
+        description: '上傳說明檔路徑覆寫（repo 內；空白 = publish.description_file / description）'
+        required: false
+        default: ''
+        type: string
+      tags:
+        description: '上傳 tags 覆寫（逗號分隔；空白 = publish.tags / 預設）'
+        required: false
+        default: ''
+        type: string
+      thumbnail_path:
+        description: '縮圖路徑覆寫（空白 = 渲染產出的 out/bitdog/thumbnail.jpg）'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: video-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore TTS cache + Azure usage ledger
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .tts_cache/bitdog
+            azure_usage.jsonl
+          key: bitdog-tts-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            bitdog-tts-${{ runner.os }}-
+
+      - name: Validate gates (fail fast, before Azure spend)
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          set -euo pipefail
+          test -f "$EPISODE"
+          python3 scripts/bitdog_pipeline.py validate "$EPISODE"
+
+      # 正式集 TTS = Azure YunJhe 1.2x（episode JSON tts 設定 + 閘門把關）；
+      # 逐段 cache、用量寫 azure_usage.jsonl（跨 run cache 保存）+ artifact。
+      # test_mode 預設不注入 Azure 金鑰（省額度），需 azure_in_test_mode 明開。
+      - name: Render episode
+        env:
+          EPISODE: ${{ inputs.episode }}
+          AZURE_SPEECH_KEY: ${{ (inputs.test_mode != true || inputs.azure_in_test_mode == true) && secrets.AZURE_SPEECH_KEY || '' }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          AZURE_USAGE_LEDGER: azure_usage.jsonl
+        run: |
+          set -euo pipefail
+          python3 scripts/bitdog_pipeline.py render "$EPISODE" \
+            --out out/bitdog --workers 4
+
+      - name: Save TTS cache + Azure usage ledger
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .tts_cache/bitdog
+            azure_usage.jsonl
+          key: bitdog-tts-${{ runner.os }}-${{ github.run_id }}
+
+      - name: Upload preview artifacts (video/thumbnail/check/evidence)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdog-preview
+          path: |
+            out/bitdog/*.mp4
+            out/bitdog/thumbnail.jpg
+            out/bitdog/check/
+            out/bitdog/evidence.md
+            out/bitdog/evidence.json
+            out/bitdog/azure_usage.jsonl
+            bitdog_upload_result.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      # 上傳：標題/說明/縮圖/tags 參數化（inputs 覆寫 > episode publish 區塊），
+      # privacy 預設 unlisted；video_id 寫入 step summary 與 result artifact。
+      - name: Upload to YouTube (unlisted default)
+        if: ${{ inputs.test_mode != true }}
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: ${{ inputs.privacy_status }}
+          BITDOG_EPISODE: ${{ inputs.episode }}
+          BITDOG_OUT_DIR: out/bitdog
+          BITDOG_TITLE: ${{ inputs.title }}
+          BITDOG_DESCRIPTION_FILE: ${{ inputs.description_file }}
+          BITDOG_TAGS: ${{ inputs.tags }}
+          BITDOG_THUMBNAIL: ${{ inputs.thumbnail_path }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/bitdog_upload.py
+
+      - name: Upload upload-result artifact
+        if: ${{ inputs.test_mode != true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdog-upload-result
+          path: bitdog_upload_result.json
+          retention-days: 30
+          if-no-files-found: warn
