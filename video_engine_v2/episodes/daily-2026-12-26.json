@@ -1,0 +1,451 @@
+{
+  "title": "衝50,705守不住！ETF進2.817億，誰在賣？ (2026年12月26日)",
+  "date": "2026-12-26",
+  "youtube_title": "衝50,705守不住！ETF進2.817億，誰在賣？ (2026年12月26日)",
+  "youtube_description": "衝50,705守不住！ETF進2.817億，誰在賣？ (2026年12月26日)\n\n資料來源：\n- Bitcoin broke $50,000 at 07:51 UTC on Christmas Day, high $50,704.68 Binance, Deribit settled $49,697.15 (NewsBTC/Deribit/Finnhub, 2026-12-25)\n- US spot Bitcoin ETFs took in $281.7M on Christmas Eve, largest since Dec 8; Ether $36.4M, XRP $4.44M, Solana $4.11M (Farside/SoSoValue, reported 2026-12-25)\n- Crypto liquidations $462.29M, shorts $342.82M or 74.2%; Fear & Greed 15 for 43rd extreme-fear day (CoinGlass/Alternative.me, 2026-12-25)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "衝50,705守不住！",
+  "shorts_hook_sub": "ETF進2.817億，誰在賣？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "衝50,705守不住",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "BTC 49,400，ETH 1,575",
+        "line2": "BTC 49,400美元，24小時漲約2.1%"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "一分鐘504顆",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "結算差303美元",
+        "line2": "Deribit交割價49,697美元（12月25日）"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "ETF進2.817億",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "四種ETF同轉正",
+        "line2": "ETH ETF流入3,640萬美元（12月24日）"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "空單占74.2%",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "恐懼15，連43天",
+        "line2": "恐懼與貪婪指數15（12月25日）"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "巨鯨買ETH",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "ZEC站回800",
+        "line2": "ZEC約806美元，24小時漲約7.5%"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "日圓穩定幣上以太坊",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "成本線49,490",
+        "line2": "BTC平均取得成本約49,490美元"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.26",
+        "headline": "煙火還是趨勢",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.26",
+        "line1": "週一再對帳",
+        "line2": "現貨、長期、不碰槓桿"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "比特幣聖誕節衝到50,705美元，是12月10日以來第一次站上50,000美元，結果現在又退回49,400美元；平安夜美國比特幣ETF明明流入2.817億美元，恐懼與貪婪指數卻只有15。真錢進來了，為什麼50,000美元還是守不住？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，這就像聖誕老人把禮物送到門口，屋裡的人卻先把門關上。衝上去的是價格，退回來的，是信心還是賣壓？"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，今天看三件事：衝50,705美元那一下到底是誰推的、ETF那2.817億美元算不算趨勢、還有以太幣巨鯨和日本日圓穩定幣，為什麼在假期裡一起動。"
+    },
+    {
+      "id": "b04",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "先看盤面，台北時間12月26日清晨快照。比特幣49,400美元，24小時漲約2.1%，盤中最高50,705美元，從高點回落約1,305美元。"
+    },
+    {
+      "id": "b05",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "以太幣1,575美元，漲約2.5%，盤中最高1,626美元；索拉納60.90美元，漲約1.6%；瑞波幣的ETF也有新資金，價格我們稍後跟資金一起看。加密總市值約1.83兆美元。"
+    },
+    {
+      "id": "b06",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，整排還是綠的，但比特幣離高點已經退了一千多美元。聖誕樹還亮著，樹下的禮物先被拆了一半，這種漲法要小心看。"
+    },
+    {
+      "id": "b07",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "把昨天的時間軸攤開。台北時間12月25日下午3點51分，幣安比特幣在一分鐘內衝到50,262美元，那一分鐘成交了504顆比特幣；到下午4點，價格又回到49,837美元。"
+    },
+    {
+      "id": "b08",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "後來它再往上摸，最高到50,705美元，下午又被賣回50,000美元下方。假期盤口薄，少量買盤就能把價格推過整數關口，少量賣盤也能把它推回來。"
+    },
+    {
+      "id": "b09",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，這種一分鐘的時間軸，我們每天幫你對到分鐘；訂閱起來，下次它再衝50,000美元，你就知道那是站穩，還是又一次假期裡的煙火。"
+    },
+    {
+      "id": "b10",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "下午4點那個時間點不是巧合，是Deribit季度選擇權結算。官方交割價是49,697美元，比50,000美元低303美元；以太幣交割價是1,572美元。"
+    },
+    {
+      "id": "b11",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "結算看的不是最後一筆成交，是結算前30分鐘的平均指數。所以現貨摸到50,262美元，結算還是49,697美元，50,000美元以上的看漲期權到期沒有價值。"
+    },
+    {
+      "id": "b12",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，這批比特幣選擇權約19.4萬顆，名義金額約96.6億美元。市場喊的是破5萬，合約結算的是差303美元，兩個數字都真，意義完全不同。"
+    },
+    {
+      "id": "b13",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "再看機構的錢，這次跟昨天不一樣。美國現貨比特幣ETF在12月24日淨流入2.817億美元，是12月8日以來最大單日流入；12月8日那天流入4.182億美元。"
+    },
+    {
+      "id": "b14",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "細部看，富達那檔流入1.408億美元，貝萊德那檔流入1.357億美元，兩檔就占了約98.2%，Bitwise那檔再補524萬美元。"
+    },
+    {
+      "id": "b15",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，把這一週算完：前兩個交易日流出2.939億美元，12月23日回流1,980萬美元，12月24日再進2.817億美元，一週淨額只剩正的760萬美元。錢是回來了，但比較像把洞補平，還不像開新倉。"
+    },
+    {
+      "id": "b16",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "其他幣的ETF也一起轉正。12月24日以太幣現貨ETF淨流入3,640萬美元，全部來自灰度的以太幣迷你信託，結束連續兩天合計流出4,620萬美元。"
+    },
+    {
+      "id": "b17",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "瑞波幣現貨ETF同日流入444萬美元，全部來自Bitwise，是12月3日以來第一次流入；索拉納現貨ETF流入411萬美元。四種加密ETF合計流入約3.267億美元。"
+    },
+    {
+      "id": "b18",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，美國市場聖誕節休市，週末也沒有新數字，下一筆要等12月28日週一重新開門。假期裡價格先跑，資金帳要週一才對得起來。"
+    },
+    {
+      "id": "b19",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "那衝50,705美元的力道從哪來？CoinGlass統計，過去24小時加密清算約4.623億美元，其中空單清算3.428億美元，占約74.2%，多單清算1.195億美元，受影響交易者約68,539人。"
+    },
+    {
+      "id": "b20",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "光比特幣清算就約2.511億美元，其中約80.8%是空單；最大單筆是Hyperliquid上一筆3,213萬美元的比特幣空單，在50,206美元被平掉。"
+    },
+    {
+      "id": "b21",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，資金費率約正0.0057%，多頭付錢給空頭，但幅度不大，槓桿沒有擠成一團。比較關鍵的是，比特幣期貨未平倉以顆數計還少了約0.92%，價格漲、倉位沒跟上，這波更像空單被迫回補。"
+    },
+    {
+      "id": "b22",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "情緒還是跟價格對不起來。Alternative.me恐懼與貪婪指數12月25日是15，滿分100，前一天13，一週前10；低於25是極度恐懼，70以上才算熱絡，現在還在最怕的那一端。"
+    },
+    {
+      "id": "b23",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "這已經是連續43天極度恐懼，從11月13日算起；2026年到12月25日，極度恐懼的日子累計181天，差不多是今年的一半。"
+    },
+    {
+      "id": "b24",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，價格站上50,000美元，情緒還在15，這不是大家搶著上車，是車開動了，月台上的人還在猶豫。這種對照我們會一直追，訂閱起來陪我們看它哪天對齊。"
+    },
+    {
+      "id": "b25",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "以太幣那邊，鏈上追蹤看到大買家。Lookonchain說，一個巨鯨花5,375萬美元的USDC買了33,874顆以太幣，平均價1,587美元，資金從Coinbase提出。"
+    },
+    {
+      "id": "b26",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "另一個2015年就參與以太幣首次代幣發行的老錢包，12月25日花3,000萬美元買了18,367顆，平均價1,633美元；它11月13日才賣出16,700顆，平均價1,852美元，這次買得比賣出時便宜。"
+    },
+    {
+      "id": "b27",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，不過要提醒，鏈上標籤只能看到錢包動作，看不到是誰、為什麼買；有些錢包還可能屬於同一個人，不能把每一筆都加起來當成好幾個巨鯨一起進場。"
+    },
+    {
+      "id": "b28",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "昨天最強的主流幣是隱私幣Zcash。現在約806美元，24小時漲約7.5%，盤中最高827美元；12月25日它重新站上800美元，空單清算約1,417萬美元。"
+    },
+    {
+      "id": "b29",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "背景是人工智慧公司Anthropic在12月22日公開研究筆記，談Zcash怎麼面對未來量子電腦的威脅；Zcash自己在12月17日啟用了NU8升級，加入支援抗量子簽章的新地址類型。"
+    },
+    {
+      "id": "b30",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，但Anthropic說得很清楚，那是研究筆記，不是背書，也不是要改Zcash的提案。價格之前衝到835美元又退回約709美元，這種漲法，故事和波動一樣大。"
+    },
+    {
+      "id": "b31",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "結構面有一件日本的消息。SBI集團12月25日宣布，日圓穩定幣JPYSC在2027年1月6日開始在以太坊主網流通，之前只能在自家交易所帳戶裡用；到12月24日，發行量已經有325億日圓，約2.01億美元。"
+    },
+    {
+      "id": "b32",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "有趣的是，SBI持有瑞波公司約9%股份，這次卻選以太坊，不選瑞波的帳本。初期只支援以太坊主網，存提不收費，也沒有單筆100萬日圓的上限。"
+    },
+    {
+      "id": "b33",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，日本內閣12月25日通過2027年度稅制改革大綱，幫這件事清了路，但大綱還不是法律，後續還要國會立法。穩定幣不只美元在跑，日圓這條路，1月6日才正式開門。"
+    },
+    {
+      "id": "b34",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "回到比特幣的成本線。鏈上數據機構Alphractal估計，全部比特幣的平均取得成本約49,490美元，現在49,400美元，剛好在成本線下方一點點。"
+    },
+    {
+      "id": "b35",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "Glassnode數據顯示，12月24日短期持有者占流通量約17.845%，他們手上的幣約64.1%還在成本之下。也就是說，價格每往上衝一段，就有一批人想先解套。"
+    },
+    {
+      "id": "b36",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，週線收盤是台北時間12月28日清晨8點，站上46,443美元這一週就是綠的；但要讓交易公司Wintermute轉樂觀，門檻還是週收51,600美元加上ETF持續流入。"
+    },
+    {
+      "id": "b37",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "今天三個數字放在一起看：比特幣衝到50,705美元、結算49,697美元、現在49,400美元；ETF平安夜流入2.817億美元，一週淨額只剩正的760萬美元；恐懼指數15，連續43天極度恐懼。"
+    },
+    {
+      "id": "b38",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "清算那邊，空單占約74.2%，推力有一大半是被迫回補；以太幣有巨鯨買，Zcash站回800美元，日本日圓穩定幣1月6日上以太坊，這些是假期裡的真消息，但都還沒變成趨勢。"
+    },
+    {
+      "id": "b39",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，什麼情況會讓我們改變看法？比特幣站穩50,000美元、12月28日ETF重新開門還能延續流入、週線收盤往51,600美元靠攏，三個一起出現，我們就把定性從空單回補改成資金回歸。"
+    },
+    {
+      "id": "b40",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "我們的原則不變：現貨、長期、不碰槓桿。假期流動性薄，衝50,705美元和退回49,400美元可以在同一天發生，看到急漲先問一句，這是真錢，還是空單在逃命。"
+    },
+    {
+      "id": "b41",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，12月28日ETF重新開門，我們再把資金流對一次帳，看那2.817億美元是起點，還是聖誕禮物。想跟著我們一集一集把訊號看清楚，記得訂閱，我們下次見。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-26",
+    "slide_count_cache": 14,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}
