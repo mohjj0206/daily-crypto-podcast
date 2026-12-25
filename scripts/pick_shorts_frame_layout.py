@@ -1,14 +1,16 @@
-"""獨立時事 Shorts 整片骨架選版 CLI（2026-12-23 早上審計接線）。
+"""獨立時事 Shorts 整片骨架選版 CLI（2026-12-25 固定 GROK 版型）。
 
-media/shorts_layout.pick_frame_layout（8 種骨架、歷史罰分）此前
+media/shorts_layout.pick_frame_layout（Mo 2026-12-25 定版固定
+grok_panel_stage、不再輪替；history 僅記錄）此前
 repo 內零生產呼叫，組裝端在 repo 外複製上一集座標。組裝端改呼叫：
 
   python3 scripts/pick_shorts_frame_layout.py \
       --history <shorts-frame-layout-history.json> \
       --seed <日期-題目> --record
 
-輸出 JSON {layout, geometry}，照 geometry 渲染；--record 把本集
-骨架寫回 history（舊→新 list），下一集自動避開。history 檔可為
+輸出 JSON {layout, geometry}，layout 恆為 grok_panel_stage，照
+media/grok_template.py GROK_SHORTS 參數與 geometry 渲染；--record
+把本集骨架寫回 history（舊→新 list）僅供紀錄。history 檔可為
 list 或 {"history": [...]}。
 """
 from __future__ import annotations
