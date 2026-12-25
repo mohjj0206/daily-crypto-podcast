@@ -1,6 +1,6 @@
 import os,sys,tempfile
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","scripts"))
-from erchuang_scaffold import scaffold, choose_layout, validate_scenes, SUBTITLE_FONT_FLOOR, SUBTITLE_LAYOUT, validate_subtitle_layout
+from erchuang_scaffold import scaffold, choose_layout, validate_scenes, SUBTITLE_FONT_FLOOR, SUBTITLE_LAYOUT, validate_subtitle_layout, COMMENT_SUBTITLE, CARD_COLOR_RULE, validate_card_colors
 def _spec(scenes=None):
     return {"slug":"t","title":"t","guardrails":["數字標歸屬"],
       "impact":{"benefit":"b","harm":"h","actual_impact":"i","verified_numbers":"n","causality_proven":False},
@@ -26,7 +26,7 @@ def test_subtitle_font_floor():
     spec=_spec(); spec["subtitle_fonts"]={"SubOrig":42,"SubCmt":40}
     try: scaffold(spec,tempfile.mkdtemp());assert False
     except AssertionError:pass
-    assert SUBTITLE_FONT_FLOOR["SubOrig"]>=58 and SUBTITLE_FONT_FLOOR["SubCmt"]>=56
+    assert SUBTITLE_FONT_FLOOR["SubOrig"]>=58 and SUBTITLE_FONT_FLOOR["SubCmt"]>=64
 def test_choose_layout_no_consecutive_repeat():
     assert choose_layout(["i","I","c","k",""])=="A"
     assert choose_layout(["s","E","c","數字","漲了10億美元"])=="C"
@@ -44,3 +44,11 @@ def test_subtitle_full_width_centered():
     spec = _spec(); spec["subtitle_layout"] = bad
     try: scaffold(spec, tempfile.mkdtemp()); assert False
     except AssertionError: pass
+
+def test_comment_subtitle_and_card_colors():
+    assert COMMENT_SUBTITLE["font_floor"] >= 64 and COMMENT_SUBTITLE["layer"] == "top_after_overlay"
+    assert CARD_COLOR_RULE["yellow_reserved_for"] == "SubCmt"
+    for c in CARD_COLOR_RULE["title_palette"]: assert validate_card_colors(c)
+    for bad in ("yellow", "white"):
+        try: validate_card_colors(bad); assert False
+        except AssertionError: pass
