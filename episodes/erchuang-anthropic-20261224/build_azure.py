@@ -243,7 +243,7 @@ DESIGNS={k:v for k,v in list(globals().items()) if k.startswith("d_")}
 CATFILE={"normal":"ether-meow-normal-v1.mp4","explain":"ether-meow-explain-v1.mp4","warn":"ether-meow-warn-v1.mp4",
 "audit":"ether-meow-audit-v1.mp4","serious":"ether-meow-serious-v2.mp4","listen":"ether-meow-listen-v1.mp4","shocked":"ether-meow-shocked-v1.mp4"}
 
-BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏","拆解","我們沒這麼偉大","沒這麼偉大"]  # Mo 23:55分享討論;12-25討論用語零外露
+BLACKLIST=["鉤子","hook","Hook","簡報主題","衝突開場","版型一","版型二","逗哏","捧哏","拆解","我們沒這麼偉大","沒這麼偉大","先講重點","講到關鍵處","播原片","播幾秒","讓你聽","讓你親耳聽","接下來看片段","看片段","注意聽","先聽她問","先聽他","聽到了嗎","配合原文一起看","等一下會看到","逐句對照","做法很簡單","再進重點","回顧一下","主線問題","先介紹人物","先認識"]  # Mo 12-25 08:03 meta製作話術零外露:旁白只講內容,不預告播片
 for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
 
