@@ -1,67 +1,26 @@
-"""Azure TTS synth for ETH upgrade trial Shorts 2026-12-15 (9 lines, HsiaoChen).
-Per-line SSML prosody + graded breaks. Run in GitHub Actions where
-AZURE_SPEECH_KEY / AZURE_SPEECH_REGION secrets exist. No key in code.
-Lines mirror azure_tts_ep02/lines.json.
-"""
-import glob, json, os, urllib.request, xml.sax.saxutils as xu
-
-LINES = [
-    ('+0%', '+12%', '六檔加密ETF一次關門，合計只剩約一千兩百九十萬美元？'),
-    ('+0%', '+12%', '21Shares十二月二十三日宣布，關閉六檔美國上市加密ETF，理由只說例行檢討產品線。'),
-    ('+0%', '+12%', '其中三檔是兩倍做多槓桿：HYPE、Sui、狗狗幣，管理費都是一點八九趴。'),
-    ('+0%', '+12%', '最大一檔Canton，也只有約六百八十一萬美元；六檔加起來，規模小到撐不起貨架。'),
-    ('+0%', '+12%', '時間記好：二零二七年一月四日最後交易，一月八日自動按淨值退現金。'),
-    ('+0%', '+12%', '但一月四日收盤後到一月八日，想賣也賣不掉，只能等現金入帳。'),
-    ('+0%', '+12%', '別誤會，這不是撤出加密市場：另一檔Sui現貨ETF不在名單，規模約一千五百七十五萬美元。'),
-    ('+0%', '+12%', '槓桿ETF本來就不是長期持有工具。喵立場不變：現貨分批、不開槓桿。'),
-    ('+0%', '+12%', '你會買兩倍槓桿ETF放長線嗎？留言點題下一檔產品。每天兩則產品避坑拆解，訂閱跟上，晚上見！'),
-]
-
-# Graded breaks (mid-line only; trailing break would just pad the mp3):
-# comma 180ms, period/exclamation 340ms, question 400ms, colon 250ms.
-BREAK_AFTER = {"，": 180, "、": 180, "：": 250, "。": 340, "！": 340, "？": 400}
-
+import glob,os,urllib.request,xml.sax.saxutils as xu
+LINES=[("+0%","+12%",t) for t in ['比特幣漲五點九趴逼近五萬，空單一天爆掉約一億九千八百萬美元？', '十二月二十四日平安夜，比特幣漲到四萬九千七百五十六美元，離五萬只差兩百多。', '推手是中美貿易休戰延長到二零二七年七月十日，伊朗緊張也降溫。', '但清算更兇：十二月二十四日全市場約二億八千三百萬美元被強制平倉，空單佔七成。', '多單也爆約八千五百萬美元；假期流動性薄，槓桿兩邊都被掃。', '機構錢卻沒跟上：美國比特幣ETF十二月二十三日只流入一千九百八十萬美元。', '全年到十二月二十三日，ETF反而淨流出約七十七億美元，是上線以來首個淨流出年。', '喵看法：這波是空單回補加消息減壓，不等於趨勢反轉。長期持有、現貨分批、不開槓桿。', '你覺得五萬是真突破，還是假期假動作？留言點題下一顆幣。每天兩則價格與資金拆解，訂閱跟上，晚上見！']]
+BREAK_AFTER={"，":180,"、":180,"：":250,"。":340,"！":340,"？":400}
 def ssml_inner(text):
-    parts = []
-    for pos, ch in enumerate(text):
+    parts=[]
+    for pos,ch in enumerate(text):
         parts.append(xu.escape(ch))
-        if ch in BREAK_AFTER and pos < len(text) - 1:
-            parts.append(f'<break time="{BREAK_AFTER[ch]}ms"/>')
+        if ch in BREAK_AFTER and pos<len(text)-1: parts.append(f'<break time="{BREAK_AFTER[ch]}ms"/>')
     return "".join(parts)
-
 def main():
-    key = os.environ["AZURE_SPEECH_KEY"]
-    region = os.environ.get("AZURE_SPEECH_REGION", "eastasia")
-    os.makedirs("azure_tts_ep02/out", exist_ok=True)
-    for old in glob.glob("azure_tts_ep02/out/*.mp3"):
-        os.remove(old)
-    total = 0
-    for i, (pitch, rate, text) in enumerate(LINES):
-        ssml = (
-            "<speak version='1.0' xml:lang='zh-TW'>"
-            "<voice name='zh-TW-HsiaoChenNeural'>"
-            f"<prosody pitch='{pitch}' rate='{rate}'>{ssml_inner(text)}</prosody>"
-            "</voice></speak>"
-        )
-        req = urllib.request.Request(
-            f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
-            data=ssml.encode("utf-8"),
-            headers={
-                "Ocp-Apim-Subscription-Key": key,
-                "Content-Type": "application/ssml+xml",
-                "X-Microsoft-OutputFormat": "audio-48khz-192kbitrate-mono-mp3",
-                "User-Agent": "etf-close-short-azure",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read()
-        if len(data) < 1000:
-            raise RuntimeError(f"L{i} suspiciously small: {len(data)} bytes")
-        with open(f"azure_tts_ep02/out/L{i}.mp3", "wb") as f:
-            f.write(data)
-        total += len(text)
-        print(f"L{i} chars={len(text)} pitch={pitch} rate={rate} bytes={len(data)}", flush=True)
+    key=os.environ["AZURE_SPEECH_KEY"]; region=os.environ.get("AZURE_SPEECH_REGION","eastasia")
+    os.makedirs("azure_tts_ep02/out",exist_ok=True)
+    for old in glob.glob("azure_tts_ep02/out/*.mp3"): os.remove(old)
+    total=0
+    for i,(pitch,rate,text) in enumerate(LINES):
+        ssml=("<speak version='1.0' xml:lang='zh-TW'><voice name='zh-TW-HsiaoChenNeural'>"
+              f"<prosody pitch='{pitch}' rate='{rate}'>{ssml_inner(text)}</prosody></voice></speak>")
+        req=urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
+            data=ssml.encode(),headers={"Ocp-Apim-Subscription-Key":key,"Content-Type":"application/ssml+xml",
+            "X-Microsoft-OutputFormat":"audio-48khz-192kbitrate-mono-mp3","User-Agent":"btc-rebound-short-azure"})
+        with urllib.request.urlopen(req,timeout=60) as r: data=r.read()
+        assert len(data)>1000,(i,len(data))
+        open(f"azure_tts_ep02/out/L{i}.mp3","wb").write(data); total+=len(text)
+        print(f"L{i} chars={len(text)} bytes={len(data)}",flush=True)
     print(f"TOTAL_CHARS={total}")
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
