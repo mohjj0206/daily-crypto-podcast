@@ -50,9 +50,11 @@ import re
 # 如比特汪火焰字 ≤15% 幕數；共用閘門是公開複核的下限標準）。
 MAX_EMPHASIS_SCENE_RATIO = 0.25
 MAX_EMPHASIS_DURATION_RATIO = 0.20
-# 字幕字級下限：相對畫面高度比例（720p 約 19px、1080p 約 28px、
-# 直式 1920 約 50px）與絕對下限，取大者。
-MIN_FONT_HEIGHT_RATIO = 0.026
+# 字幕字級下限：相對畫面高度比例（720p 約 17px、1080p 約 26px、
+# 直式 1920 約 46px）與絕對下限，取大者。直式下限校準至鎖定
+# GROK 版型實際字級 48px（48/1920=0.025，版型 100% 套用不得
+# 改字級）；引流 companion 縮放字幕約 30px 仍低於下限被擋。
+MIN_FONT_HEIGHT_RATIO = 0.024
 MIN_FONT_SIZE_PX = 24
 MAX_SUBTITLE_LINES = 2
 # 預設字幕專屬保留區（正規化）：底部帶。各線版型不同可在證據或
