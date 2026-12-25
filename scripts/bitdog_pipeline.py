@@ -49,7 +49,7 @@ FORMAL_MIN_SEC, FORMAL_MAX_SEC = 900, 1200
 DYNAMIC_MIN_RATIO = 0.70
 HOST_RATIO_RANGE = (0.04, 0.20)      # 正式集主持時長占比（目標約 10%）
 HOST_RATIO_WARN = (0.07, 0.15)
-EST_CHARS_PER_MIN = 285              # YunJhe 1.2x 估算（日報 1.22x 約 284-290 字/分）
+EST_CHARS_PER_MIN = 360              # YunJhe 1.2x 實測（EP01：4793字/785秒≈366字/分，含段間停頓）
 AZURE_VOICE = "zh-TW-YunJheNeural"
 AZURE_RATE_PERCENT = 20              # 1.2 倍速
 AZURE_MIN_REQUEST_GAP = 3.2          # Free F0 20 requests/60s 節流（repo media/tts.py 同值）
@@ -685,7 +685,14 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         source_label = str(base)
     assert "zoompan" not in base_fc
 
+    # 影音精確對齊 scene_dur：AAC frame 與 30fps frame 捨入會逐幕累積
+    # 漂移（EP01 首版影音差 3.3 秒）；影片補尾幀、音訊補靜音後裁切。
+    assert base_fc.endswith("[base]")
+    base_fc = base_fc[:-len("[base]")] + (
+        f",tpad=stop_mode=clone:stop_duration=1,"
+        f"trim=duration={scene_dur:.3f},setpts=PTS-STARTPTS[base]")
     fc = base_fc + ";" + ";".join(ov_filters) + ";"
+    fc += f"[1:a]apad,atrim=0:{scene_dur:.3f},asetpts=PTS-STARTPTS[aout];"
     chain = "[base]"
     for wi, (sub, start, end) in enumerate(windows):
         out_lbl = f"[v{wi}]" if wi < len(windows) - 1 else "[v]"
@@ -697,7 +704,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     crf = str((ep.get("render") or {}).get("crf", 20))
     out = seg_dir / f"s{idx:03d}.mp4"
     run(["ffmpeg", "-v", "error", "-y", *base_in, "-i", str(audio), *ov_inputs,
-         "-filter_complex", fc, "-map", "[v]", "-map", "1:a",
+         "-filter_complex", fc, "-map", "[v]", "-map", "[aout]",
          "-t", f"{scene_dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", preset,
          "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)])
     return {"index": idx, "type": scene["type"], "source": source_label,
@@ -762,11 +769,19 @@ def extract_check_frames(video: Path, out_dir: Path, total_dur: float, step=10):
     out_dir.mkdir(parents=True, exist_ok=True)
     frames = []
     t = step / 2
-    while t < total_dur:
+    while t < total_dur - 1.5:
         p = out_dir / f"check_{int(t):04d}s.jpg"
-        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.1f}", "-i", str(video),
-             "-frames:v", "1", "-q:v", "3", str(p)])
-        frames.append((t, p))
+        # 音訊尾巴可能比影像長，接近片尾的 seek 抓不到幀時退 1 秒重試，
+        # 仍失敗就跳過該格，不得讓檢查圖弄垮已完成的渲染。
+        for seek in (t, t - 1.0):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{seek:.1f}",
+                            "-i", str(video), "-frames:v", "1", "-q:v", "3",
+                            str(p)], capture_output=True)
+            if p.exists() and p.stat().st_size > 0:
+                frames.append((t, p))
+                break
+        else:
+            print(f"[check] {t:.0f}s 抓幀失敗，跳過", file=sys.stderr)
         t += step
     # contact sheet（每格標秒數）
     if frames:
@@ -791,8 +806,9 @@ def extract_scene_frames(video: Path, scenes_report, out_dir: Path):
     for s in scenes_report:
         mid = t + s["duration"] / 2
         p = out_dir / f"scene{s['index']:03d}.jpg"
-        run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.2f}", "-i", str(video),
-             "-frames:v", "1", "-q:v", "3", str(p)])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{mid:.2f}",
+                        "-i", str(video), "-frames:v", "1", "-q:v", "3",
+                        str(p)], capture_output=True)
         s["start_sec"] = round(t, 2)
         s["end_sec"] = round(t + s["duration"], 2)
         s["evidence_frame"] = str(p)
@@ -855,7 +871,7 @@ def render(ep, out_dir: Path, workers=4):
     if (ep.get("audio") or {}).get("loudnorm"):
         norm = out_dir / "loudnorm.mp4"
         run(["ffmpeg", "-v", "error", "-y", "-i", str(video),
-             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "copy", "-c:a", "aac", str(norm)])
+             "-af", "loudnorm=I=-14:TP=-3:LRA=11", "-c:v", "copy", "-c:a", "aac", str(norm)])
         norm.replace(video)
 
     total = dur_of(video)
