@@ -11,6 +11,12 @@ window top-right (Mo 2026-12-25 09:51/09:52). Layout = template 2
 bottom chapter progress line; original excerpts full-frame.
 Subtitles bottom-center large, top layer: narration YELLOW 64px,
 original-excerpt translation WHITE 64px (EN 36px above).
+LAYOUT LOCKED (Mo 2026-12-25 10:31: this layout is acceptable, remember it):
+template 2 + cat alone far-right + no top-right window + dual-color large
+bottom-center subtitles. Opening/closing like Book Deep Dive (Mo 10:31):
+5s branded intro with theme music, 12s outro with subscribe/like/share.
+Existing main_intro/main_outro NOT reused as-is: intro carries stale BTC
+price + old brand name, outro lacks share wording; same form rebuilt here.
 """
 import hashlib, json, os, re, subprocess, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -212,6 +218,65 @@ def make_thumbnail():
            fill=(220, 228, 245), stroke_width=2, stroke_fill=(0, 0, 0))
     bg.save("thumbnail.jpg", quality=92)
 
+# ---------- branded intro / outro (Book Deep Dive form, Mo 2026-12-25 10:31) ----------
+INTRO_SECONDS = 5.0
+OUTRO_SECONDS = 12.0
+
+def music_path(name):
+    for p in [os.path.join(HERE, "..", "..", name),
+              os.path.join(HERE, "..", "..", "assets", "branding",
+                           "main_intro_theme.mp3" if name == "info.mp3" else "main_outro_music.mp3"),
+              os.path.expanduser(f"~/workspace/goals/goal/hidden_files/daily-2026-12-23-check/repo/{name}")]:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(name)
+
+def make_brand_card(name, kicker, big_lines, sub):
+    im = Image.new("RGB", (W, H), (7, 11, 18))
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 120):
+        d.line([(x, 0), (x, H)], fill=(13, 19, 30))
+    for y in range(0, H, 120):
+        d.line([(0, y), (W, y)], fill=(13, 19, 30))
+    d.rectangle([(36, 36), (W - 36, H - 36)], outline=(232, 184, 110), width=4)
+    d.text((110, 190), kicker, font=font(42, False), fill=COLORS["C"])
+    y = 280
+    for text, color, size in big_lines:
+        d.text((110, y), text, font=font(size), fill=color)
+        y += int(size * 1.35)
+    d.line([(112, y + 10), (420, y + 10)], fill=(232, 184, 110), width=5)
+    d.text((110, y + 55), sub, font=font(44, False), fill=(220, 228, 245))
+    im.save(f"{name}_card.jpg", quality=92)
+
+def render_brand_segment(name, seconds, music, emo):
+    vf = (f"[0:v]scale={W}:{H},fps=30,"
+          f"fade=t=in:st=0:d=0.5,fade=t=out:st={seconds - 0.6:.1f}:d=0.6[bg];"
+          f"[2:v]crop=1080:1080:300:0,scale=680:680,fps=30[cat];"
+          f"[bg][cat]overlay=1200:70[v]")
+    af = (f"atrim=0:{seconds},asetpts=PTS-STARTPTS,volume=0.55,"
+          f"afade=t=in:st=0:d=0.5,afade=t=out:st={seconds - 1.2:.1f}:d=1.2,"
+          f"loudnorm=I=-16:TP=-1.5,aresample=48000")
+    run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", f"{name}_card.jpg",
+         "-i", music, "-stream_loop", "-1", "-i", host_path(emo),
+         "-filter_complex", vf, "-map", "[v]", "-map", "1:a", "-af", af,
+         "-c:v", "libx264", "-preset", "veryfast", "-r", "30",
+         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-t", str(seconds),
+         f"seg_{name}.mp4"])
+    return f"seg_{name}.mp4"
+
+def make_intro_outro():
+    make_brand_card("intro", "幣圈報報  ·  MEOW WOOF CRYPTO",
+                    [("名人訪談", (245, 247, 250), 130),
+                     ("喵解讀", (232, 184, 110), 130)],
+                    "一場訪談，一起看懂加密與總經")
+    make_brand_card("outro", "幣圈報報  ·  名人訪談 · 喵解讀",
+                    [("感謝收看", (245, 247, 250), 110),
+                     ("請訂閱、按讚、分享", (232, 184, 110), 96)],
+                    "開啟小鈴鐺，下一集見")
+    intro = render_brand_segment("intro", INTRO_SECONDS, music_path("info.mp3"), "serious")
+    outro = render_brand_segment("outro", OUTRO_SECONDS, music_path("outro.mp3"), "warn")
+    return intro, outro
+
 # ---------- render ----------
 def main():
     for s in SCENES:
@@ -222,7 +287,10 @@ def main():
             assert s[4] - s[3] <= 12.0, s[0]
     ensure_orig()
     os.makedirs("evidence", exist_ok=True)
-    meta, t_cursor, seg_files = [], 0.0, []
+    intro_seg, outro_seg = make_intro_outro()
+    meta = [{"id": "intro", "kind": "I", "chapter": "開頭", "start": 0.0,
+             "dur": INTRO_SECONDS, "claim": "名人訪談 · 喵解讀 品牌開頭（音樂）"}]
+    t_cursor, seg_files = INTRO_SECONDS, [intro_seg]
     chapters = []
     for s in SCENES:
         sid, kind, chapter = s[0], s[1], s[2]
@@ -275,6 +343,11 @@ def main():
         seg_files.append(seg)
         t_cursor += dur(seg)
         print(sid, kind, chapter, round(dur(seg), 1), "cum", round(t_cursor, 1), flush=True)
+    meta.append({"id": "outro", "kind": "O", "chapter": "片尾",
+                 "start": round(t_cursor, 2), "dur": OUTRO_SECONDS,
+                 "claim": "感謝收看，請訂閱、按讚、分享，開啟小鈴鐺"})
+    seg_files.append(outro_seg)
+    t_cursor += OUTRO_SECONDS
     with open("list.txt", "w") as f:
         for seg in seg_files:
             f.write(f"file '{seg}'\n")
@@ -296,7 +369,7 @@ def main():
     total_dur = dur("long.mp4")
     desc_lines = [
         "「穩定幣約 3,000 億美元，傳統活期存款 5.7 兆美元。」Custodia Bank 創辦人兼執行長 Caitlin Long 在 Bitcoin Magazine Podcast 的最新訪談裡指出：把代幣化帶進銀行體系，可能是比穩定幣更大的故事。本片分享這場訪談：財政主導、財政部為什麼想推代幣化美元、聯準會的態度、社區銀行與大銀行的存款爭論、代幣化存款的規模，以及比特幣作為數位黃金的理由。數字逐項查核，無法查證的說法在片中明說。",
-        "", "📌 章節"]
+        "", "📌 章節", "0:00 開頭"]
     for t, ch in chapters:
         desc_lines.append(f"{int(t//60)}:{int(t%60):02d} {ch}")
     desc_lines += ["", "📚 原始訪談",
