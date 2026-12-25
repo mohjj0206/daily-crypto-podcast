@@ -630,9 +630,12 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         providers.add(provider)
         speech_dur = dur_of(mp3)
         total_dur = speech_dur + 0.25
-        part = seg_dir / f"s{idx:03d}_a{gi}.m4a"
+        part = seg_dir / f"s{idx:03d}_a{gi}.wav"
+        # PCM 中間格式：AAC priming 逐段累積會讓音訊比影像長數秒
+        # （EP01 v2 音訊 1013.8s vs 影像 1007.5s，尾句播到畫面外）。
         run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3),
-             "-af", "apad=pad_dur=0.25", "-t", f"{total_dur:.3f}", "-c:a", "aac", str(part)])
+             "-af", "apad=pad_dur=0.25", "-t", f"{total_dur:.3f}",
+             "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(part)])
         audio_parts.append(part)
         weights = [max(len(c["narration"]), 1) for c in group]
         acc = t
@@ -645,7 +648,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
 
     alist = seg_dir / f"s{idx:03d}_alist.txt"
     alist.write_text("\n".join(f"file '{p.resolve()}'" for p in audio_parts))
-    audio = seg_dir / f"s{idx:03d}_audio.m4a"
+    audio = seg_dir / f"s{idx:03d}_audio.wav"
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
          "-i", str(alist), "-c", "copy", str(audio)])
 
@@ -702,11 +705,11 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
 
     preset = (ep.get("render") or {}).get("preset", "veryfast")
     crf = str((ep.get("render") or {}).get("crf", 20))
-    out = seg_dir / f"s{idx:03d}.mp4"
+    out = seg_dir / f"s{idx:03d}.mov"
     run(["ffmpeg", "-v", "error", "-y", *base_in, "-i", str(audio), *ov_inputs,
          "-filter_complex", fc, "-map", "[v]", "-map", "[aout]",
          "-t", f"{scene_dur:.3f}", "-r", "30", "-c:v", "libx264", "-preset", preset,
-         "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)])
+         "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
     return {"index": idx, "type": scene["type"], "source": source_label,
             "credit": scene["credit"], "flame": scene["flame"], "claim": scene["claim"],
             "subtitles": [c["subtitle"] for c in scene["chunks"]],
@@ -866,13 +869,12 @@ def render(ep, out_dir: Path, workers=4):
     list_file = out_dir / "seg" / "list.txt"
     list_file.write_text("\n".join(f"file '{Path(r['file']).resolve()}'" for r in results))
     video = out_dir / f"{ep.get('episode_id', 'bitdog')}.mp4"
-    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
-         "-i", str(list_file), "-c", "copy", str(video)])
+    final_cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
+                 "-i", str(list_file)]
     if (ep.get("audio") or {}).get("loudnorm"):
-        norm = out_dir / "loudnorm.mp4"
-        run(["ffmpeg", "-v", "error", "-y", "-i", str(video),
-             "-af", "loudnorm=I=-14:TP=-3:LRA=11", "-c:v", "copy", "-c:a", "aac", str(norm)])
-        norm.replace(video)
+        final_cmd += ["-af", "loudnorm=I=-14:TP=-3:LRA=11"]
+    final_cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(video)]
+    run(final_cmd)
 
     total = dur_of(video)
     host_dur = sum(r["duration"] for r in results if r["type"] == "host_full")
@@ -886,7 +888,20 @@ def render(ep, out_dir: Path, workers=4):
         "material_loop_scenes": [r["index"] for r in results
                                  if r["looped"] and r["type"] == "material_full"],
     }
+    # 音畫長度差閘門：差 >1 秒代表漂移累積，尾句會播到畫面外。
+    probe = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration",
+         "-of", "csv", str(video)], text=True)
+    stream_durs = {}
+    for line in probe.strip().splitlines():
+        parts = line.split(",")
+        if len(parts) == 3 and parts[2] not in ("N/A", ""):
+            stream_durs[parts[1]] = float(parts[2])
+    av_diff = abs(stream_durs.get("audio", 0) - stream_durs.get("video", 0))
+    gates["av_duration_diff"] = round(av_diff, 3)
     post_errors = []
+    if av_diff > 1.0:
+        post_errors.append(f"音畫長度差 {av_diff:.2f} 秒 > 1 秒（漂移累積）")
     if formal and not gates["duration_ok"]:
         post_errors.append(f"片長 {total:.1f} 秒不在正式集 900-1200 秒")
     if formal and not gates["host_ratio_ok"]:
