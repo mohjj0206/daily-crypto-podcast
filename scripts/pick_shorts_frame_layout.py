@@ -8,8 +8,11 @@ repo 內零生產呼叫，組裝端在 repo 外複製上一集座標。組裝端
       --history <shorts-frame-layout-history.json> \
       --seed <日期-題目> --record
 
-輸出 JSON {layout, geometry}，layout 恆為 grok_panel_stage，照
-media/grok_template.py GROK_SHORTS 參數與 geometry 渲染；--record
+輸出 JSON {layout, geometry}，layout 恆為 grok_panel_stage。生產組裝
+一律呼叫 video_engine_v2/build_shorts_grok.py（GROK 原程式
+build_sol_ep02_shorts.py 參數化，版型 v4Rr5apHPCE 100% 套用、
+fps30 連續動畫，只換 episode JSON 內容參數）；geometry 只作對照。
+--record
 把本集骨架寫回 history（舊→新 list）僅供紀錄。history 檔可為
 list 或 {"history": [...]}。
 """
