@@ -429,6 +429,25 @@ _MDATA_FACT_KEYS = {
 }
 
 
+def _parse_sign(raw) -> int:
+    """sign 接受 -1/0/1、"+"/"-"/"0"（2026-12-25 cache facts
+    實跑形狀為 "+"/"-" 字串，int("+") 使 FactReport 全幕 error、
+    checked=0——explicit facts 供給等於沒對照）。"""
+    if isinstance(raw, str):
+        raw = raw.strip()
+        if raw in ("+", "+1", "1"):
+            return 1
+        if raw in ("-", "-1"):
+            return -1
+        if raw in ("", "0"):
+            return 0
+    try:
+        sign = int(raw or 0)
+    except (TypeError, ValueError):
+        return 0
+    return sign if sign in (-1, 0, 1) else 0
+
+
 def _norm_fact(raw) -> dict:
     f = _as_fact(raw)
     out = {"value": f.get("value"),
@@ -436,7 +455,7 @@ def _norm_fact(raw) -> dict:
            "period": str(f.get("period") or UNKNOWN),
            "source": str(f.get("source") or UNKNOWN),
            "unit": str(f.get("unit") or ""),
-           "sign": int(f.get("sign") or 0),
+           "sign": _parse_sign(f.get("sign")),
            "kind": str(f.get("kind") or ""),
            "published_period": str(f.get("published_period") or "")}
     if not out["sign"] and isinstance(out["value"], (int, float)) \

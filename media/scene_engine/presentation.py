@@ -402,10 +402,13 @@ def _count_up(display: str, value: float, progress: float) -> str:
         except ValueError:
             pass
     num = m.group(1) if m else ""
+    # 正負號前綴全程保留（+3.6% count-up 中途不得變 1.8% 裸值，
+    # 方向資訊消失屬動畫×目的違規 2026-12-25 審計）
+    sign_prefix = "+" if num.startswith("+") and shown >= 0 else ""
     if "." in num:
         dec = len(num.split(".")[1])
-        return f"{shown:,.{min(dec,2)}f}{suffix}"
-    return f"{shown:,.0f}{suffix}"
+        return f"{sign_prefix}{shown:,.{min(dec,2)}f}{suffix}"
+    return f"{sign_prefix}{shown:,.0f}{suffix}"
 
 
 def _reveal(i: int, n: int, emphasis: float) -> float:

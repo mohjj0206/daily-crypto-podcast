@@ -153,7 +153,7 @@ def mux_video_audio(
     output_path,
     *,
     video_filter=None,
-    fps=24,
+    fps=30,
     crf="20",
     preset="medium",
     audio_bitrate="128k",
