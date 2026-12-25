@@ -152,7 +152,9 @@ def sanitize_series(series) -> list[dict]:
             if fv is not None:
                 seen_values.add(key)
         if _row_display(row):
-            row["display"] = clean_display_text(_row_display(row))
+            row["display"] = strip_duplicate_number(
+                _row_label(row),
+                clean_display_text(_row_display(row)))
         out.append(row)
     # 同名標籤區分：用 role/context/display 前綴補區分詞
     labels = [_row_label(r) for r in out]
@@ -164,6 +166,44 @@ def sanitize_series(series) -> list[dict]:
             if hint and hint not in label:
                 row["label"] = f"{hint}{label}"
     return out
+
+
+def strip_duplicate_number(label, display) -> str:
+    """標籤已含數字時移除 display 重複數字（17檔/17、2.941億/2.9億）。"""
+    lab, disp = str(label or ""), str(display or "")
+    nums = re.findall(r"\d+(?:\.\d+)?", lab)
+    if disp and nums:
+        dnums = re.findall(r"\d+(?:\.\d+)?", disp)
+        if dnums and any(abs(float(a)-float(b)) < 1e-9 or
+                         abs(float(a)-float(b))/max(float(a),1) < 0.02
+                         for a in nums for b in dnums):
+            return ""
+    return disp
+
+
+def chart_eligible(series, chart_type: str = "") -> bool:
+    """圖表只准比例正確、標籤完整才用（Mo 2026-12-25）：
+    >=2 值、每柱有唯一意義標籤、最大/最小比 <=20（25 vs 50,000
+    畫柱必失真，改大數字文字）、K線/折線另須值差可辨且標籤為
+    時間/對象可區分。任一不符降級素材全幅+字幕+大數字。"""
+    rows = [r for r in (series or []) if isinstance(r, dict)
+            and isinstance(r.get("value"), (int, float))
+            and float(r["value"]) != 0]
+    if len(rows) < 2:
+        return False
+    labels = [_row_label(r) or str(r.get("time_label") or "").strip()
+              for r in rows]
+    if any(len(lab) < 2 for lab in labels):
+        return False
+    if len(set(labels)) != len(labels):
+        return False
+    vals = [abs(float(r["value"])) for r in rows]
+    if max(vals) / min(vals) > 20:
+        return False
+    if chart_type in ("candlestick", "line_trend", "waterfall"):
+        if max(vals) / min(vals) < 1.02:
+            return False
+    return True
 
 
 def duplicate_bar_labels(series) -> list[str]:
@@ -315,6 +355,13 @@ def scene_rationality_reasons(scene, index: int = 0) -> list[str]:
     chart_type = str(scene.get("chart_type") or
                      (scene.get("presentation_spec") or {}).get(
                          "chart_type") or "")
+    _chart_types = {"bar_compare", "column_compare", "candlestick",
+                    "line_trend", "waterfall", "amount_compare",
+                    "share_bar", "pie_chart", "donut_share"}
+    if chart_type in _chart_types and series and \
+            not chart_eligible(series, chart_type):
+        reasons.append(f"rationality_chart_ineligible:{where}:"
+                       "圖表比例失真/無標籤/同名標籤，降級大數字文字")
     if chart_type == "radar" and not radar_eligible(series):
         reasons.append(f"rationality_radar_misuse:{where}:"
                        "雷達圖需>=5同口徑維度，降級橫條比較")
