@@ -26,12 +26,13 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,48,48,28,1
+Style: SubCmt,Noto Sans CJK TC,64,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,48,48,28,1
 Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,40,40,1
-Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
+Style: SrcCmt,Noto Sans CJK TC,24,&H00FFDC5A,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
-Style: Chap,Noto Sans CJK TC,26,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
-Style: Key,Noto Sans CJK TC,50,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,1,48,48,120,1
+Style: Chap,Noto Sans CJK TC,26,&H00FFDC5A,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
+Style: Key,Noto Sans CJK TC,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,1,48,48,120,1
+Style: KeyTitle,Noto Sans CJK TC,50,&H00FFDC5A,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -256,13 +257,14 @@ for _i,_sc in enumerate(SCENES):
         assert _subs and abs(_subs[0][0])<0.01 and abs(_subs[-1][1]-(_b-_a))<0.15, f"{_sc[0]} clip subs must align to clip"
         assert all(abs(_subs[j+1][0]-_subs[j][1])<0.01 for j in range(len(_subs)-1)), f"{_sc[0]} subs contiguous"
 assert SCENES[0][2].startswith("開場") and SCENES[-1][2].startswith("結尾")
-assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
+assert "overlay=992:340,ass=" in open(__file__).read(), "subtitle top_after_overlay"
+assert "SubCmt,Noto Sans CJK TC,64" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
 meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     if kind=="I":
         clip,a,b,subs,src=extra; total=b-a
         meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":0}); t0+=total
-        ass=[(0,total,"SrcOrig",src),(0,total,"Chap",chap),(0,total,"Key",key.replace("\n","\\N"))]
+        ass=[(0,total,"SrcOrig",src),(0,total,"Chap",chap),(0,total,"KeyTitle",key.replace("\n","\\N"))]
         ass+=[(x,y,"SubOrig",tx) for x,y,tx in subs]
         make_ass(name,ass)
         # original clip only, NO cat overlay during proof clip
@@ -272,9 +274,11 @@ for name,kind,chap,key,text,extra in SCENES:
     else:
         bg,off,lines=extra; total=tts(name,text)
         meta.append({"id":name,"type":kind,"chapter":chap,"start":round(t0,2),"dur":round(total,2),"chars":len(text)}); t0+=total
-        keytext=key.replace("\n","\\N")+"\\N"+"\\N".join("・"+ln for ln in lines)
+        _pal=["FFDC5A","AAFF6E","3C96FF","FF8CC8","5A5AFF"]  # BGR cyan/green/orange/purple/red, 黃色保留評論字幕
+        _tc=_pal[(len(meta)-1)%len(_pal)]
         ass=[(0,total,"SrcCmt","幣圈報報 · 分享與討論"),(0,total,"Chap",chap),
-             (0,total,"Key","{\\an7\\pos(48,105)}"+keytext)]
+             (0,total,"KeyTitle","{\\an7\\pos(48,105)\\c&H"+_tc+"&}"+key.replace("\n","\\N")),
+             (0,total,"Key","{\\an7\\pos(48,215)}"+"\\N".join("・"+ln for ln in lines))]
         ass+=sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
         emo=["warn","shocked","audit","serious"][len(meta)%4]; host=f"{HOSTDIR}/{CATFILE[emo]}"  # Mo 12-25 08:07/08:08 只用嘴巴持續開合播報片段
