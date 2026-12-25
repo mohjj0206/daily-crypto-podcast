@@ -48,8 +48,12 @@ def _text(d, xy, s, size, color, anchor="la", bold=True):
     d.text(xy, s, font=_font(size, bold), fill=color, anchor=anchor)
 
 
-def choose_text_side(subject_box, text_safe_side=None):
-    """決定文字放左上(tl)或右上(tr)：優先 manifest 標記，否則放主體對側。"""
+def choose_text_side(subject_box, text_safe_side=None, preferred_side=None):
+    """決定文字放左上(tl)或右上(tr)：優先 manifest 標記，否則放主體對側。
+
+    preferred_side 只在無安全標記、無主體框時生效（版型輪替用），
+    絕不覆蓋 manifest 安全側或主體避讓。
+    """
     if text_safe_side in ("left", "tl"):
         return "tl"
     if text_safe_side in ("right", "tr"):
@@ -57,7 +61,43 @@ def choose_text_side(subject_box, text_safe_side=None):
     if subject_box:
         cx = (subject_box[0] + subject_box[2]) / 2.0
         return "tl" if cx >= 0.5 else "tr"
+    if preferred_side in ("left", "tl"):
+        return "tl"
+    if preferred_side in ("right", "tr"):
+        return "tr"
     return "tl"
+
+
+def plan_preferred_text_sides(scenes):
+    """無安全約束的素材幕標題位置左右輪替（2026-12-26 日報根因）。
+
+    圖卡全刪後（Mo 2026-12-25）日報只剩素材全幅＋字幕＋標題，
+    標題預設永遠左上使 41 幕版型只剩 photo_tl/video_tl，相鄰
+    重複率 0.61 被版型多樣性閘門擋下（run 51847247530）。
+    有 text_safe_side 或 subject_box 的幕維持安全側不輪替；
+    其餘幕與前一幕實際位置相反，標題真的換邊、版型真的輪替。
+    回傳逐幕實際位置清單供 log/證據對照。
+    """
+    assigned = []
+    prev = None
+    for scene in scenes or []:
+        if scene.get("scene_type") not in ("video", "photo"):
+            continue
+        asset = scene.get("asset") or {}
+        safe = scene.get("text_safe_side") or asset.get("text_safe_side")
+        subject = scene.get("subject_box") or asset.get("subject_box")
+        if isinstance(subject, dict):
+            subject = ([subject.get("x0"), subject.get("y0"),
+                        subject.get("x1"), subject.get("y1")]
+                       if subject.get("x0") is not None else None)
+        if safe in ("left", "tl", "right", "tr") or subject:
+            side = choose_text_side(subject, safe)
+        else:
+            side = "tr" if prev == "tl" else "tl"
+            scene["preferred_text_side"] = side
+        assigned.append(side)
+        prev = side
+    return assigned
 
 
 PAD_X = 44  # 文字框左右內距，文字永遠不貼框緣
@@ -350,8 +390,8 @@ def scene_clip_cache_key(scene, asset_path, chart_png=None,
                   # 早上審計：跨 run 保存前補齊，漏欄位會誤重用舊 overlay
                   # 文字）：text_safe_side 決定文字側，chapter/title_zh/
                   # series/_base_has_content 決定 overlay 畫什麼。
-                  "text_safe_side", "chapter", "title_zh", "series",
-                  "_base_has_content")},
+                  "text_safe_side", "preferred_text_side", "chapter",
+                  "title_zh", "series", "_base_has_content")},
         "asset_id": asset_id,
         "asset_fingerprint": asset_fp,
         "chart_fingerprint": chart_fp,
@@ -378,7 +418,8 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
     kind = scene["scene_type"]
     spec = scene.get("text_spec") or {}
     subject_box = scene.get("subject_box")
-    side = choose_text_side(subject_box, scene.get("text_safe_side"))
+    side = choose_text_side(subject_box, scene.get("text_safe_side"),
+                            scene.get("preferred_text_side"))
     lines = list(spec.get("lines") or [])[:3]
     width = fit_text_width(side, subject_box, len(lines), spec=spec)
     if not lines and spec.get("title"):
