@@ -1,6 +1,6 @@
 import os,sys,tempfile
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","scripts"))
-from erchuang_scaffold import scaffold, choose_layout, validate_scenes, SUBTITLE_FONT_FLOOR
+from erchuang_scaffold import scaffold, choose_layout, validate_scenes, SUBTITLE_FONT_FLOOR, SUBTITLE_LAYOUT, validate_subtitle_layout
 def _spec(scenes=None):
     return {"slug":"t","title":"t","guardrails":["數字標歸屬"],
       "impact":{"benefit":"b","harm":"h","actual_impact":"i","verified_numbers":"n","causality_proven":False},
@@ -32,3 +32,15 @@ def test_choose_layout_no_consecutive_repeat():
     assert choose_layout(["s","E","c","數字","漲了10億美元"])=="C"
     assert choose_layout(["s","E","c","數字","漲了10億美元"],prev="C")=="B"
     assert choose_layout(["s","E","c","觀點","我認為"])=="B"
+
+def test_subtitle_full_width_centered():
+    # Mo 2026-12-25 08:22: 全寬置中, 不得中左窄框 (舊 MarginR=360)
+    assert validate_subtitle_layout()
+    assert SUBTITLE_LAYOUT["margin_l"] == SUBTITLE_LAYOUT["margin_r"] == 48
+    assert SUBTITLE_LAYOUT["alignment"] == 2
+    bad = dict(SUBTITLE_LAYOUT, margin_r=360)
+    try: validate_subtitle_layout(bad); assert False
+    except AssertionError: pass
+    spec = _spec(); spec["subtitle_layout"] = bad
+    try: scaffold(spec, tempfile.mkdtemp()); assert False
+    except AssertionError: pass
