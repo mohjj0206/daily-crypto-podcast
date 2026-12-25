@@ -26,7 +26,7 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,360,36,1
+Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,48,48,28,1
 Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,40,40,1
 Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
@@ -281,7 +281,7 @@ for name,kind,chap,key,text,extra in SCENES:
         # background material video blurred+darkened, key text on top, cat bottom-right explaining
         run(["ffmpeg","-y","-v","error","-stream_loop","-1","-ss",str(off),"-i",bg,
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[0:v]scale=1280:720,gblur=sigma=18,eq=brightness=-0.18:saturation=0.7[bg];[1:v]crop=520:520:320:90,scale=280:280[h];[bg][h]overlay=972:412,ass={name}.ass[v]",
+             "-filter_complex",f"[0:v]scale=1280:720,gblur=sigma=18,eq=brightness=-0.18:saturation=0.7[bg];[1:v]crop=520:520:320:90,scale=260:260[h];[bg][h]overlay=992:340,ass={name}.ass[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     print(name,kind,chap,round(total,1),flush=True)
 
