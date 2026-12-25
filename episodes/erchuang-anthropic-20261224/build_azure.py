@@ -25,7 +25,7 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,360,36,1
+Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,48,48,28,1
 Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,40,40,1
 Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
@@ -274,7 +274,7 @@ for name,kind,chap,key,text,extra in SCENES:
         cass=[(0,cdur,"SrcCmt","幣圈報報 · 評論")]+sub_lines(cmt,cdur,"SubCmt")
         make_ass(f"{name}_cmt",cass)
         run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_freeze.jpg","-stream_loop","-1","-i",f"{HOSTDIR}/ether-meow-explain-v1.mp4","-i",f"{name}_cmt.mp3",
-             "-filter_complex",f"[0:v]scale=1280:720[bg];[1:v]crop=520:520:320:90,scale=280:280[h];[bg][h]overlay=972:412,ass={name}_cmt.ass[v]","-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
+             "-filter_complex",f"[0:v]scale=1280:720[bg];[1:v]crop=520:520:320:90,scale=260:260[h];[bg][h]overlay=992:340,ass={name}_cmt.ass[v]","-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(cdur),f"seg_{name}_cmt.mp4"])
         open(f"{name}_list.txt","w").write(f"file 'seg_{name}_orig.mp4'\nfile 'seg_{name}_cmt.mp4'\n")
         run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i",f"{name}_list.txt","-c","copy",f"seg_{name}.mp4"])
         total=total+cdur; meta[-1]["dur"]=round(total,2); t0+=cdur
@@ -301,7 +301,7 @@ for name,kind,chap,key,text,extra in SCENES:
         emo=["explain","normal","audit","shocked"][len(meta)%4]
         host=f"{HOSTDIR}/{CATFILE[emo]}"
         run(["ffmpeg","-y","-v","error","-loop","1","-i",f"{name}_card.png","-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass[v]",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=260:260[h];[0:v][h]overlay=992:340,ass={name}.ass[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"])
     else:
         emo=extra[0];fn=DESIGNS[key]
@@ -310,7 +310,7 @@ for name,kind,chap,key,text,extra in SCENES:
         frames=int(total*FPS);host=f"{HOSTDIR}/{CATFILE[emo]}"
         cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r",str(FPS),"-i","-",
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=280:280[h];[0:v][h]overlay=972:412,ass={name}.ass,fps=30[v]",
+             "-filter_complex",f"[1:v]crop=520:520:320:90,scale=260:260[h];[0:v][h]overlay=992:340,ass={name}.ass,fps=30[v]",
              "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-c:a","aac","-ar","48000","-ac","2","-t",str(total),f"seg_{name}.mp4"]
         proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
         for i in range(frames): proc.stdin.write(fn(i/max(frames-1,1)).tobytes())
