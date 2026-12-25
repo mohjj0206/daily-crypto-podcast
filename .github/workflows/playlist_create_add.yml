@@ -7,7 +7,7 @@ on:
 jobs:
   create:
     runs-on: ubuntu-24.04
-    permissions: {contents: read}
+    permissions: {contents: write}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,3 +25,12 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: playlist-result, path: playlist_result.json}
+      - if: always()
+        run: |
+          mkdir -p episodes/erchuang-anthropic-20261224/evidence
+          cp playlist_result.json episodes/erchuang-anthropic-20261224/evidence/playlist_result.json || true
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add episodes/erchuang-anthropic-20261224/evidence/playlist_result.json
+          git commit -m "playlist result" || true
+          git push || true
