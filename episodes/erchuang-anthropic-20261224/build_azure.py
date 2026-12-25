@@ -277,7 +277,7 @@ for name,kind,chap,key,text,extra in SCENES:
              (0,total,"Key","{\\an7\\pos(48,105)}"+keytext)]
         ass+=sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
-        emo=["explain","normal","audit","serious"][len(meta)%4]; host=f"{HOSTDIR}/{CATFILE[emo]}"
+        emo=["warn","shocked","audit","serious"][len(meta)%4]  # Mo 12-25 08:07 只用開口播報片段,explain/normal閉口不用; host=f"{HOSTDIR}/{CATFILE[emo]}"
         # background material video blurred+darkened, key text on top, cat bottom-right explaining
         run(["ffmpeg","-y","-v","error","-stream_loop","-1","-ss",str(off),"-i",bg,
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
@@ -314,7 +314,7 @@ im.save("shorts_card.png")
 head="[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Sub,Noto Sans CJK TC,54,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,1,2,50,50,120,1\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
 ev="".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Sub,,0,0,0,,{tx}\n" for a,b,_,tx in sub_lines(SHORTS_TEXT,stotal,"Sub"))
 open("shorts.ass","w").write(head+ev)
-run(["ffmpeg","-y","-v","error","-loop","1","-i","shorts_card.png","-stream_loop","-1","-i",f"{HOSTDIR}/ether-meow-explain-v1.mp4","-i","shorts.mp3",
+run(["ffmpeg","-y","-v","error","-loop","1","-i","shorts_card.png","-stream_loop","-1","-i",f"{HOSTDIR}/ether-meow-warn-v1.mp4","-i","shorts.mp3",
      "-filter_complex","[1:v]crop=520:520:320:90,scale=480:480[h];[0:v][h]overlay=300:920,ass=shorts.ass[v]",
      "-map","[v]","-map","2:a","-c:v","libx264","-preset","veryfast","-r","30","-c:a","aac","-ar","48000","-ac","2","-t",str(stotal),"shorts-azure.mp4"])
 print("SHORTS",round(stotal,1),"chars",len(SHORTS_TEXT))
