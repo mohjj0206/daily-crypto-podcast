@@ -185,17 +185,7 @@ def split_subtitles(text, max_chars=20):
         while len(part) > max_chars:
             if cur:
                 out.append(cur); cur = ""
-            cut = max_chars
-            # 不切斷數字/英文詞（2.15億、Chris Markay）：切點退到詞首
-            while cut > 8 and (
-                    (part[cut - 1].isascii() and part[cut].isascii()
-                     and (part[cut - 1].isalnum() or part[cut - 1] in ".,")
-                     and (part[cut].isalnum() or part[cut] in ".,"))
-                    or (part[cut] in "億萬元歲顆名筆個年月日時分秒%多"
-                        and (part[cut - 1].isdigit()
-                             or part[cut - 1] in "一二三四五六七八九十百千萬億兩"))):
-                cut -= 1
-            out.append(part[:cut]); part = part[cut:]
+            out.append(part[:max_chars]); part = part[max_chars:]
         if cur and len(cur) + len(part) > max_chars:
             out.append(cur); cur = part
         else:
@@ -659,6 +649,15 @@ def make_overlay(path, credit, subtitle, flame, logo_image=None):
         assert SUB_ZONE_Y[0] <= y and y + SUB_FONT_SIZE <= SUB_ZONE_Y[1], "字幕超出專屬保留區"
         d.text((x, y), subtitle, font=sf, fill="white", stroke_width=3, stroke_fill="black")
     img.save(path)
+
+# 素材下載限流：Wikimedia 對並發大檔下載回 429（2026-12-25 EP01 首跑
+# run 51722766115，4 workers 同時抓 upload.wikimedia.org 被擋）。
+# 最多 2 並發 + 429/5xx 退避重試（尊重 Retry-After），UA 依 Wikimedia
+# 政策帶工具名與聯絡頁。
+_DOWNLOAD_SEM = threading.Semaphore(2)
+_DOWNLOAD_UA = ("MeowWoofCrypto-bitdog/1.0 "
+                "(https://www.youtube.com/@MeowWoofCrypto) python-urllib")
+
 
 def fetch_material(scene, download_dir: Path):
     """material.url 時下載到 cache（正式集素材不進 git，workflow 內抓取）。"""
