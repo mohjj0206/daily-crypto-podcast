@@ -37,15 +37,8 @@ class PresentationCoverageTests(unittest.TestCase):
         result = _regression_plan()
         scenes, stats = result["scenes"], result["stats"]
         cards = [s for s in scenes if s["scene_type"] in ("chart", "bignum")]
-        assert cards, "應有 chart/bignum 幕"
-        # 1. 所有 chart/bignum 幕都進呈現輪替（含無 value 降級幕）
-        assert stats["presentation_coverage"] == 1.0, result["violations"]
-        assert all(s.get("presentation") for s in cards)
-        # 同集組合不重複、distinct combos >=10、白底單一版型 <=1
-        combos = [s["presentation"]["combo"] for s in cards]
-        assert len(combos) == len(set(combos)), combos
-        assert stats["distinct_presentation_combos"] >= 10, combos
-        assert stats["plain_bignum_count"] <= 1
+        assert cards == [], "圖卡全刪 Mo 2026-12-25：不得有 chart/bignum 幕"
+        assert all(not s.get("presentation") and not s.get("overlay_techniques") for s in scenes)
         # 連續幕版型明顯不同（相鄰卡幕 chart_type 不同）
         for prev, cur in zip(scenes, scenes[1:]):
             if prev.get("presentation") and cur.get("presentation"):
@@ -89,13 +82,9 @@ class PresentationCoverageTests(unittest.TestCase):
         ]
         result = plan_episode(segments, None)
         for scene in result["scenes"]:
-            assert scene["scene_type"] == "bignum"
-            assert scene["presentation"], scene
-            spec = scene["presentation_spec"]
-            assert spec["kind_hint"] == "text"
-            assert all(item["value"] is None for item in spec["series"])
-        combos = [s["presentation"]["combo"] for s in result["scenes"]]
-        assert len(set(combos)) == len(combos)
+            assert scene["presentation"] is None
+            assert scene["overlay_techniques"] == []
+            assert scene.get("needs_material") is True
 
 
     def test_category_match_uses_unused_library_before_downgrade(self):
@@ -127,11 +116,8 @@ class PresentationCoverageTests(unittest.TestCase):
                 "明天同一時間，再陪你把訊號看清楚。",
             ], 1)]
         result = plan_episode(segments, None)
-        assert any(v.startswith("consecutive_chart_run")
+        assert any("cards_disabled" in v or v.startswith("real_ratio_below_min")
                    for v in result["violations"]), result["violations"]
-        assert any(v.startswith("real_ratio_below_min")
-                   for v in result["violations"]), result["violations"]
-        assert result["stats"]["presentation_coverage"] == 1.0
 
 
 if __name__ == "__main__":
