@@ -4,8 +4,13 @@
 Narration: Azure zh-TW-HsiaoChenNeural at +20% (1.2x) when AZURE_SPEECH_KEY set;
 local QA fallback: Piper when TTS_ENGINE=piper.
 Original interview excerpts <=12s each with aligned zh translation subtitles.
-Cat host (warn/shocked/audit/serious only) bottom-right on narration scenes,
-absent on excerpt scenes. Subtitles: full-width centered, yellow, 64px, top layer.
+Cat host: GROK Shorts studio cat_solo clips only (no dog), alone in far-right
+column on narration scenes, absent on excerpt scenes; NO interview thumbnail
+window top-right (Mo 2026-12-25 09:51/09:52). Layout = template 2
+(3lH0-_NuZiY): dark grid bg, left chapter+title (gold last line)+info lines,
+bottom chapter progress line; original excerpts full-frame.
+Subtitles bottom-center large, top layer: narration YELLOW 64px,
+original-excerpt translation WHITE 64px (EN 36px above).
 """
 import hashlib, json, os, re, subprocess, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -19,11 +24,12 @@ W, H = 1920, 1080
 ORIG_URL = "https://www.youtube.com/watch?v=6gNRI1kC-vw"
 HOST_CANDIDATES = [
     os.path.join(HERE, "host"),
-    os.path.join(HERE, "..", "erchuang-anthropic-20261224", "host"),
-    os.path.expanduser("~/workspace/goals/goal/hidden_files/cat-host-animation/host_library"),
+    os.path.join(HERE, "..", "..", "assets", "vtuber_speaker_bound_clips"),
+    os.path.expanduser("~/workspace/.scratch/grok-sync-20261220/grok_new/assets/vtuber_speaker_bound_clips"),
 ]
-CAT = {"warn": "ether-meow-warn-v1.mp4", "shocked": "ether-meow-shocked-v1.mp4",
-       "audit": "ether-meow-audit-v1.mp4", "serious": "ether-meow-serious-v2.mp4"}
+# GROK BOT Shorts studio animation, cat only (dog removed per Mo 09:51)
+CAT = {"warn": "cat_solo_roast.mp4", "shocked": "cat_solo_shocked.mp4",
+       "audit": "cat_solo_explain.mp4", "serious": "cat_solo_emphasize.mp4"}
 COLORS = {"W": (255, 255, 255), "C": (90, 220, 255), "Y": (255, 215, 0),
           "R": (255, 110, 110), "G": (110, 255, 170)}
 FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
@@ -51,8 +57,6 @@ def host_path(emo):
     raise FileNotFoundError(CAT[emo])
 
 def ensure_orig():
-    if os.path.exists("clip_k01.mp4") and os.path.exists("thumb_src.jpg"):
-        return  # pre-extracted excerpt clips + frames committed (Actions yt-dlp bot-blocked)
     if os.path.exists("orig.mp4") and os.path.getsize("orig.mp4") > 10_000_000:
         return
     local = os.environ.get("ORIG_MP4", "")
@@ -109,8 +113,9 @@ PlayResX: {W}
 PlayResY: {H}
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Noto Sans CJK TC,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,1,90,90,64,1
-Style: SubEn,Noto Sans CJK TC,30,&H00C8C8C8,&H00FFFFFF,&H00000000,&HA0000000,0,0,0,0,100,100,0,0,1,3,1,1,90,90,24,1
+Style: Sub,Noto Sans CJK TC,64,&H0000D7FF,&H0000D7FF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,120,120,36,1
+Style: SubOrig,Noto Sans CJK TC,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,120,120,84,1
+Style: SubEn,Noto Sans CJK TC,36,&H00C8C8C8,&H00FFFFFF,&H00000000,&HA0000000,0,0,0,0,100,100,0,0,1,3,1,2,120,120,36,1
 Style: Src,Noto Sans CJK TC,34,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,3,1,7,36,36,28,1
 Style: Chap,Noto Sans CJK TC,38,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,3,1,9,36,36,28,1
 [Events]
@@ -125,8 +130,8 @@ def split_subs(text, total):
     parts = [p for p in re.split(r"(?<=[。？！：，、；])", text) if p]
     chunks = []
     for p in parts:
-        while len(p) > 32:
-            chunks.append(p[:32]); p = p[32:]
+        while len(p) > 26:
+            chunks.append(p[:26]); p = p[26:]
         if p:
             chunks.append(p)
     events, t = [], 0.0
@@ -137,53 +142,40 @@ def split_subs(text, total):
 
 # ---------- cards / thumbnail ----------
 def frame_at(sec, out):
-    if os.path.exists(out) and os.path.getsize(out) > 1000:
-        return out
     run(["ffmpeg", "-y", "-v", "error", "-ss", str(sec), "-i", "orig.mp4",
          "-frames:v", "1", out])
     return out
 
 def make_card(name, title, lines, bg_sec, chapter):
-    # Template 2 (3lH0-_NuZiY): dark bg, left gold/white title, right framed
-    # muted interview window with REC header, info lines lower-left.
-    frame_at(bg_sec, f"{name}_bg.jpg")
+    # Template 2 (3lH0-_NuZiY) minus right-top window (Mo 09:52): dark grid,
+    # left chapter + title (gold last line) + info lines; far-right column is
+    # reserved for the cat host alone (composited in ffmpeg, x>=1240).
     im = Image.new("RGB", (W, H), (7, 11, 18))
     d = ImageDraw.Draw(im)
     for x in range(0, W, 120):
         d.line([(x, 0), (x, H)], fill=(13, 19, 30))
     for y in range(0, H, 120):
         d.line([(0, y), (W, y)], fill=(13, 19, 30))
-    d.text((90, 150), chapter, font=font(34, False), fill=(150, 160, 175))
-    # title wrapped to <=9 chars/line, last line gold
+    d.text((90, 130), chapter, font=font(36, False), fill=(150, 160, 175))
+    # wrap by pixel width (<=1040), never split latin words
     tlines, cur = [], ""
-    for ch in title:
-        cur += ch
-        if len(cur) >= 9:
-            tlines.append(cur); cur = ""
+    for tok in re.findall(r"[A-Za-z0-9][A-Za-z0-9.,%]*|.", title):
+        if cur and font(78).getlength(cur + tok) > 1040:
+            tlines.append(cur); cur = tok
+        else:
+            cur += tok
     if cur:
         tlines.append(cur)
-    y = 205
+    y = 195
     for i, tl in enumerate(tlines):
         color = (232, 184, 110) if i == len(tlines) - 1 else (245, 247, 250)
-        d.text((90, y), tl, font=font(72), fill=color)
-        y += 92
+        d.text((90, y), tl, font=font(78), fill=color)
+        y += 100
     d.line([(92, y + 6), (300, y + 6)], fill=(232, 184, 110), width=4)
-    y += 60
+    y += 70
     for text, color in lines:
-        d.text((96, y), text, font=font(40, False), fill=COLORS[color])
-        y += 64
-    # right framed window
-    win = Image.open(f"{name}_bg.jpg").convert("RGB").resize((780, 439))
-    im.paste(win, (1050, 130))
-    d = ImageDraw.Draw(im)
-    d.rectangle([1050, 130, 1830, 569], outline=(120, 130, 145), width=2)
-    for cx, cy in [(1050, 130), (1830, 130), (1050, 569), (1830, 569)]:
-        d.line([(cx - 14, cy), (cx + 14, cy)], fill=(200, 205, 215), width=3)
-        d.line([(cx, cy - 14), (cx, cy + 14)], fill=(200, 205, 215), width=3)
-    d.text((1050, 92), "REC \u00b7 BITCOIN MAGAZINE PODCAST \u00b7 2026",
-           font=font(24, False), fill=(160, 170, 185))
-    d.text((1620, 92), "MUTED \u00b7 \u975c\u97f3", font=font(24, False), fill=(160, 170, 185))
-    # bottom chapter progress line
+        d.text((96, y), text, font=font(42, False), fill=COLORS[color])
+        y += 68
     d.line([(90, 1032), (1830, 1032)], fill=(45, 55, 72), width=2)
     d.text((90, 1042), chapter, font=font(22, False), fill=(232, 184, 110))
     im.save(f"{name}_card.jpg", quality=90)
@@ -240,7 +232,8 @@ def main():
             write_ass(sid, events)
             # card bg slow zoom + cat bottom-right (whole clip, no keying) + subs top
             vf = (f"[0:v]scale={W}:{H},fps=30[bg];"
-                  f"[2:v]scale=440:-2[cat];[bg][cat]overlay=W-w-90:610,ass={sid}.ass[v]")
+                  f"[2:v]crop=1080:1080:300:0,scale=680:680,fps=30[cat];"
+                  f"[bg][cat]overlay=1200:70,ass={sid}.ass[v]")
             run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", f"{sid}_card.jpg",
                  "-i", f"tts_{sid}.mp3", "-stream_loop", "-1", "-i", host_path(emo),
                  "-filter_complex", vf, "-map", "[v]", "-map", "1:a",
@@ -255,14 +248,12 @@ def main():
             events = [(0, total, "Src",
                        f"原音片段 · ORIGINAL AUDIO\\NCaitlin Long · Bitcoin Magazine Podcast · 2026 · {int(start//60):02d}:{int(start%60):02d}", 5)]
             for idx, (a, bb, tx) in enumerate(translations):
-                events.append((a, bb, "Sub", tx, 10))
+                events.append((a, bb, "SubOrig", tx, 10))
                 en = CLIP_EN.get(sid, [])
                 if idx < len(en):
                     events.append((a, bb, "SubEn", en[idx], 10))
             write_ass(sid, events)
-            clip = f"clip_{sid}.mp4"
-            src, ss = (clip, 0) if os.path.exists(clip) else ("orig.mp4", start)
-            run(["ffmpeg", "-y", "-v", "error", "-ss", str(ss), "-i", src,
+            run(["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", "orig.mp4",
                  "-t", str(total),
                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
                         f"crop={W}:{H},ass={sid}.ass",
