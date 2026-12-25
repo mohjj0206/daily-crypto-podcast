@@ -300,6 +300,16 @@ def _daily_thumb_hook(mdata, sdata):
             if data_hook:
                 return data_hook
             return compact[:12]
+    # 通用兜底句不兌現領題（合理性 (g)）：先用查證數據兜底，
+    # 再掃投影片標題完整子句，最後才退通用句（packaging_gate 會 flag）。
+    data_hook = _data_thumb_hook(mdata)
+    if data_hook:
+        return data_hook
+    for slide in slides if isinstance(slides, list) else []:
+        if isinstance(slide, dict):
+            clause = _clause_thumb_hook(slide.get("title") or "")
+            if clause:
+                return clause
     return "今天市場在怕什麼？"
 
 
