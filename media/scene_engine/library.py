@@ -33,6 +33,13 @@ GENERIC_KEYWORDS = {
     "情緒", "城市", "安全", "持有", "買入", "長期", "數字",
     "基礎設施", "政府", "政策", "監管", "銀行", "股市", "美股",
     "crypto", "market", "price", "network", "technology",
+    # 泛用幣種名同 GENERIC_ENTITIES（2026-12-25 素材多樣性根因）：
+    # 旁白幾乎每幕都提比特幣，過去「比特幣」不在泛用詞表、被算成
+    # 「具體命中」解鎖泛用詞疊分，比特幣圓圖每幕都過門檻
+    # （41 幕 25 幕 bitcoin）。幣種名只給 1 分、不構成具體命中；
+    # 「比特幣交易/比特幣挖礦」等複合詞仍是具體關鍵字。
+    "比特幣", "以太幣", "以太坊", "加密貨幣", "硬幣", "金幣",
+    "bitcoin", "btc", "ethereum", "eth", "coin", "coins",
 }
 GENERIC_ENTITIES = {
     "比特幣", "以太幣", "以太坊", "bitcoin", "ethereum", "btc", "eth",
@@ -92,6 +99,9 @@ class LibraryItem:
     # 同分鏡主題＋類別擴大匹配；entity_specific/person 表示特定人物/
     # 機構，未被旁白提及時不得只靠類別上片。
     categories: list[str] = field(default_factory=list)
+    # 視覺主體（material_system.visual_subject_for_asset 分類；
+    # catalog 有宣告值時帶入，空字串由 planner 依 title/keywords 推）。
+    visual_subject: str = ""
 
     def to_dict(self) -> dict:
         from dataclasses import asdict
@@ -250,6 +260,7 @@ def _scene_item(raw: dict, manifest_dir: Path) -> LibraryItem | None:
         path=str((manifest_dir / file_name).resolve()),
         exclude_keywords=[str(k) for k in raw.get("exclude_keywords") or []],
         categories=[str(c) for c in raw.get("categories") or []],
+        visual_subject=str(raw.get("visual_subject") or ""),
     )
 
 
@@ -393,6 +404,7 @@ def _media_library_items(repo_root: Path, seen_ids, seen_sha):
             categories=list(dict.fromkeys(
                 cats + ["collected_library",
                         f"orientation_{rec.get('orientation') or 'any'}"])),
+            visual_subject=str(rec.get("visual_subject") or ""),
         ))
     return items
 
