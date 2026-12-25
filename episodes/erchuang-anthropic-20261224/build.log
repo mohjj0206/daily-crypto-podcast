@@ -1,5 +1,28 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/episodes/erchuang-anthropic-20261224/build_azure.py", line 283, in <module>
-    "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
-                             ^^^^
-NameError: name 'host' is not defined
+op01 N 開場：兩位主角 32.7
+op02 N 開場：兩位主角 24.3
+op03 N 開場：兩位主角 22.1
+n01 N 判斷一：攻破的是後量子密碼 21.5
+iA I 判斷一：攻破的是後量子密碼 8.7
+n02 N 判斷一：攻破的是後量子密碼 31.8
+n03 N 判斷二：不研究是把頭埋進沙裡 13.8
+iD I 判斷二：不研究是把頭埋進沙裡 8.9
+n04 N 判斷二：不研究是把頭埋進沙裡 34.4
+n05 N 判斷三：安全邊際還在，天還沒塌 7.9
+iQ I 判斷三：安全邊際還在，天還沒塌 3.2
+n06 N 判斷三：安全邊際還在，天還沒塌 29.5
+iB I 判斷三：安全邊際還在，天還沒塌 6.9
+n07 N 判斷三：安全邊際還在，天還沒塌 26.8
+n08 N 判斷四：不是緊急事件，趨勢要盯 12.2
+iC I 判斷四：不是緊急事件，趨勢要盯 7.9
+n09 N 判斷四：不是緊急事件，趨勢要盯 28.8
+n10 N 判斷五：不能只靠任何一方 14.9
+iE I 判斷五：不能只靠任何一方 9.8
+n11 N 判斷五：不能只靠任何一方 31.8
+n12 N 判斷六：揭露也有時鐘 10.9
+iF I 判斷六：揭露也有時鐘 7.6
+n13 N 判斷六：揭露也有時鐘 28.3
+s27 N 這些說法能信嗎：查核結論 23.1
+cl01 N 結尾：分享與討論 26.3
+TOTAL 474.8 interview 53.0 ratio 0.112
+SHORTS 25.5 chars 138
+AZURE_CHARS 2531

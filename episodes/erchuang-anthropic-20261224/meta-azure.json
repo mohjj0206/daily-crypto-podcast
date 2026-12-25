@@ -2,40 +2,40 @@
  {
   "id": "op01",
   "type": "N",
-  "chapter": "開場：先介紹人物",
+  "chapter": "開場：兩位主角",
   "start": 0.0,
-  "dur": 42.84,
-  "chars": 268
+  "dur": 32.71,
+  "chars": 214
  },
  {
   "id": "op02",
   "type": "N",
-  "chapter": "開場：先介紹人物",
-  "start": 42.84,
-  "dur": 30.07,
-  "chars": 194
+  "chapter": "開場：兩位主角",
+  "start": 32.71,
+  "dur": 24.34,
+  "chars": 162
  },
  {
   "id": "op03",
   "type": "N",
-  "chapter": "開場：先介紹人物",
-  "start": 72.91,
-  "dur": 31.3,
-  "chars": 171
+  "chapter": "開場：兩位主角",
+  "start": 57.05,
+  "dur": 22.1,
+  "chars": 121
  },
  {
   "id": "n01",
   "type": "N",
   "chapter": "判斷一：攻破的是後量子密碼",
-  "start": 104.21,
-  "dur": 25.06,
-  "chars": 150
+  "start": 79.15,
+  "dur": 21.48,
+  "chars": 137
  },
  {
   "id": "iA",
   "type": "I",
   "chapter": "判斷一：攻破的是後量子密碼",
-  "start": 129.26,
+  "start": 100.63,
   "dur": 8.7,
   "chars": 0
  },
@@ -43,23 +43,23 @@
   "id": "n02",
   "type": "N",
   "chapter": "判斷一：攻破的是後量子密碼",
-  "start": 137.96,
-  "dur": 33.41,
-  "chars": 186
+  "start": 109.33,
+  "dur": 31.8,
+  "chars": 180
  },
  {
   "id": "n03",
   "type": "N",
   "chapter": "判斷二：不研究是把頭埋進沙裡",
-  "start": 171.37,
-  "dur": 16.54,
-  "chars": 83
+  "start": 141.13,
+  "dur": 13.85,
+  "chars": 74
  },
  {
   "id": "iD",
   "type": "I",
   "chapter": "判斷二：不研究是把頭埋進沙裡",
-  "start": 187.91,
+  "start": 154.98,
   "dur": 8.9,
   "chars": 0
  },
@@ -67,23 +67,23 @@
   "id": "n04",
   "type": "N",
   "chapter": "判斷二：不研究是把頭埋進沙裡",
-  "start": 196.81,
-  "dur": 35.78,
-  "chars": 196
+  "start": 163.88,
+  "dur": 34.44,
+  "chars": 188
  },
  {
   "id": "n05",
   "type": "N",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 232.59,
-  "dur": 12.24,
-  "chars": 61
+  "start": 198.32,
+  "dur": 7.92,
+  "chars": 43
  },
  {
   "id": "iQ",
   "type": "I",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 244.83,
+  "start": 206.24,
   "dur": 3.2,
   "chars": 0
  },
@@ -91,15 +91,15 @@
   "id": "n06",
   "type": "N",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 248.03,
-  "dur": 33.14,
-  "chars": 178
+  "start": 209.44,
+  "dur": 29.5,
+  "chars": 160
  },
  {
   "id": "iB",
   "type": "I",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 281.18,
+  "start": 238.94,
   "dur": 6.9,
   "chars": 0
  },
@@ -107,23 +107,23 @@
   "id": "n07",
   "type": "N",
   "chapter": "判斷三：安全邊際還在，天還沒塌",
-  "start": 288.08,
-  "dur": 31.25,
-  "chars": 175
+  "start": 245.84,
+  "dur": 26.83,
+  "chars": 152
  },
  {
   "id": "n08",
   "type": "N",
   "chapter": "判斷四：不是緊急事件，趨勢要盯",
-  "start": 319.32,
-  "dur": 14.47,
-  "chars": 76
+  "start": 272.67,
+  "dur": 12.19,
+  "chars": 65
  },
  {
   "id": "iC",
   "type": "I",
   "chapter": "判斷四：不是緊急事件，趨勢要盯",
-  "start": 333.8,
+  "start": 284.86,
   "dur": 7.9,
   "chars": 0
  },
@@ -131,23 +131,23 @@
   "id": "n09",
   "type": "N",
   "chapter": "判斷四：不是緊急事件，趨勢要盯",
-  "start": 341.7,
-  "dur": 30.22,
-  "chars": 169
+  "start": 292.76,
+  "dur": 28.82,
+  "chars": 161
  },
  {
   "id": "n10",
   "type": "N",
   "chapter": "判斷五：不能只靠任何一方",
-  "start": 371.91,
-  "dur": 17.57,
-  "chars": 96
+  "start": 321.58,
+  "dur": 14.88,
+  "chars": 81
  },
  {
   "id": "iE",
   "type": "I",
   "chapter": "判斷五：不能只靠任何一方",
-  "start": 389.48,
+  "start": 336.46,
   "dur": 9.8,
   "chars": 0
  },
@@ -155,7 +155,7 @@
   "id": "n11",
   "type": "N",
   "chapter": "判斷五：不能只靠任何一方",
-  "start": 399.28,
+  "start": 346.26,
   "dur": 31.78,
   "chars": 174
  },
@@ -163,15 +163,15 @@
   "id": "n12",
   "type": "N",
   "chapter": "判斷六：揭露也有時鐘",
-  "start": 431.06,
-  "dur": 13.97,
-  "chars": 74
+  "start": 378.04,
+  "dur": 10.94,
+  "chars": 56
  },
  {
   "id": "iF",
   "type": "I",
   "chapter": "判斷六：揭露也有時鐘",
-  "start": 445.02,
+  "start": 388.98,
   "dur": 7.6,
   "chars": 0
  },
@@ -179,24 +179,24 @@
   "id": "n13",
   "type": "N",
   "chapter": "判斷六：揭露也有時鐘",
-  "start": 452.62,
-  "dur": 28.56,
-  "chars": 156
+  "start": 396.58,
+  "dur": 28.32,
+  "chars": 155
  },
  {
   "id": "s27",
   "type": "N",
   "chapter": "這些說法能信嗎：查核結論",
-  "start": 481.18,
-  "dur": 24.36,
-  "chars": 124
+  "start": 424.9,
+  "dur": 23.06,
+  "chars": 117
  },
  {
   "id": "cl01",
   "type": "N",
   "chapter": "結尾：分享與討論",
-  "start": 505.54,
-  "dur": 33.55,
-  "chars": 192
+  "start": 447.97,
+  "dur": 26.26,
+  "chars": 153
  }
 ]
