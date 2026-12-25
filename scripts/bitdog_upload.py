@@ -90,7 +90,13 @@ def load_publish(episode_path, env=None):
     thumbnail = (env.get("BITDOG_THUMBNAIL") or publish.get("thumbnail_path")
                  or str(out_dir / "thumbnail.jpg"))
 
+    subtitle_evidence_path = (
+        env.get("SUBTITLE_EVIDENCE_PATH")
+        or publish.get("subtitle_evidence_path")
+        or str(out_dir / "subtitle_evidence.json"))
     return {
+        "subtitle_evidence_path": str(resolve_from(
+            episode_path.parent, subtitle_evidence_path)),
         "episode_id": ep.get("episode_id", "bitdog"),
         "title": title,
         "description": description,
@@ -140,6 +146,23 @@ def main():
     import youtube_uploader
 
     privacy = youtube_uploader.env_privacy_status()  # 預設/非法值 -> unlisted
+    # 字幕完整呈現閘門（Mo 2026-12-25）：公開必讀渲染端產出的
+    # subtitle_evidence.json 過閘門，缺證據/未逐張填 frame_checks
+    # 擋公開；不公開放行警告，先看片補證據。
+    from media.subtitle_gate import subtitle_gate_reasons
+    _evidence = None
+    try:
+        _evidence = json.loads(Path(
+            meta["subtitle_evidence_path"]).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        _evidence = None
+    _reasons = subtitle_gate_reasons(_evidence, "bitdog")
+    if _reasons:
+        if privacy.strip().lower() == "public":
+            raise SystemExit("[Subtitle Gate] 字幕閘門擋公開："
+                             + "；".join(_reasons))
+        print("[Subtitle Gate] 比特汪字幕閘門未過（不公開放行，"
+              "公開前必須補字幕證據）：" + "；".join(_reasons))
     youtube = youtube_uploader.build_youtube_client()
     if youtube is None:
         raise SystemExit("YouTube client 未建立（ENABLE_YOUTUBE_UPLOAD/TEST_MODE 設定）")
