@@ -1994,6 +1994,27 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
                                + "；".join(str(r) for r in _meaning))
         print("[Meaning Gate] book 圖卡意義閘門未過（不公開放行）："
               + "；".join(str(r) for r in _meaning))
+    # 字幕完整呈現閘門公開複核（Mo 2026-12-25，
+    # media/subtitle_gate.py）：證據來自 SUBTITLE_EVIDENCE_PATH
+    # 指向的審查後 JSON，或 QA 的 subtitle_evidence；缺證據或
+    # 有理由擋公開，不公開驗收上傳放行並警告（先看片補證據）。
+    from media.subtitle_gate import subtitle_gate_reasons
+    _subtitle_evidence = qa.get("subtitle_evidence")
+    _subtitle_path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    if _subtitle_path:
+        try:
+            _subtitle_evidence = json.loads(
+                Path(_subtitle_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _subtitle_evidence = None
+    _subtitle_reasons = subtitle_gate_reasons(_subtitle_evidence, "book")
+    if _subtitle_reasons:
+        if _privacy.strip().lower() == "public":
+            raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
+                               + "；".join(_subtitle_reasons))
+        print("[Subtitle Gate] book 字幕閘門未過（不公開放行，"
+              "公開前必須補字幕證據）："
+              + "；".join(_subtitle_reasons))
     video = part_output_dir / "book_deep_dive_main.mp4"
     thumb = part_output_dir / "book_deep_dive_thumb.jpg"
     subtitles = part_output_dir / "book_deep_dive_subs.ass"
