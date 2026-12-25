@@ -675,9 +675,9 @@ def make_intro_video(coin_code):
     intro_filter, intro_geometry = build_intro_animation_filter(1920, 1080, intro_duration, 24, frame_count)
     print(f"[Special Topic Intro] contain safe area: {intro_geometry}")
     render_intro_video(
-        ["-loop", "1", "-framerate", "24", "-i", "intro_frame.png", "-i", "info.mp4"],
+        ["-loop", "1", "-framerate", "30", "-i", "intro_frame.png", "-i", "info.mp4"],
         intro_filter, "output", "intro.mp4",
-        duration=intro_duration, fps=24, crf="18", preset="ultrafast",
+        duration=intro_duration, fps=30, crf="18", preset="ultrafast",
     )
     return intro_duration, True
 
@@ -1279,7 +1279,7 @@ def run_coin_special():
             lead_filter = (
                 "[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
                 "crop=1280:720,setsar=1,"
-                f"fps=24,trim=duration={lead_duration:.4f},"
+                f"fps=30,trim=duration={lead_duration:.4f},"
                 "setpts=PTS-STARTPTS[v]"
             )
             broll_manifest.append({
@@ -1298,12 +1298,12 @@ def run_coin_special():
         else:
             lead_input = [
                 "-f", "lavfi", "-i",
-                f"color=c=#070b14:s=1280x720:r=24:d={lead_duration:.4f}",
+                f"color=c=#070b14:s=1280x720:r=30:d={lead_duration:.4f}",
             ]
             lead_filter = (
                 "[0:v]drawgrid=width=64:height=64:thickness=1:color=0x26364d@0.34,"
                 "zoompan=z='min(zoom+0.0004,1.05)':d=1:"
-                "s=1280x720:fps=24,"
+                "s=1280x720:fps=30,"
                 f"trim=duration={lead_duration:.4f},setpts=PTS-STARTPTS[v]"
             )
             broll_manifest.append({
@@ -1326,7 +1326,7 @@ def run_coin_special():
                     "ffmpeg", "-y", *lead_input,
                     "-filter_complex", lead_filter, "-map", "[v]",
                     "-an", "-t", f"{lead_duration:.4f}",
-                    "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
+                    "-r", "30", "-c:v", "libx264", "-preset", "ultrafast",
                     "-crf", "26", "-pix_fmt", "yuv420p", "topic_lead.mp4",
                 ],
                 check=True,
@@ -1391,7 +1391,7 @@ def run_coin_special():
                 background_filter = (
                     f"[0:v]scale=1280:720:force_original_aspect_ratio=increase,"
                     "crop=1280:720,setsar=1,"
-                    f"fps=24,trim=duration={duration:.4f},"
+                    f"fps=30,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
                 if scene["composition"] == "split_panel" and not _chart_path:
@@ -1399,7 +1399,7 @@ def run_coin_special():
                     card_input_index = 2
                     panel_filter = (
                         f"[1:v]scale=380:340:force_original_aspect_ratio=decrease,"
-                        "pad=380:340:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,fps=24,"
+                        "pad=380:340:(ow-iw)/2:(oh-ih)/2:color=0x050914,setsar=1,fps=30,"
                         f"trim=duration={duration:.4f},setpts=PTS-STARTPTS,"
                         "drawbox=x=0:y=0:w=iw:h=ih:color=0xd6b66b@0.95:t=4[visual];"
                         "[bg][visual]overlay=850:220:shortest=1:format=auto[bgvisual];"
@@ -1427,11 +1427,11 @@ def run_coin_special():
             else:
                 background_input = [
                     "-f", "lavfi", "-i",
-                    f"color=c=#070b14:s=1280x720:r=24:d={duration:.4f}",
+                    f"color=c=#070b14:s=1280x720:r=30:d={duration:.4f}",
                 ]
                 background_filter = (
                     "[0:v]drawgrid=width=64:height=64:thickness=1:color=0x26364d@0.34,"
-                    f"scale=1280:720,fps=24,trim=duration={duration:.4f},"
+                    f"scale=1280:720,fps=30,trim=duration={duration:.4f},"
                     "setpts=PTS-STARTPTS[bg];"
                 )
                 broll_manifest.append({
@@ -1460,10 +1460,10 @@ def run_coin_special():
             command = [
                 "ffmpeg", "-y", *background_input,
                 *panel_input,
-                "-loop", "1", "-framerate", "24", "-i", f"topic_slide{index}.png",
+                "-loop", "1", "-framerate", "30", "-i", f"topic_slide{index}.png",
                 "-filter_complex", background_filter + panel_filter + overlay_filter,
                 "-map", "[v]", "-an", "-t", f"{duration:.4f}",
-                "-r", "24", "-c:v", "libx264", "-preset", "ultrafast",
+                "-r", "30", "-c:v", "libx264", "-preset", "ultrafast",
                 "-crf", "26", "-pix_fmt", "yuv420p", f"topic_p{index}.mp4",
             ]
             production_core.render_scene(
@@ -1538,7 +1538,7 @@ def run_coin_special():
             kwargs["base_video_path"], kwargs["audio_path"], kwargs["output_path"],
             kwargs["speaker_intervals"], kwargs["speech_start"], kwargs["speech_end"],
             create_speaker_avatars=create_speaker_avatars,
-            video_fps=24,
+            video_fps=30,
             video_crf="26",
             subtitle_path=kwargs["subtitle_path"],
             reaction_intervals=kwargs["reaction_intervals"],

@@ -307,7 +307,7 @@ def render_bignum(spec: dict, out_path) -> str:
 
 
 def render_chart_frames(spec: dict, out_dir, emphasis_at_sec: float = 0.0,
-                        fps: int = 12, ramp_sec: float = 1.2) -> dict:
+                        fps: int = 30, ramp_sec: float = 1.2) -> dict:
     """產出強調動畫幀序列（快速亮起，ramp <=2 秒）。
 
     幀：emphasis_at_sec 之前維持弱化狀態，之後 ramp_sec 內

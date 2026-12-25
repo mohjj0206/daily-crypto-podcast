@@ -705,6 +705,24 @@ def build_packaging_check(title, full_script, selection=None):
         frontload, opening_first, hook_check,
         opening_structure, invalidation, counterpoint,
         subscribe_cta) if not r["ok"]]
+    # 縮圖×標題兌現（合理性 (g) 2026-12-25 下午審計）：縮圖文字原
+    # 不在 packaging check 內，通用兜底句/未查證數字/同文重複無人查。
+    # 警告級進 growth_warnings，不擋出片；縮圖數字未查證另列欄位供
+    # 逐幕證據判讀（事實硬擋待連續成品分布證明不誤報）。
+    packaging_reasons = []
+    try:
+        from media.packaging_gate import (
+            thumb_title_reasons, title_number_unit_reasons)
+        packaging_reasons += title_number_unit_reasons(title)
+        thumb_text = (selection.get("thumb_text")
+                      or selection.get("thumbnail_hook") or "")
+        if thumb_text:
+            packaging_reasons += thumb_title_reasons(
+                title, thumb_text, _opening_spoken_text(full_script),
+                facts=selection.get("facts"))
+    except Exception as exc:  # 檢查失敗不擋寫稿
+        packaging_reasons.append(f"packaging_gate_error:{exc}")
+    growth_warnings += packaging_reasons
     return {
         "title": title,
         "title_chars": title_chars,
@@ -717,6 +735,7 @@ def build_packaging_check(title, full_script, selection=None):
         "invalidation_condition": invalidation,
         "counterpoint": counterpoint,
         "subscribe_cta": subscribe_cta,
+        "packaging_reasons": packaging_reasons,
         "growth_warnings": growth_warnings,
         "brand_prefix": f"【{BRAND_NAME}】",
         "series_subtitle": DAILY_SERIES_SUBTITLE,

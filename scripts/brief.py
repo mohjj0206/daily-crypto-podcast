@@ -121,10 +121,14 @@ def _normalize_facts(raw_facts):
         if key in seen:
             continue
         seen.add(key)
-        try:
-            sign = int(item.get("sign") or 0)
-        except (TypeError, ValueError):
-            sign = 0
+        _raw_sign = item.get("sign")
+        if isinstance(_raw_sign, str) and _raw_sign.strip() in ("+", "-"):
+            sign = 1 if _raw_sign.strip() == "+" else -1
+        else:
+            try:
+                sign = int(_raw_sign or 0)
+            except (TypeError, ValueError):
+                sign = 0
         facts.append({
             "value": value,
             "entity": entity,
