@@ -277,7 +277,7 @@ for name,kind,chap,key,text,extra in SCENES:
              (0,total,"Key","{\\an7\\pos(48,105)}"+keytext)]
         ass+=sub_lines(text,total,"SubCmt")
         make_ass(name,ass)
-        emo=["warn","shocked","audit","serious"][len(meta)%4]  # Mo 12-25 08:07 只用開口播報片段,explain/normal閉口不用; host=f"{HOSTDIR}/{CATFILE[emo]}"
+        emo=["warn","shocked","audit","serious"][len(meta)%4]; host=f"{HOSTDIR}/{CATFILE[emo]}"  # Mo 12-25 08:07/08:08 只用嘴巴持續開合播報片段
         # background material video blurred+darkened, key text on top, cat bottom-right explaining
         run(["ffmpeg","-y","-v","error","-stream_loop","-1","-ss",str(off),"-i",bg,
              "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
