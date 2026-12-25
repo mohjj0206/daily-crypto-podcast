@@ -88,6 +88,11 @@ def main():
     _bundle = _load_bundle()
     if os.environ.get("STRICT_REVIEW_EVIDENCE_PATH"):
         _bundle["strict_review_evidence"] = os.environ["STRICT_REVIEW_EVIDENCE_PATH"]
+    # 字幕證據（Mo 2026-12-25）：審查後產生的 subtitle_evidence
+    # JSON 路徑，公開複核在 strict bundle_block_reasons 內執行；
+    # 未提供且 bundle 無紀錄時公開 fail-closed。
+    if os.environ.get("SUBTITLE_EVIDENCE_PATH"):
+        _bundle["subtitle_evidence"] = os.environ["SUBTITLE_EVIDENCE_PATH"]
     bundle = _validate_bundle(_bundle)
     # 舊產物閘門：bundle 產出戳記傳給上傳入口判定（無戳記的舊 bundle 公開會被擋）
     if bundle.get("produced_at"):

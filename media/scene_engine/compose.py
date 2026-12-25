@@ -123,7 +123,7 @@ def layout_text_band(kicker, title, lines, width, visible_lines=None):
     for i in range(shown):
         size, wrapped = wrapped_lines[i]
         body_h += int(size * 1.32) * len(wrapped) + 14
-    height = 32 + 50 + title_h + (18 + body_h if shown else 26)
+    height = (32 + 50 if kicker else 28) + title_h + (18 + body_h if shown else 26)
     return {
         "kicker_size": kicker_size, "title_size": title_size,
         "title_lines": title_lines, "lines": wrapped_lines,
@@ -178,9 +178,10 @@ def draw_text_band(im, side, kicker, title, lines, width=980,
     x0, y0, x1, y1 = text_box_geometry(side, width,
                                        height=layout["height"])
     d.rounded_rectangle([x0, y0, x1, y1], 24, fill=(10, 16, 30, 208))
-    _text(d, (x0 + PAD_X, y0 + 32), kicker, layout["kicker_size"],
-          (255, 190, 60))
-    y = y0 + 82
+    if kicker:
+        _text(d, (x0 + PAD_X, y0 + 32), kicker, layout["kicker_size"],
+              (255, 190, 60))
+    y = y0 + (82 if kicker else 28)
     for tl in layout["title_lines"]:
         _text(d, (x0 + PAD_X, y), tl, layout["title_size"],
               (255, 255, 255))
@@ -380,6 +381,9 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
     side = choose_text_side(subject_box, scene.get("text_safe_side"))
     lines = list(spec.get("lines") or [])[:3]
     width = fit_text_width(side, subject_box, len(lines), spec=spec)
+    if not lines and spec.get("title"):
+        # 圖卡全刪後只剩標題：框寬貼合標題，不留空一大截
+        width = int(min(width, max(360, _measure(spec["title"], 56) + 2 * PAD_X)))
     # 縮到最小仍重疊：減少行數（只留標題），絕不壓主體。
     while lines and subject_box and boxes_overlap(
             text_box_geometry(side, width, len(lines)),

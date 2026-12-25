@@ -180,7 +180,7 @@ def choose_shorts_layout(kind: str, history=None,
     return ranked[0]
 
 
-# ── 獨立時事 Shorts 整片骨架輪替（2026-12-22 Mo 指出版型一模一樣）──
+# ── 獨立時事 Shorts 整片骨架（2026-12-25 Mo 定版固定 GROK 版型）──
 # 根因：獨立 Shorts 組裝不在 repo、每集複製上一集 build.py 改文案，
 # 骨架座標（標題 y64/132、主播窗 (72,377) 936x572、資訊卡 (72,1004)
 # 828x386、字幕 y1448）從未輪替；只有資訊卡「內部」技巧在換，
@@ -223,41 +223,43 @@ FRAME_LAYOUTS = {
                          couplet="host"),
     # GROK Solana Shorts 照抄骨架（build_sol_ep02_shorts.py 原始參數）：
     # 標題banner上、資訊面板 y248..825、主播窗 y846、字幕底1534
-    "grok_panel_stage": dict(title=(48, 52, 54), host=(28, 846, 1024, 558),
-                             card=(48, 248, 984, 577), subtitle_y=1400,
-                             couplet="none"),
+    # 逐值對齊原片 v4Rr5apHPCE / build_sol_ep02_shorts.py（Mo 2026-12-25
+    # 100% 套用）：banner label pill (48,52) 38字、標題 mint 54字 y142
+    # 單行、面板 (48,248)-(1032,825)、stage solo (255,846,570x560) /
+    # dual (28,846,1024x558) radius24 outline6、字幕 pill 左置+48字兩行
+    # 底1534 center480、fps30 連續動畫。生產程式
+    # video_engine_v2/build_shorts_grok.py（原程式參數化），本 geometry
+    # 只作對照，任何值改動 = 不合格。
+    "grok_panel_stage": dict(
+        title=(48, 142, 54), host=(28, 846, 1024, 558),
+        host_dual=(28, 846, 1024, 558), host_solo=(255, 846, 570, 560),
+        card=(48, 248, 984, 577), card_box=(48, 248, 1032, 825),
+        banner_label=(48, 52, 38), banner_channel_font=34,
+        stage_radius=24, stage_outline_w=6, panel_radius=26,
+        subtitle_y=1382,  # 兩行字幕 box 頂 = 底1534-152
+        subtitle_bottom=1534, subtitle_center_x=480,
+        subtitle_font=48, subtitle_pill_font=38, subtitle_pill_h=60,
+        fps=30, template_source="v4Rr5apHPCE",
+        production_builder="video_engine_v2/build_shorts_grok.py",
+        couplet="none"),
 }
 
 
-def pick_frame_layout(history_names=None, kind="news", seed=""):
-    """選整片骨架：近集用過強力避開（上一集永不重複）、長期未用優先。
+# Mo 2026-12-25 12:49 定版：Shorts 固定用 GROK 版型，不再輪替骨架。
+# 其他骨架保留在 FRAME_LAYOUTS 供查閱/回退，生產選版一律不選。
+# 引流 Shorts 若共用本函數同樣固定 GROK；日常生活 Shorts（Mo 手機
+# 素材型態）不走本函數，不受影響。資訊卡技巧輪替不在此列、不變。
+FIXED_FRAME_LAYOUT = "grok_panel_stage"
 
-    history_names: 依時間舊→新的骨架名清單（組裝端從
-    hidden_files/shorts-frame-layout-history.json 讀，組完寫回）。
-    決定性：同 history 必同結果，可模擬驗證分布。
+
+def pick_frame_layout(history_names=None, kind="news", seed=""):
+    """選整片骨架：固定回 grok_panel_stage（Mo 2026-12-25 定版）。
+
+    history_names/kind/seed 保留參數相容既有呼叫端，但不再影響結果：
+    不論歷史、題材、seed，連跑多次皆 grok_panel_stage，照
+    media/grok_template.py GROK_SHORTS 參數渲染。
     """
-    names = list(FRAME_LAYOUTS)
-    hist = [n for n in (history_names or []) if n in FRAME_LAYOUTS]
-    score = {}
-    for age, name in enumerate(reversed(hist)):
-        # 最近一集權重壓倒性，保證相鄰不重複；越舊越輕
-        score[name] = score.get(name, 0.0) + (1000.0 if age == 0
-                                              else 2.0 / age)
-    # 同分時以本集 seed（標題/日期）雜湊打破固定順序，避免機械循環；
-    # 歷史罰分仍主導，相鄰不重複與長期未用優先不變。
-    import hashlib
-    def tie(n):
-        return int(hashlib.sha256(f"{seed}|{n}".encode()).hexdigest()[:8], 16)
-    # GROK版型優先（Mo 2026-12-24 14:07：下一次用在要產生的影片）：
-    # grok_panel_stage 近3集未用時強力優先（下一支晚上Shorts必選，
-    # 歷史最後title_bottom、grok從未用）；用過後近3集不優先，
-    # 回到正常輪替，不固定同一版型。
-    def total(n):
-        v = score.get(n, 0.0) + tie(n) / 2**32
-        if n == "grok_panel_stage" and n not in hist[-3:]:
-            v -= 10.0
-        return v
-    return min(names, key=total)
+    return FIXED_FRAME_LAYOUT
 
 
 def frame_layout_geometry(name):

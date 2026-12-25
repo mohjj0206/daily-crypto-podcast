@@ -595,15 +595,108 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     # 放行時仍降權）。自有收集庫優先（collected_library 加分），
     # 即時網路素材只補缺、不給優先分（Mo 2026-12-18）。
 
-    def rank_matches(matches):
-        """依相關分數扣跨集重用懲罰排序（決定性，同輸入同輸出）。"""
+    # ---- 素材視覺多樣性（Mo 2026-12-25）----
+    # 同 asset_id 去重擋不住「不同 id、同一視覺主體」：41 幕
+    # 25 幕 bitcoin 圓圖。選材排名即扣同主體已用次數與相鄰同
+    # 主體；旁白有具體對象（ETF/礦機/貿易…）時具體主體加分、
+    # 比特幣圓圖在有替代時直接排除——圓圖只准旁白明確講比特幣
+    # 本身且無更具體素材時用，同片上限 25%（後段再平衡+閘門）。
+    from media.material_system import (
+        bitcoin_coin_allowed as _coin_allowed,
+        preferred_subjects_for_narration as _preferred_subjects,
+        subject_cap as _subject_cap,
+        visual_subject_for_asset as _subject_of,
+    )
+
+    def _scene_subjects(exclude_index: int | None = None) -> list[str]:
+        return [_subject_of(s.get("asset")) for s in scenes
+                if s.get("asset_id") and s.get("index") != exclude_index]
+
+    def _subject_adjust(item, text: str) -> float:
+        """多樣性/具體對象排名調整（正=加分、負=扣分）。"""
+        subject = _subject_of(item)
+        adjust = 0.0
+        if subject != "other":
+            used = _scene_subjects()
+            adjust -= 5.0 * used.count(subject)
+            if used and used[-1] == subject:
+                adjust -= 8.0  # 相鄰不重複主體
+        preferred = _preferred_subjects(text)
+        if subject in preferred:
+            adjust += 6.0
+        elif preferred and subject == "bitcoin_coin":
+            adjust -= 12.0
+        if subject == "bitcoin_coin" and not _coin_allowed(text):
+            adjust -= 12.0
+        return adjust
+
+    def _drop_coin_if_alternative(matches, text: str):
+        """有非圓圖替代、且圓圖不合資格時排除圓圖候選。
+
+        合資格 = 旁白明確講比特幣本身且無具體對象映射；其餘
+        情況（講其他主題、或有 ETF/礦機/貿易等具體對象）只要
+        有其他素材能配就不用比特幣圓圖。無替代時保留（保底，
+        仍受同片上限與閘門管）。
+        """
+        if _coin_allowed(text) and not _preferred_subjects(text):
+            return matches
+        non_coin = [m for m in matches
+                    if _subject_of(m.item) != "bitcoin_coin"]
+        return non_coin if non_coin else matches
+
+    def _pick_diverse_fallback(scene: dict, used_ids: set):
+        """保底素材挑選：相關性＋視覺多樣性，不依庫存順序拿第一個。
+
+        舊保底依庫存順序拿未用素材，庫存偏比特幣圓圖就整段圓圖
+        （2026-12-25 根因之一）。新規則：人物/機構專屬不保底上片；
+        具體對象主體加分、同主體已用/相鄰扣分、不合資格圓圖大扣
+        （有替代必不選圓圖）；關鍵字分與影片型態加分；決定性排序。
+        """
+        if library is None or len(library) == 0:
+            return None
+        text = scene.get("text") or ""
+        keyword_scores = {
+            m.item.id: m.score for m in library.match(
+                _match_text(text), exclude_ids=used_ids,
+                limit=len(library), min_score=0)}
+        candidates = []
+        for item in library:
+            if item.id in used_ids or item.id in _WASHED_OUT_ASSET_IDS:
+                continue
+            cats = set(getattr(item, "categories", []) or [])
+            if cats & {"person", "entity_specific"}:
+                continue
+            if "closing" in cats and "closing" not in scene_categories(
+                    text, scene.get("slide_title") or ""):
+                continue
+            if not _institution_ok(item, text):
+                continue
+            score = (min(keyword_scores.get(item.id, 0.0), 8.0)
+                     + (1.0 if item.type == "video" else 0.0)
+                     + (3.0 if "collected_library" in cats else 0.0)
+                     - 3.0 * recent_penalty.get(item.id, 0.0)
+                     + _subject_adjust(item, text))
+            candidates.append((-score, item.id, item))
+        if not candidates:
+            return None
+        candidates.sort(key=lambda c: c[:2])
+        # 有非圓圖替代且圓圖不合資格時，保底也不選圓圖。
+        if not (_coin_allowed(text) and not _preferred_subjects(text)):
+            for _, _, item in candidates:
+                if _subject_of(item) != "bitcoin_coin":
+                    return item
+        return candidates[0][2]
+
+    def rank_matches(matches, text: str = ""):
+        """依相關分數扣跨集重用與同視覺主體懲罰排序（決定性）。"""
         return sorted(
             matches,
             key=lambda m: (-(m.score
                              - 3.0 * recent_penalty.get(m.item.id, 0.0)
                              + (3.0 if "collected_library" in
                                 (getattr(m.item, "categories", []) or [])
-                                else 0.0)),
+                                else 0.0)
+                             + _subject_adjust(m.item, text)),
                            recent_penalty.get(m.item.id, 0.0), m.item.id))
 
     def _match_text(text: str) -> str:
@@ -665,7 +758,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return None
         if not matches:
             return None
-        matches = rank_matches(matches)
+        matches = _drop_coin_if_alternative(matches, text)
+        matches = rank_matches(matches, text)
         # 實體命中優先；否則分數接近時偏好影片（動態素材為主體）
         entity = [m for m in matches if m.has_entity_hit]
         if entity:
@@ -741,7 +835,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                      + min(keyword_scores.get(item.id, 0.0), 8.0)
                      + (1.0 if item.type == "video" else 0.0)
                      + (3.0 if "collected_library" in item_categories else 0.0)
-                     - 3.0 * recent_penalty.get(item.id, 0.0))
+                     - 3.0 * recent_penalty.get(item.id, 0.0)
+                     + _subject_adjust(item, f"{slide_title} {text}"))
             candidates.append((-score, recent_penalty.get(item.id, 0.0),
                                item.id, item, sorted(overlap)))
         if not candidates:
@@ -945,7 +1040,8 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                                 exclude_ids=exclude, limit=12, min_score=6)
         if not matches:
             return False
-        best = rank_matches(matches)[0]
+        matches = _drop_coin_if_alternative(matches, scene["text"])
+        best = rank_matches(matches, scene["text"])[0]
         release_material(scene)
         assign_material(scene, best,
                         f"{why}:converted_to_material:{','.join(best.reasons)}")
@@ -1236,24 +1332,102 @@ def plan_episode(segments: list[dict], library: Library | None, *,
                                        exclude_ids=_used | recent_ids):
                 used_ids = {sc["asset_id"] for sc in scenes
                             if sc.get("asset_id")}
-                picked = None
-                if library is not None:
-                    for item in list(library):
-                        if item.id not in used_ids and item.id not in recent_ids:
-                            picked = item
-                            break
+                # 保底不依庫存順序拿第一個未用素材（庫存偏比特幣
+                # 圓圖就整段圓圖）：依相關性＋視覺多樣性挑。
+                # 保底不碰 recent（overlap 預算已自癒降級的幕，
+                # 保底再拿 recent 會把 overlap 拉回超標）。
+                picked = _pick_diverse_fallback(
+                    scene, used_ids | recent_ids)
                 if picked is not None:
                     from .library import Match as _Match
                     assign_material(scene, _Match(item=picked, score=1,
                                                   reasons=["cards_disabled_fallback"]),
                                     "cards_disabled_20261225:fallback_material")
                 else:
+                    scene["scene_type"] = "photo"
+                    scene["chart_spec"] = None
+                    scene["bignum_spec"] = None
                     scene["needs_material"] = True
                     violations.append(
                         f"cards_disabled_no_material:scene{scene['index']}")
         scene["overlay_techniques"] = []
         scene["presentation"] = None
         scene["presentation_spec"] = None
+
+    # ---- 約束 7：素材視覺多樣性上限（Mo 2026-12-25）----
+    # 任一視覺主體 <=25% 幕、相鄰不重複主體；比特幣圓圖另須
+    # 旁白明確講比特幣本身。超標幕逐幕換未用過的多樣素材
+    # （_pick_diverse_fallback 已含具體對象加分與圓圖排除）；
+    # 換不到（庫存真的只有同主體）明列 violation 交閘門裁決，
+    # 不假裝通過、也不拿重複 asset_id 湊。
+    from media.material_system import (
+        diversity_gate_reasons as _diversity_reasons,
+        visual_subject_counts as _subject_counts,
+    )
+    diversity_actions: list[str] = []
+    for _ in range(len(scenes) + 1):
+        material_scenes = [s for s in scenes if s.get("asset_id")]
+        subjects = [_subject_of(s.get("asset")) for s in material_scenes]
+        if not _diversity_reasons(subjects):
+            # 占比/相鄰合格後，再查圓圖資格（講其他主題不用圓圖）。
+            bad_coin = [s for s in material_scenes
+                        if _subject_of(s.get("asset")) == "bitcoin_coin"
+                        and not _coin_allowed(s.get("text") or "")]
+            if not bad_coin:
+                break
+            targets = bad_coin
+        else:
+            counts = _subject_counts(subjects)
+            cap = _subject_cap(len(subjects))
+            over = {subj for subj, n in counts.items() if n > cap}
+            targets = []
+            for pos, scene in enumerate(material_scenes):
+                subj = subjects[pos]
+                adjacent = pos > 0 and subj != "other" \
+                    and subj == subjects[pos - 1]
+                if subj in over or adjacent:
+                    targets.append(scene)
+            # 後出現者先換（保留先出現的同主體幕）、實體命中最後動。
+            targets.sort(key=lambda s: (
+                "entity_hit" in (s.get("reason") or ""),
+                -s["index"]))
+        progressed = False
+        for scene in targets:
+            used_ids = {sc["asset_id"] for sc in scenes
+                        if sc.get("asset_id")} - {scene["asset_id"]}
+            # 再平衡不拿 recent 換材，避免破壞 overlap 預算自癒。
+            picked = _pick_diverse_fallback(
+                scene, used_ids | recent_ids)
+            if picked is None or picked.id == scene["asset_id"]:
+                continue
+            old_subject = _subject_of(scene.get("asset"))
+            if _subject_of(picked) == old_subject \
+                    and old_subject != "other":
+                continue  # 換了還是同主體，不算修復
+            release_material(scene)
+            assign_material(
+                scene, Match(item=picked, score=1,
+                             reasons=[f"diversity:{old_subject}"
+                                      f"->{_subject_of(picked)}"]),
+                f"visual_diversity_replace:{old_subject}"
+                f"->{_subject_of(picked)}")
+            diversity_actions.append(
+                f"scene{scene['index']}:{old_subject}"
+                f"->{_subject_of(picked)}:{picked.id}")
+            progressed = True
+            break
+        if not progressed:
+            break
+    _final_subjects = [_subject_of(s.get("asset")) for s in scenes
+                       if s.get("asset_id")]
+    violations.extend(_diversity_reasons(_final_subjects))
+    _bad_coin_n = sum(
+        1 for s in scenes if s.get("asset_id")
+        and _subject_of(s.get("asset")) == "bitcoin_coin"
+        and not _coin_allowed(s.get("text") or ""))
+    if _bad_coin_n:
+        violations.append(
+            f"bitcoin_coin_without_bitcoin_itself_narration:x{_bad_coin_n}")
 
     # ---- 呈現輪替（Mo 2026-12-14 19:52；2026-12-15 全覆蓋）：
     # 所有 chart/bignum 幕都進輪替，含無 value 的降級文字卡（舊邏輯
@@ -1367,6 +1541,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     if len(used_combos) != len(set(used_combos)):
         violations.append("presentation_combo_repeated_in_episode")
 
+    duplicates = sorted(aid for aid, c in usage.items() if c > max_reuse)
     total_duration = sum(s["duration_sec"] for s in scenes)
     stats = {
         "scene_count": len(scenes),
@@ -1396,6 +1571,15 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             used_combos, presentation_history or [], "combos"),
         "library_size": len(library) if library is not None else 0,
         "duplicate_asset_ids": duplicates,
+        "visual_subject_counts": _subject_counts(_final_subjects),
+        "visual_subject_max_share": (
+            max(_subject_counts(_final_subjects).values(), default=0)
+            / len(_final_subjects) if _final_subjects else 0.0),
+        "bitcoin_coin_count": _final_subjects.count("bitcoin_coin"),
+        "bitcoin_coin_share": (
+            _final_subjects.count("bitcoin_coin") / len(_final_subjects)
+            if _final_subjects else 0.0),
+        "diversity_actions": diversity_actions,
         "presentation_combos": used_combos,
         "overlay_techniques": used_overlay,
         "presentation_coverage": (

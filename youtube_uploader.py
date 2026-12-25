@@ -82,6 +82,8 @@ def write_publish_bundle(
     meaning_gate_reasons=None,
     strict_review_evidence=None,
     scene_claims=None,
+    subtitle_evidence=None,
+    subtitle_gate_reasons=None,
 ):
     """輸出標準化的發佈清單，供雲端一鍵發佈腳本（publish_preview_to_youtube.py）讀取。"""
     bundle = {
@@ -109,6 +111,14 @@ def write_publish_bundle(
            if strict_review_evidence is not None else {}),
         **({"scene_claims": list(scene_claims)}
            if scene_claims is not None else {}),
+        # 字幕完整呈現閘門（Mo 2026-12-25）：字幕證據（dict 或
+        # JSON 檔路徑，media/subtitle_gate.py 格式）與生產端閘門
+        # 理由。呼叫端未傳＝不寫此鍵，publish_preview 公開時
+        # fail-closed 擋下，不得假裝字幕已核對（照 meaning gate）。
+        **({"subtitle_evidence": subtitle_evidence}
+           if subtitle_evidence is not None else {}),
+        **({"subtitle_gate_reasons": list(subtitle_gate_reasons)}
+           if subtitle_gate_reasons is not None else {}),
     }
     with open(bundle_path, "w", encoding="utf-8") as bundle_file:
         json.dump(bundle, bundle_file, ensure_ascii=False, indent=2)

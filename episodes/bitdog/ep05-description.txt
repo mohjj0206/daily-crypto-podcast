@@ -1,0 +1,21 @@
+他自稱中本聰8年、到處提告，最後英國法院宣告：不是他。文件鑑識拆穿字體與後設資料，判決後他又提起9,110億英鎊訴訟，因違反禁制令被判藐視法庭。
+
+本集重點：2016年自稱與舊簽名證明、提告評論者與開發者的8年、COPA身分審判、2024年3月14日四點宣告、5月20日書面判決、7月全球禁制令、10月9,110億英鎊新訴訟、12月藐視法庭12個月徒刑緩刑2年，以及對比特幣開發者的實際影響。
+
+法律狀態分清：COPA案為民事判決，法官認定Wright說謊偽造，不等於他被以偽證、偽造或詐欺罪刑事定罪；藐視法庭是因違反禁制令再提訴訟，判12個月徒刑、緩刑2年。
+
+畫面說明：標示「示意」的畫面為同類場景示意，非本案法庭實拍、非Wright本人、非涉案文件；雪梨港與1英鎊硬幣為實景／實物照片。逐幕作者與授權見畫面左上Credit。
+
+資料來源：
+[S1] COPA v Wright 2024-03-14 宣告命令 PDF（四點宣告） https://bitcoindefense.org/assets/documents/COPA-v-Wright-Declarations-Order-14.03.2024-sealed_Redacted.pdf
+[S2] 英國司法部 COPA v Wright 判決 PDF（2024-07） https://www.judiciary.uk/wp-content/uploads/2024/07/COPA-v-Wright-Judgment.pdf
+[S3] National Archives [2024] EWHC 1809 (Ch) 後續救濟判決（禁制令、CPS移送） https://caselaw.nationalarchives.gov.uk/ewhc/ch/2024/1809
+[S4] Reuters 2024-12-19 經 LSE 轉載：藐視法庭、9,110億英鎊訴訟 https://www.lse.co.uk/news/self-proclaimed-bitcoin-inventor-in-contempt-of-court-over-12-trillion-uk-lawsuit-kh0lyv2lbv0smjl.html
+[S5] Network World 2016-05：Wright 自稱中本聰與簽名證明爭議 https://www.networkworld.com/article/951010/craig-wright-claims-he-is-bitcoin-inventor-satoshi-nakamoto.html
+[S6] Bitcoin Magazine：Hodlonaut 與 McCormack 訴訟時間線（1英鎊判決） https://bitcoinmagazine.com/culture/timeline-of-hodlonaut-craig-wright-case
+[S7] Bitcoin Legal Defense Fund：COPA 指控50份文件偽造明細 https://bitcoindefense.org/crypto-open-patent-alliance-details-50-instances-of-forgery-of-craig-wrights-key-reliance-documents
+[S8] CoinDesk 2024-12-19：藐視法庭判12個月緩刑2年 https://www.coindesk.com/policy/2024/12/19/craig-wright-faces-demand-for-two-year-prison-sentence-in-contempt-of-court-case
+[S9] Brown Rudnick 簡報：2024年7月禁制令、10月新訴訟、藐視法庭經過 https://briefings.brownrudnick.com/post/102jrz5/the-man-who-claimed-to-be-the-inventor-of-bitcoin-given-suspended-prison-sentence
+[S10] 英國司法部 [2024] EWHC 3316 (Ch) 藐視法庭量刑判決 PDF https://www.judiciary.uk/wp-content/uploads/2024/12/COPA-v-Wright-Judgment-on-sentence.pdf
+
+本集為公開資料整理與評論，非投資建議、非法律建議。

@@ -4,6 +4,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 import youtube_uploader
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+# 字幕閘門（Mo 2026-12-25）：不再繞 bundle/閘門；公開必過
+# subtitle_evidence.json 複核，不公開警告放行補證據。
+from media.subtitle_evidence import enforce_subtitle_gate
+enforce_subtitle_gate(
+    os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    or os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                    "subtitle_evidence.json"),
+    os.environ.get("YT_PRIVACY_STATUS", "unlisted"), "erchuang")
 meta = json.load(open("meta-azure.json"))
 chapters, seen = [], set()
 for m in meta:

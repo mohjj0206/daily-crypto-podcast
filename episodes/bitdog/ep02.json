@@ -1,0 +1,1686 @@
+{
+ "episode_id": "bitdog-ep02",
+ "title": "119,754顆比特幣被偷，饒舌歌手為什麼只判18個月？",
+ "formal": true,
+ "description": "2016年，有人從交易所Bitfinex偷走119,754顆比特幣。五年多後，美國政府追回約95,000顆。可是自稱「華爾街鱷魚」的饒舌歌手Heather Morgan，最後只判18個月；她的丈夫Ilya Lichtenstein判60個月。金額和刑期為什麼不成比例？答案藏在角色分工、合作減刑，還有私鑰被找到的那一刻。\n\n本集重點：2016年2,000多筆未授權交易與36.067%客戶分攤損失、五年洗錢手法（假身分、暗網、混幣、跨鏈跳躍、金幣埋藏）、2022年曼哈頓逮捕與私鑰檔案、2023年認罪、檢方建議18個月與60個月的理由，以及託管與私鑰保管教訓。\n\n數字口徑：119,754顆與2,000多筆交易採美國司法部法院文件口徑；追回採司法部官方約數約95,000顆（扣押時約36億美元），逮捕後另扣押約4.75億美元相關資產；2016年約7,200萬美元與2022年約45億美元為不同時間點估值，不可混算。Morgan起初不知來源、較低層級參與者等說法為檢方與量刑報導口徑，律師與法官說法在片中分開表述。\n\n畫面說明：標示「示意」的畫面為同類場景示意，非涉案人物、非Morgan的饒舌MV、非Bitfinex或本案法庭實拍；饒舌舞台、交易所、法院、紐約等畫面均為授權示意素材。逐幕作者與授權見畫面左上Credit。\n\n資料來源：\n[S1] 美國司法部，Lichtenstein判刑公告 https://www.justice.gov/usao-dc/pr/bitfinex-hacker-sentenced-money-laundering-conspiracy-involving-billions-stolen\n[S2] 美國司法部，2023年認罪公告 https://www.justice.gov/archives/opa/pr/bitfinex-hacker-and-wife-plead-guilty-money-laundering-conspiracy-involving-billions\n[S3] 美國司法部，2022年逮捕公告 https://www.justice.gov/archives/opa/pr/two-arrested-alleged-conspiracy-launder-45-billion-stolen-cryptocurrency\n[S4] CoinDesk，2024-11-18，Morgan判18個月 https://www.coindesk.com/policy/2024/11/18/bitfinex-hack-launderer-heather-razzlekhan-morgan-sentenced-to-18-months-in-prison\n[S5] Bloomberg經Moneyweb轉載，Morgan量刑報導 https://www.moneyweb.co.za/moneyweb-crypto/crocodile-of-wall-street-gets-18-months-in-crypto-case/\n[S6] Cointelegraph，Lichtenstein判5年與檢方建議理由 https://cointelegraph.com/news/bitfinex-hack-money-laundering-ilya-lichtenstein-sentenced\n[S7] South China Morning Post，Razzlekhan與Forbes撰稿人身分 https://www.scmp.com/news/world/united-states-canada/article/3166476/razzlekhan-and-dutch-us-couple-charged-laundering\n[S8] Reuters經Business Recorder轉載，2016年估值與36.067%分攤損失、BFX代幣 https://fp.brecorder.com/2016/08/2016080872914/\n[S9] 2022年聯邦起訴文件事實陳述（CourtListener存檔） https://storage.courtlistener.com/recap/gov.uscourts.dcd.239932/gov.uscourts.dcd.239932.1.1_1.pdf\n[S10] Cointelegraph，檢方請求Morgan判18個月的理由 https://Cointelegraph.Com/news/feds-ask-18-months-jail-bitfinex-hacker-heather-morgan-razzlekhan\n\n免責聲明：本集為公開資料整理與評論，不構成投資、法律或保管建議。案件數字與刑期以法院與司法部公開文件為準；追回資產的權利主張與處置須經法律程序，不代表已返還客戶或回到市場。自己保管資產前，請先確認私鑰備份、繼承與風險承擔方式。\n\n#比特幣 #Bitcoin #Bitfinex #Razzlekhan #華爾街鱷魚 #私鑰 #幣圈故事",
+ "tags": [
+  "比特幣",
+  "Bitcoin",
+  "Bitfinex",
+  "Razzlekhan",
+  "華爾街鱷魚",
+  "Heather Morgan",
+  "私鑰",
+  "洗錢",
+  "法院",
+  "幣圈故事"
+ ],
+ "tts": {
+  "provider": "azure",
+  "voice": "zh-TW-YunJheNeural",
+  "rate_percent": 20,
+  "allow_fallback": false,
+  "cache_dir": ".tts_cache/bitdog",
+  "max_chars_per_request": 48
+ },
+ "host_clip_dir": "assets/vtuber_speaker_bound_clips",
+ "host_clip_pattern": "dog_solo_{name}.mp4",
+ "logo_image": null,
+ "audio": {
+  "loudnorm": true
+ },
+ "render": {
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "thumbnail": {
+  "background_image": "assets/bitdog/ep02_courthouse.jpg",
+  "host_image": "assets/bitdog/host_frame.jpg",
+  "lines": [
+   {
+    "text": "119,754顆BTC"
+   },
+   {
+    "text": "饒舌歌手"
+   },
+   {
+    "text": "只判18個月？"
+   }
+  ],
+  "background_credit": "示意 Credit: Americasroof / Wikimedia Commons (CC BY-SA 3.0)，美國聯邦法院大樓照片"
+ },
+ "scenes": [
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "2016年，有人從交易所Bitfinex偷走119,754顆比特幣。五年多後，美國政府追回約95,000顆。可是其中一名涉案者，最後只判18個月。她還是拍饒舌影片、自稱華爾街鱷魚的人。先把問題放在這裡：金額這麼大，刑期為什麼這麼短？",
+     "subtitle": null
+    }
+   ],
+   "claim": "開場：饒舌歌手與119,754顆比特幣｜主持播報｜來源 S1 S2 S5",
+   "flame": "119,754顆BTC，只判18個月？"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cameroonian Rapper Riflex.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1c/Cameroonian_Rapper_Riflex.webm/Cameroonian_Rapper_Riflex.webm.720p.vp9.webm",
+    "credit": "示意 Credit: VOA Africa / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 48.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cameroonian_Rapper_Riflex.webm",
+    "author": "VOA Africa",
+    "license": "Public domain",
+    "duration_sec": 240.7,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Cameroonian_Rapper_Riflex.webm"
+   },
+   "chunks": [
+    {
+     "narration": "她叫Heather Morgan，饒舌藝名Razzlekhan。她公開唱自己是華爾街鱷魚，也曾替商業媒體寫文章。誰會把這種高調人物，和史上最大宗比特幣竊案之一連在一起？這種反差，正是這案子最讓人記住的地方。",
+     "subtitle": null
+    }
+   ],
+   "claim": "饒舌歌手舞台示意，非Heather Morgan本人、非其MV畫面｜來源 S5 S7"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Marshall-courthouse1.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Marshall-courthouse1.jpg/1280px-Marshall-courthouse1.jpg",
+    "credit": "示意 Credit: Americasroof / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 17.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Marshall-courthouse1.jpg",
+    "author": "Americasroof",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 2241,
+    "height": 3264,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Marshall-courthouse1.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "她的丈夫Ilya Lichtenstein判60個月，也就是5年；Morgan判18個月。兩人偷藏的比特幣，在逮捕時估計約45億美元。刑期和金額放在一起，怎麼看都不成比例。如果只看標題，幾乎每個人都會先皺眉頭。",
+     "subtitle": null
+    }
+   ],
+   "claim": "美國聯邦法院大樓照片，量刑背景示意｜來源 S1 S3 S4",
+   "flame": "丈夫判60個月，她判18個月"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:tO9f6jGwGL A girl searches for NFT data using her laptop and a smartphone app",
+    "url": "https://cdn.coverr.co/videos/coverr-a-girl-searches-for-nft-data-using-her-laptop-and-a-smartphone-app-7544/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.3,
+    "source_page": "https://coverr.co/videos/a-girl-searches-for-nft-data-using-her-laptop-and-a-smartphone-app-to9f6jgwgl",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 25.650625,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-girl-searches-for-nft-data-using-her-laptop-and-a-smartphone-app-7544/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "先說結論：Morgan不是入侵交易所的人，檢方也把她列為較低層級參與者；兩人還向政府提供重大協助。18個月不是因為金額小，而是量刑時算了別的帳。這三件事，後面會一項一項拆給你看。",
+     "subtitle": null
+    }
+   ],
+   "claim": "線上市場與鏈上資料畫面示意追蹤，非涉案帳戶畫面｜來源 S5 S6 S10"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "如果你也想知道，",
+     "subtitle": "如果你也想知道"
+    },
+    {
+     "narration": "偷到近12萬顆比特幣，",
+     "subtitle": "偷到近120,000顆比特幣"
+    },
+    {
+     "narration": "為什麼最後藏不住，",
+     "subtitle": "為什麼最後藏不住"
+    },
+    {
+     "narration": "順手訂閱比特汪。",
+     "subtitle": "順手訂閱比特汪"
+    },
+    {
+     "narration": "我們從2016年那一天開始，",
+     "subtitle": "從2016年開始"
+    },
+    {
+     "narration": "看這筆錢如何一步步留下痕跡。",
+     "subtitle": "看這筆錢如何留下痕跡"
+    }
+   ],
+   "claim": "開場：饒舌歌手與119,754顆比特幣｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:bNnPowVBVn A trader analysing the cryptocurrency market",
+    "url": "https://cdn.coverr.co/videos/coverr-a-trader-analysing-the-cryptocurrency-market-256/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 19.5,
+    "source_page": "https://coverr.co/videos/a-trader-analysing-the-cryptocurrency-market-bnnpowvbvn",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 23.023,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-trader-analysing-the-cryptocurrency-market-256/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "2016年8月，Lichtenstein入侵Bitfinex的網路。美國司法部說，他使用進階入侵工具和手法，進到系統之後，偽造授權，把比特幣一筆筆轉出去。注意，司法部講的是入侵網路，不是猜中某個人的密碼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣交易分析畫面示意交易所環境，非Bitfinex實拍｜來源 S1 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:F2uJ63i8Vu Cryptocurrency trade platform",
+    "url": "https://cdn.coverr.co/videos/coverr-cryptocurrency-trade-platform-5007/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 21.0,
+    "source_page": "https://coverr.co/videos/cryptocurrency-trade-platform-f2uj63i8vu",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 27.291667,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-cryptocurrency-trade-platform-5007/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "這不是一筆大轉帳，而是2,000多筆未授權交易。最後119,754顆比特幣，全部進到Lichtenstein控制的錢包。數量大到什麼程度？光是數完交易紀錄，都要花不少時間。每一筆轉帳都在鏈上留下紀錄，這一點後來變得很重要。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣交易平台畫面示意大量交易，非涉案交易紀錄｜來源 S1 S2",
+   "flame": "2,000多筆交易"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Bitcoin daily price chart.png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Bitcoin_daily_price_chart.png/1280px-Bitcoin_daily_price_chart.png",
+    "credit": "示意 Credit: Fabo.Hax / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 14.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_daily_price_chart.png",
+    "author": "Fabo.Hax",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 1919,
+    "height": 924,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Bitcoin_daily_price_chart.png"
+   },
+   "chunks": [
+    {
+     "narration": "被偷當下，這批比特幣約值7,200萬美元。已經是天文數字，卻還不是故事最誇張的部分。因為接下來幾年，比特幣價格把這筆贓款，放大成幾十億美元。換句話說，贓款自己會隨著幣價長大，不用再偷第二次。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣價格圖表，幣價背景示意｜來源 S8"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:2020-10-27 Datacenter switchback.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fe/2020-10-27_Datacenter_switchback.webm/2020-10-27_Datacenter_switchback.webm.720p.vp9.webm",
+    "credit": "示意 Credit: CDanis (WMF) / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 30,
+    "end": 49.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3A2020-10-27_Datacenter_switchback.webm",
+    "author": "CDanis (WMF)",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 597.6,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/2020-10-27_Datacenter_switchback.webm"
+   },
+   "chunks": [
+    {
+     "narration": "轉完錢之後，Lichtenstein又回到Bitfinex網路，刪除存取憑證和其他紀錄檔。司法部說，這些紀錄原本可能讓執法人員發現他的行為。他想把門關上，再把腳印擦掉。刪紀錄這個動作本身，也說明他知道自己在做什麼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "資料中心伺服器示意刪除紀錄環境，非Bitfinex機房｜來源 S1 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:qTf9lwl5Ni Extreme close-up of coins falling",
+    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 17.5,
+    "source_page": "https://coverr.co/videos/extreme-close-up-of-coins-falling-qtf9lwl5ni",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 17.666667,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "Bitfinex沒有立刻倒下。它把損失分攤到所有客戶帳戶，每個帳戶扣36.067%，再發BFX代幣記錄欠客戶多少。沒被偷的人，也一起承擔了這場災難。這叫分攤損失：平台先活下來，客戶先吞下折扣。",
+     "subtitle": null
+    }
+   ],
+   "claim": "硬幣落下特寫示意客戶帳戶被扣款｜來源 S8",
+   "flame": "每位客戶先被扣36.067%"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:United States one dollar bill, obverse.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/United_States_one_dollar_bill%2C_obverse.jpg/1280px-United_States_one_dollar_bill%2C_obverse.jpg",
+    "credit": "示意 Credit: Wikimedia Commons / Wikimedia Commons (Public domain)",
+    "start": 0,
+    "end": 15.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:United_States_one_dollar_bill,_obverse.jpg",
+    "author": "（未標示）",
+    "license": "Public domain",
+    "duration_sec": null,
+    "width": 7400,
+    "height": 3224,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/United_States_one_dollar_bill%2C_obverse.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "BFX代幣後來逐步贖回，2017年4月完成最後贖回。客戶拿回的是美元面額，不是當年被扣走的比特幣數量。幣價漲幅和等待的風險，仍然由客戶自己承受。所以客戶等回來的，是面額，不是當年的幣。",
+     "subtitle": null
+    }
+   ],
+   "claim": "1美元鈔票照片，BFX以美元面額贖回示意｜來源 S8"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:First National Bank Mayfield CCTV.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/First_National_Bank_Mayfield_CCTV.webm/First_National_Bank_Mayfield_CCTV.webm.480p.vp9.webm",
+    "credit": "示意 Credit: First National Bank (Mayfield, Kentucky) / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 38.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:First_National_Bank_Mayfield_CCTV.webm",
+    "author": "First National Bank (Mayfield, Kentucky)",
+    "license": "Public domain",
+    "duration_sec": 39.433,
+    "width": 1270,
+    "height": 718,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/First_National_Bank_Mayfield_CCTV.webm"
+   },
+   "chunks": [
+    {
+     "narration": "司法部公開文件沒有把入侵手法講到能複製的程度，我們也不猜。可以確定的是，2,000多筆交易被偽造授權。交易所防線不只看錢包，還要看誰能批准提領、異常如何攔截。錢包再硬，批准提領的那一關被繞過，結果還是一樣。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行監控畫面示意授權與異常攔截，非涉案監控｜來源 S1 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cleveland - Vault Closing Procedure video.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Cleveland_-_Vault_Closing_Procedure_video.webm",
+    "credit": "示意 Credit: Federal Reserve bank of Clevel / Wikimedia Commons (Public domain)",
+    "start": 10,
+    "end": 27.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cleveland_-_Vault_Closing_Procedure_video.webm",
+    "author": "Federal Reserve bank of Cleveland",
+    "license": "Public domain",
+    "duration_sec": 78.1,
+    "width": 328,
+    "height": 240,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Cleveland_-_Vault_Closing_Procedure_video.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這件事第一個教訓很現實：幣放在交易所，交易所被攻破時，損失可能先落到客戶帳戶。平台活下來，不代表每位客戶都回到原點。這是託管最容易被忽略的代價。這也是為什麼，放在交易所的幣，本質上是平台的欠條。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行金庫關門示意託管保管，非Bitfinex金庫"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:34zCrs7fIF A man comes into his office",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-comes-into-his-office-3446/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 19.2,
+    "source_page": "https://coverr.co/videos/a-man-comes-into-his-office-34zcrs7fif",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 26.484792,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-man-comes-into-his-office-3446/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "Lichtenstein在公開生活裡是科技創業者。Morgan則同時有兩張臉：一邊是創業者和商業文章作者，一邊是戴假髮、唱饒舌的Razzlekhan。一個低調、一個高調，剛好組成最不容易被懷疑的組合。",
+     "subtitle": null
+    }
+   ],
+   "claim": "創業者進辦公室示意公開生活，非本人畫面｜來源 S5 S7"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:ouGqyXftBS Woman sitting down at her desk in her home office",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sitting-down-at-her-desk-in-her-home-office-6752/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 18.5,
+    "source_page": "https://coverr.co/videos/woman-sitting-down-at-her-desk-in-her-home-office-ougqyxftbs",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 22.564208,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-woman-sitting-down-at-her-desk-in-her-home-office-6752/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "最諷刺的是，Morgan曾替Forbes寫文章，其中一篇談企業如何保護自己、對抗網路犯罪者。逮捕消息出來後，這篇文章被大量轉傳，因為反差實在太強。寫防範文章的人，家裡卻藏著贓款，這畫面太諷刺。",
+     "subtitle": null
+    }
+   ],
+   "claim": "女性在家辦公桌前示意撰稿，非Morgan本人｜來源 S7"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Wiki Loves Folklore 2025 Online Meeting Persian.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm.480p.vp9.webm",
+    "credit": "示意 Credit: WASP-Outis / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 120,
+    "end": 137.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm",
+    "author": "WASP-Outis",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 975.191,
+    "width": 2001,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Wiki_Loves_Folklore_2025_Online_Meeting_Persian.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Morgan不是只靠饒舌影片生活。她創辦行銷公司，幫新創公司寫開發信、找客戶，也在科技圈活動。這種正常履歷，讓她的高調人設看起來更像創意行銷。她不是躲在暗處的人，她每天都在公開場合出現。",
+     "subtitle": null
+    }
+   ],
+   "claim": "線上會議畫面示意行銷公司工作，非SalesFolk實拍｜來源 S5 S7"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:EFWMp7pVeW Man dancing in a lit-up costume",
+    "url": "https://cdn.coverr.co/videos/coverr-man-dancing-in-a-lit-up-costume-4837/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.0,
+    "source_page": "https://coverr.co/videos/man-dancing-in-a-lit-up-costume-efwmp7pvew",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 19.102417,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-man-dancing-in-a-lit-up-costume-4837/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "她在影片裡自稱華爾街鱷魚，唱自己是冒險家、賺錢高手。這些公開影片不是犯罪證據，卻讓全世界在逮捕後，第一次認識這對夫妻時就記住了她。高調人設有時反而是掩護，因為沒人會往那邊想。",
+     "subtitle": null
+    }
+   ],
+   "claim": "發光服裝表演者示意高調饒舌人設，非Morgan本人｜來源 S7"
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "高調有時像保護色：越像在開玩笑，越沒人認真想，背後會不會藏著幾十億美元。可是區塊鏈不看人設，它只記得每一筆錢從哪裡來、往哪裡去。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第二章：兩種人生，同一對夫妻｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:BuwZlgPA3v Woman entering a shoe store",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-entering-a-shoe-store-5203/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 18.0,
+    "source_page": "https://coverr.co/videos/woman-entering-a-shoe-store-buwzlgpa3v",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 22.5,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-woman-entering-a-shoe-store-5203/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "這對夫妻最矛盾的地方，是坐擁幾十億美元口徑的比特幣，卻不能公開大花特花。錢一旦進銀行、買資產、消費，就會留下身分紀錄。贓款越大，越難變成正常生活。這就是贓款的詛咒：看得到餘額，花不出去。",
+     "subtitle": null
+    }
+   ],
+   "claim": "女性進鞋店示意消費與身分紀錄，非本人畫面｜來源 S3 S10"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:lENEqbermD Coworkers start to work at the office",
+    "url": "https://cdn.coverr.co/videos/coverr-coworkers-start-to-work-at-the-office-1761/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 17.0,
+    "source_page": "https://coverr.co/videos/coworkers-start-to-work-at-the-office-leneqbermd",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 17.225542,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-coworkers-start-to-work-at-the-office-1761/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "律師在量刑時說，兩人是在創業加速器500 Startups活動中認識。一個擴張軟體公司，一個經營自己的事業。公開故事是創業夫妻，私下卻一起處理贓款。誰能想到，創業圈的正常故事背後，是洗錢共謀。",
+     "subtitle": null
+    }
+   ],
+   "claim": "同事進辦公室示意創業圈相識，非500 Startups實拍｜來源 S5"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:ntEkqNCmdO Couple spending time at home",
+    "url": "https://cdn.coverr.co/videos/coverr-couple-spending-time-at-home-2133/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 18.7,
+    "source_page": "https://coverr.co/videos/couple-spending-time-at-home-ntekqncmdo",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 29.833333,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-couple-spending-time-at-home-2133/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "檢方後來表示，Morgan起初不知道丈夫那批比特幣的來源，直到2020年前後才知道真相。換句話說，她不是2016年入侵案的共犯，角色是後來協助掩藏。這個時間點很關鍵，因為它決定她在案子裡的層級。",
+     "subtitle": null
+    }
+   ],
+   "claim": "夫妻在家示意公開生活，非涉案夫妻畫面｜來源 S6 S10"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Hoards of Celtic gold coins, Bohemia, La Tène culture, NM Prague, 188051.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Hoards_of_Celtic_gold_coins%2C_Bohemia%2C_La_T%C3%A8ne_culture%2C_NM_Prague%2C_188051.jpg/1280px-Hoards_of_Celtic_gold_coins%2C_Bohemia%2C_La_T%C3%A8ne_culture%2C_NM_Prague%2C_188051.jpg",
+    "credit": "示意 Credit: Zde / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 14.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Hoards_of_Celtic_gold_coins,_Bohemia,_La_T%C3%A8ne_culture,_NM_Prague,_188051.jpg",
+    "author": "Zde",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 2736,
+    "height": 1824,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Hoards_of_Celtic_gold_coins%2C_Bohemia%2C_La_T%C3%A8ne_culture%2C_NM_Prague%2C_188051.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "司法部說，兩人把一部分贓款換成金幣，Morgan還把金幣埋起來藏匿。從區塊鏈到實體金幣，這已經不像電影情節，反而像怕被發現的人，什麼方法都試。連實體金幣都用上了，代表他們真的怕留下數位痕跡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "金幣堆照片，埋藏金幣示意，非涉案金幣｜來源 S2",
+   "flame": "金幣還被埋起來"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin explained in 3 minutes.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/12/Bitcoin_explained_in_3_minutes.webm/Bitcoin_explained_in_3_minutes.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Simpleshow foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 30,
+    "end": 47.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_explained_in_3_minutes.webm",
+    "author": "Simpleshow foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 165.3,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Bitcoin_explained_in_3_minutes.webm"
+   },
+   "chunks": [
+    {
+     "narration": "逮捕公告說，五年多裡約25,000顆被偷比特幣被轉出錢包，經過複雜清洗；剩下94,000多顆，大多還留在原來接收贓款的錢包裡。偷得多，真正花掉的比例並不高。大部分的幣五年沒動，這本身就是一種破綻。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意錢包轉出，非涉案錢包畫面｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:4twPoDmGBs A guy working on a PC",
+    "url": "https://cdn.coverr.co/videos/coverr-a-guy-working-on-a-pc-18/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 18.3,
+    "source_page": "https://coverr.co/videos/a-guy-working-on-a-pc-4twpodmgbs",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 18.5185,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-guy-working-on-a-pc-18/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "剩下94,000多顆大多躺在原錢包裡，並不代表沒人注意。比特幣地址公開，任何人都能看餘額和轉出紀錄。錢越久不動，越像一座被標記的金山，搬動時立刻有人發現。地址公開，代表追蹤的人不用入侵，只要耐心看。",
+     "subtitle": null
+    }
+   ],
+   "claim": "電腦前工作示意公開地址監看｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:kCIhHM7RX9 Typing a to-do list",
+    "url": "https://cdn.coverr.co/videos/coverr-typing-a-to-do-list-7442/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 14.8,
+    "source_page": "https://coverr.co/videos/typing-a-to-do-list-kcihhm7rx9",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 20.8,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-typing-a-to-do-list-7442/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "他們用假身分建立線上帳戶，也用程式自動化大量交易。目的很簡單：把一筆大錢切碎、打散，讓追蹤的人看不出完整路線。切碎的目的，是讓每一筆看起來都不起眼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "手機打字示意線上帳戶操作，非涉案帳戶｜來源 S1 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:D7ASxhULMu A man looking at his phone in his home late at night",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-looking-at-his-phone-in-his-home-late-at-night-631/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 15.0,
+    "source_page": "https://coverr.co/videos/a-man-looking-at-his-phone-in-his-home-late-at-night-d7asxhulmu",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 15.306958,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-man-looking-at-his-phone-in-his-home-late-at-night-631/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "資金還進出暗網市場和多家加密貨幣交易所，存進去再提領出來。司法部說，這種做法會切斷資金流，讓交易歷史變得破碎，追起來更困難。進去再出來，表面上來源就換了一個名字。",
+     "subtitle": null
+    }
+   ],
+   "claim": "深夜看手機示意暗網與交易所進出，非涉案畫面｜來源 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:sbBzoMhfYo Fingers typing on a laptop",
+    "url": "https://cdn.coverr.co/videos/coverr-fingers-typing-on-a-laptop-775/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.7,
+    "source_page": "https://coverr.co/videos/fingers-typing-on-a-laptop-sbbzomhfyo",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 28.77875,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-fingers-typing-on-a-laptop-775/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "用程式自動化交易，是為了在短時間製造大量小額紀錄。司法部特別點出這一點：交易越多、越碎，人工追蹤越累。但對電腦分析來說，規律本身也可能變成線索。但規律太整齊，對分析工具來說反而醒目。",
+     "subtitle": null
+    }
+   ],
+   "claim": "手指打字示意程式自動化交易操作｜來源 S2 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:0ktmxLBzsG Financial analysis of cryptocurrency",
+    "url": "https://cdn.coverr.co/videos/coverr-financial-analysis-of-cryptocurrency-649/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 18.3,
+    "source_page": "https://coverr.co/videos/financial-analysis-of-cryptocurrency-0ktmxlbzsg",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 23.565208,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-financial-analysis-of-cryptocurrency-649/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "他們把比特幣換成其他加密貨幣，包括強化匿名性的幣種，司法部稱之為跨鏈跳躍；一部分還進了Bitcoin Fog、Helix、ChipMixer等混幣服務。換來換去，最後還是要回到能花錢的地方。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣財務分析畫面示意換幣與跨鏈跳躍｜來源 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:N3b3gMWdGc A woman talking on her phone while sitting at her desk in an office",
+    "url": "https://cdn.coverr.co/videos/coverr-a-woman-talking-on-her-phone-while-sitting-at-her-desk-in-an-office-92/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 16.0,
+    "source_page": "https://coverr.co/videos/a-woman-talking-on-her-phone-while-sitting-at-her-desk-in-an-office-n3b3gmwdgc",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 21.563208,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-woman-talking-on-her-phone-while-sitting-at-her-desk-in-an-office-92/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "另一層包裝，是美國的商業帳戶。錢進到看似正常的公司銀行活動裡，就比較不容易被一眼看出來源。這不是消失，而是替贓款穿上西裝。公司帳戶讓金流看起來像生意，而不是贓款。",
+     "subtitle": null
+    }
+   ],
+   "claim": "辦公桌前講電話示意商業帳戶包裝，非涉案公司｜來源 S1 S2"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Bitcoin-mixer1452529961.png",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Bitcoin-mixer1452529961.png",
+    "credit": "示意 Credit: Bitcoinmixer / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 14.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin-mixer1452529961.png",
+    "author": "Bitcoinmixer",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 400,
+    "height": 300,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Bitcoin-mixer1452529961.png"
+   },
+   "chunks": [
+    {
+     "narration": "混幣服務的想法，是把很多人的幣混在一起再分出去，讓來源變模糊。它能增加追蹤成本，卻不是刪除鍵。進出時間、金額和後續端點，仍可能把路線拼回來。模糊不等於消失，這是很多人對混幣的誤會。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣混幣服務示意圖，非涉案服務畫面｜來源 S2"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "講到這裡，",
+     "subtitle": "講到這裡"
+    },
+    {
+     "narration": "如果你開始懷疑所謂匿名，",
+     "subtitle": "如果你開始懷疑匿名"
+    },
+    {
+     "narration": "訂閱比特汪就對了。",
+     "subtitle": "訂閱比特汪就對了"
+    },
+    {
+     "narration": "下一段最關鍵：",
+     "subtitle": "接下來最關鍵"
+    },
+    {
+     "narration": "他們用了這麼多方法，",
+     "subtitle": "他們用了這麼多方法"
+    },
+    {
+     "narration": "為什麼調查人員還是能一路追到本人？",
+     "subtitle": "為什麼還是追到本人？"
+    }
+   ],
+   "claim": "第三章：五年洗錢，越洗越留下痕跡｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:FBI Evidence Response Team Unit explaining fingerprinting.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/FBI_Evidence_Response_Team_Unit_explaining_fingerprinting.webm/FBI_Evidence_Response_Team_Unit_explaining_fingerprinting.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Federal Bureau of Investigatio / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 36.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:FBI_Evidence_Response_Team_Unit_explaining_fingerprinting.webm",
+    "author": "Federal Bureau of Investigation",
+    "license": "Public domain",
+    "duration_sec": 92.4,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/FBI_Evidence_Response_Team_Unit_explaining_fingerprinting.webm"
+   },
+   "chunks": [
+    {
+     "narration": "搜查令的意義，是把線上帳戶裡的檔案合法變成證據。私鑰不是被猜出來的神話，而是調查人員依法取得檔案後，打開錢包並扣押資產。程序和技術一樣重要。拿到鑰匙的那一刻，五年清洗直接歸零。",
+     "subtitle": null
+    }
+   ],
+   "claim": "FBI證據團隊示意搜查取得證據，非本案搜查畫面｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:SRF Wissen - Wie funktioniert eine Blockchain?.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e3/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Distribution Wissen SRF / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 26.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm",
+    "author": "Distribution Wissen SRF",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 87.7,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SRF_Wissen_-_Wie_funktioniert_eine_Blockchain%3F.webm"
+   },
+   "chunks": [
+    {
+     "narration": "因為比特幣轉帳紀錄是公開的。混幣和換幣可以增加噪音，卻不能把歷史刪掉。只要某個環節連到交易所、銀行或真實身分，整條線就可能被重新接起來。公開帳本的好處是，證據不會因為時間久就過期。",
+     "subtitle": null
+    }
+   ],
+   "claim": "區塊鏈動畫示意公開紀錄，非涉案交易圖"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:B-roll of Wikimedia Foundation servers at CyrusOne in Carrollton, Texas - photographed in 2015.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wikimedia Foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 120,
+    "end": 137.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton,_Texas_-_photographed_in_2015.webm",
+    "author": "Wikimedia Foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 1439.5,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm"
+   },
+   "chunks": [
+    {
+     "narration": "起訴文件記載，資金曾流向暗網市場AlphaBay等帳戶。暗網市場聽起來隱密，但平台一旦被調查、伺服器或帳戶紀錄落入執法單位，過去的交易反而變成地圖。平台被查，過去自以為隱密的紀錄全部變成證據。",
+     "subtitle": null
+    }
+   ],
+   "claim": "伺服器機房示意暗網平台紀錄風險，非AlphaBay伺服器｜來源 S9"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Philippines Ambassador to China Jaime FlorCruz visits Visa Application Center at VFS Global.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Embassy in China / Wikimedia Commons (Public domain)",
+    "start": 3,
+    "end": 20.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3APhilippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm",
+    "author": "Philippine Embassy in China",
+    "license": "Public domain",
+    "duration_sec": 28.5,
+    "width": 1384,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm"
+   },
+   "chunks": [
+    {
+     "narration": "假身分帳戶也有弱點：開戶資料、登入紀錄、銀行往來和提領目的地，只要有一個環節對不上，調查人員就能把假名和真人連起來。洗錢洗的是紀錄，破的也是紀錄。假身分最怕的不是被看穿，是前後對不起來。",
+     "subtitle": null
+    }
+   ],
+   "claim": "證件申請櫃檯示意開戶文件核對，非涉案文件｜來源 S2 S9"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:DfP6PtRDZ3 Transferring card details",
+    "url": "https://cdn.coverr.co/videos/coverr-transferring-card-details-5376/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 18.3,
+    "source_page": "https://coverr.co/videos/transferring-card-details-dfp6ptrdz3",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 18.451767,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-transferring-card-details-5376/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "起訴文件甚至記載一筆小額消費：約0.057顆比特幣買了500美元禮品卡，帳戶和網路紀錄最後連回Lichtenstein名下的服務。幾十億的案子，破口可能小到一張禮品卡。小額消費留下的紀錄，往往比大額轉帳更誠實。",
+     "subtitle": null
+    }
+   ],
+   "claim": "卡片資料傳輸示意小額消費紀錄，非涉案禮品卡｜來源 S9",
+   "flame": "500美元禮品卡"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Flight over mid Manhattan New York.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/21/Flight_over_mid_Manhattan_New_York.webm/Flight_over_mid_Manhattan_New_York.webm.720p.vp9.webm",
+    "credit": "示意 Credit: the Dronalist / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 46.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3AFlight_over_mid_Manhattan_New_York.webm",
+    "author": "the Dronalist",
+    "license": "CC BY 3.0",
+    "duration_sec": 322.3,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flight_over_mid_Manhattan_New_York.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2022年2月，兩人在曼哈頓被逮捕。司法部當時說，這批被偷比特幣價值約45億美元，執法單位已扣押其中超過36億美元，是當時司法部最大宗金融扣押。逮捕那天，故事才從鏈上走到真人面前。",
+     "subtitle": null
+    }
+   ],
+   "claim": "曼哈頓空拍示意逮捕背景，非逮捕實拍｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:URBlaxZAZF Typing on laptop",
+    "url": "https://cdn.coverr.co/videos/coverr-typing-on-laptop-5877/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 19.3,
+    "source_page": "https://coverr.co/videos/typing-on-laptop-urblaxzazf",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 27.48,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-typing-on-laptop-5877/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "關鍵突破在搜查令。調查人員取得Lichtenstein線上帳戶裡的檔案，裡面有開啟接收贓款錢包所需的私鑰。拿到鑰匙，就能合法扣押錢包裡94,000多顆比特幣。私鑰放在線上檔案，等於把保險箱鑰匙放在門口。",
+     "subtitle": null
+    }
+   ],
+   "claim": "筆電打字示意線上檔案與私鑰存放，非涉案檔案｜來源 S3"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:FBI Headquarters Selection Press Conference (53325013208).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/FBI_Headquarters_Selection_Press_Conference_%2853325013208%29.jpg/1280px-FBI_Headquarters_Selection_Press_Conference_%2853325013208%29.jpg",
+    "credit": "示意 Credit: Maryland GovPics / Wikimedia Commons (CC BY 2.0)",
+    "start": 0,
+    "end": 14.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:FBI_Headquarters_Selection_Press_Conference_(53325013208).jpg",
+    "author": "Maryland GovPics",
+    "license": "CC BY 2.0",
+    "duration_sec": null,
+    "width": 8086,
+    "height": 5390,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/06/FBI_Headquarters_Selection_Press_Conference_%2853325013208%29.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "調查單位包括美國國稅局刑事調查、聯邦調查局和國土安全調查。司法部說，他們用21世紀調查技術追錢。這不是單一單位靈光一閃，而是多年累積的證據鏈。多個單位一起追，代表證據是拼圖，不是一條線。",
+     "subtitle": null
+    }
+   ],
+   "claim": "FBI相關記者會照片，調查單位背景示意｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:ZegvenqeRc A heap of old coins from different countries",
+    "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-coins-from-different-countries-9880/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 16.2,
+    "source_page": "https://coverr.co/videos/a-heap-of-old-coins-from-different-countries-zegvenqerc",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 18.958333,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-coins-from-different-countries-9880/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "認罪公告用官方約數：逮捕前政府扣押約95,000顆，扣押時約值36億美元。逮捕後，政府又扣押另外約4.75億美元與竊案有關的資產。官方約數要看清楚，這是扣押口徑，不是市場口徑。",
+     "subtitle": null
+    }
+   ],
+   "claim": "舊硬幣堆示意扣押資產，非涉案比特幣｜來源 S2",
+   "flame": "約95,000顆被扣押"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Coinkite Coldcard Hardware Wallet (43153911800).png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Coinkite_Coldcard_Hardware_Wallet_%2843153911800%29.png/1280px-Coinkite_Coldcard_Hardware_Wallet_%2843153911800%29.png",
+    "credit": "示意 Credit: Gareth Halfacree / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 0,
+    "end": 14.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Coinkite_Coldcard_Hardware_Wallet_(43153911800).png",
+    "author": "Gareth Halfacree from Bradford, UK",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": null,
+    "width": 4000,
+    "height": 2660,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Coinkite_Coldcard_Hardware_Wallet_%2843153911800%29.png"
+   },
+   "chunks": [
+    {
+     "narration": "這裡有個殘酷對照：他刪除了交易所紀錄，卻把自己錢包的私鑰留在可被搜查取得的線上檔案裡。偷錢的人最怕的，往往不是技術不夠，而是鑰匙管理出錯。他防了交易所的紀錄，卻沒防自己的檔案。",
+     "subtitle": null
+    }
+   ],
+   "claim": "硬體錢包照片，私鑰保管示意，非涉案錢包｜來源 S3"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:US Coins 20th Century.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/US_Coins_20th_Century.webm/US_Coins_20th_Century.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Maximilian Schönherr / Wikimedia Commons (CC BY 4.0)",
+    "start": 10,
+    "end": 25.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:US_Coins_20th_Century.webm",
+    "author": "Maximilian Schönherr",
+    "license": "CC BY 4.0",
+    "duration_sec": 53.52,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/US_Coins_20th_Century.webm"
+   },
+   "chunks": [
+    {
+     "narration": "逮捕不是追回的終點。認罪公告說，逮捕後政府又扣押約4.75億美元與竊案有關的資產。合作與後續調查，讓原本藏在其他地方的錢也慢慢浮出來。合作之後，藏起來的資產一筆一筆浮出來。",
+     "subtitle": null
+    }
+   ],
+   "claim": "美國硬幣示意後續扣押資產，非涉案資產｜來源 S2"
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "這案子最值得記住的一句話：偷得到，不等於藏得住。幣可以躺五年，紀錄也可以等五年。只要價格漲到夠大，追的人只會更多，不會更少。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第四章：2022年，私鑰被找到了｜主持播報"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Cardiff Crown Court.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Cardiff_Crown_Court.JPG/1280px-Cardiff_Crown_Court.JPG",
+    "credit": "示意 Credit: Ham / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 17.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cardiff_Crown_Court.JPG",
+    "author": "Ham",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 4022,
+    "height": 3216,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Cardiff_Crown_Court.JPG"
+   },
+   "chunks": [
+    {
+     "narration": "2023年8月3日，兩人認罪。Lichtenstein承認洗錢共謀，也承認自己就是2016年入侵Bitfinex的人；Morgan承認洗錢共謀和共謀詐欺美國政府。認罪之後，剩下的問題只剩判多久。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法院建築照片，認罪程序示意，非本案法院｜來源 S1 S2 S6",
+   "flame": "2023年8月3日，兩人認罪"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Pasadena Courtroom 1 9;00 AM Thursday 5-2 (2024-05-03).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: United States Court of Appeals for the Nin / Wikimedia Commons (Public domain)",
+    "start": 600,
+    "end": 617.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3APasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm",
+    "author": "United States Court of Appeals for the Ninth Circuit",
+    "license": "Public domain",
+    "duration_sec": 2295.7,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Lichtenstein的洗錢共謀罪最高可判20年；Morgan兩項罪名各最高5年。只看最高刑期，完全猜不到最後是60個月和18個月。差距來自量刑建議。最高刑期是天花板，不是最後的答案。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭內部示意量刑，非本案法庭｜來源 S2 S5"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Brushy Mountain Prison Aerial.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Brushy_Mountain_Prison_Aerial.webm/Brushy_Mountain_Prison_Aerial.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Chris Dotson / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 47.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3ABrushy_Mountain_Prison_Aerial.webm",
+    "author": "Chris Dotson",
+    "license": "CC BY 3.0",
+    "duration_sec": 432.3,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Brushy_Mountain_Prison_Aerial.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Lichtenstein除了60個月徒刑，還要接受3年監督釋放。刑期數字之外，政府對他的監管不會在出獄那天完全結束。這部分常被標題省略，卻是判決的一部分。監督釋放代表出獄後，行為還要被看著。",
+     "subtitle": null
+    }
+   ],
+   "claim": "監獄空拍示意監督釋放背景，非涉案監獄｜來源 S1"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:fizD2gjAlJ Office building",
+    "url": "https://cdn.coverr.co/videos/coverr-office-building-1731/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.8,
+    "source_page": "https://coverr.co/videos/office-building-fizd2gjalj",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 27.5275,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-office-building-1731/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "提領風控的價值，在異常發生時才看得出來：短時間大量轉出、目的地異常、授權紀錄被刪，都應該觸發凍結和人工覆核。速度很重要，但不能快到沒人來得及喊停。風控不是口號，是異常時真的能按下暫停。",
+     "subtitle": null
+    }
+   ],
+   "claim": "辦公大樓示意交易所風控與覆核，非涉案交易所｜來源 S1"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:isS82K91sI A man flipping pages in a notebook",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-flipping-pages-in-a-notebook-5890/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.7,
+    "source_page": "https://coverr.co/videos/a-man-flipping-pages-in-a-notebook-iss82k91si",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 25.650625,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-man-flipping-pages-in-a-notebook-5890/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "檢方主動建議Lichtenstein判5年，理由包括他向其他調查提供重大協助、沒有前科，而且真正洗出去的約25,111顆，只占被偷總量一部分。檢方主動建議減刑，這在重大案件裡不常見。",
+     "subtitle": null
+    }
+   ],
+   "claim": "翻筆記本示意檢方量刑建議文件，非本案文件｜來源 S6"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Beverley Guildhall Courtroom.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Beverley_Guildhall_Courtroom.jpg/1280px-Beverley_Guildhall_Courtroom.jpg",
+    "credit": "示意 Credit: Michael D Beckwith / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 15.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Beverley_Guildhall_Courtroom.jpg",
+    "author": "Michael D Beckwith",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 8687,
+    "height": 5791,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Beverley_Guildhall_Courtroom.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "對Morgan，檢方同樣建議18個月。理由是她提供重大協助、屬於較低層級參與者，而且只花掉被偷金額的一小部分。法官最後照這個數字判。同一個建議數字，法官最後完全接受。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭內部照片，Morgan量刑示意，非本案法庭｜來源 S5 S10",
+   "flame": "Morgan：較低層級參與者"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Trial of Hamid Noury - VOA report from the appeal court's opening (2023-01-11).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: VOA Farsi / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 46.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_(2023-01-11).webm",
+    "author": "VOA Farsi",
+    "license": "Public domain",
+    "duration_sec": 234.621,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Trial_of_Hamid_Noury_-_VOA_report_from_the_appeal_court%27s_opening_%282023-01-11%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Morgan律師主張，她是在丈夫指示下有限參與。檢方則強調，她是自願參與、要負完全責任，只是層級較低。18個月，就是法院在兩種說法之間落下的位置。兩邊說法不同，刑期落在中間偏低的位置。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭審理畫面示意辯方主張，非本案庭審｜來源 S5 S10"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Senator Judge Lito Lapid during the Impeachment Trial of Vice President Sara Duterte - 15 September 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Senate of the Phil / Wikimedia Commons (Public domain)",
+    "start": 60,
+    "end": 75.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm",
+    "author": "Philippine Government - Senate of the Philippines",
+    "license": "Public domain",
+    "duration_sec": 197.04,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Senator_Judge_Lito_Lapid_during_the_Impeachment_Trial_of_Vice_President_Sara_Duterte_-_15_September_2026.webm"
+   },
+   "chunks": [
+    {
+     "narration": "但法官沒有把她說成無辜。法官指出，她的行為是故意的，計畫周密而廣泛；同時認為她真心悔改、不太可能再犯，仍需要坐牢來嚇阻其他人。故意和悔改同時成立，這是法官的判斷。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法官主持庭審示意量刑判斷，非本案法官｜來源 S5"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Courtroom sketch of Bélardie by Cipriani.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Courtroom_sketch_of_B%C3%A9lardie_by_Cipriani.jpg",
+    "credit": "示意 Credit: Giovanni Pinotti Cipriani / Wikimedia Commons (Public domain)",
+    "start": 0,
+    "end": 13.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Courtroom_sketch_of_B%C3%A9lardie_by_Cipriani.jpg",
+    "author": "Giovanni Pinotti Cipriani",
+    "license": "Public domain",
+    "duration_sec": null,
+    "width": 841,
+    "height": 1177,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Courtroom_sketch_of_B%C3%A9lardie_by_Cipriani.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "量刑報導說，Morgan表達悔意，法官也認為她看似真心悔改。悔意不能把錢變回來，卻會影響法官判斷她是否需要更長刑期來阻止再犯。悔意影響的是再犯風險，不是賠償金額。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭素描，法庭道歉示意，非Morgan素描｜來源 S5"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Balance à plateaux.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Balance_%C3%A0_plateaux.webm/Balance_%C3%A0_plateaux.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Léa Georgelin / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 19.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Balance_à_plateaux.webm",
+    "author": "Léa Georgelin",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Balance_%C3%A0_plateaux.webm"
+   },
+   "chunks": [
+    {
+     "narration": "所以答案不是法院覺得18個月就夠賠45億美元，而是美國量刑制度會獎勵合作。協助其他案件、追回資產、承認犯行，都會把刑期往下拉。合作的價值，要用追回的資產來衡量。",
+     "subtitle": null
+    }
+   ],
+   "claim": "天秤示意合作交換與減刑衡量，非涉案協商畫面｜來源 S5 S6 S10"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Documents stacks in a repository at The National Archives.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg/1280px-Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "credit": "示意 Credit: The National Archives (United Kingdom) / Wikimedia Commons (CC BY 3.0)",
+    "start": 0,
+    "end": 15.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "author": "The National Archives (United Kingdom)",
+    "license": "CC BY 3.0",
+    "duration_sec": null,
+    "width": 2100,
+    "height": 1357,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "追回的幣也不是逮捕當天就分完。司法部說，沒收程序會有正式流程，讓第三方提出權利主張。錢找到了，誰有權拿、拿多少，還要經過法律程序。扣押和返還之間，還隔著一整套法律程序。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件檔案堆示意權利主張程序，非本案文件｜來源 S1 S2"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Close-up of Lady Justice statue holding scales, symbolizing justice and fairness.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg/1280px-Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg",
+    "credit": "示意 Credit: DP Singh Bhullar / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 14.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Close-up_of_Lady_Justice_statue_holding_scales,_symbolizing_justice_and_fairness.jpg",
+    "author": "DP Singh Bhullar",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 8192,
+    "height": 5464,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/35/Close-up_of_Lady_Justice_statue_holding_scales%2C_symbolizing_justice_and_fairness.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "合作減刑永遠有爭議：不給好處，被告不開口，其他案件和資產可能追不回；給了好處，觀眾又覺得刑期太輕。這案子的18個月，正好卡在這種交換裡。這筆交換划不划算，每個人看法不同。",
+     "subtitle": null
+    }
+   ],
+   "claim": "正義女神天秤照片，合作減刑爭議示意｜來源 S5 S6"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:MPC4m0FmDR A broker working with a candlestick chart",
+    "url": "https://cdn.coverr.co/videos/coverr-a-broker-working-with-a-candlestick-chart-7524/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 19.0,
+    "source_page": "https://coverr.co/videos/a-broker-working-with-a-candlestick-chart-mpc4m0fmdr",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 21.229542,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-broker-working-with-a-candlestick-chart-7524/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "還有一個現實：刑期看的是行為、角色、合作與前科，不是跟著幣價每天重算。2016年約7,200萬美元的竊案，2022年變成45億美元口徑，法律責任不會等比例膨脹。幣價漲了幾十倍，責任不會跟著漲幾十倍。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣K線圖示意幣價放大金額｜來源 S3 S8"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Zürich Switzerland-Safe-deposit-boxes-01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Z%C3%BCrich_Switzerland-Safe-deposit-boxes-01.jpg/1280px-Z%C3%BCrich_Switzerland-Safe-deposit-boxes-01.jpg",
+    "credit": "示意 Credit: CEphoto / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 13.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Z%C3%BCrich_Switzerland-Safe-deposit-boxes-01.jpg",
+    "author": "CEphoto, Uwe Aranas",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 3756,
+    "height": 3819,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Z%C3%BCrich_Switzerland-Safe-deposit-boxes-01.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "對交易所來說，這案子推動多重簽名、冷熱錢包分離、提領風控成為基本要求。但工具再多，只要授權流程被攻破，保險箱的門還是可能被正常打開。工具升級之外，授權流程才是真正的門。",
+     "subtitle": null
+    }
+   ],
+   "claim": "保險箱照片，多簽與冷熱分離保管示意"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Spreadsheet tricks for evaluating and updating large sets of Wikimedia content - a tale of Google, ORES and Wikidata — Lightning Talks — Wikimania 2017 in Montréal, Canada.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm.480p.vp9.webm",
+    "credit": "示意 Credit: User:Fuzheado through his YouTube channel / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 47.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google,_ORES_and_Wikidata_—_Lightning_Talks_—_Wikimania_2017_in_Montréal,_Canada.webm",
+    "author": "User:Fuzheado through his YouTube channel",
+    "license": "CC BY 3.0",
+    "duration_sec": 395.02,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm"
+   },
+   "chunks": [
+    {
+     "narration": "交易所後來更常談儲備證明，但只秀錢包餘額不夠。還要看客戶負債、資產是否隔離、提領授權如何控管。Bitfinex案證明，錢包安全和公司治理是同一件事。只看餘額不看負債，儲備證明就是半張照片。",
+     "subtitle": null
+    }
+   ],
+   "claim": "試算表查核畫面示意儲備與負債查核，非涉案帳目"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:pZm2kl1dD3 Analyzing cryptocurrency trends",
+    "url": "https://cdn.coverr.co/videos/coverr-analyzing-cryptocurrency-trends-3453/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 16.0,
+    "source_page": "https://coverr.co/videos/analyzing-cryptocurrency-trends-pzm2kl1dd3",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 23.375,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-analyzing-cryptocurrency-trends-3453/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "對犯罪者來說，訊息更直接：大額比特幣即使多年不動，鏈上痕跡加上交易所和銀行端點，仍可能被追溯。匿名不是把錢切碎就自動成立。切碎和換幣，都改變不了端點要露面的事實。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣趨勢分析示意鏈上追蹤"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:B-roll- US, Tunisia conduct forensic training during African Lion 2026 (1003820).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: U.S. Army video by Capt. Joseph Proctor / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 34.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_(1003820).webm",
+    "author": "U.S. Army video by Capt. Joseph Proctor",
+    "license": "Public domain",
+    "duration_sec": 37.537,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "真正脆弱的常是端點：開戶資料、銀行帳戶、禮品卡消費、雲端檔案。區塊鏈負責記帳，人負責留下名字。兩邊接起來，故事就結束了。鏈上記帳、人留名字，兩邊一接就結束。",
+     "subtitle": null
+    }
+   ],
+   "claim": "鑑識訓練畫面示意端點身分紀錄，非本案證據｜來源 S3 S9"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:9Fto6DPno2 A screen showing financial analysis of a cryptocurrency",
+    "url": "https://cdn.coverr.co/videos/coverr-a-screen-showing-financial-analysis-of-a-cryptocurrency-3490/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 16.0,
+    "source_page": "https://coverr.co/videos/a-screen-showing-financial-analysis-of-a-cryptocurrency-9fto6dpno2",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 16.891875,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://cdn.coverr.co/videos/coverr-a-screen-showing-financial-analysis-of-a-cryptocurrency-3490/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "這案子也讓鏈上分析變成執法和交易所風控的核心工具。以前大家以為比特幣匿名，現在更準確的說法是化名：地址沒有名字，但行為模式會替你自我介紹。化名和匿名，差的就是行為模式這一層。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密貨幣分析螢幕示意鏈上分析工作"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Queue à la Banque de France - AI111432.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Sauvageot Camille / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 38.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Queue_à_la_Banque_de_France_-_AI111432.webm",
+    "author": "Sauvageot Camille",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 86.528,
+    "width": 768,
+    "height": 576,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm"
+   },
+   "chunks": [
+    {
+     "narration": "對一般用戶，最實際的問題不是交易所宣傳多安全，而是出事時損失誰承擔、資產如何隔離、提領風控誰能覆核。Bitfinex客戶當年先被扣36.067%，這就是答案的一部分。問清楚損失誰承擔，比問宣傳口號有用。",
+     "subtitle": null
+    }
+   ],
+   "claim": "客戶在銀行排隊示意託管風險，非Bitfinex客戶｜來源 S8"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:eKV8wufNjG Three dollars",
+    "url": "https://cdn.coverr.co/videos/coverr-three-dollars-1756/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 16.0,
+    "source_page": "https://coverr.co/videos/three-dollars-ekv8wufnjg",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 20.103417,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-three-dollars-1756/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "大批被扣押比特幣何時、如何處置，也會影響市場對供給的想像。但在權利主張程序走完前，不能把扣押直接講成已經回到市場或已經還給客戶。扣押不等於返還，更不等於回到市場。",
+     "subtitle": null
+    }
+   ],
+   "claim": "美元鈔票示意政府扣押與市場想像，非涉案資產｜來源 S1 S2"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:Z2BmXBHB6N Protesting group",
+    "url": "https://cdn.coverr.co/videos/coverr-protesting-group-1049/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 1,
+    "end": 17.2,
+    "source_page": "https://coverr.co/videos/protesting-group-z2bmxbhb6n",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 23.52,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-protesting-group-1049/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "有人會問，18個月真的能嚇阻下一個人嗎？法官說需要坐牢來嚇阻，檢方卻主動建議減刑。答案不在單一數字，而在追回比例、合作價值和角色分工一起算。嚇阻要看追回比例，不只看坐牢幾個月。",
+     "subtitle": null
+    }
+   ],
+   "claim": "抗議群眾示意嚇阻與刑期公共討論｜來源 S5 S10"
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "Razzlekhan的影片會慢慢變成網路笑話，119,754顆比特幣的交易紀錄卻還在鏈上。這就是加密貨幣最公平也最殘酷的地方：它記得每一次轉帳。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第六章：這件事改變了什麼｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "Coverr:LTC1P2yEoR New York Stock Exchange",
+    "url": "https://cdn.coverr.co/videos/coverr-new-york-stock-exchange-5368/720p.mp4",
+    "credit": "示意 Credit: Coverr (Coverr License)",
+    "start": 0,
+    "end": 15.5,
+    "source_page": "https://coverr.co/videos/new-york-stock-exchange-ltc1p2yeor",
+    "author": "Coverr contributor（Coverr平台）",
+    "license": "Coverr License（免費商用，免標示；本集仍標示）",
+    "duration_sec": 18.143125,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://cdn.coverr.co/videos/coverr-new-york-stock-exchange-5368/1080p.mp4"
+   },
+   "chunks": [
+    {
+     "narration": "所以，饒舌歌手為什麼只判18個月？因為她不是駭客、角色較低、花掉的比例小，還提供了重大協助。不是金額不重要，而是量刑算的是另一本帳。三個理由加起來，就是18個月的答案。",
+     "subtitle": null
+    }
+   ],
+   "claim": "紐約證券交易所畫面，華爾街背景示意｜來源 S5 S10",
+   "flame": "華爾街鱷魚，只判18個月"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Opening a padlock.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1c/Opening_a_padlock.webm/Opening_a_padlock.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wasiul Bahar / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 19.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Opening_a_padlock.webm",
+    "author": "Wasiul Bahar",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 27.6,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Opening_a_padlock.webm"
+   },
+   "chunks": [
+    {
+     "narration": "丈夫偷走119,754顆，政府追回約95,000顆。五年多的清洗，輸給公開帳本、端點紀錄，和一份藏著私鑰的檔案。偷得到，真的不等於藏得住。公開帳本、端點紀錄、私鑰檔案，三樣一起收網。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開鎖示意私鑰是最後破口，非涉案錢包｜來源 S2 S3"
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "下次有人跟你說，",
+     "subtitle": "下次有人跟你說"
+    },
+    {
+     "narration": "加密貨幣完全匿名、查不到，",
+     "subtitle": "加密貨幣完全匿名"
+    },
+    {
+     "narration": "先想想華爾街鱷魚。",
+     "subtitle": "先想想華爾街鱷魚"
+    },
+    {
+     "narration": "訂閱比特汪，",
+     "subtitle": "訂閱比特汪"
+    },
+    {
+     "narration": "我們繼續把這些離譜故事，",
+     "subtitle": "繼續把離譜故事"
+    },
+    {
+     "narration": "講到你記得住為止。",
+     "subtitle": "講到你記得住為止"
+    },
+    {
+     "narration": "下一集見。",
+     "subtitle": "我們下集見"
+    }
+   ],
+   "claim": "結尾：華爾街鱷魚的眼淚｜主持播報"
+  }
+ ],
+ "publish": {
+  "title": "119,754顆比特幣被偷，饒舌歌手為什麼只判18個月？",
+  "description_file": "ep02-description.txt",
+  "tags": [
+   "比特幣",
+   "Bitcoin",
+   "Bitfinex",
+   "Razzlekhan",
+   "華爾街鱷魚",
+   "Heather Morgan",
+   "私鑰",
+   "洗錢",
+   "法院",
+   "幣圈故事"
+  ]
+ },
+ "subtitle_mode": "full"
+}

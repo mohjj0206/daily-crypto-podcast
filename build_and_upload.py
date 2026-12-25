@@ -170,7 +170,15 @@ def build_daily_publish_bundle(*, main_render, short_video_path, yt_title,
         + "本內容為公開資訊整理，不構成投資建議。加密貨幣波動劇烈，請審慎評估風險。\n"
         "#Shorts #比特幣 #BTC #以太幣 #ETH #幣看深潛",
     )
+    # 字幕證據生產端（Mo 2026-12-25）：由實際燒入 subs.ass 產
+    # subtitle_evidence.json 傳入 bundle；frame_checks 未逐張
+    # 親眼填寫前 reasons 非空，公開 fail-closed，不假裝通過。
+    from media.subtitle_evidence import produce_for_bundle
+    _sub_path, _sub_reasons = produce_for_bundle(
+        "subs.ass", layout_preset="broadcast_ass", pipeline="daily")
     return youtube_uploader.write_publish_bundle(
+        subtitle_evidence=_sub_path,
+        subtitle_gate_reasons=_sub_reasons,
         pipeline_type="daily",
         main_video_path="daily_main.mp4",
         short_video_path="daily_short.mp4" if short_video_path else None,

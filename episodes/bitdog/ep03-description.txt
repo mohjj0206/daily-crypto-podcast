@@ -1,0 +1,24 @@
+加拿大交易所QuadrigaCX老闆Gerald Cotten在印度過世，公司說只有他知道冷錢包密碼，76,000多名客戶被欠加幣約215,000,000。安大略證券委員會員工調查後指出，大部分缺口不是密碼遺失，而是假名帳戶交易、外部平台交易與挪用客戶資產。
+
+本集重點：加拿大最大交易所如何崛起、死亡公告與兩種數字口徑、冷錢包幾乎是空的、Chris Markay假名帳戶、龐氏式運作、奢華生活支出、2023年期中分配13.094156%，以及資產隔離、第三方託管與提領延遲警訊。
+
+數字口徑：金額除另註明外均為加幣。標題採OSC口徑（超過76,000名客戶、被欠約215,000,000、集體損失至少169,000,000）；早期公司說法約115,000人、約250,000,000與2023年債權申報約305,656,400分開標示。OSC報告為員工意見，未經聽證小組或法院檢驗；死因採公司與遺孀公開說法，本集不把假死傳聞當事實。
+
+畫面說明：標示「示意」的畫面為同類場景示意，非QuadrigaCX、Gerald Cotten本人、涉案冷錢包、醫院或法庭實拍；齋浦爾、多倫多、溫哥華等實景照片與OSC、Ernst & Young文件截圖為真實畫面。各畫面作者與授權見畫面左上Credit。
+
+資料來源：
+[S1] 安大略證券委員會（OSC）員工調查報告摘要頁（金額均為加幣） https://www.osc.ca/quadrigacxreport/
+[S2] OSC 員工調查報告全文 PDF https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf
+[S3] OSC 報告：平台運作與資產託管模式 https://www.osc.ca/quadrigacxreport/quadriga-launch-continued.html
+[S4] 加拿大證券管理機構 CSA 案例頁（36.8萬帳戶、600萬筆交易） https://www.securities-administrators.ca/case-studies/quadriga/
+[S5] CoinDesk，QuadrigaCX 與 Gerald Cotten 故事整理（早期口徑） https://www.coindesk.com/learn/the-story-behind-quadrigacx-and-gerald-cotten-netflixs-crypto-king
+[S6] CoinDesk，2019-03-01，EY 指出已識別冷錢包幾乎是空的 https://www.coindesk.com/markets/2019/03/01/100-million-short-quadrigacx-audit-cant-account-for-26k-missing-bitcoin
+[S7] CoinDesk，2019-02-12，104顆比特幣誤轉入無法存取冷錢包 https://www.coindesk.com/markets/2019/02/12/quadrigacx-lost-another-500k-in-bitcoin-by-mistake-ey-report
+[S8] 破產管理人 Ernst & Young 2023-05-12 債權人通知（13.094156%期中分配） https://documentcentre.ey.com/api/Document/download?docId=37250&language=EN
+[S9] Cointelegraph，債權人期中分配約13% https://cointelegraph.com/news/quadrigacx-creditors-set-to-receive-13-of-their-claims-as-an-interim-dividend
+[S10] 多倫多大學轉載 OSC 新聞稿（76,000名投資人、老式詐騙原話） https://mfacc.utoronto.ca/osc-publishes-investigative-report-quadrigacx
+[S11] Wikipedia，Quadriga 時間線交叉核對（創立、逝世日期、破產） https://en.wikipedia.org/wiki/Quadriga_(cryptocurrency_exchange)
+
+免責聲明：本集為公開資料整理與評論，不構成投資、法律或保管建議。平台保管與自管各有風險，請自行查核資產隔離、託管、審計與提領紀錄。
+
+#QuadrigaCX #比特幣 #Bitcoin #加拿大 #交易所 #冷錢包 #龐氏騙局 #幣圈故事

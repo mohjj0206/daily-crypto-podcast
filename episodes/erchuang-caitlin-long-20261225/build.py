@@ -4,8 +4,19 @@
 Narration: Azure zh-TW-HsiaoChenNeural at +20% (1.2x) when AZURE_SPEECH_KEY set;
 local QA fallback: Piper when TTS_ENGINE=piper.
 Original interview excerpts <=12s each with aligned zh translation subtitles.
-Cat host (warn/shocked/audit/serious only) bottom-right on narration scenes,
-absent on excerpt scenes. Subtitles: full-width centered, yellow, 64px, top layer.
+Cat host: GROK Shorts studio cat_solo clips only (no dog), alone in far-right
+column on narration scenes, absent on excerpt scenes; NO interview thumbnail
+window top-right (Mo 2026-12-25 09:51/09:52). Layout = template 2
+(3lH0-_NuZiY): dark grid bg, left chapter+title (gold last line)+info lines,
+bottom chapter progress line; original excerpts full-frame.
+Subtitles bottom-center large, top layer: narration YELLOW 64px,
+original-excerpt translation WHITE 64px (EN 36px above).
+LAYOUT LOCKED (Mo 2026-12-25 10:31: this layout is acceptable, remember it):
+template 2 + cat alone far-right + no top-right window + dual-color large
+bottom-center subtitles. Opening/closing like Book Deep Dive (Mo 10:31):
+5s branded intro with theme music, 12s outro with subscribe/like/share.
+Existing main_intro/main_outro NOT reused as-is: intro carries stale BTC
+price + old brand name, outro lacks share wording; same form rebuilt here.
 """
 import hashlib, json, os, re, subprocess, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -19,11 +30,12 @@ W, H = 1920, 1080
 ORIG_URL = "https://www.youtube.com/watch?v=6gNRI1kC-vw"
 HOST_CANDIDATES = [
     os.path.join(HERE, "host"),
-    os.path.join(HERE, "..", "erchuang-anthropic-20261224", "host"),
-    os.path.expanduser("~/workspace/goals/goal/hidden_files/cat-host-animation/host_library"),
+    os.path.join(HERE, "..", "..", "assets", "vtuber_speaker_bound_clips"),
+    os.path.expanduser("~/workspace/.scratch/grok-sync-20261220/grok_new/assets/vtuber_speaker_bound_clips"),
 ]
-CAT = {"warn": "ether-meow-warn-v1.mp4", "shocked": "ether-meow-shocked-v1.mp4",
-       "audit": "ether-meow-audit-v1.mp4", "serious": "ether-meow-serious-v2.mp4"}
+# GROK BOT Shorts studio animation, cat only (dog removed per Mo 09:51)
+CAT = {"warn": "cat_solo_roast.mp4", "shocked": "cat_solo_shocked.mp4",
+       "audit": "cat_solo_explain.mp4", "serious": "cat_solo_emphasize.mp4"}
 COLORS = {"W": (255, 255, 255), "C": (90, 220, 255), "Y": (255, 215, 0),
           "R": (255, 110, 110), "G": (110, 255, 170)}
 FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
@@ -51,8 +63,10 @@ def host_path(emo):
     raise FileNotFoundError(CAT[emo])
 
 def ensure_orig():
-    if os.path.exists("clip_k01.mp4") and os.path.exists("thumb_src.jpg"):
-        return  # pre-extracted excerpt clips + frames committed (Actions yt-dlp bot-blocked)
+    # Pre-cut excerpt clips in repo: Actions must not re-download the original
+    # (YouTube bot check blocks yt-dlp on runners intermittently).
+    if all(os.path.exists(f"clips/k0{i}.mp4") for i in range(1, 10)) and os.path.exists("thumb_src.jpg"):
+        return
     if os.path.exists("orig.mp4") and os.path.getsize("orig.mp4") > 10_000_000:
         return
     local = os.environ.get("ORIG_MP4", "")
@@ -109,8 +123,9 @@ PlayResX: {W}
 PlayResY: {H}
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,Noto Sans CJK TC,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,1,90,90,64,1
-Style: SubEn,Noto Sans CJK TC,30,&H00C8C8C8,&H00FFFFFF,&H00000000,&HA0000000,0,0,0,0,100,100,0,0,1,3,1,1,90,90,24,1
+Style: Sub,Noto Sans CJK TC,64,&H0000D7FF,&H0000D7FF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,120,120,36,1
+Style: SubOrig,Noto Sans CJK TC,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,120,120,84,1
+Style: SubEn,Noto Sans CJK TC,36,&H00C8C8C8,&H00FFFFFF,&H00000000,&HA0000000,0,0,0,0,100,100,0,0,1,3,1,2,120,120,36,1
 Style: Src,Noto Sans CJK TC,34,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,3,1,7,36,36,28,1
 Style: Chap,Noto Sans CJK TC,38,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,3,1,9,36,36,28,1
 [Events]
@@ -125,8 +140,8 @@ def split_subs(text, total):
     parts = [p for p in re.split(r"(?<=[。？！：，、；])", text) if p]
     chunks = []
     for p in parts:
-        while len(p) > 32:
-            chunks.append(p[:32]); p = p[32:]
+        while len(p) > 26:
+            chunks.append(p[:26]); p = p[26:]
         if p:
             chunks.append(p)
     events, t = [], 0.0
@@ -137,59 +152,47 @@ def split_subs(text, total):
 
 # ---------- cards / thumbnail ----------
 def frame_at(sec, out):
-    if os.path.exists(out) and os.path.getsize(out) > 1000:
-        return out
     run(["ffmpeg", "-y", "-v", "error", "-ss", str(sec), "-i", "orig.mp4",
          "-frames:v", "1", out])
     return out
 
 def make_card(name, title, lines, bg_sec, chapter):
-    # Template 2 (3lH0-_NuZiY): dark bg, left gold/white title, right framed
-    # muted interview window with REC header, info lines lower-left.
-    frame_at(bg_sec, f"{name}_bg.jpg")
+    # Template 2 (3lH0-_NuZiY) minus right-top window (Mo 09:52): dark grid,
+    # left chapter + title (gold last line) + info lines; far-right column is
+    # reserved for the cat host alone (composited in ffmpeg, x>=1240).
     im = Image.new("RGB", (W, H), (7, 11, 18))
     d = ImageDraw.Draw(im)
     for x in range(0, W, 120):
         d.line([(x, 0), (x, H)], fill=(13, 19, 30))
     for y in range(0, H, 120):
         d.line([(0, y), (W, y)], fill=(13, 19, 30))
-    d.text((90, 150), chapter, font=font(34, False), fill=(150, 160, 175))
-    # title wrapped to <=9 chars/line, last line gold
+    d.text((90, 130), chapter, font=font(36, False), fill=(150, 160, 175))
+    # wrap by pixel width (<=1040), never split latin words
     tlines, cur = [], ""
-    for ch in title:
-        cur += ch
-        if len(cur) >= 9:
-            tlines.append(cur); cur = ""
+    for tok in re.findall(r"[A-Za-z0-9][A-Za-z0-9.,%]*|.", title):
+        if cur and font(78).getlength(cur + tok) > 1040:
+            tlines.append(cur); cur = tok
+        else:
+            cur += tok
     if cur:
         tlines.append(cur)
-    y = 205
+    y = 195
     for i, tl in enumerate(tlines):
         color = (232, 184, 110) if i == len(tlines) - 1 else (245, 247, 250)
-        d.text((90, y), tl, font=font(72), fill=color)
-        y += 92
+        d.text((90, y), tl, font=font(78), fill=color)
+        y += 100
     d.line([(92, y + 6), (300, y + 6)], fill=(232, 184, 110), width=4)
-    y += 60
+    y += 70
     for text, color in lines:
-        d.text((96, y), text, font=font(40, False), fill=COLORS[color])
-        y += 64
-    # right framed window
-    win = Image.open(f"{name}_bg.jpg").convert("RGB").resize((780, 439))
-    im.paste(win, (1050, 130))
-    d = ImageDraw.Draw(im)
-    d.rectangle([1050, 130, 1830, 569], outline=(120, 130, 145), width=2)
-    for cx, cy in [(1050, 130), (1830, 130), (1050, 569), (1830, 569)]:
-        d.line([(cx - 14, cy), (cx + 14, cy)], fill=(200, 205, 215), width=3)
-        d.line([(cx, cy - 14), (cx, cy + 14)], fill=(200, 205, 215), width=3)
-    d.text((1050, 92), "REC \u00b7 BITCOIN MAGAZINE PODCAST \u00b7 2026",
-           font=font(24, False), fill=(160, 170, 185))
-    d.text((1620, 92), "MUTED \u00b7 \u975c\u97f3", font=font(24, False), fill=(160, 170, 185))
-    # bottom chapter progress line
+        d.text((96, y), text, font=font(42, False), fill=COLORS[color])
+        y += 68
     d.line([(90, 1032), (1830, 1032)], fill=(45, 55, 72), width=2)
     d.text((90, 1042), chapter, font=font(22, False), fill=(232, 184, 110))
     im.save(f"{name}_card.jpg", quality=90)
 
 def make_thumbnail():
-    frame_at(125, "thumb_src.jpg")
+    if not os.path.exists("thumb_src.jpg"):
+        frame_at(125, "thumb_src.jpg")
     src = Image.open("thumb_src.jpg").convert("RGB")  # Caitlin, green jacket
     # crop person (center-right of frame), place right side with edge fade
     person = src.crop((600, 0, 1280, 720)).resize((980, 1080))
@@ -215,6 +218,65 @@ def make_thumbnail():
            fill=(220, 228, 245), stroke_width=2, stroke_fill=(0, 0, 0))
     bg.save("thumbnail.jpg", quality=92)
 
+# ---------- branded intro / outro (Book Deep Dive form, Mo 2026-12-25 10:31) ----------
+INTRO_SECONDS = 5.0
+OUTRO_SECONDS = 12.0
+
+def music_path(name):
+    for p in [os.path.join(HERE, "..", "..", name),
+              os.path.join(HERE, "..", "..", "assets", "branding",
+                           "main_intro_theme.mp3" if name == "info.mp3" else "main_outro_music.mp3"),
+              os.path.expanduser(f"~/workspace/goals/goal/hidden_files/daily-2026-12-23-check/repo/{name}")]:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(name)
+
+def make_brand_card(name, kicker, big_lines, sub):
+    im = Image.new("RGB", (W, H), (7, 11, 18))
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 120):
+        d.line([(x, 0), (x, H)], fill=(13, 19, 30))
+    for y in range(0, H, 120):
+        d.line([(0, y), (W, y)], fill=(13, 19, 30))
+    d.rectangle([(36, 36), (W - 36, H - 36)], outline=(232, 184, 110), width=4)
+    d.text((110, 190), kicker, font=font(42, False), fill=COLORS["C"])
+    y = 280
+    for text, color, size in big_lines:
+        d.text((110, y), text, font=font(size), fill=color)
+        y += int(size * 1.35)
+    d.line([(112, y + 10), (420, y + 10)], fill=(232, 184, 110), width=5)
+    d.text((110, y + 55), sub, font=font(44, False), fill=(220, 228, 245))
+    im.save(f"{name}_card.jpg", quality=92)
+
+def render_brand_segment(name, seconds, music, emo):
+    vf = (f"[0:v]scale={W}:{H},fps=30,"
+          f"fade=t=in:st=0:d=0.5,fade=t=out:st={seconds - 0.6:.1f}:d=0.6[bg];"
+          f"[2:v]crop=1080:1080:300:0,scale=680:680,fps=30[cat];"
+          f"[bg][cat]overlay=1200:70[v]")
+    af = (f"atrim=0:{seconds},asetpts=PTS-STARTPTS,volume=0.55,"
+          f"afade=t=in:st=0:d=0.5,afade=t=out:st={seconds - 1.2:.1f}:d=1.2,"
+          f"loudnorm=I=-16:TP=-1.5,aresample=48000")
+    run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", f"{name}_card.jpg",
+         "-i", music, "-stream_loop", "-1", "-i", host_path(emo),
+         "-filter_complex", vf, "-map", "[v]", "-map", "1:a", "-af", af,
+         "-c:v", "libx264", "-preset", "veryfast", "-r", "30",
+         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-t", str(seconds),
+         f"seg_{name}.mp4"])
+    return f"seg_{name}.mp4"
+
+def make_intro_outro():
+    make_brand_card("intro", "幣圈報報  ·  MEOW WOOF CRYPTO",
+                    [("名人訪談", (245, 247, 250), 130),
+                     ("喵解讀", (232, 184, 110), 130)],
+                    "一場訪談，一起看懂加密與總經")
+    make_brand_card("outro", "幣圈報報  ·  名人訪談 · 喵解讀",
+                    [("感謝收看", (245, 247, 250), 110),
+                     ("請訂閱、按讚、分享", (232, 184, 110), 96)],
+                    "開啟小鈴鐺，下一集見")
+    intro = render_brand_segment("intro", INTRO_SECONDS, music_path("info.mp3"), "serious")
+    outro = render_brand_segment("outro", OUTRO_SECONDS, music_path("outro.mp3"), "warn")
+    return intro, outro
+
 # ---------- render ----------
 def main():
     for s in SCENES:
@@ -225,7 +287,10 @@ def main():
             assert s[4] - s[3] <= 12.0, s[0]
     ensure_orig()
     os.makedirs("evidence", exist_ok=True)
-    meta, t_cursor, seg_files = [], 0.0, []
+    intro_seg, outro_seg = make_intro_outro()
+    meta = [{"id": "intro", "kind": "I", "chapter": "開頭", "start": 0.0,
+             "dur": INTRO_SECONDS, "claim": "名人訪談 · 喵解讀 品牌開頭（音樂）"}]
+    t_cursor, seg_files = INTRO_SECONDS, [intro_seg]
     chapters = []
     for s in SCENES:
         sid, kind, chapter = s[0], s[1], s[2]
@@ -240,7 +305,8 @@ def main():
             write_ass(sid, events)
             # card bg slow zoom + cat bottom-right (whole clip, no keying) + subs top
             vf = (f"[0:v]scale={W}:{H},fps=30[bg];"
-                  f"[2:v]scale=440:-2[cat];[bg][cat]overlay=W-w-90:610,ass={sid}.ass[v]")
+                  f"[2:v]crop=1080:1080:300:0,scale=680:680,fps=30[cat];"
+                  f"[bg][cat]overlay=1200:70,ass={sid}.ass[v]")
             run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", f"{sid}_card.jpg",
                  "-i", f"tts_{sid}.mp3", "-stream_loop", "-1", "-i", host_path(emo),
                  "-filter_complex", vf, "-map", "[v]", "-map", "1:a",
@@ -255,14 +321,15 @@ def main():
             events = [(0, total, "Src",
                        f"原音片段 · ORIGINAL AUDIO\\NCaitlin Long · Bitcoin Magazine Podcast · 2026 · {int(start//60):02d}:{int(start%60):02d}", 5)]
             for idx, (a, bb, tx) in enumerate(translations):
-                events.append((a, bb, "Sub", tx, 10))
+                events.append((a, bb, "SubOrig", tx, 10))
                 en = CLIP_EN.get(sid, [])
                 if idx < len(en):
                     events.append((a, bb, "SubEn", en[idx], 10))
             write_ass(sid, events)
-            clip = f"clip_{sid}.mp4"
-            src, ss = (clip, 0) if os.path.exists(clip) else ("orig.mp4", start)
-            run(["ffmpeg", "-y", "-v", "error", "-ss", str(ss), "-i", src,
+            clip = f"clips/{sid}.mp4"
+            src_args = (["-i", clip] if os.path.exists(clip)
+                        else ["-ss", str(start), "-i", "orig.mp4"])
+            run(["ffmpeg", "-y", "-v", "error"] + src_args + [
                  "-t", str(total),
                  "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,"
                         f"crop={W}:{H},ass={sid}.ass",
@@ -276,6 +343,11 @@ def main():
         seg_files.append(seg)
         t_cursor += dur(seg)
         print(sid, kind, chapter, round(dur(seg), 1), "cum", round(t_cursor, 1), flush=True)
+    meta.append({"id": "outro", "kind": "O", "chapter": "片尾",
+                 "start": round(t_cursor, 2), "dur": OUTRO_SECONDS,
+                 "claim": "感謝收看，請訂閱、按讚、分享，開啟小鈴鐺"})
+    seg_files.append(outro_seg)
+    t_cursor += OUTRO_SECONDS
     with open("list.txt", "w") as f:
         for seg in seg_files:
             f.write(f"file '{seg}'\n")
@@ -297,7 +369,7 @@ def main():
     total_dur = dur("long.mp4")
     desc_lines = [
         "「穩定幣約 3,000 億美元，傳統活期存款 5.7 兆美元。」Custodia Bank 創辦人兼執行長 Caitlin Long 在 Bitcoin Magazine Podcast 的最新訪談裡指出：把代幣化帶進銀行體系，可能是比穩定幣更大的故事。本片分享這場訪談：財政主導、財政部為什麼想推代幣化美元、聯準會的態度、社區銀行與大銀行的存款爭論、代幣化存款的規模，以及比特幣作為數位黃金的理由。數字逐項查核，無法查證的說法在片中明說。",
-        "", "📌 章節"]
+        "", "📌 章節", "0:00 開頭"]
     for t, ch in chapters:
         desc_lines.append(f"{int(t//60)}:{int(t%60):02d} {ch}")
     desc_lines += ["", "📚 原始訪談",

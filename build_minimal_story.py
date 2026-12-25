@@ -3046,7 +3046,14 @@ def main():
         open("story_metadata.txt", encoding="utf-8").read()
         if os.path.exists("story_metadata.txt") else ""
     )
+    # 字幕證據生產端（Mo 2026-12-25）：story_subs.ass 實際燒入
+    # 字幕產 subtitle_evidence.json 傳入 bundle，公開複核。
+    from media.subtitle_evidence import produce_for_bundle
+    _sub_path, _sub_reasons = produce_for_bundle(
+        "story_subs.ass", layout_preset="story_ass", pipeline="story")
     youtube_uploader.write_publish_bundle(
+        subtitle_evidence=_sub_path,
+        subtitle_gate_reasons=_sub_reasons,
         pipeline_type="story",
         main_video_path="story_main.mp4",
         short_video_path=short_video_path,

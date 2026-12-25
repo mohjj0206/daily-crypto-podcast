@@ -1,0 +1,1615 @@
+{
+ "episode_id": "bitdog-ep01",
+ "title": "8,000顆BTC丟進垃圾場？法院：不准挖！",
+ "formal": true,
+ "description": "一個男人說，他把8,000顆比特幣的私鑰紀錄丟進了市政府垃圾場。12年提案、機器狗巡邏、告上法院，最後法院說：不准挖。\n\n本集重點：2009年筆電挖礦、2013年丟錯硬碟、挖掘計畫與環境許可、2025年高等法院判決三個理由、上訴與放棄挖掘、Ceiniog Coin宣稱，以及私鑰備份教訓。\n\n數字口徑：8,000顆為James Howells的法院主張；2013年早期報導為7,500顆，法院未正式認定數量。2025年1月10日估值約617,196,902英鎊，幣價與估值會隨時間變動。\n\n畫面說明：標示「示意」的畫面為同類場景示意，非涉案硬碟、非Docksway垃圾場或本案法庭實拍；Newport、Cardiff、倫敦法院與Newport垃圾場照片為實景。各畫面作者與授權見畫面左上Credit，完整清單見製作紀錄。\n\n資料來源：\n[S1] Howells v Newport City Council [2025] EWHC 22 (Ch) 判決全文（BAILII） https://www.bailii.org/ew/cases/EWHC/Ch/2025/22.html\n[S2] Local Government Lawyer，2025-01-10，高等法院駁回與 8,000 BTC 估值 617,196,902 英鎊 https://localgovernmentlawyer.co.uk/litigation-and-enforcement/400-litigation-news/59612-high-court-dismisses-claim-against-council-over-hard-drive-containing-password-to-600m-bitcoin-wallet-dumped-at-landfill-site\n[S3] Hausfeld，High Court rejects £600 million crypto landfill recovery claim https://www.hausfeld.com/what-we-think/perspectives-blogs/waste-not-want-not-high-court-rejects-600-million-crypto-landfill-recovery-claim\n[S4] Wikipedia, Bitcoin buried in Newport landfill（彙整 BBC/Guardian/Wired/Fortune 等來源，僅作時間線交叉核對） https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill\n[S5] The Guardian 2013-11-27 原文轉載（GATA）7,500 顆、500,000 英鎊、4,000,000 英鎊、檸檬水與抽屜 https://gata.org/node/13306\n[S6] BBC 2021-01-14 線索經 Wikipedia 彙整：約 210,000,000 英鎊、25% 提案 https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill\n[S7] Gizmodo 2022 挖掘計畫：約 11,000,000 美元、110,000 噸、AI 分揀、Boston Dynamics 機器狗 https://gizmodo.com/bitcoin-landfill-crypto-boston-dynamics-1849327709\n[S8] The Block 2025-01-09，495,000,000 英鎊賠償主張與判決 https://www.theblock.co/news/regulation/2025-01-09-judge-throws-out-bitcoin-landfill-recovery-attempt-333812\n[S9] Local Government Lawyer 2025-03-19，上訴法院 2025-03-13 拒絕許可、歐洲人權法院意向 https://www.localgovernmentlawyer.co.uk/litigation-and-enforcement/400-litigation-news/60345-man-behind-legal-challenge-over-bitcoin-wallet-and-access-to-council-owned-landfill-site-says-fight-far-from-over-after-court-of-appeal-rebuff\n[S10] Wikipedia 彙整 2025-02 垃圾場關閉、2025-07 購地要約與 117,000 英鎊費用、2025-08 放棄 https://en.wikipedia.org/wiki/Bitcoin_buried_in_Newport_landfill\n[S11] OKX Orbit 轉述 2025-08-04 Howells 公開貼文：Ceiniog Coin 800,000,000,000 枚、25,000,000 英鎊以上說法 https://tr.okx.com/en/orbit/news/man-who-lost-8000-bitcoin-makes-a-shocking-move-51549740199968\n\n免責聲明：本集為公開資料整理與評論，不構成投資、法律或保管建議。Ceiniog Coin為Howells宣稱的新計畫，不代表持有人取得那8,000顆比特幣；私鑰未找回前，任何新代幣都不是提領憑證。自己保管資產前，請先確認備份、繼承與風險承擔方式。\n\n#比特幣 #Bitcoin #JamesHowells #Newport #私鑰 #冷錢包 #幣圈故事",
+ "tags": [
+  "比特幣",
+  "Bitcoin",
+  "James Howells",
+  "Newport",
+  "私鑰",
+  "硬碟",
+  "垃圾場",
+  "法院",
+  "冷錢包",
+  "幣圈故事"
+ ],
+ "publish": {
+  "title": "8,000顆BTC丟進垃圾場？法院：不准挖！",
+  "description_file": "ep01-description.txt",
+  "tags": [
+   "比特幣",
+   "Bitcoin",
+   "James Howells",
+   "Newport",
+   "私鑰",
+   "硬碟",
+   "垃圾場",
+   "法院",
+   "冷錢包",
+   "幣圈故事"
+  ]
+ },
+ "tts": {
+  "provider": "azure",
+  "voice": "zh-TW-YunJheNeural",
+  "rate_percent": 20,
+  "allow_fallback": false,
+  "cache_dir": ".tts_cache/bitdog",
+  "max_chars_per_request": 48
+ },
+ "host_clip_dir": "assets/vtuber_speaker_bound_clips",
+ "host_clip_pattern": "dog_solo_{name}.mp4",
+ "logo_image": null,
+ "audio": {
+  "loudnorm": true
+ },
+ "render": {
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "thumbnail": {
+  "background_image": "assets/bitdog/ep01_landfill.jpg",
+  "host_image": "assets/bitdog/host_frame.jpg",
+  "lines": [
+   {
+    "text": "8,000顆BTC"
+   },
+   {
+    "text": "丟進垃圾場？"
+   },
+   {
+    "text": "法院：不准挖！"
+   }
+  ],
+  "background_credit": "Credit: Robin Drayton / Wikimedia Commons (CC BY-SA 2.0)，Newport City Landfill Site實景"
+ },
+ "scenes": [
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "一個男人說，他把8,000顆比特幣的鑰匙，丟進了市政府的垃圾場。2025年1月10日，這批幣換算約617,196,902英鎊。可是法院的答案只有一句：不准挖。幣還在，鑰匙在垃圾底下，人站在門外，整整12年。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開場：最貴的垃圾袋｜主持播報",
+   "flame": "8,000顆BTC丟垃圾場！"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Illegal Dumping Stringer Reel.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d1/Illegal_Dumping_Stringer_Reel.webm/Illegal_Dumping_Stringer_Reel.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Bureau of Land Management / Wikimedia Commons (CC BY 2.0)",
+    "start": 25,
+    "end": 41.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Illegal_Dumping_Stringer_Reel.webm",
+    "author": "Bureau of Land Management Oregon and Washington",
+    "license": "CC BY 2.0",
+    "duration_sec": 120.1,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Illegal_Dumping_Stringer_Reel.webm"
+   },
+   "chunks": [
+    {
+     "narration": "先講清楚，丟掉的不是8,000顆實體金幣。比特幣記錄在區塊鏈上，硬碟裡存的是私鑰的紀錄。沒有私鑰，就不能簽署轉帳；找不回私鑰，帳本上看得到餘額，也動不了它。",
+     "subtitle": null
+    },
+    {
+     "narration": "這也是為什麼，故事裡真正被埋掉的，其實是一把看不見的鑰匙。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾傾倒示意；旁白說明丟的是私鑰紀錄而非實體幣｜來源 S1 S3",
+   "flame": "617,196,902英鎊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Computer Hard Drive - (Free to Use HD Stock Video Footage).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ad/Computer_Hard_Drive_-_%28Free_to_Use_HD_Stock_Video_Footage%29.webm/Computer_Hard_Drive_-_%28Free_to_Use_HD_Stock_Video_Footage%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Jeffrey Beach / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 20.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Computer_Hard_Drive_-_(Free_to_Use_HD_Stock_Video_Footage).webm",
+    "author": "Jeffrey Beach",
+    "license": "CC BY 3.0",
+    "duration_sec": 38.6,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Computer_Hard_Drive_-_%28Free_to_Use_HD_Stock_Video_Footage%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這就是整件事最荒謬的地方：財富沒有被燒掉，也沒有被偷走。它像一間上鎖的金庫，地址公開、金額公開，唯獨鑰匙被當成垃圾埋了起來。市議會說不能挖，法院最後也站在市議會那邊。",
+     "subtitle": null
+    },
+    {
+     "narration": "換句話說，財富還在原地，進門的方法卻被當成廢棄物處理掉了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "硬碟特寫示意，非涉案硬碟｜來源 S1",
+   "flame": "丟的不是幣，是鑰匙"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:George Street Bridge and the City Footbridge.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/George_Street_Bridge_and_the_City_Footbridge.jpg/1280px-George_Street_Bridge_and_the_City_Footbridge.jpg",
+    "credit": "Credit: WelshDave / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 20.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:George_Street_Bridge_and_the_City_Footbridge.jpg",
+    "author": "WelshDave",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 5184,
+    "height": 3456,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/George_Street_Bridge_and_the_City_Footbridge.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "主角叫James Howells，住在威爾斯Newport，是電腦工程師。對手不是黑客，也不是交易所，而是管理垃圾場的Newport市議會。一個人想挖回自己的鑰匙，一座城市要守住環境許可和公共安全。",
+     "subtitle": null
+    },
+    {
+     "narration": "這場對峙從一開始，就不是誰比較有錢，而是個人財產跟公共管理撞在一起。",
+     "subtitle": null
+    }
+   ],
+   "claim": "Newport River Usk 實景照片｜來源 S3 S4",
+   "flame": "小人物 vs 市議會"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "如果你也好奇，",
+     "subtitle": "如果你也好奇"
+    },
+    {
+     "narration": "一顆硬碟怎麼能把人困住12年，",
+     "subtitle": "1顆硬碟困住人12年"
+    },
+    {
+     "narration": "順手訂閱比特汪。",
+     "subtitle": "順手訂閱比特汪"
+    },
+    {
+     "narration": "我們不只講他有多慘，",
+     "subtitle": "我們不只講他有多慘"
+    },
+    {
+     "narration": "還要看法院為什麼說，",
+     "subtitle": "還要看法院為什麼說"
+    },
+    {
+     "narration": "連試挖的機會都不給。",
+     "subtitle": "連試挖機會都不給"
+    }
+   ],
+   "claim": "開場：最貴的垃圾袋｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Offices of DMA Design ⧸ Devil's Thumb Games, Boulder CO, late 1996-rQ3ZK0cBLCg.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Offices_of_DMA_Design_%E2%A7%B8_Devil%27s_Thumb_Games%2C_Boulder_CO%2C_late_1996-rQ3ZK0cBLCg.webm",
+    "credit": "示意 Credit: Grant Middleton / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 28.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Offices_of_DMA_Design_%E2%A7%B8_Devil%27s_Thumb_Games,_Boulder_CO,_late_1996-rQ3ZK0cBLCg.webm",
+    "author": "Grant Middleton",
+    "license": "CC BY 3.0",
+    "duration_sec": 75.0,
+    "width": 1424,
+    "height": 1072,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Offices_of_DMA_Design_%E2%A7%B8_Devil%27s_Thumb_Games%2C_Boulder_CO%2C_late_1996-rQ3ZK0cBLCg.webm"
+   },
+   "chunks": [
+    {
+     "narration": "時間回到2009年2月15日。Howells在法院文件裡說，他那天第一次在家執行比特幣軟體。當時比特幣剛誕生不久，沒有今天的礦場，也不需要整排專用機器，一台家用筆電就能參與挖礦。",
+     "subtitle": null
+    },
+    {
+     "narration": "那個年代挖礦更像實驗，很多人抱著好奇心試試看，沒想到會跟著自己十幾年。",
+     "subtitle": null
+    }
+   ],
+   "claim": "舊辦公室電腦示意2009在家挖礦環境，非本人住家｜來源 S1 S4",
+   "flame": "2009年2月15日"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:DREAM PC IN 2018! Intel Core i7-9700K (20181209).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/10/DREAM_PC_IN_2018%21_Intel_Core_i7-9700K_%2820181209%29.webm/DREAM_PC_IN_2018%21_Intel_Core_i7-9700K_%2820181209%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: EEC / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 47.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:DREAM_PC_IN_2018!_Intel_Core_i7-9700K_(20181209).webm",
+    "author": "EEC",
+    "license": "CC BY 3.0",
+    "duration_sec": 251.9,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/DREAM_PC_IN_2018%21_Intel_Core_i7-9700K_%2820181209%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他不是突然跟風的人。公開資料說，他13歲就開始組裝電腦，做過通訊系統相關工作，也接觸過加密技術。2008年12月，他開始自學比特幣；隔年2月，真的把筆電開下去挖。",
+     "subtitle": null
+    },
+    {
+     "narration": "他懂電腦、懂加密，卻沒有把備份這件小事，做到跟技術一樣可靠。",
+     "subtitle": null
+    }
+   ],
+   "claim": "組裝電腦示意｜來源 S4",
+   "flame": "13歲開始組電腦"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:CPU fan Thermalright Le Grand Macho RT functioning - 2018-05-20.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/CPU_fan_Thermalright_Le_Grand_Macho_RT_functioning_-_2018-05-20.webm/CPU_fan_Thermalright_Le_Grand_Macho_RT_functioning_-_2018-05-20.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Bretwa / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 22.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:CPU_fan_Thermalright_Le_Grand_Macho_RT_functioning_-_2018-05-20.webm",
+    "author": "Bretwa",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 70.5,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/CPU_fan_Thermalright_Le_Grand_Macho_RT_functioning_-_2018-05-20.webm"
+   },
+   "chunks": [
+    {
+     "narration": "早期挖礦聽起來浪漫，現實卻很吵、很熱。2013年的報導提到，他用Dell筆電挖礦，女友受不了機器又吵又熱，他後來停了下來。那時這些幣幾乎不值錢，沒人會想到要為它買保險箱。",
+     "subtitle": null
+    },
+    {
+     "narration": "當機器停下來，錢包檔案也就跟著被遺忘在硬碟角落，沒有人再打開它。",
+     "subtitle": null
+    }
+   ],
+   "claim": "電腦風扇運轉示意又吵又熱｜來源 S5",
+   "flame": "筆電熱到受不了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:How a Hard Drive Works - By Nick Parlante.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/How_a_Hard_Drive_Works_-_By_Nick_Parlante.webm/How_a_Hard_Drive_Works_-_By_Nick_Parlante.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Nick Parlante / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 60,
+    "end": 78.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:How_a_Hard_Drive_Works_-_By_Nick_Parlante.webm",
+    "author": "Nick Parlante",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 364.8,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/How_a_Hard_Drive_Works_-_By_Nick_Parlante.webm"
+   },
+   "chunks": [
+    {
+     "narration": "比特幣軟體在筆電裡建立了wallet.dat檔案，裡面有公鑰和私鑰。法院文件說，這是唯一能讓他存取比特幣的資訊。換句話說，真正值錢的不是那顆2.5吋硬碟，而是硬碟裡那串紀錄。",
+     "subtitle": null
+    },
+    {
+     "narration": "檔案名字看起來很普通，裡面裝的卻是能不能動用那批比特幣的全部權限。",
+     "subtitle": null
+    }
+   ],
+   "claim": "硬碟運作動畫示意wallet.dat存於硬碟｜來源 S1",
+   "flame": "wallet.dat"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:HD unmount (stopmotion).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/HD_unmount_%28stopmotion%29.webm/HD_unmount_%28stopmotion%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Cristef / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 18.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:HD_unmount_(stopmotion).webm",
+    "author": "Cristef",
+    "license": "CC BY 3.0",
+    "duration_sec": 41.1,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/HD_unmount_%28stopmotion%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2010年，筆電被打翻的檸檬水弄壞。Howells把機器拆開，有些零件賣掉或丟掉，硬碟卻留了下來，放進書桌抽屜。裡面除了錢包檔案，還有文件和家庭照片。",
+     "subtitle": null
+    },
+    {
+     "narration": "檸檬水弄壞的是筆電，真正危險的，是硬碟從此離開了每天會看到的位置。",
+     "subtitle": null
+    }
+   ],
+   "claim": "拆卸硬碟示意筆電損壞後保留硬碟｜來源 S5 S1",
+   "flame": "2010年，檸檬水打翻了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:The evolution of the desk by the harvard innovation lab.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e6/The_evolution_of_the_desk_by_the_harvard_innovation_lab.webm/The_evolution_of_the_desk_by_the_harvard_innovation_lab.webm.720p.vp9.webm",
+    "credit": "示意 Credit: designboom / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 26.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:The_evolution_of_the_desk_by_the_harvard_innovation_lab.webm",
+    "author": "designboom",
+    "license": "CC BY 3.0",
+    "duration_sec": 55.0,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/The_evolution_of_the_desk_by_the_harvard_innovation_lab.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這一放，就是3年。法院文件說，他偶爾會用USB連接線讀取硬碟，硬碟當時還能正常運作。最危險的不是硬碟壞掉，而是它看起來太普通，普通到跟一顆空白硬碟沒什麼兩樣。",
+     "subtitle": null
+    },
+    {
+     "narration": "抽屜是最容易讓人放心的假備份，看得到、摸得到，卻沒有第二份可以救命。",
+     "subtitle": null
+    }
+   ],
+   "claim": "書桌示意硬碟放抽屜｜來源 S1",
+   "flame": "抽屜裡躺了3年"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:(Yum-Cast) Our Daily Life! Let's clean and do the dishes!.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/%28Yum-Cast%29_Our_Daily_Life%21_Let%27s_clean_and_do_the_dishes%21.webm",
+    "credit": "示意 Credit: yum-cast / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 44.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:(Yum-Cast)_Our_Daily_Life!_Let%27s_clean_and_do_the_dishes!.webm",
+    "author": "윰댕(yum-cast)",
+    "license": "CC BY 3.0",
+    "duration_sec": 404.3,
+    "width": 640,
+    "height": 360,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/65/%28Yum-Cast%29_Our_Daily_Life%21_Let%27s_clean_and_do_the_dishes%21.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2013年8月4日，他清理住家辦公室，把不要的東西裝進兩個黑色垃圾袋。抽屜裡有兩顆硬碟，一顆是空白的，一顆存著私鑰。他想丟空白那顆，卻拿錯了。",
+     "subtitle": null
+    },
+    {
+     "narration": "大掃除最可怕的地方，就是你動手很快，腦袋卻以為自己已經檢查過了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "居家清理示意2013大掃除｜來源 S1",
+   "flame": "2013年8月4日"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Automated side loader operation.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/Automated_side_loader_operation.webm/Automated_side_loader_operation.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Z22 / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 19.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Automated_side_loader_operation.webm",
+    "author": "Z22",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 40.8,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Automated_side_loader_operation.webm"
+   },
+   "chunks": [
+    {
+     "narration": "法院文件記載，他請當時的伴侶隔天送去垃圾場，對方起初拒絕。他心想沒關係，明早再檢查一次。結果早上9點醒來，伴侶已經改變主意，把垃圾袋送到Docksway垃圾場。",
+     "subtitle": null
+    },
+    {
+     "narration": "一個晚上、一個改變主意的決定，就把挽回的機會一起送出了家門。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾桶被垃圾車收走示意袋子送往垃圾場｜來源 S1",
+   "flame": "他本來想隔天檢查"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Front loading garbage truck loading a dumpster.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Front_loading_garbage_truck_loading_a_dumpster.webm/Front_loading_garbage_truck_loading_a_dumpster.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: Grendelkhan / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 22.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Front_loading_garbage_truck_loading_a_dumpster.webm",
+    "author": "Grendelkhan",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 47.0,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Front_loading_garbage_truck_loading_a_dumpster.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這裡要公平一點：把袋子送出去的人，並不知道裡面有私鑰；真正拿錯硬碟的人，是Howells自己。後來外界常把責任推給伴侶，但法院文件呈現的，是一連串普通家庭日常疊成的意外。",
+     "subtitle": null
+    },
+    {
+     "narration": "這不是誰故意害誰，而是每個人都只做了當下看起來很普通的一步。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾倒入垃圾車示意硬碟進垃圾場｜來源 S1",
+   "flame": "硬碟進了垃圾場"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin Explained - a video explaining the decentralized digital cryptocurrency Bitcoin.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bitcoin_Explained_-_a_video_explaining_the_decentralized_digital_cryptocurrency_Bitcoin.webm",
+    "credit": "示意 Credit: Duncan Elms / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 30,
+    "end": 51.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_Explained_-_a_video_explaining_the_decentralized_digital_cryptocurrency_Bitcoin.webm",
+    "author": "Duncan Elms",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 204.7,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Bitcoin_Explained_-_a_video_explaining_the_decentralized_digital_cryptocurrency_Bitcoin.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2013年10月到11月，比特幣價格急漲。Howells這才回頭檢查，發現留在家裡的是空白硬碟。2013年11月27日的報導說，他丟棄時那批幣約值500,000英鎊，報導當下已超過4,000,000英鎊。",
+     "subtitle": null
+    },
+    {
+     "narration": "價格一漲，原本像廢鐵的硬碟，突然變成讓人睡不著的東西。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意2013幣價上漲背景｜來源 S5",
+   "flame": "幣價突然醒了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Malta - Naxxar - Maghtab Landfill v 01 ies.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8d/Malta_-_Naxxar_-_Maghtab_Landfill_v_01_ies.webm/Malta_-_Naxxar_-_Maghtab_Landfill_v_01_ies.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Frank Vincentz / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 10,
+    "end": 25.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Malta_-_Naxxar_-_Maghtab_Landfill_v_01_ies.webm",
+    "author": "Frank Vincentz",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 138.2,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Malta_-_Naxxar_-_Maghtab_Landfill_v_01_ies.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他跑去垃圾場，工作人員告訴他，硬碟可能埋在約4英尺深的垃圾底下，範圍大約一個足球場。聽到這裡，正常人大概會放棄。但幣價每漲一次，放棄就變得更難。",
+     "subtitle": null
+    },
+    {
+     "narration": "範圍聽起來不大，真的要一寸一寸翻，卻是完全不同的工程。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾場挖土機示意範圍規模，非Docksway｜來源 S5",
+   "flame": "約1個足球場大小"
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "先處理數字爭議。2013年早期報導寫7,500顆；2022年之後的報導和2024年法院主張，寫8,000顆。法院審理時是先假設他的說法成立，沒有正式認定到底有幾顆。本集用8,000顆，是他的法院主張。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第二章：2013年，丟錯的那一晚｜主持播報",
+   "flame": "7,500還是8,000？"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Newport Civic Centre panorama.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Newport_Civic_Centre_panorama.jpg/1280px-Newport_Civic_Centre_panorama.jpg",
+    "credit": "Credit: Fæ / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 16.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Newport_Civic_Centre_panorama.jpg",
+    "author": "Fæ",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 3092,
+    "height": 1665,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Newport_Civic_Centre_panorama.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "2013年11月25日，他第一次和市議會代表見面，談能不能進場找硬碟。答案沒有變成挖掘許可。之後他反覆提出請求，市議會大多拒絕或不予理會，他開始找投資人和專家。",
+     "subtitle": null
+    },
+    {
+     "narration": "第一次見面沒有結果，後面十幾年，他幾乎都在重複同一個請求。",
+     "subtitle": null
+    }
+   ],
+   "claim": "Newport市政中心實景照片，市議會會面背景｜來源 S1",
+   "flame": "2013年11月25日"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Scavenging on Solomon Islands Ranadi Landfill (3).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Scavenging_on_Solomon_Islands_Ranadi_Landfill_%283%29.webm/Scavenging_on_Solomon_Islands_Ranadi_Landfill_%283%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Vincent M. E. Verheyen / Wikimedia Commons (CC BY 3.0)",
+    "start": 2,
+    "end": 20.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Scavenging_on_Solomon_Islands_Ranadi_Landfill_(3).webm",
+    "author": "Vincent M. E. Verheyen",
+    "license": "CC BY 3.0",
+    "duration_sec": 22.3,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Scavenging_on_Solomon_Islands_Ranadi_Landfill_%283%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "市議會的理由不是一句不想幫忙。垃圾場有甲烷等氣體、石綿、有害物質和毒性滲濾液，開挖還可能引發火災、地面移動，威脅員工和附近居民。垃圾場不是空地，挖錯地方，代價由整座城市承擔。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾場人員暴露環境示意危害，非Docksway｜來源 S4 S1",
+   "flame": "甲烷、石綿、毒性滲濾液"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Typewriter Optima M12 - typing.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/Typewriter_Optima_M12_-_typing.webm/Typewriter_Optima_M12_-_typing.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sounds of Changes / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 18.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Typewriter_Optima_M12_-_typing.webm",
+    "author": "Sounds of Changes",
+    "license": "CC BY 3.0",
+    "duration_sec": 31.2,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/53/Typewriter_Optima_M12_-_typing.webm"
+   },
+   "chunks": [
+    {
+     "narration": "更現實的是許可。Docksway由威爾斯自然資源局核發的環境許可營運，現有許可不包含開挖垃圾場。市議會若要授權挖掘，得先申請新許可；它拒絕這樣做。",
+     "subtitle": null
+    },
+    {
+     "narration": "許可這道牆看不見，卻比垃圾山本身還要難翻過去。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件打字示意環境許可｜來源 S1",
+   "flame": "環境許可不准挖"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:What is Bitcoin?.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/70/What_is_Bitcoin%3F.webm/What_is_Bitcoin%3F.webm.720p.vp9.webm",
+    "credit": "示意 Credit: weusecoins / Wikimedia Commons (CC BY 3.0)",
+    "start": 20,
+    "end": 42.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:What_is_Bitcoin%3F.webm",
+    "author": "https://www.youtube.com/user/weusecoins",
+    "license": "CC BY 3.0",
+    "duration_sec": 103.8,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/What_is_Bitcoin%3F.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2021年1月，媒體估計這批比特幣約值210,000,000英鎊。Howells提出把25%分給市議會，報導中的金額約52,500,000英鎊，希望用於Newport居民。市議會還是拒絕，理由仍是許可不允許開挖。",
+     "subtitle": null
+    },
+    {
+     "narration": "金額越大，市議會越不可能只靠一句好心就點頭放行。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意2021估值背景｜來源 S4 S6",
+   "flame": "2021年：約210,000,000英鎊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:The possibility of automated waste sorting – Selective collection waste sorting line (SIGMA S.A.).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/92/The_possibility_of_automated_waste_sorting_%E2%80%93_Selective_collection_waste_sorting_line_%28SIGMA_S.A.%29.webm/The_possibility_of_automated_waste_sorting_%E2%80%93_Selective_collection_waste_sorting_line_%28SIGMA_S.A.%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sigma S.A. / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 27.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:The_possibility_of_automated_waste_sorting_%E2%80%93_Selective_collection_waste_sorting_line_(SIGMA_S.A.).webm",
+    "author": "Sigma S.A.",
+    "license": "CC BY 3.0",
+    "duration_sec": 108.1,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/The_possibility_of_automated_waste_sorting_%E2%80%93_Selective_collection_waste_sorting_line_%28SIGMA_S.A.%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他的計畫也從自己找，升級成工業工程。早期版本預算約5,000,000英鎊，預計9到12個月，還有避險基金願意出資並分取收益。聽起來像尋寶，實際上是在垃圾山裡做考古。",
+     "subtitle": null
+    },
+    {
+     "narration": "計畫寫得越完整，越像在證明這件事根本不是一個人能完成的。",
+     "subtitle": null
+    }
+   ],
+   "claim": "輸送帶分揀線示意挖掘篩選計畫｜來源 S4",
+   "flame": "5,000,000英鎊挖掘預算"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Robot arm R1 operation of the autonomous laboratory for the accelerated synthesis of novel materials (handling powders and slurries in the sample preparation station).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0f/Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_%28handling_powders_and_slurries_in_the_sample_preparation_station%29.webm/Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_%28handling_powders_and_slurries_in_the_sample_preparation_station%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Szymanski et al. / Wikimedia Commons (CC BY 4.0)",
+    "start": 5,
+    "end": 24.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_(handling_powders_and_slurries_in_the_sample_preparation_station).webm",
+    "author": "Authors of the study: Nathan J. Szymanski, Bernardus Rendy, Yuxing Fei, Rishi E.",
+    "license": "CC BY 4.0",
+    "duration_sec": 48.4,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Robot_arm_R1_operation_of_the_autonomous_laboratory_for_the_accelerated_synthesis_of_novel_materials_%28handling_powders_and_slurries_in_the_sample_preparation_station%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2022年，計畫再升級：無人機測繪、人工智慧機械臂掃描分類、環境團隊，還有Boston Dynamics機器狗負責巡邏保安。預算提高到10,000,000到11,000,000英鎊。",
+     "subtitle": null
+    },
+    {
+     "narration": "設備越先進，越凸顯問題不在找不到，而在根本不能進去找。",
+     "subtitle": null
+    }
+   ],
+   "claim": "機械臂示意AI分揀臂，非垃圾場實拍｜來源 S4 S7",
+   "flame": "AI機械臂掃垃圾"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:349764-LS3 in action along side 3-3 Marines.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/349764-LS3_in_action_along_side_3-3_Marines.webm/349764-LS3_in_action_along_side_3-3_Marines.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sgt. William Holdaway / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 36.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:349764-LS3_in_action_along_side_3-3_Marines.webm",
+    "author": "Sgt. William Holdaway",
+    "license": "Public domain",
+    "duration_sec": 154.2,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/349764-LS3_in_action_along_side_3-3_Marines.webm"
+   },
+   "chunks": [
+    {
+     "narration": "團隊名單也很誇張。公開資料說，他找了8名垃圾場挖掘專家，還有一名曾協助太空梭Columbia號事故資料救援的顧問。為了找一顆2.5吋硬碟，陣容像要打撈沉船。",
+     "subtitle": null
+    },
+    {
+     "narration": "陣容越豪華，越像一場為了鑰匙辦的打撈行動。",
+     "subtitle": null
+    }
+   ],
+   "claim": "四足機器狗示意巡邏機器狗，非Spot實拍｜來源 S4",
+   "flame": "連機器狗都來了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Roll-Packer Wertstoff-Center der AWB, Köln-Ossendorf.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Roll-Packer_Wertstoff-Center_der_AWB%2C_K%C3%B6ln-Ossendorf.webm/Roll-Packer_Wertstoff-Center_der_AWB%2C_K%C3%B6ln-Ossendorf.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Raimond Spekking / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 23.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Roll-Packer_Wertstoff-Center_der_AWB,_K%C3%B6ln-Ossendorf.webm",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 52.4,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Roll-Packer_Wertstoff-Center_der_AWB%2C_K%C3%B6ln-Ossendorf.webm"
+   },
+   "chunks": [
+    {
+     "narration": "既有計畫報導提到，要用輸送帶和人工智慧掃描篩過110,000噸垃圾，工程約3年。法院文件則說，整個垃圾場約有350,000噸垃圾，每年再增加50,000噸，而且垃圾會覆土壓實。",
+     "subtitle": null
+    },
+    {
+     "narration": "垃圾不是靜靜躺著，它被壓實、覆土，位置早就跟當年不一樣了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "壓實機壓碎廢棄物示意垃圾壓實｜來源 S7 S1",
+   "flame": "110,000噸垃圾"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Newport City Landfill Site - geograph.org.uk - 471790.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Newport_City_Landfill_Site_-_geograph.org.uk_-_471790.jpg",
+    "credit": "Credit: Robin Drayton / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 0,
+    "end": 19.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Newport_City_Landfill_Site_-_geograph.org.uk_-_471790.jpg",
+    "author": "Robin Drayton",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": null,
+    "width": 512,
+    "height": 384,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Newport_City_Landfill_Site_-_geograph.org.uk_-_471790.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "他也不是完全瞎挖。前垃圾場經理指出，硬碟可能在名為Cell 2的區段，那裡埋的是2013年8月到11月的垃圾，約15,000噸。範圍縮小了，但15,000噸跟一顆硬碟相比，仍然是海底撈針。",
+     "subtitle": null
+    },
+    {
+     "narration": "範圍縮小是好消息，但距離真的挖到，還差了十萬八千里。",
+     "subtitle": null
+    }
+   ],
+   "claim": "Newport市垃圾場實景照片；Cell 2位置為示意說明，照片未標示區段｜來源 S4",
+   "flame": "Cell 2：15,000噸區段"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Defective hard drive.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/12/Defective_hard_drive.webm/Defective_hard_drive.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Smial / Wikimedia Commons (FAL)",
+    "start": 5,
+    "end": 25.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Defective_hard_drive.webm",
+    "author": "Smial ( talk )",
+    "license": "FAL",
+    "duration_sec": 60.8,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Defective_hard_drive.webm"
+   },
+   "chunks": [
+    {
+     "narration": "就算找到，還有第二道難關：硬碟在高壓、潮濕、腐蝕環境裡埋了十多年，資料還讀不讀得出來？Howells認為保護外殼和碟片塗層可能讓資料存活；市議會在2023年1月22日說，找回且可讀的機會極其渺茫。",
+     "subtitle": null
+    },
+    {
+     "narration": "找到硬碟只是第一步，讀不讀得出來，是另一場賭局。",
+     "subtitle": null
+    }
+   ],
+   "claim": "故障硬碟示意埋藏後可讀性疑問，非涉案硬碟｜來源 S4",
+   "flame": "找得到，還讀得出來嗎？"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Playing with harddisk.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/Playing_with_harddisk.webm/Playing_with_harddisk.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Daniel W / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 36.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Playing_with_harddisk.webm",
+    "author": "Daniel W",
+    "license": "CC BY 3.0",
+    "duration_sec": 107.7,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Playing_with_harddisk.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Howells在2022年估計，若找到硬碟且玻璃碟片完整，找回比特幣的機會有80%到90%。但請注意，這是他的估計，不是法院認定。市議會和廢棄物專家看的是另一面：壓實、腐蝕、氣體和滲濾液，早就可能把資料毀掉。雙方爭的不只是能不能挖，還有挖出來到底剩什麼。",
+     "subtitle": null
+    },
+    {
+     "narration": "兩邊講的其實是同一件事，只是信心完全站在相反方向。",
+     "subtitle": null
+    }
+   ],
+   "claim": "打開硬碟碟片示意資料救援｜來源 S4",
+   "flame": "他估計成功率80%到90%"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Cardiff Crown Court.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Cardiff_Crown_Court.JPG/1280px-Cardiff_Crown_Court.JPG",
+    "credit": "示意 Credit: Ham / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 19.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cardiff_Crown_Court.JPG",
+    "author": "Ham",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 4022,
+    "height": 3216,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Cardiff_Crown_Court.JPG"
+   },
+   "chunks": [
+    {
+     "narration": "2023年9月6日，他的法律團隊公開表示要提告，當時求償金額寫446,000,000英鎊。2024年5月17日，他正式起訴，要求法院宣告硬碟歸他、命令市議會交出或准許挖掘，否則賠償。",
+     "subtitle": null
+    },
+    {
+     "narration": "走進法院，代表他已經不指望靠拜託和提案解決問題了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "Cardiff法院建築實景照片，提告背景示意｜來源 S4 S1",
+   "flame": "2024年5月17日提告"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Courtroom in Edinburgh Sheriff Court (2892867378).jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Courtroom_in_Edinburgh_Sheriff_Court_%282892867378%29.jpg/1280px-Courtroom_in_Edinburgh_Sheriff_Court_%282892867378%29.jpg",
+    "credit": "示意 Credit: Jonathan Riddell / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 0,
+    "end": 17.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Courtroom_in_Edinburgh_Sheriff_Court_(2892867378).jpg",
+    "author": "Jonathan Riddell",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": null,
+    "width": 2592,
+    "height": 1944,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Courtroom_in_Edinburgh_Sheriff_Court_%282892867378%29.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "後來賠償主張約495,000,000英鎊。2024年12月3日，高等法院在Cardiff開庭。市議會要求直接駁回，理由很簡單：就算他說的全是真的，法律上也贏不了。",
+     "subtitle": null
+    },
+    {
+     "narration": "市議會的打法很直接：不用爭事實，先說法律根本不站在你那邊。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭內部示意，非本案法庭｜來源 S8 S1",
+   "flame": "求償495,000,000英鎊"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Beverley Guildhall Courtroom.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Beverley_Guildhall_Courtroom.jpg/1280px-Beverley_Guildhall_Courtroom.jpg",
+    "credit": "示意 Credit: Michael D Beckwith / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 16.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Beverley_Guildhall_Courtroom.jpg",
+    "author": "Michael D Beckwith",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 8687,
+    "height": 5791,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Beverley_Guildhall_Courtroom.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "2025年1月9日，法官Keyser KC作出判決：訴狀沒有合理依據，就算進入完整審判，也沒有現實的勝訴機會。12年的挖掘夢，在正式審判開始前就被法院關門。",
+     "subtitle": null
+    },
+    {
+     "narration": "判決來得很快，快到連完整審判的門都沒有打開。",
+     "subtitle": null
+    }
+   ],
+   "claim": "法庭內部示意判決宣讀；非判決文件截圖｜來源 S1 S2",
+   "flame": "2025年1月9日判決"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Olivetti Lettera 22 - typing a document using tab stops.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/48/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm.480p.vp9.webm",
+    "credit": "示意 Credit: IIVQ / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 22.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm",
+    "author": "IIVQ",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 55.4,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第一個理由來自1974年《污染防治法》。法律規定，任何人使用廢棄物處理設施時交付給主管機關的東西，屬於該機關，並可由它處置。硬碟一送進垃圾場，法律上就成了市議會的財產。",
+     "subtitle": null
+    },
+    {
+     "narration": "法律先把硬碟的身分定下來，後面的故事就很難翻盤了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "文件打字示意1974年法律條文｜來源 S1",
+   "flame": "1974年法律說了算"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Handwriting Minuscule Alphabet.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/43/Handwriting_Minuscule_Alphabet.webm/Handwriting_Minuscule_Alphabet.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Peter Unbehauen / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 45.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Handwriting_Minuscule_Alphabet.webm",
+    "author": "Peter Unbehauen",
+    "license": "CC BY 3.0",
+    "duration_sec": 271.9,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Handwriting_Minuscule_Alphabet.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第二個理由更關鍵。法官說，比特幣不在硬碟裡，也不在垃圾場裡。硬碟裡最多只有私鑰的數位紀錄。市議會也承認，它不擁有那些比特幣；它擁有的是那顆硬碟。",
+     "subtitle": null
+    },
+    {
+     "narration": "這句話把幣、硬碟、鑰匙三件事，分得清清楚楚。",
+     "subtitle": null
+    }
+   ],
+   "claim": "手寫紀錄示意私鑰紀錄｜來源 S1 S3",
+   "flame": "比特幣不在硬碟裡"
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "這句話聽起來像文字遊戲，卻是整案核心：你可以是比特幣的主人，卻沒有權利闖進別人的土地，挖別人的財產，只為了拿回你的鑰匙。所有權和控制權，在這裡被硬生生拆開。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第四章：告上法院｜主持播報",
+   "flame": "擁有幣，卻拿不到鑰匙"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Volautomatische kalender.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/21/Volautomatische_kalender.webm/Volautomatische_kalender.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Polygoon Hollands Nieuws / Wikimedia Commons (Public domain)",
+    "start": 10,
+    "end": 27.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Volautomatische_kalender.webm",
+    "author": "Polygoon Hollands Nieuws (producent) / Nederlands Instituut voor Beeld en Geluid",
+    "license": "Public domain",
+    "duration_sec": 87.4,
+    "width": 768,
+    "height": 576,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Volautomatische_kalender.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第三個理由是時間。他2013年11月就知道關鍵事實，卻到2024年5月才提告。法官認為，相關信託主張受6年時效限制，早就逾期。等幣價漲到夠大才告，法律不會因此重新計時。",
+     "subtitle": null
+    },
+    {
+     "narration": "時間在這裡不是背景，而是直接決定勝負的武器。",
+     "subtitle": null
+    }
+   ],
+   "claim": "日曆翻頁示意6年時效｜來源 S1",
+   "flame": "6年時效早就過了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:City Timelapse - Free video.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/City_Timelapse_-_Free_video.webm/City_Timelapse_-_Free_video.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Free Videos / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 21.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:City_Timelapse_-_Free_video.webm",
+    "author": "Free Videos",
+    "license": "CC BY 3.0",
+    "duration_sec": 35.3,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/City_Timelapse_-_Free_video.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他還提出，若找回私鑰，願意把比特幣價值的10%給Newport社區。法官說，這不能迫使市議會接受，也不是非得完整審判的理由。沒有法律上站得住的請求，慷慨的分配方案也救不了案件。",
+     "subtitle": null
+    },
+    {
+     "narration": "願意分錢是誠意，但誠意不能代替法律上的權利。",
+     "subtitle": null
+    }
+   ],
+   "claim": "城市示意Newport社區，非Newport實景｜來源 S1 S3",
+   "flame": "分10%給Newport，也沒用"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Majestic Residence Signature Villa Under Construction.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b8/Majestic_Residence_Signature_Villa_Under_Construction.webm/Majestic_Residence_Signature_Villa_Under_Construction.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Designer Mario Kleff / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 29.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Majestic_Residence_Signature_Villa_Under_Construction.webm",
+    "author": "Designer Mario Kleff",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 77.2,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Majestic_Residence_Signature_Villa_Under_Construction.webm"
+   },
+   "chunks": [
+    {
+     "narration": "判決最後特別提到市議會的實質顧慮：違反許可、有害物質外洩、地面移動、員工與居民健康風險，以及挖掘期間無法正常處理全市垃圾。法官沒有判定這些風險必然發生，但認為市議會並非只靠法律權利硬擋。",
+     "subtitle": null
+    },
+    {
+     "narration": "法官的意思很清楚：市議會的擔心，不是隨便找的藉口。",
+     "subtitle": null
+    }
+   ],
+   "claim": "住宅示意垃圾場附近居民｜來源 S1",
+   "flame": "法院也替居民說話"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:2017 Royal Courts of Justice 02.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/2017_Royal_Courts_of_Justice_02.jpg/1280px-2017_Royal_Courts_of_Justice_02.jpg",
+    "credit": "Credit: Jordiferrer / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 18.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:2017_Royal_Courts_of_Justice_02.jpg",
+    "author": "Jordiferrer",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 2592,
+    "height": 1944,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/2017_Royal_Courts_of_Justice_02.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "他申請上訴。2025年3月13日，上訴法院法官Nugee拒絕許可，認為上訴沒有現實勝訴機會，也沒有其他必須審理的理由。他公開表示下一步要去歐洲人權法院，但公開報導未見判決結果。",
+     "subtitle": null
+    },
+    {
+     "narration": "上訴被拒之後，能走的路一條一條變少了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "倫敦Royal Courts of Justice實景照片，上訴背景｜來源 S9",
+   "flame": "2025年3月13日上訴被拒"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Raybot solar panel cleaning robot making a turn -CES2015.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6a/Raybot_solar_panel_cleaning_robot_making_a_turn_-CES2015.webm/Raybot_solar_panel_cleaning_robot_making_a_turn_-CES2015.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sam Swett / Wikimedia Commons (CC BY 3.0)",
+    "start": 1,
+    "end": 16.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Raybot_solar_panel_cleaning_robot_making_a_turn_-CES2015.webm",
+    "author": "Sam Swett",
+    "license": "CC BY 3.0",
+    "duration_sec": 20.4,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Raybot_solar_panel_cleaning_robot_making_a_turn_-CES2015.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2025年2月，市議會表示Docksway垃圾場將關閉，部分土地規劃太陽能設施。Howells改想買下垃圾場或他認為埋著硬碟的區段，繞過挖掘許可爭議。",
+     "subtitle": null
+    }
+   ],
+   "claim": "太陽能板示意垃圾場關閉後太陽能規劃｜來源 S4 S10",
+   "flame": "垃圾場要關閉了"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Newport Civic Centre main entrance.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Newport_Civic_Centre_main_entrance.jpg/1280px-Newport_Civic_Centre_main_entrance.jpg",
+    "credit": "Credit: Fæ / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 20.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Newport_Civic_Centre_main_entrance.jpg",
+    "author": "Fæ",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 3648,
+    "height": 2736,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Newport_Civic_Centre_main_entrance.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "買地金額的公開報導並不一致，有寫2,500,000英鎊，也有寫25,000,000英鎊以上，可能混入後續環境維護承諾，本集不把任何一個當定案。市議會則指出，他還欠約117,000英鎊訴訟費用。",
+     "subtitle": null
+    },
+    {
+     "narration": "費用和買地金額攪在一起，讓結局更像一筆算不清的帳。",
+     "subtitle": null
+    }
+   ],
+   "claim": "Newport市政中心實景照片，訴訟費爭議背景｜來源 S10 S11",
+   "flame": "117,000英鎊訴訟費"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Scrolling on phone.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Scrolling_on_phone.jpg",
+    "credit": "示意 Credit: Japanexperterna.se / Wikimedia Commons (CC BY-SA)",
+    "start": 0,
+    "end": 18,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Scrolling_on_phone.jpg",
+    "author": "Japanexperterna.se",
+    "license": "CC BY-SA",
+    "width": 1024,
+    "height": 576
+   },
+   "chunks": [
+    {
+     "narration": "2025年8月，他宣布不再購買垃圾場、不再挖掘，也不再和市議會談判。12年後，他放棄的是實體搜尋，不是放棄宣稱自己擁有那批比特幣。",
+     "subtitle": null
+    },
+    {
+     "narration": "放棄挖掘不等於放棄宣稱，這兩件事他分得很清楚。",
+     "subtitle": null
+    }
+   ],
+   "claim": "滑手機看消息示意公開宣布放棄挖掘，非本人畫面｜來源 S10 S11",
+   "flame": "2025年8月：不再挖了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Bitcoin.webm/Bitcoin.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Simpleshow Japan / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 42.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin.webm",
+    "author": "Simpleshow Japan",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 162.0,
+    "width": 854,
+    "height": 480,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Bitcoin.webm"
+   },
+   "chunks": [
+    {
+     "narration": "他的新計畫叫Ceiniog Coin，宣稱發行800,000,000,000枚代幣，對應8,000顆比特幣的每一個最小單位。可是新代幣不會變出私鑰，也不會讓持有人取得那8,000顆比特幣。這一點，觀眾必須分清楚。",
+     "subtitle": null
+    },
+    {
+     "narration": "新代幣講的是故事，私鑰講的是控制權，兩者不能混為一談。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意Ceiniog Coin宣稱，非該代幣畫面｜來源 S11",
+   "flame": "800,000,000,000枚新代幣？"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "講到這裡，",
+     "subtitle": "講到這裡"
+    },
+    {
+     "narration": "如果你開始檢查自己的備份，",
+     "subtitle": "如果你開始檢查備份"
+    },
+    {
+     "narration": "這集就值得了。",
+     "subtitle": "這集就值得了"
+    },
+    {
+     "narration": "順手訂閱比特汪，",
+     "subtitle": "順手訂閱比特汪"
+    },
+    {
+     "narration": "下一集我們繼續拆那些看似離譜、",
+     "subtitle": "下1集繼續看離譜故事"
+    },
+    {
+     "narration": "其實每天都可能發生的加密事故。",
+     "subtitle": "其實每天都可能發生的加密事故"
+    }
+   ],
+   "claim": "第六章：這件事真正教我們什麼｜主持播報"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Australian Made CMI H2D Home Safe.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Australian_Made_CMI_H2D_Home_Safe.JPG/1280px-Australian_Made_CMI_H2D_Home_Safe.JPG",
+    "credit": "示意 Credit: Binarysequence / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 15.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Australian_Made_CMI_H2D_Home_Safe.JPG",
+    "author": "Binarysequence",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 2619,
+    "height": 2159,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Australian_Made_CMI_H2D_Home_Safe.JPG"
+   },
+   "chunks": [
+    {
+     "narration": "第一個教訓：私鑰不是密碼提示，而是控制權本身。銀行密碼忘了，可以驗證身分重設；比特幣私鑰丟了，沒有客服能幫你開門。自己保管資產，自由和責任是同一件事。",
+     "subtitle": null
+    },
+    {
+     "narration": "記住這一點，就不會把私鑰當成可以隨便放的密碼。",
+     "subtitle": null
+    }
+   ],
+   "claim": "保險箱示意私鑰備份保管｜來源 S1",
+   "flame": "私鑰就是控制權"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Over 1 Petabyte TrueNAS Core 45 Drives Storinator XL60 Storage Solution.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cf/Over_1_Petabyte_TrueNAS_Core_45_Drives_Storinator_XL60_Storage_Solution.webm/Over_1_Petabyte_TrueNAS_Core_45_Drives_Storinator_XL60_Storage_Solution.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Lawrence Systems / Wikimedia Commons (CC BY 3.0)",
+    "start": 60,
+    "end": 79.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Over_1_Petabyte_TrueNAS_Core_45_Drives_Storinator_XL60_Storage_Solution.webm",
+    "author": "Lawrence Systems",
+    "license": "CC BY 3.0",
+    "duration_sec": 549.2,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Over_1_Petabyte_TrueNAS_Core_45_Drives_Storinator_XL60_Storage_Solution.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第二個教訓：備份不能只有一份，也不能和原件放在同一個地方。Howells的問題不是完全沒保存，而是唯一紀錄跟著一顆普通硬碟進了抽屜。重要備份要分開存放，並定期確認自己真的找得到、讀得懂。",
+     "subtitle": null
+    },
+    {
+     "narration": "備份的重點不是有沒有存，而是出事那天還拿不拿得回來。",
+     "subtitle": null
+    }
+   ],
+   "claim": "儲存設備示意備份分開存放概念｜來源 無（教訓段）",
+   "flame": "備份不能只有1份"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:B-roll of Wikimedia Foundation servers at CyrusOne in Carrollton, Texas - photographed in 2015.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wikimedia Foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 120,
+    "end": 138.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton,_Texas_-_photographed_in_2015.webm",
+    "author": "Wikimedia Foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 1439.5,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm"
+   },
+   "chunks": [
+    {
+     "narration": "第三個教訓：託管和自管各有風險。放在交易所，要承擔平台倒閉、凍結或被駭的風險；自己保管，要承擔遺失、損壞和繼承安排的風險。重點不是哪邊絕對安全，而是你知不知道風險由誰承擔。",
+     "subtitle": null
+    },
+    {
+     "narration": "先想清楚風險在誰手上，再決定資產要放在哪裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "伺服器機房示意託管與自管風險｜來源 無（教訓段）",
+   "flame": "託管不是免費保險"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:What's Inside This Decommissioned Data Center-.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5e/What%27s_Inside_This_Decommissioned_Data_Center-.webm/What%27s_Inside_This_Decommissioned_Data_Center-.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Lawrence Systems / Wikimedia Commons (CC BY 3.0)",
+    "start": 180,
+    "end": 201.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:What%27s_Inside_This_Decommissioned_Data_Center-.webm",
+    "author": "Lawrence Systems",
+    "license": "CC BY 3.0",
+    "duration_sec": 547,
+    "width": 1280,
+    "height": 720
+   },
+   "chunks": [
+    {
+     "narration": "對比特幣本身，這批幣仍記錄在區塊鏈上，只是長期無法移動。它們不會因為法院判決消失，也不會自動回到市場。至於對價格的實際影響，沒有人能只靠這一案精確量化，不能亂講。",
+     "subtitle": null
+    },
+    {
+     "narration": "幣不會消失，但也不能用，這正是這案子最諷刺的地方。",
+     "subtitle": null
+    }
+   ],
+   "claim": "資料中心機房示意區塊鏈紀錄仍在，非比特幣節點實拍｜來源 S1",
+   "flame": "幣還在，市場卻用不了"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Ever-moving city.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/63/Ever-moving_city.webm/Ever-moving_city.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sergey Fomkin / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 30,
+    "end": 48.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Ever-moving_city.webm",
+    "author": "Sergey Fomkin",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 220.1,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/63/Ever-moving_city.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這案子也暴露法律的縫隙：數位資產可以屬於你，承載鑰匙的實體卻屬於別人；環境法規保護的是整座城市，不會因為垃圾裡有寶藏就自動讓路。科技把財產變成資訊，法律仍要處理土地、垃圾和鄰居。",
+     "subtitle": null
+    },
+    {
+     "narration": "法律處理的是土地和鄰居，科技處理的是資訊和鑰匙。",
+     "subtitle": null
+    }
+   ],
+   "claim": "城市示意法律須處理土地與鄰居｜來源 S1 S3",
+   "flame": "法律跟不上鑰匙？"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Bitcoin daily price chart.png",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Bitcoin_daily_price_chart.png",
+    "credit": "Credit: Fabo.Hax / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 0,
+    "end": 25.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_daily_price_chart.png",
+    "author": "Fabo.Hax",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": null,
+    "width": 1919,
+    "height": 924,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Bitcoin_daily_price_chart.png"
+   },
+   "chunks": [
+    {
+     "narration": "回頭看估值變化，就知道他為什麼停不下來：丟棄時約500,000英鎊，2013年11月報導已超過4,000,000英鎊，2021年約210,000,000英鎊，2025年1月10日約617,196,902英鎊。垃圾沒變，價格把每一次拒絕都放大了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣價格圖表證據幕，估值變化背景｜來源 S5 S4 S2",
+   "flame": "500,000 → 617,196,902英鎊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Komatsu PC450LC-8 2012.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Komatsu_PC450LC-8_2012.webm/Komatsu_PC450LC-8_2012.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Lupher - Maszyny budowlane / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 50.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Komatsu_PC450LC-8_2012.webm",
+    "author": "Lupher - Maszyny budowlane",
+    "license": "CC BY 3.0",
+    "duration_sec": 236.1,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Komatsu_PC450LC-8_2012.webm"
+   },
+   "chunks": [
+    {
+     "narration": "站在市議會角度，如果今天為了8,000顆比特幣開挖，明天任何人宣稱垃圾裡有貴重物品，城市都要承擔氣體、石綿和地面移動的風險嗎？法院守住的不只是垃圾場，也是一個先例：私人財富不能自動凌駕公共安全。",
+     "subtitle": null
+    },
+    {
+     "narration": "先例一旦打開，城市要面對的就不只是這一顆硬碟。",
+     "subtitle": null
+    }
+   ],
+   "claim": "挖土機示意開挖先例與公共安全｜來源 S1",
+   "flame": "挖寶不能凌駕公共安全"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Antique Padlocks - Treasures in the Wall Museum - Akko (Acre) - Israel.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_%28Acre%29_-_Israel.jpg/1280px-Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_%28Acre%29_-_Israel.jpg",
+    "credit": "示意 Credit: Adam Jones / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 0,
+    "end": 17.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_(Acre)_-_Israel.jpg",
+    "author": "Adam Jones from Kelowna, BC, Canada",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": null,
+    "width": 3456,
+    "height": 2304,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Antique_Padlocks_-_Treasures_in_the_Wall_Museum_-_Akko_%28Acre%29_-_Israel.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "更進階的做法，是避免單點失敗：備份分地保存、重要資產考慮多重簽名、把繼承和緊急聯絡方式寫進家人找得到的安排。不是要大家把私鑰到處複製，而是不能讓一次大掃除決定全部財產。",
+     "subtitle": null
+    },
+    {
+     "narration": "安排得越早，家人越不用在出事時猜你的備份放在哪裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "多把鎖頭示意多重簽名避免單點失敗｜來源 無（教訓段）",
+   "flame": "不要把命運押在1個人身上"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:2013-365-146 The Door May Be Open But the Gate is Locked (8849273077).jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/2013-365-146_The_Door_May_Be_Open_But_the_Gate_is_Locked_%288849273077%29.jpg/1280px-2013-365-146_The_Door_May_Be_Open_But_the_Gate_is_Locked_%288849273077%29.jpg",
+    "credit": "示意 Credit: cogdogblog / Wikimedia Commons (CC0)",
+    "start": 0,
+    "end": 19.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:2013-365-146_The_Door_May_Be_Open_But_the_Gate_is_Locked_(8849273077).jpg",
+    "author": "cogdogblog",
+    "license": "CC0",
+    "duration_sec": null,
+    "width": 5184,
+    "height": 3456,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/2013-365-146_The_Door_May_Be_Open_But_the_Gate_is_Locked_%288849273077%29.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "至於Ceiniog Coin，更要冷靜看。一個新代幣可以講故事、可以建立社群，但只要私鑰沒有回來，它就不是那8,000顆比特幣的提領憑證。把象徵價值當成資產背書，是投資人最容易踩的坑。",
+     "subtitle": null
+    },
+    {
+     "narration": "象徵可以感動人，但不能拿來當提領的憑證。",
+     "subtitle": null
+    }
+   ],
+   "claim": "上鎖大門示意新代幣不等於找回比特幣｜來源 S11",
+   "flame": "新代幣不等於找回比特幣"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Freedom Park Lagos-Entrance Gate Main.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/06/Freedom_Park_Lagos-Entrance_Gate_Main.webm/Freedom_Park_Lagos-Entrance_Gate_Main.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Olusola David, Ayibiowu / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 20.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Freedom_Park_Lagos-Entrance_Gate_Main.webm",
+    "author": "Olusola David, Ayibiowu",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 26.6,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Freedom_Park_Lagos-Entrance_Gate_Main.webm"
+   },
+   "chunks": [
+    {
+     "narration": "總結法院的三道門：第一，硬碟法律上屬於市議會；第二，環境許可不准開挖；第三，提告時間太晚。任何一道門沒開，挖掘都進不去。這不是技術問題，而是權利、許可和時間同時卡住。",
+     "subtitle": null
+    },
+    {
+     "narration": "三道門同時關著，靠熱情和預算都推不開。",
+     "subtitle": null
+    }
+   ],
+   "claim": "大門示意法院三道門總結｜來源 S1",
+   "flame": "3道門，1道都沒開"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Trash collection truck in action, Old Jefferson Louisiana October 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/37/Trash_collection_truck_in_action%2C_Old_Jefferson_Louisiana_October_2026.webm/Trash_collection_truck_in_action%2C_Old_Jefferson_Louisiana_October_2026.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: Infrogmation of New Orleans / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 21.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Trash_collection_truck_in_action,_Old_Jefferson_Louisiana_October_2026.webm",
+    "author": "Infrogmation of New Orleans",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 31.3,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Trash_collection_truck_in_action%2C_Old_Jefferson_Louisiana_October_2026.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這故事最刺人的地方，是它一點都不像電影。沒有爆炸，沒有黑客，只有抽屜、垃圾袋和一個早上。加密資產最脆弱的時刻，常常不是市場崩盤，而是你覺得某樣東西不重要，順手把它丟掉的那一秒。",
+     "subtitle": null
+    },
+    {
+     "narration": "真正的風險，往往藏在你覺得不重要的那一秒。",
+     "subtitle": null
+    }
+   ],
+   "claim": "清晨垃圾清運示意普通日常意外｜來源 S1 S5",
+   "flame": "最貴的，往往是最普通的東西"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:The Coastal Landfill of Dollemard is Eroding Into The Ocean.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/48/The_Coastal_Landfill_of_Dollemard_is_Eroding_Into_The_Ocean.webm/The_Coastal_Landfill_of_Dollemard_is_Eroding_Into_The_Ocean.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Surfrider Foundation Europe / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 25.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:The_Coastal_Landfill_of_Dollemard_is_Eroding_Into_The_Ocean.webm",
+    "author": "Surfrider Foundation Europe",
+    "license": "CC BY 3.0",
+    "duration_sec": 83.7,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/The_Coastal_Landfill_of_Dollemard_is_Eroding_Into_The_Ocean.webm"
+   },
+   "chunks": [
+    {
+     "narration": "所以結局不是寶藏被挖出來，也不是市議會拿走比特幣。市議會承認幣不是它的，法院卻說硬碟是它的，而且不准挖。Howells擁有看得見、摸不到的財富。",
+     "subtitle": null
+    },
+    {
+     "narration": "結局沒有寶藏出土，只有鑰匙繼續躺在垃圾底下。",
+     "subtitle": null
+    }
+   ],
+   "claim": "垃圾場示意鑰匙仍埋在垃圾底下，非Docksway｜來源 S1",
+   "flame": "鑰匙還在垃圾底下"
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "下次大掃除前，先看清楚你丟的是哪一顆硬碟。訂閱比特汪，陪你把這些離譜故事看完，也把自己的鑰匙守好。我們下一集見。",
+     "subtitle": null
+    }
+   ],
+   "claim": "結尾：鑰匙還在垃圾底下｜主持播報",
+   "flame": "別讓備份進垃圾袋"
+  }
+ ]
+}

@@ -2,7 +2,13 @@
 
 環境變數：SHORTS_PATH、SHORTS_TITLE、SHORTS_DESCRIPTION、YT_PRIVACY_STATUS。
 說明欄第一行應放主片連結（呼叫端負責組好）。
+
+字幕完整呈現閘門（Mo 2026-12-25，media/subtitle_gate.py）：
+公開上傳須以 SUBTITLE_EVIDENCE_PATH 提供字幕證據 JSON
+（逐幕字幕／保留區幾何／每 10 秒抽幀核對），缺證據或未過
+擋公開；不公開驗收上傳放行並警告，先看片補證據。
 """
+import json
 import os
 import sys
 
@@ -10,15 +16,37 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import youtube_uploader
 
 
+def _subtitle_gate_check(privacy_status):
+    from media.subtitle_gate import subtitle_gate_reasons
+    evidence = None
+    path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    if path:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                evidence = json.load(handle)
+        except (OSError, ValueError):
+            evidence = None
+    reasons = subtitle_gate_reasons(evidence, "shorts")
+    if not reasons:
+        return
+    if str(privacy_status or "").strip().lower() == "public":
+        raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
+                           + "；".join(reasons))
+    print("[Subtitle Gate] Shorts 字幕閘門未過（不公開放行，"
+          "公開前必須補字幕證據）：" + "；".join(reasons))
+
+
 def main():
     path = os.environ["SHORTS_PATH"]
     title = os.environ["SHORTS_TITLE"]
     description = os.environ.get("SHORTS_DESCRIPTION") or ""
+    privacy_status = youtube_uploader.env_privacy_status()
+    _subtitle_gate_check(privacy_status)
     youtube = youtube_uploader.build_youtube_client()
     video_id = youtube_uploader._insert_video(
         youtube, path, title, description,
         ["Shorts", "比特幣", "BTC", "加密貨幣", "幣圈晨報"],
-        "引流 Shorts", privacy_status=youtube_uploader.env_privacy_status(),
+        "引流 Shorts", privacy_status=privacy_status,
     )
     print(f"Uploaded funnel Shorts: {video_id}")
     print(f"https://youtube.com/shorts/{video_id}")

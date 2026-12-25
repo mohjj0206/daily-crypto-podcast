@@ -103,6 +103,47 @@ beginner_btc_03／04 渲染前執行）逐幕檢查 assets.json：宣稱真實
 截圖、非 library stock）。本文件的全產線閘門在此之上再擋
 publish_ready／公開與證據清單，兩者不得互相取代。
 
+### 6. 字幕完整呈現閘門（Mo 2026-12-25 14:21-14:24 明令）
+
+`media/subtitle_gate.py`（純函數）。規則：所有影片全程旁白字幕
+燒入同步；字幕最上層、專屬保留區，不被 logo／Credit／火焰字／
+主播／圖卡擋住，也不擋臉與圖卡內容；火焰大字等強調字只在
+關鍵幕短暫出現，不得取代全程字幕；每 10 秒截圖逐張核對字幕
+存在、完整可讀、零遮擋。教訓：比特汪 EP01 火焰字全幕、字幕
+被擠掉，公開後被 Mo 抓。
+
+- 證據 `subtitle_evidence`（dict 或 JSON 檔路徑）：放 publish
+  bundle 同名字段（`youtube_uploader.write_publish_bundle(
+  subtitle_evidence=...)`，或公開時 `SUBTITLE_EVIDENCE_PATH`
+  環境變數指向審查後產生的 JSON），或內嵌逐幕證據清單的
+  `subtitle_evidence` 欄。格式見 `media/subtitle_gate.py`
+  docstring：`duration_seconds`、畫面尺寸、逐幕
+  `narration_text`／`subtitle_text`／`emphasis`／
+  `subtitle_bbox`／`font_size_px`／`line_count`／`occluders`
+  （logo/credit/host/card bbox），與 `frame_checks`。
+- 逐幕檢查：字幕非空、與旁白對位（濃縮短句可，貼錯幕擋）、
+  強調字幕數占比 ≤25% 且時長占比 ≤20%、字幕 bbox 在專屬
+  保留區內（預設底部帶，各線以 `reserved_zone` 覆寫）、與
+  logo/Credit/主播/圖卡 bbox 不重疊、字級下限（相對畫面高
+  2.6% 且 ≥24px）、行數 ≤2。
+- 每 10 秒抽幀：`scripts/frame_check_10s.py` 產 checklist
+  （含字幕存在/可讀/遮擋欄）與 `subtitle_frame_checks.json`
+  骨架；執行者逐張親眼核對後填 `subtitle_visible`／
+  `subtitle_readable`／`subtitle_occluded` 併入
+  `subtitle_evidence.frame_checks`。未填（null）、任一張
+  不通過、時間覆蓋有缺口（首張 >10s、間隔 >10.5s、末張未到
+  片尾前 10 秒內）一律擋。抽幀證據不代替整片看完聽完。
+- 接線：`strict_review_reasons` 納入字幕理由（證據內嵌全查；
+  一般 scene 清單只查明確帶字幕/幾何欄位的幕的實際缺陷）；
+  字幕實際缺陷比照宣稱不符硬擋含不公開驗收版。bundle 公開
+  複核字幕證據：未傳證據（舊產物）公開 fail-closed，不公開
+  驗收版放行先看片補證據。好書深潛 publish、引流 Shorts
+  上傳已接同一閘門（`SUBTITLE_EVIDENCE_PATH`）；比特汪管線
+  有自有更嚴的字幕引擎閘門（覆蓋率／火焰字 ≤15%／bbox／
+  overlay 像素檢查），但尚未產出 subtitle_evidence 供公開
+  複核。其餘產線生產端尚未產出 subtitle_evidence 前，公開
+  會被本閘門擋下，須補證據不得繞過。
+
 ## 執行者流程（程式擋不住的部分）
 
 1. 成片產出後，整片逐幕親眼看完、聽完（不是抽幀、不是看 log）。
