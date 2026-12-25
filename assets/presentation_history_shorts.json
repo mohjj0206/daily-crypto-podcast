@@ -85,5 +85,11 @@
     "combos": [
       "layout:data_card_bottom/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-26T062623",
+    "combos": [
+      "layout:data_card_center/shorts"
+    ]
   }
 ]
