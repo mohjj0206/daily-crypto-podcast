@@ -922,7 +922,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return 0.0
         return sum(s["duration_sec"] for s in scenes if is_real(s)) / total
 
-    def convert_to_material(scene: dict, why: str, allow_weak: bool = False) -> bool:
+    def convert_to_material(scene: dict, why: str, allow_weak: bool = False, exclude_ids=()) -> bool:
         """把圖表／bignum 幕改回素材幕（尊重不連續重用與重用上限）。"""
         idx = scene["index"]
         neighbors = {scenes[j]["asset_id"] for j in (idx - 1, idx + 1)
@@ -931,7 +931,7 @@ def plan_episode(segments: list[dict], library: Library | None, *,
             return False
         if allow_weak:
             best, how = pick_expanded(scene["text"], scene["_segment"],
-                                      None, exclude_ids=neighbors,
+                                      None, exclude_ids=neighbors | set(exclude_ids),
                                       allow_filler=True)
             if not best:
                 return False
@@ -1230,8 +1230,10 @@ def plan_episode(segments: list[dict], library: Library | None, *,
     # 轉素材幕；配不到就用未用過的庫存素材保底，絕不畫圖卡。
     for scene in scenes:
         if scene["scene_type"] in ("chart", "bignum"):
+            _used = {sc["asset_id"] for sc in scenes if sc.get("asset_id")}
             if not convert_to_material(scene, "cards_disabled_20261225",
-                                       allow_weak=True):
+                                       allow_weak=True,
+                                       exclude_ids=_used | recent_ids):
                 used_ids = {sc["asset_id"] for sc in scenes
                             if sc.get("asset_id")}
                 picked = None
