@@ -1,0 +1,1708 @@
+{
+ "episode_id": "bitdog-ep03",
+ "title": "老闆死在印度，7.6萬客戶加幣2.15億拿不回——密碼帶進墳墓還是龐氏騙局？",
+ "formal": true,
+ "description": "加拿大交易所QuadrigaCX老闆Gerald Cotten在印度過世，公司說只有他知道冷錢包密碼，76,000多名客戶被欠加幣約215,000,000。安大略證券委員會員工調查後指出，大部分缺口不是密碼遺失，而是假名帳戶交易、外部平台交易與挪用客戶資產。\n\n本集重點：加拿大最大交易所如何崛起、死亡公告與兩種數字口徑、冷錢包幾乎是空的、Chris Markay假名帳戶、龐氏式運作、奢華生活支出、2023年期中分配13.094156%，以及資產隔離、第三方託管與提領延遲警訊。\n\n數字口徑：金額除另註明外均為加幣。標題採OSC口徑（超過76,000名客戶、被欠約215,000,000、集體損失至少169,000,000）；早期公司說法約115,000人、約250,000,000與2023年債權申報約305,656,400分開標示。OSC報告為員工意見，未經聽證小組或法院檢驗；死因採公司與遺孀公開說法，本集不把假死傳聞當事實。\n\n畫面說明：標示「示意」的畫面為同類場景示意，非QuadrigaCX、Gerald Cotten本人、涉案冷錢包、醫院或法庭實拍；齋浦爾、多倫多、溫哥華等實景照片與OSC、Ernst & Young文件截圖為真實畫面。各畫面作者與授權見畫面左上Credit。\n\n資料來源：\n[S1] 安大略證券委員會（OSC）員工調查報告摘要頁（金額均為加幣） https://www.osc.ca/quadrigacxreport/\n[S2] OSC 員工調查報告全文 PDF https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf\n[S3] OSC 報告：平台運作與資產託管模式 https://www.osc.ca/quadrigacxreport/quadriga-launch-continued.html\n[S4] 加拿大證券管理機構 CSA 案例頁（36.8萬帳戶、600萬筆交易） https://www.securities-administrators.ca/case-studies/quadriga/\n[S5] CoinDesk，QuadrigaCX 與 Gerald Cotten 故事整理（早期口徑） https://www.coindesk.com/learn/the-story-behind-quadrigacx-and-gerald-cotten-netflixs-crypto-king\n[S6] CoinDesk，2019-03-01，EY 指出已識別冷錢包幾乎是空的 https://www.coindesk.com/markets/2019/03/01/100-million-short-quadrigacx-audit-cant-account-for-26k-missing-bitcoin\n[S7] CoinDesk，2019-02-12，104顆比特幣誤轉入無法存取冷錢包 https://www.coindesk.com/markets/2019/02/12/quadrigacx-lost-another-500k-in-bitcoin-by-mistake-ey-report\n[S8] 破產管理人 Ernst & Young 2023-05-12 債權人通知（13.094156%期中分配） https://documentcentre.ey.com/api/Document/download?docId=37250&language=EN\n[S9] Cointelegraph，債權人期中分配約13% https://cointelegraph.com/news/quadrigacx-creditors-set-to-receive-13-of-their-claims-as-an-interim-dividend\n[S10] 多倫多大學轉載 OSC 新聞稿（76,000名投資人、老式詐騙原話） https://mfacc.utoronto.ca/osc-publishes-investigative-report-quadrigacx\n[S11] Wikipedia，Quadriga 時間線交叉核對（創立、逝世日期、破產） https://en.wikipedia.org/wiki/Quadriga_(cryptocurrency_exchange)\n\n免責聲明：本集為公開資料整理與評論，不構成投資、法律或保管建議。平台保管與自管各有風險，請自行查核資產隔離、託管、審計與提領紀錄。\n\n#QuadrigaCX #比特幣 #Bitcoin #加拿大 #交易所 #冷錢包 #龐氏騙局 #幣圈故事",
+ "tags": [
+  "QuadrigaCX",
+  "比特幣",
+  "Bitcoin",
+  "加拿大",
+  "交易所",
+  "冷錢包",
+  "龐氏騙局",
+  "Gerald Cotten",
+  "OSC",
+  "幣圈故事"
+ ],
+ "tts": {
+  "provider": "azure",
+  "voice": "zh-TW-YunJheNeural",
+  "rate_percent": 20,
+  "allow_fallback": false,
+  "cache_dir": ".tts_cache/bitdog",
+  "max_chars_per_request": 48
+ },
+ "host_clip_dir": "assets/vtuber_speaker_bound_clips",
+ "host_clip_pattern": "dog_solo_{name}.mp4",
+ "logo_image": null,
+ "audio": {
+  "loudnorm": true
+ },
+ "render": {
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "thumbnail": {
+  "background_image": "assets/bitdog/ep03-documents/thumbnail-jaipur-hawa-mahal.jpg",
+  "host_image": "assets/bitdog/host_frame.jpg",
+  "lines": [
+   {
+    "text": "密碼帶進墳墓?"
+   },
+   {
+    "text": "76,000客戶被欠"
+   },
+   {
+    "text": "加幣215,000,000"
+   }
+  ],
+  "background_credit": "Credit: Chainwit. / Wikimedia Commons (CC BY-SA 4.0)，Jaipur Hawa Mahal實景"
+ },
+ "scenes": [
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "加拿大交易所QuadrigaCX的老闆，在印度過世。公司說，只有他知道冷錢包密碼，7.6萬多名客戶被欠加幣約2.15億。問題是：錢真的被密碼鎖住，還是早就不存在？這兩種答案差別很大，因為它決定客戶的錢到底還在不在。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開場：老闆死了，密碼不見了｜主持播報｜來源 S1 S10",
+   "flame": "76,000客戶被欠加幣215,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Lockdown 21 Jaipur police deploy drones to survey the city.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6b/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm.720p.vp9.webm",
+    "credit": "Credit: The Times of India / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 24.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm",
+    "author": "The Times of India",
+    "license": "CC BY 3.0",
+    "duration_sec": 64.763,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Lockdown_21_Jaipur_police_deploy_drones_to_survey_the_city.webm"
+   },
+   "chunks": [
+    {
+     "narration": "創辦人Gerald Cotten據公司與遺孀說法，2018年12月9日在印度齋浦爾因克隆氏症併發症過世，年僅30歲。一個月後，公司才公開宣布。",
+     "subtitle": null
+    }
+   ],
+   "claim": "印度齋浦爾空拍實景（警用無人機巡查畫面，非2018年當時畫面）｜來源 S1 S5 S11",
+   "flame": "2018年12月，印度齋浦爾"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Opening a padlock.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1c/Opening_a_padlock.webm/Opening_a_padlock.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wasiul Bahar / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 19.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Opening_a_padlock.webm",
+    "author": "Wasiul Bahar",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 27.64,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Opening_a_padlock.webm"
+   },
+   "chunks": [
+    {
+     "narration": "最初流傳的版本很像電影：冷錢包裡有大筆加密資產，唯一知道密碼的人突然死了，錢還在，卻永遠拿不出來。客戶只能看著帳面餘額，什麼都做不了。這種說法最容易被接受，因為它把責任推給意外，而不是任何人的選擇。",
+     "subtitle": null
+    }
+   ],
+   "claim": "開鎖特寫示意冷錢包密碼鎖住資產的最初版本，非涉案錢包｜來源 S5",
+   "flame": "最初版本：密碼帶進墳墓"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Toronto Skyline2.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Toronto_Skyline2.webm/Toronto_Skyline2.webm.720p.vp9.webm",
+    "credit": "示意 Credit: LeoTor / Wikimedia Commons (CC BY 4.0)",
+    "start": 5,
+    "end": 19.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline2.webm",
+    "author": "LeoTor",
+    "license": "CC BY 4.0",
+    "duration_sec": 39.133,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Toronto_Skyline2.webm"
+   },
+   "chunks": [
+    {
+     "narration": "但安大略證券委員會員工調查後說，真相更難看：大部分缺口不是密碼遺失，而是Cotten多年挪用、交易和花掉客戶資產。這是老式詐騙，包著現代科技。",
+     "subtitle": null
+    }
+   ],
+   "claim": "多倫多實景示意安大略證券委員會所在地城市，非OSC大樓特寫｜來源 S1 S10",
+   "flame": "監管調查翻轉整個故事"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "如果你也好奇，",
+     "subtitle": "如果你也好奇"
+    },
+    {
+     "narration": "帳面上有錢，為什麼提領時會變成空氣，",
+     "subtitle": "帳面有錢，提領卻變空氣"
+    },
+    {
+     "narration": "順手訂閱比特汪。",
+     "subtitle": "順手訂閱比特汪"
+    },
+    {
+     "narration": "這一集我們把數字口徑講清楚，",
+     "subtitle": "這集把數字口徑講清楚"
+    },
+    {
+     "narration": "也看調查如何一層層拆穿密碼故事。",
+     "subtitle": "看調查拆穿密碼故事"
+    },
+    {
+     "narration": "先把時間線排好，後面的數字才不會越看越亂。",
+     "subtitle": "時間線排好，數字才不亂"
+    }
+   ],
+   "claim": "開場：老闆死了，密碼不見了｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Vancouver at Twilight.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/28/Vancouver_at_Twilight.webm/Vancouver_at_Twilight.webm.720p.vp9.webm",
+    "credit": "Credit: Vidaerc / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 27.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Vancouver_at_Twilight.webm",
+    "author": "Vidaerc",
+    "license": "CC BY 3.0",
+    "duration_sec": 71.70700000000001,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Vancouver_at_Twilight.webm"
+   },
+   "chunks": [
+    {
+     "narration": "QuadrigaCX在2013年11月於溫哥華創立，Cotten是共同創辦人。倒閉時，它被認為是加拿大最大的加密貨幣交易所，許多加拿大人第一次買比特幣，就是在這裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "溫哥華黃昏實景，QuadrigaCX創立城市｜來源 S11",
+   "flame": "2013年11月，溫哥華創立"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin explained in 3 minutes.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/12/Bitcoin_explained_in_3_minutes.webm/Bitcoin_explained_in_3_minutes.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Simpleshow foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 30,
+    "end": 46.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_explained_in_3_minutes.webm",
+    "author": "Simpleshow foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 165.284,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Bitcoin_explained_in_3_minutes.webm"
+   },
+   "chunks": [
+    {
+     "narration": "客戶把加幣或加密資產存進平台，在網站上買賣。畫面顯示餘額增加，大家自然以為資產好好存著。可是平台內交易只記在Quadriga自己的內部紀錄，不上區塊鏈。內部記帳本身不罕見，問題是外面的人看不到平台到底有沒有真資產。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣說明動畫示意平台買賣與餘額顯示，非QuadrigaCX介面｜來源 S3",
+   "flame": "客戶以為買到了幣"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Spreadsheet tricks for evaluating and updating large sets of Wikimedia content - a tale of Google, ORES and Wikidata — Lightning Talks — Wikimania 2017 in Montréal, Canada.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm.480p.vp9.webm",
+    "credit": "示意 Credit: User:Fuzheado through his YouTube channel / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 45.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google,_ORES_and_Wikidata_—_Lightning_Talks_—_Wikimania_2017_in_Montréal,_Canada.webm",
+    "author": "User:Fuzheado through his YouTube channel",
+    "license": "CC BY 3.0",
+    "duration_sec": 395.02,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Spreadsheet_tricks_for_evaluating_and_updating_large_sets_of_Wikimedia_content_-_a_tale_of_Google%2C_ORES_and_Wikidata_%E2%80%94_Lightning_Talks_%E2%80%94_Wikimania_2017_in_Montr%C3%A9al%2C_Canada.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC員工指出，客戶存入後就失去控制權，拿到的是向Quadriga索取資產的權利。提領成功前，你擁有的更像平台的一張欠條，而不是自己錢包裡的幣。換句話說，提領成功之前，客戶一直承擔著平台倒閉的風險。",
+     "subtitle": null
+    }
+   ],
+   "claim": "試算表畫面示意平台內部帳本紀錄，非QuadrigaCX帳本｜來源 S3",
+   "flame": "你買到的，其實是平台的承諾"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cleveland - Vault Opening Procedure video.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/27/Cleveland_-_Vault_Opening_Procedure_video.webm/Cleveland_-_Vault_Opening_Procedure_video.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Federal Reserve bank of Cleveland / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 34.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cleveland_-_Vault_Opening_Procedure_video.webm",
+    "author": "Federal Reserve bank of Cleveland",
+    "license": "Public domain",
+    "duration_sec": 98.312,
+    "width": 1440,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Cleveland_-_Vault_Opening_Procedure_video.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Quadriga曾讓客戶相信，絕大部分幣放在冷儲存，安全又離線。OSC員工後來發現這不是事實：多數資產其實放在熱錢包和其他交易平台上。冷儲存聽起來很安全，但說法和實際存放不同，安全感就只是宣傳。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行金庫開啟示意冷儲存宣稱，非QuadrigaCX冷錢包｜來源 S2 S3",
+   "flame": "公司宣稱99%冷儲存"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Yokota ITT Office (986132).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5e/Yokota_ITT_Office_%28986132%29.webm/Yokota_ITT_Office_%28986132%29.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: U.S. Navy AFN-T by Staff Sgt. James / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 22.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Yokota_ITT_Office_(986132).webm",
+    "author": "U.S. Navy AFN-T by Staff Sgt. James Kennedy",
+    "license": "Public domain",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Yokota_ITT_Office_%28986132%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC說，從2016年起，Cotten一人控制這家公司。平台有數十萬客戶、處理超過加幣10億法幣資產和500多萬個加密資產單位，卻沒有適當監督、內部控制和完整帳簿。",
+     "subtitle": null
+    }
+   ],
+   "claim": "辦公室示意一人獨掌公司，非QuadrigaCX辦公室或Cotten本人｜來源 S1",
+   "flame": "2016年起，1人獨掌"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:US Coins 20th Century.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/US_Coins_20th_Century.webm/US_Coins_20th_Century.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Maximilian Schönherr / Wikimedia Commons (CC BY 4.0)",
+    "start": 10,
+    "end": 24.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:US_Coins_20th_Century.webm",
+    "author": "Maximilian Schönherr",
+    "license": "CC BY 4.0",
+    "duration_sec": 53.52,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/US_Coins_20th_Century.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC員工說，Quadriga沒有把每位客戶的幣分開保管，存入後就進到共同資產池。池子裡少了多少，外面看不到；帳面餘額卻照樣顯示每個人都有錢。混在一起保管，缺口可以被總量掩蓋，個別客戶完全無從察覺。",
+     "subtitle": null
+    }
+   ],
+   "claim": "硬幣畫面示意客戶資產混入共同池，非客戶資產實拍｜來源 S3",
+   "flame": "客戶資產被混成同池"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Sign-1014844, Dingle Peninsula, Co. Kerry, Ireland.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0e/Sign-1014844%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.webm/Sign-1014844%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: Maoileann / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 3,
+    "end": 18.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Sign-1014844,_Dingle_Peninsula,_Co._Kerry,_Ireland.webm",
+    "author": "Maoileann",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 20.658,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Sign-1014844%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Quadriga認為自己的業務不涉及證券交易，也沒有向任何證券監管機關註冊。沒有註冊、沒有內部監督，Cotten就能多年挪用客戶資產，沒人及時發現。沒有監管註冊，就少了外部單位定期檢查資產和負債的機會。",
+     "subtitle": null
+    }
+   ],
+   "claim": "警示標誌示意未向證券監管機關註冊的警訊｜來源 S1 S3",
+   "flame": "沒有向證券監管機關註冊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Olivetti Lettera 22 - typing a document using tab stops.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/48/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm.480p.vp9.webm",
+    "credit": "示意 Credit: IIVQ / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 19.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm",
+    "author": "IIVQ",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 55.4,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Olivetti_Lettera_22_-_typing_a_document_using_tab_stops.webm"
+   },
+   "chunks": [
+    {
+     "narration": "公司也沒有適當帳簿和紀錄。沒有帳簿，監督者不知道資產在哪、負債多少、老闆動了什麼。詐欺最怕被記錄，而Quadriga恰好把記錄做得一團亂。紀錄越亂，事後還原真相越困難，受害者等待的時間也越久。",
+     "subtitle": null
+    }
+   ],
+   "claim": "打字文件示意帳簿紀錄混亂，非QuadrigaCX文件｜來源 S1 S2",
+   "flame": "沒有完整帳簿，誰都查不清"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Venezuelans queuing at banks in Caracas.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm/Venezuelans_queuing_at_banks_in_Caracas.webm.360p.mpeg4.mov",
+    "credit": "示意 Credit: VOA / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 34.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Venezuelans_queuing_at_banks_in_Caracas.webm",
+    "author": "VOA",
+    "license": "Public domain",
+    "duration_sec": 126.324,
+    "width": 640,
+    "height": 360,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm"
+   },
+   "chunks": [
+    {
+     "narration": "死訊公布時，許多客戶最在意的不是八卦，而是提領早就卡住。平台停止運作後，帳面餘額從資產變成債權。能不能拿回，不再由客戶決定，而由破產程序決定。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行排隊示意提領卡住，非QuadrigaCX客戶｜來源 S1",
+   "flame": "死訊公布前，提領已出問題"
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "這裡先記住一個反差：加拿大最大，不等於受到完整監管。用戶越多、招牌越大，反而越容易讓人忘記問，資產到底放在哪裡、誰能動它。規模可以帶來信任，但信任不能取代查核，這一點後面會反覆出現。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第一章：加拿大最大交易所的崛起｜主持播報",
+   "flame": "大，不等於受監管"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Disconnect - Shortfilm on Social Media.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/19/Disconnect_-_Shortfilm_on_Social_Media.webm/Disconnect_-_Shortfilm_on_Social_Media.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Yoghurt Man / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 35.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Disconnect_-_Shortfilm_on_Social_Media.webm",
+    "author": "Yoghurt Man",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 133.741,
+    "width": 960,
+    "height": 540,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Disconnect_-_Shortfilm_on_Social_Media.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2019年1月14日，Quadriga宣布Cotten已在前一個月於印度過世。客戶這才知道，老闆死了一個多月，平台還在運作，提領問題也早就出現。宣布死訊的同時，客戶最想知道的是，自己的資產現在到底在哪裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "社群媒體短片示意線上宣布死訊，非QuadrigaCX公告畫面｜來源 S1",
+   "flame": "2019年1月14日，宣布死訊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Contract Signing of the Philippines North-South Commuter Railway Project - 6 October 2022.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Radio Television / Wikimedia Commons (Public domain)",
+    "start": 10,
+    "end": 24.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm",
+    "author": "Philippine Government - Radio Television Malacañang",
+    "license": "Public domain",
+    "duration_sec": 46.08,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Contract_Signing_of_the_Philippines_North-South_Commuter_Railway_Project_-_6_October_2022.webm"
+   },
+   "chunks": [
+    {
+     "narration": "遺孀的宣誓文件提出早期口徑：約11.5萬名受影響用戶、被欠約加幣2.5億。這個數字流傳最廣，但它和後來監管調查採用的口徑不同，不能混在一起算。",
+     "subtitle": null
+    }
+   ],
+   "claim": "簽約儀式示意宣誓文件簽署，非遺孀宣誓文件或本人｜來源 S5 S11",
+   "flame": "115,000人、加幣250,000,000"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "File:Frontenac County Court House (2010-Apr-12).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Frontenac_County_Court_House_%282010-Apr-12%29.jpg/1280px-Frontenac_County_Court_House_%282010-Apr-12%29.jpg",
+    "credit": "示意 Credit: SoftwareSimian / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 0,
+    "end": 15.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Frontenac_County_Court_House_(2010-Apr-12).jpg",
+    "author": "SoftwareSimian",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": null,
+    "width": 4096,
+    "height": 1956,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Frontenac_County_Court_House_%282010-Apr-12%29.jpg"
+   },
+   "chunks": [
+    {
+     "narration": "2019年2月5日，Quadriga停止運作並申請債權人保護。法院指定Ernst & Young擔任監督人，後來成為破產管理人，開始盤點到底還剩多少資產。進入程序之後，資產盤點和債權申報都要照規則走，客戶只能等待。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加拿大安大略法院建築實景示意債權人保護程序，非本案法院｜來源 S1 S11",
+   "flame": "2019年2月5日，停運"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Voters queue in Campclar, Tarragona.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b6/Voters_queue_in_Campclar%2C_Tarragona.webm/Voters_queue_in_Campclar%2C_Tarragona.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Lluis tgn / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 25.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Voters_queue_in_Campclar,_Tarragona.webm",
+    "author": "Lluis tgn",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 47.424,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Voters_queue_in_Campclar%2C_Tarragona.webm"
+   },
+   "chunks": [
+    {
+     "narration": "早期文件提到平台有363,000名註冊用戶。註冊人數、受影響人數、最後申報債權人數是三個不同概念。看這案子時，先分清楚分母，才不會被數字牽著走。",
+     "subtitle": null
+    }
+   ],
+   "claim": "人群排隊示意註冊用戶規模，非QuadrigaCX用戶｜來源 S11",
+   "flame": "註冊用戶曾達363,000"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene20",
+    "path": "assets/bitdog/ep03-documents/scene20-osc-76000-215m.png",
+    "credit": "Credit: Ontario Securities Commission (OSC) 員工調查報告 p.3",
+    "start": 0,
+    "end": 15.2,
+    "source_page": "https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf",
+    "author": "Ontario Securities Commission",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "OSC採用的口徑是：超過76,000名客戶被欠合計約加幣2.15億，其中約四成是安大略省居民。本集標題用這個口徑，早期2.5億只當公司最初說法。這組數字把受害規模講得很具體，也讓後面的損失有了對照基準。",
+     "subtitle": null
+    }
+   ],
+   "claim": "OSC員工報告真實文件截圖：76,000名客戶被欠加幣215,000,000、集體損失至少169,000,000｜來源 S1 S10",
+   "flame": "76,000人、加幣215,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Empty Contra Dam reservoir in 2022, Ticino, Switzerland.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/29/Empty_Contra_Dam_reservoir_in_2022%2C_Ticino%2C_Switzerland.webm/Empty_Contra_Dam_reservoir_in_2022%2C_Ticino%2C_Switzerland.webm.720p.vp9.webm",
+    "credit": "示意 Credit: rastlos 4k / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 25.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Empty_Contra_Dam_reservoir_in_2022,_Ticino,_Switzerland.webm",
+    "author": "rastlos 4k",
+    "license": "CC BY 3.0",
+    "duration_sec": 72.699,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Empty_Contra_Dam_reservoir_in_2022%2C_Ticino%2C_Switzerland.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2019年3月，EY公布已識別的比特幣冷錢包地址。除了2月誤轉進去的約104顆，錢包幾乎是空的；應付客戶的26,350顆比特幣，不在這些冷錢包裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "乾涸水庫示意冷錢包幾乎是空的比喻，非涉案錢包｜來源 S6 S7",
+   "flame": "冷錢包打開，幾乎是空的"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Bitcoin.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Bitcoin.webm/Bitcoin.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Simpleshow Japan / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 40,
+    "end": 54.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bitcoin.webm",
+    "author": "Simpleshow Japan",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 161.96,
+    "width": 854,
+    "height": 480,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Bitcoin.webm"
+   },
+   "chunks": [
+    {
+     "narration": "更荒謬的是，停運後平台還因設定錯誤，把約104顆比特幣自動轉進無法存取的冷錢包。錢包不是滿到打不開，而是空到讓人開始懷疑，錢早就被搬走。這筆誤轉也顯示，停運後的系統設定和資產管理同樣一團混亂。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意誤轉入無法存取的冷錢包｜來源 S7",
+   "flame": "連誤轉的104顆也拿不回"
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "如果冷錢包本來就是空的，密碼再重要，也解釋不了缺口。調查方向因此改變：不要只找鑰匙，要查錢在老闆死前，到底流去了哪裡。調查重點因此從找密碼，轉成追蹤每一筆錢離開平台的路徑。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第二章：死亡公告與兩種數字｜主持播報",
+   "flame": "密碼故事，開始站不住"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Balance à plateaux.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Balance_%C3%A0_plateaux.webm/Balance_%C3%A0_plateaux.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Léa Georgelin / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 22.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Balance_à_plateaux.webm",
+    "author": "Léa Georgelin",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Balance_%C3%A0_plateaux.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC報告整理指出，到2016年11月，Quadriga的資產已經不足以覆蓋客戶權益。也就是說，老闆過世前兩年，平台其實已經站不穩，只是新存款讓它看起來還能運作。",
+     "subtitle": null
+    }
+   ],
+   "claim": "天平示意資產不足以覆蓋客戶權益｜來源 S2",
+   "flame": "2016年11月，已經資不抵債"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:IBM DEFFEND - Dispersed Financial Fraud Enhanced Detection.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fc/IBM_DEFFEND_-_Dispersed_Financial_Fraud_Enhanced_Detection.webm/IBM_DEFFEND_-_Dispersed_Financial_Fraud_Enhanced_Detection.webm.720p.vp9.webm",
+    "credit": "示意 Credit: IBM Research / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 46.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:IBM_DEFFEND_-_Dispersed_Financial_Fraud_Enhanced_Detection.webm",
+    "author": "IBM Research",
+    "license": "CC BY 3.0",
+    "duration_sec": 298.648,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/IBM_DEFFEND_-_Dispersed_Financial_Fraud_Enhanced_Detection.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC員工花約十個月，分析超過368,000個客戶帳戶和600多萬筆交易，訪談證人，也和國內外監管單位合作。這不是看幾張截圖，而是把平台帳本翻出來重算。資料量這麼大，說明調查要重建的是整個平台的資金流向。",
+     "subtitle": null
+    }
+   ],
+   "claim": "金融詐欺偵測說明畫面示意監管分析大量交易，非OSC調查畫面｜來源 S1 S4",
+   "flame": "368,000帳戶、6,000,000筆交易"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Temporary Accounts demo - IP Reveal.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/21/Temporary_Accounts_demo_-_IP_Reveal.webm/Temporary_Accounts_demo_-_IP_Reveal.webm.720p.vp9.webm",
+    "credit": "示意 Credit: KColeman-WMF / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 34.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Temporary_Accounts_demo_-_IP_Reveal.webm",
+    "author": "KColeman-WMF",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 83.917,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Temporary_Accounts_demo_-_IP_Reveal.webm"
+   },
+   "chunks": [
+    {
+     "narration": "調查發現，Cotten用假名開帳戶，替自己記上不存在的法幣和加密資產餘額，再拿這些假錢和不知情的真客戶交易。平台自己下場，卻不用真金白銀。最不公平的是，真客戶拿真錢進場，對手卻可以憑空創造餘額。",
+     "subtitle": null
+    }
+   ],
+   "claim": "帳戶畫面示意假名帳戶，非QuadrigaCX帳戶｜來源 S1",
+   "flame": "假名帳戶，虛構餘額"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:AI Stock Analyser.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/82/AI_Stock_Analyser.webm/AI_Stock_Analyser.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Msahique / Wikimedia Commons (CC0)",
+    "start": 30,
+    "end": 47.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:AI_Stock_Analyser.webm",
+    "author": "Msahique",
+    "license": "CC0",
+    "duration_sec": 192.34900000000002,
+    "width": 1366,
+    "height": 640,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/AI_Stock_Analyser.webm"
+   },
+   "chunks": [
+    {
+     "narration": "假名帳戶不是偶爾出現。OSC整理指出，Cotten曾參與平台早期大量加幣計價比特幣交易，整個平台生命週期占比也很高。客戶以為在跟市場交易，其實常在跟老闆的假錢交易。",
+     "subtitle": null
+    }
+   ],
+   "claim": "股票分析畫面示意假帳戶參與交易，非QuadrigaCX介面｜來源 S2",
+   "flame": "假帳戶參與大量交易"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Creating a User account, by Capucine-Marin.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/Creating_a_User_account%2C_by_Capucine-Marin.webm/Creating_a_User_account%2C_by_Capucine-Marin.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wikimedia France / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 60,
+    "end": 77.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Creating_a_User_account,_by_Capucine-Marin.webm",
+    "author": "Wikimedia France",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 228.72,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Creating_a_User_account%2C_by_Capucine-Marin.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC報告整理指出，絕大部分假資產交易集中在一個名為Chris Markay的假名帳戶。他甚至一次記入加幣1億、另一次5,000萬的虛構存款，數字大到不像真實入金。虛構存款金額這麼大，卻沒有被內部機制攔下，本身就是警訊。",
+     "subtitle": null
+    }
+   ],
+   "claim": "建立帳戶畫面示意Chris Markay假名帳戶，非真實帳戶畫面｜來源 S2",
+   "flame": "Chris Markay帳戶"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cash Crisis Zimbabwe.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/Cash_Crisis_Zimbabwe.webm/Cash_Crisis_Zimbabwe.webm.720p.vp9.webm",
+    "credit": "示意 Credit: VOA Africa / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 44.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cash_Crisis_Zimbabwe.webm",
+    "author": "VOA Africa",
+    "license": "Public domain",
+    "duration_sec": 239.421,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Cash_Crisis_Zimbabwe.webm"
+   },
+   "chunks": [
+    {
+     "narration": "幣價變動時，這些假交易產生真實虧損。OSC估計，約加幣1.15億缺口來自平台內詐欺交易，是整體短缺最大的一塊。假餘額輸掉的，是真客戶的錢。這一塊損失也解釋了，為什麼能追回的資產和欠款差距這麼大。",
+     "subtitle": null
+    }
+   ],
+   "claim": "現金危機畫面示意平台內交易損失缺口，非QuadrigaCX現場｜來源 S1",
+   "flame": "平台內損失約加幣115,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:What is Bitcoin?.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/70/What_is_Bitcoin%3F.webm/What_is_Bitcoin%3F.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wikimedia Commons contributor / Wikimedia Commons (CC BY 3.0)",
+    "start": 20,
+    "end": 34.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:What_is_Bitcoin?.webm",
+    "author": "https://www.youtube.com/user/weusecoins",
+    "license": "CC BY 3.0",
+    "duration_sec": 103.784,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/What_is_Bitcoin%3F.webm"
+   },
+   "chunks": [
+    {
+     "narration": "虛構的不只有法幣，也包括加密資產餘額。當假幣賣給真客戶，客戶帳面多了一筆資產，平台卻沒有真的買進。價格一漲，應付的真幣就變成更大的洞。假資產賣出去後，平台欠的是真資產，價格上漲只會讓缺口更難補。",
+     "subtitle": null
+    }
+   ],
+   "claim": "比特幣動畫示意虛構加密資產餘額｜來源 S1 S2",
+   "flame": "假的不只是加幣，連幣都假"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Jane M. Byrne Interchange Traffic.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/90/Jane_M._Byrne_Interchange_Traffic.webm/Jane_M._Byrne_Interchange_Traffic.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sea Cow / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 21.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm",
+    "author": "Sea Cow",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 31.264,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Jane_M._Byrne_Interchange_Traffic.webm"
+   },
+   "chunks": [
+    {
+     "narration": "虧損出現後，Cotten用其他客戶的存款填補。OSC說，這實際上讓Quadriga像龐氏騙局一樣運作；最後幾個月，新存款一進來，幾乎立刻被拿去付別人的提領。",
+     "subtitle": null
+    }
+   ],
+   "claim": "交流道車流循環示意新存款填舊提領的龐氏式運作比喻｜來源 S1",
+   "flame": "拿新客戶存款，填舊客戶提領"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "聽到這裡，",
+     "subtitle": "聽到這裡"
+    },
+    {
+     "narration": "如果你開始想檢查自己用的平台，",
+     "subtitle": "想檢查自己用的平台"
+    },
+    {
+     "narration": "訂閱比特汪。",
+     "subtitle": "訂閱比特汪"
+    },
+    {
+     "narration": "後面還有外部交易和奢華生活兩筆帳，",
+     "subtitle": "後面還有2筆帳"
+    },
+    {
+     "narration": "數字加起來，",
+     "subtitle": "數字加起來"
+    },
+    {
+     "narration": "才看得出2.15億為什麼只剩零頭。",
+     "subtitle": "才看得出215,000,000為何剩不多"
+    },
+    {
+     "narration": "這兩筆帳看完，你就會明白缺口不是單一原因造成的。",
+     "subtitle": "缺口不只1個原因"
+    }
+   ],
+   "claim": "第三章：調查翻轉，假帳戶與客戶對賭｜主持播報"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Philippine Stock Exchange, Inc. Bell Ringing Ceremony - 8000 PSEI mark - 14 April 2015.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/20/Philippine_Stock_Exchange%2C_Inc._Bell_Ringing_Ceremony_-_8000_PSEI_mark_-_14_April_2015.webm/Philippine_Stock_Exchange%2C_Inc._Bell_Ringing_Ceremony_-_8000_PSEI_mark_-_14_April_2015.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Radio Television / Wikimedia Commons (Public domain)",
+    "start": 60,
+    "end": 74.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Philippine_Stock_Exchange,_Inc._Bell_Ringing_Ceremony_-_8000_PSEI_mark_-_14_April_2015.webm",
+    "author": "Philippine Government - Radio Television Malacañang",
+    "license": "Public domain",
+    "duration_sec": 344.601,
+    "width": 1620,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Philippine_Stock_Exchange%2C_Inc._Bell_Ringing_Ceremony_-_8000_PSEI_mark_-_14_April_2015.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Cotten還在三個外部交易平台，未經授權、也沒告訴客戶，拿客戶資產交易，再虧掉約加幣2,800萬。平台內輸一次不夠，平台外又輸一次。未經授權使用客戶資產，已經跨過保管和挪用之間的界線。",
+     "subtitle": null
+    }
+   ],
+   "claim": "證券交易所示意外部交易平台，非涉案三個平台｜來源 S1",
+   "flame": "外部平台再虧加幣28,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Clock 2020-06-24 022.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d7/Clock_2020-06-24_022.ogv/Clock_2020-06-24_022.ogv.720p.vp9.webm",
+    "credit": "示意 Credit: Chris Light / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 24.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Clock_2020-06-24_022.ogv",
+    "author": "Chris Light",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 110.76266666666666,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Clock_2020-06-24_022.ogv"
+   },
+   "chunks": [
+    {
+     "narration": "2023年通知說，期中分配約占管理人持有資金的87%，其餘保留作後續支出，最終分配之後再做。客戶拿到13%，不代表故事結束，而是還要繼續等。等待本身也是成本，因為客戶的資金被鎖住，什麼安排都做不了。",
+     "subtitle": null
+    }
+   ],
+   "claim": "時鐘示意最終分配仍須等待｜來源 S8",
+   "flame": "最終分配，當時還沒確定"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:How to Archive a website.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/42/How_to_Archive_a_website.webm/How_to_Archive_a_website.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Michel Bakni / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 30,
+    "end": 44.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:How_to_Archive_a_website.webm",
+    "author": "Michel Bakni",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": 139.485,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/42/How_to_Archive_a_website.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC員工也承認，有些外部平台紀錄無法取得，加密裝置交給警方後也未由他們檢視。調查不是全知全能；但已取得的帳戶和交易資料，已足以推翻密碼故事。調查有邊界，結論就更需要把證據範圍講清楚，不能假裝全知。",
+     "subtitle": null
+    }
+   ],
+   "claim": "封存網站畫面示意外部紀錄取得困難，非調查畫面｜來源 S2",
+   "flame": "有些外部紀錄，調查也拿不到"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Gov Mansion B-Roll.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/22/Gov_Mansion_B-Roll.webm/Gov_Mansion_B-Roll.webm.3x1080p.vp9.mpd",
+    "credit": "示意 Credit: Georgia National Guard / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 21.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Gov_Mansion_B-Roll.webm",
+    "author": "Georgia National Guard",
+    "license": "Public domain",
+    "duration_sec": 32.105000000000004,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Gov_Mansion_B-Roll.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC還指出，他挪用數百萬加幣客戶資產維持生活。報告整理提到，2016年5月到2018年1月，約加幣2,400萬流向個人帳戶和房產相關用途，之後部分被送回平台。",
+     "subtitle": null
+    }
+   ],
+   "claim": "豪宅示意挪用資金維持奢華生活，非Cotten房產｜來源 S1 S2",
+   "flame": "挪用資金過奢華生活"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:12 meter yacht Valiant by Don Ramey Logan.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/12_meter_yacht_Valiant_by_Don_Ramey_Logan.webm/12_meter_yacht_Valiant_by_Don_Ramey_Logan.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: Don Ramey Logan / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 23.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:12_meter_yacht_Valiant_by_Don_Ramey_Logan.webm",
+    "author": "Don Ramey Logan",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 38.956,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/12_meter_yacht_Valiant_by_Don_Ramey_Logan.webm"
+   },
+   "chunks": [
+    {
+     "narration": "報告整理提到，挪用資金用於房產、車輛、遊艇和飛機等支出。這些不是抽象數字，而是客戶存款變成的生活享受。越奢華，越難用經營困難來解釋。這些支出越具體，客戶越能感受到自己的存款被用去了哪裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "遊艇示意房產、遊艇、飛機支出，非涉案資產｜來源 S2",
+   "flame": "房產、遊艇、飛機"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:O que é Cheque Especial?.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/O_que_%C3%A9_Cheque_Especial%3F.webm/O_que_%C3%A9_Cheque_Especial%3F.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wenderson Ferreira Wanzeller / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 45.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:O_que_é_Cheque_Especial?.webm",
+    "author": "Wenderson Ferreira Wanzeller",
+    "license": "CC BY 3.0",
+    "duration_sec": 172.155,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/O_que_%C3%A9_Cheque_Especial%3F.webm"
+   },
+   "chunks": [
+    {
+     "narration": "對照更刺眼：報告整理提到，Cotten在Quadriga的年薪是加幣65,000元。薪水和流向個人用途的金額完全不在同一個量級，內部卻沒有人踩煞車。薪資和流向個人用途的金額差距這麼大，內部控制早就該提出疑問。",
+     "subtitle": null
+    }
+   ],
+   "claim": "支票說明動畫示意年薪對照，非QuadrigaCX薪資文件｜來源 S2",
+   "flame": "他的年薪是加幣65,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:GSMA MISTT Mobile Money Educational Video (en).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3b/GSMA_MISTT_Mobile_Money_Educational_Video_%28en%29.webm/GSMA_MISTT_Mobile_Money_Educational_Video_%28en%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: GSMA Foundation / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 30,
+    "end": 46.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:GSMA_MISTT_Mobile_Money_Educational_Video_(en).webm",
+    "author": "GSMA Foundation",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 149.24,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/GSMA_MISTT_Mobile_Money_Educational_Video_%28en%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Cotten後來把約加幣1,000萬送回平台，遺孀和解又交回約1,200萬資產。送回一部分，不代表沒有挪用；更像洞太大，補回去的錢很快又被提領和虧損吃掉。",
+     "subtitle": null
+    }
+   ],
+   "claim": "行動支付說明畫面示意資金送回平台，非涉案轉帳紀錄｜來源 S2",
+   "flame": "他曾送回約加幣10,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Japanese Phrase of the Week - Season 2 - ATM Cash Machine (1014704).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/56/Japanese_Phrase_of_the_Week_-_Season_2_-_ATM_Cash_Machine_%281014704%29.webm/Japanese_Phrase_of_the_Week_-_Season_2_-_ATM_Cash_Machine_%281014704%29.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: U.S. Navy AFN-T by Master Sgt. Timothy / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 19.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Japanese_Phrase_of_the_Week_-_Season_2_-_ATM_Cash_Machine_(1014704).webm",
+    "author": "U.S. Navy AFN-T by Master Sgt. Timothy Dischinat",
+    "license": "Public domain",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Japanese_Phrase_of_the_Week_-_Season_2_-_ATM_Cash_Machine_%281014704%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "回頭看，提領延遲不是單純技術問題。當平台靠新存款付舊提領，提領速度取決於今天有多少新人入金。錢一慢下來，旋轉門就卡住，所有人一起發現不對勁。提領延遲如果反覆出現，用戶就不該只把它當成系統忙碌。",
+     "subtitle": null
+    }
+   ],
+   "claim": "ATM示意提領延遲警訊，非QuadrigaCX提領畫面｜來源 S1",
+   "flame": "提領卡住，就是警訊"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene41",
+    "path": "assets/bitdog/ep03-documents/scene41-osc-old-fashioned-fraud.png",
+    "credit": "Credit: Ontario Securities Commission (OSC) 員工調查報告 p.4",
+    "start": 0,
+    "end": 15.2,
+    "source_page": "https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf",
+    "author": "Ontario Securities Commission",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "OSC留下一句最準的總結：Quadriga發生的是老式詐騙，包著現代科技。龐氏、未授權交易、挪用資金都不新，新的是大家以為區塊鏈會自動保證誠實。這句話點出重點：科技包裝不會讓古老的詐騙手法變得高明。",
+     "subtitle": null
+    }
+   ],
+   "claim": "OSC員工報告真實文件截圖：old-fashioned fraud wrapped in modern technology原句｜來源 S1 S10",
+   "flame": "老式詐騙，包著現代科技"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Court Scale Green Screen.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Court_Scale_Green_Screen.webm/Court_Scale_Green_Screen.webm.720p.vp9.webm",
+    "credit": "示意 Credit: HD Green Screen HD Green Screen / Wikimedia Commons (CC BY 3.0)",
+    "start": 5,
+    "end": 18.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Court_Scale_Green_Screen.webm",
+    "author": "HD Green Screen HD Green Screen",
+    "license": "CC BY 3.0",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Court_Scale_Green_Screen.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2019年4月，Quadriga轉入破產程序，EY擔任破產管理人。重整已經不可能，剩下的是把能找到的資產變現，再按債權比例分給客戶。轉入破產也代表，客戶拿回多少要看資產變現，而不是公司承諾。",
+     "subtitle": null
+    }
+   ],
+   "claim": "司法天平動畫示意轉入破產程序｜來源 S11",
+   "flame": "2019年4月，轉入破產"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Queue à la Banque de France - AI111432.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Sauvageot Camille / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 20,
+    "end": 34.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Queue_à_la_Banque_de_France_-_AI111432.webm",
+    "author": "Sauvageot Camille",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 86.528,
+    "width": 768,
+    "height": 576,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Queue_%C3%A0_la_Banque_de_France_-_AI111432.webm"
+   },
+   "chunks": [
+    {
+     "narration": "客戶還要提交債權證明，等待管理人審核、換算和分配。從2019年停運到2023年期中分配，已經四年多。錢被套住的代價，不只是金額，還有時間。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行排隊示意申報債權等待，非QuadrigaCX債權人｜來源 S8",
+   "flame": "申報債權，也是長跑"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Cash Crisis in Zimbabwe - Straight Talk Africa-.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/70/Cash_Crisis_in_Zimbabwe_-_Straight_Talk_Africa-.webm/Cash_Crisis_in_Zimbabwe_-_Straight_Talk_Africa-.webm.720p.vp9.webm",
+    "credit": "示意 Credit: VOA Africa / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 46.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Cash_Crisis_in_Zimbabwe_-_Straight_Talk_Africa-.webm",
+    "author": "VOA Africa",
+    "license": "Public domain",
+    "duration_sec": 229.481,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Cash_Crisis_in_Zimbabwe_-_Straight_Talk_Africa-.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC說，EY只能追回或辨識約加幣4,600萬資產，用來支付客戶。對照被欠約2.15億，集體損失至少加幣1.69億。缺口不是小數點，是大部分錢都不見了。能追回的資產和被欠金額一對照，就知道大部分缺口無法補上。",
+     "subtitle": null
+    }
+   ],
+   "claim": "現金危機報導示意只追回部分資產，非QuadrigaCX現場｜來源 S1",
+   "flame": "只找到約加幣46,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Paris luxury apartments - 4 rue Lincoln, 2022.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ea/Paris_luxury_apartments_-_4_rue_Lincoln%2C_2022.webm/Paris_luxury_apartments_-_4_rue_Lincoln%2C_2022.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Gérard Faivre / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 45.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Paris_luxury_apartments_-_4_rue_Lincoln,_2022.webm",
+    "author": "Gérard Faivre",
+    "license": "CC BY 3.0",
+    "duration_sec": 331.661,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Paris_luxury_apartments_-_4_rue_Lincoln%2C_2022.webm"
+   },
+   "chunks": [
+    {
+     "narration": "2019年10月，遺孀與破產管理人達成和解，交回預估約加幣1,200萬的資產。這能補一點，卻補不回1.69億的洞。客戶等了多年，等到的仍是比例分配。",
+     "subtitle": null
+    }
+   ],
+   "claim": "豪華公寓示意遺孀和解交回資產，非涉案房產｜來源 S2",
+   "flame": "遺孀交回約加幣12,000,000"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:EU Health and Food Safety - Audit and Non-Audit work explained.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm.720p.vp9.webm",
+    "credit": "示意 Credit: European Commission / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 44.9,
+    "source_page": "https://commons.wikimedia.org/wiki/File:EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm",
+    "author": "European Commission",
+    "license": "CC BY 3.0",
+    "duration_sec": 153.654,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm"
+   },
+   "chunks": [
+    {
+     "narration": "獨立審計若只查資產、不查負債，還是會漏掉假帳戶製造的應付金額。Quadriga的洞，一半藏在資產不存在，一半藏在帳面欠客戶的數字被假交易放大。只看資產不看負債，會誤以為平台健康，卻漏掉欠客戶的那一邊。",
+     "subtitle": null
+    }
+   ],
+   "claim": "審計說明動畫示意獨立審計查資產與負債｜來源 S1 S2",
+   "flame": "審計要同時查資產與負債"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene47",
+    "path": "assets/bitdog/ep03-documents/scene47-ey-interim-13pct.png",
+    "credit": "Credit: Ernst & Young 破產管理人債權人通知 2023-05-12",
+    "start": 0,
+    "end": 14.9,
+    "source_page": "https://documentcentre.ey.com/api/Document/download?docId=37250&language=EN",
+    "author": "Ernst & Young Inc.",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "2023年5月，EY宣布期中分配：每位已證明債權的債權人，先拿回債權金額的13.094156%，還要扣破產監管費用。這是第一期，不是全額賠償。期中分配先讓債權人拿回一部分，但離全額還有很長一段距離。",
+     "subtitle": null
+    }
+   ],
+   "claim": "EY真實文件截圖：期中分配13.094156%、扣監管費用、約87%資金分配｜來源 S8 S9",
+   "flame": "2023年，先分約13%"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Mechanism of mechanical calculator.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Mechanism_of_mechanical_calculator.ogv/Mechanism_of_mechanical_calculator.ogv.720p.vp9.webm",
+    "credit": "示意 Credit: Z22 / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 1,
+    "end": 16.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Mechanism_of_mechanical_calculator.ogv",
+    "author": "Z22",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 17.554083333333335,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Mechanism_of_mechanical_calculator.ogv"
+   },
+   "chunks": [
+    {
+     "narration": "13.094156%還不是全數入袋，通知明說要扣破產監管機構的費用。管理人也保留一部分資金作後續行政和最終分配。每一層程序，都讓客戶離全額更遠。程序費用和保留款，都會讓實際入袋金額再少一點。",
+     "subtitle": null
+    }
+   ],
+   "claim": "機械計算機示意分配扣監管費用計算｜來源 S8",
+   "flame": "分配還要扣監管費用"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene49",
+    "path": "assets/bitdog/ep03-documents/scene49-ey-claims-total.png",
+    "credit": "Credit: Ernst & Young 破產管理人債權人通知 2023-05-12",
+    "start": 0,
+    "end": 15.4,
+    "source_page": "https://documentcentre.ey.com/api/Document/download?docId=37250&language=EN",
+    "author": "Ernst & Young Inc.",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "當時申報債權合計約加幣3.056億、共17,648名債權人，口徑包含不同債權和換算方式，所以比OSC的2.15億高。數字不同，是因為計算範圍不同。",
+     "subtitle": null
+    }
+   ],
+   "claim": "EY真實文件截圖：申報債權合計加幣305,656,400.39｜來源 S8 S9",
+   "flame": "17,648名債權人申報"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene50",
+    "path": "assets/bitdog/ep03-documents/scene50-ey-btc-6739.png",
+    "credit": "Credit: Ernst & Young 破產管理人債權人通知 2023-05-12",
+    "start": 0,
+    "end": 14.3,
+    "source_page": "https://documentcentre.ey.com/api/Document/download?docId=37250&language=EN",
+    "author": "Ernst & Young Inc.",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "更痛的是換算日期。加密資產債權按2019年4月15日價值定價，1顆比特幣債權約加幣6,739元。之後幣價再漲，也不會讓這筆債權跟著變大。定價日期固定後，債權金額就被鎖在當時價值，不會跟著市場走。",
+     "subtitle": null
+    }
+   ],
+   "claim": "EY真實文件截圖：1顆Bitcoin債權換算加幣6,739.08｜來源 S9",
+   "flame": "1顆BTC債權，定價加幣6,739元"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:AFN Naples TV Spot - NSA Naples Reel Times 2 Cinema (1014887).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e3/AFN_Naples_TV_Spot_-_NSA_Naples_Reel_Times_2_Cinema_%281014887%29.webm/AFN_Naples_TV_Spot_-_NSA_Naples_Reel_Times_2_Cinema_%281014887%29.webm.1080p.vp9.webm",
+    "credit": "示意 Credit: U.S. Navy video by Petty Officer 2nd / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 19.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:AFN_Naples_TV_Spot_-_NSA_Naples_Reel_Times_2_Cinema_(1014887).webm",
+    "author": "U.S. Navy video by Petty Officer 2nd Class Caleb Foote",
+    "license": "Public domain",
+    "duration_sec": 30.03,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/AFN_Naples_TV_Spot_-_NSA_Naples_Reel_Times_2_Cinema_%281014887%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "這案子後來被拍成紀錄片，密碼和假死疑問因此傳得更廣。但紀錄片是敘事作品，不是法院判決。真正能支撐結論的，仍是OSC和破產管理人的文件。故事越出名，越要分清楚戲劇化敘事和文件證據之間的差別。",
+     "subtitle": null
+    }
+   ],
+   "claim": "電影院示意紀錄片敘事，非Netflix紀錄片畫面｜來源 S5",
+   "flame": "紀錄片讓故事更出名"
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "這案子最痛的一課，不是密碼要備份，而是帳面餘額不等於真有資產。畫面顯示你有幣，只證明平台這樣寫，不證明錢包裡真的有幣。這也是為什麼提領測試和資產證明，比帳面數字更值得重視。",
+     "subtitle": null
+    }
+   ],
+   "claim": "第四章：客戶最後拿回多少｜主持播報",
+   "flame": "帳面餘額，不等於真有資產"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene53",
+    "path": "assets/bitdog/ep03-documents/scene53-osc-staff-disclaimer.png",
+    "credit": "Credit: Ontario Securities Commission (OSC) 員工調查報告 p.3",
+    "start": 0,
+    "end": 16.2,
+    "source_page": "https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf",
+    "author": "Ontario Securities Commission",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "也要公平交代：OSC明言，報告是員工的意見和評估，未經聽證小組或法院檢驗。Cotten已過世、公司已破產，沒有進行執法程序。我們引用時，必須把這層講清楚。",
+     "subtitle": null
+    }
+   ],
+   "claim": "OSC員工報告真實文件截圖：員工意見、未經聽證小組或法院檢驗的聲明｜來源 S1 S2",
+   "flame": "這是OSC員工意見，不是法院判決"
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "ep03-doc-scene54",
+    "path": "assets/bitdog/ep03-documents/scene54-osc-csa-21-327.png",
+    "credit": "Credit: Ontario Securities Commission (OSC) 員工調查報告 p.4",
+    "start": 0,
+    "end": 16.6,
+    "source_page": "https://www.osc.ca/quadrigacxreport/web/files/QuadrigaCX-A-Review-by-Staff-of-the-Ontario-Securities-Commission.pdf",
+    "author": "Ontario Securities Commission",
+    "license": "官方文件引用",
+    "duration_sec": null,
+    "width": 1920,
+    "height": 1080
+   },
+   "chunks": [
+    {
+     "narration": "2020年加拿大證券管理機構發布指引，說明平台若保管客戶加密資產、只在提領時交付，可能涉及證券或衍生品法規。Quadriga的託管模式，正是監管要處理的核心。指引把託管模式攤開來看，重點就是客戶資產到底由誰控制。",
+     "subtitle": null
+    }
+   ],
+   "claim": "OSC員工報告真實文件截圖：提及CSA Staff Notice 21-327監管指引｜來源 S3 S4",
+   "flame": "2020年，監管指引更明確"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Guy’s Hospital Tower, London (2026).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bf/Guy%E2%80%99s_Hospital_Tower%2C_London_%282026%29.webm/Guy%E2%80%99s_Hospital_Tower%2C_London_%282026%29.webm.3x1080p.vp9.mpd",
+    "credit": "示意 Credit: Fabiovieiramd / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 17.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Guy’s_Hospital_Tower,_London_(2026).webm",
+    "author": "Fabiovieiramd",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 28.841,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Guy%E2%80%99s_Hospital_Tower%2C_London_%282026%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "至於假死傳聞，本集不把它當事實。公開說法是他因克隆氏症併發症在印度過世；真正有文件支持的，是錢在死前已被交易、挪用和花掉。本集能確認的是資金流向，無法確認的傳聞就不該混進結論裡。",
+     "subtitle": null
+    }
+   ],
+   "claim": "醫院外觀示意死因說法背景，非齋浦爾醫院或涉案醫院｜來源 S5 S11",
+   "flame": "死因只講公司與遺孀說法"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Tour-Ottawa-Bank of Montreal.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/66/Tour-Ottawa-Bank_of_Montreal.webm/Tour-Ottawa-Bank_of_Montreal.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Sandra Cohen-Rose and Colin Rose / Wikimedia Commons (CC BY-SA 2.0)",
+    "start": 20,
+    "end": 34.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Tour-Ottawa-Bank_of_Montreal.webm",
+    "author": "Sandra Cohen-Rose and Colin Rose",
+    "license": "CC BY-SA 2.0",
+    "duration_sec": 88.127,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Tour-Ottawa-Bank_of_Montreal.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Quadriga之後，加拿大監管更明確要求加密交易平台面對註冊、託管和客戶資產保護問題。平台保管客戶資產，就不能再假裝自己只是提供軟體介面。",
+     "subtitle": null
+    }
+   ],
+   "claim": "渥太華銀行建築示意加拿大金融監管收緊，非監管機關大樓｜來源 S3 S4",
+   "flame": "加拿大監管因此收緊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:First National Bank Mayfield CCTV.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/First_National_Bank_Mayfield_CCTV.webm/First_National_Bank_Mayfield_CCTV.webm.480p.vp9.webm",
+    "credit": "示意 Credit: First National Bank (Mayfield, Kentucky) / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 20.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:First_National_Bank_Mayfield_CCTV.webm",
+    "author": "First National Bank (Mayfield, Kentucky)",
+    "license": "Public domain",
+    "duration_sec": 39.433,
+    "width": 1270,
+    "height": 718,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/First_National_Bank_Mayfield_CCTV.webm"
+   },
+   "chunks": [
+    {
+     "narration": "後來的監管方向，是要求平台把客戶資產隔離、交給合格第三方託管，並讓監管能查核。目的不是消滅風險，而是不要再讓一個人同時當老闆、交易員和金庫鑰匙。把保管和營運分開，至少能減少單一個人把資產拿去用的機會。",
+     "subtitle": null
+    }
+   ],
+   "claim": "銀行內部示意第三方託管，非涉案託管機構｜來源 S3 S4",
+   "flame": "外部託管，減少1人獨掌"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Obtain the Litecoin wallet.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/19/Obtain_the_Litecoin_wallet.webm/Obtain_the_Litecoin_wallet.webm.360p.mpeg4.mov",
+    "credit": "示意 Credit: Xcess96 / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 3,
+    "end": 18.6,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Obtain_the_Litecoin_wallet.webm",
+    "author": "Xcess96",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 23.400000000000002,
+    "width": 718,
+    "height": 404,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Obtain_the_Litecoin_wallet.webm"
+   },
+   "chunks": [
+    {
+     "narration": "儲備證明能幫忙，但只證明某個時間點有資產，不自動證明負債多少、資產是否被挪用、內部人有沒有假帳戶。Quadriga缺的，是隔離、審計和監督一起到位。證明有資產只是第一步，負債和內部帳戶同樣需要被檢查。",
+     "subtitle": null
+    }
+   ],
+   "claim": "加密錢包畫面示意儲備證明與錢包餘額，非QuadrigaCX錢包",
+   "flame": "儲備證明，也不是解方"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Stop Motion Apartment Scene.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2c/Stop_Motion_Apartment_Scene.webm/Stop_Motion_Apartment_Scene.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Trevor Toma / Wikimedia Commons (CC BY 3.0)",
+    "start": 3,
+    "end": 15.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Stop_Motion_Apartment_Scene.webm",
+    "author": "Trevor Toma",
+    "license": "CC BY 3.0",
+    "duration_sec": 23.75,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Stop_Motion_Apartment_Scene.webm"
+   },
+   "chunks": [
+    {
+     "narration": "對用戶來說，冷錢包三個字不夠。要問的是：客戶資產是否和公司資產分開、誰能提領、是否有獨立審計、提領延遲時平台如何公開說明。",
+     "subtitle": null
+    }
+   ],
+   "claim": "分隔房間定格動畫示意客戶資產隔離比喻｜來源 S1 S3",
+   "flame": "資產隔離，比宣傳詞重要"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Malfunctioning railway crossing warning lights.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Malfunctioning_railway_crossing_warning_lights.ogv/Malfunctioning_railway_crossing_warning_lights.ogv.480p.vp9.webm",
+    "credit": "示意 Credit: Bidgee / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 10,
+    "end": 26.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Malfunctioning_railway_crossing_warning_lights.ogv",
+    "author": "Bidgee",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 84.94933333333333,
+    "width": 640,
+    "height": 480,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Malfunctioning_railway_crossing_warning_lights.ogv"
+   },
+   "chunks": [
+    {
+     "narration": "對用戶最實際的警訊，是提領反覆延遲、客服說法一直變、平台不公開資產存放方式。Quadriga最後靠新存款付舊提領，提領卡住時，問題通常已經不是技術故障。警訊出現時先降低曝險，比事後排隊申報債權實際得多。",
+     "subtitle": null
+    }
+   ],
+   "claim": "警示燈示意提領延遲是最實際警訊｜來源 S1",
+   "flame": "提領延遲，是最實際的警訊"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Arduino RFID lock.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/84/Arduino_RFID_lock.webm/Arduino_RFID_lock.webm.720p.vp9.webm",
+    "credit": "示意 Credit: LKorhonen / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 19.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Arduino_RFID_lock.webm",
+    "author": "LKorhonen",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 28.37,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Arduino_RFID_lock.webm"
+   },
+   "chunks": [
+    {
+     "narration": "把幣提回自己錢包，可以避開平台倒閉，卻要自己承擔私鑰遺失和繼承安排。Quadriga教的不是永遠自管，而是你要知道，風險現在由誰承擔。自管和託管沒有絕對好壞，重點是清楚自己承擔哪一種風險。",
+     "subtitle": null
+    }
+   ],
+   "claim": "電子鎖裝置示意自管私鑰保管責任，非硬體錢包實拍",
+   "flame": "自管也有自己的風險"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:How to create a dashboard.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/55/How_to_create_a_dashboard.webm/How_to_create_a_dashboard.webm.720p.vp9.webm",
+    "credit": "示意 Credit: SuperSwift / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 60,
+    "end": 74.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:How_to_create_a_dashboard.webm",
+    "author": "SuperSwift",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 290.14,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/How_to_create_a_dashboard.webm"
+   },
+   "chunks": [
+    {
+     "narration": "OSC指出，客戶當年無法知道資產如何存放、移動和花費，公司還給了錯誤保證。沒有透明度，客戶連判斷風險的資料都沒有，只能相信老闆的人格。",
+     "subtitle": null
+    }
+   ],
+   "claim": "儀表板畫面示意平台透明度，非QuadrigaCX儀表板｜來源 S1",
+   "flame": "透明度，是客戶的眼睛"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Advanced key copying.ogg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/59/Advanced_key_copying.ogg/Advanced_key_copying.ogg.480p.vp9.webm",
+    "credit": "示意 Credit: OWSD / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 10,
+    "end": 25.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Advanced_key_copying.ogg",
+    "author": "OWSD",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 40.61868480725624,
+    "width": 854,
+    "height": 480,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Advanced_key_copying.ogg"
+   },
+   "chunks": [
+    {
+     "narration": "這案子也提醒，加密資產繼承安排很重要，但不能把所有缺口都推給密碼。真正的繼承問題是鑰匙遺失；Quadriga的問題是資產在生前就被用掉，兩者完全不同。",
+     "subtitle": null
+    }
+   ],
+   "claim": "複製鑰匙示意加密資產繼承安排｜來源 S1",
+   "flame": "繼承安排和詐欺，要分開看"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Empty Streets of Paris COVID19.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/88/Empty_Streets_of_Paris_COVID19.webm/Empty_Streets_of_Paris_COVID19.webm.720p.vp9.webm",
+    "credit": "示意 Credit: CreatorsCloud / Wikimedia Commons (CC BY 3.0)",
+    "start": 10,
+    "end": 24.1,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Empty_Streets_of_Paris_COVID19.webm",
+    "author": "CreatorsCloud",
+    "license": "CC BY 3.0",
+    "duration_sec": 52.619,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Empty_Streets_of_Paris_COVID19.webm"
+   },
+   "chunks": [
+    {
+     "narration": "所以答案很清楚：依OSC員工調查，錢主要不是被密碼鎖住，而是被假帳戶交易虧掉、被外部交易虧掉、被挪去過生活。密碼故事，遮住了更大的洞。把三條流向加起來看，密碼就不再是解釋缺口的主要答案。",
+     "subtitle": null
+    }
+   ],
+   "claim": "空蕩街道示意錢早就不在的結論比喻｜來源 S1",
+   "flame": "錢不是鎖住，是早就不在"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:WARNING - Domestic (DHS).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7d/WARNING_-_Domestic_%28DHS%29.webm/WARNING_-_Domestic_%28DHS%29.webm.720p.vp9.webm",
+    "credit": "示意 Credit: U.S. Department of Homeland Security / Wikimedia Commons (Public domain)",
+    "start": 10,
+    "end": 24.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:WARNING_-_Domestic_(DHS).webm",
+    "author": "U.S. Department of Homeland Security",
+    "license": "Public domain",
+    "duration_sec": 60.088,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/WARNING_-_Domestic_%28DHS%29.webm"
+   },
+   "chunks": [
+    {
+     "narration": "Quadriga客戶相信的是加拿大最大交易所的招牌，相信老闆會保管好資產。調查最後證明，信任不能代替隔離、審計和監督。招牌越大，越要看證據。招牌和人格都不是查核，證據才是客戶保護自己的起點。",
+     "subtitle": null
+    }
+   ],
+   "claim": "警示影片示意不要只相信老闆與招牌｜來源 S1 S3",
+   "flame": "不要只相信老闆的人格"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "File:Thousands Of Romanians Queue Around The Block To Vote Presidential Election In Portsmouth.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/55/Thousands_Of_Romanians_Queue_Around_The_Block_To_Vote_Presidential_Election_In_Portsmouth.webm/Thousands_Of_Romanians_Queue_Around_The_Block_To_Vote_Presidential_Election_In_Portsmouth.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Yanu ari / Wikimedia Commons (CC BY 3.0)",
+    "start": 20,
+    "end": 36.4,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Thousands_Of_Romanians_Queue_Around_The_Block_To_Vote_Presidential_Election_In_Portsmouth.webm",
+    "author": "Yanu ari",
+    "license": "CC BY 3.0",
+    "duration_sec": 135.05,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Thousands_Of_Romanians_Queue_Around_The_Block_To_Vote_Presidential_Election_In_Portsmouth.webm"
+   },
+   "chunks": [
+    {
+     "narration": "超過76,000名客戶被欠約加幣2.15億，集體損失至少1.69億。2023年先分約13%，而且按2019年價格換算。這不是拿回資產，是承認大部分拿不回來。",
+     "subtitle": null
+    }
+   ],
+   "claim": "長隊示意客戶等待比例分配，非QuadrigaCX客戶｜來源 S1 S8",
+   "flame": "76,000人，等1個比例分配"
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "下次看到平台保證資產絕對安全，",
+     "subtitle": "平台保證絕對安全時"
+    },
+    {
+     "narration": "先問一句：證據在哪裡、誰查過、提領延遲怎麼辦。",
+     "subtitle": "先問證據在哪裡、誰查過"
+    },
+    {
+     "narration": "訂閱比特汪，",
+     "subtitle": "訂閱比特汪"
+    },
+    {
+     "narration": "我們繼續拆這些看似離譜、其實離你很近的故事。",
+     "subtitle": "繼續看這些離你很近的故事"
+    },
+    {
+     "narration": "下一集見。",
+     "subtitle": "下集見"
+    },
+    {
+     "narration": "先問證據，再決定信任，這是這案子留給每個用戶的功課。",
+     "subtitle": "先問證據，再決定信任"
+    }
+   ],
+   "claim": "結尾：密碼不是主角｜主持播報"
+  }
+ ],
+ "publish": {
+  "title": "老闆死在印度，7.6萬客戶加幣2.15億拿不回——密碼帶進墳墓還是龐氏騙局？",
+  "description_file": "ep03-description.txt",
+  "tags": [
+   "QuadrigaCX",
+   "比特幣",
+   "Bitcoin",
+   "加拿大",
+   "交易所",
+   "冷錢包",
+   "龐氏騙局",
+   "Gerald Cotten",
+   "OSC",
+   "幣圈故事"
+  ]
+ }
+}
