@@ -104,6 +104,18 @@ def asset_id_for(record):
 def enrich_record(record):
     en,zh=derive_tags(record)
     record["asset_id"]=asset_id_for(record)
+    # 視覺主體入庫定版（2026-12-25 素材多樣性）：planner 依此做
+    # 同主體上限/相鄰去重，比特幣圓圖另加專屬標籤供閘門辨識，
+    # 不再只靠 title/tags 裡的 bitcoin 字樣事後猜。
+    try:
+        from media.material_system import visual_subject_for_asset
+        subject=visual_subject_for_asset(record)
+    except Exception:
+        subject=""
+    if subject:
+        record["visual_subject"]=subject
+        if subject=="bitcoin_coin" and "比特幣圓圖" not in zh:
+            zh=sorted(zh+["比特幣圓圖"])
     record["tags_en"]=en
     record["tags_zh"]=zh
     record["keywords_zh"]=zh
