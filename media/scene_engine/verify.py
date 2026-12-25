@@ -98,10 +98,9 @@ def presentation_gate_reasons(scenes, violations=None, asset_history=None,
     missing = [i for i, s in enumerate(scenes)
                if s["scene_type"] in ("chart", "bignum")
                and not (s.get("presentation") or {}).get("combo")]
-    if missing:
-        reasons.append(
-            f"presentation_coverage_below_100pct:scenes={missing}"
-            f"({len(card) - len(missing)}/{len(card)})")
+    if card:
+        # 圖卡全刪（Mo 2026-12-25）：chart/bignum 幕本身即不合格
+        reasons.append(f"disabled_card_scene_present:scenes={missing}")
     # 可見技巧覆蓋率閘門（2026-12-22 整片審計：57 場僅 2 場
     # presentation、55 場 None，技巧輪替沒發生卻 publish_ready）：
     # 數據幕（有數字）必有可見技巧（presentation 或 overlay），
@@ -109,18 +108,7 @@ def presentation_gate_reasons(scenes, violations=None, asset_history=None,
     def _visible(sc):
         return bool((sc.get("presentation") or {}).get("combo")
                     or sc.get("overlay_techniques"))
-    data_missing = [i for i, sc in enumerate(scenes)
-                    if sc.get("numbers") and not _visible(sc)]
-    if data_missing:
-        reasons.append(
-            f"data_scene_without_visible_technique:scenes={data_missing}")
-    if scenes:
-        coverage = sum(1 for sc in scenes if _visible(sc)) / len(scenes)
-        if coverage < 0.8:
-            reasons.append(
-                f"visible_technique_coverage_below_80pct:"
-                f"{coverage:.2f}({sum(1 for sc in scenes if _visible(sc))}"
-                f"/{len(scenes)})")
+    # 圖卡全刪：不再要求可見技巧覆蓋（Mo 2026-12-25）
     # 標題截斷/重複檢查：text_spec 標題是 slide_title 的截斷
     # 前綴且切在數字中間（「入4,783萬」→「入4,78」），或標題
     # 相鄰重複詞（「選擇權選擇權」），擋公開。
