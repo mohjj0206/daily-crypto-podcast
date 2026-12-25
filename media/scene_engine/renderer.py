@@ -600,6 +600,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         except Exception as _e:
             print(f"[FreshMaterials] 即時補缺略過（走自有庫）：{_e}")
     scenes = _plan["scenes"]
+    from media.rationality_gate import strip_disabled_cards
+    strip_disabled_cards(scenes)  # 圖卡全刪 Mo 2026-12-25
     print(f"[SceneEngine] 幕計畫 stats：{json.dumps(_plan['stats'], ensure_ascii=False)}")
     if _plan["violations"]:
         # 約束無法滿足明列，不假裝通過（占比/連續卡/呈現覆蓋）。
@@ -630,7 +632,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         # 進呈現輪替，絕不產生無 presentation 的白底關鍵數字卡。
         if scene["scene_type"] in ("video", "photo") and not scene.get("asset"):
             nums = scene.get("numbers") or []
-            scene["scene_type"] = "bignum"
+            scene["scene_type"] = "photo"
+            scene["needs_material"] = True
             scene["bignum_spec"] = {
                 "title_zh": slide_title,
                 "display": (nums[0].get("label_zh") if nums
@@ -640,7 +643,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                 "source_note": "幣圈報報整理" if nums else "",
             }
             scene["reason"] = (scene.get("reason") or "") + "；降級 bignum（無相關素材）"
-        if scene["scene_type"] in ("chart", "bignum") \
+        if False and scene["scene_type"] in ("chart", "bignum") \
                 and not scene.get("presentation"):
             _spec = presentation_spec_for_scene(scene)
             _used = [sc["presentation"]["combo"] for sc in scenes
@@ -668,13 +671,16 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                         used_this_episode=_used_ov[-3:],
                         scene=scene,
                         spec=scene.get("presentation_spec"))
-                scene["overlay_techniques"] = _ov
-                if scene.get("presentation"):
-                    scene["presentation"]["overlay_techniques"] = _ov
+                scene["overlay_techniques"] = []
+                scene["presentation"] = None
             except Exception as _ove:
                 print(f"[Overlay] fallback 選取略過：{_ove}")
+        scene["overlay_techniques"] = []
+        scene["presentation"] = None
         if scene["scene_type"] in ("video", "photo"):
-            scene["text_spec"] = _text_spec(scene, slide_title)
+            _ts = _text_spec(scene, slide_title)
+            _ts["lines"] = []  # 只留標題文字，數字行圖卡全刪
+            scene["text_spec"] = _ts
             scene["shown_numbers"] = (scene.get("numbers") or [])[:3]
         # subject_box 正規化為 [x0,y0,x1,y1] 相對座標
         asset = scene.get("asset") or {}
