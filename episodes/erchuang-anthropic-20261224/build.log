@@ -1,28 +1,5 @@
-op01 N 開場：先介紹人物 42.8
-op02 N 開場：先介紹人物 30.1
-op03 N 開場：先介紹人物 31.3
-n01 N 判斷一：攻破的是後量子密碼 25.1
-iA I 判斷一：攻破的是後量子密碼 8.7
-n02 N 判斷一：攻破的是後量子密碼 33.4
-n03 N 判斷二：不研究是把頭埋進沙裡 16.5
-iD I 判斷二：不研究是把頭埋進沙裡 8.9
-n04 N 判斷二：不研究是把頭埋進沙裡 35.8
-n05 N 判斷三：安全邊際還在，天還沒塌 12.2
-iQ I 判斷三：安全邊際還在，天還沒塌 3.2
-n06 N 判斷三：安全邊際還在，天還沒塌 33.1
-iB I 判斷三：安全邊際還在，天還沒塌 6.9
-n07 N 判斷三：安全邊際還在，天還沒塌 31.2
-n08 N 判斷四：不是緊急事件，趨勢要盯 14.5
-iC I 判斷四：不是緊急事件，趨勢要盯 7.9
-n09 N 判斷四：不是緊急事件，趨勢要盯 30.2
-n10 N 判斷五：不能只靠任何一方 17.6
-iE I 判斷五：不能只靠任何一方 9.8
-n11 N 判斷五：不能只靠任何一方 31.8
-n12 N 判斷六：揭露也有時鐘 14.0
-iF I 判斷六：揭露也有時鐘 7.6
-n13 N 判斷六：揭露也有時鐘 28.6
-s27 N 這些說法能信嗎：查核結論 24.4
-cl01 N 結尾：分享與討論 33.6
-TOTAL 539.7 interview 53.0 ratio 0.098
-SHORTS 25.5 chars 138
-AZURE_CHARS 2861
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/episodes/erchuang-anthropic-20261224/build_azure.py", line 283, in <module>
+    "-stream_loop","-1","-i",host,"-i",f"{name}.mp3",
+                             ^^^^
+NameError: name 'host' is not defined
