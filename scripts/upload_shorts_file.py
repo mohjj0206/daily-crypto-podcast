@@ -1,14 +1,13 @@
-import os, sys
+
+import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import youtube_uploader
-def main():
-    youtube = youtube_uploader.build_youtube_client()
-    tags = [t.strip() for t in os.environ.get("SHORTS_TAGS","Shorts,比特幣,BTC,加密貨幣,幣圈報報").split(",") if t.strip()]
-    video_id = youtube_uploader._insert_video(youtube, os.environ["SHORTS_PATH"], os.environ["SHORTS_TITLE"], os.environ.get("SHORTS_DESCRIPTION") or "", tags, "引流 Shorts", privacy_status=youtube_uploader.env_privacy_status())
-    thumb = os.environ.get("SHORTS_THUMBNAIL") or ""
-    if thumb and os.path.exists(thumb):
-        try: youtube_uploader.upload_thumbnail(youtube, video_id, thumb)
-        except Exception as e: print(f"thumbnail failed: {e}")
-    print(f"Uploaded funnel Shorts: {video_id}")
-    print(f"https://youtube.com/shorts/{video_id}")
-if __name__ == "__main__": main()
+yt = youtube_uploader.build_youtube_client()
+ch = yt.channels().list(part="contentDetails", mine=True).execute()
+uploads = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+items = yt.playlistItems().list(part="snippet,contentDetails", playlistId=uploads, maxResults=10).execute()
+out = [{"id": i["contentDetails"]["videoId"], "title": i["snippet"]["title"],
+        "publishedAt": i["contentDetails"].get("videoPublishedAt")} for i in items["items"]]
+os.makedirs("shorts_upload", exist_ok=True)
+open("shorts_upload/recent_uploads.json","w").write(json.dumps(out, ensure_ascii=False, indent=1))
+print(out)
