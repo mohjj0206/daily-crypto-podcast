@@ -223,9 +223,25 @@ FRAME_LAYOUTS = {
                          couplet="host"),
     # GROK Solana Shorts 照抄骨架（build_sol_ep02_shorts.py 原始參數）：
     # 標題banner上、資訊面板 y248..825、主播窗 y846、字幕底1534
-    "grok_panel_stage": dict(title=(48, 52, 54), host=(28, 846, 1024, 558),
-                             card=(48, 248, 984, 577), subtitle_y=1400,
-                             couplet="none"),
+    # 逐值對齊原片 v4Rr5apHPCE / build_sol_ep02_shorts.py（Mo 2026-12-25
+    # 100% 套用）：banner label pill (48,52) 38字、標題 mint 54字 y142
+    # 單行、面板 (48,248)-(1032,825)、stage solo (255,846,570x560) /
+    # dual (28,846,1024x558) radius24 outline6、字幕 pill 左置+48字兩行
+    # 底1534 center480、fps30 連續動畫。生產程式
+    # video_engine_v2/build_shorts_grok.py（原程式參數化），本 geometry
+    # 只作對照，任何值改動 = 不合格。
+    "grok_panel_stage": dict(
+        title=(48, 142, 54), host=(28, 846, 1024, 558),
+        host_dual=(28, 846, 1024, 558), host_solo=(255, 846, 570, 560),
+        card=(48, 248, 984, 577), card_box=(48, 248, 1032, 825),
+        banner_label=(48, 52, 38), banner_channel_font=34,
+        stage_radius=24, stage_outline_w=6, panel_radius=26,
+        subtitle_y=1382,  # 兩行字幕 box 頂 = 底1534-152
+        subtitle_bottom=1534, subtitle_center_x=480,
+        subtitle_font=48, subtitle_pill_font=38, subtitle_pill_h=60,
+        fps=30, template_source="v4Rr5apHPCE",
+        production_builder="video_engine_v2/build_shorts_grok.py",
+        couplet="none"),
 }
 
 
