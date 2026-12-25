@@ -432,6 +432,7 @@ def render_scene_clip(scene, asset_path, out_path, work_dir, *,
         回傳 (path or None, applied list)。只有真的改變像素的
         技巧才算 applied（2026-12-22 審計：假證據根因）。
         """
+        return None, []  # 圖卡全刪 Mo 2026-12-25：overlay 不畫
         techniques = (scene.get("overlay_techniques")
                       or (scene.get("presentation") or {})
                       .get("overlay_techniques") or [])
