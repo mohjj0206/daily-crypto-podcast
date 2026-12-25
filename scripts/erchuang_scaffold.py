@@ -2,7 +2,7 @@
 # 版型 A 訪談全幅+底部評論穿插 / B 以太喵大隻評論+背景素材 / C 圖卡數字(低頻)
 import json, os, sys
 LAYOUTS = {"A": "訪談全幅+底部評論穿插", "B": "以太喵右下角小隻評論+背景素材", "C": "圖卡數字(低頻)"}
-SUBTITLE_FONT_FLOOR = {"SubOrig": 58, "SubCmt": 56}  # 1280x720 手機可讀下限 (Mo 2026-12-24 23:03)
+SUBTITLE_FONT_FLOOR = {"SubOrig": 58, "SubCmt": 64}  # 1280x720 手機可讀下限 (Mo 2026-12-24 23:03)
 # Mo 2026-12-25 08:22: 評論字幕下方全寬置中, 只避開右下角以太喵, 不得限制中左窄框
 # 舊值 MarginL=40/MarginR=360 把字幕框壓成 40..920 (中心480) 是中偏左根因
 SUBTITLE_LAYOUT = {"play_res_x": 1280, "play_res_y": 720, "alignment": 2,
@@ -17,8 +17,19 @@ def validate_subtitle_layout(layout=None):
     assert box_w >= 1152, f"字幕框寬 {box_w} < 1152, 非全寬"
     assert center == lay["play_res_x"] / 2, f"字幕中心 {center} 非畫面中心"
     cat = lay["cat_overlay"]
-    sub_top = lay["play_res_y"] - lay["margin_v"] - 67  # 56px 字級單行高約67
+    sub_top = lay["play_res_y"] - lay["margin_v"] - 77  # 64px 字級單行高約77
     assert cat["y"] + cat["h"] <= sub_top, "以太喵底邊須在字幕帶上方, 不得遮字幕"
+    return True
+# Mo 2026-12-25 08:24/08:25: 黃色只給評論字幕, 字級>=64, 圖層最上層(overlay後燒ass)不被覆蓋
+# 字卡不用全黃: 標題依主題輪替色盤, 內容白字, 章節青字
+COMMENT_SUBTITLE = {"style": "SubCmt", "color": "yellow", "font_floor": 64, "layer": "top_after_overlay"}
+CARD_COLOR_RULE = {"yellow_reserved_for": "SubCmt",
+                   "title_palette": ["cyan", "green", "orange", "purple", "red"],
+                   "body_color": "white", "chapter_color": "cyan"}
+def validate_card_colors(title_color, body_color="white"):
+    assert title_color != "yellow" and body_color != "yellow", "黃色保留給評論字幕, 字卡不得全黃"
+    assert title_color in CARD_COLOR_RULE["title_palette"], "字卡標題色須在主題色盤內"
+    assert title_color != body_color, "字卡標題與內容須不同色"
     return True
 def validate_scenes(scenes):
     assert scenes and str(scenes[0][2]).startswith("開場"), "開場說明必填: 第一幕 chapter 須以開場開頭"
