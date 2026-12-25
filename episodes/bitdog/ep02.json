@@ -246,18 +246,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:What's Inside This Decommissioned Data Center-.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5e/What%27s_Inside_This_Decommissioned_Data_Center-.webm/What%27s_Inside_This_Decommissioned_Data_Center-.webm.720p.vp9.webm",
-    "credit": "示意 Credit: Lawrence Systems / Wikimedia Commons (CC BY 3.0)",
-    "start": 60,
-    "end": 79.3,
-    "source_page": "https://commons.wikimedia.org/wiki/File:What%27s_Inside_This_Decommissioned_Data_Center-.webm",
-    "author": "Lawrence Systems",
-    "license": "CC BY 3.0",
-    "duration_sec": 547.2,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/What%27s_Inside_This_Decommissioned_Data_Center-.webm"
+    "id": "File:2020-10-27 Datacenter switchback.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fe/2020-10-27_Datacenter_switchback.webm/2020-10-27_Datacenter_switchback.webm.720p.vp9.webm",
+    "credit": "示意 Credit: CDanis (WMF) / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 30,
+    "end": 49.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3A2020-10-27_Datacenter_switchback.webm",
+    "author": "CDanis (WMF)",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 597.6,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/2020-10-27_Datacenter_switchback.webm"
    },
    "chunks": [
     {
@@ -321,18 +321,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:BLK-HDPTZ12 Security Camera Parking Lot Surveillance Video.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Supercircuits / Wikimedia Commons (Public domain)",
-    "start": 30,
-    "end": 48.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm",
-    "author": "Supercircuits",
+    "id": "File:First National Bank Mayfield CCTV.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/04/First_National_Bank_Mayfield_CCTV.webm/First_National_Bank_Mayfield_CCTV.webm.480p.vp9.webm",
+    "credit": "示意 Credit: First National Bank (Mayfield, Kentucky) / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 23.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:First_National_Bank_Mayfield_CCTV.webm",
+    "author": "First National Bank (Mayfield, Kentucky)",
     "license": "Public domain",
-    "duration_sec": 316.7,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/BLK-HDPTZ12_Security_Camera_Parking_Lot_Surveillance_Video.webm"
+    "duration_sec": 39.433,
+    "width": 1270,
+    "height": 718,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/First_National_Bank_Mayfield_CCTV.webm"
    },
    "chunks": [
     {
@@ -340,7 +340,7 @@
      "subtitle": null
     }
    ],
-   "claim": "監控畫面示意授權與異常攔截，非涉案監控｜來源 S1 S2",
+   "claim": "銀行監控畫面示意授權與異常攔截，非涉案監控｜來源 S1 S2",
    "flame": "被攻破的，可能是授權流程"
   },
   {
@@ -421,18 +421,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:irc4ps2dkO Conference meeting",
-    "url": "https://cdn.coverr.co/videos/coverr-conference-meeting-9389/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 18.0,
-    "source_page": "https://coverr.co/videos/conference-meeting-irc4ps2dko",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 18.48,
+    "id": "File:Business Meeting with Singtel (Singapore) of Philippines President Bongbong Marcos – 15 July 2026.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Government - Radio Television M / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 22.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Business_Meeting_with_Singtel_(Singapore)_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm",
+    "author": "Philippine Government - Radio Television Malacañang",
+    "license": "Public domain",
+    "duration_sec": 31.221,
     "width": 1920,
     "height": 1080,
-    "original_url": "https://cdn.coverr.co/videos/coverr-conference-meeting-9389/1080p.mp4"
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Business_Meeting_with_Singtel_%28Singapore%29_of_Philippines_President_Bongbong_Marcos_%E2%80%93_15_July_2026.webm"
    },
    "chunks": [
     {
@@ -440,7 +440,7 @@
      "subtitle": null
     }
    ],
-   "claim": "會議畫面示意行銷公司工作，非SalesFolk實拍｜來源 S5 S7",
+   "claim": "商務會議畫面示意行銷公司工作，非SalesFolk實拍｜來源 S5 S7",
    "flame": "她經營行銷公司"
   },
   {
@@ -864,18 +864,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Client Project Hashcat Testing With an AMD Epyc Supermicro Nvidia GPU Server Using Proxmox (Lawrence Systems) 01.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Client_Project_Hashcat_Testing_With_an_AMD_Epyc_Supermicro_Nvidia_GPU_Server_Using_Proxmox_%28Lawrence_Systems%29_01.webm/Client_Project_Hashcat_Testing_With_an_AMD_Epyc_Supermicro_Nvidia_GPU_Server_Using_Proxmox_%28Lawrence_Systems%29_01.webm.720p.vp9.webm",
-    "credit": "示意 Credit: Lawrence Systems / Wikimedia Commons (CC BY 3.0)",
-    "start": 60,
-    "end": 77.5,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Client_Project_Hashcat_Testing_With_an_AMD_Epyc_Supermicro_Nvidia_GPU_Server_Using_Proxmox_(Lawrence_Systems)_01.webm",
-    "author": "Lawrence Systems",
-    "license": "CC BY 3.0",
-    "duration_sec": 772.9,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Client_Project_Hashcat_Testing_With_an_AMD_Epyc_Supermicro_Nvidia_GPU_Server_Using_Proxmox_%28Lawrence_Systems%29_01.webm"
+    "id": "File:B-roll of Wikimedia Foundation servers at CyrusOne in Carrollton, Texas - photographed in 2015.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Wikimedia Foundation / Wikimedia Commons (CC BY-SA 3.0)",
+    "start": 120,
+    "end": 137.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton,_Texas_-_photographed_in_2015.webm",
+    "author": "Wikimedia Foundation",
+    "license": "CC BY-SA 3.0",
+    "duration_sec": 1439.5,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/B-roll_of_Wikimedia_Foundation_servers_at_CyrusOne_in_Carrollton%2C_Texas_-_photographed_in_2015.webm"
    },
    "chunks": [
     {
@@ -883,24 +883,24 @@
      "subtitle": null
     }
    ],
-   "claim": "伺服器示意暗網平台紀錄風險，非AlphaBay伺服器｜來源 S9",
+   "claim": "伺服器機房示意暗網平台紀錄風險，非AlphaBay伺服器｜來源 S9",
    "flame": "暗網市場也會被查封"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:WXpag8CPkU A motorcyclist retrieving documents out of his bag",
-    "url": "https://cdn.coverr.co/videos/coverr-a-motorcyclist-retrieving-documents-out-of-his-bag-3316/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 0,
-    "end": 17.0,
-    "source_page": "https://coverr.co/videos/a-motorcyclist-retrieving-documents-out-of-his-bag-wxpag8cpku",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 17.934583,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://cdn.coverr.co/videos/coverr-a-motorcyclist-retrieving-documents-out-of-his-bag-3316/1080p.mp4"
+    "id": "File:Philippines Ambassador to China Jaime FlorCruz visits Visa Application Center at VFS Global.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Philippine Embassy in China / Wikimedia Commons (Public domain)",
+    "start": 3,
+    "end": 20.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3APhilippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm",
+    "author": "Philippine Embassy in China",
+    "license": "Public domain",
+    "duration_sec": 28.5,
+    "width": 1384,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Philippines_Ambassador_to_China_Jaime_FlorCruz_visits_Visa_Application_Center_at_VFS_Global.webm"
    },
    "chunks": [
     {
@@ -908,7 +908,7 @@
      "subtitle": null
     }
    ],
-   "claim": "取出文件示意開戶文件核對，非涉案文件｜來源 S2 S9",
+   "claim": "證件申請櫃檯示意開戶文件核對，非涉案文件｜來源 S2 S9",
    "flame": "假身分最怕文件對不上"
   },
   {
@@ -939,18 +939,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:NFequixHt7 Woman walking in New York",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-walking-in-new-york-2250/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 17.5,
-    "source_page": "https://coverr.co/videos/woman-walking-in-new-york-nfequixht7",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 20.88,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://cdn.coverr.co/videos/coverr-woman-walking-in-new-york-2250/1080p.mp4"
+    "id": "File:Flight over mid Manhattan New York.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/21/Flight_over_mid_Manhattan_New_York.webm/Flight_over_mid_Manhattan_New_York.webm.720p.vp9.webm",
+    "credit": "示意 Credit: the Dronalist / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 46.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3AFlight_over_mid_Manhattan_New_York.webm",
+    "author": "the Dronalist",
+    "license": "CC BY 3.0",
+    "duration_sec": 322.3,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/21/Flight_over_mid_Manhattan_New_York.webm"
    },
    "chunks": [
     {
@@ -958,7 +958,7 @@
      "subtitle": null
     }
    ],
-   "claim": "女性走在紐約示意曼哈頓逮捕背景，非逮捕實拍｜來源 S3",
+   "claim": "曼哈頓空拍示意逮捕背景，非逮捕實拍｜來源 S3",
    "flame": "2022年2月，曼哈頓逮捕"
   },
   {
@@ -1064,18 +1064,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:DKL9QBoz3U A man counting 50-euro banknotes",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-counting-50-euro-banknotes-7958/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 16.8,
-    "source_page": "https://coverr.co/videos/a-man-counting-50-euro-banknotes-dkl9qboz3u",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 26.067708,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://cdn.coverr.co/videos/coverr-a-man-counting-50-euro-banknotes-7958/1080p.mp4"
+    "id": "File:US Coins 20th Century.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/US_Coins_20th_Century.webm/US_Coins_20th_Century.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Maximilian Schönherr / Wikimedia Commons (CC BY 4.0)",
+    "start": 10,
+    "end": 25.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:US_Coins_20th_Century.webm",
+    "author": "Maximilian Schönherr",
+    "license": "CC BY 4.0",
+    "duration_sec": 53.52,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/US_Coins_20th_Century.webm"
    },
    "chunks": [
     {
@@ -1083,7 +1083,7 @@
      "subtitle": null
     }
    ],
-   "claim": "數鈔票示意後續扣押資產，非涉案現金｜來源 S2",
+   "claim": "美國硬幣示意後續扣押資產，非涉案資產｜來源 S2",
    "flame": "逮捕後又扣押約475,000,000美元"
   },
   {
@@ -1099,20 +1099,20 @@
    "flame": "偷得到，不等於藏得住"
   },
   {
-   "type": "material_static",
+   "type": "material_full",
    "material": {
-    "id": "File:Legal proceedings - DPLA - a4aeb9d32416b88f91594ecb46e68bfa (page 26).jpg",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Legal_proceedings_-_DPLA_-_a4aeb9d32416b88f91594ecb46e68bfa_%28page_26%29.jpg/1280px-Legal_proceedings_-_DPLA_-_a4aeb9d32416b88f91594ecb46e68bfa_%28page_26%29.jpg",
-    "credit": "示意 Credit: Unidentified author / Wikimedia Commons (Public domain)",
-    "start": 0,
-    "end": 17.1,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Legal_proceedings_-_DPLA_-_a4aeb9d32416b88f91594ecb46e68bfa_(page_26).jpg",
-    "author": "Unidentified author",
+    "id": "File:N. Cruz court hearing in Florida, February 2018.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
+    "credit": "示意 Credit: County of Broward, State of Florida / Wikimedia Commons (Public domain)",
+    "start": 30,
+    "end": 47.7,
+    "source_page": "https://commons.wikimedia.org/wiki/File:N._Cruz_court_hearing_in_Florida%2C_February_2018.webm",
+    "author": "County of Broward, State of Florida",
     "license": "Public domain",
-    "duration_sec": null,
-    "width": 1305,
-    "height": 1986,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Legal_proceedings_-_DPLA_-_a4aeb9d32416b88f91594ecb46e68bfa_%28page_26%29.jpg"
+    "duration_sec": 181.5,
+    "width": 640,
+    "height": 360,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/N._Cruz_court_hearing_in_Florida%2C_February_2018.webm"
    },
    "chunks": [
     {
@@ -1120,24 +1120,24 @@
      "subtitle": null
     }
    ],
-   "claim": "法律文件照片，認罪程序示意，非本案文件｜來源 S1 S2 S6",
+   "claim": "法庭聽證畫面示意認罪程序，非本案庭審｜來源 S1 S2 S6",
    "flame": "2023年8月3日，兩人認罪"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "File:Harvard's Ames Courtroom prior to Lawrence Lessig — Wikimania 2006 in Cambridge, Massachusetts, United States.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/39/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Wikimania 2006 Organizing Team / Wikimedia Commons (CC BY 3.0)",
-    "start": 5,
-    "end": 22.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge,_Massachusetts,_United_States.webm",
-    "author": "Wikimania 2006 Organizing Team",
-    "license": "CC BY 3.0",
-    "duration_sec": 28.5,
-    "width": 1440,
-    "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Harvard%27s_Ames_Courtroom_prior_to_Lawrence_Lessig_%E2%80%94_Wikimania_2006_in_Cambridge%2C_Massachusetts%2C_United_States.webm"
+    "id": "File:Pasadena Courtroom 1 9;00 AM Thursday 5-2 (2024-05-03).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: United States Court of Appeals for the Nin / Wikimedia Commons (Public domain)",
+    "start": 600,
+    "end": 617.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3APasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm",
+    "author": "United States Court of Appeals for the Ninth Circuit",
+    "license": "Public domain",
+    "duration_sec": 2295.7,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Pasadena_Courtroom_1_9%3B00_AM_Thursday_5-2_%282024-05-03%29.webm"
    },
    "chunks": [
     {
@@ -1151,18 +1151,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Staff of prison school complex.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/56/Staff_of_prison_school_complex.webm/Staff_of_prison_school_complex.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Abdul-Hanan Chambihi / Wikimedia Commons (CC BY-SA 4.0)",
-    "start": 0,
-    "end": 17.3,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Staff_of_prison_school_complex.webm",
-    "author": "Abdul-Hanan Chambihi",
-    "license": "CC BY-SA 4.0",
-    "duration_sec": 17.5,
-    "width": 1080,
-    "height": 1920,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Staff_of_prison_school_complex.webm"
+    "id": "File:Brushy Mountain Prison Aerial.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Brushy_Mountain_Prison_Aerial.webm/Brushy_Mountain_Prison_Aerial.webm.480p.vp9.webm",
+    "credit": "示意 Credit: Chris Dotson / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 47.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File%3ABrushy_Mountain_Prison_Aerial.webm",
+    "author": "Chris Dotson",
+    "license": "CC BY 3.0",
+    "duration_sec": 432.3,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Brushy_Mountain_Prison_Aerial.webm"
    },
    "chunks": [
     {
@@ -1170,7 +1170,7 @@
      "subtitle": null
     }
    ],
-   "claim": "監獄人員示意監督釋放背景，非涉案監獄｜來源 S1",
+   "claim": "監獄空拍示意監督釋放背景，非涉案監獄｜來源 S1",
    "flame": "出獄後還有3年監督釋放"
   },
   {
@@ -1226,18 +1226,18 @@
   {
    "type": "material_static",
    "material": {
-    "id": "File:US Navy 040813-N-6939M-006 Commissions building courtroom at Guantanamo Bay, Cuba.jpg",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/US_Navy_040813-N-6939M-006_Commissions_building_courtroom_at_Guantanamo_Bay%2C_Cuba.jpg/1280px-US_Navy_040813-N-6939M-006_Commissions_building_courtroom_at_Guantanamo_Bay%2C_Cuba.jpg",
-    "credit": "示意 Credit: U.S. Navy photo by Photographe / Wikimedia Commons (Public domain)",
+    "id": "File:Beverley Guildhall Courtroom.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Beverley_Guildhall_Courtroom.jpg/1280px-Beverley_Guildhall_Courtroom.jpg",
+    "credit": "示意 Credit: Michael D Beckwith / Wikimedia Commons (CC0)",
     "start": 0,
-    "end": 13.9,
-    "source_page": "https://commons.wikimedia.org/wiki/File:US_Navy_040813-N-6939M-006_Commissions_building_courtroom_at_Guantanamo_Bay,_Cuba.jpg",
-    "author": "U.S. Navy photo by Photographer’s Mate 1st Class Christopher Mobley",
-    "license": "Public domain",
+    "end": 15.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Beverley_Guildhall_Courtroom.jpg",
+    "author": "Michael D Beckwith",
+    "license": "CC0",
     "duration_sec": null,
-    "width": 3008,
-    "height": 1960,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/5e/US_Navy_040813-N-6939M-006_Commissions_building_courtroom_at_Guantanamo_Bay%2C_Cuba.jpg"
+    "width": 8687,
+    "height": 5791,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Beverley_Guildhall_Courtroom.jpg"
    },
    "chunks": [
     {
@@ -1251,18 +1251,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:Sen. Franken Questions an Arbitration Lawyer about Binding Arbitration.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Sen._Franken_Questions_an_Arbitration_Lawyer_about_Binding_Arbitration.webm",
-    "credit": "示意 Credit: Sen. Al Franken / Wikimedia Commons (Public domain)",
-    "start": 60,
-    "end": 76.8,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Sen._Franken_Questions_an_Arbitration_Lawyer_about_Binding_Arbitration.webm",
-    "author": "Sen. Al Franken",
-    "license": "Public domain",
-    "duration_sec": 600.8,
-    "width": 640,
-    "height": 360,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Sen._Franken_Questions_an_Arbitration_Lawyer_about_Binding_Arbitration.webm"
+    "id": "File:Attorneys argue public access to murder suspect Tyler Robinson’s court hearings.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm.480p.vp9.webm",
+    "credit": "示意 Credit: KSL News Utah / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 46.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm",
+    "author": "KSL News Utah",
+    "license": "CC BY 3.0",
+    "duration_sec": 170.976,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Attorneys_argue_public_access_to_murder_suspect_Tyler_Robinson%E2%80%99s_court_hearings.webm"
    },
    "chunks": [
     {
@@ -1270,24 +1270,24 @@
      "subtitle": null
     }
    ],
-   "claim": "聽證詢問律師示意辯方主張，非本案庭審｜來源 S5 S10",
+   "claim": "律師法庭陳述示意辯方主張，非本案庭審｜來源 S5 S10",
    "flame": "律師：她是在丈夫指示下有限參與"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "File:Reince Priebus gavels 2016 RNC into order.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Reince_Priebus_gavels_2016_RNC_into_order.webm",
-    "credit": "示意 Credit: The Voice of America / Wikimedia Commons (Public domain)",
-    "start": 0,
-    "end": 15.2,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Reince_Priebus_gavels_2016_RNC_into_order.webm",
-    "author": "The Voice of America",
-    "license": "Public domain",
-    "duration_sec": 15.4,
-    "width": 540,
-    "height": 360,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Reince_Priebus_gavels_2016_RNC_into_order.webm"
+    "id": "File:Court Scale Green Screen.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Court_Scale_Green_Screen.webm/Court_Scale_Green_Screen.webm.720p.vp9.webm",
+    "credit": "示意 Credit: HD Green Screen HD Green Screen / Wikimedia Commons (CC BY 3.0)",
+    "start": 5,
+    "end": 20.0,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Court_Scale_Green_Screen.webm",
+    "author": "HD Green Screen HD Green Screen",
+    "license": "CC BY 3.0",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Court_Scale_Green_Screen.webm"
    },
    "chunks": [
     {
@@ -1295,7 +1295,7 @@
      "subtitle": null
     }
    ],
-   "claim": "敲法槌示意法官量刑，非本案法官｜來源 S5",
+   "claim": "法庭天秤示意法官量刑判斷，非本案法官｜來源 S5",
    "flame": "法官：行為是故意的"
   },
   {
@@ -1326,18 +1326,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:PGceOrRG0n A Man Happily Talks on a Virtual Meeting",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-happily-talks-on-a-virtual-meeting-9706/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 15.8,
-    "source_page": "https://coverr.co/videos/a-man-happily-talks-on-a-virtual-meeting",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 21.12,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://cdn.coverr.co/videos/coverr-a-man-happily-talks-on-a-virtual-meeting-9706/1080p.mp4"
+    "id": "File:Balance à plateaux.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e1/Balance_%C3%A0_plateaux.webm/Balance_%C3%A0_plateaux.webm.720p.vp9.webm",
+    "credit": "示意 Credit: Léa Georgelin / Wikimedia Commons (CC BY-SA 4.0)",
+    "start": 5,
+    "end": 19.8,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Balance_à_plateaux.webm",
+    "author": "Léa Georgelin",
+    "license": "CC BY-SA 4.0",
+    "duration_sec": 29.996000000000002,
+    "width": 1920,
+    "height": 1080,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Balance_%C3%A0_plateaux.webm"
    },
    "chunks": [
     {
@@ -1345,24 +1345,24 @@
      "subtitle": null
     }
    ],
-   "claim": "線上會議談話示意合作協商，非涉案協商畫面｜來源 S5 S6 S10",
+   "claim": "天秤示意合作交換與減刑衡量，非涉案協商畫面｜來源 S5 S6 S10",
    "flame": "合作，換來大幅減刑"
   },
   {
    "type": "material_static",
    "material": {
-    "id": "File:Early Modern Legal Document Associated with Whitburn and Cleadon 01.webp",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Early_Modern_Legal_Document_Associated_with_Whitburn_and_Cleadon_01.webp/1280px-Early_Modern_Legal_Document_Associated_with_Whitburn_and_Cleadon_01.webp",
-    "credit": "示意 Credit: EnglishEnigma1 / Wikimedia Commons (CC BY 4.0)",
+    "id": "File:Documents stacks in a repository at The National Archives.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg/1280px-Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "credit": "示意 Credit: The National Archives (United Kingdom) / Wikimedia Commons (CC BY 3.0)",
     "start": 0,
-    "end": 13.7,
-    "source_page": "https://commons.wikimedia.org/wiki/File:Early_Modern_Legal_Document_Associated_with_Whitburn_and_Cleadon_01.webp",
-    "author": "EnglishEnigma1",
-    "license": "CC BY 4.0",
+    "end": 15.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Documents_stacks_in_a_repository_at_The_National_Archives.jpg",
+    "author": "The National Archives (United Kingdom)",
+    "license": "CC BY 3.0",
     "duration_sec": null,
-    "width": 1599,
-    "height": 1199,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Early_Modern_Legal_Document_Associated_with_Whitburn_and_Cleadon_01.webp"
+    "width": 2100,
+    "height": 1357,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Documents_stacks_in_a_repository_at_The_National_Archives.jpg"
    },
    "chunks": [
     {
@@ -1370,7 +1370,7 @@
      "subtitle": null
     }
    ],
-   "claim": "法律文件照片，權利主張程序示意，非本案文件｜來源 S1 S2",
+   "claim": "文件檔案堆示意權利主張程序，非本案文件｜來源 S1 S2",
    "flame": "追回，不等於立刻還給誰"
   },
   {
@@ -1451,18 +1451,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:KJFhxbNLNg Writing in a notebook",
-    "url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-8278/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 18.2,
-    "source_page": "https://coverr.co/videos/writing-in-a-notebook-kjfhxbnlng",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 30.0,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-8278/1080p.mp4"
+    "id": "File:EU Health and Food Safety - Audit and Non-Audit work explained.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm.720p.vp9.webm",
+    "credit": "示意 Credit: European Commission / Wikimedia Commons (CC BY 3.0)",
+    "start": 30,
+    "end": 47.2,
+    "source_page": "https://commons.wikimedia.org/wiki/File:EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm",
+    "author": "European Commission",
+    "license": "CC BY 3.0",
+    "duration_sec": 153.654,
+    "width": 1280,
+    "height": 720,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/EU_Health_and_Food_Safety_-_Audit_and_Non-Audit_work_explained.webm"
    },
    "chunks": [
     {
@@ -1470,7 +1470,7 @@
      "subtitle": null
     }
    ],
-   "claim": "筆記本書寫示意儲備與負債查核，非涉案帳目",
+   "claim": "查核工作畫面示意儲備與負債查核，非涉案帳目",
    "flame": "儲備證明要連負債一起看"
   },
   {
@@ -1501,18 +1501,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "File:FBI Evidence Response Team Unit explaining Cyanoacrylate Fuming for fingerprinting.webm",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e0/FBI_Evidence_Response_Team_Unit_explaining_Cyanoacrylate_Fuming_for_fingerprinting.webm/FBI_Evidence_Response_Team_Unit_explaining_Cyanoacrylate_Fuming_for_fingerprinting.webm.720p.vp9.webm",
-    "credit": "示意 Credit: Federal Bureau of Investigatio / Wikimedia Commons (Public domain)",
-    "start": 20,
-    "end": 34.5,
-    "source_page": "https://commons.wikimedia.org/wiki/File:FBI_Evidence_Response_Team_Unit_explaining_Cyanoacrylate_Fuming_for_fingerprinting.webm",
-    "author": "Federal Bureau of Investigation",
+    "id": "File:B-roll- US, Tunisia conduct forensic training during African Lion 2026 (1003820).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm.480p.vp9.webm",
+    "credit": "示意 Credit: U.S. Army video by Capt. Joseph Proctor / Wikimedia Commons (Public domain)",
+    "start": 5,
+    "end": 19.5,
+    "source_page": "https://commons.wikimedia.org/wiki/File:B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_(1003820).webm",
+    "author": "U.S. Army video by Capt. Joseph Proctor",
     "license": "Public domain",
-    "duration_sec": 118.7,
-    "width": 1920,
-    "height": 1080,
-    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/FBI_Evidence_Response_Team_Unit_explaining_Cyanoacrylate_Fuming_for_fingerprinting.webm"
+    "duration_sec": 37.537,
+    "width": 3840,
+    "height": 2160,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/B-roll-_US%2C_Tunisia_conduct_forensic_training_during_African_Lion_2026_%281003820%29.webm"
    },
    "chunks": [
     {
@@ -1520,7 +1520,7 @@
      "subtitle": null
     }
    ],
-   "claim": "FBI指紋鑑識示意端點身分紀錄，非本案證據｜來源 S3 S9",
+   "claim": "鑑識訓練畫面示意端點身分紀錄，非本案證據｜來源 S3 S9",
    "flame": "端點，才是最脆弱的地方"
   },
   {
@@ -1551,18 +1551,18 @@
   {
    "type": "material_full",
    "material": {
-    "id": "Coverr:4jE4sQmLr6 UniCredit Tower",
-    "url": "https://cdn.coverr.co/videos/coverr-unicredit-tower-2371/720p.mp4",
-    "credit": "示意 Credit: Coverr (Coverr License)",
-    "start": 1,
-    "end": 19.3,
-    "source_page": "https://coverr.co/videos/unicredit-tower-4je4sqmlr6",
-    "author": "Coverr contributor（Coverr平台）",
-    "license": "Coverr License（免費商用，免標示；本集仍標示）",
-    "duration_sec": 29.404375,
-    "width": 3840,
-    "height": 2160,
-    "original_url": "https://cdn.coverr.co/videos/coverr-unicredit-tower-2371/1080p.mp4"
+    "id": "File:Venezuelans queuing at banks in Caracas.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm/Venezuelans_queuing_at_banks_in_Caracas.webm.360p.mpeg4.mov",
+    "credit": "示意 Credit: VOA / Wikimedia Commons (Public domain)",
+    "start": 20,
+    "end": 38.3,
+    "source_page": "https://commons.wikimedia.org/wiki/File:Venezuelans_queuing_at_banks_in_Caracas.webm",
+    "author": "VOA",
+    "license": "Public domain",
+    "duration_sec": 126.324,
+    "width": 640,
+    "height": 360,
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Venezuelans_queuing_at_banks_in_Caracas.webm"
    },
    "chunks": [
     {
@@ -1570,7 +1570,7 @@
      "subtitle": null
     }
    ],
-   "claim": "銀行大樓示意客戶託管風險，非Bitfinex大樓｜來源 S8",
+   "claim": "客戶在銀行排隊示意託管風險，非Bitfinex客戶｜來源 S8",
    "flame": "客戶要問：損失誰承擔"
   },
   {
