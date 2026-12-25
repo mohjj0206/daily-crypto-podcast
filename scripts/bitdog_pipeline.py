@@ -873,7 +873,26 @@ def render(ep, out_dir: Path, workers=4):
     final_cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
                  "-i", str(list_file)]
     if (ep.get("audio") or {}).get("loudnorm"):
-        final_cmd += ["-af", "loudnorm=I=-14:TP=-3:LRA=11"]
+        # 兩段式 loudnorm：單段 dynamic 實測只到 -16.6 LUFS（目標 -14），
+        # 先量測再帶 measured 參數套用；量測失敗退回單段。
+        loud = "loudnorm=I=-14:TP=-3:LRA=11"
+        meas = subprocess.run(
+            ["ffmpeg", "-v", "info", "-f", "concat", "-safe", "0",
+             "-i", str(list_file), "-vn", "-af", loud + ":print_format=json",
+             "-f", "null", "-"], capture_output=True, text=True)
+        m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", meas.stderr, re.S)
+        if m:
+            try:
+                d = json.loads(m.group(0))
+                loud += (f":measured_I={d['input_i']}:measured_TP={d['input_tp']}"
+                         f":measured_LRA={d['input_lra']}"
+                         f":measured_thresh={d['input_thresh']}"
+                         f":offset={d['target_offset']}:linear=false")
+                print(f"[loudnorm] measured I={d['input_i']} TP={d['input_tp']}",
+                      file=sys.stderr)
+            except (ValueError, KeyError) as exc:
+                print(f"[loudnorm] 量測解析失敗，退回單段：{exc}", file=sys.stderr)
+        final_cmd += ["-af", loud]
     final_cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(video)]
     run(final_cmd)
 
