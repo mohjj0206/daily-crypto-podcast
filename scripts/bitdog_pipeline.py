@@ -5,8 +5,16 @@
 - 主持/素材交替全幅，禁止左右分割/黑字幕帶/數字卡/圖卡（場景類型只准三種）。
 - 主持約 10%、素材約 90%（正式集以時長占比閘門）。
 - 素材幕動態影片 >=70%、靜態 <=30%，靜態無縮放（無 zoompan），同片素材不重複。
-- 字幕白字黑描邊、底部單行短句、阿拉伯數字、行首不標點。
-- Credit 左上小字、右下小圓汪 logo、火焰大字出現時不與字幕共存。
+- 字幕白字黑描邊、底部單行短句、阿拉伯數字、行首不標點。全程字幕為預設
+  （不需 subtitle_mode 開關）：chunk 無字幕或既有字幕覆蓋率 <95% 時，程式
+  自動把旁白切成單行字幕句，時窗依旁白字數比例同步。
+- 字幕不被擋、也不擋人：字幕圖層最上層（overlay 最後合成），專屬字幕區
+  (64,620)-(1190,684) 內不放 logo/Credit/火焰字；字幕 bbox 與 logo/Credit/
+  火焰字 bbox 不重疊、寬 <=1040px 安全寬（<=1120 上限）、左右安全邊距、
+  單行完整不裁切，validate/render 閘門逐項斷言。
+- 火焰大字只准關鍵幕（<=15% 幕數，超標 validate 擋下並列幕號）；與
+  sample3 一致：火焰字取代該幕第一個字幕窗（約 2-3 秒，位置在字幕區
+  上方不入字幕區），其餘窗照常字幕；每幕至少一窗字幕。
 - 正式集片長 900-1200 秒（15-20 分鐘）；Azure YunJhe 1.2 倍速（rate +20%）。
 
 輸入 episode JSON，輸出 mp4 + 縮圖 + 每 10 秒檢查圖 + 逐幕證據清單（md/json）。
@@ -43,11 +51,18 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1280, 720
 SUB_FONT_SIZE, SUB_BOTTOM, SUB_MAX_WIDTH = 42, 36, 1120
 CREDIT_FONT_SIZE, CREDIT_MAX_WIDTH = 24, 1100
-FLAME_FONT_SIZE, FLAME_MAX_WIDTH = 72, 1160
+FLAME_FONT_SIZE, FLAME_MAX_WIDTH = 72, 1100  # 右緣避開 logo、左緣留安全邊距
 LOGO_CX, LOGO_CY, LOGO_R = 1232, 672, 34  # 右下小圓 logo，安全區完整不裁切
 SUB_SAFE_MAX_WIDTH = 1040  # 字幕安全寬：置中右緣 <=1160，避開 logo（x>=1198）
-SUB_ZONE_Y = (620, 692)  # 字幕專屬保留區（底部，避開主播臉/Credit）
-FLAME_MAX_RATIO = 0.25  # subtitle_mode=full 時火焰字只准關鍵幕
+SUB_ZONE = (64, 620, 1190, 684)  # 專屬字幕區 (x0,y0,x1,y1)：底邊距 36px，
+# 右界 1190 在 logo 左緣 1198 之外；區內不放 logo/Credit/火焰字
+SUB_ZONE_Y = (SUB_ZONE[1], SUB_ZONE[3])
+FLAME_Y = 508  # 火焰字頂邊：實測 alpha 底約 607，在字幕區上方，不入字幕區
+SUB_Y = 620  # 字幕文字頂邊：實測 alpha 約 629-677（含！？下降部），完整落在字幕區
+FLAME_MAX_RATIO = 0.15  # 火焰字只准關鍵幕：<=15% 幕數，超標擋渲染
+FLAME_WINDOW_MAX_SEC = 3.0  # 火焰字只取代第一個字幕窗，約 2-3 秒
+SUB_COVERAGE_MIN = 0.95  # 每 chunk 有效字幕覆蓋率下限
+OVERLAY_LAYER_ORDER = ("credit", "logo", "flame", "subtitle")  # 字幕最後合成=最上層
 SCENE_TYPES = {"host_full", "material_full", "material_static"}
 FORMAL_MIN_SEC, FORMAL_MAX_SEC = 900, 1200
 DYNAMIC_MIN_RATIO = 0.70
@@ -77,6 +92,14 @@ BANNED_TERMS = [
 # 中文數字檢查的非數字慣用詞白名單（先移除再檢查，避免「一起/一般」誤殺）
 CN_NUM_ALLOW = ["一起", "一直", "一樣", "一般", "一下", "一邊", "一旦",
                 "萬一", "一開始", "一方面", "另一方面", "第一時間"]
+# 非數量慣用詞：轉阿拉伯數字與中文數字檢查都先保護，避免「零件/這一點」誤轉誤殺
+CN_PROTECT = CN_NUM_ALLOW + [
+    "這一點", "一點", "重點", "單點", "端點", "弱點", "時間點", "小數點",
+    "節點", "賣點", "地點", "終點", "原點", "盤點", "零件", "零頭",
+    "兩邊", "兩者", "統一", "唯一", "萬萬", "一共", "一向", "一律",
+    "一再", "一旁", "一身", "一口氣",
+]
+CN_VAGUE = re.compile(r"[幾數][十百千萬億]+")  # 幾十億/數十萬：模糊量，非確切數字
 CN_NUM = re.compile(r"[零一二三四五六七八九十百千萬億]")
 LINE_START_PUNCT = "，。、；：！？,.!?;:）)」』"
 
@@ -146,8 +169,10 @@ def normalize_scene(raw, ep_dir):
         "flame": raw.get("flame"),
         "claim": raw.get("claim", ""),
         "chunks": [
-            {"subtitle": c.get("subtitle"), "narration": c.get("narration", "")}
-            if isinstance(c, dict) else {"subtitle": c[0], "narration": c[1]}
+            {"subtitle": c.get("subtitle"), "subtitles": c.get("subtitles"),
+             "narration": c.get("narration", "")}
+            if isinstance(c, dict) else {"subtitle": c[0], "subtitles": None,
+                                         "narration": c[1]}
             for c in raw.get("chunks", [])
         ],
     }
@@ -174,57 +199,291 @@ def host_clip_path(ep, name):
 
 
 # ---------------------------------------------------------------- 閘門（渲染前）
-def split_subtitles(text, max_chars=20):
-    """旁白切成單行字幕短句（依標點切、合併至 <=max_chars）。"""
-    parts = re.split(r"(?<=[。！？；：，、])", text)
-    out, cur = [], ""
-    for part in parts:
-        part = part.strip()
-        if not part:
-            continue
-        while len(part) > max_chars:
-            if cur:
-                out.append(cur); cur = ""
-            out.append(part[:max_chars]); part = part[max_chars:]
-        if cur and len(cur) + len(part) > max_chars:
-            out.append(cur); cur = part
+# ---------------------------------------------------------------- 字幕引擎
+_CN_DIGITS = {"零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4,
+              "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000, "萬": 10000, "億": 100000000}
+
+
+def _parse_cn_number(text):
+    """中文數字 -> 數值（八千=8000、十一=11、二零二五=2025、二點五=2.5）。"""
+    if "點" in text:
+        whole, frac = text.split("點", 1)
+        return _parse_cn_number(whole) + sum(
+            _CN_DIGITS[c] / 10 ** (i + 1) for i, c in enumerate(frac))
+    if len(text) >= 2 and all(c in _CN_DIGITS for c in text):
+        return int("".join(str(_CN_DIGITS[c]) for c in text))  # 年份逐字讀法
+    total, section, digit = 0, 0, 0
+    for c in text:
+        if c in _CN_DIGITS:
+            digit = _CN_DIGITS[c]
+        elif c in ("十", "百", "千"):
+            section += (digit or 1) * _CN_UNITS[c]
+            digit = 0
+        elif c in ("萬", "億"):
+            section = (section + digit) * _CN_UNITS[c]
+            total += section
+            section, digit = 0, 0
+    return total + section + digit
+
+
+def _fmt_number(value, comma=False):
+    if float(value) == int(value):
+        return f"{int(value):,}" if comma or abs(value) >= 10000 else str(int(value))
+    return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
+def cn_to_arabic(text):
+    """字幕數字一律阿拉伯數字：中文數字轉換、阿拉伯+萬/億展開
+    （9,110億 -> 911,000,000,000、7.6萬 -> 76,000、百分之一 -> 1%）；
+    慣用詞（一起/這一點/零件）與模糊量（幾十億）保護不轉。"""
+    protected = []
+
+    def protect(m):
+        protected.append(m.group(0))
+        return f"\ue000{len(protected) - 1}\ue001"
+
+    t = text
+    for phrase in sorted(CN_PROTECT, key=len, reverse=True):
+        t = t.replace(phrase, protect(type("M", (), {"group": lambda self, i=0, p=phrase: p})()))
+    t = CN_VAGUE.sub(protect, t)
+    t = re.sub(r"百分之([零一二兩三四五六七八九十點]+)",
+               lambda m: _fmt_number(_parse_cn_number(m.group(1))) + "%", t)
+    t = re.sub(r"(\d[\d,]*(?:\.\d+)?)(多?)([萬億千百])",
+               lambda m: _fmt_number(float(m.group(1).replace(",", ""))
+                                     * _CN_UNITS[m.group(3)], comma=True) + m.group(2), t)
+    t = re.sub(r"[零一二兩三四五六七八九十百千萬億]+(?:點[零一二三四五六七八九]+)?",
+               lambda m: _fmt_number(_parse_cn_number(m.group(0)),
+                                     comma=any(u in m.group(0) for u in "千萬億")), t)
+    for i, phrase in enumerate(protected):
+        t = t.replace(f"\ue000{i}\ue001", phrase)
+    return t
+
+
+def normalize_for_coverage(text):
+    """覆蓋率比對正規化：數字轉阿拉伯、去標點空白、英文字母小寫。"""
+    t = cn_to_arabic(text or "")
+    return re.sub(r"[^0-9A-Za-z%\u4e00-\u9fff]", "", t).lower()
+
+
+def subtitle_coverage(subtitles, narration):
+    """有效字幕總字數 vs 旁白字數（正規化後），上限 1.0。"""
+    narr = normalize_for_coverage(narration)
+    if not narr:
+        return 1.0
+    sub = "".join(normalize_for_coverage(x) for x in subtitles if x)
+    return min(len(sub) / len(narr), 1.0)
+
+
+def _display_subtitle(narration_slice):
+    t = cn_to_arabic(narration_slice).strip()
+    t = t.lstrip("，。、；：,.!?;:）)」』 ")
+    return t.rstrip("。，、；：,.").strip()
+
+
+def _display_len(disp):
+    """顯示長度：CJK=1、ASCII=0.55（長數字不因字數被迫切開）。"""
+    return sum(0.55 if ord(ch) < 128 else 1.0 for ch in disp)
+
+
+_ATOMIC_TOKEN = re.compile(
+    r"\d[\d,]*(?:\.\d+)?多?[萬億兆千百]?|[零一二兩三四五六七八九十百千萬億兆]+"
+    r"|[A-Za-z][A-Za-z0-9]*")
+
+
+def _hard_split(segment, max_chars, font):
+    """長段硬切：不超顯示長/安全寬、不切開數字表達式與英數 token、行首不標點。"""
+    spans = [(m.start(), m.end()) for m in _ATOMIC_TOKEN.finditer(segment)]
+    pieces, start, i = [], 0, 0
+    while i < len(segment):
+        ch = segment[i]
+        cand = segment[start:i + 1]
+        disp = _display_subtitle(cand)
+        too_long = (_display_len(disp) > max_chars
+                    or font.getlength(disp) > SUB_SAFE_MAX_WIDTH)
+        if i > start and too_long and ch not in "，。、；：！？,.!?;:%）」』":
+            break_pos = i
+            for a, b in spans:  # 切點落在數字/英數 token 內 -> 退到 token 開頭
+                if a < break_pos < b and a > start:
+                    break_pos = a
+                    break
+            pieces.append(segment[start:break_pos])
+            start = break_pos
+            continue  # 不消耗 ch，重新評估新段
+        i += 1
+    tail = segment[start:]
+    if tail.strip("，。、；：！？ "):
+        pieces.append(tail)
+    elif pieces:
+        pieces[-1] += tail
+    return pieces
+
+
+def split_narration(narration, max_chars=20):
+    """旁白自動切單行字幕句：依標點分段合併至 <=max_chars 且寬<=安全寬；
+    回傳 [{subtitle, narration}]，narration 切片拼回原文（時窗依字數同步）。"""
+    font = sub_font()
+    segments = [m.group(0) for m in re.finditer(
+        r"[^。！？；：，、…]+[。！？；：，、…]*", narration or "") if m.group(0).strip()]
+    pieces, cur = [], ""
+    for seg in segments:
+        cand = cur + seg
+        disp = _display_subtitle(cand)
+        if cur and (_display_len(disp) > max_chars
+                    or font.getlength(disp) > SUB_SAFE_MAX_WIDTH):
+            pieces.append(cur)
+            cur = seg
         else:
-            cur += part
+            cur = cand
+        if _display_len(_display_subtitle(cur)) > max_chars or \
+                font.getlength(_display_subtitle(cur)) > SUB_SAFE_MAX_WIDTH:
+            pieces.extend(_hard_split(cur, max_chars, font))
+            cur = ""
     if cur:
-        out.append(cur)
-    return [re.sub(r"[。，、；：]+$", "", x.lstrip("。，、；：！？")) for x in out if x.strip("。，、；：！？")]
+        pieces.append(cur)
+    out = []
+    for piece in pieces:
+        disp = _display_subtitle(piece)
+        if not disp:
+            if out:
+                out[-1]["narration"] += piece
+            continue
+        out.append({"subtitle": disp, "narration": piece})
+    return out
+
+
+def split_subtitles(text, max_chars=20):
+    """相容舊 API：旁白切成單行字幕短句（阿拉伯數字、行首不標點）。"""
+    return [p["subtitle"] for p in split_narration(text, max_chars)]
+
+
+def effective_pieces(chunk):
+    """chunk 的有效字幕窗：既有字幕覆蓋率 >=95% 且版型合格才沿用；
+    無字幕或覆蓋不足（摘要式字幕）一律由旁白自動補切，保證全程同步。"""
+    sub, narr = chunk.get("subtitle"), chunk.get("narration", "")
+    subs_list = [x for x in (chunk.get("subtitles") or []) if x]
+    if subs_list and subtitle_coverage(subs_list, narr) >= SUB_COVERAGE_MIN \
+            and all(sub_font().getlength(x) <= SUB_SAFE_MAX_WIDTH
+                    and not _cn_numeral_hit(x)
+                    and x[0] not in LINE_START_PUNCT for x in subs_list):
+        weights = [max(len(normalize_for_coverage(x)), 1) for x in subs_list]
+        pieces, pos = [], 0
+        for k, x in enumerate(subs_list):
+            end = len(narr) if k == len(subs_list) - 1 else \
+                pos + round(len(narr) * weights[k] / sum(weights))
+            pieces.append({"subtitle": x, "narration": narr[pos:end],
+                           "source": "explicit"})
+            pos = end
+        return pieces
+    if sub:
+        import difflib
+        sim = difflib.SequenceMatcher(
+            None, normalize_for_coverage(sub),
+            normalize_for_coverage(narr)).ratio()
+        if (subtitle_coverage([sub], narr) >= SUB_COVERAGE_MIN and sim >= 0.85
+                and "\n" not in sub and sub[0] not in LINE_START_PUNCT
+                and not _cn_numeral_hit(sub)
+                and sub_font().getlength(sub) <= SUB_SAFE_MAX_WIDTH):
+            return [{"subtitle": sub, "narration": narr, "source": "explicit"}]
+    return [{**p, "source": "auto"} for p in split_narration(narr)]
+
+
+def expand_scene_chunks(scene):
+    """整幕展開成有效字幕窗 chunks（渲染時窗與 subfix 共用）。"""
+    out = []
+    for c in scene["chunks"]:
+        out.extend(effective_pieces(c))
+    return out
+
+
+def build_display_windows(windows, flame):
+    """火焰字只取代第一個字幕窗（約 2-3 秒，與 sample3 一致），其餘窗照常
+    字幕；第一窗過長或全幕只有一窗時，火焰字上限 3 秒後同窗字幕接上，
+    保證每幕至少一窗字幕、旁白文字不消失。windows=[{subtitle,start,end}]"""
+    out = [dict(w, flame=None) for w in windows]
+    if not flame or not out:
+        return out
+    first = out[0]
+    dur = first["end"] - first["start"]
+    if len(out) > 1 and dur <= FLAME_WINDOW_MAX_SEC:
+        first["flame"] = flame
+        first["subtitle"] = None
+        return out
+    flame_dur = min(FLAME_WINDOW_MAX_SEC, dur * 0.6) if len(out) == 1 \
+        else FLAME_WINDOW_MAX_SEC
+    flame_win = dict(first, subtitle=None, flame=flame,
+                     end=first["start"] + flame_dur)
+    first["start"] = first["start"] + flame_dur
+    return [flame_win] + out
 
 
 def _box_overlap(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def _credit_font_size(credit):
+    size = CREDIT_FONT_SIZE
+    cf = _font(FONT_CANDIDATES, size)
+    while cf.getlength(credit) > CREDIT_MAX_WIDTH and size > 16:
+        size -= 2
+        cf = _font(FONT_CANDIDATES, size)
+    return size, cf
+
+
 def layout_boxes(credit, subtitle, flame):
-    """回傳各元素 bbox (x0,y0,x1,y1)，供遮擋檢查（字幕最上層、專屬保留區）。"""
+    """各元素 bbox (x0,y0,x1,y1)（含描邊）：字幕在專屬區、火焰字在字幕區
+    上方、logo 在字幕區右界之外、Credit 在左上，互不重疊供閘門斷言。"""
     boxes = {"logo": (LOGO_CX - LOGO_R, LOGO_CY - LOGO_R,
                       LOGO_CX + LOGO_R, LOGO_CY + LOGO_R)}
     if credit:
-        cf = _font(FONT_CANDIDATES, CREDIT_FONT_SIZE)
-        boxes["credit"] = (10, 8, 10 + cf.getlength(credit), 8 + CREDIT_FONT_SIZE)
+        size, cf = _credit_font_size(credit)
+        boxes["credit"] = (8, 6, 12 + cf.getlength(credit), 10 + size)
     if flame:
         ff = _font(FONTB_CANDIDATES, FLAME_FONT_SIZE)
         w = ff.getlength(flame)
-        x = min((W - w) / 2, LOGO_CX - LOGO_R - 10 - w)  # 右緣避開 logo
-        y = H - SUB_BOTTOM - 84
-        boxes["flame"] = (x, y, x + w, y + FLAME_FONT_SIZE)
+        x = min((W - w) / 2, SUB_ZONE[2] - w)
+        boxes["flame"] = (x - 8, FLAME_Y - 8, x + w + 8, FLAME_Y + 100)
     if subtitle:
         sf = sub_font()
         w = sf.getlength(subtitle)
         x = (W - w) / 2
-        y = H - SUB_BOTTOM - SUB_FONT_SIZE - 8
-        boxes["subtitle"] = (x, y, x + w, y + SUB_FONT_SIZE)
+        boxes["subtitle"] = (x - 3, SUB_Y + 6, x + w + 3, SUB_Y + 60)
     return boxes
+
+
+def layout_errors(credit, subtitle, flame):
+    """遮擋閘門：字幕不被擋、也不擋人（bbox 不重疊/安全邊距/專屬區）。"""
+    errs = []
+    boxes = layout_boxes(credit, subtitle, flame)
+    if subtitle:
+        sb = boxes["subtitle"]
+        if sb[2] - sb[0] > SUB_MAX_WIDTH:
+            errs.append(f"字幕過寬 {sb[2]-sb[0]:.0f}px>{SUB_MAX_WIDTH}：{subtitle}")
+        if sb[2] - sb[0] > SUB_SAFE_MAX_WIDTH + 6:
+            errs.append(f"字幕超過安全寬 {SUB_SAFE_MAX_WIDTH}px（避開 logo）：{subtitle}")
+        if not (SUB_ZONE[0] <= sb[0] and sb[2] <= SUB_ZONE[2]
+                and SUB_ZONE[1] <= sb[1] and sb[3] <= SUB_ZONE[3]):
+            errs.append(f"字幕超出專屬字幕區 {SUB_ZONE}（裁切/遮擋風險）：{subtitle}")
+        for other in ("logo", "credit", "flame"):
+            if other in boxes and _box_overlap(sb, boxes[other]):
+                errs.append(f"字幕與 {other} bbox 重疊（遮擋）：{subtitle}")
+    if flame:
+        fb = boxes["flame"]
+        if fb[3] > SUB_ZONE[1]:
+            errs.append(f"火焰字侵入字幕區（底 {fb[3]:.0f}>{SUB_ZONE[1]}）：{flame}")
+        for other in ("logo", "credit"):
+            if other in boxes and _box_overlap(fb, boxes[other]):
+                errs.append(f"火焰字與 {other} bbox 重疊（遮擋）：{flame}")
+        if fb[0] < 8 or fb[2] > W - 8:
+            errs.append(f"火焰字超出左右安全邊距：{flame}")
+    return errs
 
 
 def _cn_numeral_hit(text):
     t = text
-    for w in CN_NUM_ALLOW:
+    for w in sorted(CN_PROTECT, key=len, reverse=True):
         t = t.replace(w, "")
+    t = CN_VAGUE.sub("", t)
     return CN_NUM.search(t)
 
 
@@ -296,51 +555,67 @@ def validate(ep, check_files=True):
                 seen_hash[h] = i
 
 
-    if ep.get("subtitle_mode") == "full":
-        flame_scenes = [i for i, s in enumerate(scenes, 1) if s["flame"]]
-        if len(flame_scenes) > max(1, int(len(scenes) * FLAME_MAX_RATIO)):
-            errors.append(f"火焰字幕數 {len(flame_scenes)} 超過關鍵幕上限 "
-                          f"{FLAME_MAX_RATIO:.0%}（全程字幕模式火焰字只准關鍵幕）")
-        for i, s in enumerate(scenes, 1):
-            credit = s["credit"] if s["type"] != "host_full" else ""
-            if s["flame"]:
-                boxes = layout_boxes(credit, None, s["flame"])
-                for other in ("logo", "credit"):
-                    if other in boxes and _box_overlap(boxes["flame"], boxes[other]):
-                        errors.append(f"幕{i} 火焰字與 {other} 座標重疊（遮擋）")
-                continue
-            pieces = []
-            for c in s["chunks"]:
-                pieces += [c["subtitle"]] if c["subtitle"] else split_subtitles(c["narration"])
-            if not pieces:
-                errors.append(f"幕{i} 全程字幕模式缺字幕（無火焰字也無字幕）")
-            for piece in pieces:
-                boxes = layout_boxes(credit, piece, None)
-                sb = boxes["subtitle"]
-                if sb[2] - sb[0] > SUB_SAFE_MAX_WIDTH:
-                    errors.append(f"幕{i} 字幕過寬 {sb[2]-sb[0]:.0f}px>{SUB_SAFE_MAX_WIDTH}（避開 logo）：{piece}")
-                if not (SUB_ZONE_Y[0] <= sb[1] and sb[3] <= SUB_ZONE_Y[1]):
-                    errors.append(f"幕{i} 字幕超出專屬保留區 {SUB_ZONE_Y}：{piece}")
-                for other in ("logo", "credit"):
-                    if other in boxes and _box_overlap(sb, boxes[other]):
-                        errors.append(f"幕{i} 字幕與 {other} 座標重疊（遮擋）：{piece}")
-                if piece and piece[0] in LINE_START_PUNCT:
-                    errors.append(f"幕{i} 字幕行首標點：{piece}")
+    # 全程字幕閘門（預設開啟，不需 subtitle_mode）：火焰字 <=15% 關鍵幕、
+    # 每 chunk 有效字幕覆蓋率 >=95%、每幕至少一窗字幕、bbox 不遮擋。
+    flame_scenes = [i for i, s in enumerate(scenes, 1) if s["flame"]]
+    flame_max = max(1, int(len(scenes) * FLAME_MAX_RATIO))
+    if len(flame_scenes) > flame_max:
+        errors.append(
+            f"火焰字 {len(flame_scenes)} 幕超過關鍵幕上限 {flame_max} 幕"
+            f"（{FLAME_MAX_RATIO:.0%}，共 {len(scenes)} 幕）；火焰幕號："
+            f"{flame_scenes}（請用 subfix 自動降級多餘火焰字）")
+    subtitle_windows_total = 0
+    min_coverage = 1.0
+    raw_sub_chunks = auto_sub_chunks = 0
+    for i, s in enumerate(scenes, 1):
+        credit = s["credit"] if s["type"] != "host_full" else ""
+        scene_pieces = []
+        for c in s["chunks"]:
+            pieces = effective_pieces(c)
+            scene_pieces.extend(pieces)
+            if c.get("subtitle") or c.get("subtitles"):
+                raw_sub_chunks += 1
+            if any(p["source"] == "auto" for p in pieces):
+                auto_sub_chunks += 1
+            cov = subtitle_coverage([p["subtitle"] for p in pieces],
+                                    c["narration"])
+            min_coverage = min(min_coverage, cov)
+            if cov < SUB_COVERAGE_MIN:
+                errors.append(
+                    f"幕{i} 字幕覆蓋率 {cov:.1%} < {SUB_COVERAGE_MIN:.0%}"
+                    f"（旁白：{c['narration'][:40]}）")
+        display = build_display_windows(
+            [{"subtitle": p["subtitle"], "start": float(k), "end": float(k + 1)}
+             for k, p in enumerate(scene_pieces)], s["flame"])
+        sub_windows = [w for w in display if w["subtitle"]]
+        subtitle_windows_total += len(sub_windows)
+        if not sub_windows:
+            errors.append(f"幕{i} 無字幕窗（每幕至少一窗字幕，火焰字不得吃掉整幕）")
+        for p in scene_pieces:
+            piece = p["subtitle"]
+            if "\n" in piece or piece[0] in LINE_START_PUNCT:
+                errors.append(f"幕{i} 有效字幕非單行/行首標點：{piece}")
+            if _cn_numeral_hit(piece):
+                errors.append(f"幕{i} 有效字幕含中文數字（須阿拉伯數字）：{piece}")
+            for e in layout_errors(credit, piece, None):
+                errors.append(f"幕{i} {e}")
+        if s["flame"]:
+            for e in layout_errors(credit, None, s["flame"]):
+                errors.append(f"幕{i} {e}")
 
     total_chars = 0
     subscribe_mentions = 0
     for i, s in enumerate(scenes, 1):
         if s["flame"]:
-            if any(c["subtitle"] for c in s["chunks"]):
-                errors.append(f"幕{i} 火焰大字與字幕共存（火焰字須取代字幕）")
+            # 火焰字與字幕同幕合法：火焰字只取代第一窗，其餘窗照常字幕
             if ff.getlength(s["flame"]) > FLAME_MAX_WIDTH:
                 errors.append(f"幕{i} 火焰字過寬：{s['flame']}")
             if _cn_numeral_hit(s["flame"]):
                 errors.append(f"幕{i} 火焰字含中文數字（須阿拉伯數字）：{s['flame']}")
-        if not s["chunks"] or not any(c["narration"].strip() for c in s["chunks"]):
+        if not s["chunks"] or not any(c.get("narration", "").strip() for c in s["chunks"]):
             errors.append(f"幕{i} 缺旁白 chunks")
         for c in s["chunks"]:
-            sub, narr = c["subtitle"], c["narration"]
+            sub, narr = c.get("subtitle"), c.get("narration", "")
             total_chars += len(narr)
             subscribe_mentions += narr.count("訂閱")
             for term in BANNED_TERMS:
@@ -407,11 +682,19 @@ def validate(ep, check_files=True):
         "dynamic_ratio_scenes": round(len(dyn) / len(mat), 4) if mat else 0,
         "narration_chars": total_chars, "estimated_seconds": round(est_sec, 1),
         "subscribe_mentions": subscribe_mentions,
-        "subtitle_mode": ep.get("subtitle_mode"),
-        "flame_scenes": sum(1 for s in scenes if s["flame"]),
-        "subtitle_scenes": sum(1 for s in scenes if not s["flame"]),
+        "subtitle_mode": ep.get("subtitle_mode") or "full",
+        "flame_scenes": len(flame_scenes),
+        "flame_ratio": round(len(flame_scenes) / len(scenes), 4) if scenes else 0,
+        "flame_max_allowed": flame_max,
+        "subtitle_windows": subtitle_windows_total,
+        "min_chunk_subtitle_coverage": round(min_coverage, 4),
+        "raw_subtitle_chunks": raw_sub_chunks,
+        "auto_subtitle_chunks": auto_sub_chunks,
     }
     return errors, warnings, stats
+
+
+overlay_overlap_errors = layout_errors  # 相容別名（repo 測試/其他呼叫端）
 
 
 # ---------------------------------------------------------------- TTS
@@ -607,10 +890,7 @@ def group_chunks(chunks, max_chars):
 
 
 # ---------------------------------------------------------------- 畫面疊加
-def make_overlay(path, credit, subtitle, flame, logo_image=None):
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # 底層：右下小圓汪 logo（先畫，字幕/火焰字在最上層不被擋）
+def _draw_logo(img, d, logo_image=None):
     if logo_image and Path(logo_image).exists():
         logo = Image.open(logo_image).convert("RGBA").resize((LOGO_R * 2, LOGO_R * 2))
         mask = Image.new("L", logo.size, 0)
@@ -624,31 +904,134 @@ def make_overlay(path, credit, subtitle, flame, logo_image=None):
         lf = _font(FONTB_CANDIDATES, 38)
         d.text((LOGO_CX - lf.getlength("汪") / 2, LOGO_CY - 27), "汪", font=lf,
                fill="white", stroke_width=2, stroke_fill=(160, 30, 0))
+
+
+def _draw_credit(d, credit):
     if credit:
-        size = CREDIT_FONT_SIZE
-        cf = _font(FONT_CANDIDATES, size)
-        while cf.getlength(credit) > CREDIT_MAX_WIDTH and size > 16:
-            size -= 2
-            cf = _font(FONT_CANDIDATES, size)
+        size, cf = _credit_font_size(credit)
         d.text((10, 8), credit, font=cf, fill="white", stroke_width=2, stroke_fill="black")
-    # 最上層：火焰字（關鍵幕取代字幕）或字幕（白字黑描邊、底部置中單行、專屬保留區）
+
+
+def _draw_flame(d, flame):
     if flame:
         ff = _font(FONTB_CANDIDATES, FLAME_FONT_SIZE)
         w = ff.getlength(flame)
-        x = min((W - w) / 2, LOGO_CX - LOGO_R - 10 - w)
-        d.text((x, H - SUB_BOTTOM - 84), flame, font=ff, fill=(255, 190, 0),
+        x = min((W - w) / 2, SUB_ZONE[2] - w)  # 右緣避開 logo，底在字幕區上方
+        d.text((x, FLAME_Y), flame, font=ff, fill=(255, 190, 0),
                stroke_width=8, stroke_fill=(160, 30, 0))
-    elif subtitle:
-        size = SUB_FONT_SIZE
-        sf = _font(FONTB_CANDIDATES, size)
-        while sf.getlength(subtitle) > SUB_SAFE_MAX_WIDTH and size > 28:
-            size -= 2
-            sf = _font(FONTB_CANDIDATES, size)
+
+
+def _draw_subtitle(d, subtitle):
+    if subtitle:
+        sf = sub_font()  # 固定 42px，不縮字（寬度由閘門保證 <=安全寬）
+        assert sf.getlength(subtitle) <= SUB_SAFE_MAX_WIDTH, \
+            f"字幕過寬 {sf.getlength(subtitle):.0f}px：{subtitle}"
         x = (W - sf.getlength(subtitle)) / 2
-        y = H - SUB_BOTTOM - SUB_FONT_SIZE - 8
-        assert SUB_ZONE_Y[0] <= y and y + SUB_FONT_SIZE <= SUB_ZONE_Y[1], "字幕超出專屬保留區"
-        d.text((x, y), subtitle, font=sf, fill="white", stroke_width=3, stroke_fill="black")
+        assert SUB_ZONE[1] <= SUB_Y + 6 and SUB_Y + 60 <= SUB_ZONE[3], \
+            "字幕超出專屬字幕區"
+        d.text((x, SUB_Y), subtitle, font=sf, fill="white", stroke_width=3, stroke_fill="black")
+
+
+def make_base_overlay(path, credit, flame, logo_image=None):
+    """底層 overlay：Credit -> logo -> 火焰字。不得有像素侵入字幕區。"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    _draw_credit(d, credit)
+    _draw_logo(img, d, logo_image)
+    _draw_flame(d, flame)
     img.save(path)
+    return path
+
+
+def make_subtitle_overlay(path, subtitle):
+    """最上層 overlay：只有字幕，ffmpeg 合成順序最後，誰都壓不到它。"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    _draw_subtitle(ImageDraw.Draw(img), subtitle)
+    img.save(path)
+    return path
+
+
+def make_overlay(path, credit, subtitle, flame, logo_image=None):
+    """相容舊 API：單張 overlay 依 OVERLAY_LAYER_ORDER 繪製，字幕最後畫。"""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    drawers = {"credit": lambda: _draw_credit(d, credit),
+               "logo": lambda: _draw_logo(img, d, logo_image),
+               "flame": lambda: _draw_flame(d, flame),
+               "subtitle": lambda: _draw_subtitle(d, subtitle)}
+    for layer in OVERLAY_LAYER_ORDER:
+        drawers[layer]()
+    img.save(path)
+    return path
+
+
+def _alpha_pixels(img, box):
+    crop = img.crop(box)
+    return sum(1 for px in crop.getdata() if px[3] > 0)
+
+
+def check_overlay_pixels(records):
+    """render 後像素閘門：底層不得侵入字幕區、字幕層像素只在字幕區且
+    非空、火焰窗字幕層為空、overlay 檔存在且非空。回傳 errors。"""
+    errors = []
+    for r in records:
+        for key in ("base_overlay", "subtitle_overlay"):
+            f = Path(r[key])
+            if not f.exists() or f.stat().st_size == 0:
+                errors.append(f"幕{r['scene']} 窗{r['window']} {key} 不存在/空檔：{f}")
+        if errors:
+            continue
+        base = Image.open(r["base_overlay"]).convert("RGBA")
+        sub_img = Image.open(r["subtitle_overlay"]).convert("RGBA")
+        invade = _alpha_pixels(base, SUB_ZONE)
+        if invade:
+            errors.append(f"幕{r['scene']} 窗{r['window']} 底層侵入字幕區 {invade}px"
+                          "（logo/Credit/火焰字不得進字幕區）")
+        in_zone = _alpha_pixels(sub_img, SUB_ZONE)
+        total_alpha = _alpha_pixels(sub_img, (0, 0, W, H))
+        if r["subtitle"]:
+            if in_zone < 200:
+                errors.append(f"幕{r['scene']} 窗{r['window']} 字幕像素不足 {in_zone}px："
+                              f"{r['subtitle']}")
+            if total_alpha != in_zone:
+                errors.append(f"幕{r['scene']} 窗{r['window']} 字幕像素超出字幕區"
+                              f"（區外 {total_alpha - in_zone}px）：{r['subtitle']}")
+        elif total_alpha:
+            errors.append(f"幕{r['scene']} 窗{r['window']} 火焰窗字幕層非空 {total_alpha}px")
+    return errors
+
+
+def check_frame_subtitles(frames, scenes_report):
+    """每 10 秒截圖逐張像素檢查：依時間軸判定該幀應有字幕或火焰字，
+    字幕區白字像素/火焰區橘黃像素不足即不合格。frames=[(t,path)]。"""
+    timeline = []
+    offset = 0.0
+    for sc in scenes_report:
+        for w in sc.get("windows", []):
+            timeline.append((offset + w["start"], offset + w["end"], w))
+        offset += sc["duration"]
+    results = []
+    for t, path in frames:
+        win = next((w for a, b, w in timeline if a <= t < b), None)
+        if win is None and timeline:
+            win = min(timeline, key=lambda x: min(abs(t - x[0]), abs(t - x[1])))[2]
+        img = Image.open(path).convert("RGB")
+        zone = img.crop(SUB_ZONE)
+        white = sum(1 for r, g, b in zone.getdata() if r > 200 and g > 200 and b > 200)
+        flame_zone = img.crop((SUB_ZONE[0], FLAME_Y - 8, SUB_ZONE[2], SUB_ZONE[1]))
+        orange = sum(1 for r, g, b in flame_zone.getdata()
+                     if r > 200 and 100 < g < 230 and b < 130)
+        if win and win.get("flame") and not win.get("subtitle"):
+            expected, ok = "flame", orange >= 200
+            text = win["flame"]
+        else:
+            expected, ok = "subtitle", white >= 120
+            text = win.get("subtitle") if win else None
+        results.append({"t": round(t, 1), "frame": str(path), "expected": expected,
+                        "text": text, "white_pixels": white,
+                        "flame_pixels": orange, "ok": bool(ok)})
+    return results
+
 
 # 素材下載限流：Wikimedia 對並發大檔下載回 429（2026-12-25 EP01 首跑
 # run 51722766115，4 workers 同時抓 upload.wikimedia.org 被擋）。
@@ -710,7 +1093,7 @@ def fetch_material(scene, download_dir: Path):
 def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     seg_dir = work / "seg"
     seg_dir.mkdir(parents=True, exist_ok=True)
-    groups = group_chunks(scene["chunks"], tts.max_chars)
+    groups = group_chunks(expand_scene_chunks(scene), tts.max_chars)
     windows = []  # (subtitle, start, end)
     audio_parts = []
     t = 0.0
@@ -733,16 +1116,8 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         for c, wgt in zip(group, weights):
             span = speech_dur * wgt / sum(weights)
             tail = 0.25 if c is group[-1] else 0
-            if ep.get("subtitle_mode") == "full" and not scene["flame"] and not c["subtitle"]:
-                pieces = split_subtitles(c["narration"]) or [None]
-                pw = [max(len(x or ""), 1) for x in pieces]
-                pacc = acc
-                for pi, piece in enumerate(pieces):
-                    pspan = span * pw[pi] / sum(pw)
-                    windows.append((piece, pacc, pacc + pspan + (tail if pi == len(pieces) - 1 else 0)))
-                    pacc += pspan
-            else:
-                windows.append((c["subtitle"], acc, acc + span + tail))
+            windows.append({"subtitle": c["subtitle"], "start": acc,
+                            "end": acc + span + tail})
             acc += span
         t += total_dur
     scene_dur = t
@@ -754,15 +1129,37 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
          "-i", str(alist), "-c", "copy", str(audio)])
 
     logo_image = resolve(ep["_dir"], ep.get("logo_image")) if ep.get("logo_image") else None
-    ov_inputs, ov_filters = [], []
-    for wi, (sub, start, end) in enumerate(windows):
-        ov = seg_dir / f"s{idx:03d}_ov{wi}.png"
-        # 火焰字全幕顯示（擴寫 chunk 也不消失；閘門已保證火焰幕無字幕）
-        make_overlay(ov, scene["credit"] if scene["type"] != "host_full" else "",
-                     None if scene["flame"] else sub,
-                     scene["flame"], logo_image)
-        ov_inputs += ["-loop", "1", "-framerate", "30", "-i", str(ov)]
-        ov_filters.append(f"[{2 + wi}:v]format=rgba[ov{wi}]")
+    display_windows = build_display_windows(windows, scene["flame"])
+    assert any(w["subtitle"] for w in display_windows), f"幕{idx} 無字幕窗"
+    credit = scene["credit"] if scene["type"] != "host_full" else ""
+    ov_inputs, ov_filters, overlay_ops, overlay_records = [], [], [], []
+    for wi, win in enumerate(display_windows):
+        base_ov = seg_dir / f"s{idx:03d}_ov{wi}_base.png"
+        sub_ov = seg_dir / f"s{idx:03d}_ov{wi}_sub.png"
+        make_base_overlay(base_ov, credit, win["flame"], logo_image)
+        make_subtitle_overlay(sub_ov, win["subtitle"])
+        for layer, ov in (("base", base_ov), ("subtitle", sub_ov)):
+            input_idx = 2 + len(overlay_ops)
+            ov_inputs += ["-loop", "1", "-framerate", "30", "-i", str(ov)]
+            ov_filters.append(f"[{input_idx}:v]format=rgba[ov{len(overlay_ops)}]")
+            overlay_ops.append({"window": wi, "layer": layer,
+                                "start": win["start"], "end": win["end"]})
+        overlay_records.append({
+            "scene": idx, "window": wi, "subtitle": win["subtitle"],
+            "flame": win["flame"], "start": round(win["start"], 3),
+            "end": round(win["end"], 3),
+            "base_overlay": str(base_ov), "subtitle_overlay": str(sub_ov),
+            "bboxes": {k: [round(v, 1) for v in box] for k, box in
+                       layout_boxes(credit, win["subtitle"], win["flame"]).items()},
+        })
+    # 合成順序斷言：每窗底層在前、字幕層在後（最上層），最後一個 op 是字幕
+    for wi in range(len(display_windows)):
+        layers = [op["layer"] for op in overlay_ops if op["window"] == wi]
+        assert layers == ["base", "subtitle"], f"幕{idx} 窗{wi} overlay 順序 {layers}"
+    assert overlay_ops[-1]["layer"] == "subtitle", "字幕必須最後合成（最上層）"
+    pixel_errors = check_overlay_pixels(overlay_records)
+    if pixel_errors:
+        raise RuntimeError("overlay 像素閘門擋下：" + "；".join(pixel_errors))
 
     looped = False
     if scene["type"] == "host_full":
@@ -799,10 +1196,11 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     fc = base_fc + ";" + ";".join(ov_filters) + ";"
     fc += f"[1:a]apad,atrim=0:{scene_dur:.3f},asetpts=PTS-STARTPTS[aout];"
     chain = "[base]"
-    for wi, (sub, start, end) in enumerate(windows):
-        out_lbl = f"[v{wi}]" if wi < len(windows) - 1 else "[v]"
-        fc += f"{chain}[ov{wi}]overlay=0:0:enable='between(t,{start:.3f},{end:.3f})'{out_lbl};"
-        chain = f"[v{wi}]"
+    for oi, op in enumerate(overlay_ops):
+        out_lbl = f"[v{oi}]" if oi < len(overlay_ops) - 1 else "[v]"
+        fc += (f"{chain}[ov{oi}]overlay=0:0:"
+               f"enable='between(t,{op['start']:.3f},{op['end']:.3f})'{out_lbl};")
+        chain = f"[v{oi}]"
     fc = fc.rstrip(";")
 
     preset = (ep.get("render") or {}).get("preset", "veryfast")
@@ -814,7 +1212,9 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
          "-crf", crf, "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
     return {"index": idx, "type": scene["type"], "source": source_label,
             "credit": scene["credit"], "flame": scene["flame"], "claim": scene["claim"],
-            "subtitles": [c["subtitle"] for c in scene["chunks"]],
+            "subtitles": [w["subtitle"] for w in display_windows if w["subtitle"]],
+            "windows": overlay_records,
+            "overlay_layer_order": list(OVERLAY_LAYER_ORDER),
             "duration": round(scene_dur, 3), "looped": looped,
             "tts_providers": sorted(providers), "file": str(out)}
 
@@ -1035,6 +1435,16 @@ def render(ep, out_dir: Path, workers=4):
 
     thumb = make_thumbnail(ep, out_dir / "thumbnail.jpg")
     check_frames = extract_check_frames(video, out_dir / "check", total)
+    frame_checks = check_frame_subtitles(check_frames, results)
+    gates["subtitle_frames_ok"] = all(c["ok"] for c in frame_checks)
+    gates["overlay_pixels_ok"] = True  # render_scene 內已逐窗像素閘門
+    bad_frames = [c for c in frame_checks if not c["ok"]]
+    if bad_frames:
+        post_errors.append(
+            "每10秒截圖字幕像素檢查不合格："
+            + "；".join(f"{c['t']}s 應有{c['expected']}「{c['text']}」"
+                        f"白字{c['white_pixels']}px/火焰{c['flame_pixels']}px"
+                        for c in bad_frames))
     extract_scene_frames(video, results, out_dir / "evidence_frames")
     report = {
         "episode_id": ep.get("episode_id"), "title": ep.get("title"), "formal": formal,
@@ -1044,6 +1454,7 @@ def render(ep, out_dir: Path, workers=4):
         "dynamic_ratio_scenes": stats["dynamic_ratio_scenes"],
         "dynamic_ratio_duration": round(dyn_dur / mat_dur, 4) if mat_dur else 0,
         "check_frames": len(check_frames),
+        "frame_subtitle_checks": frame_checks,
         "tts": {"provider": tts.provider, "voice": tts.voice,
                 "rate_percent": tts.rate_percent,
                 "azure_chars_synthesized": tts.azure_chars_synthesized,
@@ -1063,16 +1474,81 @@ def render(ep, out_dir: Path, workers=4):
     return report
 
 
+# ---------------------------------------------------------------- subfix
+_FLAME_KEYWORDS = ["開場", "總結", "結尾", "判決", "法院", "懸賞", "通緝",
+                   "不是", "丟", "判", "凍結", "駁回", "藐視"]
+
+
+def select_flame_keep(scenes, max_keep=None):
+    """火焰字降級選幕：保留關鍵幕（開場/結尾/claim 關鍵字/數字/問號加權），
+    其餘降級為一般字幕幕。回傳保留的幕 index（0-based）集合。"""
+    if max_keep is None:
+        max_keep = max(1, int(len(scenes) * FLAME_MAX_RATIO))
+    candidates = [i for i, s in enumerate(scenes) if s.get("flame")]
+    if len(candidates) <= max_keep:
+        return set(candidates)
+
+    def score(i):
+        s = scenes[i]
+        v = 0
+        if i == candidates[0]:
+            v += 100
+        if i == candidates[-1]:
+            v += 90
+        claim = s.get("claim", "")
+        v += 10 * sum(k in claim for k in _FLAME_KEYWORDS)
+        if any(ch.isdigit() for ch in s["flame"]):
+            v += 5
+        if "？" in s["flame"] or "！" in s["flame"]:
+            v += 5
+        return v
+
+    ranked = sorted(candidates, key=lambda i: (-score(i), i))
+    return set(ranked[:max_keep])
+
+
+def make_subfix(raw_ep):
+    """產出修正版 episode dict（不覆蓋原檔）：火焰字降級至 <=15% 關鍵幕、
+    chunks 展開為有效字幕窗（每窗 subtitle+narraton 切片）、subtitle_mode=full。"""
+    import copy
+    ep = copy.deepcopy(raw_ep)
+    ep["subtitle_mode"] = "full"
+    keep = select_flame_keep(ep["scenes"])
+    for i, scene in enumerate(ep["scenes"]):
+        if scene.get("flame") and i not in keep:
+            scene["flame_removed"] = scene["flame"]
+            scene["flame"] = None
+        chunks = [{"subtitle": c.get("subtitle"), "narration": c.get("narration", "")}
+                  if isinstance(c, dict) else {"subtitle": c[0], "narration": c[1]}
+                  for c in scene.get("chunks", [])]
+        scene["chunks"] = [
+            {"subtitle": p["subtitle"], "narration": p["narration"]}
+            for c in chunks for p in effective_pieces(c)]
+    return ep
+
+
 def main():
     ap = argparse.ArgumentParser(description="比特汪正式集參數化管線")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("validate", "render"):
+    for name in ("validate", "render", "subfix"):
         p = sub.add_parser(name)
         p.add_argument("episode", help="episode JSON 路徑")
         if name == "render":
             p.add_argument("--out", required=True, help="輸出目錄")
             p.add_argument("--workers", type=int, default=4)
+        if name == "subfix":
+            p.add_argument("--out", required=True, help="修正版 JSON 輸出路徑（不覆蓋原檔）")
     args = ap.parse_args()
+    if args.cmd == "subfix":
+        raw = json.loads(Path(args.episode).read_text(encoding="utf-8"))
+        fixed = make_subfix(raw)
+        Path(args.out).write_text(
+            json.dumps(fixed, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(json.dumps({"out": args.out, "scenes": len(fixed["scenes"]),
+                          "flame_scenes": sum(1 for s in fixed["scenes"] if s.get("flame")),
+                          "chunks": sum(len(s["chunks"]) for s in fixed["scenes"])},
+                         ensure_ascii=False))
+        return
     ep = load_episode(args.episode)
     if args.cmd == "validate":
         errors, warnings, stats = validate(ep)
