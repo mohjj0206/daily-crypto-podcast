@@ -29,8 +29,11 @@ jobs:
               r=yt.videos().list(part='snippet,status',id=vid).execute()
               items=r.get('items',[])
               print(vid, items[0]['snippet']['title'] if items else 'NOT FOUND', items[0]['status']['privacyStatus'] if items else '')
-              if items:
+              KEEP={'nE1-qacdYzk','yQKHBglVttE','6ALh3M0Hdt8','tzIEUbtQi6I'}
+              if items and vid not in KEEP and items[0]['status']['privacyStatus']=='unlisted':
                   yt.videos().delete(id=vid).execute(); print(vid,'DELETED')
+              else:
+                  print(vid,'SKIPPED_NOT_UNLISTED_OR_KEEP')
           for vid in ['3RAAVVlMoXs']:
               r=yt.videos().list(part='snippet,status',id=vid).execute()
               print('KEEP',vid,r['items'][0]['status']['privacyStatus'] if r.get('items') else 'MISSING')
