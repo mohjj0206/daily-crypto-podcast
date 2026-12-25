@@ -390,6 +390,29 @@ def script_market_numbers_tagged(sdata, mdata=None):
             _fact_price = float(_value)
         elif _entity.startswith("BTC") and "24小時漲" in _entity:
             _fact_pct = float(_value)
+    # 2026-12-26 日報教訓：facts 把 Zcash 現價 806 誤標成「BTC現價」，
+    # 縮圖／說明欄／首評論全寫 BTC $806，口播 BTC 是 49,400。facts
+    # 現價必須與口播裡的 BTC 價位同量級（差 25% 內）才採信；對不上
+    # 就丟棄該 fact，退回下方口播正則，絕不讓誤標數字上包裝。
+    if _fact_price is not None:
+        _btc_candidates = []
+        for _text in _script_search_texts(sdata):
+            for _m in _SCRIPT_PRICE_RE.finditer(_text):
+                _ctx = _text[max(0, _m.start() - 6):_m.end()]
+                if any(cue in _ctx for cue in ("衝到", "摸到", "最高", "盤中高", "高點")):
+                    continue
+                try:
+                    _v = float(_m.group(1).replace(",", ""))
+                except ValueError:
+                    continue
+                if _v >= 10000:
+                    _btc_candidates.append(_v)
+        if _btc_candidates and not any(
+                abs(_fact_price - _v) <= 0.25 * _v for _v in _btc_candidates):
+            print(f"[Packaging] facts BTC現價 {_fact_price:g} 與口播 BTC "
+                  f"價位 {_btc_candidates[:3]} 差異過大，疑似誤標其他幣，"
+                  "丟棄改用口播現價。")
+            _fact_price = None
     if _fact_price is not None:
         from scripts.formatting import PCT_KIND_PRICE_CHANGE_24H, TaggedPercent
         _tagged = (TaggedPercent(_fact_pct, PCT_KIND_PRICE_CHANGE_24H, "24H")
