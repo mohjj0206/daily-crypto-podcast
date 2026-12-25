@@ -75,6 +75,81 @@ def scaffold(spec, out_root="episodes"):
         f.write("# -*- coding: utf-8 -*-\nSCENES=" + repr([tuple(s) for s in spec["scenes"]]) + "\n")
     with open(os.path.join(d, "guardrails.md"), "w") as f:
         f.write("# guardrails\n" + "\n".join("- " + g for g in spec["guardrails"]) + "\n")
+    # 字幕證據骨架（Mo 2026-12-25）：訪談翻譯逐句＋評論文字先
+    # 入共用格式；絕對時間/bbox 由渲染端 ASS 產出時補齊，
+    # frame_checks 逐張親眼填寫前公開 fail-closed。
+    _sub_scenes = []
+    for _sc in spec["scenes"]:
+        if _sc[1] == "I":
+            for _start, _end, _text in _sc[5][2]:
+                _sub_scenes.append({
+                    "scene": _sc[0], "track": "orig", "style": "SubOrig",
+                    "narration_text": _text, "subtitle_text": _text,
+                    "font_size_px": SUBTITLE_FONT_FLOOR["SubOrig"],
+                    "line_count": 1})
+        elif str(_sc[4]).strip():
+            _sub_scenes.append({
+                "scene": _sc[0], "track": "commentary",
+                "style": "SubCmt", "color": "yellow",
+                "narration_text": str(_sc[4]),
+                "subtitle_text": str(_sc[4]),
+                "font_size_px": SUBTITLE_FONT_FLOOR["SubCmt"],
+                "line_count": 1})
+    _evidence = {
+        "pipeline": "erchuang",
+        "duration_seconds": spec.get("total_seconds"),
+        "frame_width": SUBTITLE_LAYOUT["play_res_x"],
+        "frame_height": SUBTITLE_LAYOUT["play_res_y"],
+        "reserved_zone": [48/1280, 615/720, 1232/1280, 692/720],
+        "scenes": _sub_scenes,
+        "frame_checks": [],
+        "note": "骨架：渲染端補逐幕絕對時間/subtitle_bbox，"
+                "執行者逐張填 frame_checks 後才可公開",
+    }
+    with open(os.path.join(d, "subtitle_evidence.json"), "w",
+              encoding="utf-8") as f:
+        json.dump(_evidence, f, ensure_ascii=False, indent=2)
+    # 統一 upload 模板：走 youtube_uploader＋字幕閘門，不再逐集
+    # 手寫繞過 bundle/閘門（Caitlin 版自寫 client 為教訓）。
+    with open(os.path.join(d, "upload.py"), "w", encoding="utf-8") as f:
+        f.write(_UPLOAD_TEMPLATE)
     return d
+
+_UPLOAD_TEMPLATE = '''"""名人訪談上傳（scaffold 統一模板，預設 unlisted）。
+
+字幕閘門（Mo 2026-12-25）：公開必過同目錄 subtitle_evidence.json
+複核（media/subtitle_evidence.enforce_subtitle_gate），不公開
+警告放行；不得繞過 bundle/閘門自寫上傳。
+環境變數：YT_PRIVACY_STATUS（預設 unlisted）、
+SUBTITLE_EVIDENCE_PATH（預設同目錄 subtitle_evidence.json）。
+同目錄需 meta.json（title/description/tags/video/thumbnail）。
+"""
+import json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..")))
+os.chdir(HERE)
+import youtube_uploader
+from media.subtitle_evidence import enforce_subtitle_gate
+
+privacy = youtube_uploader.env_privacy_status()
+enforce_subtitle_gate(
+    os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    or os.path.join(HERE, "subtitle_evidence.json"),
+    privacy, "erchuang")
+meta = json.load(open("meta.json", encoding="utf-8"))
+yt = youtube_uploader.build_youtube_client()
+video_id = youtube_uploader._insert_video(
+    yt, meta.get("video", "long.mp4"), meta["title"],
+    meta.get("description", ""), meta.get("tags", []),
+    "名人訪談主片", privacy_status=privacy)
+youtube_uploader.upload_thumbnail(
+    yt, video_id, meta.get("thumbnail", "thumbnail.jpg"))
+json.dump({"video_id": video_id,
+           "url": f"https://www.youtube.com/watch?v={video_id}",
+           "privacy": privacy},
+          open("upload_result.json", "w", encoding="utf-8"),
+          ensure_ascii=False, indent=1)
+print("VIDEO_ID", video_id, "privacy", privacy)
+'''
 if __name__ == "__main__":
     print(scaffold(json.load(open(sys.argv[1]))))
