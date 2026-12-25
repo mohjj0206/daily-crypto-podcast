@@ -25,12 +25,13 @@ PlayResX: 1280
 PlayResY: 720
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: SubCmt,Noto Sans CJK TC,56,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,48,48,28,1
+Style: SubCmt,Noto Sans CJK TC,64,&H0000D7FF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,5,2,2,48,48,28,1
 Style: SubOrig,Noto Sans CJK TC,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,1,4,1,2,40,40,40,1
-Style: SrcCmt,Noto Sans CJK TC,24,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
+Style: SrcCmt,Noto Sans CJK TC,24,&H00FFDC5A,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
 Style: SrcOrig,Noto Sans CJK TC,24,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,7,26,26,22,1
-Style: Chap,Noto Sans CJK TC,26,&H0000D7FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
-Style: Key,Noto Sans CJK TC,50,&H0000D7FF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
+Style: Chap,Noto Sans CJK TC,26,&H00FFDC5A,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,2,1,9,26,26,22,1
+Style: Key,Noto Sans CJK TC,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
+Style: KeyTitle,Noto Sans CJK TC,50,&H00FFDC5A,&H00FFFFFF,&H00000000,&H60000000,-1,0,0,0,100,100,0,0,1,4,2,7,48,48,64,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
@@ -247,7 +248,7 @@ for _sc in SCENES:
     for _w in BLACKLIST: assert _w not in str(_sc), f"internal term {_w} in {_sc[0]}"
 assert SCENES[0][2].startswith("開場"), "first scene must be 開場說明"
 assert SCENES[-1][2].startswith("結尾"), "last scene must be 結尾"
-assert "SubCmt,Noto Sans CJK TC,56" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
+assert "SubCmt,Noto Sans CJK TC,64" in open(__file__).read() and "SubOrig,Noto Sans CJK TC,58" in open(__file__).read(), "subtitle font floor"
 FPS=12;meta=[];t0=0.0
 for name,kind,chap,key,text,extra in SCENES:
     total=dur(extra[0]) if kind=="I" else tts(name,text)
