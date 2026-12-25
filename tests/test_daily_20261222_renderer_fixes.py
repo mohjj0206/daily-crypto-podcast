@@ -313,6 +313,25 @@ class TestWholeAudit20261222(unittest.TestCase):
         price2, _pct2, _fng2 = script_market_numbers_tagged(sdata, {})
         self.assertEqual(price2, 48346)
 
+    def test_packaging_price_rejects_mislabelled_altcoin_fact(self):
+        # 2026-12-26：facts 把 Zcash 806 誤標 BTC現價，縮圖寫 BTC $806。
+        from media.main_renderer import script_market_numbers_tagged
+        sdata = {
+            "visual_slides": [{
+                "title": "衝50,705守不住",
+                "body": "比特幣聖誕節衝到50,705美元，結果現在又退回"
+                        "49,400美元，24小時漲約2.1%，恐懼與貪婪指數只有15；"
+                        "Zcash現在約806美元"}],
+            "full_script": "比特幣現在49,400美元，Zcash現在約806美元",
+            "facts": [
+                {"entity": "BTC現價", "value": 806},
+                {"entity": "BTC 24小時漲幅", "value": 2.1},
+            ],
+        }
+        price, pct, fng = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(price, 49400)
+        self.assertEqual(fng, 15)
+
     def test_qa_not_checked_blocks_publish_ready(self):
         import json, tempfile, os
         from scripts.orchestrator import require_publish_ready
