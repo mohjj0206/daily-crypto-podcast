@@ -2,6 +2,9 @@ name: Forced Align Sample
 # Mo 2026-12-26 同意試 forced alignment 小樣：獨立 workflow，不接正式管線、不公開。
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/forced-align-sample]
+    paths: ['.github/workflows/forced_align_sample.yml','scripts/forced_align_sample.py']
 permissions:
   contents: write
 jobs:
