@@ -1,0 +1,104 @@
+{
+  "stt": {
+    "status": "ok",
+    "warn": false,
+    "seconds": 1.6,
+    "language": "zh-TW",
+    "segments": [
+      {
+        "start": 0.07,
+        "end": 1.44,
+        "text": "我是老莫。",
+        "confidence": 0.8604176
+      }
+    ]
+  },
+  "speech_translate": {
+    "status": "ok",
+    "warn": false,
+    "seconds": 1.6,
+    "from": "zh-TW",
+    "to": "en",
+    "segments": [
+      {
+        "start": 0.07,
+        "end": 1.44,
+        "text": "我是老莫。",
+        "translated": "I'm Old Mo."
+      }
+    ]
+  },
+  "translator": {
+    "status": "skipped",
+    "reason": "missing_secret:AZURE_TRANSLATOR_KEY,AZURE_TRANSLATOR_REGION"
+  },
+  "face": {
+    "status": "skipped",
+    "reason": "missing_secret:AZURE_FACE_KEY,AZURE_FACE_ENDPOINT"
+  },
+  "usage": {
+    "tts": {
+      "used": 0,
+      "quota": 500000,
+      "unit": "chars",
+      "ratio": 0.0,
+      "warn80": false,
+      "configured": true,
+      "note": "既有，media/azure_budget.py 守門"
+    },
+    "stt": {
+      "used": 1.6,
+      "quota": 18000,
+      "unit": "seconds",
+      "ratio": 0.0001,
+      "warn80": false,
+      "configured": true,
+      "note": "二創訪談原聲轉字幕"
+    },
+    "speech_translate": {
+      "used": 1.6,
+      "quota": 18000,
+      "unit": "seconds",
+      "ratio": 0.0001,
+      "warn80": false,
+      "configured": true,
+      "note": "訪談語音直接翻中文（SDK）"
+    },
+    "translator": {
+      "used": 0,
+      "quota": 2000000,
+      "unit": "chars",
+      "ratio": 0.0,
+      "warn80": false,
+      "configured": false,
+      "note": "文字翻譯（二創字幕/英文版）"
+    },
+    "face": {
+      "used": 0,
+      "quota": 30000,
+      "unit": "calls",
+      "ratio": 0.0,
+      "warn80": false,
+      "configured": false,
+      "note": "人臉偵測（馬賽克）；只偵測不辨識，免 Limited Access 申請"
+    },
+    "vision": {
+      "used": 0,
+      "quota": 5000,
+      "unit": "calls",
+      "ratio": 0.0,
+      "warn80": false,
+      "configured": false,
+      "note": "素材標籤/OCR（免費 12 個月）"
+    },
+    "language": {
+      "used": 0,
+      "quota": 5000,
+      "unit": "records",
+      "ratio": 0.0,
+      "warn80": false,
+      "configured": false,
+      "note": "留言情緒/關鍵詞/實體"
+    }
+  }
+}
