@@ -37,6 +37,8 @@ jobs:
           import json, subprocess, sys
           sys.path.insert(0, "scripts")
           import azure_free as af
+          from PIL import Image
+          Image.new("RGB", (320, 240), (30, 60, 120)).save("/tmp/test.jpg")
           def safe(fn):
               try:
                   return fn()
