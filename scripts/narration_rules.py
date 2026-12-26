@@ -278,3 +278,63 @@ def check_subscribe_cta(text, *, is_shorts=False):
         f"訂閱 CTA 出現 {count} 次，{'Shorts 應結尾 1 次' if is_shorts else '長片應 2–3 次'}"
     )
     return {"ok": ok, "count": count, "reason": reason}
+
+
+# --- 貓狗笑話梗風味（Mo 2026-12-26）---
+# 劇本以內部標記計數：鬥嘴段落句尾加 [[鬥嘴]]、冷笑話句尾 [[冷笑話]]、
+# 單人線笑話梗句尾 [[笑話梗]]。標記只供閘門計數，進字幕/TTS 前必須剝除，
+# 且標記詞本身列入黑名單不得出現在畫面/字幕/旁白。
+JOKE_MARKERS = {"banter": "[[鬥嘴]]", "cold_joke": "[[冷笑話]]",
+                "gag": "[[笑話梗]]"}
+JOKE_MARKER_TERMS = ("鬥嘴", "冷笑話", "笑話梗", "逗哏", "捧哏")
+JOKE_REQUIREMENTS = {
+    "daily": {"banter": 3, "cold_joke": 1},
+    "book_chapter": {"banter": 2},
+    "solo": {"gag": 2},
+}
+
+JOKE_FLAVOR_RULE = (
+    "貓狗笑話梗風味（Mo 2026-12-26，強制）：頻道 AI 感重，只播正經內容"
+    "少了風味，冷笑話與笑話梗是台灣觀眾喜歡的元素，必須加回來。"
+    "日報貓狗同場每集至少 3 處明確鬥嘴（比特汪丟梗、以太喵接梗吐槽，"
+    "扣當集新聞數據）加至少 1 個冷笑話；好書深潛每章 2–3 處鬥嘴；"
+    "單人線（喵懂以太喵、比特汪開講）每集至少 2 處笑話梗，"
+    "開頭或轉折一處、結尾收梗一處。笑話品質：台灣在地梗、諧音、"
+    "幣圈自嘲優先；不講政治敏感、不嘲笑觀眾、不拿虧損開過分玩笑；"
+    "冷笑話要冷得好笑，講完停頓不解釋笑點（deadpan）；梗必須扣主題，"
+    "不硬塞、不連續堆疊，嚴肅風險段落不講笑話。同一梗不重複用，"
+    "優先從笑話梗庫（scripts/joke_bank.json）挑未用過的梗改寫扣主題。"
+    "計數標記（內部用，觀眾看不到）：每處鬥嘴在該段最後一句句尾加 "
+    "[[鬥嘴]]，冷笑話句尾加 [[冷笑話]]，單人線笑話梗句尾加 [[笑話梗]]；"
+    "標記會在進字幕與配音前自動剝除，缺標記視同沒寫，劇本會被閘門"
+    "擋下重寫。標記詞本身（鬥嘴、冷笑話、笑話梗、逗哏、捧哏）"
+    "不得寫進台詞內容。"
+)
+
+
+def count_joke_flavor(text):
+    body = str(text or "")
+    return {k: body.count(m) for k, m in JOKE_MARKERS.items()}
+
+
+def check_joke_flavor(text, *, line="daily"):
+    """笑話梗計數閘門：缺了擋下重寫（ok=False 附缺口）。"""
+    req = JOKE_REQUIREMENTS.get(line, JOKE_REQUIREMENTS["solo"])
+    counts = count_joke_flavor(text)
+    missing = {k: v - counts.get(k, 0) for k, v in req.items()
+               if counts.get(k, 0) < v}
+    labels = {"banter": "鬥嘴", "cold_joke": "冷笑話", "gag": "笑話梗"}
+    reason = "" if not missing else (
+        "笑話梗不足（" + line + "）："
+        + "、".join(f"{labels[k]}缺 {n} 處" for k, n in missing.items())
+        + "，擋下重寫劇本")
+    return {"ok": not missing, "line": line, "counts": counts,
+            "required": req, "missing": missing, "reason": reason}
+
+
+def strip_joke_markers(text):
+    """進字幕/TTS 前剝除計數標記。"""
+    body = str(text or "")
+    for m in JOKE_MARKERS.values():
+        body = body.replace(m, "")
+    return body
