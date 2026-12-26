@@ -32,6 +32,7 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
           YT_PRIVACY_STATUS: public
+          ARTIFACT_PRODUCED_AT: '2026-12-26T13:10:00+00:00'
           SUBTITLE_EVIDENCE_PATH: shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
