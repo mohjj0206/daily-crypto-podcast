@@ -1,0 +1,54 @@
+name: Upload FaceStealer Shorts 2026-12-26 evening
+on:
+  push:
+    branches: [shorts/facestealer-2026-12-26-evening]
+    paths: ['shorts_build/facestealer-2026-12-26-evening/upload_trigger.txt']
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/facestealer-2026-12-26-evening
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Upload public Shorts and set cover
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: public
+          SUBTITLE_EVIDENCE_PATH: shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open('shorts_build/facestealer-2026-12-26-evening/publish.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as f:
+              f.write('SHORTS_PATH=shorts_build/facestealer-2026-12-26-evening/final.mp4\n')
+              f.write('SHORTS_TITLE='+p['title']+'\n')
+              f.write('SHORTS_DESCRIPTION<<EOF_DESC\n'+p['description']+'\nEOF_DESC\n')
+          PY
+          python scripts/upload_shorts_file.py | tee shorts_build/facestealer-2026-12-26-evening/upload.log
+          VIDEO_ID=$(grep -Eo 'youtube.com/shorts/[A-Za-z0-9_-]+' shorts_build/facestealer-2026-12-26-evening/upload.log | tail -1 | cut -d/ -f3)
+          test -n "$VIDEO_ID"
+          echo "VIDEO_ID=$VIDEO_ID" >> "$GITHUB_ENV"
+          VIDEO_ID="$VIDEO_ID" THUMB_PATH=shorts_build/facestealer-2026-12-26-evening/cover.jpg python scripts/set_thumbnail.py | tee shorts_build/facestealer-2026-12-26-evening/thumbnail.log
+          python - <<'PY'
+          import json, os
+          vid=os.environ['VIDEO_ID']
+          json.dump({'video_id':vid,'url':'https://youtube.com/shorts/'+vid,'privacy':'public','thumbnail':'cover.jpg'},open('shorts_build/facestealer-2026-12-26-evening/upload_result.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          PY
+      - name: Commit upload result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_build/facestealer-2026-12-26-evening/upload.log shorts_build/facestealer-2026-12-26-evening/thumbnail.log shorts_build/facestealer-2026-12-26-evening/upload_result.json
+          git commit -m "FaceStealer Shorts upload result" || echo nothing
+          git push origin shorts/facestealer-2026-12-26-evening
