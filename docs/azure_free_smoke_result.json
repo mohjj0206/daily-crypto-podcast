@@ -29,12 +29,16 @@
     ]
   },
   "translator": {
-    "status": "skipped",
-    "reason": "missing_secret:AZURE_TRANSLATOR_KEY,AZURE_TRANSLATOR_REGION"
+    "status": "ok",
+    "warn": false,
+    "chars": 11,
+    "translations": [
+      "哈囉，世界"
+    ]
   },
   "face": {
     "status": "skipped",
-    "reason": "missing_secret:AZURE_FACE_KEY,AZURE_FACE_ENDPOINT"
+    "reason": "missing_secret:AZURE_FACE_ENDPOINT"
   },
   "usage": {
     "tts": {
@@ -47,30 +51,30 @@
       "note": "既有，media/azure_budget.py 守門"
     },
     "stt": {
-      "used": 1.6,
+      "used": 3.2,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0001,
+      "ratio": 0.0002,
       "warn80": false,
       "configured": true,
       "note": "二創訪談原聲轉字幕"
     },
     "speech_translate": {
-      "used": 1.6,
+      "used": 3.2,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0001,
+      "ratio": 0.0002,
       "warn80": false,
       "configured": true,
       "note": "訪談語音直接翻中文（SDK）"
     },
     "translator": {
-      "used": 0,
+      "used": 11.0,
       "quota": 2000000,
       "unit": "chars",
       "ratio": 0.0,
       "warn80": false,
-      "configured": false,
+      "configured": true,
       "note": "文字翻譯（二創字幕/英文版）"
     },
     "face": {

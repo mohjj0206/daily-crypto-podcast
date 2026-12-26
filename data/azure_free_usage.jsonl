@@ -1,2 +1,5 @@
 {"ts": "2026-12-26T06:29:36+00:00", "service": "stt", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
 {"ts": "2026-12-26T06:29:38+00:00", "service": "speech_translate", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
+{"ts": "2026-12-26T07:08:59+00:00", "service": "stt", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
+{"ts": "2026-12-26T07:09:02+00:00", "service": "speech_translate", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
+{"ts": "2026-12-26T07:09:03+00:00", "service": "translator", "amount": 11, "unit": "chars", "purpose": "smoke"}
