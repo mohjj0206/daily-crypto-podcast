@@ -75,7 +75,7 @@
     {
       "scene": "s5",
       "narration_text": "FBI 指這套手法十八個月偷走逾四億美元，華爾街日報查到逾一千四百名受害者；伺服器最後一週又多五十多人。",
-      "subtitle_text": "逾4億美元被偷走受害者逾1,400人",
+      "subtitle_text": "FBI：十八個月偷逾四億美元受害者逾一千四百名",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 28.736312499999997,
@@ -109,7 +109,7 @@
     {
       "scene": "s7",
       "narration_text": "這跟十月逾六十億美元幣安事件是不同團隊，目前也沒證據顯示前者幫了後者。",
-      "subtitle_text": "和10月逾60億事件不同目前無證據有關聯",
+      "subtitle_text": "十月逾六十億美元是不同團隊沒證據顯示前者幫了後者",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 45.82154166666666,
@@ -126,7 +126,7 @@
     {
       "scene": "s8",
       "narration_text": "你會因為視訊裡是熟人就裝更新嗎？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
-      "subtitle_text": "熟人視訊叫你裝更新你會先查證嗎？",
+      "subtitle_text": "你會因熟人視訊裝更新嗎？留言點題，訂閱跟上",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 52.09020833333333,
@@ -193,8 +193,6 @@
   ],
   "layout_preset": "shorts_grok_1080x1920",
   "subtitle_gate_reasons": [
-    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.29 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes7:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",

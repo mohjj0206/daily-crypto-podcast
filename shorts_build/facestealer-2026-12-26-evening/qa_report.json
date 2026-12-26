@@ -14,7 +14,7 @@
   "duplicate_assets": 0,
   "template_source": "v4Rr5apHPCE",
   "fps_ok": true,
-  "static_frame_ratio": 0.207,
+  "static_frame_ratio": 0.2059,
   "static_frame_ratio_max": 0.25,
   "fps_gate_ok": true,
   "fps_gate": {
@@ -23,8 +23,8 @@
     "fps": 30.0,
     "required_fps": 30,
     "fps_ok": true,
-    "static_frame_ratio": 0.207,
-    "static_frames": 376,
+    "static_frame_ratio": 0.2059,
+    "static_frames": 374,
     "diff_frames": 1816,
     "static_ratio_max": 0.25,
     "static_diff_threshold": 0.05,
@@ -50,8 +50,6 @@
   ],
   "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json",
   "subtitle_gate_reasons": [
-    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.29 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes7:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
