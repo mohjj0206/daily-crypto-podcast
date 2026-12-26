@@ -3,8 +3,9 @@
 
 Secrets via env only: AZURE_SPEECH_KEY, AZURE_SPEECH_REGION (same names as
 .github/workflows/render.yml). Never prints the key. Appends char usage to
-azure_usage.jsonl. Without --use-azure, writes silent mp3 placeholders via
-ffmpeg so test renders never spend quota.
+azure_usage.jsonl. Without --use-azure, uses free Edge TTS sample voices
+(HsiaoChen cat / YunJhe dog) so test renders never spend Azure quota
+(Mo 2026-12-26: no Azure for now).
 """
 import argparse, hashlib, json, os, subprocess, sys, urllib.request
 from pathlib import Path
@@ -16,6 +17,10 @@ def duration(path: Path) -> float:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
         "format=duration", "-of", "csv=p=0", str(path)], text=True)
     return float(out.strip())
+
+def edge(text: str, voice: str, path: Path) -> None:
+    subprocess.check_call([sys.executable, "-m", "edge_tts", "--voice", voice,
+        "--text", text, "--write-media", str(path)])
 
 def silent(path: Path, seconds: float) -> None:
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
@@ -60,11 +65,12 @@ def main() -> int:
                                         "voice": VOICES[it["speaker"]]}) + "\n")
             dst.write_bytes(cached.read_bytes())
             it["dur"] = round(duration(dst) + 0.4, 3)
-        elif not dst.exists():
-            silent(dst, float(it["dur"]))
+        else:
+            edge(it["text"], VOICES[it["speaker"]], dst)
+            it["dur"] = round(duration(dst) + 0.4, 3)
     timeline_path.write_text(json.dumps(items, ensure_ascii=False, indent=1),
                              encoding="utf-8")
-    print(f"audio ready ({'azure' if args.use_azure else 'silent test placeholders'})")
+    print(f"audio ready ({'azure' if args.use_azure else 'edge free sample voices, azure quota untouched'})")
     return 0
 
 if __name__ == "__main__":
