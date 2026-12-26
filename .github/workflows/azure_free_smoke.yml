@@ -1,0 +1,61 @@
+name: Azure Free Resources Smoke
+# Mo 2026-12-26：Azure 免費用得到的全部用。本 workflow 用既有 Speech key
+# 實測 STT + Speech Translation（各約 2 秒，免費額度內），其餘服務缺
+# secret 時回 skipped 不失敗。結果 commit 回觸發分支供查證，不露 key。
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Speech SDK (translation only)
+        run: pip install -q azure-cognitiveservices-speech
+      - name: Download Microsoft sample wav
+        run: |
+          curl -sL -o /tmp/sample.wav \
+            https://github.com/Azure-Samples/cognitive-services-speech-sdk/raw/master/sampledata/audiofiles/whatstheweatherlike.wav
+          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/sample.wav
+      - name: Smoke STT + speech translation + others
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
+          AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+          AZURE_FACE_KEY: ${{ secrets.AZURE_FACE_KEY }}
+          AZURE_FACE_ENDPOINT: ${{ secrets.AZURE_FACE_ENDPOINT }}
+          AZURE_VISION_KEY: ${{ secrets.AZURE_VISION_KEY }}
+          AZURE_VISION_ENDPOINT: ${{ secrets.AZURE_VISION_ENDPOINT }}
+          AZURE_LANGUAGE_KEY: ${{ secrets.AZURE_LANGUAGE_KEY }}
+          AZURE_LANGUAGE_ENDPOINT: ${{ secrets.AZURE_LANGUAGE_ENDPOINT }}
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          sys.path.insert(0, "scripts")
+          import azure_free as af
+          result = {"stt": af.stt_file("/tmp/sample.wav", language="en-US",
+                                       purpose="smoke"),
+                    "speech_translate": af.speech_translate_file(
+                        "/tmp/sample.wav", from_language="en-US",
+                        to_language="zh-Hant", purpose="smoke"),
+                    "translator": af.translate_text(["hello world"],
+                                                    purpose="smoke"),
+                    "face": af.face_detect("/tmp/sample.wav", purpose="smoke"),
+                    "usage": af.usage_report()}
+          with open("docs/azure_free_smoke_result.json", "w",
+                    encoding="utf-8") as fh:
+              json.dump(result, fh, ensure_ascii=False, indent=2)
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          PY
+      - name: Commit smoke result + ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/azure_free_smoke_result.json data/azure_free_usage.jsonl || true
+          git commit -m "chore: azure free smoke result" || echo "nothing to commit"
+          git push origin HEAD:${{ github.ref_name }}
