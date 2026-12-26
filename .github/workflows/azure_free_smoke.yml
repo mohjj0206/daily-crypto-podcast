@@ -16,6 +16,7 @@ jobs:
           python-version: "3.11"
       - name: Install Speech SDK (translation only)
         run: pip install -q azure-cognitiveservices-speech
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Use repo speech sample (laomo sent-00)
         run: |
           cp assets/laomo/audio/sent-00.mp3 /tmp/sample.mp3
