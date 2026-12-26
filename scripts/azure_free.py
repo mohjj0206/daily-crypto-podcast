@@ -61,15 +61,27 @@ SERVICES: dict[str, dict] = {
                    "env": ["AZURE_TRANSLATOR_KEY", "AZURE_TRANSLATOR_REGION"],
                    "note": "文字翻譯（二創字幕/英文版）"},
     "face": {"quota": 30_000, "unit": "calls",
-             "env": ["AZURE_FACE_KEY", "AZURE_FACE_ENDPOINT"],
+             "env": ["AZURE_FACE_KEY"],
              "note": "人臉偵測（馬賽克）；只偵測不辨識，免 Limited Access 申請"},
     "vision": {"quota": 5_000, "unit": "calls",
-               "env": ["AZURE_VISION_KEY", "AZURE_VISION_ENDPOINT"],
+               "env": ["AZURE_VISION_KEY"],
                "note": "素材標籤/OCR（免費 12 個月）"},
     "language": {"quota": 5_000, "unit": "records",
-                 "env": ["AZURE_LANGUAGE_KEY", "AZURE_LANGUAGE_ENDPOINT"],
+                 "env": ["AZURE_LANGUAGE_KEY"],
                  "note": "留言情緒/關鍵詞/實體"},
 }
+
+
+# Mo 2026-12-26 建立的免費資源端點預設（East Asia），secret 只需金鑰
+DEFAULT_ENDPOINTS = {
+    "AZURE_FACE_ENDPOINT": "https://meow-face.cognitiveservices.azure.com",
+    "AZURE_VISION_ENDPOINT": "https://meow-vision.cognitiveservices.azure.com",
+    "AZURE_LANGUAGE_ENDPOINT": "https://meow-language.cognitiveservices.azure.com",
+}
+
+
+def _endpoint(name: str) -> str:
+    return (os.environ.get(name) or DEFAULT_ENDPOINTS[name]).rstrip("/")
 
 
 class QuotaBlocked(RuntimeError):
@@ -331,7 +343,7 @@ def face_detect(image: str, *, purpose: str = "life_shorts_mosaic",
     gate = guard("face", 1, path=ledger)
     if gate["status"] != "ok":
         return gate
-    endpoint = os.environ["AZURE_FACE_ENDPOINT"].rstrip("/")
+    endpoint = _endpoint("AZURE_FACE_ENDPOINT")
     url = (f"{endpoint}/face/v1.0/detect?returnFaceId=false"
            f"&returnFaceLandmarks=false&detectionModel=detection_03")
     headers = {"Ocp-Apim-Subscription-Key": os.environ["AZURE_FACE_KEY"],
@@ -350,7 +362,7 @@ def vision_analyze(image: str, *, purpose: str = "asset_tagging",
     gate = guard("vision", 1, path=ledger)
     if gate["status"] != "ok":
         return gate
-    endpoint = os.environ["AZURE_VISION_ENDPOINT"].rstrip("/")
+    endpoint = _endpoint("AZURE_VISION_ENDPOINT")
     url = (f"{endpoint}/computervision/imageanalysis:analyze"
            f"?api-version=2024-02-01&features=tags,caption,objects,read")
     headers = {"Ocp-Apim-Subscription-Key": os.environ["AZURE_VISION_KEY"],
@@ -366,7 +378,7 @@ def language_analyze(texts: list[str], *, purpose: str = "comment_sentiment",
     gate = guard("language", len(texts), path=ledger)
     if gate["status"] != "ok":
         return gate
-    endpoint = os.environ["AZURE_LANGUAGE_ENDPOINT"].rstrip("/")
+    endpoint = _endpoint("AZURE_LANGUAGE_ENDPOINT")
     url = f"{endpoint}/language/:analyze-text?api-version=2023-04-01"
     headers = {"Ocp-Apim-Subscription-Key": os.environ["AZURE_LANGUAGE_KEY"],
                "Content-Type": "application/json"}
