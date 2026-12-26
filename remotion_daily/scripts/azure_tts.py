@@ -27,7 +27,7 @@ def edge(text: str, voice: str, path: Path) -> None:
         # Workflow file cannot be edited by the GitHub App (no workflows
         # permission), so bootstrap the free Edge TTS package here.
         subprocess.check_call([sys.executable, "-m", "pip", "install", "-q",
-                               "edge-tts"])
+                               "--break-system-packages", "edge-tts"])
         subprocess.check_call(cmd)
 
 def silent(path: Path, seconds: float) -> None:
