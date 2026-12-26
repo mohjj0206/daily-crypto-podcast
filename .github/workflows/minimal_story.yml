@@ -209,7 +209,8 @@ jobs:
 
 
       - name: Run Visual Quality 2.0 final-output validation
-        if: ${{ success() }}
+        # Schedule mode intentionally skips build_video; only validate when a render actually succeeded.
+        if: ${{ steps.build_video.outcome == 'success' }}
         run: |
           python -m scripts.visual_quality_2 --pipeline mini_story --video story_main.mp4 --subtitles story_subs.ass --frames visual_qa_frames/mini_story
 
