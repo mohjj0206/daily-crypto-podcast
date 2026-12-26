@@ -16,11 +16,10 @@ jobs:
           python-version: "3.11"
       - name: Install Speech SDK (translation only)
         run: pip install -q azure-cognitiveservices-speech
-      - name: Download Microsoft sample wav
+      - name: Use repo speech sample (laomo sent-00)
         run: |
-          curl -sL -o /tmp/sample.wav \
-            https://crbn.us/whatstheweatherlike.wav
-          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/sample.wav
+          cp assets/laomo/audio/sent-00.mp3 /tmp/sample.mp3
+          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/sample.mp3
       - name: Smoke STT + speech translation + others
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
@@ -38,14 +37,14 @@ jobs:
           import json, subprocess, sys
           sys.path.insert(0, "scripts")
           import azure_free as af
-          result = {"stt": af.stt_file("/tmp/sample.wav", language="en-US",
+          result = {"stt": af.stt_file("/tmp/sample.mp3", language="zh-TW",
                                        purpose="smoke"),
                     "speech_translate": af.speech_translate_file(
-                        "/tmp/sample.wav", from_language="en-US",
-                        to_language="zh-Hant", purpose="smoke"),
+                        "/tmp/sample.mp3", from_language="zh-TW",
+                        to_language="en", purpose="smoke"),
                     "translator": af.translate_text(["hello world"],
                                                     purpose="smoke"),
-                    "face": af.face_detect("/tmp/sample.wav", purpose="smoke"),
+                    "face": af.face_detect("/tmp/sample.mp3", purpose="smoke"),
                     "usage": af.usage_report()}
           with open("docs/azure_free_smoke_result.json", "w",
                     encoding="utf-8") as fh:
