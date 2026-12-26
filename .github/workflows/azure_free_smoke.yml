@@ -44,7 +44,9 @@ jobs:
                         to_language="en", purpose="smoke"),
                     "translator": af.translate_text(["hello world"],
                                                     purpose="smoke"),
-                    "face": af.face_detect("/tmp/sample.mp3", purpose="smoke"),
+                    "face": af.face_detect("/tmp/test.jpg", purpose="smoke"),
+                    "vision": af.vision_analyze("/tmp/test.jpg", purpose="smoke"),
+                    "language": af.language_analyze(["比特幣今天上漲，市場情緒樂觀"], purpose="smoke"),
                     "usage": af.usage_report()}
           with open("docs/azure_free_smoke_result.json", "w",
                     encoding="utf-8") as fh:
