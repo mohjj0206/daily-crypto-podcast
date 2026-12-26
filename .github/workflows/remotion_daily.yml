@@ -1,0 +1,81 @@
+name: Remotion Daily (test only, no upload)
+
+# Parallel replacement pipeline for the Daily. Deliberately NO YouTube upload
+# step: test_mode=false fails closed until upload wiring is reviewed.
+on:
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: '測試模式（true=只渲染+artifact，不上傳；false 目前 fail-closed）'
+        required: false
+        default: true
+        type: boolean
+      use_azure:
+        description: '用 Azure 配音（預設 false 省額度，用靜音佔位）'
+        required: false
+        default: false
+        type: boolean
+      timeline_path:
+        description: 'timeline JSON 路徑（repo 內）'
+        required: false
+        default: 'remotion_daily/examples/timeline.smoke.json'
+        type: string
+      smoke:
+        description: '煙霧測試（放寬鬥嘴/笑話/CTA 計數閘門）'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: remotion-daily-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Fail closed if not test mode (upload not wired)
+        if: ${{ !inputs.test_mode }}
+        run: |
+          echo "::error::test_mode=false but YouTube upload is not wired in this pipeline yet. Refusing."
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install ffmpeg + CJK font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+      - name: Validate timeline (gates)
+        working-directory: remotion_daily
+        run: python3 scripts/prepare_timeline.py "../${{ inputs.timeline_path }}" ${{ inputs.smoke && '--smoke' || '' }}
+      - name: Audio (Azure only when explicitly requested)
+        working-directory: remotion_daily
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: python3 scripts/azure_tts.py ${{ inputs.use_azure && '--use-azure' || '' }}
+      - name: Install Remotion (official packages only)
+        working-directory: remotion_daily
+        run: npm install --no-audit --no-fund
+      - name: Render
+        working-directory: remotion_daily
+        run: |
+          mkdir -p out
+          time npx remotion render src/index.tsx Daily out/daily.mp4 --scale=0.6667 --concurrency=4
+      - name: Strict-review evidence
+        working-directory: remotion_daily
+        run: python3 scripts/make_evidence.py out/daily.mp4
+      - name: Upload artifact (not YouTube)
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-daily-${{ github.run_number }}
+          path: |
+            remotion_daily/out/daily.mp4
+            remotion_daily/out/evidence/
+            remotion_daily/azure_usage.jsonl
+          if-no-files-found: error
+          retention-days: 14

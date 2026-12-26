@@ -1,0 +1,6 @@
+node_modules/
+out/
+.tts-cache/
+src/timeline.json
+azure_usage.jsonl
+public/s*.mp3
