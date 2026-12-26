@@ -157,19 +157,39 @@ def _http_json(url: str, *, data: bytes, headers: dict,
 
 
 # ---------------------------------------------------------------- STT
-def _wav_seconds(path: str) -> float:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", path], capture_output=True, text=True)
+def _ffmpeg() -> str:
+    import shutil
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
     try:
-        return float(out.stdout.strip())
-    except ValueError:
-        return 0.0
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def _wav_seconds(path: str) -> float:
+    import re, shutil
+    if shutil.which("ffprobe"):
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", path], capture_output=True, text=True)
+        try:
+            return float(out.stdout.strip())
+        except ValueError:
+            pass
+    out = subprocess.run([_ffmpeg(), "-i", path],
+                         capture_output=True, text=True)
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", out.stderr)
+    if m:
+        return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    return 0.0
 
 
 def _to_wav16k(src: str, dst: str, start: float = 0.0,
                dur: float | None = None) -> None:
-    cmd = ["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", src]
+    cmd = [_ffmpeg(), "-y", "-v", "error", "-ss", str(start), "-i", src]
     if dur:
         cmd += ["-t", str(dur)]
     cmd += ["-ac", "1", "-ar", "16000", "-sample_fmt", "s16", dst]
