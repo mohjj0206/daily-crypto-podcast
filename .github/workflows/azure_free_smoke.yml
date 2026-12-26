@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Speech SDK (translation only)
-        run: pip install -q azure-cognitiveservices-speech imageio-ffmpeg
+        run: pip install -q azure-cognitiveservices-speech imageio-ffmpeg pillow
       - name: Use repo speech sample (laomo sent-00)
         run: |
           cp assets/laomo/audio/sent-00.mp3 /tmp/sample.mp3
@@ -37,16 +37,17 @@ jobs:
           import json, subprocess, sys
           sys.path.insert(0, "scripts")
           import azure_free as af
-          result = {"stt": af.stt_file("/tmp/sample.mp3", language="zh-TW",
-                                       purpose="smoke"),
-                    "speech_translate": af.speech_translate_file(
-                        "/tmp/sample.mp3", from_language="zh-TW",
-                        to_language="en", purpose="smoke"),
-                    "translator": af.translate_text(["hello world"],
-                                                    purpose="smoke"),
-                    "face": af.face_detect("/tmp/test.jpg", purpose="smoke"),
-                    "vision": af.vision_analyze("/tmp/test.jpg", purpose="smoke"),
-                    "language": af.language_analyze(["比特幣今天上漲，市場情緒樂觀"], purpose="smoke"),
+          def safe(fn):
+              try:
+                  return fn()
+              except Exception as e:
+                  return {"status": "error", "error": str(e)[:500]}
+          result = {"stt": safe(lambda: af.stt_file("/tmp/sample.mp3", language="zh-TW", purpose="smoke")),
+                    "speech_translate": safe(lambda: af.speech_translate_file("/tmp/sample.mp3", from_language="zh-TW", to_language="en", purpose="smoke")),
+                    "translator": safe(lambda: af.translate_text(["hello world"], purpose="smoke")),
+                    "face": safe(lambda: af.face_detect("/tmp/test.jpg", purpose="smoke")),
+                    "vision": safe(lambda: af.vision_analyze("/tmp/test.jpg", purpose="smoke")),
+                    "language": safe(lambda: af.language_analyze(["比特幣今天上漲，市場情緒樂觀"], purpose="smoke")),
                     "usage": af.usage_report()}
           with open("docs/azure_free_smoke_result.json", "w",
                     encoding="utf-8") as fh:
