@@ -6,7 +6,7 @@
   "beats": [
     {
       "visual": "etf_bars",
-      "emotion": "shocked",
+      "emotion": "roast",
       "sfx": "impact",
       "asset": null,
       "panel": {
@@ -32,43 +32,51 @@
       },
       "id": "s1",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "26萬顆以太幣要搬家！\nLido節點商被入侵",
       "tts": "二十六萬顆以太幣要搬家！Lido 節點商被入侵，全部驗證者預防性退出。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L0.wav"
     },
     {
-      "visual": "doubt_card",
-      "emotion": "roast",
+      "visual": "risks_panel",
+      "emotion": "serious",
       "sfx": "tick",
-      "asset": null,
+      "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_warn.jpg",
       "panel": {
         "heading": "先停擺，兩天後才公布",
         "items": [
           {
-            "tag": "12/23 停擺",
-            "desc": "1,164 個驗證者停止投票"
+            "num": "01",
+            "title": "12/23 停擺",
+            "sub": "1,164個驗證者停止投票"
           },
           {
-            "tag": "12/25 公布",
-            "desc": "Lido 證實基礎設施被入侵"
+            "num": "02",
+            "title": "12/25 公布",
+            "sub": "Lido證實基礎設施被入侵"
           },
           {
-            "tag": "原因未明",
-            "desc": "怎麼入侵、影響範圍未公布"
+            "num": "03",
+            "title": "原因未明",
+            "sub": "怎麼入侵未公布"
+          },
+          {
+            "num": "04",
+            "title": "影響範圍",
+            "sub": "官方尚未完整說明"
           }
         ]
       },
       "id": "s2",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "1,164個驗證者先停擺\n兩天後才對外公布",
       "tts": "更怪的是，一千一百六十四個驗證者十二月二十三號就停擺，二十五號才對外公布。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L1.wav"
     },
     {
       "visual": "paradox_split",
-      "emotion": "emphasize",
+      "emotion": "roast",
       "sfx": "warn",
       "asset": null,
       "panel": {
@@ -90,14 +98,14 @@
       },
       "id": "s3",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "官方：金鑰沒被碰跡象\n但罰款一天約19顆ETH",
       "tts": "官方說沒跡象顯示金鑰被碰到，但離線罰款一天約十九顆以太幣在燒，搬家公司還沒來，罰單先敲門。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L2.wav"
     },
     {
       "visual": "risks_panel",
-      "emotion": "roast",
+      "emotion": "serious",
       "sfx": "tick",
       "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_audit.jpg",
       "panel": {
@@ -127,14 +135,14 @@
       },
       "id": "s4",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "停擺佔這家約七成\n1,220個驗證者全移走",
       "tts": "停擺的十八點五萬顆，佔這家約七成；全部一千兩百二十個驗證者，約二十六點四萬顆要移走。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L3.wav"
     },
     {
       "visual": "etf_bars",
-      "emotion": "emphasize",
+      "emotion": "roast",
       "sfx": "whoosh",
       "asset": null,
       "panel": {
@@ -160,36 +168,35 @@
       },
       "id": "s5",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "佔Lido總質押約2.7%\n一家出事牽動26萬顆",
       "tts": "佔 Lido 總質押約百分之二點七，比例不大，但一家出事就牽動二十六萬顆，集中就是風險。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L4.wav"
     },
     {
-      "visual": "doubt_card",
-      "emotion": "shocked",
+      "visual": "alpenglow_speed",
+      "emotion": "serious",
       "sfx": "chime",
-      "asset": null,
+      "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_happy.jpg",
       "panel": {
-        "heading": "持幣人現在怎麼辦",
-        "items": [
-          {
-            "tag": "stETH",
-            "desc": "官方說不用任何動作"
-          },
-          {
-            "tag": "移交",
-            "desc": "多數轉給其他節點商"
-          },
-          {
-            "tag": "排隊約20天",
-            "desc": "整合佇列需要時間"
-          }
-        ]
+        "badge_text": "持幣人現在怎麼辦",
+        "top": {
+          "label": "stETH 持有人",
+          "value_text": "不用動作",
+          "bar_fraction": 0.9
+        },
+        "bottom": {
+          "label": "整合排隊預估",
+          "from_value": 20,
+          "to_value": 20,
+          "unit": "天",
+          "bar_fraction": 0.5
+        },
+        "footnote": "多數移交其他節點商"
       },
       "id": "s6",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "stETH持有人不用動作\n多數移交其他營運商",
       "tts": "stETH 持有人官方說不用動作，多數會移交其他營運商，排隊約二十天。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L5.wav"
@@ -217,14 +224,14 @@
       },
       "id": "s7",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "質押不是丟進去就沒事\n誰顧節點也要看",
       "tts": "質押不是把幣丟進去就沒事，誰在顧節點、顧得好不好，也要看。",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L6.wav"
     },
     {
       "visual": "cta_ep02",
-      "emotion": "emphasize",
+      "emotion": "serious",
       "sfx": "ding",
       "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_shocked.jpg",
       "panel": {
@@ -232,7 +239,7 @@
       },
       "id": "s8",
       "speaker": "cat",
-      "framing": "solo",
+      "framing": "dual",
       "display": "質押該分散到什麼程度？\n留言點題，訂閱跟上！",
       "tts": "你覺得質押該分散到什麼程度？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
       "wav": "shorts_build/lido-2026-12-26-noon/audio/L7.wav"
