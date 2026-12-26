@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from .series_studio_renderers import draw_fitted_text_box
 
 W,H=1920,1080
 BG=(12,16,26); CARD=(22,30,48); ORANGE=(242,153,74); YELLOW=(250,204,21)
@@ -126,5 +127,5 @@ def render_ui_callout(beat,img_path,t,dur,font_path):
         for i,pt in enumerate(points[:3]):
             xx=80+i*(bw+30)
             d.rounded_rectangle([xx,790,xx+bw,862],16,fill=CARD,outline=ORANGE,width=3)
-            d.text((xx+bw//2,826),pt,font=_font(font_path,34),fill=WHITE,anchor="mm")
+            draw_fitted_text_box(d,(xx+14,794,xx+bw-14,858),pt,font_path,fill=WHITE,start_size=28,min_size=16,max_lines=2)
     return np.asarray(img)
