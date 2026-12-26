@@ -1,6 +1,8 @@
 name: Build Lido Shorts 2026-12-26 noon
 on:
-  workflow_dispatch:
+  push:
+    branches: [shorts/lido-2026-12-26-noon]
+    paths: ['shorts_build/lido-2026-12-26-noon/trigger.txt']
 permissions:
   contents: write
 jobs:
