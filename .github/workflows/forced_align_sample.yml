@@ -24,6 +24,8 @@ jobs:
             ~/.cache/huggingface
             ~/.cache/torch
           key: forced-align-sample-v1
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install sub-align (pinned, CPU torch)
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
