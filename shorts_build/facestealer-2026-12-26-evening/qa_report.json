@@ -1,0 +1,62 @@
+{
+  "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
+  "duration_sec": 60.57,
+  "width": 1080,
+  "height": 1920,
+  "fps": "30/1",
+  "video_codec": "h264 High yuv420p",
+  "audio_codec": "aac 48000Hz 2ch",
+  "black_segments": 0,
+  "lufs": -14.0,
+  "faststart": true,
+  "duration_ok": false,
+  "lufs_ok": true,
+  "duplicate_assets": 0,
+  "template_source": "v4Rr5apHPCE",
+  "fps_ok": true,
+  "static_frame_ratio": 0.207,
+  "static_frame_ratio_max": 0.25,
+  "fps_gate_ok": true,
+  "fps_gate": {
+    "ok": true,
+    "template_source": "v4Rr5apHPCE",
+    "fps": 30.0,
+    "required_fps": 30,
+    "fps_ok": true,
+    "static_frame_ratio": 0.207,
+    "static_frames": 376,
+    "diff_frames": 1816,
+    "static_ratio_max": 0.25,
+    "static_diff_threshold": 0.05,
+    "reference_static_ratio": 0.17,
+    "reasons": [],
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
+  },
+  "unique_assets": [
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/audit.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
+  ],
+  "unique_sol_assets": [
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/audit.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
+  ],
+  "vtuber_clips_used": [
+    "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
+    "assets/vtuber_speaker_bound_clips/dual_cat_talks_serious.mp4"
+  ],
+  "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json",
+  "subtitle_gate_reasons": [
+    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.29 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_narration_mismatch:scenes7:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}

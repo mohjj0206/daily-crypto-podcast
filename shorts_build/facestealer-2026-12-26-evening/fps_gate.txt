@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30.0,
+  "required_fps": 30,
+  "fps_ok": true,
+  "static_frame_ratio": 0.207,
+  "static_frames": 376,
+  "diff_frames": 1816,
+  "static_ratio_max": 0.25,
+  "static_diff_threshold": 0.05,
+  "reference_static_ratio": 0.17,
+  "reasons": [],
+  "path": "shorts_build/facestealer-2026-12-26-evening/final.mp4"
+}

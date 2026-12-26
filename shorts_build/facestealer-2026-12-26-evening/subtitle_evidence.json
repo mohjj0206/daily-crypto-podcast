@@ -1,0 +1,205 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 60.57,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "熟人視訊，竟然是假的！至少五名幣安員工電腦被入侵，其中兩人還是高層。",
+      "subtitle_text": "熟人視訊竟然是假的！幣安5台電腦被入侵",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 7.179416666666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s2",
+      "narration_text": "手法叫 FaceStealer：先盜帳號，再用真人錄影開假會議，騙你修聲音、裝更新或貼程式碼。",
+      "subtitle_text": "先盜帳號，再開假會議騙你裝更新或貼程式碼",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 7.179416666666667,
+      "end_seconds": 14.497916666666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s3",
+      "narration_text": "臉是真的，連線是假的。受害者被偷錄後，又變成下一場騙局的門面，貓看到雷射筆都不會自己開門。",
+      "subtitle_text": "臉是真的，連線是假的受害者又被拿去騙人",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 14.497916666666665,
+      "end_seconds": 23.130187499999998,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s4",
+      "narration_text": "駭客還用多款美國 AI 寫惡意程式、找錢包、挑下一個最好冒充的人。",
+      "subtitle_text": "AI被拿來寫惡意程式還挑下一個冒充對象",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 23.130187499999998,
+      "end_seconds": 28.736312499999997,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s5",
+      "narration_text": "FBI 指這套手法十八個月偷走逾四億美元，華爾街日報查到逾一千四百名受害者；伺服器最後一週又多五十多人。",
+      "subtitle_text": "逾4億美元被偷走受害者逾1,400人",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 28.736312499999997,
+      "end_seconds": 37.88489583333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s6",
+      "narration_text": "幣安說當時已修復，沒證據顯示公司、用戶或員工資產損失；但一台電腦存有機構客戶平台金鑰。",
+      "subtitle_text": "幣安：當時已修復無證據顯示資產損失",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 37.88489583333333,
+      "end_seconds": 45.82154166666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s7",
+      "narration_text": "這跟十月逾六十億美元幣安事件是不同團隊，目前也沒證據顯示前者幫了後者。",
+      "subtitle_text": "和10月逾60億事件不同目前無證據有關聯",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 45.82154166666666,
+      "end_seconds": 52.09020833333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s8",
+      "narration_text": "你會因為視訊裡是熟人就裝更新嗎？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
+      "subtitle_text": "熟人視訊叫你裝更新你會先查證嗎？",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 52.09020833333333,
+      "end_seconds": 60.56679166666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 55,
+      "frame": "frames/t0055.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.29 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_narration_mismatch:scenes7:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
