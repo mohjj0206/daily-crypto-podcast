@@ -194,7 +194,8 @@ class TitleConsistencyTests(unittest.TestCase):
         )
         self.assertTrue(overpromised["publish_blocked"])
         self.assertTrue(any("必定創新高" in reason for reason in overpromised["block_reasons"]))
-        clean = build_packaging_check("比特幣暴跌，ETF資金流出", script)
+        clean = build_packaging_check("比特幣暴跌，ETF資金流出",
+            script + "[[鬥嘴]][[鬥嘴]][[鬥嘴]][[冷笑話]]")
         self.assertFalse(clean["publish_blocked"])
 
 
