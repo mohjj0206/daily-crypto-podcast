@@ -1,0 +1,33 @@
+name: Build Lido Shorts 2026-12-26 noon
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/lido-2026-12-26-noon
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q numpy pillow
+      - name: Validate episode
+        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/lido-2026-12-26-noon/episode.json --validate-episode-only
+      - name: Build Shorts
+        run: |
+          python video_engine_v2/build_shorts_grok.py --episode shorts_build/lido-2026-12-26-noon/episode.json --out shorts_build/lido-2026-12-26-noon/final.mp4 --contact-sheet shorts_build/lido-2026-12-26-noon/sheet.jpg --frames-dir shorts_build/lido-2026-12-26-noon/frames | tee shorts_build/lido-2026-12-26-noon/qa.txt
+          python3 -m media.shorts_fps_gate shorts_build/lido-2026-12-26-noon/final.mp4 | tee shorts_build/lido-2026-12-26-noon/fps_gate.txt
+      - name: Commit output back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_build/lido-2026-12-26-noon/final.mp4 shorts_build/lido-2026-12-26-noon/sheet.jpg shorts_build/lido-2026-12-26-noon/qa.txt shorts_build/lido-2026-12-26-noon/fps_gate.txt shorts_build/lido-2026-12-26-noon/frames
+          git add shorts_build/lido-2026-12-26-noon/subtitle_evidence.json || true
+          git commit -m "Lido Shorts build output" || echo nothing
+          git push origin shorts/lido-2026-12-26-noon
