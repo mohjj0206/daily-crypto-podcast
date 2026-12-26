@@ -53,8 +53,13 @@ def build_audio() -> list[dict]:
             assert w.getframerate() == rate
             data = w.readframes(w.getnframes())
         dur = len(data) / 2 / rate
-        truth.append({"text": s, "start": round(t, 3),
-                      "end": round(t + dur, 3)})
+        import struct
+        samples = struct.unpack(f"<{len(data)//2}h", data)
+        loud = [i for i, v in enumerate(samples) if abs(v) > 300]
+        lead = loud[0] / rate if loud else 0
+        trail = (loud[-1] + 1) / rate if loud else dur
+        truth.append({"text": s, "start": round(t + lead, 3),
+                      "end": round(t + trail, 3)})
         frames.append(data)
         frames.append(b"\x00\x00" * int(GAP * rate))
         t += dur + GAP
