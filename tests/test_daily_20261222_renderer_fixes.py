@@ -332,6 +332,43 @@ class TestWholeAudit20261222(unittest.TestCase):
         self.assertEqual(price, 49400)
         self.assertEqual(fng, 15)
 
+    def test_packaging_price_real_shape_btc_spot_yue_entity(self):
+        # 2026-12-26 真實形狀：facts 實體是「BTC現價約」=49400（不是
+        # 「BTC現價」），投影片 body 已被抽樣改寫、49,400 句被跳過，
+        # 只剩 Zcash「現在約806美元」。精確比對漏認時包裝全寫 $806。
+        from media.main_renderer import script_market_numbers_tagged
+        from script_writer import align_packaging_market_data
+        sdata = {
+            "visual_slides": [{
+                "title": "衝50,705守不住",
+                "body": "Zcash現在約806美元，24小時漲約2.1%，"
+                        "恐懼與貪婪指數只有15"}],
+            "full_script": "比特幣聖誕節衝到50,705美元，現在退回"
+                           "49,400美元，24小時漲約2.1%。"
+                           "Zcash現在約806美元",
+            "facts": [
+                {"entity": "BTC盤中最高價（OKX）", "value": 50705},
+                {"entity": "BTC現價約", "value": 49400},
+                {"entity": "BTC結算價", "value": 49697},
+                {"entity": "BTC 24小時漲幅", "value": 2.1},
+                {"entity": "Zcash現價約", "value": 806},
+            ],
+        }
+        price, pct, fng = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(price, 49400)
+        self.assertEqual(pct.value, 2.1)
+        self.assertEqual(fng, 15)
+        aligned, ok = align_packaging_market_data(
+            {"cur_p": "806", "btc_pct": 0.0}, sdata)
+        self.assertTrue(ok)
+        self.assertEqual(aligned["cur_p"], "49400")
+        self.assertEqual(aligned["btc_pct"], 2.1)
+        # 無 facts 時口播正則 fallback 同量級守衛：806 與全稿 BTC
+        # 價位差 >25% 跳過，抓 49,400，不得拼出 $806。
+        sdata.pop("facts")
+        price2, _pct2, _fng2 = script_market_numbers_tagged(sdata, {})
+        self.assertEqual(price2, 49400)
+
     def test_qa_not_checked_blocks_publish_ready(self):
         import json, tempfile, os
         from scripts.orchestrator import require_publish_ready

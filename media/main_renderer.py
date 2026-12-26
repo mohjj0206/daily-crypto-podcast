@@ -360,6 +360,17 @@ def _script_search_texts(sdata):
     return texts
 
 
+def _is_btc_spot_fact_entity(entity):
+    """facts 實體是否為 BTC 現價（2026-12-26 教訓）：劇本寫的是
+    「BTC現價約」，精確比對「BTC現價」漏認，包裝退回口播正則抓到
+    Zcash 806。正規化去空白與尾綴「約」後只認 BTC現價／比特幣現價，
+    盤中最高／成本／結算等其他 BTC 價格實體一律不認。"""
+    normalized = "".join(str(entity or "").split()).replace("　", "")
+    while normalized.endswith("約"):
+        normalized = normalized[:-1]
+    return normalized in ("BTC現價", "比特幣現價")
+
+
 def script_market_numbers_tagged(sdata, mdata=None):
     """單一事實來源（2026-12-13 修復 B 輪開場價格自相矛盾）：
     Hook 卡、縮圖數據條與首評論的 BTC 現價／漲跌／恐懼貪婪一律取劇本
@@ -386,9 +397,9 @@ def script_market_numbers_tagged(sdata, mdata=None):
         _value = _fact.get("value")
         if not isinstance(_value, (int, float)) or isinstance(_value, bool):
             continue
-        if _entity == "BTC現價":
+        if _is_btc_spot_fact_entity(_entity):
             _fact_price = float(_value)
-        elif _entity.startswith("BTC") and "24小時漲" in _entity:
+        elif "".join(_entity.split()).startswith("BTC") and "24小時漲" in _entity:
             _fact_pct = float(_value)
     # 2026-12-26 日報教訓：facts 把 Zcash 現價 806 誤標成「BTC現價」，
     # 縮圖／說明欄／首評論全寫 BTC $806，口播 BTC 是 49,400。facts
@@ -433,6 +444,27 @@ def script_market_numbers_tagged(sdata, mdata=None):
     price_value, fng_num = None, None
     price_match = None
     price_text = None
+    # 同量級守衛（2026-12-26）：投影片 body 已被抽樣改寫、49,400 句
+    # 被跳過時，正則第一個命中是 Zcash「現在約806美元」。先掃全稿
+    # BTC 量級價位（>=10,000）取中位數當基準，候選與基準差 >25%
+    # 跳過，防抓其他幣現價當 BTC。
+    _btc_levels = []
+    for _text in texts:
+        for _m in _SCRIPT_PRICE_RE.finditer(_text):
+            _ctx = _text[max(0, _m.start() - 6):_m.end()]
+            if any(cue in _ctx for cue in
+                   ("衝到", "摸到", "最高", "盤中高", "高點")):
+                continue
+            try:
+                _v = float(_m.group(1).replace(",", ""))
+            except ValueError:
+                continue
+            if _v >= 10000:
+                _btc_levels.append(_v)
+    _btc_ref = None
+    if _btc_levels:
+        _sorted = sorted(_btc_levels)
+        _btc_ref = _sorted[len(_sorted) // 2]
     for text in texts:
         for match in _SCRIPT_PRICE_RE.finditer(text):
             # 衝到／摸到／最高／盤中高是高點不是現價，跳過找下一個。
@@ -443,6 +475,10 @@ def script_market_numbers_tagged(sdata, mdata=None):
             try:
                 candidate = float(match.group(1).replace(",", ""))
             except ValueError:
+                continue
+            if _btc_ref is not None and abs(candidate - _btc_ref) > 0.25 * _btc_ref:
+                print(f"[Packaging] 口播候選價 {candidate:g} 與全稿 BTC "
+                      f"價位 {_btc_ref:g} 差異過大，疑似其他幣，跳過。")
                 continue
             price_value, price_match, price_text = candidate, match, text
             break
