@@ -8,7 +8,7 @@ import os
 import re
 
 import media_engine
-from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes
+from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes, infer_transition_relation
 from media.crypto_visuals import build_coin_badges_html
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 
@@ -1067,5 +1067,5 @@ html, body {{ margin:0; padding:0; width:{MAIN_W}px; height:{MAIN_H}px; overflow
   }};
 }})();
 </script>
-<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto", slide.get("transition") or "auto", index=page_label)}</script>
+<script>{build_motion_script(slide_duration, "story", slide.get("motion") or "auto", slide.get("transition") or "auto", index=page_label, chapter_boundary=bool(slide.get("chapter_boundary")), relation=slide.get("transition_relation") or infer_transition_relation(slide))}</script>
 </body></html>"""

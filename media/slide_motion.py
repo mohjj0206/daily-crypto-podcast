@@ -85,16 +85,57 @@ def resolve_slide_motion(index, requested=None):
     return MOTION_SEQUENCE[position % len(MOTION_SEQUENCE)]
 
 
-def resolve_slide_transition(index, requested=None):
-    """Preserve explicit transitions; otherwise rotate restrained entrance styles."""
+CHAPTER_TRANSITION_SEQUENCE = ("fade", "dissolve")
+CONTRAST_RELATIONS = {"contrast", "comparison", "counterpoint", "vs"}
+TIME_RELATIONS = {"time", "timeline", "chronology", "sequence"}
+
+
+def infer_transition_relation(scene):
+    """段落關係推斷：對比版型/反方角色→contrast，時間軸版型→time。"""
+    scene = scene if isinstance(scene, dict) else {}
+    layout = str(scene.get("layout") or scene.get("layout_type") or "").strip().lower()
+    role = str(scene.get("role") or scene.get("narrative_role") or "").strip().lower()
+    chart = str(scene.get("chart") or "").strip().lower()
+    if layout in {"comparison", "vs", "vs_cards"} or role == "counterpoint":
+        return "contrast"
+    if layout in {"timeline", "timeline_steps", "process_flow"} or chart in {"timeline", "line_trend"}:
+        return "time"
+    return None
+
+
+def resolve_slide_transition(index, requested=None, *, chapter_boundary=False,
+                             relation=None, chapter_index=None):
+    """轉場依段落邏輯（合理性 (j)，Mo 2026-12-24）：只在章節邊界用
+    fade/dissolve/wipe，非邊界一律硬切；對比段 wipe、時間推進 fade、
+    一般章節 fade/dissolve 依章序輪替。顯式指定保留（編輯意圖優先）。"""
     value = str(requested or "").strip().lower()
     if value in TRANSITION_SEQUENCE:
         return value
+    if not chapter_boundary:
+        return "cut"
+    rel = str(relation or "").strip().lower()
+    if rel in CONTRAST_RELATIONS:
+        return "wipe"
+    if rel in TIME_RELATIONS:
+        return "fade"
     try:
-        position = max(1, int(index)) - 1
+        position = max(1, int(chapter_index if chapter_index is not None else index)) - 1
     except (TypeError, ValueError):
         position = 0
-    return TRANSITION_SEQUENCE[position % len(TRANSITION_SEQUENCE)]
+    return CHAPTER_TRANSITION_SEQUENCE[position % len(CHAPTER_TRANSITION_SEQUENCE)]
+
+
+def transition_plan_reasons(scenes):
+    """逐幕轉場稽核（report）：非章節邊界卻用非 cut 轉場＝轉場亂入。
+    scenes 每幕 dict 可帶 transition/chapter_boundary。"""
+    reasons = []
+    for index, scene in enumerate(scenes or [], 1):
+        scene = scene if isinstance(scene, dict) else {}
+        transition = str(scene.get("transition") or "").strip().lower()
+        if transition and transition != "cut" and not scene.get("chapter_boundary"):
+            reasons.append(
+                f"scene{index}:non_boundary_transition:{transition}")
+    return reasons
 
 
 def build_scene_motion_attributes(scene):
@@ -120,7 +161,8 @@ def build_scene_motion_attributes(scene):
     )
 
 
-def build_motion_script(duration, mode="daily", motion="auto", transition="auto", index=1):
+def build_motion_script(duration, mode="daily", motion="auto", transition="auto", index=1,
+                        *, chapter_boundary=False, relation=None, chapter_index=None):
     """Build the shared browser animation controller."""
     try:
         duration = max(0.5, min(600.0, float(duration)))
@@ -128,7 +170,9 @@ def build_motion_script(duration, mode="daily", motion="auto", transition="auto"
         duration = 12.0
     mode = mode if mode in {"daily", "story"} else "daily"
     motion = resolve_slide_motion(index, motion)
-    transition = resolve_slide_transition(index, transition)
+    transition = resolve_slide_transition(
+        index, transition, chapter_boundary=chapter_boundary,
+        relation=relation, chapter_index=chapter_index)
     script = r"""
 (function () {
   const duration = __DURATION__;

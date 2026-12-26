@@ -20,7 +20,8 @@ from media.episode_assembly import assemble_episode_segments
 from media.branding import DAILY_INTRO_SECONDS, HOOK_CARD_SECONDS, insert_clip_at_offset, opening_plan, ENDING_CTA_TITLE, build_intro_animation_filter, ensure_voice_subscribe_cta, create_intro_frame, hook_card_title, prepare_intro_audio, probe_video_frame_count, render_intro_with_hook_card
 from media.timeline import NarrationTimeline
 from media.subtitles import allocate_single_line_caption_events, build_caption_lines, clean_caption_text, split_caption_by_pixel_width, split_caption_sentences, validate_caption_timeline, validate_caption_widths
-from media.slide_motion import resolve_slide_motion, resolve_slide_transition
+from media.slide_motion import (
+    infer_transition_relation, resolve_slide_motion, resolve_slide_transition)
 from media.production_core import ProductionCore
 from media.production_plan import ProductionPlan
 from media.broll_query import build_search_queries
@@ -1394,6 +1395,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
             prev_resolved_layout = None
             prev_render_layout = None
             prev_episode_branch = None
+            prev_slide_title_base = None
+            daily_chapter_index = 0
             # 預算降級連續計數（run 49124385830 教訓）：repaired／skipped 都算降級，
             # 連續 ≥3 張才讓 run 失敗；單張絕對不能終止整輪。
             consecutive_budget_degraded = 0
@@ -1415,7 +1418,25 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
                 if slide_motion == "static":
                     # Daily 主片不可因上游分鏡標記而退化成長時間靜止畫面。
                     slide_motion = resolve_slide_motion(idx)
-                slide_transition = resolve_slide_transition(idx, planned_item.get("transition"))
+                # 轉場只在章節邊界（合理性 (j)）：標題換章（續頁不算）或
+                # planned_item 顯式 chapter_boundary；非邊界硬切。
+                title_base = str(title or "").replace("（續）", "").strip()
+                chapter_boundary = bool(
+                    planned_item.get("chapter_boundary")
+                    or planned_item.get("is_chapter_start")
+                    or idx == 1
+                    or (title_base and prev_slide_title_base is not None
+                        and title_base != prev_slide_title_base))
+                if title_base:
+                    prev_slide_title_base = title_base
+                if chapter_boundary:
+                    daily_chapter_index += 1
+                slide_transition = resolve_slide_transition(
+                    idx, planned_item.get("transition"),
+                    chapter_boundary=chapter_boundary,
+                    relation=(planned_item.get("transition_relation")
+                              or infer_transition_relation(planned_item)),
+                    chapter_index=daily_chapter_index or 1)
                 semantic_layout = presentation.assign_daily_layout(
                     {"title": title, "body": body, "chart": ctype, "role": planned_item.get("role", "")},
                     idx - 1,
