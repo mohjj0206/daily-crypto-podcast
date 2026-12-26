@@ -91,10 +91,20 @@ class StoryboardSchemaTests(unittest.TestCase):
         self.assertEqual(motions, ["slow_zoom_in", "pan_left", "slow_zoom_out", "pan_right", "parallax"])
 
     def test_default_scene_transitions_rotate_and_explicit_values_are_preserved(self):
+        # 合理性 (j)：無章節欄位時只有第一幕是邊界（fade），其餘硬切；
+        # 章節換值才再轉場，對比版型 wipe。顯式指定保留。
         scenes = normalize_storyboard([{}, {}, {}, {}, {"transition": "cut"}])["scenes"]
         self.assertEqual(
             [item["transition"] for item in scenes],
-            ["fade", "dissolve", "wipe", "cut", "cut"],
+            ["fade", "cut", "cut", "cut", "cut"],
+        )
+        chaptered = normalize_storyboard([
+            {"chapter": "盤面"}, {"chapter": "盤面"},
+            {"chapter": "資金", "layout": "comparison"}, {"chapter": "資金"},
+        ])["scenes"]
+        self.assertEqual(
+            [item["transition"] for item in chaptered],
+            ["fade", "cut", "wipe", "cut"],
         )
 
     def test_storyboard_has_version_and_scene_count(self):
