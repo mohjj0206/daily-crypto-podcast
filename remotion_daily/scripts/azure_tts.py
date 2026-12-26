@@ -12,15 +12,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VOICES = {"cat": "zh-TW-HsiaoChenNeural", "dog": "zh-TW-YunJheNeural"}
+# Edge TTS has no YunJhe; dog sample voice = HsiaoYu pitched down
+# (same approach as the local full-length sample). Azure keeps YunJhe.
+EDGE_VOICES = {"cat": ("zh-TW-HsiaoChenNeural", None),
+               "dog": ("zh-TW-HsiaoYuNeural", "-30Hz")}
 
 def duration(path: Path) -> float:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
         "format=duration", "-of", "csv=p=0", str(path)], text=True)
     return float(out.strip())
 
-def edge(text: str, voice: str, path: Path) -> None:
+def edge(text: str, speaker: str, path: Path) -> None:
+    voice, pitch = EDGE_VOICES[speaker]
     cmd = [sys.executable, "-m", "edge_tts", "--voice", voice,
            "--text", text, "--write-media", str(path)]
+    if pitch:
+        cmd += [f"--pitch={pitch}"]
     try:
         subprocess.check_call(cmd)
     except subprocess.CalledProcessError:
@@ -74,7 +81,7 @@ def main() -> int:
             dst.write_bytes(cached.read_bytes())
             it["dur"] = round(duration(dst) + 0.4, 3)
         else:
-            edge(it["text"], VOICES[it["speaker"]], dst)
+            edge(it["text"], it["speaker"], dst)
             it["dur"] = round(duration(dst) + 0.4, 3)
     timeline_path.write_text(json.dumps(items, ensure_ascii=False, indent=1),
                              encoding="utf-8")
