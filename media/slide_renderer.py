@@ -6,7 +6,7 @@ import json
 import os
 
 from media.slide_capture import capture_slide_video
-from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes
+from media.slide_motion import MOTION_CSS, build_motion_script, build_scene_motion_attributes, infer_transition_relation
 from media.visual_composition import VISUAL_PANEL_CSS, build_visual_panel_markup
 from media.slide_design import (
     SLIDE_DESIGN_CSS,
@@ -1743,7 +1743,7 @@ li:nth-child(n+6) {{ animation-delay: calc(var(--pace) * 3.6); }}
     requestAnimationFrame(tick);
   }})();
   </script>
-  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto", slide_data.get("transition") or "auto", index=idx)}</script>
+  <script>{build_motion_script(dur_sec, "daily", slide_data.get("motion") or "auto", slide_data.get("transition") or "auto", index=idx, chapter_boundary=bool(slide_data.get("chapter_boundary")), relation=slide_data.get("transition_relation") or infer_transition_relation(slide_data))}</script>
 </body>
 </html>"""
 
