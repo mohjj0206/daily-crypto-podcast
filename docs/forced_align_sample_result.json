@@ -2,10 +2,94 @@
   "tool": "sub-align 0.3.0 (MIT) + WhisperX forced alignment",
   "sentences": 4,
   "gap_s": 0.7,
-  "sub_align_seconds": 1.4,
-  "sub_align_rc": 1,
-  "sub_align_stderr_tail": "[timing] load_audio: 0.00s\nerror: [Errno 2] No such file or directory: 'ffmpeg'\n",
-  "azure_stt_seconds": 0.0,
-  "azure_stt_rc": 1,
-  "azure_stt_stderr_tail": "Traceback (most recent call last):\n  File \"/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/azure_free.py\", line 441, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/azure_free.py\", line 419, in main\n    out = stt_file(args.audio, language=args.language)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/azure_free.py\", line 215, in stt_file\n    total = _wav_seconds(audio)\n            ^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/azure_free.py\", line 194, in _wav_seconds\n    out = subprocess.run([_ffmpeg(), \"-i\", path],\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'\n"
+  "sub_align_seconds": 46.0,
+  "sub_align_rc": 0,
+  "sub_align": {
+    "pairs": [
+      {
+        "text": "比特幣今天站回五萬美元，市場情緒明顯回溫。",
+        "truth_start": 0.0,
+        "truth_end": 5.112,
+        "cue_start": 0.81,
+        "cue_end": 4.78,
+        "start_err_ms": 810,
+        "end_err_ms": 332
+      },
+      {
+        "text": "以太幣質押退出排隊，牽動短線賣壓。",
+        "truth_start": 5.812,
+        "truth_end": 10.075,
+        "cue_start": 6.01,
+        "cue_end": 9.74,
+        "start_err_ms": 198,
+        "end_err_ms": 335
+      },
+      {
+        "text": "交易所存款漏洞已經修補，客戶資金沒有受影響。",
+        "truth_start": 10.775,
+        "truth_end": 15.988,
+        "cue_start": 10.47,
+        "cue_end": 14.472,
+        "start_err_ms": 305,
+        "end_err_ms": 1516
+      },
+      {
+        "text": "長期持有現貨分批買進，不用槓桿。",
+        "truth_start": 16.688,
+        "truth_end": 20.725,
+        "cue_start": 14.472,
+        "cue_end": 19.96,
+        "start_err_ms": 2216,
+        "end_err_ms": 765
+      }
+    ],
+    "cue_count": 4,
+    "mean_start_err_ms": 882,
+    "mean_end_err_ms": 737
+  },
+  "azure_stt_seconds": 6.6,
+  "azure_stt_rc": 0,
+  "azure_stt": {
+    "pairs": [
+      {
+        "text": "比特幣今天站回五萬美元，市場情緒明顯回溫。",
+        "truth_start": 0.0,
+        "truth_end": 5.112,
+        "cue_start": 0.07,
+        "cue_end": 15.55,
+        "start_err_ms": 70,
+        "end_err_ms": 10438
+      },
+      {
+        "text": "以太幣質押退出排隊，牽動短線賣壓。",
+        "truth_start": 5.812,
+        "truth_end": 10.075,
+        "cue_start": null,
+        "cue_end": null,
+        "start_err_ms": null,
+        "end_err_ms": null
+      },
+      {
+        "text": "交易所存款漏洞已經修補，客戶資金沒有受影響。",
+        "truth_start": 10.775,
+        "truth_end": 15.988,
+        "cue_start": null,
+        "cue_end": null,
+        "start_err_ms": null,
+        "end_err_ms": null
+      },
+      {
+        "text": "長期持有現貨分批買進，不用槓桿。",
+        "truth_start": 16.688,
+        "truth_end": 20.725,
+        "cue_start": null,
+        "cue_end": null,
+        "start_err_ms": null,
+        "end_err_ms": null
+      }
+    ],
+    "cue_count": 1,
+    "mean_start_err_ms": 70,
+    "mean_end_err_ms": 10438
+  }
 }
