@@ -1,0 +1,241 @@
+{
+  "banner_label": "以太幣質押深入解讀",
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "26萬顆ETH要搬家，停擺兩天才公布？",
+  "asset_dir": "shorts_build/lido-2026-12-26-noon/assets",
+  "beats": [
+    {
+      "visual": "etf_bars",
+      "emotion": "shocked",
+      "sfx": "impact",
+      "asset": null,
+      "panel": {
+        "badge_text": "Lido 節點商入侵事件",
+        "bars": [
+          {
+            "label": "預防性退出總量",
+            "value": 26.4,
+            "decimals": 1,
+            "prefix": "",
+            "suffix": " 萬ETH",
+            "bar_fraction": 1.0
+          },
+          {
+            "label": "其中已經停擺",
+            "value": 18.5,
+            "decimals": 1,
+            "prefix": "",
+            "suffix": " 萬ETH",
+            "bar_fraction": 0.7
+          }
+        ]
+      },
+      "id": "s1",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "26萬顆以太幣要搬家！\nLido節點商被入侵",
+      "tts": "二十六萬顆以太幣要搬家！Lido 節點商被入侵，全部驗證者預防性退出。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L0.wav"
+    },
+    {
+      "visual": "doubt_card",
+      "emotion": "roast",
+      "sfx": "tick",
+      "asset": null,
+      "panel": {
+        "heading": "先停擺，兩天後才公布",
+        "items": [
+          {
+            "tag": "12/23 停擺",
+            "desc": "1,164 個驗證者停止投票"
+          },
+          {
+            "tag": "12/25 公布",
+            "desc": "Lido 證實基礎設施被入侵"
+          },
+          {
+            "tag": "原因未明",
+            "desc": "怎麼入侵、影響範圍未公布"
+          }
+        ]
+      },
+      "id": "s2",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "1,164個驗證者先停擺\n兩天後才對外公布",
+      "tts": "更怪的是，一千一百六十四個驗證者十二月二十三號就停擺，二十五號才對外公布。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L1.wav"
+    },
+    {
+      "visual": "paradox_split",
+      "emotion": "emphasize",
+      "sfx": "warn",
+      "asset": null,
+      "panel": {
+        "left": {
+          "heading": "官方說法",
+          "main": "金鑰未被碰",
+          "quote": "「無跡象顯示金鑰被存取」",
+          "metric_text": "無盜幣回報"
+        },
+        "right": {
+          "heading": "離線代價",
+          "main": "罰款在燒",
+          "quote": "「搬家公司還沒來」",
+          "countup_prefix": "約 ",
+          "countup_value": 19,
+          "countup_decimals": 0,
+          "countup_suffix": " ETH/天"
+        }
+      },
+      "id": "s3",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "官方：金鑰沒被碰跡象\n但罰款一天約19顆ETH",
+      "tts": "官方說沒跡象顯示金鑰被碰到，但離線罰款一天約十九顆以太幣在燒，搬家公司還沒來，罰單先敲門。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L2.wav"
+    },
+    {
+      "visual": "risks_panel",
+      "emotion": "roast",
+      "sfx": "tick",
+      "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_audit.jpg",
+      "panel": {
+        "heading": "這次退出，規模多大？",
+        "items": [
+          {
+            "num": "01",
+            "title": "停擺 1,164 個",
+            "sub": "18.5 萬ETH停止投票"
+          },
+          {
+            "num": "02",
+            "title": "全部 1,220 個",
+            "sub": "約26.4萬ETH預防性退出"
+          },
+          {
+            "num": "03",
+            "title": "佔這家約七成",
+            "sub": "停擺佔其Lido份額"
+          },
+          {
+            "num": "04",
+            "title": "罰款約48顆起",
+            "sub": "離線越久、罰得越多"
+          }
+        ]
+      },
+      "id": "s4",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "停擺佔這家約七成\n1,220個驗證者全移走",
+      "tts": "停擺的十八點五萬顆，佔這家約七成；全部一千兩百二十個驗證者，約二十六點四萬顆要移走。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L3.wav"
+    },
+    {
+      "visual": "etf_bars",
+      "emotion": "emphasize",
+      "sfx": "whoosh",
+      "asset": null,
+      "panel": {
+        "badge_text": "集中風險有多大",
+        "bars": [
+          {
+            "label": "這一家營運商",
+            "value": 26.4,
+            "decimals": 1,
+            "prefix": "",
+            "suffix": " 萬ETH",
+            "bar_fraction": 0.027
+          },
+          {
+            "label": "Lido 總質押",
+            "value": 961,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": " 萬ETH",
+            "bar_fraction": 1.0
+          }
+        ]
+      },
+      "id": "s5",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "佔Lido總質押約2.7%\n一家出事牽動26萬顆",
+      "tts": "佔 Lido 總質押約百分之二點七，比例不大，但一家出事就牽動二十六萬顆，集中就是風險。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L4.wav"
+    },
+    {
+      "visual": "doubt_card",
+      "emotion": "shocked",
+      "sfx": "chime",
+      "asset": null,
+      "panel": {
+        "heading": "持幣人現在怎麼辦",
+        "items": [
+          {
+            "tag": "stETH",
+            "desc": "官方說不用任何動作"
+          },
+          {
+            "tag": "移交",
+            "desc": "多數轉給其他節點商"
+          },
+          {
+            "tag": "排隊約20天",
+            "desc": "整合佇列需要時間"
+          }
+        ]
+      },
+      "id": "s6",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "stETH持有人不用動作\n多數移交其他營運商",
+      "tts": "stETH 持有人官方說不用動作，多數會移交其他營運商，排隊約二十天。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L5.wav"
+    },
+    {
+      "visual": "alpenglow_speed",
+      "emotion": "roast",
+      "sfx": "tick",
+      "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_serious.jpg",
+      "panel": {
+        "badge_text": "質押也要看誰在顧",
+        "top": {
+          "label": "離線罰款累積",
+          "value_text": "約19 ETH/天",
+          "bar_fraction": 0.6
+        },
+        "bottom": {
+          "label": "整合排隊預估",
+          "from_value": 20,
+          "to_value": 20,
+          "unit": "天",
+          "bar_fraction": 0.5
+        },
+        "footnote": "stETH不用動作，鑑識調查進行中"
+      },
+      "id": "s7",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "質押不是丟進去就沒事\n誰顧節點也要看",
+      "tts": "質押不是把幣丟進去就沒事，誰在顧節點、顧得好不好，也要看。",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L6.wav"
+    },
+    {
+      "visual": "cta_ep02",
+      "emotion": "emphasize",
+      "sfx": "ding",
+      "asset": "shorts_build/lido-2026-12-26-noon/assets/meow_shocked.jpg",
+      "panel": {
+        "cta_text": "留言點題＋訂閱，晚上還有一則"
+      },
+      "id": "s8",
+      "speaker": "cat",
+      "framing": "solo",
+      "display": "質押該分散到什麼程度？\n留言點題，訂閱跟上！",
+      "tts": "你覺得質押該分散到什麼程度？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
+      "wav": "shorts_build/lido-2026-12-26-noon/audio/L7.wav"
+    }
+  ]
+}
