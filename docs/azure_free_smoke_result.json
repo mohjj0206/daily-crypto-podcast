@@ -37,12 +37,58 @@
     ]
   },
   "face": {
-    "status": "error",
-    "error": "[Errno 2] No such file or directory: '/tmp/test.jpg'"
+    "status": "ok",
+    "warn": false,
+    "faces": []
   },
   "vision": {
-    "status": "error",
-    "error": "[Errno 2] No such file or directory: '/tmp/test.jpg'"
+    "status": "ok",
+    "warn": false,
+    "result": {
+      "modelVersion": "2023-10-01",
+      "captionResult": {
+        "text": "a blue square with white lines",
+        "confidence": 0.6378188729286194
+      },
+      "metadata": {
+        "width": 320,
+        "height": 240
+      },
+      "tagsResult": {
+        "values": [
+          {
+            "name": "blue",
+            "confidence": 0.9778865575790405
+          },
+          {
+            "name": "electric blue",
+            "confidence": 0.9748016595840454
+          },
+          {
+            "name": "azure",
+            "confidence": 0.8978211879730225
+          },
+          {
+            "name": "majorelle blue",
+            "confidence": 0.8957973718643188
+          },
+          {
+            "name": "cobalt blue",
+            "confidence": 0.8670518398284912
+          },
+          {
+            "name": "sky",
+            "confidence": 0.573399007320404
+          }
+        ]
+      },
+      "objectsResult": {
+        "values": []
+      },
+      "readResult": {
+        "blocks": []
+      }
+    }
   },
   "language": {
     "status": "ok",
@@ -141,25 +187,25 @@
       "note": "既有，media/azure_budget.py 守門"
     },
     "stt": {
-      "used": 4.800000000000001,
+      "used": 6.4,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0003,
+      "ratio": 0.0004,
       "warn80": false,
       "configured": true,
       "note": "二創訪談原聲轉字幕"
     },
     "speech_translate": {
-      "used": 4.800000000000001,
+      "used": 6.4,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0003,
+      "ratio": 0.0004,
       "warn80": false,
       "configured": true,
       "note": "訪談語音直接翻中文（SDK）"
     },
     "translator": {
-      "used": 22.0,
+      "used": 33.0,
       "quota": 2000000,
       "unit": "chars",
       "ratio": 0.0,
@@ -168,7 +214,7 @@
       "note": "文字翻譯（二創字幕/英文版）"
     },
     "face": {
-      "used": 0,
+      "used": 1.0,
       "quota": 30000,
       "unit": "calls",
       "ratio": 0.0,
@@ -177,19 +223,19 @@
       "note": "人臉偵測（馬賽克）；只偵測不辨識，免 Limited Access 申請"
     },
     "vision": {
-      "used": 0,
+      "used": 1.0,
       "quota": 5000,
       "unit": "calls",
-      "ratio": 0.0,
+      "ratio": 0.0002,
       "warn80": false,
       "configured": true,
       "note": "素材標籤/OCR（免費 12 個月）"
     },
     "language": {
-      "used": 3.0,
+      "used": 6.0,
       "quota": 5000,
       "unit": "records",
-      "ratio": 0.0006,
+      "ratio": 0.0012,
       "warn80": false,
       "configured": true,
       "note": "留言情緒/關鍵詞/實體"
