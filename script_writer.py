@@ -169,6 +169,17 @@ def _attach_differentiation(result, title, slide_titles, visual_queries=None, **
             packaging["publish_blocked"] = True
     return differentiation
 
+def _is_btc_spot_fact_entity(entity):
+    """facts 實體是否為 BTC 現價（2026-12-26 教訓）：劇本寫的是
+    「BTC現價約」，精確比對「BTC現價」漏認，包裝退回即時行情／口播
+    正則抓到 Zcash 806。正規化去空白與尾綴「約」後只認
+    BTC現價／比特幣現價，盤中最高／成本／結算等一律不認。"""
+    normalized = "".join(str(entity or "").split()).replace("　", "")
+    while normalized.endswith("約"):
+        normalized = normalized[:-1]
+    return normalized in ("BTC現價", "比特幣現價")
+
+
 def align_packaging_market_data(mdata, sdata):
     """reuse_script 時包裝數據以劇本 facts 為準，與口播一致。
 
@@ -189,11 +200,27 @@ def align_packaging_market_data(mdata, sdata):
         value = fact.get("value")
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             continue
-        if entity == "BTC現價":
+        if _is_btc_spot_fact_entity(entity):
             price = value
-        elif entity.startswith("BTC") and "24小時漲" in entity:
+        elif "".join(entity.split()).startswith("BTC") and "24小時漲" in entity:
             pct = value
     if price is None:
+        return mdata, False
+    # 誤標守衛：facts 現價與口播 BTC 量級價位差 >25%（如 Zcash 806
+    # 誤標 BTC現價）不採信，不覆蓋 mdata。
+    _levels = []
+    for _m in re.finditer(r"([\d,]+(?:\.\d+)?)\s*(?:美元|USD)",
+                          str((sdata or {}).get("full_script") or "")):
+        try:
+            _v = float(_m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        if _v >= 10000:
+            _levels.append(_v)
+    if _levels and not any(abs(float(price) - _v) <= 0.25 * _v
+                           for _v in _levels):
+        print(f"[Packaging] facts BTC現價 {price} 與口播 BTC 價位 "
+              f"{_levels[:3]} 差異過大，疑似誤標其他幣，不對齊包裝。")
         return mdata, False
     aligned = dict(mdata or {})
     aligned["cur_p"] = str(int(round(price))) if float(price).is_integer() else str(price)
