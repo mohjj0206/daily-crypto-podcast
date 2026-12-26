@@ -58,7 +58,8 @@ const Host:React.FC<{who:string,active:boolean,side:'left'|'right',item?:Item}>=
 const MaterialLayer:React.FC<{item:Item}>=({item})=>{
  const f=useCurrentFrame(); const m=item.material;
  if(!m||typeof m!=='object')return null;
- return <AbsoluteFill style={{zIndex:1}}>
+ const split=item.layout==='split';
+ return <div style={{position:'absolute',left:0,top:0,width:split?'60%':'100%',height:'100%',zIndex:1,overflow:'hidden'}}>
   {m.type==='video'&&m.frameDir
    ? <Img src={staticFile(m.frameDir+'/'+String(Math.floor(f/3)%(m.frames||1)+1).padStart(3,'0')+'.jpg')} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
    : m.type==='video'
@@ -66,7 +67,7 @@ const MaterialLayer:React.FC<{item:Item}>=({item})=>{
    : <Img src={staticFile(m.file)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
   <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(3,10,24,0.28),rgba(3,10,24,0) 22%,rgba(3,10,24,0) 72%,rgba(3,10,24,0.35))'}}/>
   {(m.credit_line||m.credit)&&<div style={{position:'absolute',bottom:162,left:0,right:0,textAlign:'center',zIndex:5}}><span style={{fontSize:22,color:'rgba(255,255,255,0.9)',background:'rgba(0,0,0,0.4)',padding:'5px 14px',borderRadius:8}}>{m.credit_line||m.credit}</span></div>}
- </AbsoluteFill>;
+ </div>;
 };
 
 const Roll:React.FC<{to:number,dec?:number,prefix?:string,suffix?:string,size?:number}>=({to,dec=0,prefix='',suffix='',size=140})=>{
@@ -135,10 +136,16 @@ const Gauge:React.FC<{value:number,compact?:boolean}>=({value,compact})=>{
 const Scene:React.FC<{item:Item,idx:number}>=({item,idx})=>{
  const f=useCurrentFrame(); const type=sceneType(item);
  const wrap=(node:React.ReactNode)=><AbsoluteFill style={{justifyContent:'flex-start',alignItems:'center',padding:'104px 340px 0',zIndex:10}}>{node}</AbsoluteFill>;
- // 素材幕：素材全幅主體，簡報半透明小卡靠邊（左右交替避焦點），不遮主體/臉部
+ // 版型二/四混用（Mo 2026-12-26）：split=素材60簡報40；bottom_bar=素材全幅底部資訊條
  if(item.material&&type!=='intro'&&type!=='outro'){
-  const side=idx%2===0?'right':'left';
-  const panel=(node:React.ReactNode)=><div style={{position:'absolute',top:92,[side]:36,width:560,maxHeight:640,overflow:'hidden',background:'rgba(5,15,34,0.68)',border:'2px solid rgba(125,211,252,0.35)',borderRadius:24,padding:'26px 30px',zIndex:10,boxShadow:'0 16px 44px rgba(0,0,0,.4)',opacity:ease(f,2,18),transform:`translateX(${(1-ease(f,2,18))*(side==='right'?60:-60)}px)`}}>{node}</div>;
+  if(item.layout==='bottom_bar'){
+   return <div style={{position:'absolute',left:300,right:300,bottom:160,zIndex:10,background:'rgba(6,16,38,.88)',borderRadius:16,padding:'14px 36px',display:'flex',justifyContent:'space-between',alignItems:'center',opacity:ease(f,2,18)}}>
+    <div><div style={{fontSize:34,fontWeight:900,color:'#fff'}}>{item.title||item.label||''}</div>
+    {item.note&&<div style={{fontSize:27,color:'#9AD1FF',fontWeight:800}}>{item.note}</div>}</div>
+    {item.to!==undefined&&<Roll to={item.to} dec={item.dec||0} prefix={item.prefix||''} suffix={item.suffix||''} size={72}/>}
+   </div>;
+  }
+  const panel=(node:React.ReactNode)=><div style={{position:'absolute',right:0,top:0,width:'40%',bottom:140,background:'rgba(5,15,34,0.94)',borderLeft:'3px solid rgba(125,211,252,0.4)',padding:'110px 50px 30px',zIndex:10,overflow:'hidden',opacity:ease(f,2,18)}}>{node}</div>;
   const pTitle=(t:string)=><div style={{fontSize:46,fontWeight:900,color:'#fff',lineHeight:1.25,textShadow:'0 3px 12px rgba(0,0,0,.6)'}}>{t}</div>;
   switch(type){
    case 'chart': return panel(<>{pTitle(item.title||'')}

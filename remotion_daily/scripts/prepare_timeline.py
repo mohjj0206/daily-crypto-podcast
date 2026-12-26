@@ -14,6 +14,7 @@ import argparse, json, shutil, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from joke_relevance import check_jokes
+from layout_policy import apply_layouts
 
 BLACKLIST = ["鉤子", "hook", "衝突開場", "逗哏", "捧哏", "拆解", "先講重點",
              "注意聽", "聽到了嗎", "回顧一下", "我們沒這麼偉大"]
@@ -107,6 +108,8 @@ def main() -> int:
             errors.append(f"material coverage {material_scenes}/{narration} "
                           "narration scenes < 35% (library unique cap; expand library to raise) (run pick_material.py)")
     errors += check_jokes(items)
+    for line in apply_layouts(items):  # 二/四混用 + occlusion auto-switch
+        print(f"LAYOUT {line}")
     for w in warnings: print(f"WARN {w}")
     if errors:
         for e in errors: print(f"GATE FAIL {e}", file=sys.stderr)
