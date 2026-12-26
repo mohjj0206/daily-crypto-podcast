@@ -1,0 +1,245 @@
+{
+  "banner_label": "假視訊詐騙深入解讀",
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "熟人視訊是假的？幣安5台電腦被入侵",
+  "asset_dir": "assets/photos_collected",
+  "beats": [
+    {
+      "id": "s1",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "etf_bars",
+      "asset": null,
+      "sfx": "impact",
+      "display": "熟人視訊竟然是假的！\n幣安5台電腦被入侵",
+      "panel": {
+        "badge_text": "FaceStealer 假視訊事件",
+        "bars": [
+          {
+            "label": "幣安員工電腦遭入侵",
+            "value": 5,
+            "decimals": 0,
+            "prefix": "至少 ",
+            "suffix": " 台",
+            "bar_fraction": 1.0
+          },
+          {
+            "label": "其中高層",
+            "value": 2,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": " 人",
+            "bar_fraction": 0.4
+          }
+        ]
+      },
+      "tts": "熟人視訊，竟然是假的！至少五名幣安員工電腦被入侵，其中兩人還是高層。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
+    },
+    {
+      "id": "s2",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "risks_panel",
+      "asset": "assets/thumb_expressions/warn.jpg",
+      "sfx": "warn",
+      "display": "先盜帳號，再開假會議\n騙你裝更新或貼程式碼",
+      "panel": {
+        "heading": "假視訊怎麼騙進電腦？",
+        "items": [
+          {
+            "num": "01",
+            "title": "先盜帳號",
+            "sub": "冒充熟人邀請開會"
+          },
+          {
+            "num": "02",
+            "title": "真臉假會議",
+            "sub": "播放偷錄的真人畫面"
+          },
+          {
+            "num": "03",
+            "title": "假裝沒聲音",
+            "sub": "叫你裝更新或貼程式碼"
+          },
+          {
+            "num": "04",
+            "title": "偷錄再利用",
+            "sub": "受害者變下一個門面"
+          }
+        ]
+      },
+      "tts": "手法叫 FaceStealer：先盜帳號，再用真人錄影開假會議，騙你修聲音、裝更新或貼程式碼。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
+    },
+    {
+      "id": "s3",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "tick",
+      "display": "臉是真的，連線是假的\n受害者又被拿去騙人",
+      "panel": {
+        "left": {
+          "heading": "你看到的",
+          "main": "真人臉孔",
+          "quote": "「明明就是熟人」",
+          "metric_text": "畫面可能偷錄"
+        },
+        "right": {
+          "heading": "實際發生",
+          "main": "假連線",
+          "quote": "「門面被借走」",
+          "countup_prefix": "逾 ",
+          "countup_value": 1400,
+          "countup_decimals": 0,
+          "countup_suffix": " 名受害者"
+        }
+      },
+      "tts": "臉是真的，連線是假的。受害者被偷錄後，又變成下一場騙局的門面，貓看到雷射筆都不會自己開門。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
+    },
+    {
+      "id": "s4",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "sfx": "tick",
+      "display": "AI被拿來寫惡意程式\n還挑下一個冒充對象",
+      "panel": {
+        "heading": "AI 在這場騙局做什麼？",
+        "items": [
+          {
+            "tag": "寫惡意程式",
+            "desc": "協助製作與測試入侵工具"
+          },
+          {
+            "tag": "翻找資料",
+            "desc": "從檔案裡找錢包與價值線索"
+          },
+          {
+            "tag": "挑選門面",
+            "desc": "分析誰最適合冒充下一個人"
+          }
+        ]
+      },
+      "tts": "駭客還用多款美國 AI 寫惡意程式、找錢包、挑下一個最好冒充的人。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
+    },
+    {
+      "id": "s5",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "alpenglow_speed",
+      "asset": "assets/photos_collected/serverroom.jpg",
+      "sfx": "impact",
+      "display": "逾4億美元被偷走\n受害者逾1,400人",
+      "panel": {
+        "badge_text": "FaceStealer 規模",
+        "top": {
+          "label": "FBI 指被盜加密貨幣",
+          "value_text": "逾4億美元",
+          "bar_fraction": 0.92
+        },
+        "bottom": {
+          "label": "伺服器最後一週新增受害者",
+          "from_value": 50,
+          "to_value": 50,
+          "unit": "人以上",
+          "bar_fraction": 0.45
+        },
+        "footnote": "18個月累計逾1,400名受害者"
+      },
+      "tts": "FBI 指這套手法十八個月偷走逾四億美元，華爾街日報查到逾一千四百名受害者；伺服器最後一週又多五十多人。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
+    },
+    {
+      "id": "s6",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "risks_panel",
+      "asset": "assets/thumb_expressions/audit.jpg",
+      "sfx": "chime",
+      "display": "幣安：當時已修復\n無證據顯示資產損失",
+      "panel": {
+        "heading": "幣安怎麼回應？",
+        "items": [
+          {
+            "num": "01",
+            "title": "至少5台電腦",
+            "sub": "包含2名高層"
+          },
+          {
+            "num": "02",
+            "title": "一台存有金鑰",
+            "sub": "機構客戶管理平台"
+          },
+          {
+            "num": "03",
+            "title": "當時已修復",
+            "sub": "幣安發言人說法"
+          },
+          {
+            "num": "04",
+            "title": "無損失證據",
+            "sub": "公司、用戶與員工資產"
+          }
+        ]
+      },
+      "tts": "幣安說當時已修復，沒證據顯示公司、用戶或員工資產損失；但一台電腦存有機構客戶平台金鑰。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
+    },
+    {
+      "id": "s7",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "whoosh",
+      "display": "和10月逾60億事件不同\n目前無證據有關聯",
+      "panel": {
+        "left": {
+          "heading": "FaceStealer",
+          "main": "假視訊入侵",
+          "quote": "「至少5台員工電腦」",
+          "metric_text": "無證據協助10月事件"
+        },
+        "right": {
+          "heading": "10月事件",
+          "main": "另一團隊",
+          "quote": "「假求職面試入侵」",
+          "countup_prefix": "逾 ",
+          "countup_value": 60,
+          "countup_decimals": 0,
+          "countup_suffix": " 億美元"
+        }
+      },
+      "tts": "這跟十月逾六十億美元幣安事件是不同團隊，目前也沒證據顯示前者幫了後者。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
+    },
+    {
+      "id": "s8",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "cta_ep02",
+      "asset": "assets/thumb_expressions/shocked.jpg",
+      "sfx": "ding",
+      "display": "熟人視訊叫你裝更新\n你會先查證嗎？",
+      "panel": {
+        "cta_text": "留言點題＋訂閱，明天中午見"
+      },
+      "tts": "你會因為視訊裡是熟人就裝更新嗎？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
+    }
+  ]
+}
