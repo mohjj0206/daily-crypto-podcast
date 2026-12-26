@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Strict-review evidence: ffprobe + frame every 10s + per-scene claim list.
-Program output supports, never replaces, watching/listening to the whole cut.
+"""Strict-review evidence + funnel Shorts + thumbnail.
+
+Program output supports, never replaces, watching/listening to the whole
+cut. Shorts/thumbnail land in out/evidence/ because the fixed workflow
+artifact step only uploads daily.mp4 + out/evidence/ + azure_usage.jsonl.
 """
 import json, subprocess, sys
 from pathlib import Path
@@ -15,15 +18,51 @@ def main() -> int:
     (out / "ffprobe.json").write_text(probe, encoding="utf-8")
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", str(video),
         "-vf", "fps=1/10,scale=480:-1", str(out / "frame-%03d.jpg")])
-    items = json.loads((ROOT / "src" / "timeline.json").read_text(encoding="utf-8"))
+    data = json.loads((ROOT / "src" / "timeline.json").read_text(encoding="utf-8"))
+    items = data.get("items", []) if isinstance(data, dict) else data
+    meta = data.get("meta", {}) if isinstance(data, dict) else {}
     lines = ["# 逐幕證據清單（人眼審查用，程式不代替整片看完聽完）", "",
-             "| 幕 | 起始秒 | 宣稱（旁白） | 畫面證據 | 通過 |", "|---|---|---|---|---|"]
+             f"系列：{meta.get('seriesLabel','')} {meta.get('date','')} "
+             f"標題：{meta.get('title','')}", "",
+             "| 幕 | 起始秒 | 宣稱（旁白） | 畫面證據 | 通過 |",
+             "|---|---|---|---|---|"]
     t = 0.0
     for it in items:
-        lines.append(f"| {it['id']} ({it['scene']}) | {t:.1f} | "
-                     f"{it['text'][:60]} | frame @ {int(t//10)*10}s | ☐ |")
+        mat = it.get("material") or {}
+        lines.append(f"| {it['id']} ({it.get('type') or it.get('scene')}) | {t:.1f} | "
+                     f"{str(it.get('text',''))[:60]} | frame @ {int(t//10)*10}s"
+                     f"{' 素材:' + mat.get('id','') if mat else ''} | ☐ |")
         t += float(it["dur"])
+    credits = sorted({(it.get("material") or {}).get("credit_line", "")
+                      for it in items} - {""})
+    if credits:
+        lines += ["", "## 素材 credit（須進說明欄）"] + [f"- {c}" for c in credits]
     (out / "evidence.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # Funnel Shorts render (same Remotion project, vertical composition)
+    if isinstance(data, dict) and data.get("shorts"):
+        r = subprocess.run(["npx", "remotion", "render", "src/index.tsx",
+                            "Shorts", str(out / "shorts.mp4"),
+                            "--scale=0.6667", "--concurrency=4"],
+                           cwd=ROOT, capture_output=True, text=True)
+        print(r.stdout[-2000:] if r.stdout else "")
+        if r.returncode != 0:
+            print(r.stderr[-2000:], file=sys.stderr)
+            print("WARN shorts render failed", file=sys.stderr)
+        else:
+            print(f"shorts -> {out / 'shorts.mp4'}")
+    # Thumbnail (1280x720) when the generator script is present
+    thumb = Path(__file__).parent / "make_thumbnail.py"
+    if thumb.exists() and meta.get("title"):
+        r = subprocess.run([sys.executable, str(thumb),
+                            "--title", meta["title"],
+                            "--date", meta.get("date", ""),
+                            "--series", meta.get("seriesLabel", ""),
+                            "--out", str(out / "thumbnail-1280x720.jpg")],
+                           capture_output=True, text=True)
+        print(r.stdout, end="")
+        if r.returncode != 0:
+            print(r.stderr, file=sys.stderr)
+            print("WARN thumbnail failed", file=sys.stderr)
     print(f"evidence -> {out} ({len(items)} scenes, {t:.1f}s)")
     return 0
 

@@ -4,3 +4,7 @@ out/
 src/timeline.json
 azure_usage.jsonl
 public/s*.mp3
+public/material/
+public/material-720p/
+public/b*.mp3
+.cache/

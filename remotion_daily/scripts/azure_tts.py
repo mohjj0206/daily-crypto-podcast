@@ -24,7 +24,7 @@ def duration(path: Path) -> float:
 
 def edge(text: str, speaker: str, path: Path) -> None:
     voice, pitch = EDGE_VOICES[speaker]
-    cmd = [sys.executable, "-m", "edge_tts", "--voice", voice,
+    cmd = [sys.executable, "-m", "edge_tts", "--voice", voice, "--rate=+22%",
            "--text", text, "--write-media", str(path)]
     if pitch:
         cmd += [f"--pitch={pitch}"]
@@ -44,8 +44,9 @@ def silent(path: Path, seconds: float) -> None:
 
 def azure(text: str, voice: str, path: Path) -> None:
     key, region = os.environ["AZURE_SPEECH_KEY"], os.environ["AZURE_SPEECH_REGION"]
+    import xml.sax.saxutils as xu
     ssml = (f"<speak version='1.0' xml:lang='zh-TW'><voice name='{voice}'>"
-            f"{text}</voice></speak>").encode()
+            f"<prosody rate='+22%'>{xu.escape(text)}</prosody></voice></speak>").encode()
     req = urllib.request.Request(
         f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
         data=ssml, headers={"Ocp-Apim-Subscription-Key": key,
@@ -62,7 +63,8 @@ def main() -> int:
         print("AZURE_SPEECH_KEY missing; refusing silent fallback in azure mode",
               file=sys.stderr); return 1
     timeline_path = ROOT / "src" / "timeline.json"
-    items = json.loads(timeline_path.read_text(encoding="utf-8"))
+    data = json.loads(timeline_path.read_text(encoding="utf-8"))
+    items = (data.get("items", []) + data.get("shorts", [])) if isinstance(data, dict) else data
     cache = ROOT / ".tts-cache"; cache.mkdir(exist_ok=True)
     (ROOT / "public").mkdir(exist_ok=True)
     for it in items:
@@ -83,9 +85,18 @@ def main() -> int:
         else:
             edge(it["text"], it["speaker"], dst)
             it["dur"] = round(duration(dst) + 0.4, 3)
-    timeline_path.write_text(json.dumps(items, ensure_ascii=False, indent=1),
+    timeline_path.write_text(json.dumps(data, ensure_ascii=False, indent=1),
                              encoding="utf-8")
     print(f"audio ready ({'azure' if args.use_azure else 'edge free sample voices, azure quota untouched'})")
+    # Subtitle alignment inside this step (workflow steps are fixed).
+    r = subprocess.run([sys.executable,
+                        str(Path(__file__).parent / "align_subtitles.py")],
+                       capture_output=True, text=True)
+    print(r.stdout, end="")
+    if r.returncode != 0:
+        print(r.stderr, file=sys.stderr)
+        print("align_subtitles failed; subtitles fall back to proportional "
+              "highlight", file=sys.stderr)
     return 0
 
 if __name__ == "__main__":
