@@ -37,8 +37,98 @@
     ]
   },
   "face": {
-    "status": "skipped",
-    "reason": "missing_secret:AZURE_FACE_ENDPOINT"
+    "status": "error",
+    "error": "[Errno 2] No such file or directory: '/tmp/test.jpg'"
+  },
+  "vision": {
+    "status": "error",
+    "error": "[Errno 2] No such file or directory: '/tmp/test.jpg'"
+  },
+  "language": {
+    "status": "ok",
+    "warn": false,
+    "result": {
+      "SentimentAnalysis": {
+        "kind": "SentimentAnalysisResults",
+        "results": {
+          "documents": [
+            {
+              "id": "0",
+              "sentiment": "positive",
+              "confidenceScores": {
+                "positive": 0.7,
+                "neutral": 0.29,
+                "negative": 0.01
+              },
+              "sentences": [
+                {
+                  "sentiment": "positive",
+                  "confidenceScores": {
+                    "positive": 0.7,
+                    "neutral": 0.29,
+                    "negative": 0.01
+                  },
+                  "offset": 0,
+                  "length": 14,
+                  "text": "比特幣今天上漲，市場情緒樂觀"
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "errors": [],
+          "modelVersion": "2025-01-01"
+        }
+      },
+      "KeyPhraseExtraction": {
+        "kind": "KeyPhraseExtractionResults",
+        "results": {
+          "documents": [
+            {
+              "id": "0",
+              "keyPhrases": [
+                "比特幣今天",
+                "市場情緒"
+              ],
+              "warnings": []
+            }
+          ],
+          "errors": [],
+          "modelVersion": "2022-10-01"
+        }
+      },
+      "EntityRecognition": {
+        "kind": "EntityRecognitionResults",
+        "results": {
+          "documents": [
+            {
+              "id": "0",
+              "entities": [
+                {
+                  "text": "比特幣",
+                  "category": "Quantity",
+                  "subcategory": "Currency",
+                  "offset": 0,
+                  "length": 3,
+                  "confidenceScore": 0.87
+                },
+                {
+                  "text": "今天",
+                  "category": "DateTime",
+                  "subcategory": "Date",
+                  "offset": 3,
+                  "length": 2,
+                  "confidenceScore": 0.96
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "errors": [],
+          "modelVersion": "2026-05-01"
+        }
+      }
+    }
   },
   "usage": {
     "tts": {
@@ -51,25 +141,25 @@
       "note": "既有，media/azure_budget.py 守門"
     },
     "stt": {
-      "used": 3.2,
+      "used": 4.800000000000001,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0002,
+      "ratio": 0.0003,
       "warn80": false,
       "configured": true,
       "note": "二創訪談原聲轉字幕"
     },
     "speech_translate": {
-      "used": 3.2,
+      "used": 4.800000000000001,
       "quota": 18000,
       "unit": "seconds",
-      "ratio": 0.0002,
+      "ratio": 0.0003,
       "warn80": false,
       "configured": true,
       "note": "訪談語音直接翻中文（SDK）"
     },
     "translator": {
-      "used": 11.0,
+      "used": 22.0,
       "quota": 2000000,
       "unit": "chars",
       "ratio": 0.0,
@@ -83,7 +173,7 @@
       "unit": "calls",
       "ratio": 0.0,
       "warn80": false,
-      "configured": false,
+      "configured": true,
       "note": "人臉偵測（馬賽克）；只偵測不辨識，免 Limited Access 申請"
     },
     "vision": {
@@ -92,16 +182,16 @@
       "unit": "calls",
       "ratio": 0.0,
       "warn80": false,
-      "configured": false,
+      "configured": true,
       "note": "素材標籤/OCR（免費 12 個月）"
     },
     "language": {
-      "used": 0,
+      "used": 3.0,
       "quota": 5000,
       "unit": "records",
-      "ratio": 0.0,
+      "ratio": 0.0006,
       "warn80": false,
-      "configured": false,
+      "configured": true,
       "note": "留言情緒/關鍵詞/實體"
     }
   }

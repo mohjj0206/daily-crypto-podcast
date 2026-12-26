@@ -3,3 +3,7 @@
 {"ts": "2026-12-26T07:08:59+00:00", "service": "stt", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
 {"ts": "2026-12-26T07:09:02+00:00", "service": "speech_translate", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
 {"ts": "2026-12-26T07:09:03+00:00", "service": "translator", "amount": 11, "unit": "chars", "purpose": "smoke"}
+{"ts": "2026-12-26T07:14:40+00:00", "service": "stt", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
+{"ts": "2026-12-26T07:14:41+00:00", "service": "speech_translate", "amount": 1.6, "unit": "seconds", "purpose": "smoke"}
+{"ts": "2026-12-26T07:14:42+00:00", "service": "translator", "amount": 11, "unit": "chars", "purpose": "smoke"}
+{"ts": "2026-12-26T07:14:45+00:00", "service": "language", "amount": 3, "unit": "records", "purpose": "smoke"}
