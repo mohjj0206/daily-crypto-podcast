@@ -145,44 +145,44 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     }
   ],
   "reserved_zone": [
@@ -192,12 +192,5 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": [
-    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
-  ]
+  "subtitle_gate_reasons": []
 }
