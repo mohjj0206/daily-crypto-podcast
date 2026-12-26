@@ -1,0 +1,58 @@
+name: Build FaceStealer Shorts 2026-12-26 evening
+on:
+  push:
+    branches: [shorts/facestealer-2026-12-26-evening]
+    paths: ['shorts_build/facestealer-2026-12-26-evening/trigger.txt']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/facestealer-2026-12-26-evening
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q numpy pillow
+      - name: Validate episode
+        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/facestealer-2026-12-26-evening/episode.json --validate-episode-only
+      - name: Synthesize Azure HsiaoChen once
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          ep=json.load(open('shorts_build/facestealer-2026-12-26-evening/episode.json',encoding='utf-8'))
+          lines=[b['tts'] for b in ep['beats']]
+          env=dict(os.environ)
+          env['TTS_LINES_JSON']=json.dumps(lines,ensure_ascii=False)
+          print('azure_chars',sum(map(len,lines)),'lines',len(lines))
+          subprocess.run(['python','scripts/azure_tts_lines.py'],env=env,check=True)
+          PY
+          mkdir -p shorts_build/facestealer-2026-12-26-evening/audio
+          for i in 0 1 2 3 4 5 6 7; do
+            cp "qishan_tts_out/v${i}.mp3" "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${i}.mp3" -ar 48000 -ac 1 "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.wav"
+          done
+      - name: Build Shorts and fps gate
+        run: |
+          python video_engine_v2/build_shorts_grok.py --episode shorts_build/facestealer-2026-12-26-evening/episode.json --out shorts_build/facestealer-2026-12-26-evening/final.mp4 --contact-sheet shorts_build/facestealer-2026-12-26-evening/sheet.jpg --frames-dir shorts_build/facestealer-2026-12-26-evening/frames | tee shorts_build/facestealer-2026-12-26-evening/qa.txt
+          python3 -m media.shorts_fps_gate shorts_build/facestealer-2026-12-26-evening/final.mp4 | tee shorts_build/facestealer-2026-12-26-evening/fps_gate.txt
+          ffmpeg -y -v error -ss 2 -i shorts_build/facestealer-2026-12-26-evening/final.mp4 -frames:v 1 -q:v 2 shorts_build/facestealer-2026-12-26-evening/cover.jpg
+          mkdir -p shorts_build/facestealer-2026-12-26-evening/check10s
+          for t in 5 15 25 35 45 55; do ffmpeg -y -v error -ss "$t" -i shorts_build/facestealer-2026-12-26-evening/final.mp4 -frames:v 1 -q:v 2 "shorts_build/facestealer-2026-12-26-evening/check10s/check_${t}.jpg" || true; done
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json shorts_build/facestealer-2026-12-26-evening/final.mp4 | tee shorts_build/facestealer-2026-12-26-evening/ffprobe.json
+      - name: Commit output back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_build/facestealer-2026-12-26-evening/final.mp4 shorts_build/facestealer-2026-12-26-evening/sheet.jpg shorts_build/facestealer-2026-12-26-evening/cover.jpg shorts_build/facestealer-2026-12-26-evening/qa.txt shorts_build/facestealer-2026-12-26-evening/fps_gate.txt shorts_build/facestealer-2026-12-26-evening/ffprobe.json shorts_build/facestealer-2026-12-26-evening/frames shorts_build/facestealer-2026-12-26-evening/check10s shorts_build/facestealer-2026-12-26-evening/audio
+          git add shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json shorts_build/facestealer-2026-12-26-evening/qa_report.json || true
+          git commit -m "FaceStealer Shorts build output" || echo nothing
+          git push origin shorts/facestealer-2026-12-26-evening
