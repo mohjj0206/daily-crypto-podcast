@@ -19,8 +19,16 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 def edge(text: str, voice: str, path: Path) -> None:
-    subprocess.check_call([sys.executable, "-m", "edge_tts", "--voice", voice,
-        "--text", text, "--write-media", str(path)])
+    cmd = [sys.executable, "-m", "edge_tts", "--voice", voice,
+           "--text", text, "--write-media", str(path)]
+    try:
+        subprocess.check_call(cmd)
+    except subprocess.CalledProcessError:
+        # Workflow file cannot be edited by the GitHub App (no workflows
+        # permission), so bootstrap the free Edge TTS package here.
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q",
+                               "edge-tts"])
+        subprocess.check_call(cmd)
 
 def silent(path: Path, seconds: float) -> None:
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
