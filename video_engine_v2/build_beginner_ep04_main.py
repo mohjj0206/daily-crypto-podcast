@@ -176,9 +176,9 @@ def _iter_laomo_frames(n_needed: int):
 
 
 FALLBACK_VOICES = {
-    "cat": ["zh-TW-HsiaoYuNeural", "zh-CN-XiaoxiaoNeural"],
-    "dog": ["zh-CN-YunxiNeural", "zh-CN-YunjianNeural"],
-    "laomo": ["zh-CN-YunyangNeural", "zh-CN-YunxiNeural"],
+    "cat": ["zh-TW-HsiaoYuNeural", ],
+    "dog": [],
+    "laomo": [],
 }
 _DEAD_VOICES: set[str] = set()
 
@@ -222,10 +222,10 @@ async def synth_all_tts(beats: list[dict[str, Any]], audio_dir: Path) -> dict[st
         if not wav.exists():
             async with sem:
                 await _synth_one(b["tts"], b["speaker"], mp3)
-            # Clean leading silence + 0.30s breathing pad; calm warm pitch-shift for Laomo (keeps slower pace!)
+            # Clean leading silence + 0.30s breathing pad; laomo slower rate only, no pitch shift
             af = "silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,apad=pad_dur=0.30"
             if b["speaker"] == "laomo":
-                af = "asetrate=48000*0.92,aresample=48000,atempo=1.04," + af
+                pass  # laomo pitch shift removed (channel rule +0Hz)
             subprocess.run(
                 ["ffmpeg", "-y", "-v", "error", "-i", str(mp3), "-af", af, "-ar", str(SR), "-ac", "2", str(wav)],
                 check=True,
