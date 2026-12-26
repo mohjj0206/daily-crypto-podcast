@@ -10,6 +10,8 @@
 - transition：相容舊版雙音轉場提示音
 """
 
+import glob
+import hashlib
 import json
 import math
 import os
@@ -260,7 +262,7 @@ def ensure_sfx_bank(folder=None):
         samples, rate = _ambient_pad_samples()
         _write_pcm_wav(bgm_path, samples, rate)
         print(f"已生成內建環境墊音 {bgm_path}")
-    bank["bgm"] = custom_bgm if os.path.exists(custom_bgm) else bgm_path
+    bank["bgm"] = pick_bgm_track(folder) or bgm_path
 
     for kind, filename in SFX_FILENAMES.items():
         path = os.path.join(folder, filename)
@@ -382,8 +384,11 @@ def plan_episode_sfx_cues(
             cues.append({"time": moment, "kind": "impact"})
         elif role == "payoff":
             cues.append({"time": moment, "kind": "chime"})
-        else:
+        elif role in ("context", "mechanism", "chapter", "section", "transition"):
             cues.append({"time": moment, "kind": "whoosh"})
+        # evidence 靠 reveal pop、calm/light 與未知/空 role 不加音效：
+        # Mo 2026-12-14 明令切換音效只在重點時刻，未知 role 預設 whoosh
+        # 會變成每幕都吵（合理性 (i) 2026-12-26 審計）。
 
     for raw_reveal in reveal_cues or []:
         try:
@@ -403,6 +408,85 @@ def plan_episode_sfx_cues(
             cues.append({"time": event["start"], "kind": "chime"})
 
     return normalize_sfx_cues(cues, default_kind="whoosh", max_cues=max_cues)
+
+
+# ── 合理性 (i) 音效音樂×情緒（2026-12-26 早上審計）──────────────────
+# BGM 原本寫死單曲 custom_bgm.mp3 全線全集共用、無輪替無情緒對應。
+# 改為候選池挑選：assets/audio/custom_bgm*.mp3（同名 .json sidecar 可帶
+# mood 標籤），依 mood 適配＋歷史罰分（近集用過降權）＋seed 雜湊打破
+# 同分；目前池內只有一首授權曲，行為不變，新增授權曲即自動輪替，
+# 不得為了輪替塞未授權音樂。挑選結果附 log 供成品分布驗證。
+BGM_MOOD_BY_LINE = {
+    "daily": "news", "miaodong": "news", "shorts": "news",
+    "book": "calm", "beginner": "calm", "story": "calm",
+}
+
+
+def bgm_candidates(folder=None):
+    folder = folder or os.path.join("assets", "audio")
+    found = []
+    for path in sorted(glob.glob(os.path.join(folder, "custom_bgm*.mp3"))):
+        sidecar = path[:-4] + ".json"
+        info = {}
+        try:
+            with open(sidecar, encoding="utf-8") as handle:
+                info = json.load(handle)
+        except (OSError, ValueError):
+            info = {}
+        found.append({"path": path, "info": info,
+                      "moods": [str(m).lower() for m in info.get("moods") or []]})
+    return found
+
+
+def pick_bgm_track(folder=None, *, line="", mood="", history=None, seed_text=""):
+    """依情緒適配＋歷史罰分挑 BGM；無候選回 None（呼叫端退回合成墊音）。"""
+    candidates = bgm_candidates(folder)
+    if not candidates:
+        return None
+    want = (mood or BGM_MOOD_BY_LINE.get(str(line).lower(), "")).lower()
+    recent = [str(h) for h in (history or [])]
+
+    def score(candidate):
+        name = os.path.basename(candidate["path"])
+        value = 0.0
+        if want and candidate["moods"]:
+            value += 10.0 if want in candidate["moods"] else -10.0
+        for age, used in enumerate(reversed(recent)):
+            if used == name:
+                value -= max(1.0, 8.0 - age)  # 越近用過罰越重
+                break
+        digest = hashlib.sha256(f"{seed_text}|{name}".encode()).hexdigest()
+        value += int(digest[:6], 16) / float(0xFFFFFF)  # 同分打破機械順序
+        return value
+
+    picked = max(candidates, key=score)
+    print(f"[BGM] line={line or '-'} mood={want or '-'} "
+          f"picked={os.path.basename(picked['path'])} pool={len(candidates)}")
+    return picked["path"]
+
+
+def sfx_plan_reasons(cues, duration_seconds):
+    """SFX 計畫合理性檢查（report 用，不擋出片）：密度過高＝亂入。"""
+    reasons = []
+    try:
+        duration = float(duration_seconds)
+    except (TypeError, ValueError):
+        return ["sfx_duration_unknown"]
+    if duration <= 0:
+        return ["sfx_duration_unknown"]
+    normalized = normalize_sfx_cues(cues, max_cues=100000)
+    minutes = duration / 60.0
+    if len(normalized) / minutes > 6.0:
+        reasons.append(f"sfx_density:{len(normalized)}/{minutes:.1f}min")
+    for kind, cap in (("whoosh", 3.0), ("impact", 2.0)):
+        count = sum(1 for cue in normalized if cue["kind"] == kind)
+        if count / minutes > cap:
+            reasons.append(f"sfx_{kind}_density:{count}/{minutes:.1f}min")
+    for cue in normalized:
+        if cue["time"] > duration:
+            reasons.append(f"sfx_beyond_duration:{cue['time']}>{duration}")
+            break
+    return reasons
 
 
 def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None,
