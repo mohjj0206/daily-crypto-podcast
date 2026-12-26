@@ -140,7 +140,7 @@
       "visual": "alpenglow_speed",
       "asset": "assets/photos_collected/serverroom.jpg",
       "sfx": "impact",
-      "display": "逾4億美元被偷走\n受害者逾1,400人",
+      "display": "FBI：十八個月偷逾四億美元\n受害者逾一千四百名",
       "panel": {
         "badge_text": "FaceStealer 規模",
         "top": {
@@ -205,7 +205,7 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "whoosh",
-      "display": "和10月逾60億事件不同\n目前無證據有關聯",
+      "display": "十月逾六十億美元是不同團隊\n沒證據顯示前者幫了後者",
       "panel": {
         "left": {
           "heading": "FaceStealer",
@@ -234,7 +234,7 @@
       "visual": "cta_ep02",
       "asset": "assets/thumb_expressions/shocked.jpg",
       "sfx": "ding",
-      "display": "熟人視訊叫你裝更新\n你會先查證嗎？",
+      "display": "你會因熟人視訊裝更新嗎？\n留言點題，訂閱跟上",
       "panel": {
         "cta_text": "留言點題＋訂閱，明天中午見"
       },
