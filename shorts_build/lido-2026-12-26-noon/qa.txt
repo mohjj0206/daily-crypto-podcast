@@ -1,0 +1,128 @@
+{
+  "timeline": [
+    [
+      "s1",
+      "cat",
+      "solo",
+      "etf_bars",
+      0.0,
+      6.37
+    ],
+    [
+      "s2",
+      "cat",
+      "solo",
+      "doubt_card",
+      6.37,
+      6.57
+    ],
+    [
+      "s3",
+      "cat",
+      "solo",
+      "paradox_split",
+      12.94,
+      8.35
+    ],
+    [
+      "s4",
+      "cat",
+      "solo",
+      "risks_panel",
+      21.28,
+      7.56
+    ],
+    [
+      "s5",
+      "cat",
+      "solo",
+      "etf_bars",
+      28.85,
+      7.41
+    ],
+    [
+      "s6",
+      "cat",
+      "solo",
+      "doubt_card",
+      36.26,
+      6.09
+    ],
+    [
+      "s7",
+      "cat",
+      "solo",
+      "alpenglow_speed",
+      42.35,
+      5.28
+    ],
+    [
+      "s8",
+      "cat",
+      "solo",
+      "cta_ep02",
+      47.63,
+      7.68
+    ]
+  ],
+  "qa": {
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/final.mp4",
+    "duration_sec": 55.3,
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "video_codec": "h264 High yuv420p",
+    "audio_codec": "aac 48000Hz 2ch",
+    "black_segments": 0,
+    "lufs": -14.0,
+    "faststart": true,
+    "duration_ok": false,
+    "lufs_ok": true,
+    "duplicate_assets": 0,
+    "template_source": "v4Rr5apHPCE",
+    "fps_ok": true,
+    "static_frame_ratio": 0.2593,
+    "static_frame_ratio_max": 0.25,
+    "fps_gate_ok": false,
+    "fps_gate": {
+      "ok": false,
+      "template_source": "v4Rr5apHPCE",
+      "fps": 30.0,
+      "required_fps": 30,
+      "fps_ok": true,
+      "static_frame_ratio": 0.2593,
+      "static_frames": 430,
+      "diff_frames": 1658,
+      "static_ratio_max": 0.25,
+      "static_diff_threshold": 0.05,
+      "reference_static_ratio": 0.17,
+      "reasons": [
+        "靜止幀比例 25.9% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+      ],
+      "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/final.mp4"
+    },
+    "unique_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_audit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_serious.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_shocked.jpg"
+    ],
+    "unique_sol_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_audit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_serious.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/assets/meow_shocked.jpg"
+    ],
+    "vtuber_clips_used": [
+      "assets/mci30_vtuber_clips/cat_solo_shocked_mci30.mp4",
+      "assets/vtuber_speaker_bound_clips/cat_solo_roast.mp4",
+      "assets/vtuber_speaker_bound_clips/cat_solo_emphasize.mp4"
+    ],
+    "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/lido-2026-12-26-noon/subtitle_evidence.json",
+    "subtitle_gate_reasons": [
+      "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    ]
+  }
+}

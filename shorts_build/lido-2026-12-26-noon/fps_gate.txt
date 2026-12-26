@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30.0,
+  "required_fps": 30,
+  "fps_ok": true,
+  "static_frame_ratio": 0.2593,
+  "static_frames": 430,
+  "diff_frames": 1658,
+  "static_ratio_max": 0.25,
+  "static_diff_threshold": 0.05,
+  "reference_static_ratio": 0.17,
+  "reasons": [
+    "靜止幀比例 25.9% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+  ],
+  "path": "shorts_build/lido-2026-12-26-noon/final.mp4"
+}

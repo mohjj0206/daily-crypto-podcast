@@ -1,0 +1,195 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 55.3,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "二十六萬顆以太幣要搬家！Lido 節點商被入侵，全部驗證者預防性退出。",
+      "subtitle_text": "26萬顆以太幣要搬家！Lido節點商被入侵",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 6.365666666666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s2",
+      "narration_text": "更怪的是，一千一百六十四個驗證者十二月二十三號就停擺，二十五號才對外公布。",
+      "subtitle_text": "1,164個驗證者先停擺兩天後才對外公布",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 6.365666666666666,
+      "end_seconds": 12.937270833333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s3",
+      "narration_text": "官方說沒跡象顯示金鑰被碰到，但離線罰款一天約十九顆以太幣在燒，搬家公司還沒來，罰單先敲門。",
+      "subtitle_text": "官方：金鑰沒被碰跡象但罰款一天約19顆ETH",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 12.937270833333333,
+      "end_seconds": 21.28277083333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s4",
+      "narration_text": "停擺的十八點五萬顆，佔這家約七成；全部一千兩百二十個驗證者，約二十六點四萬顆要移走。",
+      "subtitle_text": "停擺佔這家約七成1,220個驗證者全移走",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 21.28277083333333,
+      "end_seconds": 28.845604166666664,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s5",
+      "narration_text": "佔 Lido 總質押約百分之二點七，比例不大，但一家出事就牽動二十六萬顆，集中就是風險。",
+      "subtitle_text": "佔Lido總質押約2.7%一家出事牽動26萬顆",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 28.845604166666664,
+      "end_seconds": 36.25566666666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s6",
+      "narration_text": "stETH 持有人官方說不用動作，多數會移交其他營運商，排隊約二十天。",
+      "subtitle_text": "stETH持有人不用動作多數移交其他營運商",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 36.25566666666666,
+      "end_seconds": 42.34947916666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s7",
+      "narration_text": "質押不是把幣丟進去就沒事，誰在顧節點、顧得好不好，也要看。",
+      "subtitle_text": "質押不是丟進去就沒事誰顧節點也要看",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 42.34947916666666,
+      "end_seconds": 47.626124999999995,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s8",
+      "narration_text": "你覺得質押該分散到什麼程度？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
+      "subtitle_text": "質押該分散到什麼程度？留言點題，訂閱跟上！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 47.626124999999995,
+      "end_seconds": 55.30466666666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
