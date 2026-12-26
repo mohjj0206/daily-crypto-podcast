@@ -1,0 +1,267 @@
+{
+  "channel": "幣圈報報｜以太喵 × 比特汪",
+  "engine_version": "v2.9",
+  "default_privacy": "unlisted",
+  "series_count": 7,
+  "series": [
+    {
+      "series_id": "daily_morning",
+      "title_zh": "每日晨報",
+      "title_en": "Daily Morning Report",
+      "cadence_zh": "每週二至週日 08:00（UTC+8，品質優先；週一改為幣圈週報）",
+      "cron_utc": "0 0 * * 2,3,4,5,6,0",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        8,
+        12
+      ],
+      "host_mode": "dual",
+      "primary_speaker": "cat",
+      "default_framing": "dual",
+      "vtuber_emotions": [
+        "explain",
+        "roast",
+        "serious",
+        "excited",
+        "warn"
+      ],
+      "uses_laomo": true,
+      "laomo_rate": "-8%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_zoom_out_reveal",
+        "v2_fund_divergence_bars",
+        "v2_expectation_flip",
+        "v2_kpi_slam"
+      ],
+      "builder_entrypoint": "video_engine_v2.cli",
+      "workflow_file": ".github/workflows/daily_report_v2.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "30fps 以太喵×比特汪雙主播互動＋條件觸發老莫慢速分析 v2＋9:16 引流 Shorts。"
+    },
+    {
+      "series_id": "crypto_weekly",
+      "title_zh": "幣圈週報",
+      "title_en": "Crypto Weekly Report",
+      "cadence_zh": "每週一 08:00（UTC+8，約 20 分鐘深度週盤點）",
+      "cron_utc": "0 0 * * 1",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        18,
+        24
+      ],
+      "host_mode": "dual",
+      "primary_speaker": "cat",
+      "default_framing": "dual",
+      "vtuber_emotions": [
+        "explain",
+        "serious",
+        "roast",
+        "excited",
+        "warn"
+      ],
+      "uses_laomo": true,
+      "laomo_rate": "-8%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_zoom_out_reveal",
+        "v2_fund_divergence_bars",
+        "v2_stablecoin_ebb_tide",
+        "v2_macro_contagion",
+        "v2_evidence_board"
+      ],
+      "builder_entrypoint": "video_engine_v2.series_runner",
+      "workflow_file": ".github/workflows/series_unified_v2.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "四章節（上週大事／鏈上數據／ETF資金流／下週展望）＋30fps 雙主播＋老莫慢速分析＋9:16 引流 Shorts。"
+    },
+    {
+      "series_id": "miaodong_crypto",
+      "title_zh": "喵懂幣圈",
+      "title_en": "Miaodong Crypto",
+      "cadence_zh": "每週三 10:00（UTC+8，每週一集頻道招牌）",
+      "cron_utc": "0 2 * * 3",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        10,
+        15
+      ],
+      "host_mode": "cat_solo",
+      "primary_speaker": "cat",
+      "default_framing": "solo",
+      "vtuber_emotions": [
+        "explain",
+        "curious",
+        "roast",
+        "shocked",
+        "emphasize"
+      ],
+      "uses_laomo": false,
+      "laomo_rate": "-8%",
+      "uses_couplets": true,
+      "v29_templates": [
+        "v2_expectation_flip",
+        "v2_hidden_mechanism",
+        "v2_psychology_gauge",
+        "v2_kpi_slam"
+      ],
+      "builder_entrypoint": "video_engine_v2.series_runner",
+      "workflow_file": ".github/workflows/series_unified_v2.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "以太喵單人喜劇棚拍（v3 穩軀幹真實手勢、零音波抖動），畫面左右懸掛主題對聯（上聯／下聯／橫批）且腳本絕不唸出或提及對聯。"
+    },
+    {
+      "series_id": "book_deep_dive",
+      "title_zh": "好書深潛",
+      "title_en": "Book Deep-Dive",
+      "cadence_zh": "每兩週一次，週六 09:00（UTC+8，30–40 分鐘全書深潛）",
+      "cron_utc": "0 1 1-7,15-21 * 6",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        30,
+        40
+      ],
+      "host_mode": "dual",
+      "primary_speaker": "cat",
+      "default_framing": "dual",
+      "vtuber_emotions": [
+        "explain",
+        "serious",
+        "roast",
+        "excited",
+        "warn"
+      ],
+      "uses_laomo": true,
+      "laomo_rate": "-10%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_timeline_domino",
+        "v2_hidden_mechanism",
+        "v2_evidence_board",
+        "v2_psychology_gauge"
+      ],
+      "builder_entrypoint": "video_engine_v2.build_book_ep03_long",
+      "workflow_file": ".github/workflows/grokbot-book-ep03-long.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "完整拆解全書架構、核心章節、實戰案例與投資框架（目標 30–40 分鐘），搭配 30fps 雙主播與引流 Shorts。"
+    },
+    {
+      "series_id": "bitcoin_beginner_10",
+      "title_zh": "比特幣新手10堂課",
+      "title_en": "Bitcoin Beginner 10 Lessons",
+      "cadence_zh": "每週六 09:00（UTC+8，常青系列 EP01–EP10 循序發布）",
+      "cron_utc": "0 1 * * 6",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        12,
+        18
+      ],
+      "host_mode": "dual",
+      "primary_speaker": "cat",
+      "default_framing": "dual",
+      "vtuber_emotions": [
+        "explain",
+        "curious",
+        "serious",
+        "excited",
+        "warn"
+      ],
+      "uses_laomo": true,
+      "laomo_rate": "-10%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_timeline_domino",
+        "v2_evidence_board",
+        "v2_kpi_slam"
+      ],
+      "builder_entrypoint": "video_engine_v2.build_beginner_ep04_main",
+      "workflow_file": ".github/workflows/grokbot_beginner_btc_ep04.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "零基礎手把手實拍截圖教學（含自動換行防爆框步驟卡），30fps 雙主播＋老莫防雷叮嚀＋每堂配 9:16 引流 Shorts。"
+    },
+    {
+      "series_id": "celebrity_interview_meow",
+      "title_zh": "名人訪談 · 喵解讀",
+      "title_en": "Celebrity Interviews · Meow Breakdown",
+      "cadence_zh": "每日一篇 18:00（UTC+8，二創訪談精準評論）",
+      "cron_utc": "0 10 * * *",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        10,
+        15
+      ],
+      "host_mode": "cat_solo",
+      "primary_speaker": "cat",
+      "default_framing": "solo",
+      "vtuber_emotions": [
+        "explain",
+        "curious",
+        "serious",
+        "shocked",
+        "roast"
+      ],
+      "uses_laomo": false,
+      "laomo_rate": "-8%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_zoom_out_reveal",
+        "v2_fund_divergence_bars",
+        "v2_evidence_board",
+        "v2_expectation_flip"
+      ],
+      "builder_entrypoint": "video_engine_v2.series_runner",
+      "workflow_file": ".github/workflows/series_unified_v2.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "第二／三版型輪替：真實訪談雙語字幕（佔比 ≥50%）＋最右欄 30fps 以太喵棚拍解說＋事實護欄（好處／壞處／實際影響／因果標示）。"
+    },
+    {
+      "series_id": "bitdog_talks",
+      "title_zh": "比特汪開講",
+      "title_en": "BitDog Talks",
+      "cadence_zh": "每週日 12:00（UTC+8，15–20 分鐘比特汪深度獨白）",
+      "cron_utc": "0 4 * * 0",
+      "timezone": "Asia/Taipei",
+      "target_duration_min": [
+        15,
+        20
+      ],
+      "host_mode": "dog_solo",
+      "primary_speaker": "dog",
+      "default_framing": "solo",
+      "vtuber_emotions": [
+        "analyze",
+        "excited",
+        "deadpan",
+        "warn",
+        "summarize"
+      ],
+      "uses_laomo": false,
+      "laomo_rate": "-8%",
+      "uses_couplets": false,
+      "v29_templates": [
+        "v2_zoom_out_reveal",
+        "v2_fund_divergence_bars",
+        "v2_orderflow_ledger",
+        "v2_leverage_decay"
+      ],
+      "builder_entrypoint": "video_engine_v2.series_runner",
+      "workflow_file": ".github/workflows/bitdog.yml",
+      "shorts_supported": true,
+      "default_privacy": "unlisted",
+      "requires_fixed_16x9_branding": true,
+      "notes": "30fps 比特汪單人主講（dog_solo_*.mp4）＋可選以太喵客串反應＋動態素材 ≥70%＋同片素材不重複＋2–3 處自然訂閱 CTA。"
+    }
+  ]
+}
