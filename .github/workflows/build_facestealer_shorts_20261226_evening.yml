@@ -26,6 +26,7 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
+          if [ -f shorts_build/facestealer-2026-12-26-evening/audio/L7.wav ]; then echo 'reuse committed Azure audio'; exit 0; fi
           python - <<'PY'
           import json, os, subprocess
           ep=json.load(open('shorts_build/facestealer-2026-12-26-evening/episode.json',encoding='utf-8'))
