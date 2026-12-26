@@ -113,6 +113,23 @@ def scaffold(spec, out_root="episodes"):
     # 手寫繞過 bundle/閘門（Caitlin 版自寫 client 為教訓）。
     with open(os.path.join(d, "upload.py"), "w", encoding="utf-8") as f:
         f.write(_UPLOAD_TEMPLATE)
+    # Emit runnable v2.9 30fps 以太喵 VTuber + fixed 16:9 branding + 9:16 Shorts builder
+    _build_v2 = os.path.join(d, "build_v2.py")
+    with open(_build_v2, "w", encoding="utf-8") as bf:
+        bf.write(
+            "#!/usr/bin/env python3\n"
+            "from pathlib import Path\n"
+            "import sys\n"
+            "from video_engine_v2.series_video_builder import build_series_main_mp4, build_series_companion_shorts_mp4\n\n"
+            "def main():\n"
+            "    out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('out/celebrity_interview_main.mp4')\n"
+            "    shorts = out.with_name(out.stem + '_shorts.mp4')\n"
+            "    fast = '--fast-smoke' in sys.argv\n"
+            "    print(build_series_main_mp4('celebrity_interview_meow', out, fast_smoke=fast))\n"
+            "    print(build_series_companion_shorts_mp4('celebrity_interview_meow', shorts, fast_smoke=fast))\n\n"
+            "if __name__ == '__main__':\n"
+            "    main()\n"
+        )
     return d
 
 _UPLOAD_TEMPLATE = '''"""名人訪談上傳（scaffold 統一模板，預設 unlisted）。
