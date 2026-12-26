@@ -22,6 +22,71 @@ const fmt=(n:number)=>Math.round(n).toLocaleString('en-US');
 const sceneType=(it:Item)=>it.type||it.scene||'title';
 const barNorm=(bars:any[])=> (bars||[]).map((b:any)=>Array.isArray(b)?b:[b.label,b.v,b.unit||'']);
 
+// 字幕定版（Mo 2026-12-26）：不用跑馬燈。整句固定顯示在專屬底帶，
+// 長句依標點分頁、每頁固定分行，逐字只變色高亮，文字不橫向捲動、
+// 不逐字出現、不因段落長度位移。日報/週報/喵懂/Shorts 全適用。
+function subtitlePages(text:string,perLine:number,maxLines:number){
+ const parts=text.match(/[^，。；？！、]+[，。；？！、]?/g)||[text];
+ const lines:string[]=[]; let cur='';
+ const pushLine=()=>{if(cur){lines.push(cur);cur='';}};
+ for(const part of parts){
+  let rest=part;
+  while(rest.length>0){
+   const room=perLine-cur.length;
+   if(rest.length<=room){cur+=rest;rest='';}
+   else if(cur){pushLine();}
+   else{cur=rest.slice(0,perLine);rest=rest.slice(perLine);pushLine();}
+  }
+  if(cur.length>=perLine-2)pushLine();
+ }
+ pushLine();
+ const pages:string[][]=[];
+ for(let i=0;i<lines.length;i+=maxLines)pages.push(lines.slice(i,i+maxLines));
+ return pages.length?pages:[[text]];
+}
+
+const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,vertical})=>{
+ const f=useCurrentFrame(); if(!item.text)return null;
+ const perLine=vertical?16:26, maxLines=2;
+ const pages=subtitlePages(item.text,perLine,maxLines);
+ const pageLens=pages.map(pg=>pg.join('').length);
+ const total=item.text.length;
+ const tSec=f/FPS;
+ const pos=item.align?Math.max(0,item.align.filter((a:any)=>a.start<=tSec).length-1):(f/Math.max(1,durF-10))*total;
+ let idx=pages.length-1, before=0;
+ for(let i=0;i<pages.length;i++){if(pos<before+pageLens[i]){idx=i;break;} before+=pageLens[i];}
+ const active=Math.floor(pos-before);
+ let charIdx=0;
+ return <div style={{position:'absolute',left:0,right:0,bottom:0,height:vertical?300:150,background:'rgba(2,8,20,0.82)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50}}>
+  <div style={{width:vertical?920:1220,height:vertical?190:120,display:'flex',alignItems:'center'}}>
+   <span style={{color:item.speaker==='cat'?'#7DD3FC':'#FBBF24',fontSize:vertical?40:32,fontWeight:800,width:vertical?150:120,flexShrink:0,textAlign:'center'}}>{item.speaker==='cat'?'以太喵':'比特汪'}</span>
+   <div style={{fontSize:vertical?54:46,fontWeight:800,lineHeight:1.3,textShadow:'0 3px 10px #000',textAlign:'left',whiteSpace:'nowrap'}}>
+    {pages[idx].map((line:string,li:number)=><div key={li} style={{height:vertical?70:60}}>
+     {line.split('').map((c:string,i:number)=>{const n=charIdx++;return <span key={i} style={{color:n<=active?'#FFD93D':'#FFFFFF'}}>{c}</span>;})}
+    </div>)}
+   </div>
+  </div></div>;
+};
+
+// 主播頭像舊日報定版 174px 雙主持同尺寸不縮放等比例；
+// 聲紋/音波/同心圓等無意義裝飾動畫禁用，動畫只用數據相關。
+const FPS=30, clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
+type Item=any;
+const data:any=timelineData as any;
+const meta=data.meta||{};
+const items:Item[]=Array.isArray(data)?data:(data.items||[]);
+const sItems:Item[]=Array.isArray(data)?[]:(data.shorts||[]);
+const SERIES=meta.seriesLabel||'每日晨報';
+const DATE_LABEL=meta.dateLabel||'';
+let acc=0; const starts=items.map(i=>{const s=acc;acc+=Math.round(i.dur*FPS);return s;});
+const TOTAL=Math.max(acc,1);
+let sacc=0; const sStarts=sItems.map(i=>{const s=sacc;sacc+=Math.round(i.dur*FPS);return s;});
+const STOTAL=Math.max(sacc,1);
+const ease=(f:number,s:number,d=24)=>interpolate(f,[s,s+d],[0,1],{...clamp,easing:Easing.out(Easing.cubic)});
+const fmt=(n:number)=>Math.round(n).toLocaleString('en-US');
+const sceneType=(it:Item)=>it.type||it.scene||'title';
+const barNorm=(bars:any[])=> (bars||[]).map((b:any)=>Array.isArray(b)?b:[b.label,b.v,b.unit||'']);
+
 function chunks(text:string){const parts=text.match(/[^，。；？！、]+[，。；？！、]?/g)||[text];const out:string[]=[];let cur='';
  for(const p of parts){if((cur+p).length<=24)cur+=p;else{if(cur)out.push(cur);cur=p;}} if(cur)out.push(cur); return out;}
 
