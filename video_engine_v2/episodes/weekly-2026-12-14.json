@@ -1,0 +1,319 @@
+{
+  "title": "幣看深潛｜加密市場週報 2026.12.14–12.20",
+  "date": "2026-12-22",
+  "youtube_title": "比特幣週跌 2.45%，以太幣反而漲近 5%？ETF 資金與央行政策透露什麼｜幣看深潛週報",
+  "youtube_description": "《幣看深潛》加密市場週報｜統計區間：2026/12/14–2026/12/20（UTC）。\n\n本集重點：BTC 約跌 2.45%、ETH 約漲 4.85%；美國現貨 BTC ETF 單週淨流出約 9.02 億美元，ETH ETF 淨流入約 4,770 萬美元；日本央行與歐洲央行同步升息；全市場仍有 37/57 個追蹤幣種週漲。\n\n資料來源：\n- Goodman Macro（2026-12-21，Coinbase UTC 收盤週報）：https://www.goodman-macro.com/en/articles/20261221-crypto-watch/\n- Farside Investors BTC ETF flow 彙整（更新至 2026-12-18）：https://btc-pulse.com/bitcoin/bitcoin-etf-flows-december-2026/\n- SatoshiMacro ETH ETF flows（更新至 2026-12-18）：https://satoshimacro.com/tools/crypto/etf-flows/daily-eth-etf-flows/\n- Candlesview 週度市場廣度（2026-12-14 至 2026-12-20）：https://candlesview.com/recap/2026-12-14\n- 日本銀行 2026-12-18 貨幣政策決議：https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf\n- 歐洲央行 2026-12-17 貨幣政策決議：https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html\n- TAC 跨鏈橋事件（Cointelegraph，2026-12-21）：https://cointelegraph.com/news/tac-bridge-suffers-3rd-security-breach-2026-token-plunges\n\n價格與資金流數據均標示統計口徑；跨平台收盤價可能略有差異。內容為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "BTC 週跌 2.45%，ETH 卻漲近 5%？",
+  "shorts_hook_sub": "九億美元 ETF 流出，資金真的在換邊？",
+  "shorts_cta": "完整週報《幣看深潛》｜以太喵 × 比特汪",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣看深潛 // WEEKLY 2026.12.14–12.20",
+        "headline": "BTC 回檔，ETH 逆勢走強",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "slam",
+      "params": {
+        "source": "本週市場總覽｜Coinbase UTC 收盤",
+        "line1": "BTC −2.45%｜ETH +4.85%",
+        "line2": "BTC $46,402.85　ETH $1,540.26"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_surge_chart",
+      "sfx": "whoosh",
+      "params": {
+        "theme": "red",
+        "kicker": "比特幣週線｜12/14–12/20",
+        "num": 2.45,
+        "dec": 2,
+        "prefix": "−",
+        "suffix": "%",
+        "sub": "週中一度下探約 $42,500，週末收復部分跌幅"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_etf_tugofwar",
+      "sfx": "slam",
+      "params": {
+        "title": "美國現貨 ETF 資金分歧",
+        "btc_out": 902.4,
+        "eth_in": 47.7,
+        "btc_sub": "BTC ETF 淨流出約 $902.4M",
+        "eth_sub": "ETH ETF 淨流入約 $47.7M",
+        "footer": "方向不同，但資金規模並不對等"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "市場廣度｜57 個追蹤幣種",
+        "headline": "多數幣種上漲，BTC 卻收黑",
+        "cat_pose": "explain_open",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "Candlesview｜2026/12/14–12/20",
+        "line1": "37 / 57 個幣種週漲",
+        "line2": "中位數漲幅 +1.8%｜ETH +4.9%"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "宏觀政策｜12 月 17–18 日",
+        "headline": "ECB 與日本央行同步升息",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "slam",
+      "params": {
+        "source": "ECB / Bank of Japan 官方決議",
+        "line1": "ECB +25bp｜存款利率 2.75%",
+        "line2": "日本央行政策利率升至 1.50%"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "風險觀察｜跨鏈橋安全",
+        "headline": "TAC 跨鏈橋疑似遭攻擊",
+        "cat_pose": "react_surprise",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "事件於 12/21 對外披露｜Cointelegraph",
+        "line1": "估計損失約 $4.97M",
+        "line2": "橋接與跨鏈路線暫停；根因仍待完整報告"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "下週觀察與本週結論",
+        "headline": "不要把資金分歧誤讀成趨勢反轉",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "本週市場有個很有意思的反差：比特幣收跌，以太幣卻逆勢上漲。汪，這是資金開始換邊了嗎？"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "先把結論放慢一點。這週確實出現相對強弱的變化，但一週的表現，還不足以證明長期資金已經全面轉向。"
+    },
+    {
+      "id": "b03",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "以 Coinbase 美元現貨、UTC 日收盤口徑計算，12月14到20日，比特幣週跌約百分之二點四五，收在四萬六千四百零二美元附近。"
+    },
+    {
+      "id": "b04",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "以太幣則上漲約百分之四點八五，收在一千五百四十美元附近。兩者一來一回，週報的主角就是這個差距。"
+    },
+    {
+      "id": "b05",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "比特幣週中一度下探四萬二千五百美元附近，之後反彈，週末收復部分跌幅。這代表低檔有承接，但還不能直接說趨勢已經翻多。"
+    },
+    {
+      "id": "b06",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "所以不是一路崩到底，也不是跌完就沒事。比較像市場先急著降風險，後來又有人願意接回一部分。"
+    },
+    {
+      "id": "b07",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "再看機構資金。美國現貨比特幣 ETF，這週淨流出大約九億零二百萬美元；現貨以太幣 ETF，反而淨流入約四千七百七十萬美元。"
+    },
+    {
+      "id": "b08",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "注意量級。比特幣流出的金額，遠大於以太幣流入。這是兩邊方向不同，不是以太幣已經接走比特幣全部資金。"
+    },
+    {
+      "id": "b09",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "而且比特幣 ETF 週五才出現小幅淨流入，前面連續多個交易日都在流出。這種變化值得盯，但單日轉正還稱不上反轉。"
+    },
+    {
+      "id": "b10",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "以太幣 ETF 這週轉為淨流入，確實是正面訊號；不過一週四千多萬美元，還需要後續幾週確認持續性。"
+    },
+    {
+      "id": "b11",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "那為什麼市場整體看起來沒有那麼差？因為不是所有幣都跟著比特幣跌。"
+    },
+    {
+      "id": "b12",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "Candlesview 追蹤的五十七個幣種裡，有三十七個週漲，中位數漲幅約百分之一點八。這說明市場廣度比比特幣單一價格表現更正面。"
+    },
+    {
+      "id": "b13",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "也就是說，指數型大哥在休息，部分中小型資產卻在反彈？"
+    },
+    {
+      "id": "b14",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "可以這樣理解，但別把樣本裡的多數上漲，直接等同全面牛市。不同幣種流動性、風險和波動差很多。"
+    },
+    {
+      "id": "b15",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "除了幣圈本身，這週宏觀也有大事。歐洲央行和日本央行都升息，這會不會讓風險資產更難受？"
+    },
+    {
+      "id": "b16",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "歐洲央行在十二月十七日升息二十五個基點，存款利率調到百分之二點七五；日本央行隔天把政策利率提高到百分之一點五。"
+    },
+    {
+      "id": "b17",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "日本利率到百分之一點五，是不是代表全球資金成本都在往上？"
+    },
+    {
+      "id": "b18",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "至少代表主要央行的政策方向並不一致於寬鬆。利率提高會改變融資成本與資產配置，但市場反應還要看預期是否已經提前反映。"
+    },
+    {
+      "id": "b19",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "另外還有安全事件。TAC 與 TON 生態的跨鏈橋在週末發生疑似攻擊，這種事對一般持幣人有什麼提醒？"
+    },
+    {
+      "id": "b20",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "事件在十二月二十一日對外披露，安全團隊估計損失約四百九十七萬美元，TAC 隨後暫停跨鏈橋與相關路線。這個金額目前仍是外部估算，完整事後報告尚未出爐。"
+    },
+    {
+      "id": "b21",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "所以這不是單純幣價下跌，而是跨鏈資產保管和驗證機制本身出問題。"
+    },
+    {
+      "id": "b22",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "沒錯。跨鏈橋把不同網路連起來，也增加了額外的信任與合約風險。不要因為某個資產有高收益，就忽略底層橋接機制和管理權限。"
+    },
+    {
+      "id": "b23",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "幫大家把這週整理成三句話：比特幣還在消化賣壓，以太幣相對強勢，宏觀資金環境沒有突然變輕鬆。"
+    },
+    {
+      "id": "b24",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "再加一個觀察：ETF 流向有分歧，但還沒有足夠證據證明機構資金全面換倉。接下來要看比特幣 ETF 是否止住流出，以及以太幣流入能不能延續。"
+    },
+    {
+      "id": "b25",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "安全面則要記得，跨鏈橋不是銀行保險箱。長期持有也不能省略授權檢查、地址核對和資產分散保管。"
+    },
+    {
+      "id": "b26",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "我們支持比特幣的長期價值，但長期信念不代表忽略短期風險。市場每一次變化，都要回到數據、機制和證據來判斷。"
+    },
+    {
+      "id": "b27",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "這裡是幣看深潛，我是比特汪。"
+    },
+    {
+      "id": "b28",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "我是以太喵。下週我們繼續追蹤資金流向與市場結構，記得訂閱，我們下次見。"
+    }
+  ]
+}
