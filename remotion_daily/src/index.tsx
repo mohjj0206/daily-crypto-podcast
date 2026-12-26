@@ -105,8 +105,9 @@ const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,v
 };
 
 // 主播：174px 雙主持同尺寸，說話只換邊框/名牌色不縮放，等比例不拉伸。
-// 有驗收過的 speaking 幀序列（clipFrames 目錄）才動；比特汪目前無可用
-// speaking 庫（浮水印+耳機缺陷），誠實用靜態頭像，不冒充動畫。
+// 說話時播動態片段（Mo 2026-12-26 同意）：以太喵 warn speaking 片段；
+// 比特汪 dog_shocked 預裁中央 760x760（浮水印在右上角，裁在框外零露出，
+// 逐幀驗證），額度恢復生成乾淨版替換。非說話時靜態頭像。
 const Host:React.FC<{who:string,active:boolean,side:'left'|'right',item?:Item}>=({who,active,side,item})=>{
  const f=useCurrentFrame(); const bounce=active?Math.sin(f/4)*3:0;
  const frames=item&&active?item[who==='cat'?'catFrames':'dogFrames']:null;
@@ -114,7 +115,9 @@ const Host:React.FC<{who:string,active:boolean,side:'left'|'right',item?:Item}>=
                  :staticFile(who==='cat'?'cat.png':'dog.png');
  return <div style={{position:'absolute',bottom:158,[side]:48,width:174,textAlign:'center',zIndex:40,opacity:active?1:0.85,transform:`translateY(${bounce}px)`}}>
   <div style={{width:174,height:174,borderRadius:'50%',overflow:'hidden',border:`5px solid ${active?'#FFD93D':'#335'}`,boxShadow:'0 10px 40px rgba(0,0,0,.6)',margin:'0 auto',background:'#0B2A4A'}}>
-   <Img src={src} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+   {active&&!frames
+    ? <Loop durationInFrames={who==='cat'?300:150}><OffthreadVideo muted src={staticFile(who==='cat'?'host-cat.mp4':'host-dog.mp4')} style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
+    : <Img src={src} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
   </div>
   <div style={{marginTop:6,fontSize:24,fontWeight:900,color:'#fff',background:active?'#B45309':'#1E3A5F',borderRadius:999,padding:'4px 0'}}>{who==='cat'?'以太喵':'比特汪'}</div>
  </div>;
