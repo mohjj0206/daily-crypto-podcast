@@ -1,7 +1,7 @@
 {
-  "banner_label": "巨鯨換倉深入解讀",
+  "banner_label": "SOL大戶錢包清空",
   "channel_text": "幣圈報報｜以太喵 × 比特汪",
-  "title": "一天換803顆BTC！巨鯨累計換3.98億美元ETH",
+  "title": "191萬顆SOL全送走，錢包剩不到1顆？",
   "asset_dir": "assets/photos_collected",
   "beats": [
     {
@@ -12,29 +12,29 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "impact",
-      "display": "一天換掉803顆比特幣！\n換成24,991顆以太幣",
+      "display": "191萬顆SOL送走\n兩錢包剩不到1顆",
       "panel": {
-        "badge_text": "巨鯨過去一天換倉",
+        "badge_text": "Samani關聯錢包",
         "bars": [
           {
-            "label": "換出比特幣",
-            "value": 803.3,
-            "decimals": 1,
+            "label": "11月底以來送出",
+            "value": 191,
+            "decimals": 0,
             "prefix": "",
-            "suffix": " 顆 BTC",
+            "suffix": " 萬顆 SOL",
             "bar_fraction": 1.0
           },
           {
-            "label": "換入以太幣",
-            "value": 24991,
+            "label": "兩錢包合計剩下",
+            "value": 1,
             "decimals": 0,
-            "prefix": "",
-            "suffix": " 顆 ETH",
-            "bar_fraction": 1.0
+            "prefix": "< ",
+            "suffix": " 顆 SOL",
+            "bar_fraction": 0.03
           }
         ]
       },
-      "tts": "一天換掉八百零三顆比特幣！巨鯨又換成兩萬四千九百九十一顆以太幣，約三千九百六十四萬美元。",
+      "tts": "一百九十一萬顆 Solana 送走，兩個錢包加起來，剩不到一顆！這是早期投資人 Kyle Samani 的關聯錢包。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -43,92 +43,92 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/photos_collected/bridge.jpg",
+      "asset": "assets/photos_collected/circuit.jpg",
       "sfx": "warn",
-      "display": "一年半前從HTX提出\n經THORChain跨鏈換倉",
+      "display": "12月26日最後一筆\n180,509顆送FalconX",
       "panel": {
-        "heading": "這筆換倉怎麼被看到？",
+        "heading": "最後一筆怎麼送？",
         "items": [
           {
             "num": "01",
-            "title": "一年半前",
-            "sub": "從 HTX 提出比特幣"
+            "title": "12月26日",
+            "sub": "最後轉出當天"
           },
           {
             "num": "02",
-            "title": "過去一天",
-            "sub": "再次啟動換倉"
+            "title": "180,509顆",
+            "sub": "兩筆合計送出"
           },
           {
             "num": "03",
-            "title": "THORChain",
-            "sub": "跨鏈換成以太幣"
+            "title": "約1,086萬美元",
+            "sub": "Onchain Lens估值"
           },
           {
             "num": "04",
-            "title": "余燼監測",
-            "sub": "鏈上分析師追蹤"
+            "title": "質押抵押皆空",
+            "sub": "沒有SOL可再送"
           }
         ]
       },
-      "tts": "鏈上分析師余燼監測，這隻巨鯨一年半前從 HTX 提出比特幣，過去一天經 THORChain 跨鏈換倉。",
+      "tts": "十二月二十六日，最後十八萬零五百零九顆送到交易商 FalconX，約一千零八十六萬美元；質押和抵押裡也沒剩。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
       "id": "s3",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "roast",
+      "emotion": "serious",
       "visual": "alpenglow_speed",
-      "asset": "assets/thumb_expressions/audit.jpg",
+      "asset": "assets/thumb_expressions/curious.jpg",
       "sfx": "impact",
-      "display": "十月至今他累計換倉\n約三點九八億美元",
+      "display": "回流5,500萬美元\n4,490萬拿去還貸",
       "panel": {
-        "badge_text": "10月至今累計換倉",
+        "badge_text": "USDC回流與還債",
         "top": {
-          "label": "累計換入以太幣",
-          "value_text": "220,782 顆 ETH",
+          "label": "回流USDC",
+          "value_text": "約5,500萬美元",
           "bar_fraction": 0.95
         },
         "bottom": {
-          "label": "累計換出比特幣",
-          "from_value": 6783.3,
-          "to_value": 6783.3,
-          "unit": "顆 BTC",
+          "label": "還Kamino貸款",
+          "from_value": 4490,
+          "to_value": 4490,
+          "unit": "萬美元",
           "bar_fraction": 0.8
         },
-        "footnote": "累計約3.98億美元"
+        "footnote": "債務6,070萬→2,660萬美元"
       },
-      "tts": "這不是第一次。十月至今，他累計把六千七百八十三點三顆比特幣，換成二十二萬零七百八十二顆以太幣，約三點九八億美元。",
+      "tts": "錢有回來：約五千五百萬美元 USDC，其中約四千四百九十萬拿去還 Kamino 貸款，債務從六千零七十萬降到兩千六百六十萬。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
     },
     {
       "id": "s4",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "serious",
+      "emotion": "roast",
       "visual": "paradox_split",
       "asset": null,
       "sfx": "tick",
-      "display": "平均買價一千八百零二美元\n比均價低約百分之十二",
+      "display": "送到交易商\n不等於證實全賣",
       "panel": {
         "left": {
-          "heading": "他的平均買價",
-          "main": "1,802 美元",
-          "quote": "「十月至今累計均價」",
-          "metric_text": "每顆 ETH"
+          "heading": "鏈上能證明",
+          "main": "幣已送出",
+          "quote": "「送到交易商」",
+          "metric_text": "191萬顆SOL"
         },
         "right": {
-          "heading": "今天早上 ETH",
-          "main": "約 1,578 美元",
-          "quote": "「比均價低約12%」",
-          "countup_prefix": "低約 ",
-          "countup_value": 12,
+          "heading": "不能證明",
+          "main": "全部賣掉",
+          "quote": "「也可能抵押借錢」",
+          "countup_prefix": "12/23後回流 ",
+          "countup_value": 14,
           "countup_decimals": 0,
           "countup_suffix": "%"
         }
       },
-      "tts": "他的以太幣平均買價一千八百零二美元；今天早上以太幣約一千五百七十八美元，比均價低約百分之十二，他還繼續換。",
+      "tts": "但先別急著喊他賣光。鏈上只看到幣送到交易商，沒證實全部賣掉，也可能是拿去抵押借錢。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
     },
     {
@@ -139,25 +139,25 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "tick",
-      "display": "一顆比特幣換約三十一顆以太幣\n貓把魚乾換成罐頭",
+      "display": "2月還說非常看多\n錢包卻先下班了",
       "panel": {
-        "heading": "這次換倉比例",
+        "heading": "反差在哪？",
         "items": [
           {
-            "tag": "803.3 顆 BTC",
-            "desc": "過去一天換出"
+            "tag": "今年2月",
+            "desc": "他說仍非常看多SOL"
           },
           {
-            "tag": "24,991 顆 ETH",
-            "desc": "過去一天換入"
+            "tag": "10萬美元",
+            "desc": "慈善賭局1月1日結算"
           },
           {
-            "tag": "約 31 顆 ETH",
-            "desc": "平均每顆 BTC 換到"
+            "tag": "至今",
+            "desc": "本人未公開回應轉出"
           }
         ]
       },
-      "tts": "換句話說，一顆比特幣這次換到約三十一顆以太幣。貓把魚乾換成罐頭，也不會一次換三點九八億的。",
+      "tts": "更妙的是，今年二月他還說自己非常看多 Solana，還有十萬美元慈善賭局，一月一日結算；錢包卻先下班了，他也還沒公開回應。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
@@ -168,25 +168,25 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "whoosh",
-      "display": "一位大戶持續換倉\n不等於所有資金轉向",
+      "display": "個人關聯錢包清空\n公司庫存是另一回事",
       "panel": {
         "left": {
-          "heading": "能證明",
-          "main": "一位大戶換倉",
-          "quote": "「十月至今持續進行」",
-          "metric_text": "單一巨鯨行為"
+          "heading": "關聯錢包",
+          "main": "剩不到1顆",
+          "quote": "「兩錢包合計」",
+          "metric_text": "非公司庫存"
         },
         "right": {
-          "heading": "不能證明",
-          "main": "全市場共識",
-          "quote": "「不是買賣訊號」",
-          "countup_prefix": "累計 ",
-          "countup_value": 3.98,
-          "countup_decimals": 2,
-          "countup_suffix": " 億美元"
+          "heading": "Forward庫存",
+          "main": "847.6萬顆",
+          "quote": "「12月11日持有」",
+          "countup_prefix": "公司庫存 ",
+          "countup_value": 847.6,
+          "countup_decimals": 1,
+          "countup_suffix": " 萬顆"
         }
       },
-      "tts": "但這只能證明一位大戶持續換倉，不能證明所有資金都看好以太幣，更不能當成買賣訊號。",
+      "tts": "也別搞混公司：Forward 十二月十一日庫存還有八百四十七萬六千多顆，公司說這些錢包不是公司庫存。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -195,26 +195,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/thumb_expressions/warn.jpg",
+      "asset": "assets/thumb_expressions/thinking.jpg",
       "sfx": "chime",
-      "display": "跟單前先想清楚\n你不知道他的期限與成本",
+      "display": "不知道他的債務期限\n別跟著大戶跳",
       "panel": {
         "heading": "為什麼不能跟著跳？",
         "items": [
           {
             "num": "01",
-            "title": "期限不明",
-            "sub": "不知道他抱多久"
+            "title": "債務不明",
+            "sub": "還剩2,660萬美元"
           },
           {
             "num": "02",
-            "title": "成本不完整",
-            "sub": "只看到平均買價"
+            "title": "目的未證實",
+            "sub": "賣出或抵押未定"
           },
           {
             "num": "03",
-            "title": "水深沒保證",
-            "sub": "巨鯨跳水也要看水深"
+            "title": "魚乾剩碎屑",
+            "sub": "錢包不到1顆"
           },
           {
             "num": "04",
@@ -223,7 +223,7 @@
           }
         ]
       },
-      "tts": "你不知道他的期限和完整成本，跟著巨鯨跳水，水深不深沒人保證。我們還是現貨分批、不開槓桿。",
+      "tts": "錢包剩不到一顆，像魚乾吃到只剩碎屑；但你不知道他的債務和期限，別跟著跳。我們現貨分批、不開槓桿。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
@@ -232,13 +232,13 @@
       "framing": "dual",
       "emotion": "roast",
       "visual": "cta_ep02",
-      "asset": "assets/thumb_expressions/shocked.jpg",
+      "asset": "assets/thumb_expressions/point.jpg",
       "sfx": "ding",
-      "display": "你會換ETH還是抱緊BTC？\n留言點題，訂閱跟上",
+      "display": "還債去槓桿？\n還是悄悄退場？",
       "panel": {
-        "cta_text": "留言點題＋訂閱，晚上還有一則"
+        "cta_text": "留言點題＋訂閱，明天中午見"
       },
-      "tts": "你會把比特幣換成以太幣，還是抱緊比特幣？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
+      "tts": "你覺得這是還債去槓桿，還是悄悄退場？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
     }
   ]
