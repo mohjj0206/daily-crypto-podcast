@@ -51,7 +51,6 @@ FORMAT_APPLICATION = {
     "miaodong": "春聯邊框或A版窗式；框內簡報主體物件化+逐步揭露；貓小隻右下角動畫錨點、零去背；三層文字。",
     "shorts": "直式 hook 大字壓暗強調；單一物件化數字（方格/兩疊）逐步揭露；主持縮小錨點避 Shorts UI；字幕不遮 CTA。",
     "beginner_course": "四步流程高亮逐步推進（實作步驟）；眉標=堂/步、結論大標；截圖逐步揭露同步講解；主持錨點不遮截圖操作區。",
-    "laomo": "TV 卡物件化（賽道/方格/兩疊）逐步揭露同步老莫旁白；眉標=指標類別、結論大標；老莫整幅不縮（人物即主體），字幕不遮 TV 卡步驟列。",
 }
 
 def validate_scene(scene: dict) -> list[str]:
@@ -66,7 +65,7 @@ def validate_scene(scene: dict) -> list[str]:
     for layer in TEXT_LAYERS:
         if not scene.get(layer):
             v.append(f"缺三層文字:{layer}")
-    if scene.get("host_width_ratio", 0) > HOST_ANCHOR["max_width_ratio"] and scene.get("format") != "laomo":
+    if scene.get("host_width_ratio", 0) > HOST_ANCHOR["max_width_ratio"]:
         v.append("主持過大，須縮小當錨點")
     if scene.get("host_covers") or scene.get("subtitle_covers"):
         v.append("主持/字幕遮住步驟、標籤或來源小字")

@@ -7,7 +7,7 @@ GOOD = dict(format="daily", data_type="ratio", objectification="waffle_100",
 
 def test_all_formats_covered():
     assert set(FORMAT_APPLICATION) == {"daily", "book_deep_dive", "miaodong",
-                                       "shorts", "beginner_course", "laomo"}
+                                       "shorts", "beginner_course"}
 
 def test_objectification_mapping():
     assert OBJECTIFICATION["ratio"] == "waffle_100"
