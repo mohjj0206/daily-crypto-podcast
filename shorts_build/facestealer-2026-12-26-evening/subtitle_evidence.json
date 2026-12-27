@@ -41,7 +41,7 @@
     {
       "scene": "s3",
       "narration_text": "錢有回來：約五千五百萬美元 USDC，其中約四千四百九十萬拿去還 Kamino 貸款，債務從六千零七十萬降到兩千六百六十萬。",
-      "subtitle_text": "回流5,500萬美元4,490萬拿去還貸",
+      "subtitle_text": "錢有回來約5,500萬美元4,490萬拿去還Kamino貸款",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 17.130229166666666,
@@ -92,7 +92,7 @@
     {
       "scene": "s6",
       "narration_text": "也別搞混公司：Forward 十二月十一日庫存還有八百四十七萬六千多顆，公司說這些錢包不是公司庫存。",
-      "subtitle_text": "個人關聯錢包清空公司庫存是另一回事",
+      "subtitle_text": "別搞混公司庫存Forward還有847.6萬顆",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 45.39539583333333,
@@ -200,8 +200,6 @@
   ],
   "layout_preset": "shorts_grok_1080x1920",
   "subtitle_gate_reasons": [
-    "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes6:字幕與旁白對位比例 0.25 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
