@@ -109,5 +109,11 @@
     "combos": [
       "layout:big_number_top/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-27T101357",
+    "combos": [
+      "layout:data_card_bottom/shorts"
+    ]
   }
 ]
