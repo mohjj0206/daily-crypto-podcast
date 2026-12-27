@@ -21,11 +21,12 @@ jobs:
         env:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
+          ARTIFACT_PRODUCED_AT: '2026-12-27T10:00:36+00:00'
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          python shorts_build/dream-mall-2026-12-27/publish.py 2>&1 | tee shorts_build/dream-mall-2026-12-27/upload.log
+          set -o pipefail; python shorts_build/dream-mall-2026-12-27/publish.py 2>&1 | tee shorts_build/dream-mall-2026-12-27/upload.log
       - name: Commit upload result
         if: always()
         run: |
