@@ -242,7 +242,7 @@ const Daily:React.FC=()=>(
     <Host who="cat" side="left" item={item} active={item.speaker==='cat'||item.speaker==='none'}/>
     <Host who="dog" side="right" item={item} active={item.speaker==='dog'||item.speaker==='none'}/>
     <Subtitle item={item} durF={durF}/>
-    {item.audio&&<Audio src={staticFile(item.audio)}/>}
+    {item.audio&&<Audio src={staticFile(item.audio)} volume={1.6}/>}
     {type==='intro'&&<Audio src={staticFile('intro.mp3')}/>}
     {type==='outro'&&<Audio src={staticFile('outro.mp3')}/>}
    </Sequence>;})}
@@ -272,7 +272,7 @@ const Shorts:React.FC=()=>(
       </div>;})}
     </div>
     <Subtitle item={item} durF={durF} vertical/>
-    {item.audio&&<Audio src={staticFile(item.audio)}/>}
+    {item.audio&&<Audio src={staticFile(item.audio)} volume={1.6}/>}
    </Sequence>;})}
  </AbsoluteFill>);
 
