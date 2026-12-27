@@ -47,7 +47,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install ffmpeg + CJK font
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk && pip install -q pillow
       - name: Validate timeline (gates)
         working-directory: remotion_daily
         run: python3 scripts/prepare_timeline.py "../${{ inputs.timeline_path }}" ${{ inputs.smoke && '--smoke' || '' }}
