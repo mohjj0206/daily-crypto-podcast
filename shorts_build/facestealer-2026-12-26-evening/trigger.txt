@@ -1,1 +1,1 @@
-build whale swap 2026-12-27 noon v1
+build whale swap 2026-12-27 noon v2 subtitle alignment

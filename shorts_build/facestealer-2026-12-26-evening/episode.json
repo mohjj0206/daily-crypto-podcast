@@ -82,7 +82,7 @@
       "visual": "alpenglow_speed",
       "asset": "assets/thumb_expressions/audit.jpg",
       "sfx": "impact",
-      "display": "10月至今累計換3.98億美元\n6,783顆BTC換220,782顆ETH",
+      "display": "十月至今他累計換倉\n約三點九八億美元",
       "panel": {
         "badge_text": "10月至今累計換倉",
         "top": {
@@ -110,7 +110,7 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "tick",
-      "display": "均價1,802美元買ETH\n今早約1,578，低約12%",
+      "display": "平均買價一千八百零二美元\n比均價低約百分之十二",
       "panel": {
         "left": {
           "heading": "他的平均買價",
@@ -139,7 +139,7 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "tick",
-      "display": "1顆BTC換約31顆ETH\n這不是小額試水溫",
+      "display": "一顆比特幣換約三十一顆以太幣\n貓把魚乾換成罐頭",
       "panel": {
         "heading": "這次換倉比例",
         "items": [
