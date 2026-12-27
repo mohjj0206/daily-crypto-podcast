@@ -251,7 +251,8 @@ def bgm_attribution_text():
     return f"\n\n🎵 背景音樂：{title} — {artist}（{source}），{license_name}"
 
 
-def ensure_sfx_bank(folder=None):
+def ensure_sfx_bank(folder=None, *, line="", history=None,
+                    seed_text=""):
     """確保墊音與 6 種分層音效皆可使用；同目錄若有 custom_*.mp3 則優先採用。"""
     folder = folder or os.path.join("assets", "audio")
     os.makedirs(folder, exist_ok=True)
@@ -262,7 +263,9 @@ def ensure_sfx_bank(folder=None):
         samples, rate = _ambient_pad_samples()
         _write_pcm_wav(bgm_path, samples, rate)
         print(f"已生成內建環境墊音 {bgm_path}")
-    bank["bgm"] = pick_bgm_track(folder) or bgm_path
+    bank["bgm"] = pick_bgm_track(
+        folder, line=line, history=history,
+        seed_text=seed_text) or bgm_path
 
     for kind, filename in SFX_FILENAMES.items():
         path = os.path.join(folder, filename)
@@ -366,6 +369,7 @@ def plan_episode_sfx_cues(
     scene_roles=None,
     reaction_intervals=None,
     max_cues=72,
+    duration_seconds=None,
 ):
     """依章節切換、敘事角色、重點揭曉與主持人反應編排分層音效時間軸。"""
     cues = []
@@ -407,7 +411,14 @@ def plan_episode_sfx_cues(
         if isinstance(event, dict) and event.get("start") is not None:
             cues.append({"time": event["start"], "kind": "chime"})
 
-    return normalize_sfx_cues(cues, default_kind="whoosh", max_cues=max_cues)
+    planned = normalize_sfx_cues(cues, default_kind="whoosh",
+                                  max_cues=max_cues)
+    if duration_seconds:
+        reasons = sfx_plan_reasons(planned, duration_seconds)
+        print(f"[SFXPlan] cues={len(planned)} "
+              f"duration={float(duration_seconds):.0f}s "
+              f"reasons={reasons}")
+    return planned
 
 
 # ── 合理性 (i) 音效音樂×情緒（2026-12-26 早上審計）──────────────────
@@ -491,7 +502,8 @@ def sfx_plan_reasons(cues, duration_seconds):
 
 def build_mix_voice_command(speech_path, output_path, transition_times, *, audio_folder=None,
                             speech_duration=None, outro_tail_seconds=3.0, outro_tail_gain=1.41,
-                            audio_codec=None):
+                            audio_codec=None, line="", history=None,
+                            seed_text=""):
     """建立人聲、環境墊音與多層次分類音效的 FFmpeg 混音指令。
 
     片尾墊音（2026-12-13 修復結尾 8 個視窗 <−35 dBFS）：口播結束後墊音
@@ -501,7 +513,8 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
     無損 WAV（Shorts 混音後要再進 mux，避開 MP3 編碼延遲／padding 造成
     的字幕時鐘偏移；2026-12-13 Daily Shorts 靜音修復）。
     """
-    bank = ensure_sfx_bank(folder=audio_folder)
+    bank = ensure_sfx_bank(folder=audio_folder, line=line,
+                           history=history, seed_text=seed_text)
     legacy_custom = os.path.exists(os.path.join(audio_folder or os.path.join("assets", "audio"), "custom_sfx.mp3"))
     default_kind = "transition" if legacy_custom else "whoosh"
     cues = normalize_sfx_cues(transition_times, default_kind=default_kind)
@@ -614,7 +627,8 @@ def build_mix_voice_command(speech_path, output_path, transition_times, *, audio
 
 
 def mix_voice_with_bed(speech_path, output_path, transition_times, *, outro_tail_seconds=3.0,
-                       audio_codec=None, audio_folder=None):
+                       audio_codec=None, audio_folder=None, line="",
+                       history=None, seed_text=""):
     """人聲維持原音量；墊音以 -12 dB 混入並用人聲側鏈 ducking：
     停頓處約 -35 dBFS、清楚可聞，口播時自動壓低不搶人聲；
     再依節拍混入多層次轉場／重點／衝擊音效。
@@ -626,6 +640,7 @@ def mix_voice_with_bed(speech_path, output_path, transition_times, *, outro_tail
     command, cues = build_mix_voice_command(
         speech_path, output_path, transition_times,
         outro_tail_seconds=outro_tail_seconds, audio_codec=audio_codec,
+        line=line, history=history, seed_text=seed_text,
         audio_folder=audio_folder,
     )
     subprocess.run(command, check=True)
@@ -1790,3 +1805,4 @@ def audit_audio_qa(path, *, subtitle_path=None, duration_seconds=None,
         "manual_review_required": [] if manual_review_completed else list(MANUAL_AUDIO_REVIEW),
         "manual_listen_status": "completed" if manual_review_completed else "pending",
     }
+
