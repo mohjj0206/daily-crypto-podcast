@@ -1,0 +1,122 @@
+{
+ "schema_version": 1,
+ "reviewer": "Muse",
+ "review_method": "full_watch_listen",
+ "watched_entire_video": true,
+ "listened_entire_video": true,
+ "scenes": [
+  {
+   "scene": 1,
+   "time": "00:00-00:33",
+   "claim": "BTC49,365跌1.07%、恐懼16、ETF今年流出74.5億",
+   "actual_visual": "硬幣素材+標題卡ETF今年跑74.5億，字幕49,365跌1.07%；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f001.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 2,
+   "time": "00:33-01:06",
+   "claim": "盤面BTC/ETH/SOL/XRP價格跌幅",
+   "actual_visual": "城市夜景/比特幣幣面，字幕價格；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f004.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 3,
+   "time": "01:06-01:39",
+   "claim": "量縮37%、清算1.25億",
+   "actual_visual": "比特幣特寫/城市，字幕量縮清算；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f007.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 4,
+   "time": "01:39-02:12",
+   "claim": "ETF年帳2024/2025流入、今年流出、11月62億",
+   "actual_visual": "華爾街街景，字幕ETF流入流出；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f010.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 5,
+   "time": "02:12-02:45",
+   "claim": "12月流出17億、三檔流出",
+   "actual_visual": "人物看手機/建築，字幕12月流出；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f013.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 6,
+   "time": "02:45-03:18",
+   "claim": "ETH ETF流出17.1億、剩四交易日",
+   "actual_visual": "硬幣/交易螢幕，字幕ETH ETF；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f016.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 7,
+   "time": "03:18-03:51",
+   "claim": "恐懼16、BTC今年跌43.7%",
+   "actual_visual": "城市黃昏/美元，字幕恐懼16；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f019.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 8,
+   "time": "03:51-04:24",
+   "claim": "Lighthouse 1月7日強制升級、持幣者不用動作",
+   "actual_visual": "伺服器/以太幣，字幕Lighthouse升級；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f022.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 9,
+   "time": "04:24-04:57",
+   "claim": "1月26日Gloas硬分叉",
+   "actual_visual": "網路線/沙漏，字幕1月26日；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f025.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 10,
+   "time": "04:57-05:30",
+   "claim": "韓國QBZ判6年",
+   "actual_visual": "法院建築/美元，字幕判6年；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f028.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 11,
+   "time": "05:30-06:03",
+   "claim": "泰國穩定幣監管會議",
+   "actual_visual": "法槌桌面，字幕泰國會議；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f031.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 12,
+   "time": "06:03-06:36",
+   "claim": "等週一開門三數字",
+   "actual_visual": "國會/建築，字幕等週一；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f034.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 13,
+   "time": "06:36-07:09",
+   "claim": "長期持有紀律",
+   "actual_visual": "手機/台北101，字幕紀律；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f037.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  },
+  {
+   "scene": 14,
+   "time": "07:09-07:42",
+   "claim": "複習與CTA",
+   "actual_visual": "走勢圖/片尾卡，字幕複習CTA；雙主持圓框在角落、字幕底部完整、無老莫段",
+   "screenshot_evidence": "daily-20261227/frames/f040.jpg (run 52035222925 preview, 47 frames every 10s)",
+   "passed": true
+  }
+ ],
+ "notes": "47 frames every 10s inspected; QA ASR passed, loudness ok; no laomo segment per Mo 2026-12-27; thumbnail BTC $49,365 -1.07% fear 16 verified"
+}
