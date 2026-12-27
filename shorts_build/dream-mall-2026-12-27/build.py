@@ -50,7 +50,7 @@ def wrap(text, width=15):
     return "\n".join(parts[:3])
 
 os.makedirs(os.path.join(BASE, "work"), exist_ok=True)
-crop_top = {10: 0.20, 14: 0.25}  # segment idx: clip3, clip9 (avoid clear real faces at top)
+crop_top = {10: 0.20}  # segment idx: clip3, clip9 (avoid clear real faces at top)
 parts = []
 timeline = []
 t = 0.0
