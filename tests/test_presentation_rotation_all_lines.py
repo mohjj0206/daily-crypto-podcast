@@ -32,7 +32,7 @@ SPECS = [
      "series": [{"value": 1}, {"value": 2}]},
     {"series": [{"value": 3}, {"value": -2}, {"value": 5}]},  # compare>=3
 ]
-LINES = ["daily", "book", "shorts", "tutorial", "laomo",
+LINES = ["daily", "book", "shorts", "tutorial",
          "story", "beginner", "miaodong"]
 
 

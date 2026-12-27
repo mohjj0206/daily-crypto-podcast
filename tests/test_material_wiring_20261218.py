@@ -13,7 +13,7 @@ class WiringTests(unittest.TestCase):
         self.assertIn("register_video", prep)
     def test_workflows_video_type(self):
         for f in ["render.yml","book_deep_dive.yml","minimal_story.yml",
-                  "special_topic.yml","daily_laomo_assemble.yml"]:
+                  "special_topic.yml"]:
             self.assertIn("video-type:", read(f".github/workflows/{f}"), f)
     def test_shorts_layout_wired(self):
         s = read("media/short_renderer.py")

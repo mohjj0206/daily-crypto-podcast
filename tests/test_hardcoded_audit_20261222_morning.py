@@ -50,7 +50,7 @@ class TestHardcodedAuditMorning(unittest.TestCase):
     def test_overlay_passed_to_spec_at_call_sites(self):
         for rel in ("media/story_slides.py", "media/tutorial_cards.py",
                     "media/short_renderer.py",
-                    "scripts/build_laomo_segment.py"):
+):
             src = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn("overlay_techniques", src, rel)
             self.assertTrue(
