@@ -1,0 +1,19 @@
+[舊產物閘門] 日常生活 Shorts 產出時間 2026-12-27T10:00:36+00:00（戳記），通過。
+日常生活 Shorts 已上傳，YouTube 仍在處理：AimkUI_ZXoI uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+日常生活 Shorts 已上傳，YouTube 仍在處理：AimkUI_ZXoI uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+日常生活 Shorts 已上傳，YouTube 仍在處理：AimkUI_ZXoI uploadStatus=uploaded processingStatus=processing ；269 秒後再確認。
+日常生活 Shorts 已上傳，YouTube 仍在處理：AimkUI_ZXoI uploadStatus=uploaded processingStatus=processing ；254 秒後再確認。
+日常生活 Shorts 已完成 YouTube 處理：AimkUI_ZXoI uploadStatus=processed processingStatus=succeeded
+NEW_VIDEO_ID AimkUI_ZXoI
+https://youtube.com/shorts/AimkUI_ZXoI
+THUMBNAIL_SET
+PLAYLIST_BEFORE [["帶兔兔去花海散步 🌸", "CC-43t9AX5Y"], ["偶爾離開幣圈的日常生活｜週末不看盤，逛橋頭糖藝文化節", "Rq9ooZVp5Wo"], ["Deleted video", "wYtWfBZA1iQ"], ["衛武營聖誕市集散步｜偶爾離開幣圈的日常生活", "1p8T9oxdF0A"], ["偶爾離開幣圈！夢時代八樓動漫展，獵人滑鼠墊自己買的 #日常生活 #獵人 #夢時代", "Rw2iV2iKp2g"]]
+PLAYLIST_ADDED AimkUI_ZXoI
+OLD_CANDIDATES [["偶爾離開幣圈！夢時代八樓動漫展，獵人滑鼠墊自己買的 #日常生活 #獵人 #夢時代", "Rw2iV2iKp2g"]]
+DELETED_OLD Rw2iV2iKp2g 偶爾離開幣圈！夢時代八樓動漫展，獵人滑鼠墊自己買的 #日常生活 #獵人 #夢時代
+PLAYLIST_AFTER [["帶兔兔去花海散步 🌸", "CC-43t9AX5Y"], ["偶爾離開幣圈的日常生活｜週末不看盤，逛橋頭糖藝文化節", "Rq9ooZVp5Wo"], ["Deleted video", "wYtWfBZA1iQ"], ["衛武營聖誕市集散步｜偶爾離開幣圈的日常生活", "1p8T9oxdF0A"], ["Deleted video", "Rw2iV2iKp2g"], ["錢包瑟瑟發抖！夢時代八樓動漫展，買了獵人滑鼠墊 #Shorts", "AimkUI_ZXoI"]]
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/dream-mall-2026-12-27/publish.py", line 50, in <module>
+    assert d["video_id"] not in [v for _, v in after], "old still in playlist"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: old still in playlist
