@@ -1,0 +1,36 @@
+name: Publish Dream Mall Daily-life Shorts 2026-12-27
+on:
+  push:
+    branches: [shorts/dream-mall-2026-12-27]
+    paths: ['shorts_build/dream-mall-2026-12-27/upload_trigger.txt']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/dream-mall-2026-12-27
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Upload public, playlist, delete old
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python shorts_build/dream-mall-2026-12-27/publish.py 2>&1 | tee shorts_build/dream-mall-2026-12-27/upload.log
+      - name: Commit upload result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shorts_build/dream-mall-2026-12-27/upload.log shorts_build/dream-mall-2026-12-27/upload_result.json 2>/dev/null || true
+          git commit -m "Dream Mall Shorts publish result" || echo nothing
+          git push origin shorts/dream-mall-2026-12-27
