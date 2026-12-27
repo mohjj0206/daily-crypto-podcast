@@ -55,7 +55,8 @@ def convert(cache, series=None, material_scenes=18):
     items, n = [], 0
     for si, slide in enumerate(slides):
         vis = visual[si] if si < len(visual) else {}
-        cards = [[ln.strip()[:28], ""] for ln in str(vis.get("body", "")).splitlines() if ln.strip()]
+        # never slice card text: truncated numbers on cards (2026-12-28 review)
+        cards = [[ln.strip(), ""] for ln in str(vis.get("body", "")).splitlines() if ln.strip()]
         for speaker, text in slide:
             flags = {}
             for marker, flag in MARKERS.items():
