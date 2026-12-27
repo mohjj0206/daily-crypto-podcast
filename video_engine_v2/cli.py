@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Formalized CLI for 幣圈報報 30fps Video Production Engine v2 (+ optional Laomo & 9:16 Shorts)."""
+"""Formalized CLI for 幣圈報報 30fps Video Production Engine v2 (+ 9:16 Shorts)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ def main() -> None:
     parser.add_argument("--out", required=True, help="Output MP4 path")
     parser.add_argument("--work-dir", default=None, help="Optional intermediate work directory")
     parser.add_argument("--contact-sheet", default=None, help="Optional 16-tile contact sheet JPG output path")
-    parser.add_argument("--laomo-mp4", default=None, help="Optional pre-rendered Laomo analysis MP4 spliced right before fixed outro")
     parser.add_argument("--shorts-out", default=None, help="Optional companion 9:16 Shorts MP4 output path")
     parser.add_argument("--shorts-contact-sheet", default=None, help="Optional companion Shorts contact sheet JPG path")
     parser.add_argument("--repo-root", default=None, help="Repository root path (auto-detected by default)")
@@ -30,7 +29,6 @@ def main() -> None:
         out_mp4=out_path,
         work_dir=work_dir,
         contact_sheet_path=Path(args.contact_sheet) if args.contact_sheet else None,
-        laomo_mp4=Path(args.laomo_mp4) if args.laomo_mp4 else None,
         repo_root=Path(args.repo_root) if args.repo_root else None,
     )
 

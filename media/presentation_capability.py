@@ -71,16 +71,6 @@ LINE_TECHNIQUES: dict[str, tuple[str, ...]] = {
         "section_title", "countdown_card", "heatmap_tiles",
         "mini_bars_array", "price_change", "index_gauge",
     ),
-    # 老莫電視卡：螢幕區約 1200x700，數據幕用圖表/儀表/排行
-    "laomo": (
-        "line_trend", "candlestick", "column_compare", "bar_compare",
-        "share_bar", "donut_share", "ranking_list", "heatmap_tiles",
-        "vs_cards", "progress_ring", "milestone_steps", "flow_arrows",
-        "timeline_events", "gauge_arc", "index_gauge", "price_change",
-        "bignum_cards", "waterfall", "funnel", "thermometer",
-        "number_impact", "headline_card", "checklist_card",
-        "mini_bars_array", "area_stack",
-    ),
     # 專題/Mini Story：與 story 同引擎，子集同 book 再加文字卡
     "story": (
         "line_trend", "candlestick", "column_compare", "bar_compare",
@@ -260,11 +250,11 @@ def choose_for_line(line: str, spec: dict, history=None,
                              _PROCESS_USED.get(line) or []
                              if c.endswith("/overlay")]
             # 資格 context 依產線帶入（2026-12-22 早上審計 C4/B附帶）：
-            # shorts 直式才選得到 9:16 框、laomo 才選得到老莫技巧；
+            # shorts 直式才選得到 9:16 框；老莫分析已移除（Mo 2026-12-27）；
             # scene text 用 spec 真實標題/旁白，不再寫死空字串假情境。
             _ctx = {"is_vertical": line == "shorts",
-                    "is_laomo": line == "laomo",
-                    "dual_host": line not in ("laomo", "tutorial",
+                    "is_laomo": False,
+                    "dual_host": line not in ("tutorial",
                                               "miaodong")}
             _overlay = choose_overlay_techniques(
                 history or [], count=1,

@@ -46,7 +46,7 @@ def _choose(line):
 
 
 @pytest.mark.parametrize(
-    "line", ["story", "book", "shorts", "laomo", "tutorial"])
+    "line", ["story", "book", "shorts", "tutorial"])
 def test_completion_record_then_next_episode_avoids(
         tmp_path, monkeypatch, line):
     path = _history_file(tmp_path, monkeypatch, line)
@@ -95,21 +95,6 @@ def test_record_flag_overrides_for_book_subprocess(tmp_path, monkeypatch):
     reset_line_episode("book")
 
 
-def test_explicit_combos_merged_for_laomo_script_cards(
-        tmp_path, monkeypatch):
-    # 老莫劇本明寫 technique 不經 choose_for_line，補傳 combos
-    # 必須與自動選型一起進歷史。
-    path = _history_file(tmp_path, monkeypatch, "laomo")
-    reset_line_episode("laomo")
-    pick = choose_for_line("laomo", SPEC)
-    record_line_episode_best_effort(
-        "laomo", "laomo-ep1", combos=["gauge_arc/full"], is_test=False)
-    saved = json.loads(path.read_text(encoding="utf-8"))
-    assert pick["combo"] in saved[-1]["combos"]
-    assert "gauge_arc/full" in saved[-1]["combos"]
-    reset_line_episode("laomo")
-
-
 def test_same_key_replaces_different_keys_accumulate(
         tmp_path, monkeypatch):
     # 同集重做（同 key）取代；Shorts 一天多支（不同 key）累積。
@@ -154,7 +139,6 @@ def test_completion_points_wired_in_source():
     expectations = {
         "media/short_renderer.py": 'record_line_episode_best_effort(\n        "shorts"',
         "build_minimal_story.py": "record_line_episode_best_effort(",
-        "scripts/build_laomo_segment.py": 'record_line_episode_best_effort(\n        "laomo"',
         "media/tutorial_episode.py": 'record_line_episode_best_effort(\n        "tutorial"',
         "media/shorts_info_card.py": "def record_info_card_episode",
     }
@@ -168,13 +152,8 @@ def test_completion_points_wired_in_source():
                    "RECORD_PRESENTATION_HISTORY",
                    "PRESENTATION_HISTORY_EPISODE_KEY"):
         assert needle in book, f"book_deep_dive 缺 {needle}"
-    # workflow 跨 run 保存：好書與老莫都要 persist（prepare 已還原
+    # workflow 跨 run 保存：好書要 persist（prepare 已還原
     # 全套歷史檔，缺 persist 寫入會隨 runner 消失）
-    for rel in (".github/workflows/book_deep_dive.yml",
-                ".github/workflows/daily_laomo_assemble.yml"):
+    for rel in (".github/workflows/book_deep_dive.yml",):
         wf = open(os.path.join(ROOT, rel), encoding="utf-8").read()
         assert "persist-production-media" in wf, f"{rel} 缺 persist"
-    laomo_wf = open(os.path.join(
-        ROOT, ".github/workflows/daily_laomo_assemble.yml"),
-        encoding="utf-8").read()
-    assert "prepare-production-environment" in laomo_wf

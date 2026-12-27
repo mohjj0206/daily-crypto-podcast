@@ -44,18 +44,12 @@ OPENING_TRANSITION_RULE = (
 )
 
 HANDOFF_RULE = (
-    "段落交接（Mo 2026-12-16 15:50/16:03）：所有交接點台詞＋節奏＋"
-    "畫面都要平滑，不可硬切。片頭結束管線自動插入主持接話平滑進"
-    "簡報（例：「好，回到今天的數字」）。老莫非常駐、不是每集都有："
-    "只有幣價劇烈震盪（大漲大跌）或市場爭議分歧點（熊市底部到了沒、"
-    "牛市頂部到了沒等）才加入老莫分析，觸發由程式判定（單日漲跌幅、"
-    "恐懼貪婪極端值、ETF大額流向、大額爆倉）加編輯判斷為輔；位置放"
-    "影片最後面：正片結束→老莫分析→固定片尾→結束，分析完直接接"
-    "片尾，老莫下次見在此成立。正片結束台詞依後面有無老莫決定："
-    "有老莫時貓狗用交棒句（「最後，請老莫來看一下」），無老莫時"
-    "正常收束進片尾。告別句（下次見／今天就到這裡等）只准真正"
-    "片尾，段落中間禁止。交接台詞管線依當集主題輪替自動插入，"
-    "劇本作者不需自己寫。"
+    "段落交接（Mo 2026-12-16；老莫分析 Mo 2026-12-27 移除）：所有交接點"
+    "台詞＋節奏＋畫面都要平滑，不可硬切。片頭結束管線自動插入主持接話"
+    "平滑進簡報（例：「好，回到今天的數字」）。全節目以太喵×比特汪"
+    "正常播報，正片結束正常收束進固定片尾。告別句（下次見／今天就到"
+    "這裡等）只准真正片尾，段落中間禁止。交接台詞管線依當集主題輪替"
+    "自動插入，劇本作者不需自己寫。"
 )
 
 FINAL_ONLY_PHRASES = (
@@ -129,7 +123,7 @@ def check_hook_formula(hook_text):
 
 
 BEGINNER_FRIENDLY_RULE = (
-    "新手友善（Mo 2026-12-16 18:57、18:59 糾正，全頻道含老莫）："
+    "新手友善（Mo 2026-12-16 18:57、18:59 糾正，全頻道）："
     "頻道不是只做給懂專有名詞的人，但要解釋的只有有數值範圍的"
     "專有指標（MVRV、MVRV Z-Score、恐懼貪婪指數、NUPL 等）："
     "首次出現必須講判讀區間＋現在落在哪（例：「恐懼貪婪指數 6，"
@@ -304,17 +298,52 @@ JOKE_FLAVOR_RULE = (
     "冷笑話要冷得好笑，講完停頓不解釋笑點（deadpan）；梗必須扣主題，"
     "不硬塞、不連續堆疊，嚴肅風險段落不講笑話。同一梗不重複用，"
     "優先從笑話梗庫（scripts/joke_bank.json）挑未用過的梗改寫扣主題。"
-    "計數標記（內部用，觀眾看不到）：每處鬥嘴在該段最後一句句尾加 "
-    "[[鬥嘴]]，冷笑話句尾加 [[冷笑話]]，單人線笑話梗句尾加 [[笑話梗]]；"
+    "計數標記（內部用，觀眾看不到）：每處鬥嘴必須是雙主持一來一往，"
+    "標記加在第二位主持接梗短句的句尾 [[鬥嘴]]（閘門檢查丟梗與"
+    "接梗兩句主持不同且各不超過 50 字，單人比喻句加標記不計數）；冷笑話句尾加 "
+    "[[冷笑話]]，單人線笑話梗句尾加 [[笑話梗]]；"
     "標記會在進字幕與配音前自動剝除，缺標記視同沒寫，劇本會被閘門"
     "擋下重寫。標記詞本身（鬥嘴、冷笑話、笑話梗、逗哏、捧哏）"
     "不得寫進台詞內容。"
 )
 
 
+
+
+def _banter_exchange_count(body):
+    """鬥嘴只計雙主持短句接話：標記句與前一句不同主持、兩句皆短。
+
+    2026-12-27 早上審計證據：今日日報 4 處 [[鬥嘴]] 全是比特汪單人
+    比喻句、前一句是以太喵長段播報、下一句直接換話題，標記計數
+    閘門照樣通過——標記充數不是鬥嘴。交替播報下「三句內男女都
+    出現」永遠成立，故要求丟梗與接梗都是短句（各 <=50 字）且
+    主持不同；語意品質仍靠逐幕審查。
+    """
+    turns = []  # (gender, spoken_len, marker_count)
+    for line in body.splitlines():
+        m = re.match(r"\s*(男|女|比特汪|以太喵)\s*[：:]", line)
+        if not m:
+            continue
+        spoken = line[m.end():].replace(JOKE_MARKERS["banter"], "")
+        turns.append((
+            "male" if m.group(1) in ("男", "比特汪") else "female",
+            len(spoken.strip()),
+            line.count(JOKE_MARKERS["banter"])))
+    valid = 0
+    for idx, (gender, length, markers) in enumerate(turns):
+        if not markers or idx == 0:
+            continue
+        prev_gender, prev_len, _ = turns[idx - 1]
+        if prev_gender != gender and length <= 50 and prev_len <= 50:
+            valid += markers
+    return valid
+
+
 def count_joke_flavor(text):
     body = str(text or "")
-    return {k: body.count(m) for k, m in JOKE_MARKERS.items()}
+    counts = {k: body.count(m) for k, m in JOKE_MARKERS.items()}
+    counts["banter"] = _banter_exchange_count(body)
+    return counts
 
 
 def check_joke_flavor(text, *, line="daily"):
@@ -328,8 +357,10 @@ def check_joke_flavor(text, *, line="daily"):
         "笑話梗不足（" + line + "）："
         + "、".join(f"{labels[k]}缺 {n} 處" for k, n in missing.items())
         + "，擋下重寫劇本")
+    raw_banter = str(text or "").count(JOKE_MARKERS["banter"])
     return {"ok": not missing, "line": line, "counts": counts,
-            "required": req, "missing": missing, "reason": reason}
+            "required": req, "missing": missing, "reason": reason,
+            "invalid_banter_markers": raw_banter - counts["banter"]}
 
 
 def strip_joke_markers(text):
@@ -338,3 +369,4 @@ def strip_joke_markers(text):
     for m in JOKE_MARKERS.values():
         body = body.replace(m, "")
     return body
+

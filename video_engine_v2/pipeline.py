@@ -255,7 +255,6 @@ def run_episode(
     out_mp4: str | Path,
     work_dir: str | Path | None = None,
     contact_sheet_path: str | Path | None = None,
-    laomo_mp4: str | Path | None = None,
     repo_root: str | Path | None = None,
 ) -> dict[str, Any]:
     repo = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent
@@ -436,20 +435,6 @@ def run_episode(
         ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-c", "copy", str(concat_mp4)],
         check=True,
     )
-
-    # Optional Laomo analysis splice: insert cleanly right before channel_outro if provided
-    if laomo_mp4 and Path(laomo_mp4).exists():
-        laomo_src = Path(laomo_mp4)
-        # Re-encode to matching 1080p30 + 48kHz stereo so concat is seamless
-        laomo_norm = wdir / "laomo_norm.mp4"
-        subprocess.run([
-            "ffmpeg", "-y", "-v", "error", "-i", str(laomo_src),
-            "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setsar=1",
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=8",
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-ac", "2",
-            str(laomo_norm),
-        ], check=True)
 
     # Final mux + ASS subtitle burn-in
     ass_escaped = str(ass_path.resolve()).replace(":", "\\:")

@@ -194,8 +194,12 @@ class TitleConsistencyTests(unittest.TestCase):
         )
         self.assertTrue(overpromised["publish_blocked"])
         self.assertTrue(any("必定創新高" in reason for reason in overpromised["block_reasons"]))
+        banter = ("\n男：汪，熟客先退卡？\n女：喵，退卡還說下次一定。[[鬥嘴]]"
+                  "\n男：汪，下次一定最貴？\n女：喵，貴在真的有下次。[[鬥嘴]]"
+                  "\n女：喵，市場在放假？\n男：汪，清算可沒放假。[[鬥嘴]]"
+                  "\n男：獎金未發帳單先到。[[冷笑話]]")
         clean = build_packaging_check("比特幣暴跌，ETF資金流出",
-            script + "[[鬥嘴]][[鬥嘴]][[鬥嘴]][[冷笑話]]")
+            script + banter)
         self.assertFalse(clean["publish_blocked"])
 
 
@@ -273,3 +277,4 @@ class RenderWorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

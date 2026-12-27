@@ -27,7 +27,7 @@ SPEC = {
 def test_all_lines_have_technique_capability():
     report = capability_report()
     assert set(report) == {"daily", "book", "shorts", "tutorial",
-                           "laomo", "story"}
+                           "story"}
     assert report["daily"]["count"] == 34 == len(ALL_TECHNIQUES)
     for line, info in report.items():
         assert info["count"] >= 20, line
@@ -106,40 +106,11 @@ def test_count_up_text_formats_and_final_exact():
     assert "43,716" in mid and "2.6%" in mid
 
 
-def test_laomo_card_count_up_and_technique():
-    from scripts.build_laomo_segment import normalize_spec, screen_card_image
-    plan = normalize_spec({
-        "lines": [{"text": "看數據。下次見", "card": 0}],
-        "screen_cards": [{
-            "title": "資金流向", "technique": "bar_compare",
-            "spec": SPEC,
-            "lines": [{"text": "交易所流出 12,345 顆", "color": "green"}],
-            "highlight": 0}]})
-    card = plan["screen_cards"][0]
-    early = screen_card_image(card, reveal=0.25)
-    late = screen_card_image(card, reveal=1.0)
-    assert early.size == late.size == (1200, 700)
-    assert list(early.getdata()) != list(late.getdata())
-    try:
-        normalize_spec({
-            "lines": [{"text": "x。下次見", "card": 0}],
-            "screen_cards": [{"title": "t", "technique": "scatter",
-                              "lines": []}]})
-        raise AssertionError("子集外技巧應被擋")
-    except ValueError:
-        pass
-
-
 def test_sample_scripts_marked_sample_only():
-    for rel in ("assets/laomo/build_sample_v6.py",
-                "assets/laomo/build_sample_v7.py",
-                "scripts/tts_voice_audition.py",
+    for rel in ("scripts/tts_voice_audition.py",
                 "scripts/revideo_smoke_test.py"):
         assert "SAMPLE_ONLY = True" in (ROOT / rel).read_text(
             encoding="utf-8"), rel
-    assert "SAMPLE-ONLY" in (
-        ROOT / ".github/workflows/laomo_sample.yml").read_text(
-            encoding="utf-8")
 
 
 # --- 元素分類一紅兩黃回歸（Mo 2026-12-16 18:50）---

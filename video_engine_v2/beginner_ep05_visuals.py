@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from .series_studio_renderers import draw_fitted_text_box
 
 W,H=1920,1080
 BG=(12,16,26); CARD=(22,30,48); ORANGE=(242,153,74); YELLOW=(250,204,21)
@@ -119,7 +120,7 @@ def render_ui_callout(beat,img_path,t,dur,font_path):
         for i,pt in enumerate(points[:3]):
             xx=80+i*(bw+30)
             d.rounded_rectangle([xx,790,xx+bw,862],16,fill=CARD,outline=ORANGE,width=3)
-            d.text((xx+bw//2,826),pt,font=_font(font_path,34),fill=WHITE,anchor="mm")
+            draw_fitted_text_box(d,(xx+14,794,xx+bw-14,858),pt,font_path,fill=WHITE,start_size=28,min_size=16,max_lines=2)
     return np.asarray(img)
 
 def render_laomo(beat,frame_np,t,dur,font_path):
@@ -134,7 +135,7 @@ def render_laomo(beat,frame_np,t,dur,font_path):
         d.rounded_rectangle([940,y,1856,y+96],18,fill=(52,42,16) if on else CARD,outline=YELLOW if on else (70,80,105),width=5 if on else 3)
         if done: _check(d,990,y+48,22)
         else: d.text((990,y+48),str(i+1),font=_font(font_path,38),fill=YELLOW if on else MUTED,anchor="mm")
-        d.text((1040,y+48),b,font=_font(font_path,40),fill=WHITE if on or done else MUTED,anchor="lm")
+        draw_fitted_text_box(d,(1036,y+8,1842,y+88),b,font_path,fill=WHITE if on or done else MUTED,start_size=34,min_size=18,max_lines=2)
     return np.asarray(img)
 
 def render_checklist(beat,t,dur,font_path):
@@ -146,5 +147,5 @@ def render_checklist(beat,t,dur,font_path):
         d.rounded_rectangle([160,y,W-160,y+112],20,fill=(20,52,36) if on else CARD,outline=GREEN if on or done else (70,80,105),width=5 if on else 3)
         if done or (on and p>0.6): _check(d,240,y+56,30)
         else: d.ellipse([210,y+26,270,y+86],outline=MUTED,width=5)
-        d.text((320,y+56),it,font=_font(font_path,46),fill=WHITE if on or done else MUTED,anchor="lm")
+        draw_fitted_text_box(d,(312,y+10,W-180,y+102),it,font_path,fill=WHITE if on or done else MUTED,start_size=40,min_size=20,max_lines=2)
     return np.asarray(img)

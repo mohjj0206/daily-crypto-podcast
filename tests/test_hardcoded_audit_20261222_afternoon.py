@@ -1,5 +1,5 @@
 """2026-12-22 下午寫死審計迴歸：hint 跨 kind 驚艷池、訂閱 CTA
-生產接線、老莫 publish workflow 逐集寫死標題/說明/縮圖。"""
+生產接線。"""
 import pathlib
 import unittest
 
@@ -57,17 +57,6 @@ class TestSubscribeCtaWiring(unittest.TestCase):
         src = (ROOT / "script_writer.py").read_text(encoding="utf-8")
         self.assertIn("check_subscribe_cta(full_script)", src)
         self.assertIn('"subscribe_cta": subscribe_cta', src)
-
-
-class TestLaomoPublishWorkflowInputs(unittest.TestCase):
-    def test_no_hardcoded_episode_copy(self):
-        src = (ROOT / ".github/workflows/publish_daily_laomo.yml"
-               ).read_text(encoding="utf-8")
-        self.assertNotIn("2026年12月16日", src)
-        self.assertNotIn("六成比特幣在虧損", src)
-        for key in ("main_title", "shorts_title", "main_description",
-                    "thumb_path"):
-            self.assertIn(f"inputs.{key}", src)
 
 
 if __name__ == "__main__":

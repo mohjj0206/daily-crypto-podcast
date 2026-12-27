@@ -1354,6 +1354,18 @@ def plan_episode(segments: list[dict], library: Library | None, *,
         scene["presentation"] = None
         scene["presentation_spec"] = None
 
+    # cards_disabled 已把 chart/bignum 全轉素材幕，約束5的連續卡
+    # violation 若最終已無連續卡幕即為過時紀錄，清除避免誤擋公開。
+    _still_card_run = False
+    _run = 0
+    for _sc in scenes:
+        _run = _run + 1 if _sc["scene_type"] in ("chart", "bignum") else 0
+        if _run >= 2:
+            _still_card_run = True
+    if not _still_card_run:
+        violations = [v for v in violations
+                      if not v.startswith("consecutive_chart")]
+
     # ---- 約束 7：素材視覺多樣性上限（Mo 2026-12-25）----
     # 任一視覺主體 <=25% 幕、相鄰不重複主體；比特幣圓圖另須
     # 旁白明確講比特幣本身。超標幕逐幕換未用過的多樣素材

@@ -14,6 +14,8 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from .series_studio_renderers import draw_fitted_text_box
+
 W, H = 1920, 1080
 
 
@@ -135,7 +137,7 @@ def render_bep04_max_ui_callout_frame(
             d.rounded_rectangle((rx, cy1, rx + rw, cy1 + 140), radius=20, fill=(20, 28, 44), outline=(56, 189, 248) if idx == 0 else (71, 85, 105), width=3)
             d.rounded_rectangle((rx + 22, cy1 + 36, rx + 90, cy1 + 104), radius=16, fill=(242, 153, 74))
             d.text((rx + 56, cy1 + 70), f"0{idx+1}", font=_font(font_bold, 32), fill=(15, 20, 30), anchor="mm")
-            d.text((rx + 114, cy1 + 48), pt, font=_font(font_bold, 34), fill=(248, 250, 252))
+            draw_fitted_text_box(d, (rx + 112, cy1 + 14, rx + rw - 24, cy1 + 126), pt, font_bold, fill=(248, 250, 252), start_size=32, min_size=18, max_lines=3)
     else:
         box_x1, box_y1, box_x2, box_y2 = 96, 142, 1824, 704
         max_w, max_h = box_x2 - box_x1 - 24, box_y2 - box_y1 - 24
@@ -164,7 +166,7 @@ def render_bep04_max_ui_callout_frame(
                 d.rounded_rectangle((cx, cy, cx + cw, cy + 122), radius=16, fill=(20, 28, 44), outline=(56, 189, 248) if idx == 0 else (242, 153, 74), width=3)
                 d.rounded_rectangle((cx + 16, cy + 32, cx + 74, cy + 90), radius=12, fill=(242, 153, 74))
                 d.text((cx + 45, cy + 61), f"{idx+1}", font=_font(font_bold, 30), fill=(15, 20, 30), anchor="mm")
-                d.text((cx + 92, cy + 42), pt, font=_font(font_bold, 28), fill=(255, 255, 255))
+                draw_fitted_text_box(d, (cx + 88, cy + 12, cx + cw - 18, cy + 110), pt, font_bold, fill=(255, 255, 255), start_size=26, min_size=16, max_lines=3)
 
     return np.asarray(img)
 

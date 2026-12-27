@@ -103,5 +103,35 @@
     "combos": [
       "layout:ranking_stack/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-27T095554",
+    "combos": [
+      "layout:big_number_top/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-27T101357",
+    "combos": [
+      "layout:data_card_bottom/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-27T103112",
+    "combos": [
+      "layout:data_card_center/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-27T104831",
+    "combos": [
+      "layout:vs_split/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-27T110256",
+    "combos": [
+      "layout:ranking_stack/shorts"
+    ]
   }
 ]
