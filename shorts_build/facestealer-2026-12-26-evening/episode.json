@@ -82,7 +82,7 @@
       "visual": "alpenglow_speed",
       "asset": "assets/thumb_expressions/curious.jpg",
       "sfx": "impact",
-      "display": "回流5,500萬美元\n4,490萬拿去還貸",
+      "display": "錢有回來約5,500萬美元\n4,490萬拿去還Kamino貸款",
       "panel": {
         "badge_text": "USDC回流與還債",
         "top": {
@@ -168,7 +168,7 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "whoosh",
-      "display": "個人關聯錢包清空\n公司庫存是另一回事",
+      "display": "別搞混公司庫存\nForward還有847.6萬顆",
       "panel": {
         "left": {
           "heading": "關聯錢包",
