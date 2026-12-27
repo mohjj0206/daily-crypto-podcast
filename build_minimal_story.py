@@ -1892,6 +1892,7 @@ def render_main_story(story, production_core=None):
         story_slide_starts,
         reveal_cues=story_reveal_cues,
         scene_roles=story_scene_roles,
+        duration_seconds=dialogue_end + OUTRO_TOTAL_DURATION,
     )
     mixed = "story_mixed.mp3"
     # Story page clips end at the final TTS boundary; unlike Daily's last slide,

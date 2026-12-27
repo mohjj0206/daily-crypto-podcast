@@ -2400,6 +2400,8 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config, *, dependenci
         reveal_cues=daily_reveal_cues,
         scene_roles=daily_scene_roles,
         reaction_intervals=daily_reactions_for_sfx,
+        duration_seconds=(hook_dur + intro_dur + speech_elapsed
+                          + outro_pause + outro_duration),
     )
 
     # 6–7. Daily 與 Mini Story 共用同一個主片最終合成／驗收核心。
