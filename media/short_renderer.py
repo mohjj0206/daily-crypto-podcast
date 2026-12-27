@@ -1315,13 +1315,18 @@ window.fitShortLayout = () => {{
     # sidechain ducking；混音輸出無損 WAV、長度等於口播（片尾音樂由品牌
     # 片尾另外承接），避開 MP3 編碼延遲造成字幕時鐘偏移。
     # 音效 cue 取 beat 起點（hook／轉場／CTA），與主片轉場音效同一機制。
-    short_bed_path = ensure_sfx_bank()["bgm"]
+    _bgm_seed = "|".join(
+        str(beat.get("text") or beat.get("title") or "")
+        for beat in (short_beats or [])) or "shorts"
+    short_bed_path = ensure_sfx_bank(
+        line="shorts", seed_text=_bgm_seed)["bgm"]
     short_sfx_times = [
         float(beat.get("start_seconds") or 0.0) for beat in (short_beats or [])
     ]
     mix_voice_with_bed(
         "short_audio.wav", "short_audio_bed.wav", short_sfx_times,
         outro_tail_seconds=0.0, audio_codec="pcm_s16le",
+        line="shorts", seed_text=_bgm_seed,
     )
     mux_command = [
         "ffmpeg", "-y", "-i", "short_visual.mp4", "-i", "short_audio_bed.wav",
@@ -1408,3 +1413,4 @@ window.fitShortLayout = () => {{
         combos=[f"layout:{shorts_layout_variant}/shorts"],
         is_test=is_test)
     return "short.mp4"
+

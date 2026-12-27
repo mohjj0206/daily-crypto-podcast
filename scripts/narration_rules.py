@@ -298,17 +298,52 @@ JOKE_FLAVOR_RULE = (
     "冷笑話要冷得好笑，講完停頓不解釋笑點（deadpan）；梗必須扣主題，"
     "不硬塞、不連續堆疊，嚴肅風險段落不講笑話。同一梗不重複用，"
     "優先從笑話梗庫（scripts/joke_bank.json）挑未用過的梗改寫扣主題。"
-    "計數標記（內部用，觀眾看不到）：每處鬥嘴在該段最後一句句尾加 "
-    "[[鬥嘴]]，冷笑話句尾加 [[冷笑話]]，單人線笑話梗句尾加 [[笑話梗]]；"
+    "計數標記（內部用，觀眾看不到）：每處鬥嘴必須是雙主持一來一往，"
+    "標記加在第二位主持接梗短句的句尾 [[鬥嘴]]（閘門檢查丟梗與"
+    "接梗兩句主持不同且各不超過 50 字，單人比喻句加標記不計數）；冷笑話句尾加 "
+    "[[冷笑話]]，單人線笑話梗句尾加 [[笑話梗]]；"
     "標記會在進字幕與配音前自動剝除，缺標記視同沒寫，劇本會被閘門"
     "擋下重寫。標記詞本身（鬥嘴、冷笑話、笑話梗、逗哏、捧哏）"
     "不得寫進台詞內容。"
 )
 
 
+
+
+def _banter_exchange_count(body):
+    """鬥嘴只計雙主持短句接話：標記句與前一句不同主持、兩句皆短。
+
+    2026-12-27 早上審計證據：今日日報 4 處 [[鬥嘴]] 全是比特汪單人
+    比喻句、前一句是以太喵長段播報、下一句直接換話題，標記計數
+    閘門照樣通過——標記充數不是鬥嘴。交替播報下「三句內男女都
+    出現」永遠成立，故要求丟梗與接梗都是短句（各 <=50 字）且
+    主持不同；語意品質仍靠逐幕審查。
+    """
+    turns = []  # (gender, spoken_len, marker_count)
+    for line in body.splitlines():
+        m = re.match(r"\s*(男|女|比特汪|以太喵)\s*[：:]", line)
+        if not m:
+            continue
+        spoken = line[m.end():].replace(JOKE_MARKERS["banter"], "")
+        turns.append((
+            "male" if m.group(1) in ("男", "比特汪") else "female",
+            len(spoken.strip()),
+            line.count(JOKE_MARKERS["banter"])))
+    valid = 0
+    for idx, (gender, length, markers) in enumerate(turns):
+        if not markers or idx == 0:
+            continue
+        prev_gender, prev_len, _ = turns[idx - 1]
+        if prev_gender != gender and length <= 50 and prev_len <= 50:
+            valid += markers
+    return valid
+
+
 def count_joke_flavor(text):
     body = str(text or "")
-    return {k: body.count(m) for k, m in JOKE_MARKERS.items()}
+    counts = {k: body.count(m) for k, m in JOKE_MARKERS.items()}
+    counts["banter"] = _banter_exchange_count(body)
+    return counts
 
 
 def check_joke_flavor(text, *, line="daily"):
@@ -322,8 +357,10 @@ def check_joke_flavor(text, *, line="daily"):
         "笑話梗不足（" + line + "）："
         + "、".join(f"{labels[k]}缺 {n} 處" for k, n in missing.items())
         + "，擋下重寫劇本")
+    raw_banter = str(text or "").count(JOKE_MARKERS["banter"])
     return {"ok": not missing, "line": line, "counts": counts,
-            "required": req, "missing": missing, "reason": reason}
+            "required": req, "missing": missing, "reason": reason,
+            "invalid_banter_markers": raw_banter - counts["banter"]}
 
 
 def strip_joke_markers(text):
@@ -332,3 +369,4 @@ def strip_joke_markers(text):
     for m in JOKE_MARKERS.values():
         body = body.replace(m, "")
     return body
+
