@@ -6,68 +6,68 @@
       "dual",
       "etf_bars",
       0.0,
-      7.18
+      8.47
     ],
     [
       "s2",
       "cat",
       "dual",
       "risks_panel",
-      7.18,
-      7.32
+      8.47,
+      7.8
     ],
     [
       "s3",
       "cat",
       "dual",
-      "paradox_split",
-      14.5,
-      8.63
+      "alpenglow_speed",
+      16.28,
+      10.83
     ],
     [
       "s4",
       "cat",
       "dual",
-      "doubt_card",
-      23.13,
-      5.61
+      "paradox_split",
+      27.1,
+      9.44
     ],
     [
       "s5",
       "cat",
       "dual",
-      "alpenglow_speed",
-      28.74,
-      9.15
+      "doubt_card",
+      36.54,
+      8.39
     ],
     [
       "s6",
       "cat",
       "dual",
-      "risks_panel",
-      37.88,
-      7.94
+      "paradox_split",
+      44.93,
+      7.06
     ],
     [
       "s7",
       "cat",
       "dual",
-      "paradox_split",
-      45.82,
-      6.27
+      "risks_panel",
+      51.99,
+      8.65
     ],
     [
       "s8",
       "cat",
       "dual",
       "cta_ep02",
-      52.09,
-      8.48
+      60.64,
+      8.78
     ]
   ],
   "qa": {
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
-    "duration_sec": 60.57,
+    "duration_sec": 69.42,
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
@@ -81,7 +81,7 @@
     "duplicate_assets": 0,
     "template_source": "v4Rr5apHPCE",
     "fps_ok": true,
-    "static_frame_ratio": 0.2059,
+    "static_frame_ratio": 0.2351,
     "static_frame_ratio_max": 0.25,
     "fps_gate_ok": true,
     "fps_gate": {
@@ -90,9 +90,9 @@
       "fps": 30.0,
       "required_fps": 30,
       "fps_ok": true,
-      "static_frame_ratio": 0.2059,
-      "static_frames": 374,
-      "diff_frames": 1816,
+      "static_frame_ratio": 0.2351,
+      "static_frames": 489,
+      "diff_frames": 2080,
       "static_ratio_max": 0.25,
       "static_diff_threshold": 0.05,
       "reference_static_ratio": 0.17,
@@ -100,15 +100,15 @@
       "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
     },
     "unique_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
       "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/audit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
       "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
     ],
     "unique_sol_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
       "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/audit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg",
       "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
     ],
     "vtuber_clips_used": [
@@ -117,12 +117,16 @@
     ],
     "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/subtitle_evidence.json",
     "subtitle_gate_reasons": [
+      "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.14 < 0.3，疑似貼錯幕／舊字幕殘留",
+      "subtitle_narration_mismatch:scenes4:字幕與旁白對位比例 0.12 < 0.3，疑似貼錯幕／舊字幕殘留",
+      "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.00 < 0.3，疑似貼錯幕／舊字幕殘留",
       "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
     ]
   }
 }

@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 60.57,
+  "duration_seconds": 69.42,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "熟人視訊，竟然是假的！至少五名幣安員工電腦被入侵，其中兩人還是高層。",
-      "subtitle_text": "熟人視訊竟然是假的！幣安5台電腦被入侵",
+      "narration_text": "一天換掉八百零三顆比特幣！巨鯨又換成兩萬四千九百九十一顆以太幣，約三千九百六十四萬美元。",
+      "subtitle_text": "一天換掉803顆比特幣！換成24,991顆以太幣",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 7.179416666666667,
+      "end_seconds": 8.473854166666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "手法叫 FaceStealer：先盜帳號，再用真人錄影開假會議，騙你修聲音、裝更新或貼程式碼。",
-      "subtitle_text": "先盜帳號，再開假會議騙你裝更新或貼程式碼",
+      "narration_text": "鏈上分析師余燼監測，這隻巨鯨一年半前從 HTX 提出比特幣，過去一天經 THORChain 跨鏈換倉。",
+      "subtitle_text": "一年半前從HTX提出經THORChain跨鏈換倉",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 7.179416666666667,
-      "end_seconds": 14.497916666666665,
+      "start_seconds": 8.473854166666666,
+      "end_seconds": 16.276541666666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "臉是真的，連線是假的。受害者被偷錄後，又變成下一場騙局的門面，貓看到雷射筆都不會自己開門。",
-      "subtitle_text": "臉是真的，連線是假的受害者又被拿去騙人",
+      "narration_text": "這不是第一次。十月至今，他累計把六千七百八十三點三顆比特幣，換成二十二萬零七百八十二顆以太幣，約三點九八億美元。",
+      "subtitle_text": "10月至今累計換3.98億美元6,783顆BTC換220,782顆ETH",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 14.497916666666665,
-      "end_seconds": 23.130187499999998,
+      "start_seconds": 16.276541666666667,
+      "end_seconds": 27.103416666666668,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "駭客還用多款美國 AI 寫惡意程式、找錢包、挑下一個最好冒充的人。",
-      "subtitle_text": "AI被拿來寫惡意程式還挑下一個冒充對象",
+      "narration_text": "他的以太幣平均買價一千八百零二美元；今天早上以太幣約一千五百七十八美元，比均價低約百分之十二，他還繼續換。",
+      "subtitle_text": "均價1,802美元買ETH今早約1,578，低約12%",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 23.130187499999998,
-      "end_seconds": 28.736312499999997,
+      "start_seconds": 27.103416666666668,
+      "end_seconds": 36.54052083333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "FBI 指這套手法十八個月偷走逾四億美元，華爾街日報查到逾一千四百名受害者；伺服器最後一週又多五十多人。",
-      "subtitle_text": "FBI：十八個月偷逾四億美元受害者逾一千四百名",
+      "narration_text": "換句話說，一顆比特幣這次換到約三十一顆以太幣。貓把魚乾換成罐頭，也不會一次換三點九八億的。",
+      "subtitle_text": "1顆BTC換約31顆ETH這不是小額試水溫",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 28.736312499999997,
-      "end_seconds": 37.88489583333333,
+      "start_seconds": 36.54052083333333,
+      "end_seconds": 44.929937499999994,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -91,12 +91,12 @@
     },
     {
       "scene": "s6",
-      "narration_text": "幣安說當時已修復，沒證據顯示公司、用戶或員工資產損失；但一台電腦存有機構客戶平台金鑰。",
-      "subtitle_text": "幣安：當時已修復無證據顯示資產損失",
+      "narration_text": "但這只能證明一位大戶持續換倉，不能證明所有資金都看好以太幣，更不能當成買賣訊號。",
+      "subtitle_text": "一位大戶持續換倉不等於所有資金轉向",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 37.88489583333333,
-      "end_seconds": 45.82154166666666,
+      "start_seconds": 44.929937499999994,
+      "end_seconds": 51.992124999999994,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "這跟十月逾六十億美元幣安事件是不同團隊，目前也沒證據顯示前者幫了後者。",
-      "subtitle_text": "十月逾六十億美元是不同團隊沒證據顯示前者幫了後者",
+      "narration_text": "你不知道他的期限和完整成本，跟著巨鯨跳水，水深不深沒人保證。我們還是現貨分批、不開槓桿。",
+      "subtitle_text": "跟單前先想清楚你不知道他的期限與成本",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 45.82154166666666,
-      "end_seconds": 52.09020833333333,
+      "start_seconds": 51.992124999999994,
+      "end_seconds": 60.640895833333325,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -125,12 +125,12 @@
     },
     {
       "scene": "s8",
-      "narration_text": "你會因為視訊裡是熟人就裝更新嗎？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
-      "subtitle_text": "你會因熟人視訊裝更新嗎？留言點題，訂閱跟上",
+      "narration_text": "你會把比特幣換成以太幣，還是抱緊比特幣？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
+      "subtitle_text": "你會換ETH還是抱緊BTC？留言點題，訂閱跟上",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 52.09020833333333,
-      "end_seconds": 60.56679166666666,
+      "start_seconds": 60.640895833333325,
+      "end_seconds": 69.41995833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -145,44 +145,51 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 65,
+      "frame": "frames/t0065.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -192,5 +199,16 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": []
+  "subtitle_gate_reasons": [
+    "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.14 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_narration_mismatch:scenes4:字幕與旁白對位比例 0.12 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.00 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
 }
