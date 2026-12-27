@@ -103,5 +103,11 @@
     "combos": [
       "layout:ranking_stack/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-27T095554",
+    "combos": [
+      "layout:big_number_top/shorts"
+    ]
   }
 ]
