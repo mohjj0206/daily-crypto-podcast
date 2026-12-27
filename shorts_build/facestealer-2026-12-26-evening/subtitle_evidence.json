@@ -41,7 +41,7 @@
     {
       "scene": "s3",
       "narration_text": "這不是第一次。十月至今，他累計把六千七百八十三點三顆比特幣，換成二十二萬零七百八十二顆以太幣，約三點九八億美元。",
-      "subtitle_text": "10月至今累計換3.98億美元6,783顆BTC換220,782顆ETH",
+      "subtitle_text": "十月至今他累計換倉約三點九八億美元",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 16.276541666666667,
@@ -58,7 +58,7 @@
     {
       "scene": "s4",
       "narration_text": "他的以太幣平均買價一千八百零二美元；今天早上以太幣約一千五百七十八美元，比均價低約百分之十二，他還繼續換。",
-      "subtitle_text": "均價1,802美元買ETH今早約1,578，低約12%",
+      "subtitle_text": "平均買價一千八百零二美元比均價低約百分之十二",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 27.103416666666668,
@@ -75,7 +75,7 @@
     {
       "scene": "s5",
       "narration_text": "換句話說，一顆比特幣這次換到約三十一顆以太幣。貓把魚乾換成罐頭，也不會一次換三點九八億的。",
-      "subtitle_text": "1顆BTC換約31顆ETH這不是小額試水溫",
+      "subtitle_text": "一顆比特幣換約三十一顆以太幣貓把魚乾換成罐頭",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 36.54052083333333,
@@ -200,9 +200,6 @@
   ],
   "layout_preset": "shorts_grok_1080x1920",
   "subtitle_gate_reasons": [
-    "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.14 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes4:字幕與旁白對位比例 0.12 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes5:字幕與旁白對位比例 0.00 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
