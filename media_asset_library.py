@@ -364,12 +364,30 @@ def find_assets(query, *, media_type="video", orientation="", limit=50, include_
 
 
 def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_keys=None):
-    """Randomly rotate among relevant cached assets, avoiding repeats within one episode."""
+    """Randomly rotate among relevant cached assets, avoiding repeats within one episode.
+
+    Mo 2026-12-28：14 天冷卻跨集不重用（帳本 recent 硬排除，
+    池子見底才降級放行並 log）；選中即寫回帳本。
+    """
     excluded = set(exclude_keys or [])
-    candidates = [
+    all_candidates = [
         item for item in find_assets(query, media_type=media_type, orientation=orientation, limit=100)
         if item.get("asset_key") not in excluded
     ]
+    candidates = all_candidates
+    try:
+        from media.material_ledger import recent_asset_ids
+        recent = recent_asset_ids()
+        fresh = [i for i in all_candidates
+                 if str(i.get("asset_key")) not in recent
+                 and str(i.get("asset_id") or "") not in recent]
+        if fresh:
+            candidates = fresh
+        elif all_candidates:
+            print("[MaterialLedger] 冷卻池見底，降級放行近期素材"
+                  f"（query={query}）")
+    except Exception as _e:
+        print(f"[MaterialLedger] 冷卻檢查略過：{_e}")
     if not candidates:
         return []
     best_score = candidates[0]["match_score"]
@@ -380,6 +398,13 @@ def pick_assets(query, *, media_type="video", orientation="", count=1, exclude_k
         item["last_used_at"] = _now()
         item["usage_count"] = int(item.get("usage_count") or 0) + 1
         _write_record(item)
+    try:
+        from media.material_ledger import record_usage
+        record_usage([i.get("asset_id") or i.get("asset_key")
+                      for i in selected])
+    except Exception as _e:
+        print(f"[MaterialLedger] 帳本寫回失敗：{_e}")
+        raise
     return selected
 
 
@@ -401,6 +426,8 @@ def mark_asset_used(record):
         record_asset_usage(record.get("asset_id"))
     except Exception:
         pass
+    from media.material_ledger import record_usage
+    record_usage([record.get("asset_id") or record.get("asset_key")])
     _write_record(record)
 
 def prune_library(max_bytes=MAX_LIBRARY_BYTES):

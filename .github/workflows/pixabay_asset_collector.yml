@@ -208,3 +208,12 @@ jobs:
               print("- Commons｜" + str(item.get("title")) + "｜" + str(item.get("license")) + "｜" + str(item.get("source_url")))
           PY
           fi
+      - name: Material library stats (Mo 2026-12-28 sustainability)
+        if: ${{ success() }}
+        run: |
+          python scripts/material_library_stats.py
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/library_stats.json assets/material_usage_ledger.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore(material): library stats + usage ledger [skip ci]"
+          git push || true

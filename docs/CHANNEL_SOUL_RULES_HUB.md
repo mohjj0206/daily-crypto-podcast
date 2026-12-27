@@ -198,3 +198,10 @@
 - 新規則、新技巧、新教訓當天寫入本文件與程式閘門；舊規則被 Mo 新指示覆蓋時，在原處註明覆蓋日期，不默默刪歷史。
 - 本文件與 ~/MEMORY.md、~/AGENTS.md 互為備援；三者衝突時以 Mo 最新指示為準，並同步修正三處。
 - 每次重大調整後回報 Mo 改了什麼；平時自主執行不吵 Mo。
+### 素材線可持續性（Mo 2026-12-28，長期規則）
+- 唯一素材庫：收集庫（Pixabay/Commons 採集）＋ GROK catalog 502 檔，全部影片線（日報/週報 scene_engine、Shorts/長片 broll pick_assets、好書/專題 mark_asset_used、GROK pick_asset）統一取材，不各線自抓自用。
+- 唯一帳本 assets/material_usage_ledger.json：取材即寫回 asset_id+日期+線別；14 天冷卻跨集不重用（池見底降級放行並 log）；帳本未寫回擋交付（material_ledger.assert_recorded）。
+- 分類唯一真相 CANONICAL_CATEGORIES（media/material_ledger.py）；GROUP_MAP 與 planner CATEGORY_TRIGGERS 必須為其子集，測試守衛，收集分類與選材分類不得再分家。
+- 盤點 assets/library_stats.json：採集 run 結束自動輸出總支數/分類/本週新增/帳本量並 commit；Mo 問素材量以此數字回答，不口頭保證。
+- 驗證：tests/test_material_ledger_20261228.py（連跑多集模擬冷卻零重複、閘門擋下、分類對齊、GROK 輪替寫回）進 validate。
+

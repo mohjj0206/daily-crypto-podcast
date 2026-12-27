@@ -621,6 +621,10 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
                                        _used_assets)
         except OSError as _e:
             print(f"[SceneEngine] 素材歷史寫入失敗（不擋片）：{_e}")
+        # Mo 2026-12-28：統一帳本寫回＋閘門，未寫回擋交付
+        from media.material_ledger import assert_recorded, record_usage
+        record_usage(_used_assets, line="daily_weekly", today=today_str)
+        assert_recorded(_used_assets, today=today_str, line="daily_weekly")
     for scene, group in zip(scenes, groups):
         scene["slide"] = group["slide"]
         slide_title = slide_titles[group["slide"] - 1] \
