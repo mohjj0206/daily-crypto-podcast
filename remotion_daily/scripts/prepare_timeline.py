@@ -49,7 +49,8 @@ def main() -> int:
         errors.append("timeline must be a non-empty list or {meta,items,shorts}")
         items = []
     seen_material, banter, joke, cta = {}, 0, 0, 0
-    material_scenes = dynamic = 0
+    material_items = 0
+    shots = {}  # shot id -> material type (distinct shots, not chunks)
     first_narration = next((i for i, it in enumerate(items)
                             if it.get("speaker") in ("cat", "dog")
                             and str(it.get("text", "")).strip()), None)
@@ -71,17 +72,23 @@ def main() -> int:
                 errors.append(f"{it.get('id')}: blacklisted internal term {w}")
         m = it.get("material")
         if m:
-            material_scenes += 1
-            if isinstance(m, dict) and m.get("type") == "video":
-                dynamic += 1
+            material_items += 1
+            if isinstance(m, dict):
+                shots[m.get("shot") or it["id"]] = m.get("type")
         if m:
             mid = m.get("id") if isinstance(m, dict) else m
             if not mid:
                 errors.append(f"{it.get('id')}: material without id")
-            elif mid in seen_material:
-                errors.append(f"duplicate material {mid}: {seen_material[mid]} + {it['id']}")
+            elif mid in seen_material and seen_material[mid] != (
+                    m.get("shot") if isinstance(m, dict) else None):
+                # Same asset in two different shots = reuse, fail. The
+                # same asset across one contiguous shot (materialShotOf
+                # followers) is a single continuous B-roll shot.
+                errors.append(f"duplicate material {mid}: shot "
+                              f"{seen_material[mid]} + {it['id']}")
             else:
-                seen_material[mid] = it["id"]
+                seen_material[mid] = (m.get("shot") if isinstance(m, dict)
+                                      else it["id"])
             if isinstance(m, dict):
                 for k in ("file", "type", "credit_line", "source_url", "license"):
                     if not str(m.get(k, "")).strip():
@@ -99,13 +106,14 @@ def main() -> int:
         if banter < 3: errors.append(f"banter beats {banter} < 3")
         if joke < 1: errors.append(f"jokes {joke} < 1")
         if not 2 <= cta <= 3: errors.append(f"subscribe CTA {cta} not in 2..3")
-        ratio = dynamic / material_scenes if material_scenes else 0.0
+        dynamic = sum(1 for t in shots.values() if t == "video")
+        ratio = dynamic / len(shots) if shots else 0.0
         if ratio < 0.70:
-            errors.append(f"dynamic material {dynamic}/{material_scenes} "
+            errors.append(f"dynamic material {dynamic}/{len(shots)} shots "
                           f"= {ratio:.0%} < 70%")
         narration = sum(1 for i in items if i.get("speaker") in ("cat","dog"))
-        if narration and material_scenes / narration < 0.35:
-            errors.append(f"material coverage {material_scenes}/{narration} "
+        if narration and material_items / narration < 0.35:
+            errors.append(f"material coverage {material_items}/{narration} "
                           "narration scenes < 35% (library unique cap; expand library to raise) (run pick_material.py)")
     errors += check_jokes(items)
     for line in apply_layouts(items):  # 二/四混用 + occlusion auto-switch
@@ -119,7 +127,8 @@ def main() -> int:
                    encoding="utf-8")
     total = sum(float(i["dur"]) for i in items)
     print(f"OK {len(items)} scenes, {total:.1f}s, banter={banter} joke={joke} cta={cta} "
-          f"dynamic={dynamic}/{material_scenes} -> {dst}")
+          f"dynamic={sum(1 for t in shots.values() if t == 'video')}/{len(shots)} shots "
+          f"coverage={material_items} items -> {dst}")
     return 0
 
 if __name__ == "__main__":
