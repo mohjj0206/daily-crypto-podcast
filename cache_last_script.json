@@ -112,8 +112,8 @@
    "kind": "price"
   },
   {
-   "value": 1.07,
-   "entity": "BTC 24小時跌幅約",
+   "value": -1.07,
+   "entity": "BTC24小時漲跌幅約",
    "period": "2026-12-27",
    "published_period": "2026-12-27",
    "source": "Finnhub -1.0678%",
