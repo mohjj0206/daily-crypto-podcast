@@ -131,7 +131,7 @@ const MaterialLayer:React.FC<{item:Item}>=({item})=>{
   {m.type==='video'&&m.frameDir
    ? <Img src={staticFile(m.frameDir+'/'+String(Math.floor(f/3)%(m.frames||1)+1).padStart(3,'0')+'.jpg')} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
    : m.type==='video'
-   ? <Loop durationInFrames={Math.max(30,Math.round((m.dur||10)*FPS))}><OffthreadVideo src={staticFile(m.file)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
+   ? <Loop durationInFrames={Math.max(30,Math.round((m.dur||10)*FPS))}><OffthreadVideo src={staticFile(m.file)} startFrom={Math.round((m.offset||0)*FPS)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
    : <Img src={staticFile(m.file)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
   <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(3,10,24,0.28),rgba(3,10,24,0) 22%,rgba(3,10,24,0) 72%,rgba(3,10,24,0.35))'}}/>
   {(m.credit_line||m.credit)&&<div style={{position:'absolute',bottom:162,left:0,right:0,textAlign:'center',zIndex:5}}><span style={{fontSize:22,color:'rgba(255,255,255,0.9)',background:'rgba(0,0,0,0.4)',padding:'5px 14px',borderRadius:8}}>{m.credit_line||m.credit}</span></div>}
