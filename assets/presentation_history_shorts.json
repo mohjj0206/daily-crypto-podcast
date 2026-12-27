@@ -115,5 +115,17 @@
     "combos": [
       "layout:data_card_bottom/shorts"
     ]
+  },
+  {
+    "date": "shorts-2026-12-27T103112",
+    "combos": [
+      "layout:data_card_center/shorts"
+    ]
+  },
+  {
+    "date": "shorts-2026-12-27T104831",
+    "combos": [
+      "layout:vs_split/shorts"
+    ]
   }
 ]
