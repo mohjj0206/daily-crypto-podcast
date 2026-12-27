@@ -76,14 +76,14 @@ for i, line in enumerate(LINES):
             vf_parts.append(f"setpts={d/sd:.4f}*PTS")
         vf_parts += ["scale=1080:1920:flags=lanczos", "fps=30", draw]
         run(["ffmpeg", "-y", "-v", "error", "-i", src, "-t", f"{d:.3f}", "-vf", ",".join(vf_parts),
-             "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", out])
+             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p", out])
     else:
         big = os.path.join(BASE, "work", "big.txt")
         open(big, "w", encoding="utf-8").write("夢時代八樓\n動漫展逛完了！\n\n偶爾離開幣圈\n的日常生活")
         vf = (f"drawtext=fontfile='{FONT}':textfile='{big}':fontsize=92:fontcolor=yellow:borderw=4:bordercolor=black:"
               f"x=(w-text_w)/2:y=(h-text_h)/2-160:line_spacing=26," + draw)
         run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=0x1b2a6b:s=1080x1920:r=30:d={d:.3f}",
-             "-vf", vf, "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", out])
+             "-vf", vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p", out])
     parts.append(out)
 
 concat_list = os.path.join(BASE, "work", "concat.txt")
