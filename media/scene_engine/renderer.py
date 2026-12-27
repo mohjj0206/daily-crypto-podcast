@@ -1072,7 +1072,7 @@ def render_main_video(sdata, mdata, dca_data, chart_paths, config,
         _speech_cursor += float(scene["duration_sec"])
     sfx_cues = plan_episode_sfx_cues(
         [], reveal_cues=reveal_cues, scene_roles=[],
-        reaction_intervals=reactions)
+        reaction_intervals=reactions, duration_seconds=expected_base)
     # outro_duration 已含 outro_pause（音訊 pause+music、影片 outro 同長），不可重複加（2026-12-14 GitHub render 差 2.54s 實測）
     actual_duration = (hook_dur + trans_dur + intro_dur + resume_total + speech_duration
                        + outro_duration)
