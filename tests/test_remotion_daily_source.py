@@ -11,10 +11,10 @@ class RemotionDailySourceIntegrityTests(unittest.TestCase):
 
     def test_module_level_runtime_declarations_are_unique(self):
         declarations = {
-            "FPS": r"^const FPS\\s*=",
-            "Subtitle component": r"^const Subtitle:React\\.FC",
-            "Item type": r"^type Item\\s*=",
-            "timeline data": r"^const data:any\\s*=",
+            "FPS": r"^const FPS\s*=",
+            "Subtitle component": r"^const Subtitle:React\.FC",
+            "Item type": r"^type Item\s*=",
+            "timeline data": r"^const data:any\s*=",
         }
         for label, pattern in declarations.items():
             with self.subTest(declaration=label):
