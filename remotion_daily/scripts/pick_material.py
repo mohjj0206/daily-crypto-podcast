@@ -191,10 +191,39 @@ def main() -> int:
         it["material"] = {"id": a["id"], "file": f"material/{dest_name}",
                           "type": a["type"], "credit_line": a["credit_line"],
                           "source_url": a.get("source_url", ""),
-                          "license": a.get("license", "")}
+                          "license": a.get("license", ""),
+                          "shot": it["id"], "offset": 0,
+                          "dur": a.get("duration_sec") or 10}
         flag = " (weak/no keyword hit, generic fallback)" if s is not None and s <= 3 else ""
         print(f"{it['id']} -> {a['id']} [{a['type']}] score={s if s is None else round(s, 1)}{flag}")
 
+    # Shot followers (materialShotOf) show the anchor's material as one
+    # continuous shot: same asset, offset by the preceding chunks'
+    # durations so the renderer continues the clip instead of restarting.
+    by_item_id = {it["id"]: it for it in items}
+    for it in items:
+        anchor_id = it.get("materialShotOf")
+        if not anchor_id or anchor_id not in by_item_id:
+            continue
+        anchor = by_item_id[anchor_id]
+        if not anchor.get("material"):
+            continue
+        offset, seen = 0.0, False
+        for prev in items:
+            if prev is anchor:
+                seen = True
+            elif seen and prev is it:
+                break
+            elif seen:
+                offset += float(prev.get("dur", 0))
+        offset += float(anchor.get("dur", 0))
+        mat = dict(anchor["material"])
+        clip_dur = float(mat.get("dur") or 10)
+        # Keep the whole chunk inside the clip so it never runs past
+        # the end mid-chunk; wrap the start point instead.
+        room = clip_dur - float(it.get("dur", 0))
+        mat["offset"] = round(offset % room, 2) if room > 1 else 0
+        it["material"] = mat
     videos = sum(a["type"] == "video" for a, _ in assigned.values())
     ratio = videos / len(scenes) if scenes else 1.0
     out = Path(args.out or args.timeline)
