@@ -1,7 +1,7 @@
 {
-  "banner_label": "假視訊詐騙深入解讀",
+  "banner_label": "巨鯨換倉深入解讀",
   "channel_text": "幣圈報報｜以太喵 × 比特汪",
-  "title": "熟人視訊是假的？幣安5台電腦被入侵",
+  "title": "一天換803顆BTC！巨鯨累計換3.98億美元ETH",
   "asset_dir": "assets/photos_collected",
   "beats": [
     {
@@ -12,29 +12,29 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "impact",
-      "display": "熟人視訊竟然是假的！\n幣安5台電腦被入侵",
+      "display": "一天換掉803顆比特幣！\n換成24,991顆以太幣",
       "panel": {
-        "badge_text": "FaceStealer 假視訊事件",
+        "badge_text": "巨鯨過去一天換倉",
         "bars": [
           {
-            "label": "幣安員工電腦遭入侵",
-            "value": 5,
-            "decimals": 0,
-            "prefix": "至少 ",
-            "suffix": " 台",
+            "label": "換出比特幣",
+            "value": 803.3,
+            "decimals": 1,
+            "prefix": "",
+            "suffix": " 顆 BTC",
             "bar_fraction": 1.0
           },
           {
-            "label": "其中高層",
-            "value": 2,
+            "label": "換入以太幣",
+            "value": 24991,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 人",
-            "bar_fraction": 0.4
+            "suffix": " 顆 ETH",
+            "bar_fraction": 1.0
           }
         ]
       },
-      "tts": "熟人視訊，竟然是假的！至少五名幣安員工電腦被入侵，其中兩人還是高層。",
+      "tts": "一天換掉八百零三顆比特幣！巨鯨又換成兩萬四千九百九十一顆以太幣，約三千九百六十四萬美元。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -43,35 +43,35 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/thumb_expressions/warn.jpg",
+      "asset": "assets/photos_collected/bridge.jpg",
       "sfx": "warn",
-      "display": "先盜帳號，再開假會議\n騙你裝更新或貼程式碼",
+      "display": "一年半前從HTX提出\n經THORChain跨鏈換倉",
       "panel": {
-        "heading": "假視訊怎麼騙進電腦？",
+        "heading": "這筆換倉怎麼被看到？",
         "items": [
           {
             "num": "01",
-            "title": "先盜帳號",
-            "sub": "冒充熟人邀請開會"
+            "title": "一年半前",
+            "sub": "從 HTX 提出比特幣"
           },
           {
             "num": "02",
-            "title": "真臉假會議",
-            "sub": "播放偷錄的真人畫面"
+            "title": "過去一天",
+            "sub": "再次啟動換倉"
           },
           {
             "num": "03",
-            "title": "假裝沒聲音",
-            "sub": "叫你裝更新或貼程式碼"
+            "title": "THORChain",
+            "sub": "跨鏈換成以太幣"
           },
           {
             "num": "04",
-            "title": "偷錄再利用",
-            "sub": "受害者變下一個門面"
+            "title": "余燼監測",
+            "sub": "鏈上分析師追蹤"
           }
         ]
       },
-      "tts": "手法叫 FaceStealer：先盜帳號，再用真人錄影開假會議，騙你修聲音、裝更新或貼程式碼。",
+      "tts": "鏈上分析師余燼監測，這隻巨鯨一年半前從 HTX 提出比特幣，過去一天經 THORChain 跨鏈換倉。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
@@ -79,28 +79,27 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
-      "visual": "paradox_split",
-      "asset": null,
-      "sfx": "tick",
-      "display": "臉是真的，連線是假的\n受害者又被拿去騙人",
+      "visual": "alpenglow_speed",
+      "asset": "assets/thumb_expressions/audit.jpg",
+      "sfx": "impact",
+      "display": "10月至今累計換3.98億美元\n6,783顆BTC換220,782顆ETH",
       "panel": {
-        "left": {
-          "heading": "你看到的",
-          "main": "真人臉孔",
-          "quote": "「明明就是熟人」",
-          "metric_text": "畫面可能偷錄"
+        "badge_text": "10月至今累計換倉",
+        "top": {
+          "label": "累計換入以太幣",
+          "value_text": "220,782 顆 ETH",
+          "bar_fraction": 0.95
         },
-        "right": {
-          "heading": "實際發生",
-          "main": "假連線",
-          "quote": "「門面被借走」",
-          "countup_prefix": "逾 ",
-          "countup_value": 1400,
-          "countup_decimals": 0,
-          "countup_suffix": " 名受害者"
-        }
+        "bottom": {
+          "label": "累計換出比特幣",
+          "from_value": 6783.3,
+          "to_value": 6783.3,
+          "unit": "顆 BTC",
+          "bar_fraction": 0.8
+        },
+        "footnote": "累計約3.98億美元"
       },
-      "tts": "臉是真的，連線是假的。受害者被偷錄後，又變成下一場騙局的門面，貓看到雷射筆都不會自己開門。",
+      "tts": "這不是第一次。十月至今，他累計把六千七百八十三點三顆比特幣，換成二十二萬零七百八十二顆以太幣，約三點九八億美元。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
     },
     {
@@ -108,28 +107,28 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
-      "visual": "doubt_card",
+      "visual": "paradox_split",
       "asset": null,
       "sfx": "tick",
-      "display": "AI被拿來寫惡意程式\n還挑下一個冒充對象",
+      "display": "均價1,802美元買ETH\n今早約1,578，低約12%",
       "panel": {
-        "heading": "AI 在這場騙局做什麼？",
-        "items": [
-          {
-            "tag": "寫惡意程式",
-            "desc": "協助製作與測試入侵工具"
-          },
-          {
-            "tag": "翻找資料",
-            "desc": "從檔案裡找錢包與價值線索"
-          },
-          {
-            "tag": "挑選門面",
-            "desc": "分析誰最適合冒充下一個人"
-          }
-        ]
+        "left": {
+          "heading": "他的平均買價",
+          "main": "1,802 美元",
+          "quote": "「十月至今累計均價」",
+          "metric_text": "每顆 ETH"
+        },
+        "right": {
+          "heading": "今天早上 ETH",
+          "main": "約 1,578 美元",
+          "quote": "「比均價低約12%」",
+          "countup_prefix": "低約 ",
+          "countup_value": 12,
+          "countup_decimals": 0,
+          "countup_suffix": "%"
+        }
       },
-      "tts": "駭客還用多款美國 AI 寫惡意程式、找錢包、挑下一個最好冒充的人。",
+      "tts": "他的以太幣平均買價一千八百零二美元；今天早上以太幣約一千五百七十八美元，比均價低約百分之十二，他還繼續換。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
     },
     {
@@ -137,27 +136,28 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
-      "visual": "alpenglow_speed",
-      "asset": "assets/photos_collected/serverroom.jpg",
-      "sfx": "impact",
-      "display": "FBI：十八個月偷逾四億美元\n受害者逾一千四百名",
+      "visual": "doubt_card",
+      "asset": null,
+      "sfx": "tick",
+      "display": "1顆BTC換約31顆ETH\n這不是小額試水溫",
       "panel": {
-        "badge_text": "FaceStealer 規模",
-        "top": {
-          "label": "FBI 指被盜加密貨幣",
-          "value_text": "逾4億美元",
-          "bar_fraction": 0.92
-        },
-        "bottom": {
-          "label": "伺服器最後一週新增受害者",
-          "from_value": 50,
-          "to_value": 50,
-          "unit": "人以上",
-          "bar_fraction": 0.45
-        },
-        "footnote": "18個月累計逾1,400名受害者"
+        "heading": "這次換倉比例",
+        "items": [
+          {
+            "tag": "803.3 顆 BTC",
+            "desc": "過去一天換出"
+          },
+          {
+            "tag": "24,991 顆 ETH",
+            "desc": "過去一天換入"
+          },
+          {
+            "tag": "約 31 顆 ETH",
+            "desc": "平均每顆 BTC 換到"
+          }
+        ]
       },
-      "tts": "FBI 指這套手法十八個月偷走逾四億美元，華爾街日報查到逾一千四百名受害者；伺服器最後一週又多五十多人。",
+      "tts": "換句話說，一顆比特幣這次換到約三十一顆以太幣。貓把魚乾換成罐頭，也不會一次換三點九八億的。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
@@ -165,36 +165,28 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
-      "visual": "risks_panel",
-      "asset": "assets/thumb_expressions/audit.jpg",
-      "sfx": "chime",
-      "display": "幣安：當時已修復\n無證據顯示資產損失",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "whoosh",
+      "display": "一位大戶持續換倉\n不等於所有資金轉向",
       "panel": {
-        "heading": "幣安怎麼回應？",
-        "items": [
-          {
-            "num": "01",
-            "title": "至少5台電腦",
-            "sub": "包含2名高層"
-          },
-          {
-            "num": "02",
-            "title": "一台存有金鑰",
-            "sub": "機構客戶管理平台"
-          },
-          {
-            "num": "03",
-            "title": "當時已修復",
-            "sub": "幣安發言人說法"
-          },
-          {
-            "num": "04",
-            "title": "無損失證據",
-            "sub": "公司、用戶與員工資產"
-          }
-        ]
+        "left": {
+          "heading": "能證明",
+          "main": "一位大戶換倉",
+          "quote": "「十月至今持續進行」",
+          "metric_text": "單一巨鯨行為"
+        },
+        "right": {
+          "heading": "不能證明",
+          "main": "全市場共識",
+          "quote": "「不是買賣訊號」",
+          "countup_prefix": "累計 ",
+          "countup_value": 3.98,
+          "countup_decimals": 2,
+          "countup_suffix": " 億美元"
+        }
       },
-      "tts": "幣安說當時已修復，沒證據顯示公司、用戶或員工資產損失；但一台電腦存有機構客戶平台金鑰。",
+      "tts": "但這只能證明一位大戶持續換倉，不能證明所有資金都看好以太幣，更不能當成買賣訊號。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -202,28 +194,36 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
-      "visual": "paradox_split",
-      "asset": null,
-      "sfx": "whoosh",
-      "display": "十月逾六十億美元是不同團隊\n沒證據顯示前者幫了後者",
+      "visual": "risks_panel",
+      "asset": "assets/thumb_expressions/warn.jpg",
+      "sfx": "chime",
+      "display": "跟單前先想清楚\n你不知道他的期限與成本",
       "panel": {
-        "left": {
-          "heading": "FaceStealer",
-          "main": "假視訊入侵",
-          "quote": "「至少5台員工電腦」",
-          "metric_text": "無證據協助10月事件"
-        },
-        "right": {
-          "heading": "10月事件",
-          "main": "另一團隊",
-          "quote": "「假求職面試入侵」",
-          "countup_prefix": "逾 ",
-          "countup_value": 60,
-          "countup_decimals": 0,
-          "countup_suffix": " 億美元"
-        }
+        "heading": "為什麼不能跟著跳？",
+        "items": [
+          {
+            "num": "01",
+            "title": "期限不明",
+            "sub": "不知道他抱多久"
+          },
+          {
+            "num": "02",
+            "title": "成本不完整",
+            "sub": "只看到平均買價"
+          },
+          {
+            "num": "03",
+            "title": "水深沒保證",
+            "sub": "巨鯨跳水也要看水深"
+          },
+          {
+            "num": "04",
+            "title": "我們的立場",
+            "sub": "現貨分批、不開槓桿"
+          }
+        ]
       },
-      "tts": "這跟十月逾六十億美元幣安事件是不同團隊，目前也沒證據顯示前者幫了後者。",
+      "tts": "你不知道他的期限和完整成本，跟著巨鯨跳水，水深不深沒人保證。我們還是現貨分批、不開槓桿。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
@@ -234,11 +234,11 @@
       "visual": "cta_ep02",
       "asset": "assets/thumb_expressions/shocked.jpg",
       "sfx": "ding",
-      "display": "你會因熟人視訊裝更新嗎？\n留言點題，訂閱跟上",
+      "display": "你會換ETH還是抱緊BTC？\n留言點題，訂閱跟上",
       "panel": {
-        "cta_text": "留言點題＋訂閱，明天中午見"
+        "cta_text": "留言點題＋訂閱，晚上還有一則"
       },
-      "tts": "你會因為視訊裡是熟人就裝更新嗎？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
+      "tts": "你會把比特幣換成以太幣，還是抱緊比特幣？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
     }
   ]
