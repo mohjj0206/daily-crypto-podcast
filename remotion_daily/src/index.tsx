@@ -68,42 +68,6 @@ const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,v
   </div></div>;
 };
 
-// 主播頭像舊日報定版 174px 雙主持同尺寸不縮放等比例；
-// 聲紋/音波/同心圓等無意義裝飾動畫禁用，動畫只用數據相關。
-const FPS=30, clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
-type Item=any;
-const data:any=timelineData as any;
-const meta=data.meta||{};
-const items:Item[]=Array.isArray(data)?data:(data.items||[]);
-const sItems:Item[]=Array.isArray(data)?[]:(data.shorts||[]);
-const SERIES=meta.seriesLabel||'每日晨報';
-const DATE_LABEL=meta.dateLabel||'';
-let acc=0; const starts=items.map(i=>{const s=acc;acc+=Math.round(i.dur*FPS);return s;});
-const TOTAL=Math.max(acc,1);
-let sacc=0; const sStarts=sItems.map(i=>{const s=sacc;sacc+=Math.round(i.dur*FPS);return s;});
-const STOTAL=Math.max(sacc,1);
-const ease=(f:number,s:number,d=24)=>interpolate(f,[s,s+d],[0,1],{...clamp,easing:Easing.out(Easing.cubic)});
-const fmt=(n:number)=>Math.round(n).toLocaleString('en-US');
-const sceneType=(it:Item)=>it.type||it.scene||'title';
-const barNorm=(bars:any[])=> (bars||[]).map((b:any)=>Array.isArray(b)?b:[b.label,b.v,b.unit||'']);
-
-function chunks(text:string){const parts=text.match(/[^，。；？！、]+[，。；？！、]?/g)||[text];const out:string[]=[];let cur='';
- for(const p of parts){if((cur+p).length<=24)cur+=p;else{if(cur)out.push(cur);cur=p;}} if(cur)out.push(cur); return out;}
-
-const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,vertical})=>{
- const f=useCurrentFrame(); if(!item.text)return null;
- const cs=chunks(item.text); const total=item.text.length; let before=0; let idx=0;
- const tSec=f/FPS; const pos=item.align?Math.max(0,item.align.filter((a:any)=>a.start<=tSec).length-1):(f/Math.max(1,durF-10))*total;
- for(let i=0;i<cs.length;i++){if(pos<before+cs[i].length){idx=i;break;} before+=cs[i].length; if(i===cs.length-1)idx=i;}
- const chunk=cs[idx]; const startChar=cs.slice(0,idx).join('').length;
- const active=Math.floor(pos-startChar);
- return <div style={{position:'absolute',left:0,right:0,bottom:0,height:vertical?300:150,background:'rgba(2,8,20,0.82)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:vertical?'0 60px':'0 350px'}}>
-  <div style={{fontSize:vertical?62:46,fontWeight:800,textAlign:'center',lineHeight:1.3,textShadow:'0 3px 10px #000'}}>
-   <span style={{color:item.speaker==='cat'?'#7DD3FC':'#FBBF24',fontSize:vertical?44:34,marginRight:16}}>{item.speaker==='cat'?'以太喵':'比特汪'}</span>
-   {chunk.split('').map((c:string,i:number)=><span key={i} style={{color:i<=active?'#FFD93D':'#FFFFFF'}}>{c}</span>)}
-  </div></div>;
-};
-
 // 主播：174px 雙主持同尺寸，說話只換邊框/名牌色不縮放，等比例不拉伸。
 // 說話時播動態片段（Mo 2026-12-26 同意）：以太喵 warn speaking 片段；
 // 比特汪 dog_shocked 預裁中央 760x760（浮水印在右上角，裁在框外零露出，

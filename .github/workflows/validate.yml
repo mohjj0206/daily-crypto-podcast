@@ -89,6 +89,12 @@ jobs:
           PY
           node --check /tmp/book-deep-dive-editor.js
 
+      - name: Run Remotion Daily source integrity and bundle check
+        working-directory: remotion_daily
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion compositions src/index.tsx
+
       - name: Run Book Deep Dive and B-roll regression tests
         run: |
           python -m unittest discover -s tests -p 'test_book_deep_dive.py' -v
