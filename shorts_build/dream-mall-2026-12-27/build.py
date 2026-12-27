@@ -29,7 +29,8 @@ assert len(segs) == 20, segs
 
 # voice wavs from azure_tts_lines output converted by workflow
 wavs = [os.path.join(BASE, "audio", f"L{i}.wav") for i in range(len(LINES))]
-vdurs = [dur(w) for w in wavs]
+SPEED=1.20
+vdurs = [dur(w)/SPEED for w in wavs]
 voice_total = sum(vdurs)
 pause = max(0.12, min(0.6, (115.0 - voice_total) / len(LINES)))
 print("voice_total", voice_total, "pause", pause, "est_total", voice_total + pause * len(LINES))
@@ -76,14 +77,14 @@ for i, line in enumerate(LINES):
             vf_parts.append(f"setpts={d/sd:.4f}*PTS")
         vf_parts += ["scale=1080:1920:flags=lanczos", "fps=30", draw]
         run(["ffmpeg", "-y", "-v", "error", "-i", src, "-t", f"{d:.3f}", "-vf", ",".join(vf_parts),
-             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p", out])
+             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p", out])
     else:
         big = os.path.join(BASE, "work", "big.txt")
         open(big, "w", encoding="utf-8").write("夢時代八樓\n動漫展逛完了！\n\n偶爾離開幣圈\n的日常生活")
         vf = (f"drawtext=fontfile='{FONT}':textfile='{big}':fontsize=92:fontcolor=yellow:borderw=4:bordercolor=black:"
               f"x=(w-text_w)/2:y=(h-text_h)/2-160:line_spacing=26," + draw)
         run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=0x1b2a6b:s=1080x1920:r=30:d={d:.3f}",
-             "-vf", vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-pix_fmt", "yuv420p", out])
+             "-vf", vf, "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p", out])
     parts.append(out)
 
 concat_list = os.path.join(BASE, "work", "concat.txt")
@@ -97,7 +98,7 @@ print("silent_total", total)
 voice_parts = []
 for i, w in enumerate(wavs):
     vp = os.path.join(BASE, "work", f"v{i}.wav")
-    run(["ffmpeg", "-y", "-v", "error", "-i", w, "-af", f"aresample=48000,apad=pad_dur={pause:.3f}", "-t", f"{vdurs[i]+pause:.3f}", vp])
+    run(["ffmpeg", "-y", "-v", "error", "-i", w, "-af", f"atempo={SPEED},aresample=48000,apad=pad_dur={pause:.3f}", "-t", f"{vdurs[i]+pause:.3f}", vp])
     voice_parts.append(vp)
 vlist = os.path.join(BASE, "work", "vconcat.txt")
 open(vlist, "w").write("".join(f"file '{p}'\n" for p in voice_parts))
