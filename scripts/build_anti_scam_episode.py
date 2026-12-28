@@ -194,7 +194,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
-              f"[1:v]scale=-2:820[shot];[2:v]scale=720:-2[host];"
+              f"[1:v]scale=-2:820[shot];[2:v]scale=620:-2[host];"
               f"[bg][shot]overlay=x='W-w-40+min(0,-(1-t/0.6)*300)':y=100[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
@@ -203,7 +203,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         card = card_png(line, idx, verdict)
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
-              f"[1:v]scale=1280:720[card];[2:v]scale=720:-2[host];"
+              f"[1:v]scale=1160:653[card];[2:v]scale=620:-2[host];"
               f"[bg][card]overlay=x='W-w-30':y='105+25*sin(t*1.2)'[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
@@ -223,7 +223,7 @@ def render_shorts(ep, shots, bg):
     scenes = []
     for i,(l,a) in enumerate(zip(ep["shorts_lines"], audios)):
         d = dur(a)+0.2; out = OUT/f"shorts_scene_{i}.mp4"
-        schunks = sub_chunks(l["text"], d, per=15)
+        schunks = sub_chunks(l["text"], d, per=13)
         host = host_clip(l["speaker"], "explain")
         fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,eq=brightness=-0.3[bg];"
@@ -337,6 +337,21 @@ def main():
         if l["visual"] in shots: material_ids.append(f"tfc_{l['visual']}")
         s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
         scenes.append(s); times.append((t, t+d)); t += d
+    # 片頭/片尾（主播動態＋大字）
+    for tag,ttl,sub in [("intro","防詐騙宣導","收到詐騙不用慌，先判別真偽再行動"),
+                        ("outro","記住這一句","國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服")]:
+        host = host_clip("cat","explain")
+        fc=(f"[0:v]scale=1920:1080,fps=30,drawbox=x=0:y=120:w=iw:h=300:"
+            f"color=black@0.55:t=fill,drawtext=fontfile={FONT_B}:text='{ttl}':"
+            f"fontcolor=0xFFD166:fontsize=110:x=(w-text_w)/2:y=160,"
+            f"drawtext=fontfile={FONT_B}:text='{sub}':fontcolor=white:"
+            f"fontsize=54:x=(w-text_w)/2:y=320[v]")
+        run(["ffmpeg","-y","-stream_loop","-1","-i",str(host),
+             "-f","lavfi","-i","anullsrc=r=48000:cl=stereo",
+             "-filter_complex",fc,"-map","[v]","-map","1:a","-t","2.5",
+             "-r","30","-c:v","libx264","-preset","veryfast","-crf","20",
+             "-c:a","aac","-ar","48000",str(OUT/f"{tag}.mp4")])
+    scenes = [OUT/"intro.mp4"] + scenes + [OUT/"outro.mp4"]
     lst = OUT/"list.txt"
     lst.write_text("\n".join(f"file '{s.name}'" for s in scenes))
     main_mp4 = OUT/"main.mp4"
