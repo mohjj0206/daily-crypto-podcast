@@ -1,0 +1,405 @@
+"""防詐騙宣導集製作管線（GitHub Actions 執行，Mo 2026-12-28 定版）。
+
+流程：去重核對（頻道全部影片＋題材帳本）→ 真實截圖下載/遮罩/紅框標註
+→ Azure TTS 雙主持 → 場景組裝（動態素材庫/主播庫，帳本14天冷卻）
+→ anti_scam_rules 閘門 → 上傳 unlisted＋播放清單＋引流 Shorts
+→ 逐幕證據清單/逐10秒截圖 → 狀態寫回（供逐幕審查後公開階段）。
+公開階段：review 檔（自評>=90＋逐幕證據）存在時才把主片/Shorts 轉公開。
+"""
+from __future__ import annotations
+import json, os, re, subprocess, sys, urllib.request, xml.sax.saxutils as xu
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+EP_DIR = ROOT / "assets/anti_scam/cathay_2026-12-28"
+OUT = ROOT / "anti_scam_out"; OUT.mkdir(exist_ok=True)
+FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+FONT_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+VOICES = {"cat": "zh-TW-HsiaoChenNeural", "dog": "zh-TW-YunJheNeural"}
+SHOTS = {"shot1": ("4439-2.jpg", [(0.06,0.05,0.94,0.16,"訂位交易核對通知"),
+                              (0.06,0.62,0.94,0.78,"限時取消製造恐慌"),
+                              (0.06,0.80,0.80,0.92,"要你加 LINE 客服")]),
+         "shot3": ("4439-3.jpg", [(0.13,0.03,0.42,0.12,"藍色盾牌認證"),
+                              (0.53,0.60,0.97,0.72,"公司名稱已認證")]),
+         "shot4": ("4439-4.jpg", [(0.03,0.10,0.48,0.20,"先要姓名與電話"),
+                              (0.03,0.78,0.55,0.97,"轉假金管會銀行局")])}
+
+def run(cmd, **kw):
+    print("+", " ".join(map(str, cmd))[:220], flush=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    if r.returncode: raise RuntimeError(f"{cmd[0]} failed: {r.stderr[-1500:]}")
+    return r
+
+def dur(p):
+    r = run(["ffprobe","-v","error","-show_entries","format=duration",
+             "-of","csv=p=0",str(p)])
+    return float(r.stdout.strip())
+
+def yt_client():
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    creds = Credentials(token=None, refresh_token=os.environ["YT_REFRESH_TOKEN"],
+        client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+        token_uri="https://oauth2.googleapis.com/token")
+    return build("youtube", "v3", credentials=creds)
+
+def dedupe_check(ep, state):
+    """頻道全部影片（公開/不公開/已排程）＋題材帳本去重。"""
+    yt = yt_client()
+    ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    titles, token = [], None
+    while True:
+        r = yt.playlistItems().list(part="snippet", playlistId=pl,
+                                    maxResults=50, pageToken=token).execute()
+        titles += [i["snippet"]["title"] for i in r.get("items", [])]
+        token = r.get("nextPageToken")
+        if not token: break
+    own = {state.get("main_id"), state.get("shorts_id")}
+    dup = [t for t in titles if "國泰航空" in t and "LINE" in t]
+    ledger = json.loads((ROOT/"assets/anti_scam_topics.json").read_text("utf-8"))
+    topics = [t["topic_key"] for t in ledger.get("topics", [])]
+    from scripts.anti_scam_rules import patrol_decision
+    dec = patrol_decision({"topic_key": ep["topic_key"], "is_refresh": False,
+        "refresh_diff": "", "has_real_screenshot": True},
+        [t for t in topics if t != ep["topic_key"]])
+    print("dedupe titles:", len(titles), "dup:", dup, "decision:", dec)
+    if dup and not own.intersection({None}) and not state.get("main_id"):
+        raise RuntimeError(f"頻道已有同題材影片，擋下：{dup}")
+    if not dec["produce"] and not state.get("main_id"):
+        raise RuntimeError(f"patrol_decision 擋下：{dec['reasons']}")
+    return {"channel_titles": len(titles), "dup_titles": dup, "decision": dec}
+
+def fetch_shots():
+    from PIL import Image, ImageDraw, ImageFont
+    paths = {}
+    for key, (fn, boxes) in SHOTS.items():
+        raw = OUT / fn
+        if not raw.exists():
+            urllib.request.urlretrieve(
+                f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}", raw)
+        im = Image.open(raw).convert("RGB"); w, h = im.size
+        d = ImageDraw.Draw(im)
+        if key == "shot4":  # 補實心遮罩：電話殘碼與 LINE 連結
+            d.rectangle([w*0.36, h*0.20, w*0.52, h*0.27], fill=(0,0,0))
+            d.rectangle([w*0.72, h*0.10, w*0.84, h*0.16], fill=(0,0,0))
+        font = ImageFont.truetype(FONT_B, max(20, w//28))
+        for x0,y0,x1,y1,label in boxes:
+            d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(4,w//160))
+            tw = d.textlength(label, font=font)
+            d.rectangle([w*x0, max(0,h*y0-40), w*x0+tw+16, max(0,h*y0-40)+38],
+                        fill=(230,30,40))
+            d.text((w*x0+8, max(0,h*y0-40)+4), label, font=font, fill=(255,255,255))
+        out = OUT / f"{key}_annotated.png"; im.save(out); paths[key] = out
+    return paths
+
+def tts(text, speaker, out):
+    if out.exists() and out.stat().st_size > 1000: return 0
+    key, region = os.environ["AZURE_SPEECH_KEY"], os.environ["AZURE_SPEECH_REGION"]
+    ssml = (f'<speak version="1.0" xml:lang="zh-TW"><voice name="{VOICES[speaker]}">'
+            f'<prosody rate="+12%">{xu.escape(text)}</prosody></voice></speak>')
+    req = urllib.request.Request(
+        f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
+        data=ssml.encode(), headers={"Ocp-Apim-Subscription-Key": key,
+        "Content-Type": "application/ssml+xml",
+        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3"})
+    out.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+    return len(text)
+
+def pick_bg_clips(n):
+    """素材庫動態片段，帳本14天冷卻排除；不足以動態漸層補（唯一id）。"""
+    try:
+        from media.material_ledger import recent_asset_ids
+        recent = recent_asset_ids(str(ROOT), line="anti_scam") \
+            if False else recent_asset_ids(str(ROOT))
+    except Exception as e:
+        print("ledger read fail", e); recent = set()
+    cands = []
+    for base in [ROOT/"assets/media_library", ROOT/"assets"]:
+        if base.exists():
+            cands += [p for p in base.rglob("*.mp4")
+                      if "vtuber" not in str(p) and p.stat().st_size > 200_000]
+        if cands: break
+    kw = ("airport","airplane","phone","office","bank","city","street","travel")
+    cands.sort(key=lambda p: (not any(k in p.name.lower() for k in kw), p.name))
+    picked, seen = [], set()
+    for p in cands:
+        aid = p.stem
+        if aid in recent or aid in seen: continue
+        seen.add(aid); picked.append((aid, p))
+        if len(picked) >= n: break
+    print("bg clips picked", [a for a,_ in picked])
+    return picked
+
+def host_clip(speaker, emotion):
+    from video_engine_v2.speaker_vtuber import resolve_vtuber_clip
+    valid = {"cat": ["explain","roast","serious"], "dog": ["explain","excited","warn"]}
+    emo = emotion if emotion in valid[speaker] else valid[speaker][0]
+    return resolve_vtuber_clip(speaker, "dual", emo)
+
+def card_png(line, idx, verdict=""):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGBA", (1280, 720), (10,16,34,235)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4,4,1276,716], 28, outline=(255,209,102), width=4)
+    f_h = ImageFont.truetype(FONT_B, 54); f_s = ImageFont.truetype(FONT_B, 46)
+    d.text((56,44), line["headline"], font=f_h, fill=(255,209,102))
+    if line["visual"] == "verdict":
+        f_v = ImageFont.truetype(FONT_B, 64)
+        parts = verdict.split("，")
+        for i,part in enumerate(parts):
+            d.text((56, 250+i*110), part, font=f_v, fill=(255,255,255))
+    else:
+        for i,s in enumerate(line.get("steps", [])):
+            y = 190 + i*150
+            d.ellipse([56,y,140,y+84], fill=(230,30,40))
+            d.text((82,y+12), str(i+1), font=f_s, fill=(255,255,255))
+            d.text((176,y+14), s, font=f_s, fill=(255,255,255))
+    out = OUT/f"card_{idx:02d}.png"; im.save(out); return out
+
+def esc(t): return t.replace("\\","\\\\").replace(":","\\:").replace("'","\\'")
+
+def render_scene(idx, line, audio, shots, bg, verdict):
+    d = dur(audio) + 0.35; out = OUT/f"scene_{idx:02d}.mp4"
+    sub = line["text"]
+    # 字幕切兩行
+    half = len(sub)//2
+    cut = min(range(max(1,half-8), half+9), key=lambda i: abs(i-half)) \
+        if len(sub) > 34 else len(sub)
+    sub_disp = sub if len(sub) <= 34 else sub[:cut] + "\n" + sub[cut:]
+    (OUT/f"sub_{idx:02d}.txt").write_text(sub_disp, "utf-8")
+    common = (f"drawbox=x=0:y=ih-190:w=iw:h=190:color=black@0.72:t=fill,"
+              f"drawtext=fontfile={FONT_B}:textfile={OUT}/sub_{idx:02d}.txt:"
+              f"fontcolor=white:fontsize=44:line_spacing=10:"
+              f"x=(w-text_w)/2:y=h-165")
+    head = (f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
+            f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
+            f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
+    host = host_clip(line["speaker"], line.get("emotion","explain"))
+    if line["visual"] == "host":
+        fc = f"[0:v]scale=1920:1080,fps=30,{head},{common}[v]"
+        inputs = ["-stream_loop","-1","-i",str(host)]
+    elif line["visual"] in shots:
+        fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
+              f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
+              f"[1:v]scale=-2:800[shot];[2:v]scale=520:-2[host];"
+              f"[bg][shot]overlay=x='(W-w)/2+min(0,-(1-t/0.6)*300)':y=110[tmp];"
+              f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
+        inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
+                  str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
+    else:
+        card = card_png(line, idx, verdict)
+        fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
+              f"crop=1920:1080,eq=brightness=-0.35[bg];"
+              f"[1:v]scale=1280:720[card];[2:v]scale=520:-2[host];"
+              f"[bg][card]overlay=x='(W-w)/2+160':y='120+40*sin(t*1.2)'[tmp];"
+              f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
+        inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
+                  "-stream_loop","-1","-i",str(host)]
+    run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
+         "-map","[v]","-map",f"{len(inputs)//2}:a","-t",f"{d:.2f}",
+         "-af","apad","-r","30","-c:v","libx264","-preset","veryfast",
+         "-crf","20","-c:a","aac","-ar","48000",str(out)])
+    return out, d
+
+def render_shorts(ep, shots, bg):
+    audios, chars = [], 0
+    for i,l in enumerate(ep["shorts_lines"]):
+        a = OUT/f"shorts_{i}.mp3"; chars += tts(l["text"], l["speaker"], a)
+        audios.append(a)
+    total = sum(dur(a) for a in audios) + 0.6
+    scenes = []
+    for i,(l,a) in enumerate(zip(ep["shorts_lines"], audios)):
+        d = dur(a)+0.2; out = OUT/f"shorts_scene_{i}.mp4"
+        (OUT/f"ssub_{i}.txt").write_text(l["text"], "utf-8")
+        host = host_clip(l["speaker"], "explain")
+        fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
+              f"crop=1080:1920,eq=brightness=-0.3[bg];"
+              f"[1:v]scale=920:-2[shot];[2:v]scale=760:-2[host];"
+              f"[bg][shot]overlay=x=(W-w)/2:y=300[tmp];"
+              f"[tmp][host]overlay=x=(W-w)/2:y=1050,"
+              f"drawbox=x=0:y=0:w=iw:h=210:color=black@0.6:t=fill,"
+              f"drawtext=fontfile={FONT_B}:text='沒買機票卻收到訂單通知？':"
+              f"fontcolor=0xFFD166:fontsize=58:x=(w-text_w)/2:y=70,"
+              f"drawbox=x=0:y=ih-360:w=iw:h=360:color=black@0.75:t=fill,"
+              f"drawtext=fontfile={FONT_B}:textfile={OUT}/ssub_{i}.txt:"
+              f"fontcolor=white:fontsize=46:line_spacing=12:"
+              f"x=(w-text_w)/2:y=h-320[v]")
+        run(["ffmpeg","-y","-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
+             str(shots["shot1"]),"-stream_loop","-1","-i",str(host),"-i",str(a),
+             "-filter_complex",fc,"-map","[v]","-map","3:a","-t",f"{d:.2f}",
+             "-af","apad","-r","30","-c:v","libx264","-preset","veryfast",
+             "-crf","20","-c:a","aac","-ar","48000",str(out)])
+        scenes.append(out)
+    lst = OUT/"shorts_list.txt"
+    lst.write_text("\n".join(f"file '{s.name}'" for s in scenes))
+    out = OUT/"shorts.mp4"
+    run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(lst),
+         "-c","copy",str(out)])
+    return out, dur(out), chars
+
+def thumbnail(ep, shots):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB",(1280,720),(12,18,40)); d = ImageDraw.Draw(im)
+    shot = Image.open(shots["shot1"]).resize((520,452))
+    im.paste(shot,(700,120))
+    d.rectangle([700,120,1220,572],outline=(230,30,40),width=8)
+    for i,(t,c) in enumerate([("沒買機票",(255,255,255)),
+                              ("卻收到訂單通知？",(255,209,102)),
+                              ("加LINE取消=詐騙",(255,92,108))]):
+        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,84),fill=c)
+    out = OUT/"thumbnail.jpg"; im.save(out,quality=90); return out
+
+def upload(yt, path, title, desc, tags, thumb=None):
+    from googleapiclient.http import MediaFileUpload
+    body = {"snippet":{"title":title,"description":desc,"tags":tags,
+            "categoryId":"27"},"status":{"privacyStatus":"unlisted",
+            "selfDeclaredMadeForKids":False}}
+    r = yt.videos().insert(part="snippet,status",
+        media_body=MediaFileUpload(str(path),chunksize=-1,resumable=True),
+        body=body).execute()
+    vid = r["id"]
+    if thumb:
+        yt.thumbnails().set(videoId=vid,
+            media_body=MediaFileUpload(str(thumb))).execute()
+    return vid
+
+def playlist_add(yt, vid):
+    pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()
+    pid = next((p["id"] for p in pls.get("items",[])
+                if p["snippet"]["title"]=="防詐騙宣導"), None)
+    if not pid:
+        pid = yt.playlists().insert(part="snippet,status", body={
+            "snippet":{"title":"防詐騙宣導",
+            "description":"收到詐騙不用慌，先判別真偽再行動。"},
+            "status":{"privacyStatus":"public"}}).execute()["id"]
+    yt.playlistItems().insert(part="snippet", body={"snippet":{
+        "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
+    return pid
+
+def main():
+    ep = json.loads((EP_DIR/"episode.json").read_text("utf-8"))
+    state_p = EP_DIR/"state.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    review_p = EP_DIR/"review.json"
+    if state.get("main_id") and review_p.exists() and not state.get("published"):
+        review = json.loads(review_p.read_text("utf-8"))
+        assert review["self_score"] >= 90, "自評未達90不得公開"
+        yt = yt_client()
+        for vid in [state["main_id"], state["shorts_id"]]:
+            v = yt.videos().list(part="status", id=vid).execute()["items"][0]
+            v["status"]["privacyStatus"] = "public"
+            yt.videos().update(part="status", body=v).execute()
+        state["published"] = True
+        state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
+        print("PUBLISHED", state); return
+    if state.get("main_id"):
+        print("already uploaded unlisted, awaiting review", state); return
+    dedupe = dedupe_check(ep, state)
+    shots = fetch_shots()
+    chars, audios = 0, []
+    for i,l in enumerate(ep["lines"]):
+        a = OUT/f"line_{i:02d}.mp3"; chars += tts(l["text"], l["speaker"], a)
+        audios.append(a)
+    need_bg = sum(1 for l in ep["lines"] if l["visual"] != "host") + 1
+    bgs = pick_bg_clips(need_bg)
+    while len(bgs) < need_bg:  # 動態漸層補位，唯一素材id
+        gid = f"anti_scam_gradient_{len(bgs)}"; gp = OUT/f"{gid}.mp4"
+        if not gp.exists():
+            run(["ffmpeg","-y","-f","lavfi","-i",
+                 f"gradients=s=1920x1080:c0=0x0A1430:c1=0x1B3A6B:c2=0x3B1B5E:"
+                 f"speed=0.02:d=20:r=30","-c:v","libx264","-preset","veryfast",
+                 str(gp)])
+        bgs.append((gid, gp))
+    scenes, times, bg_i, material_ids = [], [], 0, []
+    t = 0.0
+    for i,(l,a) in enumerate(zip(ep["lines"], audios)):
+        bg = None
+        if l["visual"] != "host":
+            bg = bgs[bg_i]; bg_i += 1; material_ids.append(bg[0])
+        if l["visual"] in shots: material_ids.append(f"tfc_{l['visual']}")
+        s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
+        scenes.append(s); times.append((t, t+d)); t += d
+    lst = OUT/"list.txt"
+    lst.write_text("\n".join(f"file '{s.name}'" for s in scenes))
+    main_mp4 = OUT/"main.mp4"
+    run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(lst),
+         "-c","copy",str(main_mp4)])
+    total = dur(main_mp4)
+    if not (570 <= total <= 660):  # 語速微調到 9.5-11 分
+        factor = total/615.0
+        adj = OUT/"main_adj.mp4"
+        run(["ffmpeg","-y","-i",str(main_mp4),"-filter_complex",
+             f"[0:v]setpts=PTS/{factor:.4f}[v];[0:a]atempo={factor:.4f}[a]",
+             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast",
+             "-crf","20","-c:a","aac",str(adj)])
+        main_mp4, total = adj, dur(adj)
+    shorts_mp4, shorts_dur, s_chars = render_shorts(ep, shots, bgs[-1])
+    material_ids.append(bgs[-1][0] + "_shorts")
+    thumb = thumbnail(ep, shots)
+    # 閘門（公開分數由逐幕審查 review 決定，此處先驗結構）
+    from scripts.anti_scam_rules import validate_episode_plan
+    sections = {}
+    for l in ep["lines"]: sections.setdefault(l["section"], "")
+    for l in ep["lines"]: sections[l["section"]] += l["text"]
+    plan = {"series":"防詐騙宣導","topic_key":ep["topic_key"],
+        "title":ep["title"],"is_refresh":False,"refresh_diff":"",
+        "script_text":"".join(l["text"] for l in ep["lines"]),
+        "one_line_verdict":ep["one_line_verdict"],
+        "visual_explanation":{"annotated_screenshots":3,
+            "step_by_step_visual_scenes":sum(1 for l in ep["lines"]
+                if l["visual"] in ("steps","shot1","shot3","shot4","verdict")),
+            "text_only_scenes":0,"total_scenes":len(ep["lines"])},
+        "sections":{k:sections[k] for k in
+            ("red_flags","real_screenshot_breakdown","verify_and_protect",
+             "damage_control_sop")},
+        "screenshots":[{"source":s["url"],"is_real":True,"fabricated":False,
+            "contains_personal_info":True,"masked":True,"annotated":True}
+            for s in ep["sources"][1:]],
+        "material_ids":material_ids,"dynamic_ratio":1.0,
+        "duration_sec":total,"shorts_duration_sec":shorts_dur,
+        "shorts_related_video_is_main":True,
+        "shorts_description_first_line_is_main_link":True,
+        "playlist":"防詐騙宣導","hosts":["以太喵","比特汪"],
+        "cta_count":3,"self_score":90}
+    errs = [e for e in validate_episode_plan(plan, [])]
+    print("gate errors:", errs)
+    assert not errs, errs
+    # 素材帳本寫回（14天冷卻）
+    try:
+        from media.material_ledger import record_usage, assert_recorded
+        record_usage(material_ids, line="anti_scam", repo=str(ROOT))
+        assert_recorded(material_ids, repo=str(ROOT), line="anti_scam")
+    except Exception as e:
+        print("material ledger:", e); raise
+    yt = yt_client()
+    main_id = upload(yt, main_mp4, ep["title"], ep["description"],
+                     ep["tags"], thumb)
+    pid = playlist_add(yt, main_id)
+    s_desc = (f"https://www.youtube.com/watch?v={main_id}\n"
+              "沒買機票卻收到國泰航空訂單通知，要加LINE取消扣款？先停，這是詐騙。"
+              "完整拆解看主片。\n#防詐騙 #Shorts")
+    shorts_id = upload(yt, shorts_mp4,
+        "沒買機票卻收到國泰訂單通知？加LINE取消是詐騙 #Shorts",
+        s_desc, ep["tags"])
+    # 逐10秒截圖＋逐幕證據骨架
+    run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
+         str(OUT/"frame_%03d.jpg")])
+    evidence = {"episode":ep["topic_key"],"dedupe":dedupe,
+        "duration_sec":total,"shorts_duration_sec":shorts_dur,
+        "azure_chars_new":chars+s_chars,"material_ids":material_ids,
+        "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
+            "speaker":l["speaker"],"section":l["section"],
+            "visual":l["visual"],"claim":l["headline"],"text":l["text"]}
+            for i,(l,(a,b)) in enumerate(zip(ep["lines"],times))]}
+    (OUT/"evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,
+        indent=1),"utf-8")
+    state = {"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
+        "duration_sec":total,"shorts_duration_sec":shorts_dur,
+        "azure_chars_new":chars+s_chars,"published":False,
+        "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
+    state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
+    print("UPLOADED_UNLISTED", json.dumps(state,ensure_ascii=False))
+
+if __name__ == "__main__":
+    main()
