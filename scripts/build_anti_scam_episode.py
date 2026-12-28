@@ -89,11 +89,11 @@ def fetch_shots():
             d.rectangle([w*0.72, h*0.10, w*0.84, h*0.16], fill=(0,0,0))
         font = ImageFont.truetype(FONT_B, max(20, w//28))
         for x0,y0,x1,y1,label in boxes:
-            d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(4,w//160))
+            d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(6,w//110))
             tw = d.textlength(label, font=font)
-            d.rectangle([w*x0, max(0,h*y0-40), w*x0+tw+16, max(0,h*y0-40)+38],
-                        fill=(230,30,40))
-            d.text((w*x0+8, max(0,h*y0-40)+4), label, font=font, fill=(255,255,255))
+            lx = min(w*x0, max(0, w-tw-16)); ly = min(h*y0+6, h-44)
+            d.rectangle([lx, ly, lx+tw+16, ly+38], fill=(230,30,40))
+            d.text((lx+8, ly+4), label, font=font, fill=(255,255,255))
         out = OUT / f"{key}_annotated.png"; im.save(out); paths[key] = out
     return paths
 
@@ -157,7 +157,7 @@ def card_png(line, idx, verdict=""):
             y = 190 + i*150
             d.ellipse([56,y,140,y+84], fill=(230,30,40))
             d.text((82,y+12), str(i+1), font=f_s, fill=(255,255,255))
-            d.text((176,y+14), s, font=f_s, fill=(255,255,255))
+            d.text((176,y+14), s, font=ImageFont.truetype(FONT_B, 46 if len(s)<=16 else 38), fill=(255,255,255))
     out = OUT/f"card_{idx:02d}.png"; im.save(out); return out
 
 def sub_chunks(text, total_dur, per=26):
@@ -184,7 +184,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
                    f"enable='between(t\,{a:.2f}\,{b:.2f})'")
-    head = "" if line["visual"] != "host" else (
+    head = (
             f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
@@ -196,18 +196,19 @@ def render_scene(idx, line, audio, shots, bg, verdict):
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
-              f"[1:v]scale=-2:820[shot];[2:v]scale=700:-2[host];"
-              f"[bg][shot]overlay=x='W-w-40+min(0,-(1-t/0.6)*300)':y=100[tmp];"
-              f"[tmp][host]overlay=x=24:y=H-h-200,{head}{common}[v]")
+              f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
+              f"[2:v]scale=500:-2[host];"
+              f"[bg][shot]overlay=x=56:y=124[tmp];"
+              f"[tmp][host]overlay=x=W-w-36:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
     else:
         card = card_png(line, idx, verdict)
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
-              f"[1:v]scale=1100:619[card];[2:v]scale=700:-2[host];"
-              f"[bg][card]overlay=x='W-w-30':y='105+25*sin(t*1.2)'[tmp];"
-              f"[tmp][host]overlay=x=24:y=H-h-200,{head}{common}[v]")
+              f"[1:v]scale=1240:698[card];[2:v]scale=500:-2[host];"
+              f"[bg][card]overlay=x=48:y=118[tmp];"
+              f"[tmp][host]overlay=x=W-w-36:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
@@ -229,9 +230,9 @@ def render_shorts(ep, shots, bg):
         host = host_clip(l["speaker"], "explain")
         fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,eq=brightness=-0.3[bg];"
-              f"[1:v]scale=920:-2[shot];[2:v]scale=760:-2[host];"
-              f"[bg][shot]overlay=x=(W-w)/2:y=300[tmp];"
-              f"[tmp][host]overlay=x=(W-w)/2:y=1050,"
+              f"[1:v]scale=920:640:force_original_aspect_ratio=decrease[shot];[2:v]scale=540:-2[host];"
+              f"[bg][shot]overlay=x=(W-w)/2:y=250[tmp];"
+              f"[tmp][host]overlay=x=(W-w)/2:y=920,"
               f"drawbox=x=0:y=0:w=iw:h=210:color=black@0.6:t=fill,"
               f"drawtext=fontfile={FONT_B}:text='沒買機票卻收到訂單通知？':"
               f"fontcolor=0xFFD166:fontsize=58:x=(w-text_w)/2:y=70,"
@@ -302,6 +303,7 @@ def main():
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
         assert review["self_score"] >= 90, "自評未達90不得公開"
+        assert review.get("version") == state.get("version"), "review版本與成品不符，擋公開"
         yt = yt_client()
         for vid in [state["main_id"], state["shorts_id"]]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
@@ -312,6 +314,16 @@ def main():
         print("PUBLISHED", state); return
     rebuild_p = EP_DIR/"rebuild.json"
     rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
+    if rebuild.get("mode") == "delete_only":
+        yt = yt_client()
+        for old_id in rebuild.get("delete_ids", []):
+            try:
+                yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
+            except Exception as e: print("delete old", old_id, e)
+        state = {"version": rebuild.get("version",5), "main_id": None,
+                 "shorts_id": None, "published": False, "old_deleted": True}
+        state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
+        print("OLD_DELETED_STATE", state); return
     if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
     dedupe = dedupe_check(ep, state)
