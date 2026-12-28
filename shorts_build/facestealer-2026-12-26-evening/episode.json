@@ -1,7 +1,7 @@
 {
-  "banner_label": "SOL大戶錢包清空",
+  "banner_label": "挖礦難度深入解讀",
   "channel_text": "幣圈報報｜以太喵 × 比特汪",
-  "title": "191萬顆SOL全送走，錢包剩不到1顆？",
+  "title": "挖礦難度17年首度全年下降？一年降14.6%",
   "asset_dir": "assets/photos_collected",
   "beats": [
     {
@@ -12,29 +12,29 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "impact",
-      "display": "191萬顆SOL送走\n兩錢包剩不到1顆",
+      "display": "挖礦難度一天降5.94%\n17年來首度全年下降",
       "panel": {
-        "badge_text": "Samani關聯錢包",
+        "badge_text": "12月27日難度調整",
         "bars": [
           {
-            "label": "11月底以來送出",
-            "value": 191,
-            "decimals": 0,
+            "label": "調整前",
+            "value": 134.68,
+            "decimals": 2,
             "prefix": "",
-            "suffix": " 萬顆 SOL",
+            "suffix": " 兆",
             "bar_fraction": 1.0
           },
           {
-            "label": "兩錢包合計剩下",
-            "value": 1,
-            "decimals": 0,
-            "prefix": "< ",
-            "suffix": " 顆 SOL",
-            "bar_fraction": 0.03
+            "label": "調整後",
+            "value": 126.67,
+            "decimals": 2,
+            "prefix": "",
+            "suffix": " 兆",
+            "bar_fraction": 0.94
           }
         ]
       },
-      "tts": "一百九十一萬顆 Solana 送走，兩個錢包加起來，剩不到一顆！這是早期投資人 Kyle Samani 的關聯錢包。",
+      "tts": "比特幣挖礦難度一天降百分之五點九四！二零二六年，變成十七年來第一個難度全年下降的年份。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -42,93 +42,93 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
-      "visual": "risks_panel",
-      "asset": "assets/photos_collected/circuit.jpg",
-      "sfx": "warn",
-      "display": "12月26日最後一筆\n180,509顆送FalconX",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "tick",
+      "display": "年初148.26兆\n年末只剩126.67兆",
       "panel": {
-        "heading": "最後一筆怎麼送？",
-        "items": [
-          {
-            "num": "01",
-            "title": "12月26日",
-            "sub": "最後轉出當天"
-          },
-          {
-            "num": "02",
-            "title": "180,509顆",
-            "sub": "兩筆合計送出"
-          },
-          {
-            "num": "03",
-            "title": "約1,086萬美元",
-            "sub": "Onchain Lens估值"
-          },
-          {
-            "num": "04",
-            "title": "質押抵押皆空",
-            "sub": "沒有SOL可再送"
-          }
-        ]
+        "left": {
+          "heading": "2026年初",
+          "main": "148.26 兆",
+          "quote": "「今年起點」",
+          "metric_text": "挖礦難度"
+        },
+        "right": {
+          "heading": "2026年末",
+          "main": "126.67 兆",
+          "quote": "「全年低約14.6%」",
+          "countup_prefix": "低約 ",
+          "countup_value": 14.6,
+          "countup_decimals": 1,
+          "countup_suffix": "%"
+        }
       },
-      "tts": "十二月二十六日，最後十八萬零五百零九顆送到交易商 FalconX，約一千零八十六萬美元；質押和抵押裡也沒剩。",
+      "tts": "年初難度還有一百四十八點二六兆，年末只剩一百二十六點六七兆，全年低了約百分之十四點六。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
       "id": "s3",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "serious",
-      "visual": "alpenglow_speed",
-      "asset": "assets/thumb_expressions/curious.jpg",
-      "sfx": "impact",
-      "display": "錢有回來約5,500萬美元\n4,490萬拿去還Kamino貸款",
+      "emotion": "roast",
+      "visual": "risks_panel",
+      "asset": "assets/photos_collected/circuit.jpg",
+      "sfx": "warn",
+      "display": "今年26次調整14次下降\n下一次要等明年1月10日",
       "panel": {
-        "badge_text": "USDC回流與還債",
-        "top": {
-          "label": "回流USDC",
-          "value_text": "約5,500萬美元",
-          "bar_fraction": 0.95
-        },
-        "bottom": {
-          "label": "還Kamino貸款",
-          "from_value": 4490,
-          "to_value": 4490,
-          "unit": "萬美元",
-          "bar_fraction": 0.8
-        },
-        "footnote": "債務6,070萬→2,660萬美元"
+        "heading": "為什麼說已經鎖定？",
+        "items": [
+          {
+            "num": "01",
+            "title": "14 / 26 次",
+            "sub": "今年調整多數向下"
+          },
+          {
+            "num": "02",
+            "title": "舊紀錄 11 次",
+            "sub": "2020年下調次數"
+          },
+          {
+            "num": "03",
+            "title": "區塊 981,792",
+            "sub": "12月27日完成調整"
+          },
+          {
+            "num": "04",
+            "title": "下次約1月10日",
+            "sub": "今年不會再調整"
+          }
+        ]
       },
-      "tts": "錢有回來：約五千五百萬美元 USDC，其中約四千四百九十萬拿去還 Kamino 貸款，債務從六千零七十萬降到兩千六百六十萬。",
+      "tts": "今年二十六次調整，有十四次向下，打破二零二零年十一次的紀錄；下一次調整約明年一月十日，今年已經鎖定。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
     },
     {
       "id": "s4",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "roast",
-      "visual": "paradox_split",
-      "asset": null,
-      "sfx": "tick",
-      "display": "送到交易商\n不等於證實全賣",
+      "emotion": "serious",
+      "visual": "alpenglow_speed",
+      "asset": "assets/thumb_expressions/curious.jpg",
+      "sfx": "whoosh",
+      "display": "全網算力約859 EH/s\n比去年同期少約兩成",
       "panel": {
-        "left": {
-          "heading": "鏈上能證明",
-          "main": "幣已送出",
-          "quote": "「送到交易商」",
-          "metric_text": "191萬顆SOL"
+        "badge_text": "過去7天平均算力",
+        "top": {
+          "label": "全網算力",
+          "value_text": "約 859 EH/s",
+          "bar_fraction": 0.8
         },
-        "right": {
-          "heading": "不能證明",
-          "main": "全部賣掉",
-          "quote": "「也可能抵押借錢」",
-          "countup_prefix": "12/23後回流 ",
-          "countup_value": 14,
-          "countup_decimals": 0,
-          "countup_suffix": "%"
-        }
+        "bottom": {
+          "label": "比去年同期",
+          "from_value": 20,
+          "to_value": 20,
+          "unit": "% 下降",
+          "bar_fraction": 0.2
+        },
+        "footnote": "mempool.space 估算"
       },
-      "tts": "但先別急著喊他賣光。鏈上只看到幣送到交易商，沒證實全部賣掉，也可能是拿去抵押借錢。",
+      "tts": "背後是算力退場：過去七天全網算力平均約八百五十九 EH 每秒，比去年同期少了約兩成。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
     },
     {
@@ -139,25 +139,25 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "tick",
-      "display": "2月還說非常看多\n錢包卻先下班了",
+      "display": "2021年中國禁令也沒做到\n礦機像貓聽到洗澡先跑",
       "panel": {
-        "heading": "反差在哪？",
+        "heading": "連2021年都沒發生",
         "items": [
           {
-            "tag": "今年2月",
-            "desc": "他說仍非常看多SOL"
+            "tag": "單次約 -28%",
+            "desc": "2021中國挖礦禁令"
           },
           {
-            "tag": "10萬美元",
-            "desc": "慈善賭局1月1日結算"
+            "tag": "全年仍約 +30%",
+            "desc": "2021年最後還是上升"
           },
           {
-            "tag": "至今",
-            "desc": "本人未公開回應轉出"
+            "tag": "2026首度全年降",
+            "desc": "17年紀錄被打破"
           }
         ]
       },
-      "tts": "更妙的是，今年二月他還說自己非常看多 Solana，還有十萬美元慈善賭局，一月一日結算；錢包卻先下班了，他也還沒公開回應。",
+      "tts": "連二零二一年中國挖礦禁令、單次降約兩成八，全年最後還是上升；這次礦機像貓聽到洗澡，先跑一波。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
@@ -167,26 +167,26 @@
       "emotion": "serious",
       "visual": "paradox_split",
       "asset": null,
-      "sfx": "whoosh",
-      "display": "別搞混公司庫存\nForward還有847.6萬顆",
+      "sfx": "chime",
+      "display": "難度下降是自動調節\n不等於比特幣不安全",
       "panel": {
         "left": {
-          "heading": "關聯錢包",
-          "main": "剩不到1顆",
-          "quote": "「兩錢包合計」",
-          "metric_text": "非公司庫存"
+          "heading": "能證明",
+          "main": "礦工壓力大",
+          "quote": "「算力淨退場」",
+          "metric_text": "挖礦經濟轉弱"
         },
         "right": {
-          "heading": "Forward庫存",
-          "main": "847.6萬顆",
-          "quote": "「12月11日持有」",
-          "countup_prefix": "公司庫存 ",
-          "countup_value": 847.6,
-          "countup_decimals": 1,
-          "countup_suffix": " 萬顆"
+          "heading": "不能證明",
+          "main": "網路不安全",
+          "quote": "「不是安全事件」",
+          "countup_prefix": "算力約 ",
+          "countup_value": 859,
+          "countup_decimals": 0,
+          "countup_suffix": " EH/s"
         }
       },
-      "tts": "也別搞混公司：Forward 十二月十一日庫存還有八百四十七萬六千多顆，公司說這些錢包不是公司庫存。",
+      "tts": "但先別嚇自己：難度下降是協議自動調節，讓出塊回到約十分鐘，不等於比特幣突然不安全。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -195,26 +195,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/thumb_expressions/thinking.jpg",
-      "sfx": "chime",
-      "display": "不知道他的債務期限\n別跟著大戶跳",
+      "asset": "assets/thumb_expressions/warn.jpg",
+      "sfx": "warn",
+      "display": "難度降不是買賣訊號\n我們現貨分批不槓桿",
       "panel": {
-        "heading": "為什麼不能跟著跳？",
+        "heading": "散戶該怎麼看？",
         "items": [
           {
             "num": "01",
-            "title": "債務不明",
-            "sub": "還剩2,660萬美元"
+            "title": "不是買訊",
+            "sub": "難度不預測價格"
           },
           {
             "num": "02",
-            "title": "目的未證實",
-            "sub": "賣出或抵押未定"
+            "title": "不是賣訊",
+            "sub": "協議照設計運作"
           },
           {
             "num": "03",
-            "title": "魚乾剩碎屑",
-            "sub": "錢包不到1顆"
+            "title": "盯算力回流",
+            "sub": "礦工何時回來"
           },
           {
             "num": "04",
@@ -223,7 +223,7 @@
           }
         ]
       },
-      "tts": "錢包剩不到一顆，像魚乾吃到只剩碎屑；但你不知道他的債務和期限，別跟著跳。我們現貨分批、不開槓桿。",
+      "tts": "它證明礦工今年很辛苦，不證明價格下一步往哪走。我們還是現貨分批、不開槓桿，難度表不是明牌。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
@@ -232,13 +232,13 @@
       "framing": "dual",
       "emotion": "roast",
       "visual": "cta_ep02",
-      "asset": "assets/thumb_expressions/point.jpg",
+      "asset": "assets/thumb_expressions/shocked.jpg",
       "sfx": "ding",
-      "display": "還債去槓桿？\n還是悄悄退場？",
+      "display": "礦工退場是警訊還是機會？\n留言點題，訂閱跟上",
       "panel": {
-        "cta_text": "留言點題＋訂閱，明天中午見"
+        "cta_text": "留言點題＋訂閱，晚上還有一則"
       },
-      "tts": "你覺得這是還債去槓桿，還是悄悄退場？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
+      "tts": "你覺得礦工退場是警訊，還是便宜撿幣的機會？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
     }
   ]
