@@ -74,9 +74,11 @@ jobs:
           fi
       - name: Commit state and ledgers back
         if: ${{ success() }}
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
           git add assets/anti_scam/cathay_2026-12-28/state.json \
                   assets/material_usage_ledger.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
