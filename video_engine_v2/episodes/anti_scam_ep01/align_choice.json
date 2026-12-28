@@ -1,0 +1,265 @@
+{
+ "b01": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b02": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b03": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b04": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b05": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b06": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b07": {
+  "source": "noprompt",
+  "match": 0.968
+ },
+ "b08": {
+  "source": "noprompt",
+  "match": 0.86
+ },
+ "b09": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b10": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b11": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b12": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b13": {
+  "source": "prompt",
+  "match": 0.756
+ },
+ "b14": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b15": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b16": {
+  "source": "noprompt",
+  "match": 0.939
+ },
+ "b17": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b18": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b19": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b20": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b21": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b22": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b23": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b24": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b25": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b26": {
+  "source": "prompt",
+  "match": 0.985
+ },
+ "b27": {
+  "source": "retry",
+  "match": 1.0,
+  "recognized": "下面一樣附上Apple支援客服LINE的連結。MyGoPen整理的另外幾張，則是冒充Apple、和欣客運和國泰航空，金額寫到九萬元的禮物卡。"
+ },
+ "b28": {
+  "source": "prompt",
+  "match": 0.978
+ },
+ "b29": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b30": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b31": {
+  "source": "prompt",
+  "match": 0.945
+ },
+ "b32": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b33": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b34": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b35": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b36": {
+  "source": "noprompt",
+  "match": 1.0
+ },
+ "b37": {
+  "source": "noprompt",
+  "match": 1.0
+ },
+ "b38": {
+  "source": "noprompt",
+  "match": 0.979
+ },
+ "b39": {
+  "source": "retry",
+  "match": 1.0,
+  "recognized": "懷疑Apple訂閱或扣款,就到iPhone的設定,點自己的名字,進入訂閱項目和購買紀錄查看。真的有扣款,那裡一定看得到。"
+ },
+ "b40": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b41": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b42": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b43": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b44": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b45": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b46": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b47": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b48": {
+  "source": "noprompt",
+  "match": 0.931
+ },
+ "b49": {
+  "source": "noprompt",
+  "match": 0.907
+ },
+ "b50": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b51": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b52": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b53": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b54": {
+  "source": "noprompt",
+  "match": 1.0
+ },
+ "b55": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b56": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b57": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b58": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "b59": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "sh01": {
+  "source": "noprompt",
+  "match": 0.963
+ },
+ "sh02": {
+  "source": "retry",
+  "match": 1.0,
+  "recognized": "一句話秒判：蝦皮不會用陌生信箱通知盜刷，也不會叫你加不明LINE。Apple沒有LINE客服，叫你加LINE的一定是假的。"
+ },
+ "sh03": {
+  "source": "noprompt",
+  "match": 1.0
+ },
+ "sh04": {
+  "source": "prompt",
+  "match": 1.0
+ },
+ "sh05": {
+  "source": "noprompt",
+  "match": 0.892
+ },
+ "sh06": {
+  "source": "prompt",
+  "match": 0.974
+ }
+}
