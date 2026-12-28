@@ -159,8 +159,8 @@ def make(title: str, number: str, date: str, series: str,
                   stroke_width=4, stroke_fill=(0, 0, 0))
 
     # hosts right: cat front-left, dog back-right, both large
-    paste_host(img, PUBLIC_DIR / "dog.png", 330, 1120, 705)
-    paste_host(img, PUBLIC_DIR / "cat.png", 370, 905, 715)
+    paste_host(img, PUBLIC_DIR / "dog.png", 320, 1085, 705)
+    paste_host(img, PUBLIC_DIR / "cat.png", 370, 875, 715)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     rgb = img.convert("RGB")
