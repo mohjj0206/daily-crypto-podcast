@@ -204,6 +204,22 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     if float(plan.get("self_score") or 0) < MIN_SCORE:
         errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")
 
+    # 分鏡與 ASS 字幕（學 GROK 首集 f0b3be2，scripts/anti_scam_shotplan.py）：
+    # plan 帶 shot_plan+beats 時逐 beat 驗分鏡（素材不重複、evidence 紅框
+    # delay 遞增、host-only 占比）；帶 subtitle_ass 時驗樣式/時間/逐字覆蓋。
+    if plan.get("shot_plan") is not None or plan.get("beats") is not None:
+        try:
+            from anti_scam_shotplan import validate_shot_plan
+        except ImportError:  # 以 scripts 套件方式匯入時
+            from scripts.anti_scam_shotplan import validate_shot_plan
+        errors.extend(validate_shot_plan(plan.get("shot_plan") or {}, plan.get("beats") or []))
+    if plan.get("subtitle_ass"):
+        try:
+            from anti_scam_shotplan import validate_ass
+        except ImportError:
+            from scripts.anti_scam_shotplan import validate_ass
+        errors.extend(validate_ass(plan["subtitle_ass"], plan.get("subtitle_kind", "main"), script))
+
     return errors
 
 
