@@ -183,7 +183,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         sf = OUT/f"sub_{idx:02d}_{ci}.txt"; sf.write_text(txt, "utf-8")
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
-                   f"enable='between(t,{a:.2f},{b:.2f})'")
+                   f"enable='between(t\,{a:.2f}\,{b:.2f})'")
     head = (f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
@@ -238,7 +238,7 @@ def render_shorts(ep, shots, bg):
             sf = OUT/f"ssub_{i}_{ci}.txt"; sf.write_text(txt, "utf-8")
             fc += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=54:x=(w-text_w)/2:y=h-300:"
-                   f"enable='between(t,{a:.2f},{b:.2f})'")
+                   f"enable='between(t\,{a:.2f}\,{b:.2f})'")
         fc += "[v]"
         run(["ffmpeg","-y","-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
              str(shots["shot1"]),"-stream_loop","-1","-i",str(host),"-i",str(a),
