@@ -1,0 +1,176 @@
+"""防詐騙宣導系列程式閘門（Mo 2026-12-28 定版，依 GROK 企劃
+docs/ANTI_SCAM_SERIES_PLAN.md，grokbot repo commit 41d4c69）。
+
+核心訊息：收到詐騙不用慌，先判別真偽再行動。
+每集約 10 分鐘（9.5-11 分）＋引流 Shorts（<=45 秒，相關影片連回主片）；
+四段式：紅旗 -> 真實截圖拆解 -> 查證自保 -> 止血 SOP；
+真實截圖禁偽造、個人資訊實心遮罩、自評 >=90 才公開；
+不同題材不限間隔、每天可上線；選題先查頻道與題材帳本避免重複，
+翻新題材必須寫明與之前哪裡不一樣。
+
+本模組只做純規則驗證（stdlib），製作管線在渲染前呼叫
+assert_episode_ready(plan)，不合格擋交付/擋公開。
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+SERIES_NAME = "防詐騙宣導"
+PLAYLIST_NAME = "防詐騙宣導"
+CORE_MESSAGE = "收到詐騙不用慌，先判別真偽再行動"
+MIN_SCORE = 90
+MAIN_DURATION_SEC = (570, 660)  # 9.5-11 分鐘
+SHORTS_MAX_SEC = 45
+MIN_DYNAMIC_RATIO = 0.70
+CTA_RANGE = (2, 3)  # 訂閱/分享提醒次數
+
+# 四段式固定順序，不得缺段、不得調序
+SECTIONS = ("red_flags", "real_screenshot_breakdown", "verify_and_protect", "damage_control_sop")
+SECTION_TITLES = {
+    "red_flags": "快速分辨紅旗",
+    "real_screenshot_breakdown": "真實截圖拆解詐騙手法",
+    "verify_and_protect": "如何自行查證與日常自保",
+    "damage_control_sop": "遇詐/誤踩後的事後止血 SOP",
+}
+
+HOSTS = ("以太喵", "比特汪")
+VOICES = {"以太喵": "zh-TW-HsiaoChenNeural", "比特汪": "zh-TW-YunJheNeural"}
+
+# 選題優先序只是排序、不是限制：加密相關優先，其餘日常詐騙也可做
+TOPIC_PRIORITY = ("crypto", "daily_life")
+
+EPISODE_TEMPLATE = {
+    "series": SERIES_NAME,
+    "topic_key": "",            # 正規化題材鍵，選題去重用
+    "title": "",                # 不含 EP 編號
+    "is_refresh": False,        # 翻新手法
+    "refresh_diff": "",         # 翻新必填：和之前哪裡不一樣
+    "script_text": "",          # 旁白全文，須含核心訊息
+    "sections": {key: "" for key in SECTIONS},
+    "screenshots": [],          # [{source, is_real, fabricated, contains_personal_info, masked}]
+    "material_ids": [],         # 同片內不得重複
+    "dynamic_ratio": 0.0,       # 動態畫面占比 >= 0.70
+    "duration_sec": 0,
+    "shorts_duration_sec": 0,
+    "shorts_related_video_is_main": False,
+    "shorts_description_first_line_is_main_link": False,
+    "playlist": PLAYLIST_NAME,
+    "hosts": list(HOSTS),
+    "cta_count": 0,
+    "self_score": 0,
+}
+
+
+def normalize_topic(text: str) -> str:
+    """題材正規化：去空白/標點/全半形差異，供去重比對。"""
+    text = unicodedata.normalize("NFKC", str(text or "")).lower()
+    return re.sub(r"[\s\W_]+", "", text, flags=re.UNICODE)
+
+
+def is_duplicate_topic(topic_key: str, existing_topics) -> bool:
+    key = normalize_topic(topic_key)
+    if not key:
+        return True
+    return any(normalize_topic(t) == key for t in (existing_topics or []))
+
+
+def patrol_decision(candidate: dict, existing_topics) -> dict:
+    """每日海巡判定：新手法或翻新才製作；無新題材靜默。
+
+    candidate: {topic_key, is_refresh, refresh_diff, has_real_screenshot}
+    回傳 {produce: bool, silent: bool, reasons: [...]}
+    """
+    reasons = []
+    topic = (candidate or {}).get("topic_key", "")
+    if not normalize_topic(topic):
+        return {"produce": False, "silent": True, "reasons": ["無候選題材"]}
+    dup = is_duplicate_topic(topic, existing_topics)
+    if dup and not candidate.get("is_refresh"):
+        reasons.append("題材與頻道既有影片重複")
+    if candidate.get("is_refresh") and not str(candidate.get("refresh_diff") or "").strip():
+        reasons.append("翻新題材未寫明與之前哪裡不一樣")
+    if not candidate.get("has_real_screenshot"):
+        reasons.append("無真實截圖來源，禁偽造，不得製作")
+    produce = not reasons
+    return {"produce": produce, "silent": not produce, "reasons": reasons}
+
+
+def validate_episode_plan(plan: dict, existing_topics=()) -> list:
+    """回傳錯誤清單；空清單才可渲染/公開。"""
+    errors = []
+    plan = plan or {}
+
+    if plan.get("series") != SERIES_NAME:
+        errors.append(f"series 必須為「{SERIES_NAME}」")
+    title = str(plan.get("title") or "")
+    if not title.strip():
+        errors.append("缺標題")
+    if re.search(r"\bEP\s?\d+", title, re.IGNORECASE):
+        errors.append("標題不得含 EP 編號")
+
+    topic = plan.get("topic_key", "")
+    if not normalize_topic(topic):
+        errors.append("缺 topic_key（選題去重鍵）")
+    elif is_duplicate_topic(topic, existing_topics) and not plan.get("is_refresh"):
+        errors.append("題材與頻道既有影片重複（選題先查頻道避免重複）")
+    if plan.get("is_refresh") and not str(plan.get("refresh_diff") or "").strip():
+        errors.append("翻新題材必須寫明和之前哪裡不一樣")
+
+    script = str(plan.get("script_text") or "")
+    if "不用慌" not in script or not any(w in script for w in ("判別真偽", "辨別真偽")):
+        errors.append(f"旁白缺核心訊息「{CORE_MESSAGE}」")
+
+    sections = plan.get("sections") or {}
+    if tuple(sections.keys()) != SECTIONS:
+        errors.append("四段式順序/段名不符：" + " -> ".join(SECTION_TITLES[k] for k in SECTIONS))
+    for key in SECTIONS:
+        if not str(sections.get(key) or "").strip():
+            errors.append(f"缺段落內容：{SECTION_TITLES[key]}")
+
+    shots = plan.get("screenshots") or []
+    if not shots:
+        errors.append("缺真實截圖（禁偽造，示意圖不得冒充真實截圖）")
+    for i, shot in enumerate(shots, 1):
+        if not str(shot.get("source") or "").strip():
+            errors.append(f"截圖{i} 未記錄來源")
+        if shot.get("fabricated") or not shot.get("is_real"):
+            errors.append(f"截圖{i} 非真實截圖或屬偽造，擋下")
+        if shot.get("contains_personal_info") and not shot.get("masked"):
+            errors.append(f"截圖{i} 含個人資訊未實心遮罩")
+
+    materials = plan.get("material_ids") or []
+    if len(materials) != len(set(materials)):
+        errors.append("同片素材重複使用")
+    if float(plan.get("dynamic_ratio") or 0) < MIN_DYNAMIC_RATIO:
+        errors.append(f"動態畫面占比須 >= {MIN_DYNAMIC_RATIO:.0%}")
+
+    dur = float(plan.get("duration_sec") or 0)
+    if not (MAIN_DURATION_SEC[0] <= dur <= MAIN_DURATION_SEC[1]):
+        errors.append("主片長度須約 10 分鐘（9.5-11 分鐘）")
+    shorts = float(plan.get("shorts_duration_sec") or 0)
+    if not (0 < shorts <= SHORTS_MAX_SEC):
+        errors.append("引流 Shorts 須 <=45 秒")
+    if not plan.get("shorts_related_video_is_main"):
+        errors.append("引流 Shorts 相關影片必須連回主片")
+    if not plan.get("shorts_description_first_line_is_main_link"):
+        errors.append("引流 Shorts 說明第一行必須是主片連結")
+    if plan.get("playlist") != PLAYLIST_NAME:
+        errors.append(f"主片必須加入「{PLAYLIST_NAME}」播放清單")
+
+    hosts = plan.get("hosts") or []
+    if set(hosts) != set(HOSTS):
+        errors.append("主持必須是以太喵 x 比特汪雙主持（無老莫）")
+    cta = int(plan.get("cta_count") or 0)
+    if not (CTA_RANGE[0] <= cta <= CTA_RANGE[1]):
+        errors.append("訂閱/分享提醒須自然出現 2-3 次")
+    if float(plan.get("self_score") or 0) < MIN_SCORE:
+        errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")
+
+    return errors
+
+
+def assert_episode_ready(plan: dict, existing_topics=()) -> None:
+    errors = validate_episode_plan(plan, existing_topics)
+    if errors:
+        raise ValueError("防詐騙宣導閘門擋下：" + "；".join(errors))
