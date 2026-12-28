@@ -184,7 +184,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
                    f"enable='between(t\,{a:.2f}\,{b:.2f})'")
-    head = (f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
+    head = "" if line["visual"] != "host" else (
+            f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
     host = host_clip(line["speaker"], line.get("emotion","explain"))
@@ -194,7 +195,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
-              f"[1:v]scale=-2:820[shot];[2:v]scale=620:-2[host];"
+              f"[1:v]scale=-2:820[shot];[2:v]scale=700:-2[host];"
               f"[bg][shot]overlay=x='W-w-40+min(0,-(1-t/0.6)*300)':y=100[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
@@ -203,7 +204,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         card = card_png(line, idx, verdict)
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
-              f"[1:v]scale=1160:653[card];[2:v]scale=620:-2[host];"
+              f"[1:v]scale=1100:619[card];[2:v]scale=700:-2[host];"
               f"[bg][card]overlay=x='W-w-30':y='105+25*sin(t*1.2)'[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
@@ -329,12 +330,28 @@ def main():
                  str(gp)])
         bgs.append((gid, gp))
     scenes, times, bg_i, material_ids = [], [], 0, []
+    section_titles = {"real_screenshot_breakdown":"真實截圖拆解",
+        "verify_and_protect":"自行查證與自保","damage_control_sop":"事後止血 SOP"}
+    bumpers = {}
+    for sec,ttl in section_titles.items():
+        host = host_clip("dog","explain")
+        fc=(f"[0:v]scale=1920:1080,fps=30,drawbox=x=0:y=380:w=iw:h=240:"
+            f"color=black@0.6:t=fill,drawtext=fontfile={FONT_B}:text='{ttl}':"
+            f"fontcolor=0xFFD166:fontsize=96:x=(w-text_w)/2:y=450[v]")
+        run(["ffmpeg","-y","-stream_loop","-1","-i",str(host),
+             "-f","lavfi","-i","anullsrc=r=48000:cl=stereo",
+             "-filter_complex",fc,"-map","[v]","-map","1:a","-t","1.8",
+             "-r","30","-c:v","libx264","-preset","veryfast","-crf","20",
+             "-c:a","aac","-ar","48000",str(OUT/f"bumper_{sec}.mp4")])
+        bumpers[sec] = OUT/f"bumper_{sec}.mp4"
     t = 0.0
     for i,(l,a) in enumerate(zip(ep["lines"], audios)):
         bg = None
         if l["visual"] != "host":
             bg = bgs[bg_i]; bg_i += 1; material_ids.append(bg[0])
         if l["visual"] in shots: material_ids.append(f"tfc_{l['visual']}")
+        if l["section"] in bumpers:
+            scenes.append(bumpers.pop(l["section"])); t += 1.8
         s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
         scenes.append(s); times.append((t, t+d)); t += d
     # 片頭/片尾（主播動態＋大字）
