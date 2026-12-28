@@ -188,16 +188,17 @@ def render_scene(idx, line, audio, shots, bg, verdict):
             f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
+    head = head + "," if head else ""
     host = host_clip(line["speaker"], line.get("emotion","explain"))
     if line["visual"] == "host":
-        fc = f"[0:v]scale=1920:1080,fps=30,{head},{common}[v]"
+        fc = f"[0:v]scale=1920:1080,fps=30,{head}{common}[v]"
         inputs = ["-stream_loop","-1","-i",str(host)]
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
               f"[1:v]scale=-2:820[shot];[2:v]scale=700:-2[host];"
               f"[bg][shot]overlay=x='W-w-40+min(0,-(1-t/0.6)*300)':y=100[tmp];"
-              f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
+              f"[tmp][host]overlay=x=24:y=H-h-200,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
     else:
@@ -206,7 +207,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
               f"[1:v]scale=1100:619[card];[2:v]scale=700:-2[host];"
               f"[bg][card]overlay=x='W-w-30':y='105+25*sin(t*1.2)'[tmp];"
-              f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
+              f"[tmp][host]overlay=x=24:y=H-h-200,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
