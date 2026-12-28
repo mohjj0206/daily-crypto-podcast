@@ -228,7 +228,7 @@ def render_shorts(ep, shots, bg):
               f"[bg][shot]overlay=x=(W-w)/2:y=250[tmp];"
               f"[tmp][host]overlay=x=(W-w)/2:y=920,"
               f"drawbox=x=0:y=0:w=iw:h=210:color=black@0.6:t=fill,"
-              f"drawtext=fontfile={FONT_B}:text='{esc(ep[chr(39)+chr(39)]) if False else esc(ep.get("shorts_headline","防詐騙宣導"))}':"
+              f"drawtext=fontfile={FONT_B}:text='{esc(ep.get('shorts_headline','防詐騙宣導'))}':"
               f"fontcolor=0xFFD166:fontsize=58:x=(w-text_w)/2:y=70,"
               f"drawbox=x=0:y=ih-360:w=iw:h=360:color=black@0.78:t=fill")
         for ci,(ca,cb,txt) in enumerate(schunks):
