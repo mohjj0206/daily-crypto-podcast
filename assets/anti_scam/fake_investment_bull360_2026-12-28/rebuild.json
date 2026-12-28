@@ -1,8 +1,9 @@
 {
  "version": 1,
+ "mode": "recover_state",
  "delete_ids": [
   "_ktEnoG3kBs",
   "M9XRZzzQ9eU"
  ],
- "reason": "Mo 2026-12-28 單一產品小額不做，刪假藥局集與其Shorts"
+ "reason": "找回v1 unlisted ID寫回state並確認假藥局集已刪"
 }
