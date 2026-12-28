@@ -2,7 +2,16 @@
 
 環境變數：YT_VIDEO_IDS（逗號分隔）、YT_PRIVACY_STATUS（public/unlisted/private）。
 只改 status.privacyStatus，不動標題/說明/其他欄位；改完讀回確認。
+
+字幕閘門（Mo 2026-12-25；2026-12-28 下午審計補洞）：改為
+public 與公開上傳同標準，須以 SUBTITLE_EVIDENCE_PATH 提供
+字幕證據 JSON 且 subtitle_gate_reasons 為空，缺證據或未過
+fail-closed 擋下（先前 unlisted 上傳只警告、再由此翻公開
+可完全繞過字幕閘門，今日 Shorts mIZ0hSNpXTg 即此形狀：
+frame_checks 全 null、字幕重點句濃縮仍公開）。改為
+unlisted/private 不受限（下架／收回永遠放行）。
 """
+import json
 import os
 import sys
 
@@ -11,11 +20,32 @@ import youtube_uploader
 from scripts.stale_artifact_gate import assert_existing_video_public_fresh
 
 
+def _subtitle_gate_check(privacy_status):
+    if str(privacy_status or "").strip().lower() != "public":
+        return
+    from media.subtitle_gate import subtitle_gate_reasons
+    evidence = None
+    path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    if path:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                evidence = json.load(handle)
+        except (OSError, ValueError):
+            evidence = None
+    reasons = subtitle_gate_reasons(evidence, "set_privacy")
+    if reasons:
+        raise RuntimeError(
+            "[Subtitle Gate] 字幕閘門擋公開（翻公開與公開上傳"
+            "同標準，須 SUBTITLE_EVIDENCE_PATH 證據通過）："
+            + "；".join(reasons))
+
+
 def main():
     ids = [v.strip() for v in str(os.environ.get("YT_VIDEO_IDS") or "").split(",") if v.strip()]
     privacy = youtube_uploader.env_privacy_status()
     if not ids:
         raise SystemExit("YT_VIDEO_IDS 為空")
+    _subtitle_gate_check(privacy)
     youtube = youtube_uploader.build_youtube_client()
     import time
 
