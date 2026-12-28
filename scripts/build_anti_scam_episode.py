@@ -485,9 +485,11 @@ def main():
         "shorts_description_first_line_is_main_link":True,
         "playlist":"防詐騙宣導","hosts":["以太喵","比特汪"],
         "cta_count":3,"self_score":90,
+        "impersonated_subjects":ep.get("impersonated_subjects",[]),
         "thumbnail":{"width":1280,"height":720,"dark_background":True,
             "label":{"text":"防詐騙宣導","position":"top_left","color":"yellow"},
-            "headline":{"position":"left","high_contrast":True,"min_font_px":76},
+            "headline":{"position":"left","high_contrast":True,"min_font_px":76,
+                        "text_lines":ep.get("thumbnail_lines",[])},
             "screenshot_phone_frame":{"position":"right","red_border":True,"is_real":True},
             "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]}}}
     errs = [e for e in validate_episode_plan(plan, [])]
