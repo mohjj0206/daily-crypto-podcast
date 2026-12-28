@@ -1,0 +1,400 @@
+{
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "description": "沒買機票，卻收到「國泰航空訂位交易核對」通知，要你加 LINE 取消扣款，還轉給假金管會客服？這是詐騙。\n\n收到詐騙不用慌，先判別真偽再行動。\n一句話判別：國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服。\n\n本集用台灣事實查核中心報告 4439 的真實截圖，逐步拆解幽靈訂單加假客服的手法，並整理自行查證與事後止血步驟。截圖來源：台灣事實查核中心 https://tfc-taiwan.org.tw/fact-check-reports/cathay-pacific-booking-alert-line-scam-warning/\n\n有疑問請撥 165 反詐騙專線查證。分享給家人，讓他們收到訊息時先停下來。\n\n#防詐騙 #國泰航空 #LINE詐騙 #165",
+ "lines": [
+  {
+   "emotion": "serious",
+   "headline": "沒買機票，卻收到訂單通知？",
+   "section": "red_flags",
+   "speaker": "cat",
+   "text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。今天這封訊息，很多人第一眼真的會被嚇到。這一集我們不講恐怖故事，我們一步一步把破綻指給你看，讓你下次收到時自己就能判斷。",
+   "visual": "host"
+  },
+  {
+   "emotion": "warn",
+   "headline": "一萬零八百六十元的幽靈訂單",
+   "section": "red_flags",
+   "speaker": "dog",
+   "text": "訊息說你訂了台北飛東京成田的機票，金額一萬零八百六十元，還說不是本人訂購，要趕快聯繫客服取消扣款。金額不大不小，剛好是你會心痛、又覺得趕快處理就好的那種數字，這也是設計好的。",
+   "visual": "host"
+  },
+  {
+   "headline": "先看三個紅旗",
+   "section": "red_flags",
+   "speaker": "cat",
+   "steps": [
+    "陌生管道主動通知訂單",
+    "限時取消、製造恐慌",
+    "要你加 LINE 找客服"
+   ],
+   "text": "先不要點任何連結，我們只看三個紅旗：陌生管道主動通知、限時取消製造恐慌、還有要你加 LINE 找客服。三個紅旗只要中兩個，就先把手機放下，喝口水，不要在慌張的時候做任何操作。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "excited",
+   "headline": "我沒訂票，怎麼取消？",
+   "section": "red_flags",
+   "speaker": "dog",
+   "text": "我明明沒訂票，還要我取消，這不就像沒養魚，卻叫我去餵魚嗎？對，就像我沒訂披薩，店家卻打來問我要不要加起司，聽起來熱心，其實根本不存在。",
+   "visual": "host"
+  },
+  {
+   "emotion": "roast",
+   "headline": "沒訂的票，不用你取消",
+   "section": "red_flags",
+   "speaker": "cat",
+   "text": "對，沒訂的票不用你取消。詐騙集團就是要你先慌，慌了才會照他的步驟走。他要的不是你的機票，他要的是你慌張之下，親手交出去的姓名、電話和金融資料。",
+   "visual": "host"
+  },
+  {
+   "headline": "恐嚇期限是話術",
+   "section": "red_flags",
+   "speaker": "dog",
+   "steps": [
+    "當天 23:59 前聯繫",
+    "不處理就產生扣款",
+    "越催你，越要停"
+   ],
+   "text": "訊息還壓了一個期限，說當天二十三點五十九分前要聯繫，不然會產生扣款。記住，越催你，越要停下來。真正的航空公司不會用這種方式催你，更不會把取消訂單做成限時搶購一樣的倒數計時。",
+   "visual": "steps"
+  },
+  {
+   "headline": "一句話判別",
+   "section": "red_flags",
+   "speaker": "cat",
+   "text": "這一集的一句話判別先記起來：國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服。這一句先放在心裡，等一下看截圖的時候，你會發現每一步都對得上這一句判別方式。",
+   "visual": "verdict"
+  },
+  {
+   "emotion": "explain",
+   "headline": "分享給家人先看",
+   "section": "red_flags",
+   "speaker": "dog",
+   "text": "如果你爸媽常出國，這支先分享給他們。順手訂閱我們，之後有新的詐騙手法，我們會用這種方式拆給你看。長輩最怕的就是扣款兩個字，先讓他們看過，收到訊息時就比較不會被期限牽著走。",
+   "visual": "host"
+  },
+  {
+   "headline": "真實截圖一：網傳訊息",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "text": "這是台灣事實查核中心公布的網傳訊息擷圖。航班、航線、票價寫得很完整，看起來就像真的訂位通知。我們把畫面放大慢慢看，你會發現它故意把訂單明細寫得很正式，讓你先相信這是真的。",
+   "visual": "shot1"
+  },
+  {
+   "headline": "寫得完整，不等於是真的",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "steps": [
+    "航班 CX450、票價 10,860",
+    "細節完整是包裝",
+    "看管道，不看排版"
+   ],
+   "text": "航班編號、起降時間、票價都有，但寫得完整不等於是真的。判斷真偽要看管道，不要看排版。詐騙集團現在很會做文件，排版、表格、金額都像真的，所以排版從來不是判斷標準。",
+   "visual": "steps"
+  },
+  {
+   "headline": "破綻在最後一段",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "steps": [
+    "官方 LINE 客服 ID",
+    "附上 LINE 連結",
+    "要你主動加客服取消"
+   ],
+   "text": "真正的破綻在最後一段：它附上所謂官方 LINE 客服，要你主動加進去取消。官方通知不會這樣把你導去 LINE。這一步是整封訊息的目的，前面寫那麼多，就是為了讓你心甘情願加進那個假客服。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "warn",
+   "headline": "國泰官方怎麼通知？",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "text": "國泰航空官方客服已經澄清，這則訊息不是官方發的。官方通知乘客，用的是結尾是 cathaypacific.com 的電子郵件。換句話說，官方有自己的通知管道，不需要靠陌生訊息把你帶去另一個聊天軟體處理。",
+   "visual": "host"
+  },
+  {
+   "headline": "真實截圖二：官方 LINE 藍盾",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "text": "這張是查核中心從官網找到的官方 LINE 帳號，帳號是 @cathaytw，名稱旁邊有藍色盾牌認證標章。藍盾就是官方認證標章，查核中心還特別確認了公司名稱，這些都是假帳號做不出來的。",
+   "visual": "shot3"
+  },
+  {
+   "headline": "藍盾怎麼看",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "steps": [
+    "名稱旁藍色盾牌",
+    "Verified 認證字樣",
+    "從官網進去找，不要點訊息連結"
+   ],
+   "text": "看藍盾有三個位置：名稱旁的藍色盾牌、認證字樣，還有最重要的一點，要從官網進去找，不要點訊息裡的連結。很多人只看名稱和頭像就相信了，但名稱可以抄、頭像可以偷，認證標章才是關鍵。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "explain",
+   "headline": "假客服沒有認證標章",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "text": "查核記者實際加入訊息裡的假客服，發現那個帳號完全沒有官方認證標章。名字取得再像，沒有藍盾就是不對。所以第一個檢查點很簡單：沒有藍盾的所謂官方客服，不管講得多客氣，都先當假的。",
+   "visual": "host"
+  },
+  {
+   "headline": "真實截圖三：假客服對話",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "text": "這張是假客服的對話截圖。它先要你的真實姓名和電話，說要幫你查訂單，這一步就已經在蒐集你的個資了。注意他的用詞，他說方便幫您查詢，聽起來很服務業，其實是在一步一步套你的資料。",
+   "visual": "shot4"
+  },
+  {
+   "headline": "假客服的劇本",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "steps": [
+    "先要姓名與電話",
+    "傳偽造交易明細",
+    "宣稱個資外洩、訂單異常"
+   ],
+   "text": "劇本是這樣走的：先要姓名電話，再傳一張填了你資料的偽造交易明細，然後宣稱個資外洩、訂單異常。這三步走完，你已經從收到訊息的人，變成主動配合他演完整齣戲的人了，要特別小心。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "excited",
+   "headline": "明細有我的名字耶？",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "text": "等一下，明細上面有我的名字，不就代表他真的查到我的訂單了嗎？這個問題問得好，很多人就是卡在這裡，看到自己的名字就以為對方真的有內部系統。",
+   "visual": "host"
+  },
+  {
+   "emotion": "roast",
+   "headline": "名字是你剛給他的",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "text": "名字是你剛剛自己給他的，他只是把你的資料填進假明細裡。這招不叫查到訂單，這叫現做現賣。所以看到明細先想一想，上面這些資料，是不是剛剛才從你自己嘴巴裡說出去的。",
+   "visual": "host"
+  },
+  {
+   "headline": "最後轉假金管會",
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "steps": [
+    "宣稱轉交金管會銀行局",
+    "再給一個 LINE 帳號",
+    "金管會不會用 LINE 聯繫民眾"
+   ],
+   "text": "最後他說案件涉及個資，已經轉交金管會銀行局客服，再丟一個 LINE 帳號給你。但金管會不會用 LINE 聯繫民眾辦業務。轉交金管會聽起來很權威，但權威感也是話術的一部分，目的就是讓你不敢質疑他。",
+   "visual": "steps"
+  },
+  {
+   "headline": "再唸一次判別句",
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "text": "所以再唸一次：國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服。聽到轉金管會 LINE，就可以直接停了。這一句就是你的煞車，聽到任何轉交、專員、銀行局的 LINE，都先停下來不要加。",
+   "visual": "verdict"
+  },
+  {
+   "headline": "自行查證三步驟",
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "steps": [
+    "不點訊息連結",
+    "自己開官網或 App 查訂位",
+    "有疑問撥 165 查證"
+   ],
+   "text": "自行查證只要三步：不點訊息連結，自己打開航空公司官網或 App 查訂位，還是有疑問就撥一六五查證。查證的時候記得自己輸入官網，不要用訊息裡的連結，也不要用對方給的電話號碼。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "explain",
+   "headline": "查不到訂單就是答案",
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "text": "如果你自己查不到這筆訂單，那就是答案了。不要再回去問那個假客服，他只會繼續編下一段劇本。查不到就不要自己嚇自己，更不要為了確認，去跟假客服多聊幾句，聊越多陷阱越多。",
+   "visual": "host"
+  },
+  {
+   "headline": "看寄件網域",
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "steps": [
+    "官方信箱網域 @cathaypacific.com",
+    "拼字差一點就是假的",
+    "陌生寄件人先懷疑"
+   ],
+   "text": "收到電子郵件時，看寄件網域是不是官方的。拼字差一個字母、多了奇怪的字尾，都要先懷疑，不要急著點。網域要一個字母一個字母看，詐騙集團最喜歡把字母換位置，或多加一個看起來很像的字。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "serious",
+   "headline": "不從訊息加 LINE",
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "text": "原則很簡單：不從簡訊、電子郵件或陌生訊息裡加 LINE。真的要找客服，自己從官網的聯絡我們進去。從官網進去，你找到的才是官方管道；從訊息進去，你找到的是對方幫你準備好的舞台。",
+   "visual": "host"
+  },
+  {
+   "headline": "日常自保清單",
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "steps": [
+    "驗證碼不給任何人",
+    "卡號不傳 LINE",
+    "不照指示操作網銀或 ATM"
+   ],
+   "text": "日常自保記三條：驗證碼不給任何人，卡號不傳 LINE，更不要照指示操作網路銀行或自動櫃員機。這三條不只適用航空詐騙，假銀行、假物流、假購物客服，全部都是同一個套路在換招牌。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "roast",
+   "headline": "取消扣款不用轉帳證明",
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "text": "真正的取消訂單，不需要你先轉一筆錢證明自己。只要聽到操作帳戶才能取消，那就是詐騙在收尾了。只要對方要你操作帳戶、唸驗證碼、或去自動櫃員機，不管他自稱誰，都直接掛掉就好。",
+   "visual": "host"
+  },
+  {
+   "emotion": "deadpan",
+   "headline": "我的錢包很安靜",
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "text": "我的錢包平常很安靜，只有詐騙訊息來的時候，特別希望它開口說話。錢包安靜是好事，我們要做的，就是不要讓一封假訊息把你的錢包吵醒，還順便搬空它。",
+   "visual": "host"
+  },
+  {
+   "emotion": "explain",
+   "headline": "家人群組先轉這支",
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "text": "這段很適合轉到家人群組，訂閱和分享都順手按一下，讓爸媽收到訊息時，先想起今天這句判別方式。分享的時候可以加一句提醒，收到訂單通知先不要點，先打電話問家人或撥一六五。",
+   "visual": "host"
+  },
+  {
+   "headline": "已經點了連結怎麼辦",
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "steps": [
+    "立刻關掉頁面",
+    "不要輸入任何資料",
+    "封鎖並檢舉該帳號"
+   ],
+   "text": "如果你已經點了連結，但還沒輸入資料，先關掉頁面，不要再填任何東西，然後封鎖並檢舉那個帳號。點連結不代表你已經被騙，關鍵是不要再輸入帳密、卡號和驗證碼，停在這一步就好。",
+   "visual": "steps"
+  },
+  {
+   "headline": "已經給了姓名電話",
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "steps": [
+    "之後陌生客服來電先掛掉",
+    "自己查官方電話回撥",
+    "不要照對方指示操作"
+   ],
+   "text": "如果已經給了姓名電話，之後接到客服、金管會或檢警來電，先掛掉，自己查官方電話回撥，不要照對方指示操作。姓名電話外洩之後，對方可能會換個身分再來一次，所以接下來幾天要特別提高警覺。",
+   "visual": "steps"
+  },
+  {
+   "headline": "已經給了卡號或驗證碼",
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "steps": [
+    "立刻打給發卡銀行停卡",
+    "撥 165 通報",
+    "檢查近期交易紀錄"
+   ],
+   "text": "如果給了信用卡號或驗證碼，立刻打給發卡銀行停卡，同時撥一六五通報，再檢查近期有沒有不明交易。停卡要快，不要覺得不好意思，銀行客服每天都在處理這種事，越早打損失越小。",
+   "visual": "steps"
+  },
+  {
+   "headline": "已經轉帳了",
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "steps": [
+    "馬上撥 165 或 110",
+    "越快通報越有機會圈存",
+    "保留對話與匯款紀錄"
+   ],
+   "text": "如果已經轉帳，馬上撥一六五或一一零，越快通報越有機會圈存攔下，同時保留對話截圖和匯款紀錄。圈存是跟時間賽跑，通報越快，錢還沒被提走的機會就越大，千萬不要先自責才報案。",
+   "visual": "steps"
+  },
+  {
+   "emotion": "warn",
+   "headline": "改密碼、登出裝置",
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "text": "事後還要改掉相關帳戶密碼，登出不認識的裝置。不要用同一組密碼到處登入，一個被盜就全倒。密碼要換成沒用過的組合，重要帳戶開啟雙重驗證，讓對方就算拿到舊密碼也進不去。",
+   "visual": "host"
+  },
+  {
+   "headline": "止血順序總整理",
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "steps": [
+    "先停：不點、不加、不操作",
+    "再查：官網 App 或 165",
+    "已受害：銀行停卡加報警"
+   ],
+   "text": "最後整理止血順序：先停，不點、不加、不操作；再查，自己開官網或撥一六五；已經受害，就銀行停卡加報警。這三步貼在冰箱上都行，家人收到可疑訊息時，照著順序做，就不會被話術牽著走。",
+   "visual": "steps"
+  },
+  {
+   "headline": "記住這一句就好",
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "text": "慌張的時候不用想太多，記住這一句就好：國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服。把這一句教給爸媽，比講十種詐騙手法都有效，因為慌張的時候，人只記得住一句話。",
+   "visual": "verdict"
+  },
+  {
+   "emotion": "serious",
+   "headline": "不用慌，先判別真偽",
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "text": "收到詐騙不用慌，先判別真偽再行動。把這支分享給家人，訂閱我們，下次有新手法，我們一樣拆給你看。我們是幣圈報報的以太喵和比特汪，下一集見。記得，停下來查證，永遠不嫌慢。",
+   "visual": "host"
+  }
+ ],
+ "one_line_verdict": "國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服",
+ "series": "防詐騙宣導",
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "沒買機票，卻收到國泰航空訂單通知，要你加 LINE 取消扣款？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是詐騙。國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不點連結，自己開官網查訂位，有疑問撥一六五。完整拆解在主片，點進去看。"
+  }
+ ],
+ "sources": [
+  {
+   "name": "台灣事實查核中心報告4439（2026-12-08）",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/cathay-pacific-booking-alert-line-scam-warning/"
+  },
+  {
+   "name": "網傳訊息擷圖",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/4439-2.jpg"
+  },
+  {
+   "name": "官網LINE藍盾截圖",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/4439-3.jpg"
+  },
+  {
+   "name": "假客服轉金管會截圖",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/4439-4.jpg"
+  }
+ ],
+ "tags": [
+  "防詐騙宣導",
+  "國泰航空詐騙",
+  "LINE客服詐騙",
+  "假金管會",
+  "幽靈訂單",
+  "165反詐騙"
+ ],
+ "title": "沒買機票卻收到國泰航空訂單通知？加LINE取消扣款是詐騙",
+ "topic_key": "假國泰航空訂位交易核對加LINE取消扣款轉假金管會客服"
+}
