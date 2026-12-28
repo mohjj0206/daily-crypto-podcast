@@ -200,7 +200,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
-         "-map","[v]","-map",f"{len(inputs)//2}:a","-t",f"{d:.2f}",
+         "-map","[v]","-map",f"{inputs.count(chr(45)+chr(105))}:a","-t",f"{d:.2f}",
          "-af","apad","-r","30","-c:v","libx264","-preset","veryfast",
          "-crf","20","-c:a","aac","-ar","48000",str(out)])
     return out, d
