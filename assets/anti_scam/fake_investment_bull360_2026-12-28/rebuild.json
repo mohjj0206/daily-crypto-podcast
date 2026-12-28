@@ -1,9 +1,8 @@
 {
- "version": 1,
- "mode": "recover_state",
+ "version": 2,
  "delete_ids": [
   "_ktEnoG3kBs",
   "M9XRZzzQ9eU"
  ],
- "reason": "找回v1 unlisted ID寫回state並確認假藥局集已刪"
+ "reason": "v2縮圖手機框改250美元真截圖，刪v1 unlisted與假藥局集"
 }
