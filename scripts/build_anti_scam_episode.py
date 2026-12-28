@@ -12,19 +12,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-EP_DIR = ROOT / "assets/anti_scam/cathay_2026-12-28"
+EP_DIR = ROOT / os.environ.get("ANTI_SCAM_EP_DIR","assets/anti_scam/cathay_2026-12-28")
 OUT = ROOT / "anti_scam_out"; OUT.mkdir(exist_ok=True)
 FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 VOICES = {"cat": "zh-TW-HsiaoChenNeural", "dog": "zh-TW-YunJheNeural"}
-SHOTS = {"shot1": ("4439-2.jpg", [(0.06,0.05,0.94,0.16,"訂位交易核對通知"),
-                              (0.06,0.62,0.94,0.78,"限時取消製造恐慌"),
-                              (0.06,0.80,0.80,0.92,"要你加 LINE 客服")]),
-         "shot3": ("4439-3.jpg", [(0.13,0.03,0.42,0.12,"藍色盾牌認證"),
-                              (0.53,0.60,0.97,0.72,"公司名稱已認證")]),
-         "shot4": ("4439-4.jpg", [(0.03,0.10,0.48,0.20,"先要姓名與電話"),
-                              (0.03,0.78,0.55,0.97,"轉假金管會銀行局")])}
-
+def load_shots(ep):
+    return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]))
+            for k,v in ep["shots"].items()}
+SHOTS = {}
 def run(cmd, **kw):
     print("+", " ".join(map(str, cmd))[:220], flush=True)
     r = subprocess.run(cmd, capture_output=True, text=True, **kw)
@@ -57,7 +53,8 @@ def dedupe_check(ep, state):
         token = r.get("nextPageToken")
         if not token: break
     own = {state.get("main_id"), state.get("shorts_id")}
-    dup = [t for t in titles if "國泰航空" in t and "LINE" in t]
+    kw = ep.get("dedupe_keywords",[])
+    dup = [t for t in titles if kw and all(k in t for k in kw)]
     ledger = json.loads((ROOT/"assets/anti_scam_topics.json").read_text("utf-8"))
     topics = [t["topic_key"] for t in ledger.get("topics", [])]
     from scripts.anti_scam_rules import patrol_decision
@@ -71,10 +68,11 @@ def dedupe_check(ep, state):
         raise RuntimeError(f"patrol_decision 擋下：{dec['reasons']}")
     return {"channel_titles": len(titles), "dup_titles": dup, "decision": dec}
 
-def fetch_shots():
+def fetch_shots(ep):
+    SHOTS.clear(); SHOTS.update(load_shots(ep))
     from PIL import Image, ImageDraw, ImageFont
     paths = {}
-    for key, (fn, boxes) in SHOTS.items():
+    for key, (fn, boxes, masks) in SHOTS.items():
         local = EP_DIR / "shots" / fn
         raw = local if local.exists() else OUT / fn
         if not raw.exists():
@@ -84,9 +82,8 @@ def fetch_shots():
             raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
         d = ImageDraw.Draw(im)
-        if key == "shot4":  # 補實心遮罩：電話殘碼與 LINE 連結
-            d.rectangle([w*0.36, h*0.20, w*0.52, h*0.27], fill=(0,0,0))
-            d.rectangle([w*0.72, h*0.10, w*0.84, h*0.16], fill=(0,0,0))
+        for mx0,my0,mx1,my1 in masks:  # 個資實心遮罩
+            d.rectangle([w*mx0, h*my0, w*mx1, h*my1], fill=(0,0,0))
         font = ImageFont.truetype(FONT_B, max(20, w//28))
         for bi,(x0,y0,x1,y1,label) in enumerate(boxes):
             d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(6,w//110))
@@ -109,7 +106,7 @@ def tts(text, speaker, out):
     out.write_bytes(urllib.request.urlopen(req, timeout=60).read())
     return len(text)
 
-def pick_bg_clips(n):
+def pick_bg_clips(n, kw=("phone","office","city")):
     """素材庫動態片段，帳本14天冷卻排除；不足以動態漸層補（唯一id）。"""
     try:
         from media.material_ledger import recent_asset_ids
@@ -123,7 +120,7 @@ def pick_bg_clips(n):
             cands += [p for p in base.rglob("*.mp4")
                       if "vtuber" not in str(p) and p.stat().st_size > 200_000]
         if cands: break
-    kw = ("airport","airplane","phone","office","bank","city","street","travel")
+    kw = tuple(globals().get("BG_KW",("phone","office","city")))
     cands.sort(key=lambda p: (not any(k in p.name.lower() for k in kw), p.name))
     picked, seen = [], set()
     for p in cands:
@@ -231,7 +228,7 @@ def render_shorts(ep, shots, bg):
               f"[bg][shot]overlay=x=(W-w)/2:y=250[tmp];"
               f"[tmp][host]overlay=x=(W-w)/2:y=920,"
               f"drawbox=x=0:y=0:w=iw:h=210:color=black@0.6:t=fill,"
-              f"drawtext=fontfile={FONT_B}:text='沒買機票卻收到訂單通知？':"
+              f"drawtext=fontfile={FONT_B}:text='{esc(ep[chr(39)+chr(39)]) if False else esc(ep.get("shorts_headline","防詐騙宣導"))}':"
               f"fontcolor=0xFFD166:fontsize=58:x=(w-text_w)/2:y=70,"
               f"drawbox=x=0:y=ih-360:w=iw:h=360:color=black@0.78:t=fill")
         for ci,(ca,cb,txt) in enumerate(schunks):
@@ -259,10 +256,11 @@ def thumbnail(ep, shots):
     shot = Image.open(shots["shot1"]).resize((470,409))
     im.paste(shot,(770,150))
     d.rectangle([770,150,1240,559],outline=(230,30,40),width=8)
-    for i,(t,c) in enumerate([("沒買機票",(255,255,255)),
-                              ("卻收到訂單通知？",(255,209,102)),
-                              ("加LINE取消=詐騙",(255,92,108))]):
-        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,76),fill=c)
+    cols=[(255,255,255),(255,209,102),(255,92,108)]
+    for i,t in enumerate(ep.get("thumbnail_lines",["防詐騙宣導"])):
+        c=cols[i%3]
+        fs=76 if len(t)<=7 else (60 if len(t)<=10 else 48)
+        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,fs),fill=c)
     out = OUT/"thumbnail.jpg"; im.save(out,quality=90); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
@@ -324,13 +322,13 @@ def main():
     if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
     dedupe = dedupe_check(ep, state)
-    shots = fetch_shots()
+    shots = fetch_shots(ep)
     chars, audios = 0, []
     for i,l in enumerate(ep["lines"]):
         a = OUT/f"line_{i:02d}.mp3"; chars += tts(l["text"], l["speaker"], a)
         audios.append(a)
     need_bg = sum(1 for l in ep["lines"] if l["visual"] != "host") + 1
-    bgs = pick_bg_clips(need_bg)
+    bgs = pick_bg_clips(need_bg, tuple(ep.get("bg_keywords",["phone","office","city"])))
     while len(bgs) < need_bg:  # 動態漸層補位，唯一素材id
         gid = f"anti_scam_gradient_{len(bgs)}"; gp = OUT/f"{gid}.mp4"
         if not gp.exists():
@@ -359,14 +357,14 @@ def main():
         bg = None
         if l["visual"] != "host":
             bg = bgs[bg_i]; bg_i += 1; material_ids.append(bg[0])
-        if l["visual"] in shots: material_ids.append(f"tfc_{l['visual']}")
+        if l["visual"] in shots: material_ids.append(f"shot_{ep['topic_key']}_{l['visual']}")
         if l["section"] in bumpers:
             scenes.append(bumpers.pop(l["section"])); t += 1.8
         s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
         scenes.append(s); times.append((t, t+d)); t += d
     # 片頭/片尾（主播動態＋大字）
     for tag,ttl,sub in [("intro","防詐騙宣導","收到詐騙不用慌，先判別真偽再行動"),
-                        ("outro","記住這一句","國泰不會用 LINE 主動通知訂單，金管會沒有 LINE 客服")]:
+                        ("outro","記住這一句",ep["one_line_verdict"])]:
         host = host_clip("cat","explain")
         fc=(f"[0:v]scale=1920:1080,fps=30,drawbox=x=0:y=120:w=iw:h=300:"
             f"color=black@0.55:t=fill,drawtext=fontfile={FONT_B}:text='{ttl}':"
@@ -417,9 +415,9 @@ def main():
         "title":ep["title"],"is_refresh":False,"refresh_diff":"",
         "script_text":"".join(l["text"] for l in ep["lines"]),
         "one_line_verdict":ep["one_line_verdict"],
-        "visual_explanation":{"annotated_screenshots":3,
+        "visual_explanation":{"annotated_screenshots":len(shots),
             "step_by_step_visual_scenes":sum(1 for l in ep["lines"]
-                if l["visual"] in ("steps","shot1","shot3","shot4","verdict")),
+                if l["visual"] in ("steps","verdict") or l["visual"] in shots),
             "text_only_scenes":0,"total_scenes":len(ep["lines"])},
         "sections":{k:sections[k] for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",
@@ -446,12 +444,9 @@ def main():
     yt = yt_client()
     main_id = upload(yt, main_mp4, ep["title"], ep["description"],
                      ep["tags"], thumb)
-    pid = playlist_add(yt, main_id)
-    s_desc = (f"https://www.youtube.com/watch?v={main_id}\n"
-              "沒買機票卻收到國泰航空訂單通知，要加LINE取消扣款？先停，這是詐騙。"
-              "完整拆解看主片。\n#防詐騙 #Shorts")
-    shorts_id = upload(yt, shorts_mp4,
-        "沒買機票卻收到國泰訂單通知？加LINE取消是詐騙 #Shorts",
+    pid = playlist_add(yt, main_id) if ep.get("add_playlist", True) else None
+    s_desc = f"https://www.youtube.com/watch?v={main_id}\n" + ep.get("shorts_desc","")
+    shorts_id = upload(yt, shorts_mp4, ep.get("shorts_title", ep["title"]+" #Shorts"),
         s_desc, ep["tags"])
     # 逐10秒截圖＋逐幕證據骨架
     run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
