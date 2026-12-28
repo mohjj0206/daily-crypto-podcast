@@ -263,7 +263,8 @@ def thumbnail(ep, shots):
     d=ImageDraw.Draw(im)
     # 右側手機框
     fx,fy,fw,fh=842,56,382,608
-    shot=Image.open(shots["shot1"]).convert("RGB")
+    raw=EP_DIR/"shots"/ep["shots"]["shot1"]["file"]
+    shot=Image.open(raw if raw.exists() else shots["shot1"]).convert("RGB")
     scale=max(fw/shot.width,fh/shot.height)
     shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
     shot=shot.crop(((shot.width-fw)//2,(shot.height-fh)//2,
@@ -273,11 +274,11 @@ def thumbnail(ep, shots):
     d.rounded_rectangle([fx,fy,fx+fw,fy+fh],36,outline=(230,30,40),width=10)
     d.rounded_rectangle([fx+fw//2-70,fy+14,fx+fw//2+70,fy+40],13,fill=(0,0,0))
     # 左上黃色標籤
-    d.rounded_rectangle([48,44,48+300,44+64],16,fill=(255,209,102))
-    d.text((76,54),"防詐騙宣導",font=ImageFont.truetype(FONT_B,44),fill=(20,20,20))
+    d.rounded_rectangle([48,40,48+312,40+76],16,fill=(255,209,102))
+    d.text((74,52),"防詐騙宣導",font=ImageFont.truetype(FONT_B,44),fill=(20,20,20))
     cols=[(255,255,255),(255,209,102),(255,92,108)]
     for i,t in enumerate(ep.get("thumbnail_lines",["防詐騙宣導"])):
-        fs=92 if len(t)<=6 else (76 if len(t)<=8 else (62 if len(t)<=11 else 52))
+        fs=92 if len(t)<=6 else (72 if len(t)<=8 else (58 if len(t)<=11 else 50))
         d.text((52,150+i*138),t,font=ImageFont.truetype(FONT_B,fs),fill=cols[i%3],
                stroke_width=3,stroke_fill=(0,0,0))
     # 左下雙主持圓形頭像（host_clip 抽幀）＋判別 pill
@@ -285,7 +286,8 @@ def thumbnail(ep, shots):
         fp=OUT/f"thumb_avatar_{sp}.png"
         run(["ffmpeg","-y","-i",str(host_clip(sp,"explain")),"-frames:v","1",str(fp)])
         av=Image.open(fp).convert("RGB"); av.thumbnail((220,220))
-        av=av.crop(((av.width-110)//2,0,(av.width-110)//2+110,110))
+        cx=int(av.width*(0.28 if sp=="cat" else 0.72))
+        av=av.crop((max(0,cx-55),0,max(0,cx-55)+110,110))
         m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
         im.paste(av,(48+i*122,578),m)
         d.ellipse([48+i*122,578,48+i*122+110,578+110],outline=(255,209,102),width=5)
