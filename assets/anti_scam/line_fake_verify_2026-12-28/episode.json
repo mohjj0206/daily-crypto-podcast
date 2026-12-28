@@ -238,9 +238,14 @@
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "shot1",
+   "visual": "steps",
    "headline": "破綻三：畫面關不掉",
-   "text": "再看這張全圖，整個手機畫面被假驗證佔滿，沒有關閉按鈕。新聞裡的民眾只能強制重新開機。正規通知會讓你關閉，關不掉的先當詐騙。"
+   "text": "再看這張全圖，整個手機畫面被假驗證佔滿，沒有關閉按鈕。新聞裡的民眾只能強制重新開機。正規通知會讓你關閉，關不掉的先當詐騙。",
+   "steps": [
+    "全螢幕佔滿無關閉鈕",
+    "只能強制重新開機",
+    "關不掉先當詐騙"
+   ]
   },
   {
    "section": "real_screenshot_breakdown",
@@ -254,9 +259,14 @@
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "shot2",
+   "visual": "steps",
    "headline": "綠色版面誰都能做",
-   "text": "再看上半部，綠色底加LINE字樣，任何人都能仿。判斷真假不能看顏色和標誌，要看它跟你要什麼。要身分證字號的，顏色再像都是假的。"
+   "text": "再看上半部，綠色底加LINE字樣，任何人都能仿。判斷真假不能看顏色和標誌，要看它跟你要什麼。要身分證字號的，顏色再像都是假的。",
+   "steps": [
+    "綠色版面誰都能仿",
+    "看它跟你要什麼",
+    "要身分證就是假的"
+   ]
   },
   {
    "section": "real_screenshot_breakdown",
