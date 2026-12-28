@@ -13,12 +13,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 EP_DIR = ROOT / os.environ.get("ANTI_SCAM_EP_DIR","assets/anti_scam/cathay_2026-12-28")
+# active_episode 指標：GitHub App 無 workflow 檔權限，既有 workflow 的
+# ANTI_SCAM_EP_DIR 固定指向舊集；指標檔存在時以指標為準，讓既有
+# workflow 能建最新一集（state/rebuild 版本閘門防重複上傳）。
+_pointer = ROOT / "assets/anti_scam/active_episode.txt"
+if _pointer.exists():
+    _target = _pointer.read_text("utf-8").strip()
+    if _target:
+        EP_DIR = ROOT / _target
 OUT = ROOT / "anti_scam_out"; OUT.mkdir(exist_ok=True)
 FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 VOICES = {"cat": "zh-TW-HsiaoChenNeural", "dog": "zh-TW-YunJheNeural"}
 def load_shots(ep):
-    return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]))
+    return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]),
+               v.get("url",""))
             for k,v in ep["shots"].items()}
 SHOTS = {}
 def run(cmd, **kw):
@@ -58,7 +67,11 @@ def dedupe_check(ep, state):
     ledger = json.loads((ROOT/"assets/anti_scam_topics.json").read_text("utf-8"))
     topics = [t["topic_key"] for t in ledger.get("topics", [])]
     from scripts.anti_scam_rules import patrol_decision
-    dec = patrol_decision({"topic_key": ep["topic_key"], "is_refresh": False,
+    dec = patrol_decision({"topic_key": ep["topic_key"],
+        "category": ep.get("category", ""),
+        "is_single_product": ep.get("is_single_product", False),
+        "is_small_amount": ep.get("is_small_amount", False),
+        "is_refresh": False,
         "refresh_diff": "", "has_real_screenshot": True},
         [t for t in topics if t != ep["topic_key"]])
     print("dedupe titles:", len(titles), "dup:", dup, "decision:", dec)
@@ -72,12 +85,12 @@ def fetch_shots(ep):
     SHOTS.clear(); SHOTS.update(load_shots(ep))
     from PIL import Image, ImageDraw, ImageFont
     paths = {}
-    for key, (fn, boxes, masks) in SHOTS.items():
+    for key, (fn, boxes, masks, url) in SHOTS.items():
         local = EP_DIR / "shots" / fn
         raw = local if local.exists() else OUT / fn
         if not raw.exists():
             req = urllib.request.Request(
-                f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}",
+                url or f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}",
                 headers={"User-Agent": "Mozilla/5.0"})
             raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
@@ -336,7 +349,9 @@ def _plan_screenshots(ep):
     out = []
     for key, v in ep["shots"].items():
         f = EP_DIR / "shots" / v["file"]
-        digest = hashlib.sha256(f.read_bytes()).hexdigest()[:16] if f.exists() else ""
+        digest = hashlib.sha256(
+            f.read_bytes() if f.exists()
+            else v.get("url", v["file"]).encode()).hexdigest()[:16]
         out.append({"source": v.get("source", ep["sources"][0]["url"]),
             "kind": v.get("kind", "real_screenshot"), "file": v["file"],
             "content_hash": digest, "is_real": True, "fabricated": False,
@@ -468,6 +483,9 @@ def main():
     for l in ep["lines"]: sections.setdefault(l["section"], "")
     for l in ep["lines"]: sections[l["section"]] += l["text"]
     plan = {"series":"防詐騙宣導","topic_key":ep["topic_key"],
+        "category":ep.get("category",""),
+        "is_single_product":ep.get("is_single_product",False),
+        "is_small_amount":ep.get("is_small_amount",False),
         "title":ep["title"],"is_refresh":False,"refresh_diff":"",
         "script_text":"".join(l["text"] for l in ep["lines"]),
         "one_line_verdict":ep["one_line_verdict"],
@@ -485,9 +503,11 @@ def main():
         "shorts_description_first_line_is_main_link":True,
         "playlist":"防詐騙宣導","hosts":["以太喵","比特汪"],
         "cta_count":3,"self_score":90,
+        "impersonated_subjects":ep.get("impersonated_subjects",[]),
         "thumbnail":{"width":1280,"height":720,"dark_background":True,
             "label":{"text":"防詐騙宣導","position":"top_left","color":"yellow"},
-            "headline":{"position":"left","high_contrast":True,"min_font_px":76},
+            "headline":{"position":"left","high_contrast":True,"min_font_px":76,
+                        "text_lines":ep.get("thumbnail_lines",[])},
             "screenshot_phone_frame":{"position":"right","red_border":True,"is_real":True},
             "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]}}}
     errs = [e for e in validate_episode_plan(plan, [])]

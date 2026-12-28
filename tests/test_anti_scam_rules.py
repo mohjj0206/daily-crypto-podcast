@@ -14,6 +14,7 @@ def good_plan():
     plan = copy.deepcopy(rules.EPISODE_TEMPLATE)
     plan.update({
         "topic_key": "假交易所客服 LINE",
+        "category": "fake_investment",
         "title": "交易所客服要你加 LINE？先判別真偽再行動",
         "script_text": "收到詐騙不用慌，先判別真偽再行動。Apple 沒有 LINE 客服帳號，不要點連結。",
         "one_line_verdict": "Apple 沒有 LINE 客服帳號",
@@ -34,7 +35,9 @@ def good_plan():
         "shorts_description_first_line_is_main_link": True,
         "cta_count": 2,
         "self_score": 90,
+        "impersonated_subjects": ["Apple"],
     })
+    plan["thumbnail"]["headline"]["text_lines"] = ["假冒Apple客服", "要你加LINE？", "先別點！這是假的"]
     return plan
 
 
@@ -140,13 +143,59 @@ class AntiScamRulesTest(unittest.TestCase):
             plan = good_plan(); mutate(plan["screenshots"])
             self.assertTrue(any("截圖" in e for e in rules.validate_episode_plan(plan)))
 
+    def test_thumbnail_must_name_impersonated_subject(self):
+        # 筆電集教訓：只寫「當選送筆電」沒寫冒用誰，擋下
+        plan = good_plan()
+        plan["impersonated_subjects"] = ["蔣萬安", "何欣純"]
+        plan["thumbnail"]["headline"]["text_lines"] = ["當選送筆電", "實名認證？", "先別轉！這是假的"]
+        errs = rules.validate_episode_plan(plan)
+        self.assertTrue(any("蔣萬安" in e for e in errs))
+        self.assertTrue(any("何欣純" in e for e in errs))
+        # 大字逐位寫明被冒用主體才通過
+        plan["thumbnail"]["headline"]["text_lines"] = ["假冒蔣萬安、何欣純", "送30／60台筆電？", "先別轉！這是假的"]
+        self.assertEqual(rules.validate_episode_plan(plan), [])
+        # 缺主體、泛稱、缺大字原文都擋下
+        for subjects, lines in (([], ["假冒Apple客服"]), (["候選人"], ["假冒候選人"]),
+                                (["Apple"], []), (None, ["假冒Apple客服"])):
+            plan = good_plan()
+            plan["impersonated_subjects"] = subjects
+            plan["thumbnail"]["headline"]["text_lines"] = lines
+            self.assertTrue(any("被冒用主體" in e or "泛稱" in e or "大字原文" in e
+                                for e in rules.validate_episode_plan(plan)), (subjects, lines))
+
     def test_patrol_decision(self):
         self.assertTrue(rules.patrol_decision(
-            {"topic_key": "假空投釣魚", "has_real_screenshot": True}, [])["produce"])
+            {"topic_key": "假空投釣魚", "category": "fake_investment",
+             "has_real_screenshot": True}, [])["produce"])
         silent = rules.patrol_decision({}, [])
         self.assertFalse(silent["produce"]); self.assertTrue(silent["silent"])
         self.assertFalse(rules.patrol_decision(
-            {"topic_key": "假空投釣魚", "has_real_screenshot": False}, [])["produce"])
+            {"topic_key": "假空投釣魚", "category": "fake_investment",
+             "has_real_screenshot": False}, [])["produce"])
+
+    def test_large_scam_category_gate(self):
+        # Mo 2026-12-28：只做大型詐欺，單一產品/小額擋下（假藥局集教訓）
+        for category in rules.LARGE_SCAM_CATEGORIES:
+            plan = good_plan(); plan["category"] = category
+            self.assertEqual(rules.validate_episode_plan(plan), [], category)
+            self.assertTrue(rules.patrol_decision(
+                {"topic_key": "大型題材", "category": category,
+                 "has_real_screenshot": True}, [])["produce"], category)
+        for mutate in (
+            lambda plan: plan.pop("category"),
+            lambda plan: plan.update(category="single_product"),
+            lambda plan: plan.update(category="small_amount"),
+            lambda plan: plan.update(category="daily_life"),
+            lambda plan: plan.update(is_single_product=True),
+            lambda plan: plan.update(is_small_amount=True),
+        ):
+            plan = good_plan(); mutate(plan)
+            self.assertTrue(any("大型" in e or "單一產品" in e
+                                for e in rules.validate_episode_plan(plan)))
+        dec = rules.patrol_decision(
+            {"topic_key": "假藥局粉專賣去疣筆", "category": "single_product",
+             "is_single_product": True, "has_real_screenshot": True}, [])
+        self.assertFalse(dec["produce"]); self.assertTrue(dec["silent"])
 
 
 if __name__ == "__main__":

@@ -39,9 +39,14 @@
 
 ## 選題與每日海巡
 
-- 優先序只是排序不是限制：加密相關詐騙優先（假交易所客服、錢包釣魚、假空投、
-  假投資平台、假老師帶單），日常詐騙（iMessage/簡訊/LINE/蝦皮/Apple Pay/銀行/
-  假檢警/假親友）也可做。
+- **只做大型詐欺（Mo 2026-12-28）**：單一產品、小額題材不是要的，一律不做
+  （假藥局粉專賣去疣筆集已刪除）。`category` 必須是大型類別之一，閘門
+  `validate_topic_category` 擋下缺 category、非大型類別與
+  `is_single_product`/`is_small_amount` 旗標：`credit_card_fraud`（信用卡盜刷）、
+  `high_value_goods`（高單價）、`fake_investment`（假投資）、
+  `app_scam`（APP詐騙）、`line_account_scam`（LINE帳號詐騙）。
+- 大型類別內優先序只是排序不是限制：加密相關詐騙優先（假交易所客服、錢包釣魚、
+  假空投、假投資平台、假老師帶單）。
 - 選題前先查頻道全部影片（公開/不公開/已排程）＋「防詐騙宣導」播放清單＋
   `assets/anti_scam_topics.json` 帳本，避免重複；翻新手法可再做，但必須在影片中
   明確指出和之前哪裡不一樣（閘門檢查 `refresh_diff`）。
