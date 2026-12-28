@@ -251,17 +251,41 @@ def render_shorts(ep, shots, bg):
     return out, dur(out), chars
 
 def thumbnail(ep, shots):
+    """縮圖照 GROK 首集格式：深色漸層底、左上黃色標籤、左側大字高對比、
+    右側真實截圖直式手機框紅邊、左下判別 pill。"""
     from PIL import Image, ImageDraw, ImageFont
-    im = Image.new("RGB",(1280,720),(12,18,40)); d = ImageDraw.Draw(im)
-    shot = Image.open(shots["shot1"]); shot.thumbnail((470,409))
-    im.paste(shot,(770,150))
-    d.rectangle([770,150,770+shot.width,150+shot.height],outline=(230,30,40),width=8)
+    W,H=1280,720
+    im=Image.new("RGB",(W,H),(10,16,40)); px=im.load()
+    for y in range(H):
+        for x in range(0,W,4):
+            r=int(10+26*x/W); g=int(16+18*(1-y/H)); b=int(40+50*(1-x/W))
+            for dx in range(4): px[x+dx,y]=(r,g,b)
+    d=ImageDraw.Draw(im)
+    # 右側手機框
+    fx,fy,fw,fh=842,56,382,608
+    shot=Image.open(shots["shot1"]).convert("RGB")
+    scale=max(fw/shot.width,fh/shot.height)
+    shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
+    shot=shot.crop(((shot.width-fw)//2,(shot.height-fh)//2,
+                    (shot.width-fw)//2+fw,(shot.height-fh)//2+fh))
+    mask=Image.new("L",(fw,fh),0); ImageDraw.Draw(mask).rounded_rectangle([0,0,fw,fh],36,fill=255)
+    im.paste(shot,(fx,fy),mask)
+    d.rounded_rectangle([fx,fy,fx+fw,fy+fh],36,outline=(230,30,40),width=10)
+    d.rounded_rectangle([fx+fw//2-70,fy+14,fx+fw//2+70,fy+40],13,fill=(0,0,0))
+    # 左上黃色標籤
+    d.rounded_rectangle([48,44,48+300,44+64],16,fill=(255,209,102))
+    d.text((76,54),"防詐騙宣導",font=ImageFont.truetype(FONT_B,44),fill=(20,20,20))
     cols=[(255,255,255),(255,209,102),(255,92,108)]
     for i,t in enumerate(ep.get("thumbnail_lines",["防詐騙宣導"])):
-        c=cols[i%3]
-        fs=76 if len(t)<=7 else (60 if len(t)<=10 else 48)
-        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,fs),fill=c)
-    out = OUT/"thumbnail.jpg"; im.save(out,quality=90); return out
+        fs=92 if len(t)<=6 else (76 if len(t)<=8 else (62 if len(t)<=11 else 52))
+        d.text((52,150+i*138),t,font=ImageFont.truetype(FONT_B,fs),fill=cols[i%3],
+               stroke_width=3,stroke_fill=(0,0,0))
+    # 左下判別 pill
+    pill=ep.get("thumbnail_pill","先別慌，先判別真偽")
+    f=ImageFont.truetype(FONT_B,40); tw=d.textlength(pill,font=f)
+    d.rounded_rectangle([48,592,48+tw+56,592+72],36,fill=(230,30,40))
+    d.text((76,604),pill,font=f,fill=(255,255,255))
+    out=OUT/"thumbnail.jpg"; im.save(out,quality=92); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
     from googleapiclient.http import MediaFileUpload
