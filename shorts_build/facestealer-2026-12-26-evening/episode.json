@@ -45,7 +45,7 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "tick",
-      "display": "年初148.26兆\n年末只剩126.67兆",
+      "display": "年初難度一百四十八點二六兆\n年末只剩一百二十六點六七兆",
       "panel": {
         "left": {
           "heading": "2026年初",
@@ -74,7 +74,7 @@
       "visual": "risks_panel",
       "asset": "assets/photos_collected/circuit.jpg",
       "sfx": "warn",
-      "display": "今年26次調整14次下降\n下一次要等明年1月10日",
+      "display": "今年二十六次調整十四次向下\n下一次調整約明年一月十日",
       "panel": {
         "heading": "為什麼說已經鎖定？",
         "items": [
