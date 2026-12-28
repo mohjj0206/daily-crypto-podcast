@@ -299,6 +299,18 @@ def main():
     ep = json.loads((EP_DIR/"episode.json").read_text("utf-8"))
     state_p = EP_DIR/"state.json"
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    rebuild_p = EP_DIR/"rebuild.json"
+    rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
+    if rebuild.get("mode") == "delete_only":
+        yt = yt_client()
+        for old_id in rebuild.get("delete_ids", []):
+            try:
+                yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
+            except Exception as e: print("delete old", old_id, e)
+        state = {"version": rebuild.get("version",5), "main_id": None,
+                 "shorts_id": None, "published": False, "old_deleted": True}
+        state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
+        print("OLD_DELETED_STATE", state); return
     review_p = EP_DIR/"review.json"
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
@@ -312,18 +324,6 @@ def main():
         state["published"] = True
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("PUBLISHED", state); return
-    rebuild_p = EP_DIR/"rebuild.json"
-    rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
-    if rebuild.get("mode") == "delete_only":
-        yt = yt_client()
-        for old_id in rebuild.get("delete_ids", []):
-            try:
-                yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
-            except Exception as e: print("delete old", old_id, e)
-        state = {"version": rebuild.get("version",5), "main_id": None,
-                 "shorts_id": None, "published": False, "old_deleted": True}
-        state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
-        print("OLD_DELETED_STATE", state); return
     if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
     dedupe = dedupe_check(ep, state)
