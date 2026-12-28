@@ -43,6 +43,50 @@ SECTION_TITLES = {
 }
 
 HOSTS = ("以太喵", "比特汪")
+
+# 縮圖格式（Mo 2026-12-28：嚴格照 GROK 首集 svTGLyM_3FI，格式模仿、
+# 文字內容斟酌）：1280x720 深色底、左上黃色「防詐騙宣導」標籤、
+# 左側大字高對比、右側真實截圖手機框紅邊、左下雙主持頭像。
+# 不符合擋交付/擋公開，不得自創版型（中華電信集初版教訓）。
+THUMBNAIL_SPEC = {
+    "width": 1280,
+    "height": 720,
+    "dark_background": True,
+    "label": {"text": "防詐騙宣導", "position": "top_left", "color": "yellow"},
+    "headline": {"position": "left", "high_contrast": True, "min_font_px": 72},
+    "screenshot_phone_frame": {"position": "right", "red_border": True, "is_real": True},
+    "host_avatars": {"position": "bottom_left", "hosts": list(HOSTS)},
+}
+
+
+def validate_thumbnail(thumb) -> list:
+    """縮圖規格閘門：照 GROK 首集格式，參數不符逐項擋下。"""
+    errors = []
+    thumb = thumb or {}
+    if not thumb:
+        return ["缺縮圖規格（須照 GROK 首集格式：1280x720、左標籤左大字右截圖手機框左下頭像）"]
+    if thumb.get("width") != THUMBNAIL_SPEC["width"] or thumb.get("height") != THUMBNAIL_SPEC["height"]:
+        errors.append("縮圖須 1280x720")
+    if not thumb.get("dark_background"):
+        errors.append("縮圖須深色底（GROK 首集格式）")
+    label = thumb.get("label") or {}
+    if label.get("text") != "防詐騙宣導" or label.get("position") != "top_left" or label.get("color") != "yellow":
+        errors.append("縮圖左上須黃色「防詐騙宣導」標籤")
+    head = thumb.get("headline") or {}
+    if head.get("position") != "left" or not head.get("high_contrast"):
+        errors.append("縮圖左側須大字高對比標題")
+    if int(head.get("min_font_px") or 0) < THUMBNAIL_SPEC["headline"]["min_font_px"]:
+        errors.append("縮圖大字字級須 >=72px，小尺寸一眼看懂")
+    frame = thumb.get("screenshot_phone_frame") or {}
+    if frame.get("position") != "right" or not frame.get("red_border"):
+        errors.append("縮圖右側須真實截圖手機框紅邊")
+    if not frame.get("is_real"):
+        errors.append("縮圖截圖須真實截圖，禁偽造/示意圖冒充")
+    avatars = thumb.get("host_avatars") or {}
+    if avatars.get("position") != "bottom_left" or set(avatars.get("hosts") or []) != set(HOSTS):
+        errors.append("縮圖左下須以太喵x比特汪雙主持頭像")
+    return errors
+
 VOICES = {"以太喵": "zh-TW-HsiaoChenNeural", "比特汪": "zh-TW-YunJheNeural"}
 
 # 選題優先序只是排序、不是限制：加密相關優先，其餘日常詐騙也可做
@@ -72,6 +116,7 @@ EPISODE_TEMPLATE = {
     "shorts_description_first_line_is_main_link": False,
     "playlist": PLAYLIST_NAME,
     "hosts": list(HOSTS),
+    "thumbnail": THUMBNAIL_SPEC,  # 照 GROK 首集格式，validate_thumbnail 擋不符者
     "cta_count": 0,
     "self_score": 0,
 }
@@ -201,6 +246,7 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     cta = int(plan.get("cta_count") or 0)
     if not (CTA_RANGE[0] <= cta <= CTA_RANGE[1]):
         errors.append("訂閱/分享提醒須自然出現 2-3 次")
+    errors.extend(validate_thumbnail(plan.get("thumbnail")))
     if float(plan.get("self_score") or 0) < MIN_SCORE:
         errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")
 
