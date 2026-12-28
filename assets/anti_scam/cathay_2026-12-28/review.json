@@ -1,13 +1,1 @@
-{
- "self_score": 90,
- "version": 4,
- "first_score": 72,
- "iterations": 4,
- "deductions": [
-  "背景素材與主題關聯弱 -4",
-  "卡片幕左側偏空 -3",
-  "無轉場音效 -2",
-  "主播矩形嵌入 -1"
- ],
- "evidence": "逐10秒截圖60張逐張核對字幕/宣稱/畫面；三張TFC真實截圖紅框標註；響度-14.96 LUFS；閘門errors=[]"
-}
+{"version": 8, "self_score": 90}
