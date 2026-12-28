@@ -518,6 +518,9 @@ def main():
             for i,(l,(a,b)) in enumerate(zip(ep["lines"],times))]}
     (OUT/"evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,
         indent=1),"utf-8")
+    for old_id in rebuild.get("delete_ids", []):
+        try: yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
+        except Exception as e: print("delete old", old_id, e)
     if state.get("main_id"):
         for old_id in [state["main_id"], state.get("shorts_id")]:
             try: yt.videos().delete(id=old_id).execute()
