@@ -281,7 +281,7 @@ def thumbnail(ep, shots):
     # 右側手機框
     fx,fy,fw,fh=842,56,382,608
     raw=EP_DIR/"shots"/ep["shots"][ep.get("thumbnail_shot","shot1")]["file"]
-    shot=Image.open(raw if raw.exists() else shots["shot1"]).convert("RGB")
+    shot=Image.open(raw if raw.exists() else shots[ep.get("thumbnail_shot","shot1")]).convert("RGB")
     scale=max(fw/shot.width,fh/shot.height)
     shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
     fxr=float(ep.get("thumbnail_focus_x",0.5))
@@ -361,6 +361,26 @@ def _plan_screenshots(ep):
     return out
 
 
+def commit_state_back(state_p):
+    """state 自行 commit 回 main（workflow commit-back 只加舊集路徑，
+    新集 state 會遺失導致 ID 找不到/重複上傳）。失敗只印 log 不擋。"""
+    try:
+        rel = str(state_p.relative_to(ROOT))
+        subprocess.run(["git","config","user.name","github-actions[bot]"],cwd=ROOT)
+        subprocess.run(["git","config","user.email",
+                        "github-actions[bot]@users.noreply.github.com"],cwd=ROOT)
+        subprocess.run(["git","add",rel],cwd=ROOT,check=True)
+        r = subprocess.run(["git","diff","--cached","--quiet"],cwd=ROOT)
+        if r.returncode:
+            subprocess.run(["git","commit","-m",
+                            f"chore(anti-scam): {EP_DIR.name} 狀態寫回"],
+                           cwd=ROOT,check=True)
+            subprocess.run(["git","pull","--rebase","origin","main"],cwd=ROOT)
+            subprocess.run(["git","push","origin","HEAD:main"],cwd=ROOT,check=True)
+            print("STATE_COMMITTED", rel)
+    except Exception as e:
+        print("state commit back failed:", e)
+
 def main():
     ep = json.loads((EP_DIR/"episode.json").read_text("utf-8"))
     state_p = EP_DIR/"state.json"
@@ -377,6 +397,36 @@ def main():
                  "shorts_id": None, "published": False, "old_deleted": True}
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("OLD_DELETED_STATE", state); return
+    if rebuild.get("mode") == "recover_state":
+        # 已上傳但 state 未寫回時，依標題找回 main/shorts ID 並寫回；
+        # 同時確認 delete_ids（假藥局集）已刪除，未刪則補刪 unlisted。
+        yt = yt_client()
+        ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+        pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+        found, token = {}, None
+        while True:
+            r = yt.playlistItems().list(part="snippet,contentDetails",
+                playlistId=pl, maxResults=50, pageToken=token).execute()
+            for i in r.get("items", []):
+                found[i["snippet"]["title"]] = i["contentDetails"]["videoId"]
+            token = r.get("nextPageToken")
+            if not token: break
+        main_id = found.get(ep["title"])
+        shorts_id = found.get(ep.get("shorts_title",""))
+        print("RECOVERED", main_id, shorts_id)
+        for old_id in rebuild.get("delete_ids", []):
+            v = yt.videos().list(part="status", id=old_id).execute().get("items", [])
+            print("DELETE_CHECK", old_id, v[0]["status"]["privacyStatus"] if v else "GONE")
+            if v and v[0]["status"]["privacyStatus"] == "unlisted":
+                yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
+        if main_id:
+            state = {"version": rebuild.get("version",1), "main_id": main_id,
+                     "shorts_id": shorts_id, "playlist_id": None,
+                     "published": False, "recovered": True,
+                     "related_video_note": "API無法設定相關影片，需Studio手動連回主片"}
+            state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
+            commit_state_back(state_p)
+        return
     review_p = EP_DIR/"review.json"
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
@@ -530,7 +580,8 @@ def main():
     # 逐10秒截圖＋逐幕證據骨架
     run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
          str(OUT/"frame_%03d.jpg")])
-    evidence = {"episode":ep["topic_key"],"dedupe":dedupe,
+    evidence = {"episode":ep["topic_key"],"main_id":main_id,"shorts_id":shorts_id,
+        "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
@@ -552,6 +603,7 @@ def main():
         "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
     state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
     print("UPLOADED_UNLISTED", json.dumps(state,ensure_ascii=False))
+    commit_state_back(state_p)
 
 if __name__ == "__main__":
     main()
