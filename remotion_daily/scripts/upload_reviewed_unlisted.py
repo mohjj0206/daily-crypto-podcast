@@ -109,7 +109,7 @@ def main() -> int:
         result["thumbnail_set"] = True
     if args.shorts_video:
         shorts_title = (args.shorts_title or args.title).strip()[:100]
-        shorts_desc = f"{main_url}\n完整版在主片，點連結看完整週報。\n#Shorts #比特幣 #幣圈報報"
+        shorts_desc = f"{main_url}\n完整版在主片，點連結看完整晨報。\n#Shorts #比特幣 #幣圈報報"
         shorts_id = upload(Path(args.shorts_video), shorts_title, shorts_desc)
         print(f"OK shorts unlisted: https://youtu.be/{shorts_id}")
         result["shorts_video_id"] = shorts_id
