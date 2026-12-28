@@ -1,0 +1,523 @@
+{
+ "episode_id": "anti_scam_01",
+ "series": "防詐騙宣導",
+ "title": "收到蝦皮盜刷10萬5千、Apple Pay高額訂閱 iMessage？4步驟看穿＋誤踩止血 SOP！",
+ "beats": [
+  {
+   "id": "b01",
+   "chapter": "cold_open",
+   "speaker": "cat",
+   "emotion": "shocked",
+   "tts": "手機突然跳出一則 iMessage：蝦皮購物支援中心通知您，帳戶出現疑似盜刷，三十五張購物卡，合計十萬五千元。",
+   "dur": 10.137688
+  },
+  {
+   "id": "b02",
+   "chapter": "cold_open",
+   "speaker": "dog",
+   "emotion": "warning",
+   "tts": "汪！最近幾乎每個人都收到這種訊息。收到詐騙不用慌張，先停下來，找到判別的方法辨別真偽。這集我們用四個步驟，帶你看穿它，萬一誤踩了，也知道怎麼止血。",
+   "dur": 15.391875
+  },
+  {
+   "id": "b03",
+   "chapter": "intro_talk",
+   "speaker": "cat",
+   "emotion": "welcome",
+   "tts": "大家好，我是以太喵。",
+   "dur": 2.626229
+  },
+  {
+   "id": "b04",
+   "chapter": "intro_talk",
+   "speaker": "dog",
+   "emotion": "welcome",
+   "tts": "我是比特汪。這裡是幣圈報報全新的系列，防詐騙宣導。我們的重點，就是提醒大家：收到詐騙不用慌張，先找到判別的方式，辨別真偽。",
+   "dur": 12.637417
+  },
+  {
+   "id": "b05",
+   "chapter": "intro_talk",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "這兩張，是真實收到的詐騙截圖。寄件人是一個陌生的電子郵件，內容自稱蝦皮購物支援中心。",
+   "dur": 9.327479
+  },
+  {
+   "id": "b06",
+   "chapter": "intro_talk",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "同一套劇本，也會換成 Apple Pay、Apple ID，說你訂閱了十幾萬的項目。品牌一直換，套路幾乎一模一樣。",
+   "dur": 9.095875
+  },
+  {
+   "id": "b07",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "emphasize",
+   "tts": "第一段，快速分辨紅旗。看到嚇人的訊息，先不要急著回，三十秒內，看四個地方。",
+   "dur": 8.922417
+  },
+  {
+   "id": "b08",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "紅旗一，看寄件人。這則是陌生的電子郵件地址，也有人收到加八四、加二三四開頭的境外號碼。台灣的蝦皮官方，不會用這種陌生信箱通知你。",
+   "dur": 12.648958
+  },
+  {
+   "id": "b09",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "紅旗二，看期限。請在二零二六年十二月二十二日二十三點五九前完成處理，否則款項將從綁定卡片扣款，帳戶可能遭到凍結。",
+   "dur": 12.290417
+  },
+  {
+   "id": "b10",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "roast",
+   "tts": "它故意給你一個今晚就到期的死線，讓你沒時間想。詐騙最怕的，就是你冷靜下來。",
+   "dur": 7.788042
+  },
+  {
+   "id": "b11",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "shocked",
+   "tts": "紅旗三，看金額。品項是蝦皮購物卡，每張三千元，三十五張，合計十萬五千元。一般人很少一次買三十五張購物卡。",
+   "dur": 12.487167
+  },
+  {
+   "id": "b12",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "工商時報在二零二六年十二月二十一日報導，這波假蝦皮訊息的金額，從九萬元到十二萬元不等，連藝人謝金燕都收到，還發文問：這是詐騙嗎？",
+   "dur": 10.542667
+  },
+  {
+   "id": "b13",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "紅旗四，看它要你做什麼。最後一行寫著：蝦皮支援官方客服 LINE ID，小老鼠五七七 r j v v x。",
+   "dur": 9.778875
+  },
+  {
+   "id": "b14",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "真正的蝦皮購物官方 LINE，ID 是小老鼠 shopee，而且有認證盾牌。這種一串亂碼的 ID，就是假客服。",
+   "dur": 8.667625
+  },
+  {
+   "id": "b15",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "emphasize",
+   "tts": "四個紅旗，只要中一個，就先停下來，不要慌。陌生寄件人、恐嚇期限、異常高額、要你加 LINE 客服。停下來，才有時間辨別真偽。",
+   "dur": 13.665542
+  },
+  {
+   "id": "b16",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "joke",
+   "tts": "喵，如果蝦皮真的要凍結我的帳戶，應該不會用一個看起來像亂數產生的信箱吧？",
+   "dur": 6.24875
+  },
+  {
+   "id": "b17",
+   "chapter": "part1",
+   "speaker": "cat",
+   "emotion": "roast",
+   "tts": "對啊，官方通知不會躲在陌生信箱裡，還順便塞一個 LINE 給你。",
+   "dur": 5.843771
+  },
+  {
+   "id": "b18",
+   "chapter": "part1",
+   "speaker": "dog",
+   "emotion": "friendly",
+   "tts": "如果你也收到過這種訊息，記得訂閱幣圈報報，之後有新的詐騙手法，我們會第一時間提醒你。",
+   "dur": 7.197833
+  },
+  {
+   "id": "b19",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "第二段，用真實截圖解析詐騙手法。知道它怎麼一步步製造恐慌，你就更不容易慌。整條鏈，分成五步。",
+   "dur": 10.656313
+  },
+  {
+   "id": "b20",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "第一步，收到訊息。畫面下方還有一行小字：若未預期收到來自未知寄件人的此訊息，其可能為垃圾訊息。連手機都在提醒你了。",
+   "dur": 11.896667
+  },
+  {
+   "id": "b21",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "訊息裡寫了兩種處理方式。本人消費，無需操作。非本人授權，就請你立刻聯繫蝦皮支援中心申請止付。",
+   "dur": 10.878375
+  },
+  {
+   "id": "b22",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "第二步，恐慌。你明明沒買，看到十萬五千元，第一反應就是：糟了，我被盜刷了。這正是詐騙要的效果。這時候先停下來，不要照著訊息做任何動作。",
+   "dur": 14.975292
+  },
+  {
+   "id": "b23",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "serious",
+   "tts": "第三步，加入假客服。你照著訊息裡的 LINE ID 加入，對方就開始自稱客服，說要幫你取消訂單。",
+   "dur": 9.279063
+  },
+  {
+   "id": "b24",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "這張是 MyGoPen 在二零二六年十二月整理的截圖。左邊是台灣 Pay，右邊兩張是蝦皮支援中心，一樣是截止時間、一樣要你加 LINE，只是 LINE ID 每次都不一樣。",
+   "dur": 12.1955
+  },
+  {
+   "id": "b25",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "台灣事實查核中心在二零二六年十二月十七日查證過同一類訊息，判定是錯誤訊息。蝦皮主要的客服管道，是 App 裡面的蝦事通，不是透過 LINE。",
+   "dur": 13.343646
+  },
+  {
+   "id": "b26",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "再看 Apple 版本。刑事警察局公布的這張真實截圖，寄件人一樣是陌生信箱，內容說 Apple 帳號有帳單問題，購買天堂 M 藍鑽，應付金額六萬元，付款失敗。",
+   "dur": 12.741625
+  },
+  {
+   "id": "b27",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "shocked",
+   "tts": "下面一樣附上 Apple 支援客服 LINE 的連結。MyGoPen 整理的另外幾張，則是冒充 Apple、和欣客運和國泰航空，金額寫到九萬元的禮物卡。",
+   "dur": 11.825333
+  },
+  {
+   "id": "b28",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "第四步，話術誘導。刑事局公布的案例裡，假客服把被害人轉給假冒的金融專員，還給了一組止付編號和止付密碼。",
+   "dur": 9.848208
+  },
+  {
+   "id": "b29",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "serious",
+   "tts": "結果所謂的止付編號，其實是要你轉入的帳號；止付密碼，其實是轉帳金額。你以為在阻止扣款，其實正在把錢轉出去。",
+   "dur": 11.538104
+  },
+  {
+   "id": "b30",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "對方還要求開啟 LINE 的螢幕分享，用測試帳戶當理由，一步一步看著你操作網銀。",
+   "dur": 6.341375
+  },
+  {
+   "id": "b31",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "第五步，錢被轉走。刑事局指出，這名被害人在短短三天內，損失五十萬餘元，其中還包括向三家銀行辦理信用卡預借現金，共四十四萬元。",
+   "dur": 13.667708
+  },
+  {
+   "id": "b32",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "summarize",
+   "tts": "刑事局的提醒很直接：交易止付不用轉帳、帳戶驗證不需要借錢、金融卡加密更不需要寄卡。",
+   "dur": 7.429292
+  },
+  {
+   "id": "b33",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "同一套恐慌加假客服的劇本，也會出現在加密貨幣交易所。假客服會說你的帳戶異常，要你配合驗證，甚至要求遠端操作。",
+   "dur": 11.410792
+  },
+  {
+   "id": "b34",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "不管對方自稱蝦皮、Apple，還是交易所客服，只要是從陌生訊息把你帶到 LINE，再用安全理由要你轉帳或交出驗證碼，就是同一個陷阱。",
+   "dur": 10.285875
+  },
+  {
+   "id": "b35",
+   "chapter": "part2",
+   "speaker": "cat",
+   "emotion": "joke",
+   "tts": "比特汪，如果有人說要幫我解除分期，結果叫我先分期轉帳給他，這算哪門子解除？",
+   "dur": 7.624021
+  },
+  {
+   "id": "b36",
+   "chapter": "part2",
+   "speaker": "dog",
+   "emotion": "roast",
+   "tts": "這叫幫你解除存款，而且解除得非常徹底。",
+   "dur": 4.13075
+  },
+  {
+   "id": "b37",
+   "chapter": "part3",
+   "speaker": "cat",
+   "emotion": "emphasize",
+   "tts": "第三段，如何自行查證與日常自保。不用慌張，用這幾招，就能自己辨別真偽。",
+   "dur": 8.042792
+  },
+  {
+   "id": "b38",
+   "chapter": "part3",
+   "speaker": "dog",
+   "emotion": "explain",
+   "tts": "第一招，自己打開官方 App 查。懷疑蝦皮訂單有問題，就自己打開蝦皮 App，看訂單紀錄，不要點訊息裡的任何連結。",
+   "dur": 9.871333
+  },
+  {
+   "id": "b39",
+   "chapter": "part3",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "懷疑 Apple 訂閱或扣款，就到 iPhone 的設定，點自己的名字，進入訂閱項目和購買紀錄查看。真的有扣款，那裡一定看得到。",
+   "dur": 11.271917
+  },
+  {
+   "id": "b40",
+   "chapter": "part3",
+   "speaker": "dog",
+   "emotion": "analyze",
+   "tts": "第二招，認明官方 LINE。台灣事實查核中心整理蝦皮的說明：官方帳號名稱旁邊有認證盾牌，頁面下方註明新加坡商蝦皮娛樂電商有限公司台灣分公司。",
+   "dur": 12.301833
+  },
+  {
+   "id": "b41",
+   "chapter": "part3",
+   "speaker": "cat",
+   "emotion": "warn",
+   "tts": "蝦皮也強調，官方客服絕對不會提供網站連結、圖片截圖或 QR Code，要你點進去或掃描。",
+   "dur": 8.297438
+  },
+  {
+   "id": "b42",
+   "chapter": "part3",
+   "speaker": "dog",
+   "emotion": "explain",
+   "tts": "第三招，從源頭減少這類訊息。到 iPhone 的設定，進入 App，再進入訊息，在未知的寄件人欄位，開啟過濾未知的寄件人。",
+   "dur": 10.507875
+  },
+  {
+   "id": "b43",
+   "chapter": "part3",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "看到可疑訊息，不要回覆，先封鎖寄件人，再點回報垃圾訊息並刪除。平常沒有用 iMessage 的人，也可以直接關閉 iMessage。",
+   "dur": 11.2235
+  },
+  {
+   "id": "b44",
+   "chapter": "part3",
+   "speaker": "dog",
+   "emotion": "emphasize",
+   "tts": "第四招，有疑問就撥一六五。一六五反詐騙諮詢專線的人員也提醒，訊息附上客服聯繫方式，又要你處理訂單金額，很有可能就是詐騙。",
+   "dur": 11.480083
+  },
+  {
+   "id": "b45",
+   "chapter": "part3",
+   "speaker": "cat",
+   "emotion": "warn",
+   "tts": "記住一句話：絕不從簡訊或 iMessage 加入 LINE 客服。真正的客服，會在官方 App 裡等你。",
+   "dur": 8.251146
+  },
+  {
+   "id": "b46",
+   "chapter": "part3",
+   "speaker": "dog",
+   "emotion": "friendly",
+   "tts": "家裡的爸媽可能更容易被這種恐嚇訊息嚇到。歡迎訂閱幣圈報報，也把這集分享給家人，多一個人知道，就少一個人受騙。",
+   "dur": 10.147
+  },
+  {
+   "id": "b47",
+   "chapter": "part4",
+   "speaker": "cat",
+   "emotion": "serious",
+   "tts": "第四段，萬一已經誤踩，也先別慌，事後怎麼止血，一樣有清楚的步驟。",
+   "dur": 6.943292
+  },
+  {
+   "id": "b48",
+   "chapter": "part4",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "情況一，已經匯款或轉帳。時間非常關鍵，越快處理，越有機會把錢攔下來。",
+   "dur": 8.065833
+  },
+  {
+   "id": "b49",
+   "chapter": "part4",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "第一步，立刻撥打一六五，說明你被騙的經過和轉帳時間。第二步，馬上報警，請警方協助通報銀行圈存止付。",
+   "dur": 10.635313
+  },
+  {
+   "id": "b50",
+   "chapter": "part4",
+   "speaker": "dog",
+   "emotion": "explain",
+   "tts": "第三步，立刻聯絡你自己銀行的客服，用卡片背面或官方 App 裡的電話，不要用對方留給你的號碼，請銀行協助處理這筆爭議款項。",
+   "dur": 9.778792
+  },
+  {
+   "id": "b51",
+   "chapter": "part4",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "同時把詐騙訊息、LINE 對話、轉帳紀錄全部截圖保存，報案時都用得到。",
+   "dur": 7.010625
+  },
+  {
+   "id": "b52",
+   "chapter": "part4",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "情況二，已經提供帳號密碼、驗證碼或卡號。立刻聯絡銀行掛失停卡，並更改相關帳號的密碼。",
+   "dur": 8.78125
+  },
+  {
+   "id": "b53",
+   "chapter": "part4",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "接著登出所有裝置，開啟兩步驟驗證。如果對方曾經要你安裝 App 或分享螢幕，到手機設定檢查，把不認識的遠端控制 App 移除。",
+   "dur": 11.674896
+  },
+  {
+   "id": "b54",
+   "chapter": "part4",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "還要小心二次詐騙。有人會再冒充警察、銀行或駭客，說可以幫你追回款項，然後再騙一次。",
+   "dur": 8.630792
+  },
+  {
+   "id": "b55",
+   "chapter": "part4",
+   "speaker": "cat",
+   "emotion": "summarize",
+   "tts": "止血四步驟：停止繼續操作、撥一六五並報警、聯絡自己的銀行、保存證據並檢查手機。",
+   "dur": 8.262708
+  },
+  {
+   "id": "b56",
+   "chapter": "wrap",
+   "speaker": "dog",
+   "emotion": "summarize",
+   "tts": "四個步驟串起來。收到嚇人的訊息，不用慌張，先停下來。看寄件人、看期限、看金額、看它要你加誰。自己開官方 App 查證，絕不從陌生訊息加入 LINE。",
+   "dur": 15.1815
+  },
+  {
+   "id": "b57",
+   "chapter": "wrap",
+   "speaker": "cat",
+   "emotion": "friendly",
+   "tts": "如果這集對你有幫助，請訂閱幣圈報報，並分享到家人的群組。防詐騙宣導會持續更新，遇到新手法，我們會盡快提醒大家。",
+   "dur": 11.582292
+  },
+  {
+   "id": "b58",
+   "chapter": "wrap",
+   "speaker": "dog",
+   "emotion": "outro",
+   "tts": "我是比特汪。",
+   "dur": 1.899979
+  },
+  {
+   "id": "b59",
+   "chapter": "wrap",
+   "speaker": "cat",
+   "emotion": "outro",
+   "tts": "我是以太喵。收到詐騙不用慌張，先停下來，找到判別的方法辨別真偽。我們下次見。",
+   "dur": 9.211729
+  }
+ ],
+ "shorts_beats": [
+  {
+   "id": "sh01",
+   "speaker": "cat",
+   "emotion": "shocked",
+   "tts": "收到蝦皮盜刷十萬五千元的 iMessage？不用慌張，先別點！",
+   "dur": 6.130958
+  },
+  {
+   "id": "sh02",
+   "speaker": "dog",
+   "emotion": "warn",
+   "tts": "看四個紅旗：陌生信箱寄件人、今晚到期的恐嚇期限、三十五張購物卡的異常高額，還有一串亂碼的假客服 LINE。",
+   "dur": 8.51725
+  },
+  {
+   "id": "sh03",
+   "speaker": "cat",
+   "emotion": "explain",
+   "tts": "Apple Pay、Apple ID 的高額訂閱通知，也是同一套劇本。",
+   "dur": 5.010458
+  },
+  {
+   "id": "sh04",
+   "speaker": "dog",
+   "emotion": "explain",
+   "tts": "自己打開官方 App 查訂單，絕不從訊息加入 LINE，有疑問就撥一六五。",
+   "dur": 5.427042
+  },
+  {
+   "id": "sh05",
+   "speaker": "cat",
+   "emotion": "serious",
+   "tts": "已經匯款，立刻撥一六五並報警，請銀行圈存。已經給了帳密或驗證碼，馬上掛失停卡、改密碼。",
+   "dur": 9.603125
+  },
+  {
+   "id": "sh06",
+   "speaker": "dog",
+   "emotion": "friendly",
+   "tts": "收到詐騙不用慌張，先停下來辨別真偽。完整步驟在幣圈報報的防詐騙宣導，訂閱並分享給家人！",
+   "dur": 8.829667
+  }
+ ]
+}
