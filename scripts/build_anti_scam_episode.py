@@ -280,11 +280,19 @@ def thumbnail(ep, shots):
         fs=92 if len(t)<=6 else (76 if len(t)<=8 else (62 if len(t)<=11 else 52))
         d.text((52,150+i*138),t,font=ImageFont.truetype(FONT_B,fs),fill=cols[i%3],
                stroke_width=3,stroke_fill=(0,0,0))
-    # 左下判別 pill
+    # 左下雙主持圓形頭像（host_clip 抽幀）＋判別 pill
+    for i,sp in enumerate(("cat","dog")):
+        fp=OUT/f"thumb_avatar_{sp}.png"
+        run(["ffmpeg","-y","-i",str(host_clip(sp,"explain")),"-frames:v","1",str(fp)])
+        av=Image.open(fp).convert("RGB"); av.thumbnail((220,220))
+        av=av.crop(((av.width-110)//2,0,(av.width-110)//2+110,110))
+        m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
+        im.paste(av,(48+i*122,578),m)
+        d.ellipse([48+i*122,578,48+i*122+110,578+110],outline=(255,209,102),width=5)
     pill=ep.get("thumbnail_pill","先別慌，先判別真偽")
-    f=ImageFont.truetype(FONT_B,40); tw=d.textlength(pill,font=f)
-    d.rounded_rectangle([48,592,48+tw+56,592+72],36,fill=(230,30,40))
-    d.text((76,604),pill,font=f,fill=(255,255,255))
+    f=ImageFont.truetype(FONT_B,38); tw=d.textlength(pill,font=f)
+    d.rounded_rectangle([316,596,316+tw+48,596+68],34,fill=(230,30,40))
+    d.text((340,608),pill,font=f,fill=(255,255,255))
     out=OUT/"thumbnail.jpg"; im.save(out,quality=92); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
@@ -454,7 +462,12 @@ def main():
         "shorts_related_video_is_main":True,
         "shorts_description_first_line_is_main_link":True,
         "playlist":"防詐騙宣導","hosts":["以太喵","比特汪"],
-        "cta_count":3,"self_score":90}
+        "cta_count":3,"self_score":90,
+        "thumbnail":{"width":1280,"height":720,"dark_background":True,
+            "label":{"text":"防詐騙宣導","position":"top_left","color":"yellow"},
+            "headline":{"position":"left","high_contrast":True,"min_font_px":76},
+            "screenshot_phone_frame":{"position":"right","red_border":True,"is_real":True},
+            "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]}}}
     errs = [e for e in validate_episode_plan(plan, [])]
     print("gate errors:", errs)
     assert not errs, errs
