@@ -5,9 +5,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/build_anti_scam_episode.py'
-      - 'assets/anti_scam/cathay_2026-12-28/episode.json'
-      - 'assets/anti_scam/cathay_2026-12-28/review.json'
-      - 'assets/anti_scam/cathay_2026-12-28/rebuild.json'
+      - 'assets/anti_scam/cht_points_2026-12-28/episode.json'
+      - 'assets/anti_scam/cht_points_2026-12-28/review.json'
+      - 'assets/anti_scam/cht_points_2026-12-28/rebuild.json'
       - '.github/workflows/anti_scam_episode.yml'
 concurrency:
   group: video-production-${{ github.ref }}
@@ -39,6 +39,7 @@ jobs:
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          ANTI_SCAM_EP_DIR: assets/anti_scam/cht_points_2026-12-28
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -49,7 +50,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: anti-scam-cathay-preview-${{ github.run_id }}
+          name: anti-scam-cht-preview-${{ github.run_id }}
           path: |
             anti_scam_out/main*.mp4
             anti_scam_out/shorts.mp4
@@ -66,10 +67,10 @@ jobs:
         run: |
           if [ -f anti_scam_out/main.mp4 ] || [ -f anti_scam_out/main_adj.mp4 ]; then
             MAIN=$(ls anti_scam_out/main_adj.mp4 anti_scam_out/main.mp4 2>/dev/null | head -1)
-            gh release create "anti-scam-cathay-${{ github.run_id }}" \
+            gh release create "anti-scam-cht-${{ github.run_id }}" \
               "$MAIN" anti_scam_out/shorts.mp4 anti_scam_out/thumbnail.jpg \
               anti_scam_out/evidence.json \
-              --title "防詐騙宣導 國泰航空集 逐幕審查預覽 ${{ github.run_id }}" \
+              --title "防詐騙宣導 中華電信積分集 逐幕審查預覽 ${{ github.run_id }}" \
               --notes "unlisted 預覽，逐幕審查用" || echo "release create failed"
           fi
       - name: Commit state and ledgers back
@@ -79,9 +80,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add assets/anti_scam/cathay_2026-12-28/state.json \
+          git add assets/anti_scam/cht_points_2026-12-28/state.json \
                   assets/material_usage_ledger.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(anti-scam): 國泰航空集狀態與素材帳本寫回"
+            git commit -m "chore(anti-scam): 中華電信積分集狀態與素材帳本寫回"
             git push
           fi
