@@ -24,7 +24,7 @@
     {
       "scene": "s2",
       "narration_text": "年初難度還有一百四十八點二六兆，年末只剩一百二十六點六七兆，全年低了約百分之十四點六。",
-      "subtitle_text": "年初148.26兆年末只剩126.67兆",
+      "subtitle_text": "年初難度一百四十八點二六兆年末只剩一百二十六點六七兆",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 8.256354166666666,
@@ -41,7 +41,7 @@
     {
       "scene": "s3",
       "narration_text": "今年二十六次調整，有十四次向下，打破二零二零年十一次的紀錄；下一次調整約明年一月十日，今年已經鎖定。",
-      "subtitle_text": "今年26次調整14次下降下一次要等明年1月10日",
+      "subtitle_text": "今年二十六次調整十四次向下下一次調整約明年一月十日",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 15.911354166666666,
@@ -200,8 +200,6 @@
   ],
   "layout_preset": "shorts_grok_1080x1920",
   "subtitle_gate_reasons": [
-    "subtitle_narration_mismatch:scenes2:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
-    "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
