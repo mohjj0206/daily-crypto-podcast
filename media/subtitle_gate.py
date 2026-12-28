@@ -134,6 +134,38 @@ def _alignment_ratio(subtitle: str, narration: str) -> float:
 
 
 MIN_ALIGNMENT_RATIO = 0.30
+# 逐字覆蓋（Mo 2026-12-25 全程旁白字幕；2026-12-28 下午審計）：
+# 對位比例只查「字幕是不是旁白的子集」，重點句濃縮字幕（約旁白
+# 一半長）照樣 1.0 通過——今日 Shorts mIZ0hSNpXTg 8 幕字幕覆蓋
+# 僅 0.21-0.47 卻公開。改加反向覆蓋：旁白二元組被字幕覆蓋的
+# 比例須 >= 0.70。數字寫法容忍：正規化時剔除阿拉伯數字與中文
+# 數字字元（百分之五點九四 vs 5.94%、一四八點二六兆 vs 148.26兆
+# 視為等價），標點由 _norm_text 剔除；逐字含數字改寫實測覆蓋
+# 0.78-0.89，重點句形狀 0.21-0.47，門檻取中間 0.70。
+MIN_VERBATIM_COVERAGE = 0.70
+_MIN_COVERAGE_NARRATION_LEN = 10
+_NUMERAL_RE = re.compile(r"[0-9０-９零一二三四五六七八九十百千萬億點兩]+")
+
+
+def _coverage_norm(value) -> str:
+    return _NUMERAL_RE.sub("", _norm_text(value))
+
+
+def verbatim_coverage(subtitle: str, narration: str) -> float:
+    """旁白被字幕逐字覆蓋的比例（多重集合二元組 recall）。
+
+    旁白太短（正規化後 < 10 字）不判，回 1.0，避免短句誤擋。
+    """
+    from collections import Counter
+
+    sub, narr = _coverage_norm(subtitle), _coverage_norm(narration)
+    if len(narr) < _MIN_COVERAGE_NARRATION_LEN:
+        return 1.0
+    if not sub:
+        return 0.0
+    sub_grams = Counter(sub[i:i + 2] for i in range(len(sub) - 1))
+    narr_grams = Counter(narr[i:i + 2] for i in range(len(narr) - 1))
+    return sum((sub_grams & narr_grams).values()) / sum(narr_grams.values())
 
 
 def subtitle_text_reasons(scenes, pipeline: str = "",
@@ -178,6 +210,14 @@ def subtitle_text_reasons(scenes, pipeline: str = "",
                     f"subtitle_narration_mismatch:{where}:"
                     f"字幕與旁白對位比例 {ratio:.2f} < "
                     f"{MIN_ALIGNMENT_RATIO}，疑似貼錯幕／舊字幕殘留")
+            if require_all:
+                coverage = verbatim_coverage(subtitle, narration)
+                if coverage < MIN_VERBATIM_COVERAGE:
+                    reasons.append(
+                        f"subtitle_not_verbatim:{where}:"
+                        f"字幕逐字覆蓋旁白比例 {coverage:.2f} < "
+                        f"{MIN_VERBATIM_COVERAGE}，重點句濃縮字幕"
+                        "不得取代全程旁白字幕（Mo 2026-12-25）")
     return reasons
 
 
