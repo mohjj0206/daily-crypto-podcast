@@ -20,24 +20,35 @@ import youtube_uploader
 from scripts.stale_artifact_gate import assert_existing_video_public_fresh
 
 
-def _subtitle_gate_check(privacy_status):
+def _load_evidence(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def _subtitle_gate_check(privacy_status, video_ids=()):
     if str(privacy_status or "").strip().lower() != "public":
         return
     from media.subtitle_gate import subtitle_gate_reasons
-    evidence = None
-    path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
-    if path:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                evidence = json.load(handle)
-        except (OSError, ValueError):
-            evidence = None
-    reasons = subtitle_gate_reasons(evidence, "set_privacy")
-    if reasons:
-        raise RuntimeError(
-            "[Subtitle Gate] 字幕閘門擋公開（翻公開與公開上傳"
-            "同標準，須 SUBTITLE_EVIDENCE_PATH 證據通過）："
-            + "；".join(reasons))
+    env_path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    # 證據來源：SUBTITLE_EVIDENCE_PATH（共用），或逐支
+    # episodes/subtitle_evidence/<video_id>.json（workflow 無法
+    # 傳 env 時把證據 commit 進 repo 即可，不需改 workflow）。
+    targets = list(video_ids) or [""]
+    for video_id in targets:
+        evidence = _load_evidence(env_path) if env_path else None
+        if evidence is None and video_id:
+            evidence = _load_evidence(os.path.join(
+                "episodes", "subtitle_evidence", f"{video_id}.json"))
+        reasons = subtitle_gate_reasons(evidence, "set_privacy")
+        if reasons:
+            raise RuntimeError(
+                "[Subtitle Gate] 字幕閘門擋公開（翻公開與公開上傳"
+                "同標準，須 SUBTITLE_EVIDENCE_PATH 或 "
+                "episodes/subtitle_evidence/<video_id>.json "
+                f"證據通過）{video_id}: " + "；".join(reasons))
 
 
 def main():
@@ -45,7 +56,7 @@ def main():
     privacy = youtube_uploader.env_privacy_status()
     if not ids:
         raise SystemExit("YT_VIDEO_IDS 為空")
-    _subtitle_gate_check(privacy)
+    _subtitle_gate_check(privacy, ids)
     youtube = youtube_uploader.build_youtube_client()
     import time
 
