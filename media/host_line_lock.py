@@ -89,6 +89,10 @@ def check_line_locked(lines: list[dict]) -> list[str]:
         # 說話者不得配聆聽動作（對嘴不同步）
         if action in LISTENING_ACTIONS:
             problems.append(f"第{i}句說話者配聆聽動作，對嘴不同步")
+        # 封鎖欺騙檔名 dog_solo_warn（微笑揮手，GROK 055909d manifest）
+        if clip_id.endswith("dog_solo_warn.mp4") and emotion not in (
+                "friendly_wave", "light_greeting"):
+            problems.append(f"第{i}句 dog_solo_warn 封鎖：微笑揮手非嚴肅警告，改 dual_dog_talks_warn")
         # 聆聽者不得配播報/歡呼動作
         listener = _norm(line.get("listener_action"))
         if listener in SPEAKING_ACTIONS or listener in CELEBRATORY_ACTIONS:
