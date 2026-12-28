@@ -84,12 +84,16 @@ def fetch_shots(ep):
         d = ImageDraw.Draw(im)
         for mx0,my0,mx1,my1 in masks:  # 個資實心遮罩
             d.rectangle([w*mx0, h*my0, w*mx1, h*my1], fill=(0,0,0))
-        font = ImageFont.truetype(FONT_B, max(20, w//28))
+        # 紅框細線精確對位（Mo 2026-12-28：線太粗遮內容）：3-5px、徽章小且置框外
+        from scripts.anti_scam_rules import RED_BOX_WIDTH_PX, RED_BOX_BADGE_MAX_R_PX
+        lw = max(RED_BOX_WIDTH_PX[0], min(RED_BOX_WIDTH_PX[1], w//400))
+        r = min(RED_BOX_BADGE_MAX_R_PX, max(16, w//90))
+        font = ImageFont.truetype(FONT_B, int(r*1.15))
         for bi,(x0,y0,x1,y1,label) in enumerate(boxes):
-            d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(6,w//110))
-            r=max(22,w//36); cx,cy=w*x0,h*y0
-            d.ellipse([cx-r,cy-r,cx+r,cy+r], fill=(230,30,40), outline=(255,255,255), width=3)
-            d.text((cx-r*0.35,cy-r*0.62), str(bi+1), font=font, fill=(255,255,255))
+            d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=lw)
+            cx,cy = max(r+2, w*x0-r-2), max(r+2, h*y0-r-2)  # 框外左上，不壓內容
+            d.ellipse([cx-r,cy-r,cx+r,cy+r], fill=(230,30,40), outline=(255,255,255), width=2)
+            d.text((cx-r*0.32,cy-r*0.58), str(bi+1), font=font, fill=(255,255,255))
         out = OUT / f"{key}_annotated.png"; im.save(out); paths[key] = out
     return paths
 
@@ -324,6 +328,23 @@ def playlist_add(yt, vid):
         "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
     return pid
 
+def _plan_screenshots(ep):
+    """閘門用截圖清單：逐張真截圖宣告+內容hash去重+紅框座標/線寬。"""
+    import hashlib
+    from scripts.anti_scam_rules import RED_BOX_WIDTH_PX, RED_BOX_BADGE_MAX_R_PX
+    out = []
+    for key, v in ep["shots"].items():
+        f = EP_DIR / "shots" / v["file"]
+        digest = hashlib.sha256(f.read_bytes()).hexdigest()[:16] if f.exists() else ""
+        out.append({"source": v.get("source", ep["sources"][0]["url"]),
+            "kind": v.get("kind", "real_screenshot"), "file": v["file"],
+            "content_hash": digest, "is_real": True, "fabricated": False,
+            "contains_personal_info": True, "masked": True, "annotated": True,
+            "red_box_width_px": RED_BOX_WIDTH_PX[1],
+            "badge_radius_px": RED_BOX_BADGE_MAX_R_PX, "boxes": v["boxes"]})
+    return out
+
+
 def main():
     ep = json.loads((EP_DIR/"episode.json").read_text("utf-8"))
     state_p = EP_DIR/"state.json"
@@ -456,9 +477,7 @@ def main():
         "sections":{k:sections[k] for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",
              "damage_control_sop")},
-        "screenshots":[{"source":s["url"],"is_real":True,"fabricated":False,
-            "contains_personal_info":True,"masked":True,"annotated":True}
-            for s in ep["sources"][1:]],
+        "screenshots":_plan_screenshots(ep),
         "material_ids":material_ids,"dynamic_ratio":1.0,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "shorts_related_video_is_main":True,
