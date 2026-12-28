@@ -253,9 +253,9 @@ def render_shorts(ep, shots, bg):
 def thumbnail(ep, shots):
     from PIL import Image, ImageDraw, ImageFont
     im = Image.new("RGB",(1280,720),(12,18,40)); d = ImageDraw.Draw(im)
-    shot = Image.open(shots["shot1"]).resize((470,409))
+    shot = Image.open(shots["shot1"]); shot.thumbnail((470,409))
     im.paste(shot,(770,150))
-    d.rectangle([770,150,1240,559],outline=(230,30,40),width=8)
+    d.rectangle([770,150,770+shot.width,150+shot.height],outline=(230,30,40),width=8)
     cols=[(255,255,255),(255,209,102),(255,92,108)]
     for i,t in enumerate(ep.get("thumbnail_lines",["防詐騙宣導"])):
         c=cols[i%3]
