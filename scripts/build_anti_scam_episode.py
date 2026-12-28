@@ -160,13 +160,11 @@ def card_png(line, idx, verdict=""):
     out = OUT/f"card_{idx:02d}.png"; im.save(out); return out
 
 def sub_chunks(text, total_dur, per=26):
-    parts=[]; s=text
-    while len(s)>per:
-        cut=max(s.rfind(c,0,per+6) for c in "，。？！、：")
-        if cut<10: cut=per
-        else: cut+=1
-        parts.append(s[:cut]); s=s[cut:]
-    if s: parts.append(s)
+    # 字幕切句學 GROK 首集 burn_main.py split_lines（標點切短句、不切英數詞），
+    # 見 scripts/anti_scam_shotplan.py；時間依字數比例分配。
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from anti_scam_shotplan import split_lines
+    parts = split_lines(text) or [text]
     weights=[max(len(x),1) for x in parts]; tot=sum(weights); out=[]; acc=0.0
     for x,w in zip(parts,weights):
         d=total_dur*w/tot; out.append((acc,acc+d,x)); acc+=d
