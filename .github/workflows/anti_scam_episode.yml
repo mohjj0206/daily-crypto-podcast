@@ -7,6 +7,7 @@ on:
       - 'scripts/build_anti_scam_episode.py'
       - 'assets/anti_scam/cathay_2026-12-28/episode.json'
       - 'assets/anti_scam/cathay_2026-12-28/review.json'
+      - 'assets/anti_scam/cathay_2026-12-28/rebuild.json'
       - '.github/workflows/anti_scam_episode.yml'
 concurrency:
   group: video-production-${{ github.ref }}
@@ -59,6 +60,7 @@ jobs:
           retention-days: 14
       - name: Publish preview release for strict review
         if: ${{ success() }}
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
