@@ -75,10 +75,13 @@ def fetch_shots():
     from PIL import Image, ImageDraw, ImageFont
     paths = {}
     for key, (fn, boxes) in SHOTS.items():
-        raw = OUT / fn
+        local = EP_DIR / "shots" / fn
+        raw = local if local.exists() else OUT / fn
         if not raw.exists():
-            urllib.request.urlretrieve(
-                f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}", raw)
+            req = urllib.request.Request(
+                f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}",
+                headers={"User-Agent": "Mozilla/5.0"})
+            raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
         d = ImageDraw.Draw(im)
         if key == "shot4":  # 補實心遮罩：電話殘碼與 LINE 連結
