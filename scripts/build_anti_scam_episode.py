@@ -160,21 +160,30 @@ def card_png(line, idx, verdict=""):
             d.text((176,y+14), s, font=f_s, fill=(255,255,255))
     out = OUT/f"card_{idx:02d}.png"; im.save(out); return out
 
+def sub_chunks(text, total_dur, per=26):
+    parts=[]; s=text
+    while len(s)>per:
+        cut=max(s.rfind(c,0,per+6) for c in "，。？！、：")
+        if cut<10: cut=per
+        else: cut+=1
+        parts.append(s[:cut]); s=s[cut:]
+    if s: parts.append(s)
+    weights=[max(len(x),1) for x in parts]; tot=sum(weights); out=[]; acc=0.0
+    for x,w in zip(parts,weights):
+        d=total_dur*w/tot; out.append((acc,acc+d,x)); acc+=d
+    return out
+
 def esc(t): return t.replace("\\","\\\\").replace(":","\\:").replace("'","\\'")
 
 def render_scene(idx, line, audio, shots, bg, verdict):
     d = dur(audio) + 0.35; out = OUT/f"scene_{idx:02d}.mp4"
-    sub = line["text"]
-    # 字幕切兩行
-    half = len(sub)//2
-    cut = min(range(max(1,half-8), half+9), key=lambda i: abs(i-half)) \
-        if len(sub) > 34 else len(sub)
-    sub_disp = sub if len(sub) <= 34 else sub[:cut] + "\n" + sub[cut:]
-    (OUT/f"sub_{idx:02d}.txt").write_text(sub_disp, "utf-8")
-    common = (f"drawbox=x=0:y=ih-190:w=iw:h=190:color=black@0.72:t=fill,"
-              f"drawtext=fontfile={FONT_B}:textfile={OUT}/sub_{idx:02d}.txt:"
-              f"fontcolor=white:fontsize=44:line_spacing=10:"
-              f"x=(w-text_w)/2:y=h-165")
+    chunks = sub_chunks(line["text"], d)
+    common = "drawbox=x=0:y=ih-170:w=iw:h=170:color=black@0.78:t=fill"
+    for ci,(a,b,txt) in enumerate(chunks):
+        sf = OUT/f"sub_{idx:02d}_{ci}.txt"; sf.write_text(txt, "utf-8")
+        common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
+                   f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
+                   f"enable='between(t,{a:.2f},{b:.2f})'")
     head = (f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
@@ -185,8 +194,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
-              f"[1:v]scale=-2:800[shot];[2:v]scale=520:-2[host];"
-              f"[bg][shot]overlay=x='(W-w)/2+min(0,-(1-t/0.6)*300)':y=110[tmp];"
+              f"[1:v]scale=-2:820[shot];[2:v]scale=720:-2[host];"
+              f"[bg][shot]overlay=x='W-w-40+min(0,-(1-t/0.6)*300)':y=100[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
@@ -194,8 +203,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         card = card_png(line, idx, verdict)
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
-              f"[1:v]scale=1280:720[card];[2:v]scale=520:-2[host];"
-              f"[bg][card]overlay=x='(W-w)/2+160':y='120+40*sin(t*1.2)'[tmp];"
+              f"[1:v]scale=1280:720[card];[2:v]scale=720:-2[host];"
+              f"[bg][card]overlay=x='W-w-30':y='105+25*sin(t*1.2)'[tmp];"
               f"[tmp][host]overlay=x=24:y=H-h-200,{head},{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
@@ -214,7 +223,7 @@ def render_shorts(ep, shots, bg):
     scenes = []
     for i,(l,a) in enumerate(zip(ep["shorts_lines"], audios)):
         d = dur(a)+0.2; out = OUT/f"shorts_scene_{i}.mp4"
-        (OUT/f"ssub_{i}.txt").write_text(l["text"], "utf-8")
+        schunks = sub_chunks(l["text"], d, per=15)
         host = host_clip(l["speaker"], "explain")
         fc = (f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,"
               f"crop=1080:1920,eq=brightness=-0.3[bg];"
@@ -224,10 +233,13 @@ def render_shorts(ep, shots, bg):
               f"drawbox=x=0:y=0:w=iw:h=210:color=black@0.6:t=fill,"
               f"drawtext=fontfile={FONT_B}:text='沒買機票卻收到訂單通知？':"
               f"fontcolor=0xFFD166:fontsize=58:x=(w-text_w)/2:y=70,"
-              f"drawbox=x=0:y=ih-360:w=iw:h=360:color=black@0.75:t=fill,"
-              f"drawtext=fontfile={FONT_B}:textfile={OUT}/ssub_{i}.txt:"
-              f"fontcolor=white:fontsize=46:line_spacing=12:"
-              f"x=(w-text_w)/2:y=h-320[v]")
+              f"drawbox=x=0:y=ih-360:w=iw:h=360:color=black@0.78:t=fill")
+        for ci,(a,b,txt) in enumerate(schunks):
+            sf = OUT/f"ssub_{i}_{ci}.txt"; sf.write_text(txt, "utf-8")
+            fc += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
+                   f"fontcolor=white:fontsize=54:x=(w-text_w)/2:y=h-300:"
+                   f"enable='between(t,{a:.2f},{b:.2f})'")
+        fc += "[v]"
         run(["ffmpeg","-y","-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
              str(shots["shot1"]),"-stream_loop","-1","-i",str(host),"-i",str(a),
              "-filter_complex",fc,"-map","[v]","-map","3:a","-t",f"{d:.2f}",
@@ -244,13 +256,13 @@ def render_shorts(ep, shots, bg):
 def thumbnail(ep, shots):
     from PIL import Image, ImageDraw, ImageFont
     im = Image.new("RGB",(1280,720),(12,18,40)); d = ImageDraw.Draw(im)
-    shot = Image.open(shots["shot1"]).resize((520,452))
-    im.paste(shot,(700,120))
-    d.rectangle([700,120,1220,572],outline=(230,30,40),width=8)
+    shot = Image.open(shots["shot1"]).resize((470,409))
+    im.paste(shot,(770,150))
+    d.rectangle([770,150,1240,559],outline=(230,30,40),width=8)
     for i,(t,c) in enumerate([("沒買機票",(255,255,255)),
                               ("卻收到訂單通知？",(255,209,102)),
                               ("加LINE取消=詐騙",(255,92,108))]):
-        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,84),fill=c)
+        d.text((48,110+i*150),t,font=ImageFont.truetype(FONT_B,76),fill=c)
     out = OUT/"thumbnail.jpg"; im.save(out,quality=90); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
@@ -296,7 +308,9 @@ def main():
         state["published"] = True
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("PUBLISHED", state); return
-    if state.get("main_id"):
+    rebuild_p = EP_DIR/"rebuild.json"
+    rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
+    if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots()
@@ -337,6 +351,18 @@ def main():
              "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast",
              "-crf","20","-c:a","aac",str(adj)])
         main_mp4, total = adj, dur(adj)
+    # BGM 墊音＋響度正規化 -14 LUFS
+    bgms = sorted((ROOT/"assets/audio").glob("custom_bgm*.mp3"))
+    if bgms:
+        mixed = OUT/"main_mixed.mp4"
+        run(["ffmpeg","-y","-i",str(main_mp4),"-stream_loop","-1","-i",
+             str(bgms[0]),"-filter_complex",
+             "[1:a]volume=0.10[bg];[0:a][bg]amix=inputs=2:duration=first:"
+             "dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+             "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac",
+             "-ar","48000",str(mixed)])
+        main_mp4, total = mixed, dur(mixed)
+        print("bgm", bgms[0].name)
     shorts_mp4, shorts_dur, s_chars = render_shorts(ep, shots, bgs[-1])
     material_ids.append(bgs[-1][0] + "_shorts")
     thumb = thumbnail(ep, shots)
@@ -397,7 +423,11 @@ def main():
             for i,(l,(a,b)) in enumerate(zip(ep["lines"],times))]}
     (OUT/"evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,
         indent=1),"utf-8")
-    state = {"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
+    if state.get("main_id"):
+        for old_id in [state["main_id"], state.get("shorts_id")]:
+            try: yt.videos().delete(id=old_id).execute()
+            except Exception as e: print("delete old unlisted", old_id, e)
+    state = {"version":rebuild.get("version",1),"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"published":False,
         "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
