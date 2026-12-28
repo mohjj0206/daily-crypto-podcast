@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'assets/anti_scam/line_verify_2026-12-28/episode.json'
+      - 'assets/anti_scam/fake_pharmacy_2026-12-28/episode.json'
       - 'assets/anti_scam/free_laptop_2026-12-28/episode.json'
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        ep: [line_verify_2026-12-28, free_laptop_2026-12-28]
+        ep: [fake_pharmacy_2026-12-28, free_laptop_2026-12-28]
     runs-on: ubuntu-24.04
     concurrency:
       group: video-production-${{ github.ref }}-${{ matrix.ep }}
