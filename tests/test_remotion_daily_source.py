@@ -24,6 +24,12 @@ class RemotionDailySourceIntegrityTests(unittest.TestCase):
         self.assertEqual(self.source.count("function subtitlePages("), 1)
         self.assertNotIn("function chunks(text:string)", self.source)
 
+    def test_ci_bundle_check_supplies_and_cleans_temporary_timeline_fixture(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+        self.assertIn("printf '{\"meta\":{},\"items\":[],\"shorts\":[]}\\n' > src/timeline.json", workflow)
+        self.assertIn("trap 'rm -f src/timeline.json' EXIT", workflow)
+        self.assertIn("npx remotion compositions src/index.tsx", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
