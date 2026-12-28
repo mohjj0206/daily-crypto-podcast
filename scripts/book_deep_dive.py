@@ -780,6 +780,20 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         )
     research_metrics = _validate_research(research)
     opening, book_intro, closing, acts, topic = _parse_script(script_text)
+    # 笑話梗閘門生產接線（Mo 2026-12-26；2026-12-28 早上審計補齊）：
+    # 好書每章 2–3 處鬥嘴逐章計數（結構計數，單人比喻加標記不算），
+    # reasons 進 report/QA，公開前 _publish_one_part fail-closed 複核
+    # （與意義/字幕閘門同型：不公開放行看片、公開擋下重寫）。
+    # 計數後剝除標記，標記不得進字幕/TTS/畫面。
+    from scripts.narration_rules import check_book_chapter_jokes, strip_joke_markers
+    joke_flavor = check_book_chapter_jokes(
+        [(act["title"], act["dialogue"]) for act in acts])
+    for _entries in [opening, book_intro, closing] + [a["dialogue"] for a in acts]:
+        for _entry in _entries:
+            _entry["text"] = strip_joke_markers(_entry["text"])
+    print("[JokeFlavor] book chapters="
+          + ",".join(f"{c['banter']}" for c in joke_flavor["chapters"])
+          + f" reasons={joke_flavor['reasons']}")
     spoken_chars = sum(len(line["text"]) for line in opening + book_intro + closing)
     spoken_chars += sum(
         len(line["text"]) for act in acts for line in act["dialogue"]
@@ -887,6 +901,8 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
         "book_intro_dialogue_count": len(book_intro),
         "source_count": research_metrics["source_count"],
         "claim_count": research_metrics["claim_count"],
+        "joke_flavor": joke_flavor,
+        "joke_flavor_reasons": joke_flavor["reasons"],
         "mascot_moments": mascot["mascot_moment_count"],
         "banter_exchanges": mascot["banter_exchange_count"],
         "source_sha256": digest,
@@ -1496,6 +1512,8 @@ def _copy_outputs(workspace: Path, report: dict) -> dict:
         "subtitle_evidence_path": _sub_path,
         "subtitle_gate_reasons": _sub_reasons,
         "meaning_gate_reasons": _meaning_reasons,
+        "joke_flavor": report.get("joke_flavor"),
+        "joke_flavor_reasons": report.get("joke_flavor_reasons"),
         "status": "passed" if broll_quality["status"] == "passed" else "review_required",
         "episode_id": report.get("episode_id"),
         "part_number": package.get("part_number"),
@@ -2014,6 +2032,20 @@ def _publish_one_part(part: dict, part_output_dir: Path, youtube, research: dict
                                + "；".join(str(r) for r in _meaning))
         print("[Meaning Gate] book 圖卡意義閘門未過（不公開放行）："
               + "；".join(str(r) for r in _meaning))
+    # 笑話梗閘門公開複核（Mo 2026-12-26 每章 2–3 處鬥嘴；
+    # 2026-12-28 早上審計接線）：缺紀錄（舊產物）或有 reasons
+    # 擋公開，不公開驗收上傳放行並警告（先看片補劇本）。
+    _joke = qa.get("joke_flavor_reasons")
+    if _privacy.strip().lower() == "public" and _joke is None:
+        raise RuntimeError("[JokeFlavor] QA 無笑話梗閘門紀錄，擋公開；"
+                           "必須以新管線重做重檢")
+    if _joke:
+        if _privacy.strip().lower() == "public":
+            raise RuntimeError("[JokeFlavor] 笑話梗閘門擋公開："
+                               + "；".join(str(r) for r in _joke))
+        print("[JokeFlavor] book 笑話梗閘門未過（不公開放行，"
+              "公開前必須補鬥嘴重寫劇本）："
+              + "；".join(str(r) for r in _joke))
     # 字幕完整呈現閘門公開複核（Mo 2026-12-25，
     # media/subtitle_gate.py）：證據來自 SUBTITLE_EVIDENCE_PATH
     # 指向的審查後 JSON，或 QA 的 subtitle_evidence；缺證據或
