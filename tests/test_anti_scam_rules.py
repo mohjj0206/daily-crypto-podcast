@@ -20,10 +20,12 @@ def good_plan():
         "visual_explanation": {"annotated_screenshots": 3, "step_by_step_visual_scenes": 8,
                                "text_only_scenes": 2, "total_scenes": 40},
         "sections": {k: f"{rules.SECTION_TITLES[k]}內容" for k in rules.SECTIONS},
-        "screenshots": [{"source": "165 打詐儀錶板", "is_real": True, "fabricated": False,
-                         "contains_personal_info": True, "masked": True, "annotated": True},
-                        {"source": "新聞報導截圖", "is_real": True, "fabricated": False,
-                         "contains_personal_info": False, "masked": True, "annotated": True}],
+        "screenshots": [{"source": "165 打詐儀錶板", "kind": "real_screenshot",
+                         "file": f"s{i}.jpg", "content_hash": f"h{i}", "is_real": True,
+                         "fabricated": False, "contains_personal_info": True,
+                         "masked": True, "annotated": True, "red_box_width_px": 4,
+                         "badge_radius_px": 20,
+                         "boxes": [[0.1, 0.2, 0.5, 0.3, "破綻文字"]]} for i in range(3)],
         "material_ids": ["a1", "a2", "a3"],
         "dynamic_ratio": 0.8,
         "duration_sec": 600,
@@ -113,6 +115,30 @@ class AntiScamRulesTest(unittest.TestCase):
         ):
             plan = good_plan(); mutate(plan["thumbnail"])
             self.assertTrue(any("縮圖" in e for e in rules.validate_episode_plan(plan)))
+
+    def test_red_box_thin_precise_gate(self):
+        # 細線精確通過；粗線/大徽章/大框/無標籤擋下（筆電集教訓）
+        self.assertEqual(rules.validate_annotations(good_plan()["screenshots"]), [])
+        for mutate in (
+            lambda sh: sh[0].update(red_box_width_px=18),
+            lambda sh: sh[0].update(badge_radius_px=55),
+            lambda sh: sh[0].update(boxes=[[0.05, 0.05, 0.95, 0.9, "整張"]]),
+            lambda sh: sh[0].update(boxes=[[0.1, 0.2, 0.5, 0.3, ""]]),
+            lambda sh: sh[0].update(boxes=[]),
+        ):
+            plan = good_plan(); mutate(plan["screenshots"])
+            self.assertTrue(rules.validate_episode_plan(plan))
+
+    def test_real_screenshots_no_icon_repeat_gate(self):
+        # 圖示/示意圖、重複hash、不足3張擋下（LINE集教訓）
+        for mutate in (
+            lambda sh: sh[0].update(kind="icon"),
+            lambda sh: sh[1].update(content_hash=sh[0]["content_hash"]),
+            lambda sh: sh[1].update(file=sh[0]["file"]),
+            lambda sh: sh.pop(),
+        ):
+            plan = good_plan(); mutate(plan["screenshots"])
+            self.assertTrue(any("截圖" in e for e in rules.validate_episode_plan(plan)))
 
     def test_patrol_decision(self):
         self.assertTrue(rules.patrol_decision(
