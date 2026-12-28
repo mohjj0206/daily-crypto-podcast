@@ -88,12 +88,11 @@ def fetch_shots():
             d.rectangle([w*0.36, h*0.20, w*0.52, h*0.27], fill=(0,0,0))
             d.rectangle([w*0.72, h*0.10, w*0.84, h*0.16], fill=(0,0,0))
         font = ImageFont.truetype(FONT_B, max(20, w//28))
-        for x0,y0,x1,y1,label in boxes:
+        for bi,(x0,y0,x1,y1,label) in enumerate(boxes):
             d.rectangle([w*x0,h*y0,w*x1,h*y1], outline=(230,30,40), width=max(6,w//110))
-            tw = d.textlength(label, font=font)
-            lx = min(w*x0, max(0, w-tw-16)); ly = min(h*y0+6, h-44)
-            d.rectangle([lx, ly, lx+tw+16, ly+38], fill=(230,30,40))
-            d.text((lx+8, ly+4), label, font=font, fill=(255,255,255))
+            r=max(22,w//36); cx,cy=w*x0,h*y0
+            d.ellipse([cx-r,cy-r,cx+r,cy+r], fill=(230,30,40), outline=(255,255,255), width=3)
+            d.text((cx-r*0.35,cy-r*0.62), str(bi+1), font=font, fill=(255,255,255))
         out = OUT / f"{key}_annotated.png"; im.save(out); paths[key] = out
     return paths
 
@@ -184,7 +183,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
                    f"enable='between(t\,{a:.2f}\,{b:.2f})'")
-    head = (
+    head = "" if line["visual"] == "steps" or line["visual"] == "verdict" else (
             f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
