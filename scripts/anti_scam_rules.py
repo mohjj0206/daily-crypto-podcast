@@ -173,9 +173,51 @@ VOICES = {"以太喵": "zh-TW-HsiaoChenNeural", "比特汪": "zh-TW-YunJheNeural
 # 選題優先序只是排序、不是限制：加密相關優先，其餘日常詐騙也可做
 TOPIC_PRIORITY = ("crypto", "daily_life")
 
+# 大型詐欺選題閘門（Mo 2026-12-28）：單一產品/小額不是要的，只做大型詐欺。
+# category 必須是下列大型類別之一；單一產品販售、小額購物/點數兌換等
+# 一律擋下（假藥局去疣筆集教訓：單一產品小額題材刪除重做）。
+LARGE_SCAM_CATEGORIES = {
+    "credit_card_fraud": "信用卡盜刷",
+    "high_value_goods": "高單價商品/贈品詐欺",
+    "fake_investment": "假投資",
+    "app_scam": "APP詐騙",
+    "line_account_scam": "LINE帳號詐騙",
+}
+BLOCKED_TOPIC_CATEGORIES = {
+    "single_product", "single_item_sale", "small_amount",
+    "small_purchase", "points_redemption", "health_product",
+}
+BLOCKED_TOPIC_FLAGS = ("is_single_product", "is_small_amount")
+
+
+def validate_topic_category(topic: dict) -> list:
+    """大型選題閘門：category 必須大型，單一產品/小額擋下。"""
+    errors = []
+    topic = topic or {}
+    category = str(topic.get("category") or "").strip()
+    if not category:
+        errors.append(
+            "缺 category：選題必須標明大型詐欺類別（"
+            + "、".join(LARGE_SCAM_CATEGORIES.values()) + "）")
+    elif category in BLOCKED_TOPIC_CATEGORIES:
+        errors.append(
+            f"選題類別「{category}」屬單一產品/小額，Mo 明令不做，只做大型詐欺")
+    elif category not in LARGE_SCAM_CATEGORIES:
+        errors.append(
+            f"選題類別「{category}」不是大型詐欺類別，只做："
+            + "、".join(f"{k}({v})" for k, v in LARGE_SCAM_CATEGORIES.items()))
+    for flag in BLOCKED_TOPIC_FLAGS:
+        if topic.get(flag):
+            errors.append(
+                f"{flag}=True 屬單一產品/小額題材，擋下，只做大型詐欺")
+    return errors
+
 EPISODE_TEMPLATE = {
     "series": SERIES_NAME,
     "topic_key": "",            # 正規化題材鍵，選題去重用
+    "category": "",             # 大型詐欺類別（LARGE_SCAM_CATEGORIES），必填
+    "is_single_product": False, # 單一產品題材一律擋下（Mo 2026-12-28）
+    "is_small_amount": False,   # 小額題材一律擋下（Mo 2026-12-28）
     "title": "",                # 不含 EP 編號
     "is_refresh": False,        # 翻新手法
     "refresh_diff": "",         # 翻新必填：和之前哪裡不一樣
@@ -220,7 +262,8 @@ def is_duplicate_topic(topic_key: str, existing_topics) -> bool:
 def patrol_decision(candidate: dict, existing_topics) -> dict:
     """每日海巡判定：新手法或翻新才製作；無新題材靜默。
 
-    candidate: {topic_key, is_refresh, refresh_diff, has_real_screenshot}
+    candidate: {topic_key, category, is_refresh, refresh_diff, has_real_screenshot,
+                is_single_product, is_small_amount}
     回傳 {produce: bool, silent: bool, reasons: [...]}
     """
     reasons = []
@@ -234,6 +277,7 @@ def patrol_decision(candidate: dict, existing_topics) -> dict:
         reasons.append("翻新題材未寫明與之前哪裡不一樣")
     if not candidate.get("has_real_screenshot"):
         reasons.append("無真實截圖來源，禁偽造，不得製作")
+    reasons.extend(validate_topic_category(candidate))
     produce = not reasons
     return {"produce": produce, "silent": not produce, "reasons": reasons}
 
@@ -258,6 +302,7 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
         errors.append("題材與頻道既有影片重複（選題先查頻道避免重複）")
     if plan.get("is_refresh") and not str(plan.get("refresh_diff") or "").strip():
         errors.append("翻新題材必須寫明和之前哪裡不一樣")
+    errors.extend(validate_topic_category(plan))
 
     script = str(plan.get("script_text") or "")
     if "不用慌" not in script or not any(w in script for w in ("判別真偽", "辨別真偽")):
