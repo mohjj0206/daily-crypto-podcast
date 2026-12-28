@@ -2,6 +2,9 @@
 docs/ANTI_SCAM_SERIES_PLAN.md，grokbot repo commit 41d4c69）。
 
 核心訊息：收到詐騙不用慌，先判別真偽再行動。
+圖文解說必須非常清楚、越仔細越好（Mo 2026-12-28 補充）：收到簡訊慌張時
+判斷力下降，不能只有文字恐怖說明；每集給一句話明確判別方式
+（如「Apple 沒有 LINE 客服帳號」），旁白與畫面都要出現。
 每集約 10 分鐘（9.5-11 分）＋引流 Shorts（<=45 秒，相關影片連回主片）；
 四段式：紅旗 -> 真實截圖拆解 -> 查證自保 -> 止血 SOP；
 真實截圖禁偽造、個人資訊實心遮罩、自評 >=90 才公開；
@@ -24,6 +27,11 @@ MAIN_DURATION_SEC = (570, 660)  # 9.5-11 分鐘
 SHORTS_MAX_SEC = 45
 MIN_DYNAMIC_RATIO = 0.70
 CTA_RANGE = (2, 3)  # 訂閱/分享提醒次數
+# 圖文解說（Mo 2026-12-28）：慌張時判斷力下降，不能只有文字恐怖說明
+ONE_LINE_VERDICT_MAX_CHARS = 60      # 一句話判別方式，短到慌張時也記得住
+MIN_ANNOTATED_SCREENSHOTS = 2        # 紅框/箭頭標註的真實截圖至少 2 張
+MIN_STEP_BY_STEP_VISUAL_SCENES = 4   # 四段每段至少一幕圖文逐步解說
+MAX_TEXT_ONLY_RATIO = 0.25           # 純文字幕占比上限
 
 # 四段式固定順序，不得缺段、不得調序
 SECTIONS = ("red_flags", "real_screenshot_breakdown", "verify_and_protect", "damage_control_sop")
@@ -46,7 +54,14 @@ EPISODE_TEMPLATE = {
     "title": "",                # 不含 EP 編號
     "is_refresh": False,        # 翻新手法
     "refresh_diff": "",         # 翻新必填：和之前哪裡不一樣
-    "script_text": "",          # 旁白全文，須含核心訊息
+    "script_text": "",          # 旁白全文，須含核心訊息與一句話判別方式
+    "one_line_verdict": "",     # 一句話明確判別方式，如「Apple 沒有 LINE 客服帳號」
+    "visual_explanation": {     # 圖文解說清楚仔細，不得只有文字恐怖說明
+        "annotated_screenshots": 0,    # 紅框/箭頭標註破綻的真實截圖數
+        "step_by_step_visual_scenes": 0,  # 圖文逐步解說幕數（四段各至少一幕）
+        "text_only_scenes": 0,
+        "total_scenes": 0,
+    },
     "sections": {key: "" for key in SECTIONS},
     "screenshots": [],          # [{source, is_real, fabricated, contains_personal_info, masked}]
     "material_ids": [],         # 同片內不得重複
@@ -121,6 +136,26 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     if "不用慌" not in script or not any(w in script for w in ("判別真偽", "辨別真偽")):
         errors.append(f"旁白缺核心訊息「{CORE_MESSAGE}」")
 
+    verdict = str(plan.get("one_line_verdict") or "").strip()
+    if not verdict:
+        errors.append("缺一句話明確判別方式（如「Apple 沒有 LINE 客服帳號」）")
+    else:
+        if len(verdict) > ONE_LINE_VERDICT_MAX_CHARS or re.search(r"[。！？；].+", verdict.rstrip("。！？")):
+            errors.append("判別方式必須是一句話、簡短明確，慌張時也記得住")
+        if verdict.rstrip("。！？") not in script:
+            errors.append("一句話判別方式必須在旁白中講出來（畫面同步大字呈現）")
+
+    visual = plan.get("visual_explanation") or {}
+    if int(visual.get("annotated_screenshots") or 0) < MIN_ANNOTATED_SCREENSHOTS:
+        errors.append(f"圖文解說不足：紅框/箭頭標註的真實截圖至少 {MIN_ANNOTATED_SCREENSHOTS} 張，越仔細越好")
+    if int(visual.get("step_by_step_visual_scenes") or 0) < MIN_STEP_BY_STEP_VISUAL_SCENES:
+        errors.append("圖文解說不足：四段每段至少一幕圖文逐步解說，不能只有文字恐怖說明")
+    total_scenes = int(visual.get("total_scenes") or 0)
+    if total_scenes <= 0:
+        errors.append("缺 total_scenes，無法驗證純文字幕占比")
+    elif int(visual.get("text_only_scenes") or 0) / total_scenes > MAX_TEXT_ONLY_RATIO:
+        errors.append(f"純文字幕占比超過 {MAX_TEXT_ONLY_RATIO:.0%}：慌張時判斷力下降，必須圖文解說清楚")
+
     sections = plan.get("sections") or {}
     if tuple(sections.keys()) != SECTIONS:
         errors.append("四段式順序/段名不符：" + " -> ".join(SECTION_TITLES[k] for k in SECTIONS))
@@ -138,6 +173,8 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
             errors.append(f"截圖{i} 非真實截圖或屬偽造，擋下")
         if shot.get("contains_personal_info") and not shot.get("masked"):
             errors.append(f"截圖{i} 含個人資訊未實心遮罩")
+        if not shot.get("annotated"):
+            errors.append(f"截圖{i} 未做紅框/箭頭標註破綻（圖文解說要清楚仔細）")
 
     materials = plan.get("material_ids") or []
     if len(materials) != len(set(materials)):
