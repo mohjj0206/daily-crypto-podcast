@@ -29,7 +29,14 @@ MIN_DYNAMIC_RATIO = 0.70
 CTA_RANGE = (2, 3)  # 訂閱/分享提醒次數
 # 圖文解說（Mo 2026-12-28）：慌張時判斷力下降，不能只有文字恐怖說明
 ONE_LINE_VERDICT_MAX_CHARS = 60      # 一句話判別方式，短到慌張時也記得住
-MIN_ANNOTATED_SCREENSHOTS = 2        # 紅框/箭頭標註的真實截圖至少 2 張
+MIN_ANNOTATED_SCREENSHOTS = 3        # 真實詐騙截圖至少 3 張（Mo 2026-12-28 LINE集教訓：圖示重複不合格）
+# 紅框標註（Mo 2026-12-28 筆電集教訓：線太粗遮內容、位置偏差）
+RED_BOX_WIDTH_PX = (3, 5)            # 細線：原圖座標 3-5px，超過擋下
+RED_BOX_BADGE_MAX_R_PX = 24          # 編號徽章半徑上限，置於框外左上不壓內容
+RED_BOX_MAX_AREA_RATIO = 0.30        # 單框面積 <= 全圖30%，框太大=沒對準目標
+RED_BOX_MAX_W_RATIO = 0.70
+RED_BOX_MAX_H_RATIO = 0.50
+REAL_SCREENSHOT_KIND = "real_screenshot"  # icon/illustration/news_graphic 一律不合格
 MIN_STEP_BY_STEP_VISUAL_SCENES = 4   # 四段每段至少一幕圖文逐步解說
 MAX_TEXT_ONLY_RATIO = 0.25           # 純文字幕占比上限
 
@@ -86,6 +93,46 @@ def validate_thumbnail(thumb) -> list:
     if avatars.get("position") != "bottom_left" or set(avatars.get("hosts") or []) != set(HOSTS):
         errors.append("縮圖左下須以太喵x比特汪雙主持頭像")
     return errors
+
+def validate_annotations(shots) -> list:
+    """真截圖+紅框閘門：真實截圖必備不可圖示重複；紅框細線精確不遮內容。"""
+    errors = []
+    shots = shots or []
+    real = [s for s in shots if s.get("kind") == REAL_SCREENSHOT_KIND
+            and s.get("is_real") and not s.get("fabricated")]
+    if len(real) < MIN_ANNOTATED_SCREENSHOTS:
+        errors.append(f"真實詐騙截圖至少 {MIN_ANNOTATED_SCREENSHOTS} 張，新聞示意圖/圖示不得冒充（現 {len(real)} 張）")
+    hashes = [s.get("content_hash") for s in shots if s.get("content_hash")]
+    if len(hashes) != len(set(hashes)):
+        errors.append("截圖內容重複（同一圖示/圖片出現多次），每張須不同真截圖")
+    files = [s.get("file") for s in shots if s.get("file")]
+    if len(files) != len(set(files)):
+        errors.append("截圖檔案重複使用，同一截圖不得充當多張證據")
+    for i, shot in enumerate(shots, 1):
+        if shot.get("kind") != REAL_SCREENSHOT_KIND:
+            errors.append(f"截圖{i} kind 須為 real_screenshot，圖示/示意圖不合格")
+        width = shot.get("red_box_width_px")
+        if width is None or not (RED_BOX_WIDTH_PX[0] <= int(width) <= RED_BOX_WIDTH_PX[1]):
+            errors.append(f"截圖{i} 紅框線寬須細線 {RED_BOX_WIDTH_PX[0]}-{RED_BOX_WIDTH_PX[1]}px，太粗遮內容擋下")
+        if int(shot.get("badge_radius_px") or 999) > RED_BOX_BADGE_MAX_R_PX:
+            errors.append(f"截圖{i} 編號徽章半徑須 <={RED_BOX_BADGE_MAX_R_PX}px 並置框外，不壓內容")
+        boxes = shot.get("boxes") or []
+        if not boxes:
+            errors.append(f"截圖{i} 缺紅框座標，無法驗證精確對位")
+        for j, b in enumerate(boxes, 1):
+            try:
+                x0, y0, x1, y1 = [float(v) for v in b[:4]]
+                label = str(b[4]).strip() if len(b) > 4 else ""
+            except Exception:
+                errors.append(f"截圖{i} 紅框{j} 座標格式錯誤"); continue
+            if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
+                errors.append(f"截圖{i} 紅框{j} 座標超出畫面或反轉")
+            if (x1-x0)*(y1-y0) > RED_BOX_MAX_AREA_RATIO or (x1-x0) > RED_BOX_MAX_W_RATIO or (y1-y0) > RED_BOX_MAX_H_RATIO:
+                errors.append(f"截圖{i} 紅框{j} 太大沒對準目標（面積<={RED_BOX_MAX_AREA_RATIO:.0%}），精確框住破綻文字")
+            if not label:
+                errors.append(f"截圖{i} 紅框{j} 缺目標標籤，須寫明框的是哪段文字")
+    return errors
+
 
 VOICES = {"以太喵": "zh-TW-HsiaoChenNeural", "比特汪": "zh-TW-YunJheNeural"}
 
@@ -247,6 +294,7 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     if not (CTA_RANGE[0] <= cta <= CTA_RANGE[1]):
         errors.append("訂閱/分享提醒須自然出現 2-3 次")
     errors.extend(validate_thumbnail(plan.get("thumbnail")))
+    errors.extend(validate_annotations(shots))
     if float(plan.get("self_score") or 0) < MIN_SCORE:
         errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")
 
