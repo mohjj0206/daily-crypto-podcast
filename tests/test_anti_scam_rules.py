@@ -15,10 +15,15 @@ def good_plan():
     plan.update({
         "topic_key": "假交易所客服 LINE",
         "title": "交易所客服要你加 LINE？先判別真偽再行動",
-        "script_text": "收到詐騙不用慌，先判別真偽再行動，不要點連結。",
+        "script_text": "收到詐騙不用慌，先判別真偽再行動。Apple 沒有 LINE 客服帳號，不要點連結。",
+        "one_line_verdict": "Apple 沒有 LINE 客服帳號",
+        "visual_explanation": {"annotated_screenshots": 3, "step_by_step_visual_scenes": 8,
+                               "text_only_scenes": 2, "total_scenes": 40},
         "sections": {k: f"{rules.SECTION_TITLES[k]}內容" for k in rules.SECTIONS},
         "screenshots": [{"source": "165 打詐儀錶板", "is_real": True, "fabricated": False,
-                         "contains_personal_info": True, "masked": True}],
+                         "contains_personal_info": True, "masked": True, "annotated": True},
+                        {"source": "新聞報導截圖", "is_real": True, "fabricated": False,
+                         "contains_personal_info": False, "masked": True, "annotated": True}],
         "material_ids": ["a1", "a2", "a3"],
         "dynamic_ratio": 0.8,
         "duration_sec": 600,
@@ -72,6 +77,23 @@ class AntiScamRulesTest(unittest.TestCase):
         self.assertTrue(any("相關影片" in e for e in errs))
         self.assertTrue(any("10 分鐘" in e for e in errs))
         self.assertTrue(any("EP" in e for e in errs))
+
+    def test_one_line_verdict_required(self):
+        plan = good_plan(); plan["one_line_verdict"] = ""
+        self.assertTrue(any("一句話" in e for e in rules.validate_episode_plan(plan)))
+        plan = good_plan(); plan["one_line_verdict"] = "官方不會用 LINE 客服"
+        self.assertTrue(any("旁白" in e for e in rules.validate_episode_plan(plan)))
+
+    def test_visual_explanation_required(self):
+        plan = good_plan()
+        plan["visual_explanation"] = {"annotated_screenshots": 0,
+                                      "step_by_step_visual_scenes": 1,
+                                      "text_only_scenes": 30, "total_scenes": 40}
+        plan["screenshots"][0]["annotated"] = False
+        errs = rules.validate_episode_plan(plan)
+        self.assertTrue(any("圖文解說不足" in e for e in errs))
+        self.assertTrue(any("純文字" in e for e in errs))
+        self.assertTrue(any("標註" in e for e in errs))
 
     def test_patrol_decision(self):
         self.assertTrue(rules.patrol_decision(
