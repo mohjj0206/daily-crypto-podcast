@@ -120,7 +120,7 @@ class SetPrivacyGateWiringTest(unittest.TestCase):
     def test_public_flip_requires_subtitle_evidence(self):
         source = (ROOT / "scripts" / "set_youtube_privacy.py").read_text(
             encoding="utf-8")
-        self.assertIn("_subtitle_gate_check(privacy)", source)
+        self.assertIn("_subtitle_gate_check(privacy, ids)", source)
         self.assertIn("SUBTITLE_EVIDENCE_PATH", source)
         self.assertIn("subtitle_gate_reasons", source)
 
