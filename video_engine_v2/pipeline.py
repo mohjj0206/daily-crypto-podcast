@@ -30,6 +30,7 @@ from .lipsync import compute_smoothed_mouth_states
 from .subtitles import write_ass_subtitles
 from .vtuber_clip_library import VTuberClipLibrary, is_studio_shot, studio_engine
 from .speaker_vtuber import DEFAULT_CLIP_DIR as SPEAKER_CLIP_DIR, render_speaker_vtuber_shot, resolve_vtuber_clip
+from .shot_diversity_gate import shot_plan_reasons
 
 FPS = 30
 
@@ -266,6 +267,15 @@ def run_episode(
     clips_dir.mkdir(parents=True, exist_ok=True)
 
     episode = json.loads(ep_path.read_text(encoding="utf-8"))
+    # 版型／音效多樣性閘門（2026-12-28 下午審計）：episode JSON
+    # 為外部／手寫產物（cache_to_episode_v2.py 不在 repo），
+    # 渲染與 TTS 前先擋兩種 scene 交替、單一 sfx 洗版的寫死計畫。
+    _plan_reasons = shot_plan_reasons(episode.get("shots") or [])
+    if _plan_reasons:
+        raise ValueError(
+            "[Shot Diversity Gate] shot 計畫寫死／多樣性不足，"
+            "渲染前擋下，請依內容動態選 scene 與 sfx 後重跑："
+            + "；".join(_plan_reasons))
     lib = AssetLibrary(repo)
     joke_engine = CrosstalkJokeEngine(repo)
     humor_audit = joke_engine.audit_script_humor(episode["beats"])
