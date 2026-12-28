@@ -20,6 +20,14 @@ def _subtitle_gate_check(privacy_status):
     from media.subtitle_gate import subtitle_gate_reasons
     evidence = None
     path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    if not path:
+        # build_shorts_grok 把 subtitle_evidence.json 寫在成片旁；
+        # workflow 未傳 SUBTITLE_EVIDENCE_PATH 時自動找同目錄證據。
+        sibling = os.path.join(
+            os.path.dirname(os.environ.get("SHORTS_PATH") or ""),
+            "subtitle_evidence.json")
+        if os.path.isfile(sibling):
+            path = sibling
     if path:
         try:
             with open(path, encoding="utf-8") as handle:
