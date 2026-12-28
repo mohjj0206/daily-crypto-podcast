@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 71.87,
+  "duration_seconds": 66.47,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "一百九十一萬顆 Solana 送走，兩個錢包加起來，剩不到一顆！這是早期投資人 Kyle Samani 的關聯錢包。",
-      "subtitle_text": "191萬顆SOL送走兩錢包剩不到1顆",
+      "narration_text": "比特幣挖礦難度一天降百分之五點九四！二零二六年，變成十七年來第一個難度全年下降的年份。",
+      "subtitle_text": "挖礦難度一天降5.94%17年來首度全年下降",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 8.342291666666666,
+      "end_seconds": 8.256354166666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "十二月二十六日，最後十八萬零五百零九顆送到交易商 FalconX，約一千零八十六萬美元；質押和抵押裡也沒剩。",
-      "subtitle_text": "12月26日最後一筆180,509顆送FalconX",
+      "narration_text": "年初難度還有一百四十八點二六兆，年末只剩一百二十六點六七兆，全年低了約百分之十四點六。",
+      "subtitle_text": "年初148.26兆年末只剩126.67兆",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 8.342291666666666,
-      "end_seconds": 17.130229166666666,
+      "start_seconds": 8.256354166666666,
+      "end_seconds": 15.911354166666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "錢有回來：約五千五百萬美元 USDC，其中約四千四百九十萬拿去還 Kamino 貸款，債務從六千零七十萬降到兩千六百六十萬。",
-      "subtitle_text": "錢有回來約5,500萬美元4,490萬拿去還Kamino貸款",
+      "narration_text": "今年二十六次調整，有十四次向下，打破二零二零年十一次的紀錄；下一次調整約明年一月十日，今年已經鎖定。",
+      "subtitle_text": "今年26次調整14次下降下一次要等明年1月10日",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 17.130229166666666,
-      "end_seconds": 27.072104166666666,
+      "start_seconds": 15.911354166666666,
+      "end_seconds": 25.05214583333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "但先別急著喊他賣光。鏈上只看到幣送到交易商，沒證實全部賣掉，也可能是拿去抵押借錢。",
-      "subtitle_text": "送到交易商不等於證實全賣",
+      "narration_text": "背後是算力退場：過去七天全網算力平均約八百五十九 EH 每秒，比去年同期少了約兩成。",
+      "subtitle_text": "全網算力約859 EH/s比去年同期少約兩成",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 27.072104166666666,
-      "end_seconds": 35.09064583333333,
+      "start_seconds": 25.05214583333333,
+      "end_seconds": 32.40295833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "更妙的是，今年二月他還說自己非常看多 Solana，還有十萬美元慈善賭局，一月一日結算；錢包卻先下班了，他也還沒公開回應。",
-      "subtitle_text": "2月還說非常看多錢包卻先下班了",
+      "narration_text": "連二零二一年中國挖礦禁令、單次降約兩成八，全年最後還是上升；這次礦機像貓聽到洗澡，先跑一波。",
+      "subtitle_text": "2021年中國禁令也沒做到礦機像貓聽到洗澡先跑",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 35.09064583333333,
-      "end_seconds": 45.39539583333333,
+      "start_seconds": 32.40295833333333,
+      "end_seconds": 41.073229166666664,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -91,12 +91,12 @@
     },
     {
       "scene": "s6",
-      "narration_text": "也別搞混公司：Forward 十二月十一日庫存還有八百四十七萬六千多顆，公司說這些錢包不是公司庫存。",
-      "subtitle_text": "別搞混公司庫存Forward還有847.6萬顆",
+      "narration_text": "但先別嚇自己：難度下降是協議自動調節，讓出塊回到約十分鐘，不等於比特幣突然不安全。",
+      "subtitle_text": "難度下降是自動調節不等於比特幣不安全",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 45.39539583333333,
-      "end_seconds": 53.64708333333333,
+      "start_seconds": 41.073229166666664,
+      "end_seconds": 48.62147916666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "錢包剩不到一顆，像魚乾吃到只剩碎屑；但你不知道他的債務和期限，別跟著跳。我們現貨分批、不開槓桿。",
-      "subtitle_text": "不知道他的債務期限別跟著大戶跳",
+      "narration_text": "它證明礦工今年很辛苦，不證明價格下一步往哪走。我們還是現貨分批、不開槓桿，難度表不是明牌。",
+      "subtitle_text": "難度降不是買賣訊號我們現貨分批不槓桿",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 53.64708333333333,
-      "end_seconds": 63.06583333333333,
+      "start_seconds": 48.62147916666666,
+      "end_seconds": 57.391187499999994,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -125,12 +125,12 @@
     },
     {
       "scene": "s8",
-      "narration_text": "你覺得這是還債去槓桿，還是悄悄退場？留言點題，每天兩則時事拆解，訂閱跟上，明天中午見！",
-      "subtitle_text": "還債去槓桿？還是悄悄退場？",
+      "narration_text": "你覺得礦工退場是警訊，還是便宜撿幣的機會？留言點題，每天兩則時事拆解，訂閱跟上，晚上見！",
+      "subtitle_text": "礦工退場是警訊還是機會？留言點題，訂閱跟上",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 63.06583333333333,
-      "end_seconds": 71.87704166666666,
+      "start_seconds": 57.391187499999994,
+      "end_seconds": 66.48197916666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -145,58 +145,51 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 65,
       "frame": "frames/t0065.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false,
-      "checked_by": "claude-eye-check-2026-12-27-evening"
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -207,6 +200,8 @@
   ],
   "layout_preset": "shorts_grok_1080x1920",
   "subtitle_gate_reasons": [
+    "subtitle_narration_mismatch:scenes2:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
+    "subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.26 < 0.3，疑似貼錯幕／舊字幕殘留",
     "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
