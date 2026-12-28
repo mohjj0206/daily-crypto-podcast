@@ -1,11 +1,11 @@
 {
- "version": 4,
- "main_id": "J2G8OzHENCA",
- "shorts_id": "ejtrBOpGdwY",
+ "version": 8,
+ "main_id": "17k6seA6vGI",
+ "shorts_id": "OLNpFuWZ3k0",
  "playlist_id": "PLTFQHi7GlqG4",
  "duration_sec": 597.995,
  "shorts_duration_sec": 20.856,
  "azure_chars_new": 3236,
- "published": true,
+ "published": false,
  "related_video_note": "API無法設定相關影片，需Studio手動連回主片"
 }
