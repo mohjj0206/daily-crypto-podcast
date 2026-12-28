@@ -362,7 +362,7 @@ def _plan_screenshots(ep):
 
 
 def commit_state_back(state_p):
-    """state 自行 commit 回 main（workflow commit-back 只加舊集路徑，
+    """state 自行 commit 回 main（v2 縮圖指定截圖重做）（workflow commit-back 只加舊集路徑，
     新集 state 會遺失導致 ID 找不到/重複上傳）。失敗只印 log 不擋。"""
     try:
         rel = str(state_p.relative_to(ROOT))
