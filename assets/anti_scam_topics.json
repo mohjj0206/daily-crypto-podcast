@@ -1,1 +1,24 @@
-{"note":"題材帳本：選題前先查此帳本＋頻道全部影片避免重複；翻新須寫 refresh_diff。每集公開後寫回一筆。","series":"防詐騙宣導","topics":[{"date":"2026-12-28","is_refresh":false,"producer":"GROK","refresh_diff":"","status":"first_episode_in_production","topic_key":"假蝦皮支援中心與假 Apple Pay iMessage 盜刷通知"}]}
+{
+ "note": "題材帳本：選題前先查此帳本＋頻道全部影片避免重複；翻新須寫 refresh_diff。每集公開後寫回一筆。",
+ "series": "防詐騙宣導",
+ "topics": [
+  {
+   "date": "2026-12-28",
+   "is_refresh": false,
+   "producer": "GROK",
+   "refresh_diff": "",
+   "status": "first_episode_in_production",
+   "topic_key": "假蝦皮支援中心與假 Apple Pay iMessage 盜刷通知"
+  },
+  {
+   "date": "2026-12-28",
+   "is_refresh": false,
+   "producer": "小MO",
+   "refresh_diff": "",
+   "status": "published",
+   "topic_key": "假國泰航空訂位交易核對加LINE取消扣款轉假金管會客服",
+   "video_id": "J2G8OzHENCA",
+   "shorts_id": "ejtrBOpGdwY"
+  }
+ ]
+}
