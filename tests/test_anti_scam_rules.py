@@ -34,7 +34,9 @@ def good_plan():
         "shorts_description_first_line_is_main_link": True,
         "cta_count": 2,
         "self_score": 90,
+        "impersonated_subjects": ["Apple"],
     })
+    plan["thumbnail"]["headline"]["text_lines"] = ["假冒Apple客服", "要你加LINE？", "先別點！這是假的"]
     return plan
 
 
@@ -139,6 +141,26 @@ class AntiScamRulesTest(unittest.TestCase):
         ):
             plan = good_plan(); mutate(plan["screenshots"])
             self.assertTrue(any("截圖" in e for e in rules.validate_episode_plan(plan)))
+
+    def test_thumbnail_must_name_impersonated_subject(self):
+        # 筆電集教訓：只寫「當選送筆電」沒寫冒用誰，擋下
+        plan = good_plan()
+        plan["impersonated_subjects"] = ["蔣萬安", "何欣純"]
+        plan["thumbnail"]["headline"]["text_lines"] = ["當選送筆電", "實名認證？", "先別轉！這是假的"]
+        errs = rules.validate_episode_plan(plan)
+        self.assertTrue(any("蔣萬安" in e for e in errs))
+        self.assertTrue(any("何欣純" in e for e in errs))
+        # 大字逐位寫明被冒用主體才通過
+        plan["thumbnail"]["headline"]["text_lines"] = ["假冒蔣萬安、何欣純", "送30／60台筆電？", "先別轉！這是假的"]
+        self.assertEqual(rules.validate_episode_plan(plan), [])
+        # 缺主體、泛稱、缺大字原文都擋下
+        for subjects, lines in (([], ["假冒Apple客服"]), (["候選人"], ["假冒候選人"]),
+                                (["Apple"], []), (None, ["假冒Apple客服"])):
+            plan = good_plan()
+            plan["impersonated_subjects"] = subjects
+            plan["thumbnail"]["headline"]["text_lines"] = lines
+            self.assertTrue(any("被冒用主體" in e or "泛稱" in e or "大字原文" in e
+                                for e in rules.validate_episode_plan(plan)), (subjects, lines))
 
     def test_patrol_decision(self):
         self.assertTrue(rules.patrol_decision(
