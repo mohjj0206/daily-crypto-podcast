@@ -154,7 +154,7 @@ def make(title: str, number: str, date: str, series: str,
 
     # the verified number, large yellow, under the title
     if number:
-        num_font = fit_single_line(draw, number, 150, TEXT_W)
+        num_font = fit_single_line(draw, number, 150, 620)
         draw.text((TEXT_X, y + 18), number, font=num_font, fill=YELLOW,
                   stroke_width=4, stroke_fill=(0, 0, 0))
 
