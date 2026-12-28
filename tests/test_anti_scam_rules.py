@@ -95,6 +95,25 @@ class AntiScamRulesTest(unittest.TestCase):
         self.assertTrue(any("純文字" in e for e in errs))
         self.assertTrue(any("標註" in e for e in errs))
 
+    def test_thumbnail_grok_format_required(self):
+        # 照 GROK 首集格式的規格通過
+        self.assertEqual(rules.validate_thumbnail(copy.deepcopy(rules.THUMBNAIL_SPEC)), [])
+        # 缺縮圖擋下
+        plan = good_plan(); plan.pop("thumbnail", None)
+        self.assertTrue(any("縮圖" in e for e in rules.validate_episode_plan(plan)))
+        # 尺寸/標籤/手機框/頭像任一不符擋下（中華電信集初版教訓）
+        for mutate in (
+            lambda th: th.update(width=1080),
+            lambda th: th["label"].update(position="top_right"),
+            lambda th: th["headline"].update(min_font_px=40),
+            lambda th: th["screenshot_phone_frame"].update(red_border=False),
+            lambda th: th["screenshot_phone_frame"].update(is_real=False),
+            lambda th: th["host_avatars"].update(hosts=["以太喵"]),
+            lambda th: th.update(dark_background=False),
+        ):
+            plan = good_plan(); mutate(plan["thumbnail"])
+            self.assertTrue(any("縮圖" in e for e in rules.validate_episode_plan(plan)))
+
     def test_patrol_decision(self):
         self.assertTrue(rules.patrol_decision(
             {"topic_key": "假空投釣魚", "has_real_screenshot": True}, [])["produce"])
