@@ -89,6 +89,21 @@ BANNED_TERMS = [
     "分割", "圖卡", "數字卡", "字幕帶", "拆解", "腦洞大開", "逐幕",
     "證據清單", "嚴格審查", "引流", "訂閱率", "點閱率", "CTR",
 ]
+# 笑話梗計數標記（Mo 2026-12-26 單人線每集 >=2 處；與
+# scripts/narration_rules.JOKE_MARKERS 同步，本檔獨立執行不 import 套件）。
+# 標記加在笑話梗句尾，載入時計數後剝除，不得進字幕/TTS/畫面。
+JOKE_GAG_MARKER = "[[笑話梗]]"
+JOKE_MARKERS_ALL = ("[[鬥嘴]]", "[[冷笑話]]", "[[笑話梗]]")
+SOLO_JOKE_GAGS_MIN = 2
+
+
+def _strip_joke_markers(text):
+    body = str(text or "")
+    for marker in JOKE_MARKERS_ALL:
+        body = body.replace(marker, "")
+    return body
+
+
 # 中文數字檢查的非數字慣用詞白名單（先移除再檢查，避免「一起/一般」誤殺）
 CN_NUM_ALLOW = ["一起", "一直", "一樣", "一般", "一下", "一邊", "一旦",
                 "萬一", "一開始", "一方面", "另一方面", "第一時間"]
@@ -169,12 +184,21 @@ def normalize_scene(raw, ep_dir):
         "flame": raw.get("flame"),
         "claim": raw.get("claim", ""),
         "chunks": [
-            {"subtitle": c.get("subtitle"), "subtitles": c.get("subtitles"),
-             "narration": c.get("narration", "")}
-            if isinstance(c, dict) else {"subtitle": c[0], "subtitles": None,
-                                         "narration": c[1]}
+            {"subtitle": _strip_joke_markers(c.get("subtitle")) or None,
+             "subtitles": ([_strip_joke_markers(x) for x in c["subtitles"]]
+                           if c.get("subtitles") else None),
+             "narration": _strip_joke_markers(c.get("narration", ""))}
+            if isinstance(c, dict) else {
+                "subtitle": _strip_joke_markers(c[0]) or None,
+                "subtitles": None,
+                "narration": _strip_joke_markers(c[1])}
             for c in raw.get("chunks", [])
         ],
+        # 笑話梗計數在剝除標記前取得（validate 正式集閘門用）。
+        "joke_gags": sum(
+            str(c.get("narration", "") if isinstance(c, dict) else c[1])
+            .count(JOKE_GAG_MARKER)
+            for c in raw.get("chunks", [])),
     }
 
 
@@ -640,12 +664,21 @@ def validate(ep, check_files=True):
             warnings.append(f"估算片長 {est_sec:.0f} 秒接近邊界，實際以 TTS 後閘門為準")
         if not (2 <= subscribe_mentions <= 3):
             errors.append(f"訂閱 CTA 出現 {subscribe_mentions} 次，長片須 2-3 處自然帶到")
+        # 笑話梗閘門（Mo 2026-12-26 單人線每集 >=2 處，開頭/轉折＋
+        # 結尾收梗；2026-12-28 早上審計接線）：標記計數，缺了擋渲染重寫。
+        joke_gags = sum(int(s.get("joke_gags") or 0) for s in scenes)
+        if joke_gags < SOLO_JOKE_GAGS_MIN:
+            errors.append(
+                f"笑話梗 {joke_gags} 處，單人線正式集須 >={SOLO_JOKE_GAGS_MIN} 處"
+                f"（句尾加 {JOKE_GAG_MARKER} 標記計數，缺了擋下重寫劇本）")
         provider = (ep.get("tts") or {}).get("provider", "azure")
         if provider != "azure":
             errors.append(f"正式集 TTS provider 須 azure（YunJhe 1.2x），現為 {provider}")
     else:
         if subscribe_mentions == 0:
             warnings.append("無訂閱 CTA（正式集須 2-3 處）")
+        if sum(int(s.get("joke_gags") or 0) for s in scenes) < SOLO_JOKE_GAGS_MIN:
+            warnings.append("笑話梗不足 2 處（正式集須 >=2 處）")
 
     thumb = ep.get("thumbnail") or {}
     if formal and not thumb.get("lines"):
@@ -682,6 +715,7 @@ def validate(ep, check_files=True):
         "dynamic_ratio_scenes": round(len(dyn) / len(mat), 4) if mat else 0,
         "narration_chars": total_chars, "estimated_seconds": round(est_sec, 1),
         "subscribe_mentions": subscribe_mentions,
+        "joke_gags": sum(int(s.get("joke_gags") or 0) for s in scenes),
         "subtitle_mode": ep.get("subtitle_mode") or "full",
         "flame_scenes": len(flame_scenes),
         "flame_ratio": round(len(flame_scenes) / len(scenes), 4) if scenes else 0,
