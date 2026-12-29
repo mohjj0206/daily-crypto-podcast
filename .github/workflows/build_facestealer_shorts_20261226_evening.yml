@@ -26,20 +26,24 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          if [ -f shorts_build/facestealer-2026-12-26-evening/audio/L12.wav ]; then echo 'reuse committed Azure audio'; exit 0; fi
+          missing=$(python -c "import json,os; ep=json.load(open('shorts_build/facestealer-2026-12-26-evening/episode.json',encoding='utf-8')); print(' '.join(str(i) for i in range(len(ep['beats'])) if not os.path.exists(f'shorts_build/facestealer-2026-12-26-evening/audio/L{i}.wav')))")
+          if [ -z "$missing" ]; then echo 'reuse committed Azure audio'; exit 0; fi
+          echo "missing audio beats: $missing"; export MISSING="$missing"
           python - <<'PY'
           import json, os, subprocess
           ep=json.load(open('shorts_build/facestealer-2026-12-26-evening/episode.json',encoding='utf-8'))
-          lines=[b['tts'] for b in ep['beats']]
-          env=dict(os.environ)
+          import os as _os; _miss=[int(x) for x in _os.environ.get('MISSING','').split()]; lines=[ep['beats'][i]['tts'] for i in _miss] if _miss else [b['tts'] for b in ep['beats']]
+          env=dict(os.environ); env['MISSING']=os.environ.get('MISSING','')
           env['TTS_LINES_JSON']=json.dumps(lines,ensure_ascii=False)
           print('azure_chars',sum(map(len,lines)),'lines',len(lines))
           subprocess.run(['python','scripts/azure_tts_lines.py'],env=env,check=True)
           PY
           mkdir -p shorts_build/facestealer-2026-12-26-evening/audio
-          for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
-            cp "qishan_tts_out/v${i}.mp3" "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.mp3"
-            ffmpeg -y -v error -i "qishan_tts_out/v${i}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.wav"
+          j=0
+          for i in $missing; do
+            cp "qishan_tts_out/v${j}.mp3" "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.wav"
+            j=$((j+1))
           done
       - name: Build Shorts and fps gate
         run: |
