@@ -231,6 +231,27 @@
    "text": "為什麼這招有效？因為長輩信任新聞版面，又看到部長名字，第一反應是官方都推薦了應該安全。詐騙集團借的就是這份信任，所以判別不能看版面，要看網址和內容邏輯。"
   },
   {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "先看結尾賣什麼",
+   "text": "判斷一篇文章是不是詐騙，有個簡單方法，先看結尾在賣什麼。如果前面講新聞、講衝突、講名人，最後卻要你註冊投資網站，那前面全部都是廣告包裝。真的新聞不會在結尾賣你投資平台，這一招學起來，很多假新聞一眼就看穿。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "慌張是對方的工具",
+   "text": "對方最想要你慌張。標題寫醜聞、失控、爆料，就是要你情緒先上來，理性來不及跟上。你一慌，就會點連結、註冊、入金。所以防詐第一步不是聰明，是先停十秒，讓情緒退下來。",
+   "steps": [
+    "情緒先上來",
+    "理性來不及",
+    "先停十秒"
+   ]
+  },
+  {
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "serious",
@@ -350,6 +371,35 @@
    "text": "看到名人名字先想一件事，他本人有沒有在自己的官方管道說過。假新聞最愛借部長、主持人、企業家的名字，因為你不會第一時間懷疑。名字越大，越要查官方說法。"
   },
   {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "假網址怎麼看",
+   "text": "假網址通常長得很陌生，字母拼湊、跟媒體名稱對不上。真的聯合新聞網網址大家都看過，假的會多一串奇怪英文。你不用背網址，只要覺得陌生，就自己搜尋官方網站，不要點文章給的連結。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "保證獲利就是紅旗",
+   "text": "投資一定有風險，這是基本常識。只要對方保證獲利、保證回本、保證翻倍，不管他掛部長還是專家名字，都先當詐騙。真的投資平台會把風險寫清楚，假的只會把報酬寫很大。",
+   "steps": [
+    "投資必有風險",
+    "保證獲利是紅旗",
+    "真平台寫風險"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "小額入金是釣餌",
+   "text": "兩百五十美元聽起來不多，這正是釣餌設計。先讓你覺得試試看沒關係，入金後帳面還可能顯示賺錢，你就會再加碼。等你想出金，才發現要繳各種費用。小額開始，大額收割。"
+  },
+  {
    "section": "verify_and_protect",
    "speaker": "dog",
    "emotion": "explain",
@@ -450,6 +500,27 @@
    "text": "投資前先問自己三句，平台是誰開的，錢匯到哪裡，出金條件寫在哪。任何一句答不出來，或對方只會催你快一點，就先停。真的投資經得起你慢慢問，詐騙最怕你慢慢問。"
   },
   {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證不要怕麻煩",
+   "text": "查證其實不麻煩，搜尋標題、看網址、查查核中心，三分鐘就夠。被騙一次的代價，可能是幾十萬和好幾個月的心情。三分鐘換安心，怎麼算都划算，也順便教家人一起查。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "手機設定幫你擋",
+   "text": "日常也可以先設防。陌生連結不要點，簡訊和社群廣告先查證，投資帳戶密碼不要跟其他網站共用，開啟雙重驗證。這些小設定，平常沒感覺，出事時就是最後一道門。",
+   "steps": [
+    "陌生連結不點",
+    "密碼不共用",
+    "開啟雙重驗證"
+   ]
+  },
+  {
    "section": "damage_control_sop",
    "speaker": "dog",
    "emotion": "warn",
@@ -527,6 +598,27 @@
    "visual": "host",
    "headline": "不要跟對方吵",
    "text": "發現是假的，不要留言跟對方吵，也不要私訊客服理論。吵贏了錢不會回來，還可能被套出更多資料。截圖、檢舉、封鎖，交給一六五和警方處理。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "家人被騙先陪他",
+   "text": "如果家人已經入金，先陪他處理，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先撥一六五、聯絡銀行、保留證據，情緒等錢處理完再說。陪伴也是防詐的一部分。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "時間就是錢",
+   "text": "止血為什麼要快？因為錢一旦被轉走、洗過幾層，追回難度就變高。越早通報銀行和警方，攔截機會越大。發現不對勁，不要等明天，不要先問客服，立刻打一六五。",
+   "steps": [
+    "越早通報越好",
+    "不要等明天",
+    "立刻打165"
+   ]
   },
   {
    "section": "damage_control_sop",
