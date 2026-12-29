@@ -1,7 +1,7 @@
 {
-  "banner_label": "DeFi壞帳深入解讀",
+  "banner_label": "交易所安全深入解讀",
   "channel_text": "幣圈報報｜以太喵 × 比特汪",
-  "title": "Aave自己賠6,300萬美元？39,639顆ETH補壞帳",
+  "title": "40.9萬重複用捲走8,760萬？Coinbase假入金",
   "asset_dir": "assets/photos_collected",
   "beats": [
     {
@@ -12,25 +12,25 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "impact",
-      "display": "借貸協議自己賠壞帳？\n39,639顆ETH、約6,300萬美元",
+      "display": "40.9萬美元重複用\n估計捲走約8,760萬美元",
       "panel": {
         "left": {
-          "heading": "以太坊市場壞帳",
-          "main": "52,964 WETH",
-          "quote": "「抵押品不夠還」",
-          "metric_text": "Aave V3 Core"
+          "heading": "BitOK估計本金",
+          "main": "約40.9萬美元",
+          "quote": "「同一筆USDC重複用」",
+          "metric_text": "Coinbase未確認金額"
         },
         "right": {
-          "heading": "Aave自己出",
-          "main": "39,639 ETH",
-          "quote": "「約6,300萬美元」",
-          "countup_prefix": "約佔 ",
-          "countup_value": 75,
+          "heading": "估計被捲走",
+          "main": "約8,760萬美元",
+          "quote": "「約214倍」",
+          "countup_prefix": "約 ",
+          "countup_value": 214,
           "countup_decimals": 0,
-          "countup_suffix": "%"
+          "countup_suffix": " 倍"
         }
       },
-      "tts": "借貸協議要自己賠壞帳了！Aave通過拿出三萬九千六百三十九顆以太幣，約六千三百萬美元，補以太坊市場的洞。",
+      "tts": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！Coinbase聖誕節的假入金攻擊，BitOK說本金被用了又用。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -41,25 +41,25 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "洞是今年四月被挖的\n假抵押品借走真錢",
+      "display": "錢進來又被拿回去\n系統卻記成入金成功",
       "panel": {
-        "heading": "這筆壞帳怎麼來的？",
+        "heading": "假入金怎麼騙過系統？",
         "items": [
           {
-            "tag": "4月18日攻擊",
-            "desc": "Kelp跨鏈橋被利用"
+            "tag": "第一步",
+            "desc": "Solana上的USDC送進入金地址"
           },
           {
-            "tag": "116,500 rsETH",
-            "desc": "無資產支撐釋出到以太坊"
+            "tag": "第二步",
+            "desc": "幾乎同時把同一筆USDC拿回"
           },
           {
-            "tag": "52,964 WETH",
-            "desc": "Aave V3 Core 留下缺口"
+            "tag": "第三步",
+            "desc": "系統仍記成功，再提領真錢"
           }
         ]
       },
-      "tts": "洞是今年四月挖的：攻擊者利用Kelp跨鏈橋，釋出十一萬六千五百顆沒有資產支撐的rsETH，拿去抵押借走真錢。",
+      "tts": "手法是：Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去，系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
@@ -70,29 +70,29 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "金庫從約九千四百萬剩約三千一百萬\n貓的罐罐預算直接少一大截",
+      "display": "至少227筆假入金被入帳\n約98%在35分鐘內離開",
       "panel": {
-        "badge_text": "DAO金庫估算（不含AAVE）",
+        "badge_text": "BitOK 12月28日報告（估計）",
         "bars": [
           {
-            "label": "賠款前約",
-            "value": 9400,
+            "label": "假入金入帳至少",
+            "value": 227,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 萬美元",
+            "suffix": " 筆",
             "bar_fraction": 1.0
           },
           {
-            "label": "賠完剩約",
-            "value": 3100,
+            "label": "主攻擊長度",
+            "value": 66,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 萬美元",
-            "bar_fraction": 0.33
+            "suffix": " 分鐘",
+            "bar_fraction": 0.29
           }
         ]
       },
-      "tts": "這一賠，金庫從約九千四百萬美元剩約三千一百萬，其中約二千五百萬是穩定幣；貓的罐罐預算直接少一大截。",
+      "tts": "BitOK說至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘，約百分之九十八的估計損失，在三十五分鐘內就離開Coinbase。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
     },
     {
@@ -101,35 +101,35 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/photos_collected/ethlogo.jpg",
+      "asset": "assets/photos_collected/keyboard.jpg",
       "sfx": "chime",
-      "display": "投票有百分之九十九點一八贊成\n不賣AAVE、也不借錢，只賠這一次",
+      "display": "準備了約19個月\n340次小測試、至少57個帳號",
       "panel": {
-        "heading": "賠款條件先看清楚",
+        "heading": "不是臨時起意",
         "items": [
           {
             "num": "01",
-            "title": "99.18% 贊成",
-            "sub": "12月26日投票通過"
+            "title": "2025年5月起",
+            "sub": "開始小額測試"
           },
           {
             "num": "02",
-            "title": "不賣 AAVE",
-            "sub": "用既有金庫資產"
+            "title": "340次測試",
+            "sub": "BitOK追蹤紀錄"
           },
           {
             "num": "03",
-            "title": "不另外借錢",
-            "sub": "不新增債務"
+            "title": "至少57個帳號",
+            "sub": "與攻擊者有關聯"
           },
           {
             "num": "04",
-            "title": "自願一次性",
-            "sub": "不保證以後都賠"
+            "title": "12月約150次",
+            "sub": "疑似預演"
           }
         ]
       },
-      "tts": "投票有百分之九十九點一八贊成。錢從既有金庫出，不賣AAVE、也不借錢，而且明說自願、只賠這一次。",
+      "tts": "更嚇人的是準備約十九個月：從二零二五年五月開始三百四十次小測試，至少五十七個Coinbase帳號，十二月還有約一百五十次疑似預演。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
     },
     {
@@ -138,26 +138,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "alpenglow_speed",
-      "asset": "assets/thumb_expressions/thinking.jpg",
+      "asset": "assets/thumb_expressions/shocked.jpg",
       "sfx": "whoosh",
-      "display": "今年營運盈餘約3,790萬美元\n金庫還能靠收入補",
+      "display": "其他交易所也被測試\n沒有證據顯示得手",
       "panel": {
-        "badge_text": "TokenLogic 統計至12月14日",
+        "badge_text": "被測試不代表有同一漏洞",
         "top": {
-          "label": "2026營運盈餘",
-          "value_text": "約 3,790 萬美元",
+          "label": "BitOK看到測試的平台",
+          "value_text": "Kraken、KuCoin等5家＋Cobo",
           "bar_fraction": 0.6
         },
         "bottom": {
-          "label": "Aave承擔比例",
-          "from_value": 75,
-          "to_value": 75,
-          "unit": "% 缺口",
-          "bar_fraction": 0.75
+          "label": "其他平台得手證據",
+          "from_value": 0,
+          "to_value": 0,
+          "unit": " 家（目前）",
+          "bar_fraction": 0.05
         },
-        "footnote": "其餘至少25%由DeFi United補"
+        "footnote": "Coinbase已把手法分享給Crypto ISAC與其他交易所"
       },
-      "tts": "它今年到十二月十四日營運盈餘約三千七百九十萬美元，所以主張金庫能靠收入慢慢補回來，不是賠完就關門。",
+      "tts": "Kraken、KuCoin等平台也被測試，但BitOK沒找到其他平台得手的證據；被測試，不代表有同一個漏洞。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
@@ -168,25 +168,25 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "warn",
-      "display": "通過不等於清完\nArbitrum還有29,835 WETH",
+      "display": "官方說客戶資金未受影響\n損失只說公司現金「小額」",
       "panel": {
         "left": {
-          "heading": "以太坊市場",
-          "main": "還沒清完",
-          "quote": "「等技術提案」",
-          "metric_text": "第一步已轉WETH"
+          "heading": "Coinbase官方說法",
+          "main": "客戶資金未受影響",
+          "quote": "「漏洞已修補」",
+          "metric_text": "12月28日說明"
         },
         "right": {
-          "heading": "Arbitrum市場",
-          "main": "29,835 WETH",
-          "quote": "「不在這次範圍」",
-          "countup_prefix": "缺口 ",
-          "countup_value": 29835,
+          "heading": "金額還沒定案",
+          "main": "約8,760萬美元",
+          "quote": "「BitOK估計」",
+          "countup_prefix": "官方未確認 ",
+          "countup_value": 8760,
           "countup_decimals": 0,
-          "countup_suffix": " WETH"
+          "countup_suffix": " 萬"
         }
       },
-      "tts": "但通過不等於清完：以太坊還等Aave Labs技術提案，Arbitrum另外二萬九千八百三十五顆WETH缺口，也不在這次範圍。",
+      "tts": "Coinbase說客戶資金未受影響、漏洞已修補，損失只說是公司現金小額；八千七百六十萬是BitOK估計，官方還沒確認。貓聽到小額，罐罐先抱緊。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -195,26 +195,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/photos_collected/bridge.jpg",
+      "asset": "assets/photos_collected/serverroom.jpg",
       "sfx": "warn",
-      "display": "利息不是保險\n跨鏈橋出事也會燒到你",
+      "display": "大交易所也會出包\n別把全部身家放一處",
       "panel": {
         "heading": "散戶該記住什麼？",
         "items": [
           {
             "num": "01",
-            "title": "利息≠保險",
-            "sub": "存款不保證全額"
+            "title": "入金確認是弱點",
+            "sub": "到帳判斷出錯就出事"
           },
           {
             "num": "02",
-            "title": "抵押品會出事",
-            "sub": "別的協議也會傳染"
+            "title": "別全放交易所",
+            "sub": "分散並考慮冷錢包"
           },
           {
             "num": "03",
-            "title": "跨鏈橋是風險",
-            "sub": "橋出事、池子受傷"
+            "title": "警惕「安全錢包」訊息",
+            "sub": "要你轉幣多半是詐騙"
           },
           {
             "num": "04",
@@ -223,7 +223,7 @@
           }
         ]
       },
-      "tts": "重點是，借貸利息不是保險；別的協議和跨鏈橋出事，也會燒到池子。我們還是現貨分批、不開槓桿，利息再香也先看風險。",
+      "tts": "重點是，大交易所的入金確認也會出包。別把全部身家放一處，也別信要你轉去安全錢包的訊息；我們還是現貨分批、不開槓桿。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
@@ -232,13 +232,13 @@
       "framing": "dual",
       "emotion": "roast",
       "visual": "cta_ep02",
-      "asset": "assets/thumb_expressions/happy.jpg",
+      "asset": "assets/thumb_expressions/laugh.jpg",
       "sfx": "ding",
-      "display": "協議該不該自己賠？\n留言點題，訂閱跟上",
+      "display": "你的幣放交易所嗎？\n留言點題，訂閱跟上",
       "panel": {
-        "cta_text": "留言點題＋訂閱，晚上還有一則"
+        "cta_text": "留言點題＋訂閱，明天中午見"
       },
-      "tts": "你覺得協議該自己賠，還是存款人自己扛？你最想喵講哪個DeFi風險？留言點題，每天兩則拆解，訂閱跟上，晚上見！",
+      "tts": "你的幣還全放交易所嗎？你最想喵講哪個交易所風險？留言點題，每天兩則拆解，訂閱跟上，明天中午見！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
     }
   ]
