@@ -6,8 +6,8 @@
  "is_small_amount": false,
  "title": "假冒LINE驗證關不掉，身分證字號先別填！官方說這是假的",
  "core_message": "收到詐騙不用慌，先判別真偽再行動",
- "one_line_verdict": "LINE不會跳出關不掉的畫面要你填身分證字號",
- "description": "手機突然跳出「LINE帳號驗證」畫面，關不掉，還要填身分證字號、姓名、出生年月日和手機號碼？先停，LINE官方直接說：這個是假的。\n\n一句判別：LINE不會跳出關不掉的畫面要你填身分證字號。\n\n本集用真實截圖拆解假驗證畫面：為什麼關不掉、身分證字號有多危險、真的帳號設定異動長什麼樣、怎麼自己查證、已經填了的止血步驟（含165）。\n\n查證：自己開啟LINE進「設定＞我的帳號」確認，不要點陌生連結；有疑問撥165反詐騙專線。\n\n來源：LINE TODAY（鏡週刊）https://today.line.me/tw/v3/article/ZajmvKr\n三立新聞網 https://www.setn.com/news/1961074\n\n#防詐騙 #假冒LINE #帳號驗證 #身分證字號 #165",
+ "one_line_verdict": "LINE不會跳出關不掉的畫面，要你填身分證字號",
+ "description": "手機突然跳出「LINE帳號驗證」畫面，關不掉，還要填身分證字號、姓名、出生年月日和手機號碼？先停，LINE官方直接說：這個是假的。\n\n一句判別：LINE不會跳出關不掉的畫面，要你填身分證字號。\n\n本集用真實截圖拆解假驗證畫面：為什麼關不掉、身分證字號有多危險、真的帳號設定異動長什麼樣、怎麼自己查證、已經填了的止血步驟（含165）。\n\n查證：自己開啟LINE進「設定＞我的帳號」確認，不要點陌生連結；有疑問撥165反詐騙專線。\n\n來源：LINE TODAY（鏡週刊）https://today.line.me/tw/v3/article/ZajmvKr\n三立新聞網 https://www.setn.com/news/1961074\n\n#防詐騙 #假冒LINE #帳號驗證 #身分證字號 #165",
  "tags": [
   "防詐騙",
   "假冒LINE",
@@ -21,7 +21,7 @@
  ],
  "shorts_headline": "假冒LINE驗證？先別填",
  "shorts_title": "LINE驗證關不掉要填身分證字號？假冒LINE詐騙 #Shorts",
- "shorts_desc": "LINE跳出關不掉的帳號驗證，要填身分證字號？先停，官方說這是假的。LINE不會跳出關不掉的畫面要你填身分證字號。完整拆解看主片，轉給爸媽。\n#防詐騙 #假冒LINE #Shorts",
+ "shorts_desc": "LINE跳出關不掉的帳號驗證，要填身分證字號？先停，官方說這是假的。LINE不會跳出關不掉的畫面，要你填身分證字號。完整拆解看主片，轉給爸媽。\n#防詐騙 #假冒LINE #Shorts",
  "thumbnail_lines": [
   "假冒LINE驗證",
   "關不掉？",
@@ -160,7 +160,7 @@
    "emotion": "warn",
    "visual": "verdict",
    "headline": "一句話判別",
-   "text": "記住這一句就夠了，LINE不會跳出關不掉的畫面要你填身分證字號。看到這種畫面，不用研究，先停，不要填。"
+   "text": "記住這一句就夠了，LINE不會跳出關不掉的畫面，要你填身分證字號。看到這種畫面，不用研究，先停，不要填。"
   },
   {
    "section": "red_flags",
@@ -305,7 +305,7 @@
    "emotion": "serious",
    "visual": "verdict",
    "headline": "再念一次判別句",
-   "text": "再念一次，LINE不會跳出關不掉的畫面要你填身分證字號。版面再像、理由再正當，都不用糾纏，先停就好。"
+   "text": "再念一次，LINE不會跳出關不掉的畫面，要你填身分證字號。版面再像、理由再正當，都不用糾纏，先停就好。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -597,7 +597,7 @@
    "emotion": "serious",
    "visual": "verdict",
    "headline": "最後記住這一句",
-   "text": "最後記一次，LINE不會跳出關不掉的畫面要你填身分證字號。收到詐騙不用慌，先判別真偽再行動。"
+   "text": "最後記一次，LINE不會跳出關不掉的畫面，要你填身分證字號。收到詐騙不用慌，先判別真偽再行動。"
   },
   {
    "section": "damage_control_sop",
@@ -631,7 +631,7 @@
   },
   {
    "speaker": "dog",
-   "text": "先停，官方說這是假的。LINE不會跳出關不掉的畫面要你填身分證字號。"
+   "text": "先停，官方說這是假的。LINE不會跳出關不掉的畫面，要你填身分證字號。"
   },
   {
    "speaker": "cat",
