@@ -85,30 +85,38 @@
       "s11",
       "cat",
       "dual",
-      "risks_panel",
+      "doubt_card",
       43.3,
-      4.03
+      3.98
     ],
     [
       "s12",
       "cat",
       "dual",
       "risks_panel",
-      47.33,
-      4.51
+      47.29,
+      4.03
     ],
     [
       "s13",
       "cat",
       "dual",
+      "risks_panel",
+      51.31,
+      4.51
+    ],
+    [
+      "s14",
+      "cat",
+      "dual",
       "cta_ep02",
-      51.84,
+      55.82,
       5.32
     ]
   ],
   "qa": {
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
-    "duration_sec": 57.16,
+    "duration_sec": 61.13,
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
@@ -122,7 +130,7 @@
     "duplicate_assets": 0,
     "template_source": "v4Rr5apHPCE",
     "fps_ok": true,
-    "static_frame_ratio": 0.1608,
+    "static_frame_ratio": 0.1713,
     "static_frame_ratio_max": 0.25,
     "fps_gate_ok": true,
     "fps_gate": {
@@ -131,9 +139,9 @@
       "fps": 30.0,
       "required_fps": 30,
       "fps_ok": true,
-      "static_frame_ratio": 0.1608,
-      "static_frames": 275,
-      "diff_frames": 1710,
+      "static_frame_ratio": 0.1713,
+      "static_frames": 314,
+      "diff_frames": 1833,
       "static_ratio_max": 0.25,
       "static_diff_threshold": 0.05,
       "reference_static_ratio": 0.17,

@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 57.16,
+  "duration_seconds": 61.13,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -176,12 +176,12 @@
     },
     {
       "scene": "s11",
-      "narration_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
-      "subtitle_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "narration_text": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
+      "subtitle_text": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 43.304,
-      "end_seconds": 47.331270833333335,
+      "end_seconds": 47.2874375,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -193,12 +193,12 @@
     },
     {
       "scene": "s12",
-      "narration_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
-      "subtitle_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "narration_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "subtitle_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 47.331270833333335,
-      "end_seconds": 51.83747916666667,
+      "start_seconds": 47.2874375,
+      "end_seconds": 51.314708333333336,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -210,12 +210,29 @@
     },
     {
       "scene": "s13",
+      "narration_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "subtitle_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 51.314708333333336,
+      "end_seconds": 55.82091666666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s14",
       "narration_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
       "subtitle_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 51.83747916666667,
-      "end_seconds": 57.1604375,
+      "start_seconds": 55.82091666666667,
+      "end_seconds": 61.143875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
