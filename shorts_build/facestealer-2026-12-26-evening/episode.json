@@ -291,7 +291,7 @@
       "panel": {
         "left": {
           "heading": "Coinbase官方說法",
-          "main": "客戶資金未受影響",
+          "main": "客戶資金安全",
           "quote": "「漏洞已修補」",
           "metric_text": "損失只說公司現金小額"
         },
@@ -310,6 +310,35 @@
     },
     {
       "id": "s11",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "sfx": "warn",
+      "display": "Coinbase說沒人入侵系統或帳號，弱\n點在入金到帳判斷。",
+      "tts": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
+      "panel": {
+        "heading": "弱點到底在哪？",
+        "items": [
+          {
+            "tag": "不是私鑰被偷",
+            "desc": "官方說沒入侵系統或帳號"
+          },
+          {
+            "tag": "入金判斷",
+            "desc": "錢到沒到，系統判錯"
+          },
+          {
+            "tag": "待公布",
+            "desc": "官方技術報告與正式金額"
+          }
+        ]
+      },
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"
+    },
+    {
+      "id": "s12",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
@@ -343,10 +372,10 @@
         ]
       },
       "tts": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
     },
     {
-      "id": "s12",
+      "id": "s13",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
@@ -380,10 +409,10 @@
           }
         ]
       },
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"
     },
     {
-      "id": "s13",
+      "id": "s14",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
@@ -395,7 +424,7 @@
         "cta_text": "留言點題＋訂閱，明天中午見"
       },
       "tts": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L13.wav"
     }
   ]
 }
