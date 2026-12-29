@@ -529,7 +529,7 @@ def main():
         run(["ffmpeg","-y","-i",str(main_mp4),"-stream_loop","-1","-i",
              str(bgms[0]),"-filter_complex",
              "[1:a]volume=0.10[bg];[0:a][bg]amix=inputs=2:duration=first:"
-             "dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+             "dropout_transition=0,loudnorm=I=-14:TP=-2.5:LRA=11[a]",
              "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac",
              "-ar","48000",str(mixed)])
         main_mp4, total = mixed, dur(mixed)
