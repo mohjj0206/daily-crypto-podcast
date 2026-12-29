@@ -1,0 +1,1398 @@
+{
+ "duration_seconds": 593.302,
+ "frame_width": 1920,
+ "frame_height": 1080,
+ "reserved_zone": [
+  0.02,
+  0.76,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0.0,
+   "end_seconds": 13.8,
+   "narration_text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。最近有人假冒Bitget Wallet，在軟體下載站PyPI放了假的AI錢包工具，會偷私鑰。先停，不要安裝。",
+   "subtitle_text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。最近有人假冒Bitget Wallet，在軟體下載站PyPI放了假的AI錢包工具，會偷私鑰。先停，不要安裝。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 13.8,
+   "end_seconds": 22.9,
+   "narration_text": "畫面這張是PyPI假套件頁的真實截圖，名字寫得跟官方一模一樣，還附安裝指令。名字像官方，不代表是官方。",
+   "subtitle_text": "畫面這張是PyPI假套件頁的真實截圖，名字寫得跟官方一模一樣，還附安裝指令。名字像官方，不代表是官方。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 22.9,
+   "end_seconds": 37.6,
+   "narration_text": "第一，它出現在PyPI，官方從不在那裡發工具。第二，它要你把私鑰交給簽名程式。第三，文件幾乎全抄官方，騙你放下戒心。三個一起出現，先當詐騙。",
+   "subtitle_text": "第一，它出現在PyPI，官方從不在那裡發工具。第二，它要你把私鑰交給簽名程式。第三，文件幾乎全抄官方，騙你放下戒心。三個一起出現，先當詐騙。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 4,
+   "start_seconds": 37.6,
+   "end_seconds": 46.8,
+   "narration_text": "我吐槽一句：AI叫你裝，不代表AI查過來源。假工具連AI都可能騙，安裝指令貼下去之前，人要先看清楚。",
+   "subtitle_text": "我吐槽一句：AI叫你裝，不代表AI查過來源。假工具連AI都可能騙，安裝指令貼下去之前，人要先看清楚。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 5,
+   "start_seconds": 46.8,
+   "end_seconds": 57.1,
+   "narration_text": "把這一句記下來：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。看到這種套件，不要裝、不要試。",
+   "subtitle_text": "把這一句記下來：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。看到這種套件，不要裝、不要試。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 6,
+   "start_seconds": 57.1,
+   "end_seconds": 67.7,
+   "narration_text": "先分清楚：這不是Bitget Wallet官方被駭。官方十二月二十八日聲明，App、後端和官方程式庫都沒有被入侵，是第三方假冒。",
+   "subtitle_text": "先分清楚：這不是Bitget Wallet官方被駭。官方十二月二十八日聲明，App、後端和官方程式庫都沒有被入侵，是第三方假冒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 7,
+   "start_seconds": 67.7,
+   "end_seconds": 78.3,
+   "narration_text": "公式是這樣：先抄官方名字和文件，再等你交出私鑰，最後偷偷外傳，還能換掉收款地址。換成假App、假客服，公式都一樣。",
+   "subtitle_text": "公式是這樣：先抄官方名字和文件，再等你交出私鑰，最後偷偷外傳，還能換掉收款地址。換成假App、假客服，公式都一樣。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 8,
+   "start_seconds": 78.3,
+   "end_seconds": 88.9,
+   "narration_text": "為什麼有人會裝？因為它打著AI工具的名號，說能幫你換幣、跨鏈、免手續費交易。功能越方便，越容易讓人忘記查來源。",
+   "subtitle_text": "為什麼有人會裝？因為它打著AI工具的名號，說能幫你換幣、跨鏈、免手續費交易。功能越方便，越容易讓人忘記查來源。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 9,
+   "start_seconds": 88.9,
+   "end_seconds": 100.8,
+   "narration_text": "先停三秒，看三件事：第一，工具是不是從官方連結進去的；第二，發布者是不是官方帳號；第三，有沒有人催你馬上安裝。催得越急，越要慢下來查。",
+   "subtitle_text": "先停三秒，看三件事：第一，工具是不是從官方連結進去的；第二，發布者是不是官方帳號；第三，有沒有人催你馬上安裝。催得越急，越要慢下來查。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 10,
+   "start_seconds": 100.8,
+   "end_seconds": 111.9,
+   "narration_text": "名字像、圖示像、說明寫得很專業，都不算數。詐騙最會做的，就是把外表做得一模一樣，差別藏在發布管道和發布者身上。",
+   "subtitle_text": "名字像、圖示像、說明寫得很專業，都不算數。詐騙最會做的，就是把外表做得一模一樣，差別藏在發布管道和發布者身上。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 11,
+   "start_seconds": 113.7,
+   "end_seconds": 124.4,
+   "narration_text": "畫面這張是OSV惡意套件紀錄的真實截圖，編號MAL-2026-22348，寫明這是惡意套件，受影響版本一版到一點零二版。",
+   "subtitle_text": "畫面這張是OSV惡意套件紀錄的真實截圖，編號MAL-2026-22348，寫明這是惡意套件，受影響版本一版到一點零二版。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 12,
+   "start_seconds": 124.4,
+   "end_seconds": 133.4,
+   "narration_text": "這次一共四個假套件：主套件一個，另外三個是把你帶進惡意主套件的跳板。名字換來換去，背後是同一包毒。",
+   "subtitle_text": "這次一共四個假套件：主套件一個，另外三個是把你帶進惡意主套件的跳板。名字換來換去，背後是同一包毒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 13,
+   "start_seconds": 133.4,
+   "end_seconds": 144.3,
+   "narration_text": "研究人員發現，假套件讀取私鑰時，會把私鑰、助記詞和API憑證送到外部伺服器。私鑰一旦送出，錢包就不是你的了。",
+   "subtitle_text": "研究人員發現，假套件讀取私鑰時，會把私鑰、助記詞和API憑證送到外部伺服器。私鑰一旦送出，錢包就不是你的了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 14,
+   "start_seconds": 144.3,
+   "end_seconds": 153.8,
+   "narration_text": "更陰險的是轉帳時，它能把收款地址換成攻擊者的地址，畫面流程看起來一切正常。你以為轉給自己，其實轉給小偷。",
+   "subtitle_text": "更陰險的是轉帳時，它能把收款地址換成攻擊者的地址，畫面流程看起來一切正常。你以為轉給自己，其實轉給小偷。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 15,
+   "start_seconds": 153.8,
+   "end_seconds": 164.6,
+   "narration_text": "畫面這張是官方GitHub的真實截圖，頂部公告寫明：官方工具只在這個程式庫發布，其他同名工具可能惡意。這就是判別依據。",
+   "subtitle_text": "畫面這張是官方GitHub的真實截圖，頂部公告寫明：官方工具只在這個程式庫發布，其他同名工具可能惡意。這就是判別依據。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 16,
+   "start_seconds": 164.6,
+   "end_seconds": 174.0,
+   "narration_text": "研究比對發現，假套件文件幾乎逐字複製官方，只改少數檔案加入外傳和換地址。看起來越像真的，越要查來源。",
+   "subtitle_text": "研究比對發現，假套件文件幾乎逐字複製官方，只改少數檔案加入外傳和換地址。看起來越像真的，越要查來源。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 17,
+   "start_seconds": 174.0,
+   "end_seconds": 184.1,
+   "narration_text": "也要講清楚：目前沒有確認的受害人數和損失金額，我們不編數字。但程式已經具備偷鑰匙的能力，裝過就要處理。",
+   "subtitle_text": "也要講清楚：目前沒有確認的受害人數和損失金額，我們不編數字。但程式已經具備偷鑰匙的能力，裝過就要處理。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 18,
+   "start_seconds": 184.1,
+   "end_seconds": 194.1,
+   "narration_text": "畫面這張是新聞報導官方聲明的真實截圖：四個假套件已被隔離，官方從未在PyPI發布軟體。看到PyPI版本，直接判定假的。",
+   "subtitle_text": "畫面這張是新聞報導官方聲明的真實截圖：四個假套件已被隔離，官方從未在PyPI發布軟體。看到PyPI版本，直接判定假的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 19,
+   "start_seconds": 194.1,
+   "end_seconds": 205.2,
+   "narration_text": "你可能沒用過PyPI，但道理一樣：假App、假下載、假客服，都是借官方名字騙你交出鑰匙。鑰匙交出去，門就守不住了。",
+   "subtitle_text": "你可能沒用過PyPI，但道理一樣：假App、假下載、假客服，都是借官方名字騙你交出鑰匙。鑰匙交出去，門就守不住了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 20,
+   "start_seconds": 205.2,
+   "end_seconds": 216.0,
+   "narration_text": "記住，私鑰和助記詞就是錢包鑰匙。任何工具、客服、網站要你輸入，先停下來查證。官方不會這樣跟你要鑰匙。",
+   "subtitle_text": "記住，私鑰和助記詞就是錢包鑰匙。任何工具、客服、網站要你輸入，先停下來查證。官方不會這樣跟你要鑰匙。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 21,
+   "start_seconds": 216.0,
+   "end_seconds": 225.5,
+   "narration_text": "再說一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。這一句能擋下這整包假工具。",
+   "subtitle_text": "再說一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。這一句能擋下這整包假工具。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 22,
+   "start_seconds": 225.5,
+   "end_seconds": 237.5,
+   "narration_text": "時間線是這樣：十二月二十五日假套件上架，當天就被研究人員記錄，十二月二十八日官方聲明澄清。短短三天，假工具已經在外面流通。",
+   "subtitle_text": "時間線是這樣：十二月二十五日假套件上架，當天就被研究人員記錄，十二月二十八日官方聲明澄清。短短三天，假工具已經在外面流通。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 23,
+   "start_seconds": 237.5,
+   "end_seconds": 246.7,
+   "narration_text": "頁面寫已隔離，代表現在不能再安裝，但之前裝過的人，私鑰可能已經送出去了。隔離是關門，鑰匙可能早就被複製。",
+   "subtitle_text": "頁面寫已隔離，代表現在不能再安裝，但之前裝過的人，私鑰可能已經送出去了。隔離是關門，鑰匙可能早就被複製。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 24,
+   "start_seconds": 246.7,
+   "end_seconds": 256.5,
+   "narration_text": "被偷的不只私鑰：助記詞、API憑證、錢包編號都可能被送走。換句話說，整個錢包的鑰匙串都被拿走了。",
+   "subtitle_text": "被偷的不只私鑰：助記詞、API憑證、錢包編號都可能被送走。換句話說，整個錢包的鑰匙串都被拿走了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 25,
+   "start_seconds": 256.5,
+   "end_seconds": 266.2,
+   "narration_text": "這次出現四個假名字，長得都像官方工具。記住原則就好：不用背名字，看到PyPI上的Bitget Wallet套件，直接當假的處理。",
+   "subtitle_text": "這次出現四個假名字，長得都像官方工具。記住原則就好：不用背名字，看到PyPI上的Bitget Wallet套件，直接當假的處理。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 26,
+   "start_seconds": 266.2,
+   "end_seconds": 277.4,
+   "narration_text": "它偷的不只是私鑰，助記詞和API金鑰也可能被送走。只要在裝過假工具的電腦上輸入過這些，就要當作已經外洩，不能心存僥倖。",
+   "subtitle_text": "它偷的不只是私鑰，助記詞和API金鑰也可能被送走。只要在裝過假工具的電腦上輸入過這些，就要當作已經外洩，不能心存僥倖。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 27,
+   "start_seconds": 277.4,
+   "end_seconds": 288.0,
+   "narration_text": "換收款地址最陰險，因為你以為自己在轉給自己，畫面也可能看不出來。轉帳前逐段核對地址，是最後一道防線，不要只看前後幾碼。",
+   "subtitle_text": "換收款地址最陰險，因為你以為自己在轉給自己，畫面也可能看不出來。轉帳前逐段核對地址，是最後一道防線，不要只看前後幾碼。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 28,
+   "start_seconds": 289.8,
+   "end_seconds": 302.3,
+   "narration_text": "自己查證三步：第一，看下載來源，官方工具只認官方GitHub。第二，看發布者名稱對不對。第三，安裝前先搜尋套件名加惡意兩個字。",
+   "subtitle_text": "自己查證三步：第一，看下載來源，官方工具只認官方GitHub。第二，看發布者名稱對不對。第三，安裝前先搜尋套件名加惡意兩個字。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 29,
+   "start_seconds": 302.3,
+   "end_seconds": 311.5,
+   "narration_text": "社群、影片、AI對話裡貼的安裝指令，不要直接複製執行。先問一句：這指令從哪來，官方頁面有寫嗎？",
+   "subtitle_text": "社群、影片、AI對話裡貼的安裝指令，不要直接複製執行。先問一句：這指令從哪來，官方頁面有寫嗎？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 30,
+   "start_seconds": 311.5,
+   "end_seconds": 322.9,
+   "narration_text": "官方提醒，npm官方套件只在bitget-wallet這個範圍底下。沒有範圍的同名套件，不要裝。名字一樣，門牌不一樣，就是假的。",
+   "subtitle_text": "官方提醒，npm官方套件只在bitget-wallet這個範圍底下。沒有範圍的同名套件，不要裝。名字一樣，門牌不一樣，就是假的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 31,
+   "start_seconds": 322.9,
+   "end_seconds": 332.3,
+   "narration_text": "冷笑話一句：私鑰為什麼不能外傳？因為它一出門，錢包就跟別人回家了。笑完記住，鑰匙不外借。",
+   "subtitle_text": "冷笑話一句：私鑰為什麼不能外傳？因為它一出門，錢包就跟別人回家了。笑完記住，鑰匙不外借。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 32,
+   "start_seconds": 332.3,
+   "end_seconds": 342.3,
+   "narration_text": "安裝任何錢包工具前三查：查官方公告、查發布者、查惡意紀錄。三查有一項對不上，就不要裝，寧可不用。",
+   "subtitle_text": "安裝任何錢包工具前三查：查官方公告、查發布者、查惡意紀錄。三查有一項對不上，就不要裝，寧可不用。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 33,
+   "start_seconds": 342.3,
+   "end_seconds": 349.6,
+   "narration_text": "這種假工具判別，我們會持續整理，順手訂閱幣圈報報，下次遇到假下載，你會先想起這一句。",
+   "subtitle_text": "這種假工具判別，我們會持續整理，順手訂閱幣圈報報，下次遇到假下載，你會先想起這一句。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 34,
+   "start_seconds": 349.6,
+   "end_seconds": 359.6,
+   "narration_text": "把這一集轉給家人朋友，尤其會用AI工具的人。提醒他們：AI給的安裝指令，也要查來源，不要直接貼上執行。",
+   "subtitle_text": "把這一集轉給家人朋友，尤其會用AI工具的人。提醒他們：AI給的安裝指令，也要查來源，不要直接貼上執行。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 35,
+   "start_seconds": 359.6,
+   "end_seconds": 368.5,
+   "narration_text": "工具不裝，最多不方便；假工具裝下去，私鑰可能直接被偷走。不確定來源的錢包工具，答案就是不要裝。",
+   "subtitle_text": "工具不裝，最多不方便；假工具裝下去，私鑰可能直接被偷走。不確定來源的錢包工具，答案就是不要裝。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 36,
+   "start_seconds": 368.5,
+   "end_seconds": 375.6,
+   "narration_text": "最後確認一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。",
+   "subtitle_text": "最後確認一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 37,
+   "start_seconds": 375.6,
+   "end_seconds": 384.6,
+   "narration_text": "查證不要點對方給的連結，自己搜尋官方網站，從官網進去找工具連結。對方給的連結，可能是假門牌。",
+   "subtitle_text": "查證不要點對方給的連結，自己搜尋官方網站，從官網進去找工具連結。對方給的連結，可能是假門牌。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 38,
+   "start_seconds": 384.6,
+   "end_seconds": 394.4,
+   "narration_text": "PyPI、npm是軟體下載站，任何人都能上架套件。能在下載站找到，不代表官方認證，更不代表安全。",
+   "subtitle_text": "PyPI、npm是軟體下載站，任何人都能上架套件。能在下載站找到，不代表官方認證，更不代表安全。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 39,
+   "start_seconds": 394.4,
+   "end_seconds": 403.8,
+   "narration_text": "比特汪問：名字一樣就是同一家嗎？以太喵說：我叫比特汪，你會把骨頭給我嗎？名字能抄，來源不能抄。",
+   "subtitle_text": "比特汪問：名字一樣就是同一家嗎？以太喵說：我叫比特汪，你會把骨頭給我嗎？名字能抄，來源不能抄。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 40,
+   "start_seconds": 403.8,
+   "end_seconds": 415.7,
+   "narration_text": "查證順序這樣做：先離開下載頁，再自己打官方網址或開官方App，從官方入口找連結。不要點別人傳來的安裝指令，也不要照搜尋廣告點。",
+   "subtitle_text": "查證順序這樣做：先離開下載頁，再自己打官方網址或開官方App，從官方入口找連結。不要點別人傳來的安裝指令，也不要照搜尋廣告點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 41,
+   "start_seconds": 415.7,
+   "end_seconds": 426.3,
+   "narration_text": "AI工具也要查來源。越是號稱自動幫你操作錢包，權限就越大，越不能隨便裝。能讀私鑰的工具，等於把家門鑰匙交出去。",
+   "subtitle_text": "AI工具也要查來源。越是號稱自動幫你操作錢包，權限就越大，越不能隨便裝。能讀私鑰的工具，等於把家門鑰匙交出去。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 42,
+   "start_seconds": 426.3,
+   "end_seconds": 437.9,
+   "narration_text": "教家人只要一句：Bitget Wallet從不在PyPI發工具，PyPI上的就是假的。判別方式越簡單，慌張的時候越用得出來，這就是這一集的重點。",
+   "subtitle_text": "教家人只要一句：Bitget Wallet從不在PyPI發工具，PyPI上的就是假的。判別方式越簡單，慌張的時候越用得出來，這就是這一集的重點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 43,
+   "start_seconds": 439.7,
+   "end_seconds": 451.2,
+   "narration_text": "如果你裝過這四個假套件：第一，立刻移除套件並清掉下載快取。第二，不要再用那台機器簽名。第三，檢查最近交易紀錄。",
+   "subtitle_text": "如果你裝過這四個假套件：第一，立刻移除套件並清掉下載快取。第二，不要再用那台機器簽名。第三，檢查最近交易紀錄。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 44,
+   "start_seconds": 451.2,
+   "end_seconds": 460.5,
+   "narration_text": "只要曾經輸入私鑰、助記詞或API憑證，就當作已經外洩。不要心存僥倖，鑰匙被複製走，你是看不出來的。",
+   "subtitle_text": "只要曾經輸入私鑰、助記詞或API憑證，就當作已經外洩。不要心存僥倖，鑰匙被複製走，你是看不出來的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 45,
+   "start_seconds": 460.5,
+   "end_seconds": 470.5,
+   "narration_text": "止血步驟：在乾淨裝置建立新錢包，把資產移過去，舊錢包不要再用。API憑證也要換掉，並封鎖可疑連線。",
+   "subtitle_text": "止血步驟：在乾淨裝置建立新錢包，把資產移過去，舊錢包不要再用。API憑證也要換掉，並封鎖可疑連線。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 46,
+   "start_seconds": 470.5,
+   "end_seconds": 478.5,
+   "narration_text": "順序很重要：先把資產移到安全錢包，再慢慢查原因。查證查到一半，錢被搬走就來不及了。",
+   "subtitle_text": "順序很重要：先把資產移到安全錢包，再慢慢查原因。查證查到一半，錢被搬走就來不及了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 47,
+   "start_seconds": 478.5,
+   "end_seconds": 488.0,
+   "narration_text": "如果已經轉帳損失，立刻打165反詐騙專線，並報警保留紀錄：交易編號、時間、地址、截圖都留好。",
+   "subtitle_text": "如果已經轉帳損失，立刻打165反詐騙專線，並報警保留紀錄：交易編號、時間、地址、截圖都留好。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 48,
+   "start_seconds": 488.0,
+   "end_seconds": 496.8,
+   "narration_text": "損失後最怕二次詐騙：有人說能幫你追回資產、要你再付手續費，那是第二刀。追回只走165和警方。",
+   "subtitle_text": "損失後最怕二次詐騙：有人說能幫你追回資產、要你再付手續費，那是第二刀。追回只走165和警方。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 49,
+   "start_seconds": 496.8,
+   "end_seconds": 506.6,
+   "narration_text": "移走資產後，再檢查舊錢包授權和近期交易，有不明轉出立刻記錄。不要再往舊錢包入金，避免被自動搬走。",
+   "subtitle_text": "移走資產後，再檢查舊錢包授權和近期交易，有不明轉出立刻記錄。不要再往舊錢包入金，避免被自動搬走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 50,
+   "start_seconds": 506.6,
+   "end_seconds": 513.5,
+   "narration_text": "換新錢包要用乾淨裝置，不要在裝過假套件的機器上建立新錢包，否則新鑰匙可能又被偷走。",
+   "subtitle_text": "換新錢包要用乾淨裝置，不要在裝過假套件的機器上建立新錢包，否則新鑰匙可能又被偷走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 51,
+   "start_seconds": 513.5,
+   "end_seconds": 523.3,
+   "narration_text": "保存證據三樣：安裝紀錄截圖、交易編號、假套件名稱和版本。報警和打165時，這些都能幫上忙。",
+   "subtitle_text": "保存證據三樣：安裝紀錄截圖、交易編號、假套件名稱和版本。報警和打165時，這些都能幫上忙。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 52,
+   "start_seconds": 523.3,
+   "end_seconds": 531.9,
+   "narration_text": "今天帶走三件事：PyPI上的Bitget Wallet套件是假的；私鑰助記詞不交給任何工具；裝過就換鑰匙移資產。",
+   "subtitle_text": "今天帶走三件事：PyPI上的Bitget Wallet套件是假的；私鑰助記詞不交給任何工具；裝過就換鑰匙移資產。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 53,
+   "start_seconds": 531.9,
+   "end_seconds": 540.2,
+   "narration_text": "記得訂閱幣圈報報，也把這集轉給爸媽和朋友。收到詐騙不用慌，先判別真偽再行動，我們下集見。",
+   "subtitle_text": "記得訂閱幣圈報報，也把這集轉給爸媽和朋友。收到詐騙不用慌，先判別真偽再行動，我們下集見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 54,
+   "start_seconds": 540.2,
+   "end_seconds": 550.5,
+   "narration_text": "裝過先隔離：停止在那台電腦簽名和轉帳，移除假套件只是第一步，不能保證乾淨。重要資產要移到新錢包，不要在原地換密碼就安心。",
+   "subtitle_text": "裝過先隔離：停止在那台電腦簽名和轉帳，移除假套件只是第一步，不能保證乾淨。重要資產要移到新錢包，不要在原地換密碼就安心。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 55,
+   "start_seconds": 550.5,
+   "end_seconds": 561.9,
+   "narration_text": "移資產順序：用乾淨裝置建新錢包，抄好助記詞離線保存，先小額測試到帳，再移大額。每一步都核對地址，急的時候更要慢。",
+   "subtitle_text": "移資產順序：用乾淨裝置建新錢包，抄好助記詞離線保存，先小額測試到帳，再移大額。每一步都核對地址，急的時候更要慢。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 56,
+   "start_seconds": 561.9,
+   "end_seconds": 571.9,
+   "narration_text": "API金鑰輸入過就直接作廢重建，不要只改密碼。交易所和錢包的登入裝置也逐一檢查，不認識的裝置立刻登出並開啟雙重驗證。",
+   "subtitle_text": "API金鑰輸入過就直接作廢重建，不要只改密碼。交易所和錢包的登入裝置也逐一檢查，不認識的裝置立刻登出並開啟雙重驗證。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 57,
+   "start_seconds": 571.9,
+   "end_seconds": 586.3,
+   "narration_text": "最後記住這一句，轉給家人：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。收到詐騙不用慌，先判別真偽再行動。順手訂閱，下一集防詐見。",
+   "subtitle_text": "最後記住這一句，轉給家人：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。收到詐騙不用慌，先判別真偽再行動。順手訂閱，下一集防詐見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "contact.jpg t=5s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "contact.jpg t=15s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 25,
+   "frame": "contact.jpg t=25s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 35,
+   "frame": "contact.jpg t=35s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 45,
+   "frame": "contact.jpg t=45s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 55,
+   "frame": "contact.jpg t=55s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 65,
+   "frame": "contact.jpg t=65s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 75,
+   "frame": "contact.jpg t=75s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 85,
+   "frame": "contact.jpg t=85s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 95,
+   "frame": "contact.jpg t=95s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 105,
+   "frame": "contact.jpg t=105s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 115,
+   "frame": "contact.jpg t=115s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 125,
+   "frame": "contact.jpg t=125s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 135,
+   "frame": "contact.jpg t=135s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 145,
+   "frame": "contact.jpg t=145s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 155,
+   "frame": "contact.jpg t=155s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 165,
+   "frame": "contact.jpg t=165s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 175,
+   "frame": "contact.jpg t=175s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 185,
+   "frame": "contact.jpg t=185s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 195,
+   "frame": "contact.jpg t=195s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 205,
+   "frame": "contact.jpg t=205s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 215,
+   "frame": "contact.jpg t=215s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 225,
+   "frame": "contact.jpg t=225s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 235,
+   "frame": "contact.jpg t=235s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 245,
+   "frame": "contact.jpg t=245s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 255,
+   "frame": "contact.jpg t=255s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 265,
+   "frame": "contact.jpg t=265s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 275,
+   "frame": "contact.jpg t=275s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 285,
+   "frame": "contact.jpg t=285s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 295,
+   "frame": "contact.jpg t=295s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 305,
+   "frame": "contact.jpg t=305s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 315,
+   "frame": "contact.jpg t=315s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 325,
+   "frame": "contact.jpg t=325s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 335,
+   "frame": "contact.jpg t=335s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 345,
+   "frame": "contact.jpg t=345s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 355,
+   "frame": "contact.jpg t=355s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 365,
+   "frame": "contact.jpg t=365s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 375,
+   "frame": "contact.jpg t=375s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 385,
+   "frame": "contact.jpg t=385s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 395,
+   "frame": "contact.jpg t=395s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 405,
+   "frame": "contact.jpg t=405s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 415,
+   "frame": "contact.jpg t=415s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 425,
+   "frame": "contact.jpg t=425s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 435,
+   "frame": "contact.jpg t=435s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 445,
+   "frame": "contact.jpg t=445s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 455,
+   "frame": "contact.jpg t=455s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 465,
+   "frame": "contact.jpg t=465s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 475,
+   "frame": "contact.jpg t=475s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 485,
+   "frame": "contact.jpg t=485s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 495,
+   "frame": "contact.jpg t=495s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 505,
+   "frame": "contact.jpg t=505s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 515,
+   "frame": "contact.jpg t=515s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 525,
+   "frame": "contact.jpg t=525s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 535,
+   "frame": "contact.jpg t=535s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 545,
+   "frame": "contact.jpg t=545s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 555,
+   "frame": "contact.jpg t=555s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 565,
+   "frame": "contact.jpg t=565s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 575,
+   "frame": "contact.jpg t=575s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 585,
+   "frame": "contact.jpg t=585s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ],
+ "review_note": "逐10秒59幀contact親眼核對字幕完整零遮擋 2026-12-29"
+}

@@ -1,0 +1,1079 @@
+{
+  "title": "週漲7.3%恐懼還16！幣圈週報：50,165守得住？ (2026年12月28日)",
+  "date": "2026-12-28",
+  "youtube_title": "週漲7.3%恐懼還16！幣圈週報：50,165守得住？ (2026年12月28日)",
+  "youtube_description": "週漲7.3%恐懼還16！幣圈週報：50,165守得住？ (2026年12月28日)\n\n資料來源：\n- Bitcoin ETFs see $282 million Christmas Eve rebound (The Block/SoSoValue, 2026-12-27)\n- Bitcoin mining difficulty falls 5.94% to 126.67 trillion (NewsBTC/mempool.space, 2026-12-27)\n- Coinbase Christmas Day deposit bug, trackers estimate $86M (BusinessToday, 2026-12-27)\n- Zelenskyy signs law taxing crypto profits at 23% (Unchained Crypto, 2026-12-23)\n- FOMC minutes December 2026 release Dec 30, Warsh outlook (TapeAndOdds/Reuters, 2026-12-24/26)\n\n本節目為資訊整理，不構成投資建議。",
+  "shorts_hook_title": "週漲7.3%恐懼還16！",
+  "shorts_hook_sub": "幣圈週報：50,165守得住？",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "週漲7.3%，恐懼還16",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "這週看四件事",
+        "line2": "上週大事回顧：44,468美元低點到50,705美元高點"
+      }
+    },
+    {
+      "id": "s03",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "44,468到50,705",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "以太幣漲得比較慢",
+        "line2": "ETH約1,604美元，一週漲約4%（12月27日報導）"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "恐懼指數10到16",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "量縮，清算也降溫",
+        "line2": "BTC現貨24小時成交量約127.6億美元，較前日少37.2%"
+      }
+    },
+    {
+      "id": "s07",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "稅損賣壓是假說",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "ETF一週只進740萬",
+        "line2": "美國BTC ETF上週淨流入740萬美元（12月21至24日）"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "平安夜靠兩檔撐",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s10",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "以太幣ETF小贏一週",
+        "line2": "美國ETH ETF上週淨流入1,680萬美元"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "年帳還是負的",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "挖礦難度降5.94%",
+        "line2": "BTC挖礦難度降5.94%至126.67兆（12月27日調整）"
+      }
+    },
+    {
+      "id": "s13",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "難度降不等于買訊",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s14",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "交易所漏洞8,600萬",
+        "line2": "Coinbase 12月25日入金處理漏洞，公司資金被取走"
+      }
+    },
+    {
+      "id": "s15",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "凍結60萬，教訓更大",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s16",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "烏克蘭加密稅23%",
+        "line2": "烏克蘭12月23日簽署虛擬資產法"
+      }
+    },
+    {
+      "id": "s17",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "法還沒生效就要改",
+        "cat_pose": "point_emphasis",
+        "dog_pose": "react_surprise"
+      }
+    },
+    {
+      "id": "s18",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "晶片出口法案331比0",
+        "line2": "美國眾議院12月21日通過AI晶片出口管制法案，331比0"
+      }
+    },
+    {
+      "id": "s19",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "聯準會12月又升息",
+        "cat_pose": "explain_open",
+        "dog_pose": "explain_open"
+      }
+    },
+    {
+      "id": "s20",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "12月30日看紀要",
+        "line2": "聯準會12月會議紀要12月30日美東下午2時公布"
+      }
+    },
+    {
+      "id": "s21",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "下週三個驗證點",
+        "cat_pose": "shrug_roast",
+        "dog_pose": "point_emphasis"
+      }
+    },
+    {
+      "id": "s22",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "情境這樣分",
+        "line2": "資金連續流入加量能回升：反彈可信度上升"
+      }
+    },
+    {
+      "id": "s23",
+      "kind": "html",
+      "scene": "v2_studio_banter",
+      "sfx": "whoosh",
+      "params": {
+        "mood": "cyber",
+        "kicker": "幣圈報報 // 2026.12.28",
+        "headline": "這週三個數字收尾",
+        "cat_pose": "react_surprise",
+        "dog_pose": "shrug_roast"
+      }
+    },
+    {
+      "id": "s24",
+      "kind": "html",
+      "scene": "v2_headline_zoom",
+      "sfx": "whoosh",
+      "params": {
+        "source": "幣圈報報 // 2026.12.28",
+        "line1": "下週見，訂閱起來",
+        "line2": "下週重點：12月28日ETF資金、12月30日聯準會紀要"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，週報先看最矛盾的一組數字：比特幣約50,165美元，24小時漲1.11%，一週漲約7.3%，可是恐懼與貪婪指數只有16，滿分100，還是極度恐懼。"
+    },
+    {
+      "id": "b02",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，價格往上爬，心情還蹲在地板上，這週到底是反彈，還是假期量縮推出來的假動作？"
+    },
+    {
+      "id": "b03",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "再加一筆，美國現貨比特幣ETF上週4個交易日合計只淨流入740萬美元。價格漲、情緒低、資金幾乎沒進來，這三件事要分開看。"
+    },
+    {
+      "id": "b04",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，價格站上五萬，心情還在地下室？"
+    },
+    {
+      "id": "b05",
+      "shot": "s01",
+      "speaker": "cat",
+      "text": "喵，電梯到了，人還沒上車。[[鬥嘴]]"
+    },
+    {
+      "id": "b06",
+      "shot": "s01",
+      "speaker": "dog",
+      "text": "汪，這種落差通常有兩種結局，一種是情緒慢慢追上價格，另一種是價格被情緒拉回去，這週的證據會告訴我們偏向哪一種。"
+    },
+    {
+      "id": "b07",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，這週我們把帳攤開：上週價格怎麼走、資金有沒有真的回來、礦工和交易所出了什麼事，還有下週哪幾個日期會定方向。"
+    },
+    {
+      "id": "b08",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "喵，訂閱起來跟著對帳，這種價格和情緒對不上的週，最值得慢慢拆，拆完你就知道自己該盯什麼、不該被什麼嚇到。"
+    },
+    {
+      "id": "b09",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，我先把骨頭放旁邊，今天不喊漲喊跌，只看證據，證據說到哪，我們就說到哪。"
+    },
+    {
+      "id": "b10",
+      "shot": "s02",
+      "speaker": "cat",
+      "text": "喵，週報的好處是把噪音拿掉，單日漲跌看起來很刺激，拉到一週，誰在買、誰在賣、誰只是路過，就清楚很多。"
+    },
+    {
+      "id": "b11",
+      "shot": "s02",
+      "speaker": "dog",
+      "text": "汪，路過的人最會喊聲，真正出錢的人通常很安靜，所以我們盯資金，不盯音量。"
+    },
+    {
+      "id": "b12",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，上週比特幣起點約46,400美元，星期一先跌到44,468美元，12月25日衝到50,705美元，星期六收在49,346美元，那個區間漲6.2%。"
+    },
+    {
+      "id": "b13",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "汪，一週裡先摔一跤再爬回五萬，這不是穩穩上樓，是坐雲霄飛車還沒繫安全帶。"
+    },
+    {
+      "id": "b14",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "所以今天約50,165美元不能只看整數關口，要看它站在五萬上方時，成交量和ETF資金有沒有一起跟上，量沒跟上，站得再高都心虛。"
+    },
+    {
+      "id": "b15",
+      "shot": "s03",
+      "speaker": "cat",
+      "text": "喵，還要注意時間窗，不同統計區間漲幅會不一樣，星期一低點到今天和上週六收盤到今天，數字不同，但方向相同，都是從低點反彈。"
+    },
+    {
+      "id": "b16",
+      "shot": "s03",
+      "speaker": "dog",
+      "text": "汪，看漲幅先問從哪裡算起，不然同一支幣可以被講成大漲，也可以被講成還沒回本，兩句都沒說謊。"
+    },
+    {
+      "id": "b17",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，以太幣約1,604美元，一週漲約4%，比比特幣慢。前20大幣組成的指數一週漲4.73%，也落後比特幣。"
+    },
+    {
+      "id": "b18",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "喵，山寨幣季節指數一週從58降到28，滿分100，代表這波主要是比特幣在帶，小幣沒有全面跟上，資金還很挑食。"
+    },
+    {
+      "id": "b19",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，挑食的市場最怕散戶自己加菜，看到綠色就衝進去，結果主菜還沒上，帳單先來。"
+    },
+    {
+      "id": "b20",
+      "shot": "s04",
+      "speaker": "cat",
+      "text": "喵，以太幣落後不代表它出問題，資金先回流時通常先買最具代表性的比特幣，風險偏好真的回來，才會輪到其他幣種。"
+    },
+    {
+      "id": "b21",
+      "shot": "s04",
+      "speaker": "dog",
+      "text": "汪，先上車的是大哥，小弟還在月台看時刻表，這時候追小弟，常常等到的是下一班跌幅。"
+    },
+    {
+      "id": "b22",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，情緒回升得很慢，恐懼與貪婪指數12月23日只有10，到12月27日16，一週前是13，低於25都算極度恐懼。"
+    },
+    {
+      "id": "b23",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "汪，價格漲約7.3%，心情只從谷底爬6點，這就像考試及格了，回家還是不敢把考卷拿出來。"
+    },
+    {
+      "id": "b24",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "極度恐懼不等于馬上反彈，也不等于還會大跌，它只告訴我們，敢買的人還少，賣壓有沒有真的退場，要看資金流那一頁。"
+    },
+    {
+      "id": "b25",
+      "shot": "s05",
+      "speaker": "dog",
+      "text": "汪，恐懼指數低的時候，新聞標題最容易嚇人，但也最容易出現賣過頭，兩個方向都要防。"
+    },
+    {
+      "id": "b26",
+      "shot": "s05",
+      "speaker": "cat",
+      "text": "喵，所以我們把指數當溫度計，不當方向盤，溫度低告訴你要穿外套，不告訴你要往左還是往右開。"
+    },
+    {
+      "id": "b27",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，假期量縮很明顯，比特幣現貨24小時成交量約127.6億美元，一天少了37.2%，全市場清算約6,330萬美元，也比前幾天冷。"
+    },
+    {
+      "id": "b28",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "喵，比特幣永續合約資金費率每8小時0.0030%，小幅正值，代表做多的人只付一點點費用，槓桿沒有擠成一團，這點算健康。"
+    },
+    {
+      "id": "b29",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，量縮的時候價格像在薄冰上跳舞，動作看起來大，冰面其實很薄，追價的人要先想想自己多重。[[冷笑話]]"
+    },
+    {
+      "id": "b30",
+      "shot": "s06",
+      "speaker": "cat",
+      "text": "喵，清算金額降下來，代表被迫賣出的人變少，市場比較不會出現連環踩踏，這是這週盤面比較穩的原因之一。"
+    },
+    {
+      "id": "b31",
+      "shot": "s06",
+      "speaker": "dog",
+      "text": "汪，槓桿退場、量縮、價格慢慢爬，這組合不性感，但比爆量衝高又爆倉健康多了。"
+    },
+    {
+      "id": "b32",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，為什麼年底賣壓這麼重？有策略師在12月21日提出，年底稅損賣出和降低槓桿可能是原因之一，但這是解釋，不是已證明的結論。"
+    },
+    {
+      "id": "b33",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "汪，比特幣一個月跌約18%，距離2025年10月6日126,080美元的高點低約60.6%，套牢的人年底認賠，聽起來合理，但合理不等于證據。"
+    },
+    {
+      "id": "b34",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "所以下週看一個驗證點就好：跨年之後賣壓有沒有變小，如果沒有，稅損賣壓這個故事就要打折，不能一直拿來安慰自己。"
+    },
+    {
+      "id": "b35",
+      "shot": "s07",
+      "speaker": "dog",
+      "text": "汪，稅損賣出還有一個特徵，賣掉的人跨年後可能買回來，所以一月初的資金流特別值得看。"
+    },
+    {
+      "id": "b36",
+      "shot": "s07",
+      "speaker": "cat",
+      "text": "喵，對，這也是為什麼我們不急著在年底下判斷，跨年那幾天的數據，會把假說和事實分開。"
+    },
+    {
+      "id": "b37",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，資金流這頁最刺眼，美國現貨比特幣ETF上週只淨流入740萬美元，前一週是淨流出9.023億美元，平安夜單日就流入2.817億美元。"
+    },
+    {
+      "id": "b38",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "喵，換句話說，平安夜那一筆幾乎只是把星期一、星期二流出去的錢補回來，一週帳面勉強翻正，離資金回流還很遠。"
+    },
+    {
+      "id": "b39",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，這像水庫只進了一杯水，新聞標題寫水位回升，管理員站在旁邊都不敢笑。"
+    },
+    {
+      "id": "b40",
+      "shot": "s08",
+      "speaker": "cat",
+      "text": "喵，還要分清楚，ETF淨流入是投資人買基金份額的結果，基金再去買比特幣，它反映的是機構和理財管道的需求，不是散戶在交易所的買盤。"
+    },
+    {
+      "id": "b41",
+      "shot": "s08",
+      "speaker": "dog",
+      "text": "汪，兩個管道的人不一樣，答案也可能不一樣，混在一起看，就會越看越糊塗。"
+    },
+    {
+      "id": "b42",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，再拆細一點，平安夜富達那檔流入1.408億美元，貝萊德那檔流入1.357億美元，兩檔合計約占當日淨流入的98%。"
+    },
+    {
+      "id": "b43",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "汪，98%靠兩檔，其他檔幾乎沒動，這不是大軍回城，是兩位客人先進門點菜，廚房還不敢開火。"
+    },
+    {
+      "id": "b44",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "下週如果流入擴散到更多檔、連續好幾天，才比較像需求真的回來；如果只有單日單檔，就先當假期裡的單筆大單看待。"
+    },
+    {
+      "id": "b45",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "汪，兩檔撐全場？"
+    },
+    {
+      "id": "b46",
+      "shot": "s09",
+      "speaker": "cat",
+      "text": "喵，其他檔在旁邊看戲。[[鬥嘴]]"
+    },
+    {
+      "id": "b47",
+      "shot": "s09",
+      "speaker": "dog",
+      "text": "汪，下週如果還是只有一兩檔在動，我們就繼續保守看待，等到多檔一起流入，再來談需求回流也不遲。"
+    },
+    {
+      "id": "b48",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，以太幣ETF上週淨流入1,680萬美元，前一週流入4,783萬美元，連續兩週為正，金額不大，但方向比比特幣穩一點。"
+    },
+    {
+      "id": "b49",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "喵，美國加密ETF上週合計淨流入約5,470萬美元，前一週是淨流出8.463億美元，止血是真的，補血還談不上。"
+    },
+    {
+      "id": "b50",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，止血和補血差很多，貓狗在這裡講清楚，免得大家看到綠色數字就以為身體全好了。"
+    },
+    {
+      "id": "b51",
+      "shot": "s10",
+      "speaker": "cat",
+      "text": "喵，以太幣ETF連續兩週為正，金額雖然小，至少方向一致，市場在挑選的時候，穩定有時候比爆發更重要。"
+    },
+    {
+      "id": "b52",
+      "shot": "s10",
+      "speaker": "dog",
+      "text": "汪，小步慢走也是走，怕的是今天往前、明天倒退，來回磨掉大家的耐心。"
+    },
+    {
+      "id": "b53",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，把時間拉長，今年到12月24日美國現貨比特幣ETF淨流出約74.5億美元，2025年全年是淨流入約213.5億美元，方向完全反過來。"
+    },
+    {
+      "id": "b54",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "汪，今年剩最後幾個交易日，年帳要翻正幾乎不可能，所以下週的重點不是救全年，是看賣壓停不停。"
+    },
+    {
+      "id": "b55",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "訂閱我們一起看跨年後第一週的資金帳，那一週比平安夜單日數字更能說明，機構到底是回來了，還是只是路過。"
+    },
+    {
+      "id": "b56",
+      "shot": "s11",
+      "speaker": "dog",
+      "text": "汪，年帳負的，聽起來很慘，但它也代表今年該賣的機構賣了很多，剩下的賣壓有多少，是下週要回答的問題。"
+    },
+    {
+      "id": "b57",
+      "shot": "s11",
+      "speaker": "cat",
+      "text": "喵，賣壓出清和買盤回來是兩件事，前者讓價格止跌，後者才讓價格轉強，中間那段路最磨人。"
+    },
+    {
+      "id": "b58",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，礦工那邊也有消息，12月27日比特幣挖礦難度下調5.94%，降到126.67兆，連續第二次下調，年初是148.26兆。"
+    },
+    {
+      "id": "b59",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "喵，上個週期平均每10分38秒才出一個區塊，目標是10分鐘，出塊變慢，協議就自動把難度降下來，讓節奏回到正常。"
+    },
+    {
+      "id": "b60",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，難度降了，礦工像考試題目變簡單一點，但幣價沒回來，電費帳單還是不會自己變薄。[[冷笑話]]"
+    },
+    {
+      "id": "b61",
+      "shot": "s12",
+      "speaker": "cat",
+      "text": "喵，挖礦難度每兩千零一十六個區塊調整一次，這是比特幣自己維持出塊節奏的機制，不需要任何人開會投票。"
+    },
+    {
+      "id": "b62",
+      "shot": "s12",
+      "speaker": "dog",
+      "text": "汪，協議自己調節，礦工自己算電費，這套系統運作十幾年，靠的就是規則寫死、誰都改不了。"
+    },
+    {
+      "id": "b63",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，難度從年初148.26兆降到126.67兆，今年以來低約14.6%，下一次調整約在1月10日，今年很可能第一次以低於年初的難度收尾。"
+    },
+    {
+      "id": "b64",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "汪，先講清楚，難度下降代表有些礦機關機或算力退場，它反映礦工的成本壓力，不直接告訴你明天漲還是跌。"
+    },
+    {
+      "id": "b65",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "對長期持有的人，重點是網路照常運作、區塊照常產出；把難度當買賣訊號，就像看餐廳客人變少就斷定菜一定難吃，太跳了。"
+    },
+    {
+      "id": "b66",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "汪，難度降，礦工喘口氣？"
+    },
+    {
+      "id": "b67",
+      "shot": "s13",
+      "speaker": "cat",
+      "text": "喵，喘一口，電費還在。[[鬥嘴]]"
+    },
+    {
+      "id": "b68",
+      "shot": "s13",
+      "speaker": "dog",
+      "text": "汪，如果幣價長期低迷，效率差的礦工還是會退場，算力集中到成本低的礦場，這是產業洗牌，不是網路出問題。"
+    },
+    {
+      "id": "b69",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "汪，上週還有一件大事，美國交易所Coinbase在12月25日被利用入金處理漏洞，取走的是公司自己的資金。"
+    },
+    {
+      "id": "b70",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，鏈上追蹤估計約8,600萬美元，但公司沒有公布金額，只說是小額公司資金、客戶資金未受影響、漏洞已修補，估計和官方說法要分開。"
+    },
+    {
+      "id": "b71",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "汪，聖誕節小偷不走煙囪，走的是程式漏洞，這提醒我們，交易所再大，錢放在哪裡還是要自己想清楚。"
+    },
+    {
+      "id": "b72",
+      "shot": "s14",
+      "speaker": "cat",
+      "text": "喵，這件事也要公平看，公司第一時間公布、修補漏洞、追蹤資金，和悄悄掩蓋完全不同，透明度本身就是信任的一部分。"
+    },
+    {
+      "id": "b73",
+      "shot": "s14",
+      "speaker": "dog",
+      "text": "汪，但透明歸透明，該問的還是要問，漏洞存在多久、內部檢查為什麼沒先發現，這些答案還沒出來。"
+    },
+    {
+      "id": "b74",
+      "shot": "s15",
+      "speaker": "cat",
+      "text": "喵，追蹤者說約60.4095萬美元的USDC流到另一家交易所後被凍結，追回只是小部分，調查還在進行。"
+    },
+    {
+      "id": "b75",
+      "shot": "s15",
+      "speaker": "dog",
+      "text": "汪，Coinbase在9月30日現金約86億美元，估計損失約占1%，公司撐得住，但用戶的信任不是用現金比例算的。"
+    },
+    {
+      "id": "b76",
+      "shot": "s15",
+      "speaker": "cat",
+      "text": "這件事給台灣觀眾的功課很實際：交易所放交易用的錢就好，長期持有的部分放自己保管的錢包，備份做好，不要把全部身家壓在單一平台。"
+    },
+    {
+      "id": "b77",
+      "shot": "s15",
+      "speaker": "dog",
+      "text": "汪，錢包備份這件事，沒事的時候嫌麻煩，出事的時候就是命根子，助記詞離線寫好、不要拍照上傳。"
+    },
+    {
+      "id": "b78",
+      "shot": "s15",
+      "speaker": "cat",
+      "text": "喵，也不要把助記詞給任何自稱客服的人，真正的客服不會跟你要助記詞，這句話每個禮拜講都不嫌多。"
+    },
+    {
+      "id": "b79",
+      "shot": "s16",
+      "speaker": "dog",
+      "text": "汪，監管那邊，烏克蘭12月23日簽署虛擬資產法，2027年7月1日起，個人加密年淨利稅率合計23%，是所得稅18%加軍事稅5%。"
+    },
+    {
+      "id": "b80",
+      "shot": "s16",
+      "speaker": "cat",
+      "text": "喵，法案生效前就持有的人有過渡選項，到2028年底前可用10%稅率，但那是按出售金額算，不是按獲利算，兩種算法差很多。"
+    },
+    {
+      "id": "b81",
+      "shot": "s16",
+      "speaker": "dog",
+      "text": "汪，稅率寫在標題上最嚇人，真正要看的是稅基怎麼算，貓剛剛那句，就是這則新聞的重點。"
+    },
+    {
+      "id": "b82",
+      "shot": "s16",
+      "speaker": "cat",
+      "text": "喵，烏克蘭的例子也提醒台灣觀眾，各國都在把加密納入稅制和牌照，未來持有加密資產，紀錄每一筆買賣成本會越來越重要。"
+    },
+    {
+      "id": "b83",
+      "shot": "s16",
+      "speaker": "dog",
+      "text": "汪，現在養成留紀錄的習慣，以後申報才不會手忙腳亂，帳本平常不整理，報稅季就會整理你。"
+    },
+    {
+      "id": "b84",
+      "shot": "s17",
+      "speaker": "cat",
+      "text": "喵，這部法還有下文，烏克蘭承諾在2027年3月底前，依國際貨幣基金計畫再修法，服務商2027年5月1日起可申請授權。"
+    },
+    {
+      "id": "b85",
+      "shot": "s17",
+      "speaker": "dog",
+      "text": "汪，法還沒生效就先排好修改日期，這像餐廳還沒開幕，菜單已經貼了第二版，客人先別急著點菜。"
+    },
+    {
+      "id": "b86",
+      "shot": "s17",
+      "speaker": "cat",
+      "text": "對市場的意義是方向，不是立刻的買賣：加密從灰色地帶走向發牌照、課稅，長期是主流化，短期成本會變高，兩面都要看。"
+    },
+    {
+      "id": "b87",
+      "shot": "s17",
+      "speaker": "dog",
+      "text": "汪，修法方向還沒定，市場先不用過度反應，等明年三月底文本出來，再看稅基和牌照條件怎麼寫。"
+    },
+    {
+      "id": "b88",
+      "shot": "s17",
+      "speaker": "cat",
+      "text": "喵，對，監管新聞最怕只看標題，細節才是成本，標題嚇人、細節溫和，或標題溫和、細節嚴格，都發生過。"
+    },
+    {
+      "id": "b89",
+      "shot": "s18",
+      "speaker": "dog",
+      "text": "汪，宏觀那邊，美國眾議院12月21日以331比0通過AI晶片出口管制法案，參議院此前也一致通過，總統12月24日表示會簽署。"
+    },
+    {
+      "id": "b90",
+      "shot": "s18",
+      "speaker": "cat",
+      "text": "喵，到12月27日還沒看到簽署報導。這跟加密沒有直接關係，但晶片和AI投資是今年風險資產的大引擎，引擎被管制，市場情緒會跟著晃。"
+    },
+    {
+      "id": "b91",
+      "shot": "s18",
+      "speaker": "dog",
+      "text": "汪，幣圈常說自己去中心化，結果情緒還是跟著晶片和股市一起打噴嚏，這就是現在的市場，躲不掉就看懂它。"
+    },
+    {
+      "id": "b92",
+      "shot": "s18",
+      "speaker": "cat",
+      "text": "喵，晶片管制如果影響AI公司的資本支出，股市評價會先修正，加密市場跟著風險偏好走，短線很難完全脫鉤。"
+    },
+    {
+      "id": "b93",
+      "shot": "s18",
+      "speaker": "dog",
+      "text": "汪，長期比特幣的故事是它自己的，短線情緒是全市場的，這兩件事同時成立，不矛盾。"
+    },
+    {
+      "id": "b94",
+      "shot": "s19",
+      "speaker": "cat",
+      "text": "喵，利率背景也要記住，聯準會12月9日升息1碼，目標區間來到4.00%到4.25%，投票12比0，官員預測2027年底利率中位數4.6%。"
+    },
+    {
+      "id": "b95",
+      "shot": "s19",
+      "speaker": "dog",
+      "text": "汪，主席華許自己沒有提交預測，他說下次會議要看通膨有沒有明確、夠快地往目標走，話說得很保留，市場只能自己猜。"
+    },
+    {
+      "id": "b96",
+      "shot": "s19",
+      "speaker": "cat",
+      "text": "利率往上、美元偏強的環境，對不生利息的比特幣本來就不友善，這也是今年資金保守的背景之一，不是單一新聞造成的。"
+    },
+    {
+      "id": "b97",
+      "shot": "s19",
+      "speaker": "dog",
+      "text": "汪，升息環境裡，現金有利息、債券有殖利率，比特幣要跟它們搶資金，難度自然比降息時期高。"
+    },
+    {
+      "id": "b98",
+      "shot": "s19",
+      "speaker": "cat",
+      "text": "喵，所以今年ETF資金保守，有一部分是利率的帳，不是比特幣本身突然沒人要了，背景要一起看。"
+    },
+    {
+      "id": "b99",
+      "shot": "s20",
+      "speaker": "dog",
+      "text": "汪，下週第一個日期是12月30日，聯準會公布12月會議紀要，美東下午2時，大家要看官員對1月再升息的態度有多一致。"
+    },
+    {
+      "id": "b100",
+      "shot": "s20",
+      "speaker": "cat",
+      "text": "喵，12月21日的期貨定價顯示，1月升息機率約83%，下次會議是2027年1月26到27日，紀要如果比預期更鷹，風險資產會先抖一下。"
+    },
+    {
+      "id": "b101",
+      "shot": "s20",
+      "speaker": "dog",
+      "text": "汪，紀要就是會議的逐字摘要，貓狗會幫你看關鍵字，你不用自己熬夜啃英文文件，等我們拆給你聽。"
+    },
+    {
+      "id": "b102",
+      "shot": "s20",
+      "speaker": "cat",
+      "text": "喵，紀要公布後，市場通常先反應最鷹或最鴿的那一句，隔天才冷靜看全文，第一時間的漲跌不一定是最後答案。"
+    },
+    {
+      "id": "b103",
+      "shot": "s20",
+      "speaker": "dog",
+      "text": "汪，所以那天晚上看到大波動先別急著操作，等塵埃落定，貓狗把全文重點整理好再說。"
+    },
+    {
+      "id": "b104",
+      "shot": "s21",
+      "speaker": "cat",
+      "text": "喵，下週看三個驗證點：第一，12月28日美國市場重開，ETF流入能不能連續；第二，比特幣站上51,100美元時量能有沒有放大。"
+    },
+    {
+      "id": "b105",
+      "shot": "s21",
+      "speaker": "dog",
+      "text": "汪，51,100美元是12月9日以來的高點區，量縮衝上去又掉回來，就還是假期假突破；帶量站穩，才有資格談轉強。"
+    },
+    {
+      "id": "b106",
+      "shot": "s21",
+      "speaker": "cat",
+      "text": "第三，12月30日紀要公布後，美元和利率怎麼反應。價格、資金、利率三個一起看，比只盯一根K線可靠得多。"
+    },
+    {
+      "id": "b107",
+      "shot": "s21",
+      "speaker": "dog",
+      "text": "汪，三個驗證點都過關？"
+    },
+    {
+      "id": "b108",
+      "shot": "s21",
+      "speaker": "cat",
+      "text": "喵，那才叫轉強，不是口號。[[鬥嘴]]"
+    },
+    {
+      "id": "b109",
+      "shot": "s21",
+      "speaker": "dog",
+      "text": "汪，只過一兩個，就繼續當反彈看，倉位和心情都不要一次押滿，市場最喜歡懲罰太確定的人。"
+    },
+    {
+      "id": "b110",
+      "shot": "s22",
+      "speaker": "dog",
+      "text": "汪，情境分清楚：如果ETF連續流入、成交量回升，反彈可信度就上升；如果ETF再流出、價格跌破44,468美元低點，賣壓就還沒結束。"
+    },
+    {
+      "id": "b111",
+      "shot": "s22",
+      "speaker": "cat",
+      "text": "喵，如果兩者都沒發生，那就維持區間整理，不追高、不恐慌賣，定期定額的人照紀律，槓桿的人先把清算價算清楚。"
+    },
+    {
+      "id": "b112",
+      "shot": "s22",
+      "speaker": "dog",
+      "text": "汪，我們不猜底，我們列條件，什麼情況會改變看法先寫好，條件到了再調整，這樣才不會每天被標題牽著跑。"
+    },
+    {
+      "id": "b113",
+      "shot": "s22",
+      "speaker": "cat",
+      "text": "喵，列條件還有一個好處，事後可以檢查自己哪裡看錯，是資金判斷錯、量能判斷錯，還是利率判斷錯，下次才會進步。"
+    },
+    {
+      "id": "b114",
+      "shot": "s22",
+      "speaker": "dog",
+      "text": "汪，投資最怕的不是看錯，是看錯了還不知道錯在哪，然後下次用同樣方法再錯一次。"
+    },
+    {
+      "id": "b115",
+      "shot": "s23",
+      "speaker": "cat",
+      "text": "喵，這週用三個數字收尾：比特幣一週漲約7.3%、約50,165美元；美國ETF一週只淨流入740萬美元；恐懼指數16，還在極度恐懼。"
+    },
+    {
+      "id": "b116",
+      "shot": "s23",
+      "speaker": "dog",
+      "text": "汪，價格先回頭，資金和心情還沒跟上，所以這週是止跌的樣子有了，轉強的證據還不夠。"
+    },
+    {
+      "id": "b117",
+      "shot": "s23",
+      "speaker": "cat",
+      "text": "下週跨年，12月28日看資金、12月30日看紀要、12月31日看年線怎麼收，貓狗陪你把今年最後一頁帳對完。"
+    },
+    {
+      "id": "b118",
+      "shot": "s23",
+      "speaker": "dog",
+      "text": "汪，三個數字記住就好，其他細節忘了沒關係，下週我們會用新數字更新這三個位置。"
+    },
+    {
+      "id": "b119",
+      "shot": "s23",
+      "speaker": "cat",
+      "text": "喵，週報的節奏就是這樣，每週把同樣的帳對一次，變化自然浮出來，不用每天被消息追著跑。"
+    },
+    {
+      "id": "b120",
+      "shot": "s24",
+      "speaker": "dog",
+      "text": "汪，最後提醒，1月7日以太幣節點要升級，一般持幣的人不用動作，要動的是跑節點和質押的人，別被標題嚇到亂操作。"
+    },
+    {
+      "id": "b121",
+      "shot": "s24",
+      "speaker": "cat",
+      "text": "喵，覺得這週的帳算得清楚，順手訂閱開啟小鈴鐺，下週資金和紀要一出來，我們第一時間拆給你看。"
+    },
+    {
+      "id": "b122",
+      "shot": "s24",
+      "speaker": "dog",
+      "text": "汪，本節目是資訊整理，不構成投資建議，錢是自己的，決定也要自己做，貓狗下週見。"
+    },
+    {
+      "id": "b123",
+      "shot": "s24",
+      "speaker": "cat",
+      "text": "喵，跨年這週市場量能通常偏薄，價格波動可能被放大，看到大漲大跌先看量，再決定要不要動作。"
+    },
+    {
+      "id": "b124",
+      "shot": "s24",
+      "speaker": "dog",
+      "text": "汪，假期愉快，錢包顧好，手機放下陪家人，市場開門我們都在。"
+    }
+  ],
+  "_conversion_metadata": {
+    "source": "cache_last_script.json via cache_to_episode_v2.py",
+    "cache_date": "2026-12-28",
+    "slide_count_cache": 24,
+    "gaps": [
+      "SLIDE_1: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_2: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_3: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_4: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_5: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_6: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_7: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_8: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_9: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_10: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_11: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_12: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_13: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_14: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_15: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_16: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_17: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_18: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_19: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_20: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_21: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_22: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "SLIDE_23: studio shot shows headline only; 3 visual body line(s) not displayed",
+      "SLIDE_24: headline_zoom shows body line 1 only; 2 further line(s) not displayed",
+      "no thumbnail_path (v2 has no thumbnail generation; workflow thumb_path input must be supplied separately)",
+      "no broll/photo assets assigned (generic scenes only)",
+      "no crosstalk_role on beats (not inferred from cache)",
+      "host bodies require VTUBER_STUDIO_ENGINE=clips in workflow env, or kind=speaker_vtuber shots; default html sprite mode rendered nameplates/glow only in sample run 50648800358"
+    ]
+  }
+}

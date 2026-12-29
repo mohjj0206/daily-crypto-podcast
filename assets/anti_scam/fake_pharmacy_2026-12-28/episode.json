@@ -1,0 +1,399 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_pharmacy_wart_pen",
+ "title": "藥局粉專賣七日去疣筆是詐騙嗎？粉專有錯字先別買！",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "正規藥局不會在網路賣醫療器材，粉專有錯字就是假的",
+ "description": "臉書藥局粉專賣「七日去疣護理筆」，不用開刀點一點就好？先停，粉專名稱把藥妝寫成菜妝，這是冒名假粉專。\n\n一句判別：正規藥局不會在網路賣醫療器材，粉專有錯字就是假的。\n\n本集用真實截圖拆解：錯字粉專、地址電話對不上、管理員在國外、假留言好評，怎麼查證、已匯款止血SOP。\n\n查證：點粉專資訊透明度看創立日期與管理員國家；自己查藥局官方電話；165反詐騙專線。\n\n來源：台灣事實查核中心報告4444（2026-12-10）。\n轉給爸媽或家裡長輩先看。\n#防詐騙 #假藥局 #去疣筆 #冒名粉專 #165",
+ "tags": [
+  "防詐騙",
+  "假藥局",
+  "去疣筆",
+  "冒名粉專",
+  "165",
+  "醫療器材"
+ ],
+ "dedupe_keywords": [
+  "去疣",
+  "藥局"
+ ],
+ "shorts_headline": "藥局賣去疣筆？先看錯字",
+ "shorts_title": "藥局粉專賣七日去疣筆？粉專有錯字是詐騙 #Shorts",
+ "shorts_desc": "藥局粉專賣七日去疣筆？先停，這是冒名假粉專。正規藥局不會在網路賣醫療器材。完整拆解看主片，轉給爸媽。\n#防詐騙 #Shorts",
+ "thumbnail_lines": [
+  "藥局賣去疣筆",
+  "粉專有錯字？",
+  "先別買！這是假的"
+ ],
+ "add_playlist": false,
+ "bg_keywords": [
+  "phone",
+  "laptop",
+  "office",
+  "city",
+  "street",
+  "computer"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "4444-2.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.092,
+     0.565,
+     0.272,
+     0.625,
+     "七日去疣護理筆"
+    ],
+    [
+     0.758,
+     0.018,
+     0.915,
+     0.052,
+     "粉專名藥妝寫成菜妝"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "4444-3.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.465,
+     0.43,
+     0.845,
+     0.478,
+     "南投地址"
+    ],
+    [
+     0.463,
+     0.495,
+     0.505,
+     0.535,
+     "02台北區碼"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "4444-4.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.8,
+     0.405,
+     0.945,
+     0.437,
+     "曾改無關英文名"
+    ],
+    [
+     0.793,
+     0.638,
+     0.878,
+     0.67,
+     "管理員在美國"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "4444-5.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.06,
+     0.41,
+     0.295,
+     0.475,
+     "假留言今天收到了"
+    ],
+    [
+     0.06,
+     0.71,
+     0.295,
+     0.79,
+     "假留言疣自然脫落"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "台灣事實查核中心報告4444（2026-12-10）",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/fake-pharmacy-facebook-page-wart-removal-pen-scam/"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "藥局粉專賣去疣筆？",
+   "text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。臉書上出現冒名藥局粉專，賣七日去疣護理筆，說不用開刀、點一點就好。這一集用真實截圖拆給你看，假粉專怎麼騙人下單。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "shot1",
+   "speaker": "dog",
+   "headline": "七日去疣護理筆",
+   "text": "畫面這張是真實截圖，影片寫七日去疣護理筆，粉專名稱還把藥妝寫成菜妝，草屯寫錯字。先停一下，正規藥局的招牌不會連自己的名字都寫錯，錯字就是第一個紅旗。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "30秒先看三個紅旗",
+   "text": "第一，粉專名稱有錯字和簡體字。第二，賣的是醫療器材，卻在臉書私訊下單。第三，留言一面倒說好用，像複製貼上。三個中一個，就先不要買。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "藥妝變菜妝？",
+   "text": "我先吐槽一句：藥妝變菜妝，這不是藥局，這是菜市場。笑話歸笑話，冒名粉專就是利用長輩怕開刀、想自己處理的心情，先把錢騙走再說。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "verdict",
+   "speaker": "cat",
+   "headline": "一句話判別",
+   "text": "先把這一句記下來：正規藥局不會在網路賣醫療器材，粉專有錯字就是假的。看到去疣筆、祛斑筆在臉書賣，先停，不要私訊下單。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "為什麼這麼多人中招？",
+   "text": "查核中心查證，同一款產品被好幾個冒名粉專一起賣，連杏一、安健藥局的名字都被冒用。不是大家不小心，是假粉專把真藥局的招牌、地址全抄走，只改幾個字。"
+  },
+  {
+   "section": "red_flags",
+   "visual": "steps",
+   "speaker": "dog",
+   "headline": "不只一家，整批假粉專",
+   "text": "被冒名的不只一家。共通點都一樣：抄真藥局名字、加錯字、賣同一款去疣筆、留言全是假帳號稱讚。只要離開官方管道私下交易，風險就開始了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "shot2",
+   "speaker": "cat",
+   "headline": "簡介地址電話對不上",
+   "text": "這張是查核中心公布的真實截圖。假粉專簡介寫南投草屯的地址，電話區碼卻是台北零二。店在南投，電話在台北，這種對不上的細節，就是冒名的破綻。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "steps",
+   "speaker": "dog",
+   "headline": "破綻一：地址電話矛盾",
+   "text": "第一個破綻，地址抄真藥局，電話卻亂填。真的藥局簡介，地址、電話、營業時間都對得上。假的只抄外表，細節全是漏洞，仔細看就穿幫。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "破綻二：新創粉專",
+   "text": "第二個破綻，假粉專是最近才創立的，真藥局粉專已經經營很多年。冒名者沒時間養粉專，只能新開一個，抄名字就開始賣東西、騙下單。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "shot3",
+   "speaker": "dog",
+   "headline": "破綻三：管理員在國外",
+   "text": "看這張真實截圖，粉專資訊透明度顯示，假粉專曾經改過跟藥店完全無關的英文名字，管理員還全部在美國。店說在南投，人卻在國外，答案很清楚了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "破綻四：假留言",
+   "text": "再看留言，說包裝用心、滾珠好用、疣自然脫落，全部五週前同一時間出現。查核中心追下去，這些帳號朋友很少、簡介空白，只更新過大頭貼，就是假帳號。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "shot4",
+   "speaker": "dog",
+   "headline": "假帳號留言長這樣",
+   "text": "這張圖把假留言帳號一個一個標出來，朋友個位數、相片幾乎空白。真客人留言不會整排都像新帳號。看到一面倒好評，先點進留言者頭像看一看。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "醫療器材不能亂賣",
+   "text": "很多人不知道，醫療器材網路販售有嚴格規定，正規藥局不會在臉書私訊賣去疣筆。來路不明的產品點在皮膚上，傷口感染、疣沒好還更嚴重，錢和健康一起賠。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "steps",
+   "speaker": "dog",
+   "headline": "整條鏈一次看懂",
+   "text": "整條鏈是這樣：冒名粉專抄招牌，影片宣稱七日見效，假留言營造好評，私訊下單匯款，收到來路不明產品或根本沒寄。每一步都在趕你不要查證。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "七日見效，七日後悔",
+   "text": "以太喵，我問你，七日去疣跟七日後悔哪個比較快？答案是後悔，匯款那一秒就開始了。笑話歸笑話，療效講得越神、越不用看醫生，越要小心。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "詐騙的固定公式",
+   "text": "把這齣戲拆成公式：冒名招牌、錯字粉專、神奇療效、假留言好評、私訊下單。換成賣藥膏、賣保健品，公式都一樣，認公式比認產品有用。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "查核中心已經查證",
+   "text": "台灣事實查核中心已經查證，這些是冒名詐騙粉專。不要跟假粉專辯論，也不要想說買一支試看看，醫療器材用錯地方，代價不是試錯而已。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "visual": "verdict",
+   "speaker": "cat",
+   "headline": "再念一次判別句",
+   "text": "正規藥局不會在網路賣醫療器材，粉專有錯字就是假的。這一句記住，影片拍得再真、留言寫得再感人，都不用跟它糾纏，先停就好。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "查證方法一：看粉專資訊",
+   "text": "怎麼查證？點進粉專資訊透明度，看創立日期、改名紀錄、管理員國家。新創立、改過怪名字、管理員在國外，三個中一個就直接離開，不要下單。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "查證方法二：自己查官方",
+   "text": "還是不放心，自己搜尋藥局官方網站或打官方電話問，不要用粉專私訊給你的連結。官方說沒賣這款產品，那個粉專就是假的，不用再猶豫。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "查證方法三：撥165",
+   "text": "再不確定，撥一六五反詐騙專線問，或問家裡附近的藥師。重點是自己查、自己問，不要問假粉專客服，那只會得到假答案。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "日常自保三件事",
+   "text": "日常自保三件事：第一，醫療器材去實體藥局或看醫生。第二，粉專有錯字直接檢舉。第三，把這一集轉給爸媽和長輩，他們最容易被去疣、祛斑廣告打中。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "訂閱一下，陪你拆詐騙",
+   "text": "如果你想收到這種拆解，順手訂閱幣圈報報。我們不只講幣圈，也陪你把最新詐騙手法一集一集拆清楚，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "為什麼不能買來試試？",
+   "text": "有人會問，買一支試試、不行再說不行嗎？問題是產品來路不明，成分、衛生都沒保障，點在傷口上感染了，醫藥費比產品貴幾十倍。試錯的代價太高。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "一句話，長輩記得住",
+   "text": "長輩記不住整集，記得住一句話就夠了：藥局不會在臉書賣醫療器材。慌張的時候不用想太多，看到去疣筆廣告，先停、先問家人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "真藥局不會這樣賣",
+   "text": "真正的藥局，有藥師、有實體店、有營業登記，不會用錯字粉專私訊賣醫療器材，更不會叫你匯款到私人帳戶。只要對方催你下單，不管他自稱哪家藥局，都是假的。"
+  },
+  {
+   "section": "verify_and_protect",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "看到廣告的正確動作",
+   "text": "看到去疣筆廣告，正確動作只有三步：停，不私訊。查，看粉專資訊透明度。刪，確認是假的就檢舉。不要留言跟對方吵，吵贏了錢也回不來。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "已經下單匯款怎麼辦？",
+   "text": "如果你已經下單匯款，先不要慌，也不要再買第二支。先停在這裡，截圖保留粉專、對話和匯款紀錄，再撥一六五問怎麼處理。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "steps",
+   "speaker": "cat",
+   "headline": "已經匯款：立刻止血",
+   "text": "已經匯款，第一件事撥一六五，第二件報警，請警方協助凍結對方帳戶，第三件打給銀行提出爭議。時間越早，攔下來的機會越大，不要等貨到才處理。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "steps",
+   "speaker": "dog",
+   "headline": "已經用了產品怎麼辦？",
+   "text": "如果你已經用了來路不明的去疣筆，皮膚紅腫、疼痛、流膿，立刻停用去看皮膚科，並把產品包裝帶給醫生看。不要再點第二次，健康比面子重要。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "host",
+   "speaker": "cat",
+   "headline": "被騙了不要自責",
+   "text": "真的被騙，先處理錢和皮膚，再處理心情。好幾家藥局同時被冒名，手法就是設計來騙認真生活的人。你不是笨，你是被專門設計的話術騙了。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "steps",
+   "speaker": "dog",
+   "headline": "止血SOP總整理",
+   "text": "止血總整理：撥一六五、報警凍結、銀行爭議、保留粉專和對話截圖。截圖不要刪，報警和銀行處理時都用得到。一步一步來，不要慌。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "verdict",
+   "speaker": "cat",
+   "headline": "最後記住這一句",
+   "text": "最後再記一次：正規藥局不會在網路賣醫療器材，粉專有錯字就是假的。收到詐騙不用慌，先判別真偽再行動。把這句話記住，就是最好的防詐。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "保留證據怎麼做？",
+   "text": "保留證據怎麼做？粉專名稱、廣告影片、留言、私訊對話、匯款時間和金額，全部截圖存好。打銀行和報警時把時間講清楚，處理會快很多。"
+  },
+  {
+   "section": "damage_control_sop",
+   "visual": "host",
+   "speaker": "dog",
+   "headline": "我們下一集見",
+   "text": "這一集就到這裡。如果你也看過假藥局粉專，留言告訴我們，我們幫大家一起避雷。訂閱幣圈報報，轉給爸媽看，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "藥局粉專賣七日去疣筆，粉專名稱還把藥妝寫成菜妝？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是冒名假粉專。正規藥局不會在網路賣醫療器材，粉專有錯字就是假的。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不私訊下單，自己查官方，有疑問撥一六五。完整拆解在主片。"
+  }
+ ],
+ "thumbnail_pill": "錯字粉專＝假的",
+ "thumbnail_focus_x": 0.17
+}

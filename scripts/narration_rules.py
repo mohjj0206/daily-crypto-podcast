@@ -370,3 +370,47 @@ def strip_joke_markers(text):
         body = body.replace(m, "")
     return body
 
+
+
+def joke_flavor_reasons(text, *, line="solo"):
+    """回傳笑話梗閘門 reasons 清單（空＝通過），供 QA/公開複核接線。"""
+    result = check_joke_flavor(text, line=line)
+    return [] if result["ok"] else [result["reason"]]
+
+
+def check_book_chapter_jokes(chapters):
+    """好書深潛每章鬥嘴檢查（Mo 2026-12-26：每章 2–3 處）。
+
+    chapters: [(章節標題, entries)]，entries 為 {"role","text"} dict
+    （role 男/女 或 A/B）或 (role, text) tuple。鬥嘴計數沿用
+    check_joke_flavor 的結構規則：丟梗與接梗不同主持、兩句各
+    <=50 字、標記加在接梗句尾；單人比喻加標記不計數。
+    回傳 {"ok", "chapters": [逐章計數], "reasons": [...]}。
+    """
+    per_chapter = []
+    reasons = []
+    for title, entries in chapters or []:
+        lines = []
+        for entry in entries or []:
+            if isinstance(entry, dict):
+                role = str(entry.get("role") or "")
+                text = str(entry.get("text") or "")
+            else:
+                role, text = str(entry[0]), str(entry[1])
+            role = {"A": "男", "B": "女"}.get(role, role)
+            if role not in ("男", "女"):
+                role = "男" if len(lines) % 2 == 0 else "女"
+            lines.append(f"{role}：{text}")
+        result = check_joke_flavor("\n".join(lines), line="book_chapter")
+        banter = result["counts"]["banter"]
+        per_chapter.append({
+            "title": str(title), "banter": banter,
+            "required": JOKE_REQUIREMENTS["book_chapter"]["banter"],
+            "ok": result["ok"],
+            "invalid_banter_markers": result["invalid_banter_markers"],
+        })
+        if not result["ok"]:
+            reasons.append(
+                f"{title}：鬥嘴 {banter} 處，每章須 2–3 處"
+                f"（缺 {result['missing'].get('banter', 0)} 處，擋下重寫劇本）")
+    return {"ok": not reasons, "chapters": per_chapter, "reasons": reasons}

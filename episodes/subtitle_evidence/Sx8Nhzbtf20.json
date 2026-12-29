@@ -1,0 +1,137 @@
+{
+ "duration_seconds": 33.152,
+ "frame_width": 720,
+ "frame_height": 1280,
+ "reserved_zone": [
+  0.02,
+  0.78,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 11,
+   "narration_text": "喵，今天最嚇人的數字是34,358枚比特幣，約16.6億美元，門頭溝相關錢包在12月28日把它們全部移動了。",
+   "subtitle_text": "喵，今天最嚇人的數字是34,358枚比特幣，約16.6億美元，門頭溝相關錢包在12月28日把它們全部移動了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  },
+  {
+   "scene": 2,
+   "start_seconds": 11,
+   "end_seconds": 22,
+   "narration_text": "汪，同一天比特幣約48,527美元，24小時跌3.32%，恐懼與貪婪指數只有13。問題來了，這批幣是被賣掉，還是只是搬家？",
+   "subtitle_text": "汪，同一天比特幣約48,527美元，24小時跌3.32%，恐懼與貪婪指數只有13。問題來了，這批幣是被賣掉，還是只是搬家？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  },
+  {
+   "scene": 3,
+   "start_seconds": 22,
+   "end_seconds": 33,
+   "narration_text": "答案先講一半：鏈上看得到移動，看不到賣出證據。今天我們把古巴空襲、門頭溝、ETF交割三件事分開算，不讓標題把你嚇著跑。",
+   "subtitle_text": "答案先講一半：鏈上看得到移動，看不到賣出證據。今天我們把古巴空襲、門頭溝、ETF交割三件事分開算，不讓標題把你嚇著跑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 2,
+   "frame": "shorts-contact t=2s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 7,
+   "frame": "shorts-contact t=7s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 12,
+   "frame": "shorts-contact t=12s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 17,
+   "frame": "shorts-contact t=17s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 22,
+   "frame": "shorts-contact t=22s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 27,
+   "frame": "shorts-contact t=27s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 32,
+   "frame": "shorts-contact t=32s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ],
+ "review_note": "引流Shorts每5秒 contact sheet 親眼核對字幕存在可讀零遮擋"
+}

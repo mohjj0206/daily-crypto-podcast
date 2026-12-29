@@ -1,0 +1,523 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_free_laptop_realname_scam",
+ "title": "當選送筆電、賣貨便實名認證是詐騙嗎？先別轉帳！",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "店到店不會要實名認證，網銀轉帳不能驗證身分",
+ "description": "選後看到「當選送蘋果筆電」貼文，說免費送 30 台、60 台，加 LINE 後給你賣貨便／店到店連結，填完資料說訂單封鎖，假客服要你實名認證、開網銀輸驗證碼？先停，這是詐騙。\n\n一句判別：店到店不會要實名認證，網銀轉帳不能驗證身分。\n\n本集用真實截圖拆解：紅旗怎麼看、假物流頁面怎麼騙你轉帳、怎麼自己查證、已轉帳後止血 SOP。\n\n查證：賣貨便官方網址 myship.7-11.com.tw、黑貓宅急便 www.t-cat.com.tw；165 反詐騙專線。已轉帳撥 165＋報警凍結＋銀行爭議，保留對話截圖。\n\n來源：台灣事實查核中心報告 4432（2026-12-03／04）。\n轉給爸媽或常網購的家人。\n#防詐騙 #送筆電 #實名認證 #賣貨便 #165",
+ "tags": [
+  "防詐騙",
+  "送筆電",
+  "實名認證",
+  "賣貨便",
+  "店到店",
+  "165",
+  "詐騙貼文"
+ ],
+ "dedupe_keywords": [
+  "送筆電",
+  "實名"
+ ],
+ "shorts_headline": "當選送筆電？先別加 LINE",
+ "shorts_title": "當選送筆電、賣貨便實名認證？先別轉帳是詐騙 #Shorts",
+ "shorts_desc": "當選送蘋果筆電、加 LINE 後說訂單封鎖要實名認證？先停，這是詐騙。店到店不會要實名認證，網銀轉帳不能驗證身分。完整拆解看主片。\n#防詐騙 #Shorts",
+ "thumbnail_lines": [
+  "假冒蔣萬安、何欣純",
+  "送30／60台筆電？",
+  "先別轉！這是假的"
+ ],
+ "add_playlist": false,
+ "bg_keywords": [
+  "phone",
+  "laptop",
+  "office",
+  "city",
+  "street",
+  "computer"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "4432-2.png",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.012,
+     0.296,
+     0.218,
+     0.328,
+     "30台全新筆電免費送"
+    ],
+    [
+     0.517,
+     0.3,
+     0.628,
+     0.333,
+     "送出60台筆電"
+    ]
+   ],
+   "masks": [
+    [
+     0.11,
+     0.35,
+     0.17,
+     0.38
+    ]
+   ]
+  },
+  "shot2": {
+   "file": "4432-3.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.672,
+     0.468,
+     0.881,
+     0.648,
+     "實名認證彈窗"
+    ],
+    [
+     0.115,
+     0.69,
+     0.155,
+     0.715,
+     "NT$38"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "4432-4.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.121,
+     0.79,
+     0.385,
+     0.89,
+     "假宅配網址"
+    ],
+    [
+     0.461,
+     0.79,
+     0.893,
+     0.89,
+     "假賣貨便網址"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "4432-4b.jpg",
+   "kind": "real_screenshot",
+   "boxes": [
+    [
+     0.18,
+     0.24,
+     0.82,
+     0.44,
+     "賣貨便官方網址 myship.7-11.com.tw"
+    ],
+    [
+     0.2,
+     0.7,
+     0.8,
+     0.9,
+     "黑貓官方網址 www.t-cat.com.tw"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "台灣事實查核中心報告4432（2026-12-03／04）",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/post-election-free-laptop-scam/"
+  },
+  {
+   "name": "TFC真實截圖：Threads送筆電貼文",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/post-election-free-laptop-scam/"
+  },
+  {
+   "name": "TFC真實截圖：假全家頁面與實名認證彈窗",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/post-election-free-laptop-scam/"
+  },
+  {
+   "name": "TFC真實截圖：官方網址與假網址對照",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/post-election-free-laptop-scam/"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "當選就送蘋果筆電？",
+   "text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。選後社群大量出現當選送蘋果筆電的貼文，說免費送、先到先得。這一集用真實截圖，一步一步指給你看破綻。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot1",
+   "headline": "免費送 30 台、60 台？",
+   "text": "畫面這張是真實截圖，左邊說拿出店內三十台全新筆電免費送，右邊說送出六十台筆電，還附上成堆紙箱的照片。先停一下，送得越多、越急著先到先得，越要先查證。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "30 秒先看三個紅旗",
+   "text": "第一，免費送幾十台高價筆電，划算到不合理。第二，要你加 LINE 私下聯絡，不走公開管道。第三，後面會給你賣貨便、店到店連結填資料。三個一起出現，先當詐騙處理。",
+   "steps": [
+    "免費送幾十台筆電",
+    "要你加 LINE 私聊",
+    "給店到店連結填資料"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "筆電沒拿到，先送錢？",
+   "text": "我先吐槽一句：筆電還沒拿到，就先把自己的錢送出去，這不叫免費送，這叫付費送自己。這種貼文就是抓住選後開心、想撿便宜的心情，讓你來不及想就先加了好友。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "先把這一句記下來：店到店不會要實名認證，網銀轉帳不能驗證身分。只要對方叫你實名認證、開網銀輸驗證碼，先停，不要照做。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼這麼多人中招？",
+   "text": "台灣事實查核中心統計，類似貼文超過一千八百八十則。競選小物相關詐騙已有八十七件，財損超過一千九百萬元。不是大家不小心，是對方把話術做得太像真的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "不只筆電，競選小物也中",
+   "text": "送的不只有筆電，還有競選小物。共通點都一樣：先用免費吸引你，再把你帶離公開貼文，進到 LINE 私下談。只要離開公開版面、開始填資料，警戒就要拉滿。",
+   "steps": [
+    "免費筆電、競選小物",
+    "帶進 LINE 私下談",
+    "填資料就拉滿警戒"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "假全家頁面長這樣",
+   "text": "這張是查核中心公布的真實截圖。假冒全家店到店的頁面寫貨到付款三十八元，填完資料後跳出溫馨提醒，說要實名認證，還有一個去認證按鈕。這一步就是陷阱。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "破綻一：訂單被封鎖？",
+   "text": "第一個破綻，填完資料就說訂單被封鎖，要你找客服處理。真的店到店和宅配，不會因為沒實名認證就鎖你的訂單。會鎖訂單的，是詐騙設計好的劇本。",
+   "steps": [
+    "填完資料說訂單封鎖",
+    "叫你找客服處理",
+    "真的店到店不會鎖單"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "破綻二：假客服上場",
+   "text": "第二個破綻，接著假冒的 LINE 客服會上場，語氣很客氣，說要幫你完成實名認證、簽署條約才能出貨。聽起來很正式，其實是要把你帶到下一步轉帳。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot3",
+   "headline": "破綻三：網址全是亂碼",
+   "text": "看這張真實截圖，假賣貨便和假宅配的網址都包含英數亂碼，紅叉標的就是假冒網站。頁面做得再像，網址對不上官方，就是假的。點之前先看網址，不要只看標誌。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "最毒一步：網銀驗證",
+   "text": "最毒的一步來了。假客服叫你開網銀，說轉帳金額欄位輸入驗證碼，就能證明身分、解除封鎖。這句話全是假的，金額欄位輸多少，就是轉出多少。",
+   "steps": [
+    "開網銀輸驗證碼？",
+    "金額欄輸多少轉多少",
+    "驗證身分是假話"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot4",
+   "headline": "官方網址認明這兩個",
+   "text": "這張圖把官方網址標得很清楚，綠框裡就是正牌。賣貨便和黑貓宅急便各有官方網址，不在這兩個網址裡面的頁面，不管做得多像，都不要填資料、不要轉帳。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "輸了驗證碼，錢就出去了",
+   "text": "很多人以為自己只是在驗證，結果錢真的轉出去了。網銀轉帳就是轉帳，沒有驗證身分這種功能。對方利用你怕訂單被取消的心情，讓你親手把錢送走。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "整條鏈一次看懂",
+   "text": "整條鏈是這樣：免費筆電貼文吸引你，加 LINE 私聊，假店到店連結填資料，假客服說實名認證，最後網銀轉帳把錢拿走。每一步都讓你來不及想，所以第一步就要停。",
+   "steps": [
+    "免費筆電貼文",
+    "假連結＋假客服",
+    "網銀轉帳拿走錢"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "免費的最貴，是真的",
+   "text": "以太喵，我問你，免費筆電跟免費午餐哪個比較貴？答案是筆電，因為午餐吃完就沒了，筆電這齣戲會把你的存款一起吃掉。笑話歸笑話，記住免費又催你填資料的，先查再說。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "詐騙的固定公式",
+   "text": "把這齣戲拆成公式：免費高價贈品、加 LINE 私聊、假物流連結、訂單封鎖、實名認證、網銀轉帳。換成送手機、送禮券，公式都一樣。學會看公式，換個贈品你也認得。",
+   "steps": [
+    "免費高價贈品",
+    "假物流＋實名認證",
+    "最後要你轉帳"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "165 已經講得很清楚",
+   "text": "一六五反詐騙專線呼籲，遇到實名認證、簽署條約這類要求，極可能是詐騙，要立即終止。不要跟假客服辯論，也不要想說試一次看看，試一次，錢就出去了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "店到店不會要實名認證，網銀轉帳不能驗證身分。這一句記住，貼文寫得再感人、客服講得再客氣，都不用跟它糾纏，先停就好。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證方法一：先看網址",
+   "text": "怎麼查證？不要點對方給的連結，先看網址是不是官方的。賣貨便認明 myship.7-11.com.tw，黑貓宅急便認明 www.t-cat.com.tw，對不上就不要填。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "查證方法二：自己查官方",
+   "text": "還是不放心，自己開官方網站或官方 App 查，不要用對方傳來的連結跳轉。查不到你的訂單、沒有封鎖這回事，那個頁面就是假的，關掉就好。",
+   "steps": [
+    "自己開官方網站查",
+    "不用對方給的連結",
+    "查不到就是假的"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證方法三：撥 165",
+   "text": "再不確定，撥一六五反詐騙專線問，或自己查官方客服電話打過去。重點是號碼自己查，不要打假客服給你的號碼，那只會打回詐騙集團手上。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "日常自保三件事",
+   "text": "日常自保三件事：第一，免費高價贈品先查證。第二，實名認證、網銀驗證直接拒絕。第三，把這一集轉給爸媽和常網購的家人，他們最容易被免費兩個字打動。",
+   "steps": [
+    "免費贈品先查證",
+    "實名認證直接拒絕",
+    "轉給爸媽和家人"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱一下，陪你拆詐騙",
+   "text": "如果你想每週收到這種拆解，順手訂閱幣圈報報。我們不只講幣圈，也陪你把最新詐騙手法一集一集拆清楚，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼不能點進去看看？",
+   "text": "有人會問，我點進去看看、不填資料不行嗎？問題是假頁面每一步都在降低戒心，先看商品、再填姓名地址，最後就被帶去認證。查證要走自己開的門，不要走對方給的門。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "一句話，長輩記得住",
+   "text": "長輩記不住整集，記得住一句話就夠了：店到店不會要實名認證。慌張的時候不用想太多，聽到實名認證四個字，先停、先打電話問家人，或直接撥一六五。",
+   "steps": [
+    "聽到實名認證先停",
+    "打電話問家人",
+    "或直接撥 165"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "官方不會這樣要你轉帳",
+   "text": "真正的店到店和宅配，不會鎖你的訂單，也不會要你實名認證，更不會叫你開網銀輸驗證碼。只要對方開口要你轉帳證明身分，不管他自稱哪一家，先結束對話。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "看到貼文的正確動作",
+   "text": "看到送筆電貼文，正確動作只有三步：停，不加 LINE。查，看網址是不是官方。刪，確認是假的就檢舉。不要留言跟對方吵，吵贏了也不會真的送你筆電。",
+   "steps": [
+    "停：不加 LINE",
+    "查：看官方網址",
+    "刪：檢舉假貼文"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "已經填了資料怎麼辦？",
+   "text": "如果你已經填了姓名、電話、地址，先不要慌，也不要再往下操作。真正危險的是開了網銀、轉了帳。先停在這裡，截圖保留對話，再撥一六五詢問。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "已經轉帳：立刻止血",
+   "text": "已經轉帳，第一件事撥一六五，第二件報警，請警方協助凍結對方帳戶，第三件打給銀行提出爭議。時間越早，攔下來的機會越大，不要等明天。",
+   "steps": [
+    "撥 165 通報",
+    "報警凍結帳戶",
+    "打銀行提爭議"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "給了帳密怎麼辦？",
+   "text": "如果你給了網銀帳號密碼，立刻打給銀行要求凍結和變更，改掉所有相關密碼，檢查交易紀錄。不要用原密碼到處試，先把帳戶守住，再處理其他事。",
+   "steps": [
+    "打銀行凍結帳戶",
+    "改掉相關密碼",
+    "檢查交易紀錄"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "被騙了不要自責",
+   "text": "真的被騙，先處理錢，再處理心情。一千八百多則貼文、八十七件競選小物詐騙，手法就是設計來騙認真生活的人。你不是笨，你是被專業的騙子盯上。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血 SOP 總整理",
+   "text": "止血 SOP 總整理：撥一六五、報警凍結、銀行爭議、保留對話截圖。截圖不要刪，報警和銀行處理時都用得到。一步一步來，不要慌，也不要刪證據。",
+   "steps": [
+    "撥 165＋報警凍結",
+    "銀行爭議處理",
+    "保留對話截圖"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後再記一次：店到店不會要實名認證，網銀轉帳不能驗證身分。收到詐騙不用慌，先判別真偽再行動。把這句話記住，就是最好的防詐。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "保留證據怎麼做？",
+   "text": "保留證據怎麼做？貼文、LINE 對話、假網站網址、轉帳時間和金額，全部截圖存好。打銀行和報警時把時間講清楚，處理會快很多。證據是你把錢追回來的工具。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我們下一集見",
+   "text": "這一集就到這裡。如果你也看過送筆電貼文，留言告訴我們，我們幫大家一起避雷。訂閱幣圈報報，轉給爸媽看，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "當選送蘋果筆電，加 LINE 後說訂單封鎖，要你實名認證？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是詐騙。店到店不會要實名認證，網銀轉帳不能驗證身分。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不點假連結，自己查官方網址，有疑問撥一六五。完整拆解在主片。"
+  }
+ ],
+ "thumbnail_pill": "實名認證＝詐騙",
+ "impersonated_subjects": [
+  "蔣萬安",
+  "何欣純"
+ ]
+}

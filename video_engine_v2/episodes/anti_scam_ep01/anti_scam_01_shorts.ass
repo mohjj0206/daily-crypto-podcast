@@ -1,0 +1,39 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Sans CJK TC,60,&H00FFFFFF,&H0000FFFF,&H0008111E,&HC8050B16,-1,0,0,0,100,100,1,0,3,3,0,2,60,150,420,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.32,Sub,,0,0,0,,收到蝦皮盜刷十萬五千元的
+Dialogue: 0,0:00:02.32,0:00:03.30,Sub,,0,0,0,,iMessage？
+Dialogue: 0,0:00:03.30,0:00:04.75,Sub,,0,0,0,,不用慌張，
+Dialogue: 0,0:00:04.76,0:00:05.41,Sub,,0,0,0,,先別點！
+Dialogue: 0,0:00:05.59,0:00:06.80,Sub,,0,0,0,,一句話秒判：
+Dialogue: 0,0:00:06.81,0:00:08.86,Sub,,0,0,0,,蝦皮不會用陌生信箱通知盜刷，
+Dialogue: 0,0:00:08.87,0:00:10.39,Sub,,0,0,0,,也不會叫你加不明 LINE。
+Dialogue: 0,0:00:11.01,0:00:12.26,Sub,,0,0,0,,Apple 沒有 LINE 客服，
+Dialogue: 0,0:00:12.27,0:00:13.74,Sub,,0,0,0,,叫你加 LINE 的一定是假的。
+Dialogue: 0,0:00:13.92,0:00:14.86,Sub,,0,0,0,,Apple Pay、
+Dialogue: 0,0:00:14.87,0:00:16.81,Sub,,0,0,0,,Apple ID 的高額訂閱通知，
+Dialogue: 0,0:00:16.81,0:00:18.19,Sub,,0,0,0,,也是同一套劇本。
+Dialogue: 0,0:00:18.37,0:00:20.28,Sub,,0,0,0,,自己打開官方 App 查訂單，
+Dialogue: 0,0:00:20.29,0:00:21.70,Sub,,0,0,0,,絕不從訊息加入 LINE，
+Dialogue: 0,0:00:21.71,0:00:22.84,Sub,,0,0,0,,有疑問就撥一六五。
+Dialogue: 0,0:00:23.02,0:00:24.26,Sub,,0,0,0,,已經匯款，
+Dialogue: 0,0:00:24.27,0:00:26.04,Sub,,0,0,0,,立刻撥一六五並報警，
+Dialogue: 0,0:00:26.05,0:00:27.43,Sub,,0,0,0,,請銀行圈存。
+Dialogue: 0,0:00:27.43,0:00:29.90,Sub,,0,0,0,,已經給了帳密或驗證碼，
+Dialogue: 0,0:00:29.91,0:00:31.22,Sub,,0,0,0,,馬上掛失停卡、
+Dialogue: 0,0:00:31.23,0:00:31.85,Sub,,0,0,0,,改密碼。
+Dialogue: 0,0:00:32.03,0:00:33.59,Sub,,0,0,0,,收到詐騙不用慌張，
+Dialogue: 0,0:00:33.60,0:00:35.06,Sub,,0,0,0,,先停下來辨別真偽。
+Dialogue: 0,0:00:35.46,0:00:37.02,Sub,,0,0,0,,完整步驟在幣圈報報的
+Dialogue: 0,0:00:37.02,0:00:38.03,Sub,,0,0,0,,防詐騙宣導，
+Dialogue: 0,0:00:38.04,0:00:39.47,Sub,,0,0,0,,訂閱並分享給家人！

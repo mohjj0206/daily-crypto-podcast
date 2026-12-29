@@ -147,8 +147,15 @@ def _reject_layout_keys(obj: Any, path: str = "episode") -> None:
             _reject_layout_keys(v, f"{path}[{i}]")
 
 
-def validate_episode(ep: dict[str, Any]) -> dict[str, Any]:
-    """驗證 episode 只含內容參數；回傳正規化後的 episode（不改版型值）。"""
+def validate_episode(ep: dict[str, Any], *,
+                     production: bool = False) -> dict[str, Any]:
+    """驗證 episode 只含內容參數；回傳正規化後的 episode（不改版型值）。
+
+    production=True（正式 build 路徑）：display 是實際燒入字幕，
+    必須逐字覆蓋 tts 旁白 >= 0.70（Mo 2026-12-25 全程旁白字幕；
+    2026-12-29 下午審計：重點句濃縮字幕逐幕覆蓋 0.22-0.55 仍公開，
+    擋在燒 TTS/渲染之前）。範例集等非生產驗證不套此閘門。
+    """
     if not isinstance(ep, dict):
         raise ValueError("episode 必須是 JSON object")
     _reject_layout_keys(ep)
@@ -177,6 +184,17 @@ def validate_episode(ep: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"beat {b['id']} 需 tts 或 wav（配音內容）")
         if not b.get("clip") and not b.get("emotion"):
             raise ValueError(f"beat {b['id']} 需 emotion 或 clip（主播內容）")
+        if production and b.get("tts"):
+            from media.subtitle_gate import (
+                MIN_VERBATIM_COVERAGE, verbatim_coverage)
+            coverage = verbatim_coverage(
+                str(b["display"]).replace("\n", ""), str(b["tts"]))
+            if coverage < MIN_VERBATIM_COVERAGE:
+                raise ValueError(
+                    f"beat {b['id']} display 字幕逐字覆蓋旁白 "
+                    f"{coverage:.2f} < {MIN_VERBATIM_COVERAGE}：重點句"
+                    "濃縮字幕不得取代全程旁白字幕（Mo 2026-12-25）；"
+                    "display 改逐字（數字可寫阿拉伯數字）或拆短 beat")
         b.setdefault("asset", None)
         b.setdefault("sfx", None)
         b.setdefault("panel", {})
@@ -184,9 +202,10 @@ def validate_episode(ep: dict[str, Any]) -> dict[str, Any]:
     return ep
 
 
-def load_episode(path: str | Path) -> dict[str, Any]:
+def load_episode(path: str | Path, *,
+                 production: bool = False) -> dict[str, Any]:
     ep = json.loads(Path(path).read_text(encoding="utf-8"))
-    return validate_episode(ep)
+    return validate_episode(ep, production=production)
 
 
 def _resolve_path(p: str | Path) -> Path:
@@ -1030,7 +1049,7 @@ def main() -> None:
     ap.add_argument("--validate-episode-only", action="store_true")
     args = ap.parse_args()
 
-    ep = load_episode(args.episode)
+    ep = load_episode(args.episode, production=True)
     if args.validate_episode_only:
         print(json.dumps({"episode_ok": True, "template_source": TEMPLATE_SOURCE,
                           "fps": FPS, "beats": len(ep["beats"]),
@@ -1039,6 +1058,13 @@ def main() -> None:
         return
     if not args.out:
         ap.error("--out is required unless --validate-episode-only")
+    # 生產載體新鮮度（2026-12-29 下午審計）：舊集分支落後 main
+    # 245 commit、沒有最新閘門仍產出公開 Shorts。燒 TTS 前先擋。
+    from media.production_freshness import head_freshness_reasons
+    _fresh_reasons, _fresh_checked = head_freshness_reasons()
+    if _fresh_reasons:
+        raise SystemExit("[Freshness Gate] " + "；".join(_fresh_reasons))
+    print(f"[Freshness Gate] checked={_fresh_checked} behind_ok=True")
     unique_assets = verify_unique_assets(ep)
     out = Path(args.out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)

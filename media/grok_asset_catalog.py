@@ -44,6 +44,13 @@ def pick_asset(tags, used=(), repo=".", allow_host_clips=False,
     """
     import hashlib
     used = set(used or ())
+    # Mo 2026-12-28：GROK 502 檔接統一帳本 14 天冷卻（池見底降級）
+    _recent = set()
+    try:
+        from media.material_ledger import recent_asset_ids
+        _recent = recent_asset_ids(repo)
+    except Exception:
+        pass
     tags = [str(t).lower() for t in (tags or [])]
     hist = [str(h) for h in (history or [])]
     best = None
@@ -62,6 +69,8 @@ def pick_asset(tags, used=(), repo=".", allow_host_clips=False,
         effective = score * 10 - hist.count(path) * 3
         if hist and hist[-1] == path:
             effective -= 1000
+        if path in _recent:
+            effective -= 500  # 冷卻硬降權，池見底才可能選中
         tie = int(hashlib.md5(f"{seed}|{path}".encode()).hexdigest(), 16)
         key = (effective, tie)
         if best is None or key > best[0]:
@@ -70,6 +79,8 @@ def pick_asset(tags, used=(), repo=".", allow_host_clips=False,
             best = (key, {"path": path, "label": label})
     if best:
         print(f"[AssetCatalog] {best[1]['path']} ({best[1]['label']})")
+        from media.material_ledger import record_usage
+        record_usage([best[1]["path"]], repo=repo)
         return best[1]
     return None
 

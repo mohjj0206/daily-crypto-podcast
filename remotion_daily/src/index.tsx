@@ -47,7 +47,7 @@ function subtitlePages(text:string,perLine:number,maxLines:number){
 
 const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,vertical})=>{
  const f=useCurrentFrame(); if(!item.text)return null;
- const perLine=vertical?16:26, maxLines=2;
+ const perLine=vertical?16:25, maxLines=2;
  const pages=subtitlePages(item.text,perLine,maxLines);
  const pageLens=pages.map(pg=>pg.join('').length);
  const total=item.text.length;
@@ -58,8 +58,8 @@ const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,v
  const active=Math.floor(pos-before);
  let charIdx=0;
  return <div style={{position:'absolute',left:0,right:0,bottom:0,height:vertical?300:150,background:'rgba(2,8,20,0.82)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50}}>
-  <div style={{width:vertical?920:1220,height:vertical?190:120,display:'flex',alignItems:'center'}}>
-   <span style={{color:item.speaker==='cat'?'#7DD3FC':'#FBBF24',fontSize:vertical?40:32,fontWeight:800,width:vertical?150:120,flexShrink:0,textAlign:'center'}}>{item.speaker==='cat'?'以太喵':'比特汪'}</span>
+  <div style={{width:vertical?920:1500,height:vertical?190:120,display:'flex',alignItems:'center'}}>
+   <span style={{color:item.speaker==='cat'?'#7DD3FC':'#FBBF24',fontSize:vertical?40:32,fontWeight:800,width:vertical?150:140,flexShrink:0,textAlign:'center'}}>{item.speaker==='cat'?'以太喵':'比特汪'}</span>
    <div style={{fontSize:vertical?54:46,fontWeight:800,lineHeight:1.3,textShadow:'0 3px 10px #000',textAlign:'left',whiteSpace:'nowrap'}}>
     {pages[idx].map((line:string,li:number)=><div key={li} style={{height:vertical?70:60}}>
      {line.split('').map((c:string,i:number)=>{const n=charIdx++;return <span key={i} style={{color:n<=active?'#FFD93D':'#FFFFFF'}}>{c}</span>;})}
@@ -68,41 +68,6 @@ const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,v
   </div></div>;
 };
 
-// 主播頭像舊日報定版 174px 雙主持同尺寸不縮放等比例；
-// 聲紋/音波/同心圓等無意義裝飾動畫禁用，動畫只用數據相關。
-const FPS=30, clamp={extrapolateLeft:'clamp' as const,extrapolateRight:'clamp' as const};
-type Item=any;
-const data:any=timelineData as any;
-const meta=data.meta||{};
-const items:Item[]=Array.isArray(data)?data:(data.items||[]);
-const sItems:Item[]=Array.isArray(data)?[]:(data.shorts||[]);
-const SERIES=meta.seriesLabel||'每日晨報';
-const DATE_LABEL=meta.dateLabel||'';
-let acc=0; const starts=items.map(i=>{const s=acc;acc+=Math.round(i.dur*FPS);return s;});
-const TOTAL=Math.max(acc,1);
-let sacc=0; const sStarts=sItems.map(i=>{const s=sacc;sacc+=Math.round(i.dur*FPS);return s;});
-const STOTAL=Math.max(sacc,1);
-const ease=(f:number,s:number,d=24)=>interpolate(f,[s,s+d],[0,1],{...clamp,easing:Easing.out(Easing.cubic)});
-const fmt=(n:number)=>Math.round(n).toLocaleString('en-US');
-const sceneType=(it:Item)=>it.type||it.scene||'title';
-const barNorm=(bars:any[])=> (bars||[]).map((b:any)=>Array.isArray(b)?b:[b.label,b.v,b.unit||'']);
-
-function chunks(text:string){const parts=text.match(/[^，。；？！、]+[，。；？！、]?/g)||[text];const out:string[]=[];let cur='';
- for(const p of parts){if((cur+p).length<=24)cur+=p;else{if(cur)out.push(cur);cur=p;}} if(cur)out.push(cur); return out;}
-
-const Subtitle:React.FC<{item:Item,durF:number,vertical?:boolean}>=({item,durF,vertical})=>{
- const f=useCurrentFrame(); if(!item.text)return null;
- const cs=chunks(item.text); const total=item.text.length; let before=0; let idx=0;
- const tSec=f/FPS; const pos=item.align?Math.max(0,item.align.filter((a:any)=>a.start<=tSec).length-1):(f/Math.max(1,durF-10))*total;
- for(let i=0;i<cs.length;i++){if(pos<before+cs[i].length){idx=i;break;} before+=cs[i].length; if(i===cs.length-1)idx=i;}
- const chunk=cs[idx]; const startChar=cs.slice(0,idx).join('').length;
- const active=Math.floor(pos-startChar);
- return <div style={{position:'absolute',left:0,right:0,bottom:0,height:vertical?300:150,background:'rgba(2,8,20,0.82)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,padding:vertical?'0 60px':'0 350px'}}>
-  <div style={{fontSize:vertical?62:46,fontWeight:800,textAlign:'center',lineHeight:1.3,textShadow:'0 3px 10px #000'}}>
-   <span style={{color:item.speaker==='cat'?'#7DD3FC':'#FBBF24',fontSize:vertical?44:34,marginRight:16}}>{item.speaker==='cat'?'以太喵':'比特汪'}</span>
-   {chunk.split('').map((c:string,i:number)=><span key={i} style={{color:i<=active?'#FFD93D':'#FFFFFF'}}>{c}</span>)}
-  </div></div>;
-};
 
 // 主播：174px 雙主持同尺寸，說話只換邊框/名牌色不縮放，等比例不拉伸。
 // 說話時播動態片段（Mo 2026-12-26 同意）：以太喵 warn speaking 片段；
@@ -116,8 +81,8 @@ const Host:React.FC<{who:string,active:boolean,side:'left'|'right',item?:Item}>=
  return <div style={{position:'absolute',bottom:158,[side]:48,width:174,textAlign:'center',zIndex:40,opacity:active?1:0.85,transform:`translateY(${bounce}px)`}}>
   <div style={{width:174,height:174,borderRadius:'50%',overflow:'hidden',border:`5px solid ${active?'#FFD93D':'#335'}`,boxShadow:'0 10px 40px rgba(0,0,0,.6)',margin:'0 auto',background:'#0B2A4A'}}>
    {active&&!frames
-    ? <Loop durationInFrames={who==='cat'?300:150}><OffthreadVideo muted src={staticFile(who==='cat'?'host-cat.mp4':'host-dog.mp4')} style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
-    : <Img src={src} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
+    ? <Loop durationInFrames={who==='cat'?300:150}><OffthreadVideo muted src={staticFile(who==='cat'?'host-cat.mp4':'host-dog.mp4')} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/></Loop>
+    : <Img src={src} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>}
   </div>
   <div style={{marginTop:6,fontSize:24,fontWeight:900,color:'#fff',background:active?'#B45309':'#1E3A5F',borderRadius:999,padding:'4px 0'}}>{who==='cat'?'以太喵':'比特汪'}</div>
  </div>;
@@ -131,10 +96,10 @@ const MaterialLayer:React.FC<{item:Item}>=({item})=>{
   {m.type==='video'&&m.frameDir
    ? <Img src={staticFile(m.frameDir+'/'+String(Math.floor(f/3)%(m.frames||1)+1).padStart(3,'0')+'.jpg')} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
    : m.type==='video'
-   ? <Loop durationInFrames={Math.max(30,Math.round((m.dur||10)*FPS))}><OffthreadVideo src={staticFile(m.file)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
+   ? <Loop durationInFrames={Math.max(30,Math.round((m.dur||10)*FPS))}><OffthreadVideo src={staticFile(m.file)} startFrom={Math.round((m.offset||0)*FPS)} muted style={{width:'100%',height:'100%',objectFit:'cover'}}/></Loop>
    : <Img src={staticFile(m.file)} style={{width:'100%',height:'100%',objectFit:'cover'}}/>}
   <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(3,10,24,0.28),rgba(3,10,24,0) 22%,rgba(3,10,24,0) 72%,rgba(3,10,24,0.35))'}}/>
-  {(m.credit_line||m.credit)&&<div style={{position:'absolute',bottom:162,left:0,right:0,textAlign:'center',zIndex:5}}><span style={{fontSize:22,color:'rgba(255,255,255,0.9)',background:'rgba(0,0,0,0.4)',padding:'5px 14px',borderRadius:8}}>{m.credit_line||m.credit}</span></div>}
+  {(m.credit_line||m.credit)&&<div style={{position:'absolute',bottom:162,left:260,right:260,textAlign:'center',zIndex:5}}><span style={{fontSize:20,color:'rgba(255,255,255,0.9)',background:'rgba(0,0,0,0.4)',padding:'5px 14px',borderRadius:8}}>{m.credit_line||m.credit}</span></div>}
  </div>;
 };
 
@@ -277,7 +242,7 @@ const Daily:React.FC=()=>(
     <Host who="cat" side="left" item={item} active={item.speaker==='cat'||item.speaker==='none'}/>
     <Host who="dog" side="right" item={item} active={item.speaker==='dog'||item.speaker==='none'}/>
     <Subtitle item={item} durF={durF}/>
-    {item.audio&&<Audio src={staticFile(item.audio)}/>}
+    {item.audio&&<Audio src={staticFile(item.audio)} volume={2.0}/>}
     {type==='intro'&&<Audio src={staticFile('intro.mp3')}/>}
     {type==='outro'&&<Audio src={staticFile('outro.mp3')}/>}
    </Sequence>;})}
@@ -297,17 +262,17 @@ const Shorts:React.FC=()=>(
      {item.foot&&<div style={{marginTop:120,fontSize:72,fontWeight:900,color:'#fff',textAlign:'center'}}>{item.foot}</div>}
      {item.cta&&<div style={{marginTop:70,background:'#DC2626',borderRadius:999,padding:'28px 64px',fontSize:56,fontWeight:900,color:'#fff'}}>點進主片看完整版</div>}
     </AbsoluteFill>
-    <div style={{position:'absolute',bottom:340,left:0,right:0,display:'flex',justifyContent:'center',gap:36,zIndex:40}}>
+    <div style={{position:'absolute',bottom:360,left:0,right:0,display:'flex',justifyContent:'center',gap:36,zIndex:40}}>
      {['cat','dog'].map(who=>{const active=item.speaker===who;
       return <div key={who} style={{textAlign:'center',opacity:active?1:0.85}}>
-       <div style={{width:330,height:330,borderRadius:'50%',overflow:'hidden',border:`7px solid ${active?'#FFD93D':'#335'}`,background:'#0B2A4A'}}>
-        <Img src={staticFile(who==='cat'?'cat.png':'dog.png')} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
+       <div style={{width:420,height:420,borderRadius:'50%',overflow:'hidden',border:`7px solid ${active?'#FFD93D':'#335'}`,background:'#0B2A4A'}}>
+        <Img src={staticFile(who==='cat'?'cat.png':'dog.png')} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>
        </div>
        <div style={{marginTop:8,fontSize:34,fontWeight:900,color:'#fff',background:active?'#B45309':'#1E3A5F',borderRadius:999,padding:'5px 0'}}>{who==='cat'?'以太喵':'比特汪'}</div>
       </div>;})}
     </div>
     <Subtitle item={item} durF={durF} vertical/>
-    {item.audio&&<Audio src={staticFile(item.audio)}/>}
+    {item.audio&&<Audio src={staticFile(item.audio)} volume={2.0}/>}
    </Sequence>;})}
  </AbsoluteFill>);
 

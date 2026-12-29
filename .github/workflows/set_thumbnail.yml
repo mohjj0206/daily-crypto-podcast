@@ -1,0 +1,17 @@
+name: Set Video Thumbnail
+on:
+  workflow_dispatch:
+    inputs:
+      video_id: {required: true, type: string}
+      thumbnail_path: {required: true, type: string}
+jobs:
+  set:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set thumbnail
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 scripts/set_thumbnail.py "${{ inputs.video_id }}" "${{ inputs.thumbnail_path }}"

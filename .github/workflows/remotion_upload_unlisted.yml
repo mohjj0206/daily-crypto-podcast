@@ -1,0 +1,82 @@
+name: Remotion Upload Reviewed Unlisted
+
+# Uploads a Remotion Daily/Weekly artifact ONLY after strict review.
+# privacy is hard-coded unlisted in the script; publishing public stays
+# a separate human decision (Mo 2026-12-24 Daily/Weekly rule).
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: 'Remotion render run id (artifact source)'
+        required: true
+        type: string
+      title:
+        description: '主片標題'
+        required: true
+        type: string
+      description:
+        description: '主片說明欄（含素材 credit）'
+        required: true
+        type: string
+      shorts_title:
+        description: '引流 Shorts 標題（選填）'
+        required: false
+        default: ''
+        type: string
+      manual_review_completed:
+        description: '整片逐幕看完聽完＋逐幕證據完成'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: youtube-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-youtube.txt
+      - name: Download render artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifact
+          gh run download "${{ inputs.source_run_id }}" --repo "${{ github.repository }}" --dir artifact
+          find artifact -type f | sort
+      - name: Upload main + shorts (unlisted only)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          SHORTS_TITLE: ${{ inputs.shorts_title }}
+          REVIEWED: ${{ inputs.manual_review_completed }}
+        run: |
+          set -euo pipefail
+          MAIN=$(find artifact -name daily.mp4 | head -n1)
+          SHORTS=$(find artifact -path '*evidence/shorts.mp4' | head -n1)
+          THUMB=$(find artifact -name 'thumbnail-1280x720.jpg' | head -n1)
+          test -n "$MAIN"
+          ARGS=(--main-video "$MAIN" --title "$TITLE" --description "$DESCRIPTION" --execute --out upload_result.json)
+          [ -n "$SHORTS" ] && ARGS+=(--shorts-video "$SHORTS")
+          [ -n "$THUMB" ] && ARGS+=(--thumbnail "$THUMB")
+          [ -n "$SHORTS_TITLE" ] && ARGS+=(--shorts-title "$SHORTS_TITLE")
+          [ "$REVIEWED" = "true" ] && ARGS+=(--manual-review-completed)
+          python3 remotion_daily/scripts/upload_reviewed_unlisted.py "${ARGS[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remotion-upload-result
+          path: upload_result.json
+          if-no-files-found: ignore

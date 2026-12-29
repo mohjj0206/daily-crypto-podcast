@@ -55,7 +55,8 @@ def convert(cache, series=None, material_scenes=18):
     items, n = [], 0
     for si, slide in enumerate(slides):
         vis = visual[si] if si < len(visual) else {}
-        cards = [[ln.strip()[:28], ""] for ln in str(vis.get("body", "")).splitlines() if ln.strip()]
+        # never slice card text: truncated numbers on cards (2026-12-28 review)
+        cards = [[ln.strip(), ""] for ln in str(vis.get("body", "")).splitlines() if ln.strip()]
         for speaker, text in slide:
             flags = {}
             for marker, flag in MARKERS.items():
@@ -84,8 +85,30 @@ def convert(cache, series=None, material_scenes=18):
     k = min(material_scenes, len(narration))
     if k:
         step = len(narration) / k
-        for j in range(k):
-            narration[int(j * step)]["materialScene"] = True
+        anchors = [narration[int(j * step)] for j in range(k)]
+        for it in anchors:
+            it["materialScene"] = True
+        # One material shot may run under consecutive narration chunks
+        # (a single continuous B-roll shot, not material reuse). The
+        # library's unique+dynamic cap is 18 shots; a ~20-min weekly has
+        # ~124 narration chunks, so single-chunk shots cover only ~15%
+        # and fail the 35% coverage gate by construction (2026-12-28
+        # run 52170699457). Span only as far as coverage requires,
+        # max 3 chunks (~18s) per shot; daily-length scripts span 1.
+        import math as _math
+        span = min(3, _math.ceil(_math.ceil(0.35 * len(narration)) / k))
+        if span > 1:
+            pos = {id(it): i for i, it in enumerate(items)}
+            anchor_ids = {id(it) for it in anchors}
+            for anchor in anchors:
+                i = pos[id(anchor)]
+                for nxt in items[i + 1:i + span]:
+                    if (nxt["speaker"] not in ("cat", "dog")
+                            or nxt.get("type") == "cta"
+                            or id(nxt) in anchor_ids
+                            or nxt.get("materialShotOf")):
+                        break
+                    nxt["materialShotOf"] = anchor["id"]
     title = cache.get("video_title") or cache.get("ai_title") or ""
     shorts = []
     hook = [it for it in items if it["speaker"] in ("cat", "dog")][:3]

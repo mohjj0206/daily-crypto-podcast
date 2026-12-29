@@ -1,0 +1,534 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_investment_fake_news_bull360",
+ "category": "fake_investment",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "「龔明鑫推薦AI投資」是假新聞！250美元50天翻10倍假投資詐騙",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "政府和部長不會在新聞裡推薦你投資平台",
+ "description": "社群流傳「TVBS直播爆醜聞：部長節目現場失控發飆」文章，說部長推薦AI投資網站，投入250美元、50天回本10倍？先停，這是仿冒媒體的假新聞，後面接假投資平台。\n\n一句判別：政府和部長不會在新聞裡推薦你投資平台。\n\n本集用真實截圖拆解：假新聞網址、合成衝突圖、250美元誘餌與倒數計時、網站註冊不到一個月、多國監管點名Bull360高風險，怎麼查證、已入金止血SOP。\n\n查證：自己開官方新聞網站搜尋標題；查平台註冊資訊與監管警告；165反詐騙專線。\n\n來源：台灣事實查核中心報告4389（2026-11-09）https://tfc-taiwan.org.tw/fact-check-reports/fake-political-talk-show-media-investment-scam/\n\n#防詐騙 #假投資 #假新聞 #165",
+ "tags": [
+  "防詐騙",
+  "假投資",
+  "假新聞",
+  "Bull360",
+  "AI投資",
+  "165",
+  "投資詐騙"
+ ],
+ "dedupe_keywords": [
+  "Bull360"
+ ],
+ "shorts_headline": "龔明鑫推薦投資？假的",
+ "shorts_title": "龔明鑫推薦AI投資、250美元翻10倍？是假投資詐騙 #Shorts",
+ "shorts_desc": "部長在節目推薦投資網站，250美元50天翻10倍？先停，整篇是假新聞。政府和部長不會在新聞裡推薦你投資平台。完整拆解看主片，轉給爸媽。\n#防詐騙 #假投資 #Shorts",
+ "thumbnail_lines": [
+  "龔明鑫推薦投資？",
+  "250美元翻10倍？",
+  "假冒聯合新聞網"
+ ],
+ "thumbnail_pill": "政府不會推薦投資",
+ "thumbnail_shot": "shot3",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": false,
+ "bg_keywords": [
+  "phone",
+  "office",
+  "city",
+  "computer",
+  "street",
+  "laptop"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "4389-2.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/11/4389-2.jpg",
+   "source": "台灣事實查核中心報告4389社群流傳訊息截圖",
+   "boxes": [
+    [
+     0.015,
+     0.102,
+     0.42,
+     0.142,
+     "轉載TVBS直播爆醜聞"
+    ],
+    [
+     0.702,
+     0.325,
+     0.958,
+     0.405,
+     "部長節目現場失控發飆標題"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "4389-3.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/11/4389-3.jpg",
+   "source": "台灣事實查核中心報告4389網傳虛構截圖",
+   "boxes": [
+    [
+     0.125,
+     0.082,
+     0.202,
+     0.104,
+     "relunivo.com假新聞網址"
+    ],
+    [
+     0.03,
+     0.125,
+     0.285,
+     0.208,
+     "TVBS直播爆醜聞標題"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "4389-4-1.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/11/4389-4-1.jpg",
+   "source": "台灣事實查核中心報告4389網傳投資網站截圖",
+   "boxes": [
+    [
+     0.43,
+     0.245,
+     0.605,
+     0.338,
+     "首次存款只需250美元"
+    ],
+    [
+     0.365,
+     0.635,
+     0.638,
+     0.732,
+     "倒數計時催註冊"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "4389-5.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/11/4389-5.jpg",
+   "source": "台灣事實查核中心報告4389 WHOIS查詢截圖整理",
+   "boxes": [
+    [
+     0.52,
+     0.105,
+     0.888,
+     0.178,
+     "註冊時間不到一個月"
+    ],
+    [
+     0.085,
+     0.543,
+     0.305,
+     0.576,
+     "Creation Date 2026-10-14"
+    ]
+   ],
+   "masks": []
+  },
+  "shot5": {
+   "file": "4389-6.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/11/4389-6.jpg",
+   "source": "台灣事實查核中心報告4389多國監管名單截圖整理",
+   "boxes": [
+    [
+     0.04,
+     0.645,
+     0.308,
+     0.798,
+     "Bull360未授權名單"
+    ],
+    [
+     0.695,
+     0.045,
+     0.942,
+     0.118,
+     "高風險平台"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "台灣事實查核中心報告4389（2026-11-09）",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/fake-political-talk-show-media-investment-scam/"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "部長在節目推薦投資？",
+   "text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。最近社群流傳一篇文章，標題寫部長在節目現場失控發飆，還推薦一個投資網站。先停，這整篇是假新聞，後面接的是假投資詐騙。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot1",
+   "headline": "假新聞長這樣",
+   "text": "畫面這張是真實截圖，左邊是社群轉載的文章，右邊是仿冒新聞網站的頁面，標題都寫電視直播爆醜聞、部長節目現場失控發飆。做得像新聞，不代表是新聞。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "30 秒先看三個紅旗",
+   "text": "第一，標題用醜聞和失控製造衝突，讓你想點進去。第二，內容把部長、主持人寫成吵架，吵到最後推薦投資。第三，文章最後把你導向投資網站註冊入金。三個一起出現，先當詐騙處理。",
+   "steps": [
+    "醜聞失控標題吸睛",
+    "名人吵架推薦投資",
+    "導向網站註冊入金"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "吵架是劇本，入金是目的",
+   "text": "我吐槽一句：節目裡吵得再兇，錢包也不會自己變厚。對方要的不是你看熱鬧，是你看完熱鬧，順手把錢匯進去。衝突只是包裝，入金才是目的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "先把這一句記下來：政府和部長不會在新聞裡推薦你投資平台。只要文章寫部長推薦、名人保證賺錢，先停，不要註冊、不要入金。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查核中心收到數十次通報",
+   "text": "台灣事實查核中心說，光是兩天內就收到數十次民眾通報。電視台和經濟部都已聲明否認，節目存檔也查不到這個片段，更沒有兩位來賓同場的紀錄。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "假新聞的固定公式",
+   "text": "公式是這樣：先仿冒媒體版面，再虛構名人衝突，最後推薦投資網站。換成別的名人、別的節目，公式都一樣。學會看公式，換個主角你也認得。",
+   "steps": [
+    "仿冒媒體版面",
+    "虛構名人衝突",
+    "推薦投資網站"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "破綻一：網址不是新聞網",
+   "text": "這張真實截圖左上角看清楚，網址不是聯合新聞網的官方網址，頁面卻掛著聯合新聞網的標誌。紅框框的就是假網址。看新聞先看網址，不要只看標誌。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "破綻二：打架圖是合成的",
+   "text": "第二個破綻，文章裡的衝突圖片是虛構合成的。查核中心以圖搜圖發現，這個傳言十月中就流傳過，當時還配了一張兩人打架的生成圖片。照片越戲劇化，越要查證。",
+   "steps": [
+    "衝突圖片是合成",
+    "十月中就流傳過",
+    "戲劇化更要查證"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "破綻三：記者沒寫這篇",
+   "text": "第三個破綻，文章掛名的記者確實存在，但她主要寫國際新聞，也從未發表這篇文章。借真記者名字、借真媒體版面，是假新聞最常用的偽裝。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot3",
+   "headline": "破綻四：250 美元的誘餌",
+   "text": "看這張真實截圖，投資網站寫首次存款只需兩百五十美元，還有倒數計時催你註冊。網站宣稱投入兩百五十美元，五十天就能回本十倍。保證高報酬又催你快，兩個都是紅旗。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "倒數計時是話術",
+   "text": "那個三十分鐘倒數計時，時間到還會重新再計時一次。真的投資不會用倒數逼你入金。催你快一點的，通常是怕你冷靜下來查證。",
+   "steps": [
+    "倒數歸零重新計時",
+    "真投資不催入金",
+    "催快是怕你查證"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot4",
+   "headline": "破綻五：網站才註冊不到一個月",
+   "text": "這張是查核中心整理的查詢截圖。這個投資網站十月中才註冊，期限只有一年，註冊人資訊完全沒公開。一個號稱能幫你賺十倍的平台，連自己是誰都不敢寫。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "註冊完，導向另一個平台",
+   "text": "查核記者用假資料註冊後發現，認證信把人導向另一個叫 Bull360 的投資交易平台，宣稱入金就能拿到獨家市場分析。前面是假新聞，後面是假平台，整條鏈設計好的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot5",
+   "headline": "多國監管都點名高風險",
+   "text": "這張整理圖裡有馬來西亞和日本監管機關的名單截圖。Bull360 已被馬來西亞、日本、荷蘭等金融監管單位點名是高風險平台，日本還指出它沒有營運註冊許可。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "出金才是真正的陷阱",
+   "text": "以太喵，我問你，入金容易出金難，這叫什麼？這叫只進不出的撲滿，還是別人家的撲滿。專家說這類網站共通點就是無法提款，要你先繳稅、補保證金、付解凍費，一次一次再騙。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "整條鏈一次看懂",
+   "text": "整條鏈是這樣：假新聞吸引你，名人衝突降低戒心，投資網站催你註冊入金，最後導向高風險平台，出金時再用各種理由拖延。每一步都讓你來不及想，所以第一步就要停。",
+   "steps": [
+    "假新聞吸引點擊",
+    "網站催註冊入金",
+    "出金拖延再收費"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "政府不會推薦投資",
+   "text": "經濟部已經強調，政府不會透過網路新聞或社群平台推薦投資訊息。只要看到政府推薦、部長保證這幾個字，直接把文章關掉，不用往下看。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "政府和部長不會在新聞裡推薦你投資平台。這一句記住，標題寫得再聳動、圖片吵得再兇，都不用跟它糾纏，先停就好。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證方法一：看網址",
+   "text": "怎麼查證？不要點文章裡的投資連結，先看新聞網址是不是官方的。版面可以仿冒，網址對不上就是假的。自己開官方新聞網站搜尋標題，查不到就是假新聞。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "查證方法二：查平台資格",
+   "text": "投資平台先查三件事：有沒有公開註冊人資訊、網站註冊多久、有沒有被監管機關點名。查不到公司、網站又新、還被多國警告，錢就不要放進去。",
+   "steps": [
+    "查註冊人資訊",
+    "查網站註冊時間",
+    "查監管警告名單"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證方法三：撥 165",
+   "text": "再不確定，撥一六五反詐騙專線問，或上台灣事實查核中心搜尋關鍵字。重點是自己查，不要問文章裡的客服，那只會問回詐騙集團手上。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "日常自保三件事",
+   "text": "日常自保三件事：第一，名人推薦投資先查證。第二，保證高報酬、倒數催入金直接拒絕。第三，把這一集轉給爸媽和有在投資的家人，他們最容易被假新聞打動。",
+   "steps": [
+    "名人推薦先查證",
+    "保證高報酬拒絕",
+    "轉給爸媽和家人"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱一下，陪你拆詐騙",
+   "text": "如果你想每週收到這種拆解，順手訂閱幣圈報報。我們不只講幣圈，也陪你把最新詐騙手法一集一集拆清楚，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼不能先註冊看看？",
+   "text": "有人會問，我先註冊、不入金不行嗎？問題是對方拿到你的信箱和資料，後面就會用客服、老師的身分一步一步帶你入金。查證要走自己開的門，不要走對方給的門。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "一句話，長輩記得住",
+   "text": "長輩記不住整集，記得住一句話就夠了：政府不會推薦投資平台。慌張的時候不用想太多，看到部長推薦四個字，先停、先打電話問家人，或直接撥一六五。",
+   "steps": [
+    "看到推薦先停",
+    "打電話問家人",
+    "或直接撥 165"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "真的投資不會這樣賣",
+   "text": "真的投資平台不會靠假新聞招客，不會用倒數計時催你，更不會保證五十天翻十倍。只要對方開口保證獲利，不管他掛誰的名字，先結束對話。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "看到假新聞的正確動作",
+   "text": "看到這種文章，正確動作只有三步：停，不點投資連結。查，自己搜尋官方新聞和查核中心。刪，確認是假的就檢舉。不要留言跟對方吵，吵贏了也不會真的賺錢。",
+   "steps": [
+    "停：不點投資連結",
+    "查：搜尋官方與查核",
+    "刪：檢舉假新聞"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "已經註冊了怎麼辦？",
+   "text": "如果你已經註冊、給了信箱或電話，先不要慌，也不要再往下操作。真正危險的是入金和給信用卡資料。先停在這裡，截圖保留頁面，再撥一六五詢問。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "已經入金：立刻止血",
+   "text": "已經入金，第一件事撥一六五，第二件報警，第三件聯絡你的銀行或信用卡公司，說明疑似詐騙，請求協助處理。不要再付任何解凍費或稅金，那是第二次詐騙。",
+   "steps": [
+    "撥 165 通報",
+    "報警保留證據",
+    "聯絡銀行處理"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "給了卡號密碼怎麼辦？",
+   "text": "如果你給了信用卡資料或密碼，立刻打給銀行要求停卡換卡，改掉所有相關密碼，檢查交易紀錄。不要用原密碼到處試，先把帳戶守住，再處理其他事。",
+   "steps": [
+    "打銀行停卡換卡",
+    "改掉相關密碼",
+    "檢查交易紀錄"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "被騙了不要自責",
+   "text": "真的被騙，先處理錢，再處理心情。假新聞做得跟真的一樣，連記者名字都是真的，手法就是設計來騙認真生活的人。你不是笨，你是被專業的騙子盯上。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血 SOP 總整理",
+   "text": "止血 SOP 總整理：撥一六五、報警、聯絡銀行、保留截圖。文章、網站網址、匯款紀錄全部存好，報警和銀行處理時都用得到。一步一步來，不要慌，也不要刪證據。",
+   "steps": [
+    "撥 165＋報警",
+    "聯絡銀行處理",
+    "保留全部截圖"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後再記一次：政府和部長不會在新聞裡推薦你投資平台。收到詐騙不用慌，先判別真偽再行動。把這句話記住，就是最好的防詐。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "保留證據怎麼做？",
+   "text": "保留證據怎麼做？假新聞文章、投資網站網址、註冊信件、匯款時間和金額，全部截圖存好。打銀行和報警時把時間講清楚，處理會快很多。證據是你把錢追回來的工具。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我們下一集見",
+   "text": "這一集就到這裡。如果你也看過部長推薦投資的文章，留言告訴我們，我們幫大家一起避雷。訂閱幣圈報報，轉給爸媽看，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "部長在節目推薦投資網站，兩百五十美元五十天翻十倍？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，整篇是假新聞。政府和部長不會在新聞裡推薦你投資平台。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不點假連結，自己查官方新聞，有疑問撥一六五。完整拆解在主片。"
+  }
+ ],
+ "impersonated_subjects": [
+  "龔明鑫",
+  "聯合新聞網"
+ ]
+}

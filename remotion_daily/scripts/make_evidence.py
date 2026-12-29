@@ -5,7 +5,7 @@ Program output supports, never replaces, watching/listening to the whole
 cut. Shorts/thumbnail land in out/evidence/ because the fixed workflow
 artifact step only uploads daily.mp4 + out/evidence/ + azure_usage.jsonl.
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,8 +53,21 @@ def main() -> int:
     # Thumbnail (1280x720) when the generator script is present
     thumb = Path(__file__).parent / "make_thumbnail.py"
     if thumb.exists() and meta.get("title"):
+        # Thumbnail packaging: short conflict title + big verified number.
+        # Never repeat the full video title (series/date already in pill).
+        tt = re.sub(r"\s*[（(]\d{4}年\d{1,2}月\d{1,2}日[）)]\s*$", "", meta["title"])
+        tt = re.sub(r"(每日晨報|幣圈週報)\s*$", "", tt).strip()
+        num = ""
+        m = re.search(r"(BTC|比特幣)?\s*(跌|漲)?\s*(\d+(?:\.\d+)?%)", tt)
+        if m:
+            num = ((m.group(1) or "") + ("-" if m.group(2) == "跌" else "+" if m.group(2) == "漲" else "") + m.group(3)).strip()
+        if len(tt) > 24 and "？" in tt:
+            head = tt.split("！")[0]
+            tail = tt.rsplit("？", 1)[0].split("！")[-1]
+            tail = re.sub(r"^(BTC|比特幣)(跌|漲)\d+(?:\.\d+)?%", "", tail)
+            tt = (head + "！" + tail + "？") if tail and tail != head else head + "！"
         r = subprocess.run([sys.executable, str(thumb),
-                            "--title", meta["title"],
+                            "--title", tt, "--number", num,
                             "--date", meta.get("date", ""),
                             "--series", meta.get("seriesLabel", ""),
                             "--out", str(out / "thumbnail-1280x720.jpg")],

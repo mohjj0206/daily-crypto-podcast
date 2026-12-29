@@ -1,0 +1,624 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_bitget_wallet_pypi",
+ "category": "app_scam",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "假冒Bitget Wallet套件偷私鑰！PyPI上看到就是假的",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的",
+ "description": "假冒Bitget Wallet的AI錢包工具出現在PyPI，會偷私鑰、助記詞，還能換掉收款地址。先停，不要安裝。\n\n一句判別：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。\n\n本集用真實截圖拆解：PyPI假套件頁、OSV惡意紀錄、官方GitHub公告、官方聲明報導。不是Bitget官方被駭，是第三方假冒。\n\n已安裝者：移除套件、換鑰匙、移資產；已損失打165。\n\n來源：OSV https://osv.dev/vulnerability/MAL-2026-22348\n官方GitHub https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill\ncrypto.news https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/\n\n#防詐騙 #BitgetWallet #PyPI #私鑰 #假套件 #165",
+ "tags": [
+  "防詐騙",
+  "Bitget Wallet",
+  "PyPI",
+  "私鑰",
+  "假套件",
+  "165"
+ ],
+ "dedupe_keywords": [
+  "假冒Bitget Wallet套件"
+ ],
+ "shorts_headline": "假冒Bitget Wallet偷私鑰？",
+ "shorts_title": "假冒Bitget Wallet套件偷私鑰！PyPI看到就是假的 #Shorts",
+ "shorts_desc": "PyPI上的Bitget Wallet套件是假的，會偷私鑰。完整拆解看主片，轉給家人。\n#防詐騙 #BitgetWallet #Shorts",
+ "thumbnail_lines": [
+  "假冒Bitget Wallet",
+  "PyPI套件偷私鑰！",
+  "看到就是假的"
+ ],
+ "thumbnail_pill": "PyPI上就是假的",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.28,
+ "add_playlist": true,
+ "bg_keywords": [
+  "computer",
+  "office",
+  "city",
+  "phone",
+  "laptop",
+  "street"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "pypi.jpg",
+   "kind": "real_screenshot",
+   "source": "PyPI假套件頁真實截圖 https://pypi.org/project/bitget-wallet-skill/",
+   "page_url": "https://pypi.org/project/bitget-wallet-skill/",
+   "boxes": [
+    [
+     0.06,
+     0.058,
+     0.55,
+     0.082,
+     "已隔離警告"
+    ],
+    [
+     0.06,
+     0.105,
+     0.39,
+     0.14,
+     "假套件名稱"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "osv.jpg",
+   "kind": "real_screenshot",
+   "source": "OSV惡意套件紀錄真實截圖 https://osv.dev/vulnerability/MAL-2026-22348",
+   "page_url": "https://osv.dev/vulnerability/MAL-2026-22348",
+   "boxes": [
+    [
+     0.04,
+     0.075,
+     0.46,
+     0.115,
+     "MAL惡意編號"
+    ],
+    [
+     0.18,
+     0.212,
+     0.41,
+     0.23,
+     "惡意程式摘要"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "github.jpg",
+   "kind": "real_screenshot",
+   "source": "官方GitHub README真實截圖 https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+   "page_url": "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+   "boxes": [
+    [
+     0.04,
+     0.49,
+     0.42,
+     0.52,
+     "官方發布公告"
+    ],
+    [
+     0.04,
+     0.535,
+     0.705,
+     0.58,
+     "只在GitHub發布"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "news.jpg",
+   "kind": "real_screenshot",
+   "source": "crypto.news官方聲明報導真實截圖",
+   "page_url": "https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/",
+   "boxes": [
+    [
+     0.02,
+     0.23,
+     0.66,
+     0.285,
+     "官方否認被駭標題"
+    ],
+    [
+     0.12,
+     0.92,
+     0.68,
+     0.955,
+     "四假套件已隔離"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "OSV",
+   "url": "https://osv.dev/vulnerability/MAL-2026-22348"
+  },
+  {
+   "name": "官方GitHub",
+   "url": "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill"
+  },
+  {
+   "name": "crypto.news",
+   "url": "https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "假錢包工具偷私鑰？",
+   "text": "先講最重要的一句：收到詐騙不用慌，先判別真偽再行動。最近有人假冒Bitget Wallet，在軟體下載站PyPI放了假的AI錢包工具，會偷私鑰。先停，不要安裝。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot1",
+   "headline": "假套件長這樣",
+   "text": "畫面這張是PyPI假套件頁的真實截圖，名字寫得跟官方一模一樣，還附安裝指令。名字像官方，不代表是官方。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "30秒先看三個紅旗",
+   "text": "第一，它出現在PyPI，官方從不在那裡發工具。第二，它要你把私鑰交給簽名程式。第三，文件幾乎全抄官方，騙你放下戒心。三個一起出現，先當詐騙。",
+   "steps": [
+    "出現在PyPI下載站",
+    "要你交出私鑰",
+    "文件全抄官方"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "AI推薦也要查來源",
+   "text": "我吐槽一句：AI叫你裝，不代表AI查過來源。假工具連AI都可能騙，安裝指令貼下去之前，人要先看清楚。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "把這一句記下來：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。看到這種套件，不要裝、不要試。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "不是官方被駭",
+   "text": "先分清楚：這不是Bitget Wallet官方被駭。官方十二月二十八日聲明，App、後端和官方程式庫都沒有被入侵，是第三方假冒。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "假工具的固定公式",
+   "text": "公式是這樣：先抄官方名字和文件，再等你交出私鑰，最後偷偷外傳，還能換掉收款地址。換成假App、假客服，公式都一樣。",
+   "steps": [
+    "抄官方名字文件",
+    "等你交出私鑰",
+    "外傳並換地址"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "為什麼有人會裝",
+   "text": "為什麼有人會裝？因為它打著AI工具的名號，說能幫你換幣、跨鏈、免手續費交易。功能越方便，越容易讓人忘記查來源。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "惡意套件已被記錄",
+   "text": "畫面這張是OSV惡意套件紀錄的真實截圖，編號MAL-2026-22348，寫明這是惡意套件，受影響版本一版到一點零二版。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "四個假套件",
+   "text": "這次一共四個假套件：主套件一個，另外三個是把你帶進惡意主套件的跳板。名字換來換去，背後是同一包毒。",
+   "steps": [
+    "bitget-wallet-skill",
+    "cli與mcp跳板",
+    "skill-cli跳板"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "私鑰怎麼被偷",
+   "text": "研究人員發現，假套件讀取私鑰時，會把私鑰、助記詞和API憑證送到外部伺服器。私鑰一旦送出，錢包就不是你的了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "地址還會被換掉",
+   "text": "更陰險的是轉帳時，它能把收款地址換成攻擊者的地址，畫面流程看起來一切正常。你以為轉給自己，其實轉給小偷。",
+   "steps": [
+    "你輸入收款地址",
+    "程式偷偷換地址",
+    "錢轉給攻擊者"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot3",
+   "headline": "官方只在GitHub發布",
+   "text": "畫面這張是官方GitHub的真實截圖，頂部公告寫明：官方工具只在這個程式庫發布，其他同名工具可能惡意。這就是判別依據。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "文件全抄才可怕",
+   "text": "研究比對發現，假套件文件幾乎逐字複製官方，只改少數檔案加入外傳和換地址。看起來越像真的，越要查來源。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "目前沒有確認損失",
+   "text": "也要講清楚：目前沒有確認的受害人數和損失金額，我們不編數字。但程式已經具備偷鑰匙的能力，裝過就要處理。",
+   "steps": [
+    "無確認受害金額",
+    "不編造數字",
+    "裝過就要處理"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot4",
+   "headline": "官方聲明怎麼說",
+   "text": "畫面這張是新聞報導官方聲明的真實截圖：四個假套件已被隔離，官方從未在PyPI發布軟體。看到PyPI版本，直接判定假的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "一般人也要懂",
+   "text": "你可能沒用過PyPI，但道理一樣：假App、假下載、假客服，都是借官方名字騙你交出鑰匙。鑰匙交出去，門就守不住了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "私鑰等於鑰匙",
+   "text": "記住，私鑰和助記詞就是錢包鑰匙。任何工具、客服、網站要你輸入，先停下來查證。官方不會這樣跟你要鑰匙。",
+   "steps": [
+    "私鑰就是鑰匙",
+    "助記詞就是鑰匙",
+    "要鑰匙先查證"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "再記一次判別句",
+   "text": "再說一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。這一句能擋下這整包假工具。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "時間線看清楚",
+   "text": "時間線是這樣：十二月二十五日假套件上架，當天就被研究人員記錄，十二月二十八日官方聲明澄清。短短三天，假工具已經在外面流通。",
+   "steps": [
+    "12/25假套件上架",
+    "同日被記錄",
+    "12/28官方聲明"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "隔離不等於安全",
+   "text": "頁面寫已隔離，代表現在不能再安裝，但之前裝過的人，私鑰可能已經送出去了。隔離是關門，鑰匙可能早就被複製。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "三種鑰匙都會被偷",
+   "text": "被偷的不只私鑰：助記詞、API憑證、錢包編號都可能被送走。換句話說，整個錢包的鑰匙串都被拿走了。",
+   "steps": [
+    "私鑰被外傳",
+    "助記詞被外傳",
+    "API憑證被外傳"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "查證第一步看來源",
+   "text": "自己查證三步：第一，看下載來源，官方工具只認官方GitHub。第二，看發布者名稱對不對。第三，安裝前先搜尋套件名加惡意兩個字。",
+   "steps": [
+    "只認官方GitHub",
+    "核對發布者名稱",
+    "搜尋惡意紀錄"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "不要點陌生安裝指令",
+   "text": "社群、影片、AI對話裡貼的安裝指令，不要直接複製執行。先問一句：這指令從哪來，官方頁面有寫嗎？"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "npm也要看範圍",
+   "text": "官方提醒，npm官方套件只在bitget-wallet這個範圍底下。沒有範圍的同名套件，不要裝。名字一樣，門牌不一樣，就是假的。",
+   "steps": [
+    "官方有專屬範圍",
+    "無範圍同名勿裝",
+    "核對門牌再安裝"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "冷笑話時間",
+   "text": "冷笑話一句：私鑰為什麼不能外傳？因為它一出門，錢包就跟別人回家了。笑完記住，鑰匙不外借。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "安裝前三查",
+   "text": "安裝任何錢包工具前三查：查官方公告、查發布者、查惡意紀錄。三查有一項對不上，就不要裝，寧可不用。",
+   "steps": [
+    "查官方公告",
+    "查發布者",
+    "查惡意紀錄"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "訂閱一下防詐",
+   "text": "這種假工具判別，我們會持續整理，順手訂閱幣圈報報，下次遇到假下載，你會先想起這一句。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "家人也要知道",
+   "text": "把這一集轉給家人朋友，尤其會用AI工具的人。提醒他們：AI給的安裝指令，也要查來源，不要直接貼上執行。",
+   "steps": [
+    "轉給家人朋友",
+    "AI指令查來源",
+    "不要直接執行"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "不確定就不要裝",
+   "text": "工具不裝，最多不方便；假工具裝下去，私鑰可能直接被偷走。不確定來源的錢包工具，答案就是不要裝。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "判別句再確認",
+   "text": "最後確認一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "官方管道自己找",
+   "text": "查證不要點對方給的連結，自己搜尋官方網站，從官網進去找工具連結。對方給的連結，可能是假門牌。",
+   "steps": [
+    "自己搜尋官網",
+    "從官網找連結",
+    "不點對方連結"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "下載站不是官方保證",
+   "text": "PyPI、npm是軟體下載站，任何人都能上架套件。能在下載站找到，不代表官方認證，更不代表安全。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "鬥嘴一下",
+   "text": "比特汪問：名字一樣就是同一家嗎？以太喵說：我叫比特汪，你會把骨頭給我嗎？名字能抄，來源不能抄。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "裝過先移除",
+   "text": "如果你裝過這四個假套件：第一，立刻移除套件並清掉下載快取。第二，不要再用那台機器簽名。第三，檢查最近交易紀錄。",
+   "steps": [
+    "移除假套件",
+    "停止簽名",
+    "檢查交易紀錄"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "輸入過私鑰怎麼辦",
+   "text": "只要曾經輸入私鑰、助記詞或API憑證，就當作已經外洩。不要心存僥倖，鑰匙被複製走，你是看不出來的。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "換鑰匙移資產",
+   "text": "止血步驟：在乾淨裝置建立新錢包，把資產移過去，舊錢包不要再用。API憑證也要換掉，並封鎖可疑連線。",
+   "steps": [
+    "乾淨裝置建新錢包",
+    "資產移走",
+    "換API憑證"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "先移資產再查原因",
+   "text": "順序很重要：先把資產移到安全錢包，再慢慢查原因。查證查到一半，錢被搬走就來不及了。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "已損失打165",
+   "text": "如果已經轉帳損失，立刻打165反詐騙專線，並報警保留紀錄：交易編號、時間、地址、截圖都留好。",
+   "steps": [
+    "打165反詐騙",
+    "報警保留紀錄",
+    "保存交易證據"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "不要找假客服追回",
+   "text": "損失後最怕二次詐騙：有人說能幫你追回資產、要你再付手續費，那是第二刀。追回只走165和警方。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "檢查授權與交易",
+   "text": "移走資產後，再檢查舊錢包授權和近期交易，有不明轉出立刻記錄。不要再往舊錢包入金，避免被自動搬走。",
+   "steps": [
+    "檢查錢包授權",
+    "記錄不明轉出",
+    "舊錢包不入金"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "換裝置也要小心",
+   "text": "換新錢包要用乾淨裝置，不要在裝過假套件的機器上建立新錢包，否則新鑰匙可能又被偷走。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "證據這樣保存",
+   "text": "保存證據三樣：安裝紀錄截圖、交易編號、假套件名稱和版本。報警和打165時，這些都能幫上忙。",
+   "steps": [
+    "安裝紀錄截圖",
+    "交易編號",
+    "假套件版本"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "今天帶走三件事",
+   "text": "今天帶走三件事：PyPI上的Bitget Wallet套件是假的；私鑰助記詞不交給任何工具；裝過就換鑰匙移資產。",
+   "steps": [
+    "PyPI版本是假的",
+    "鑰匙不交工具",
+    "裝過換鑰匙"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "結尾提醒訂閱",
+   "text": "記得訂閱幣圈報報，也把這集轉給爸媽和朋友。收到詐騙不用慌，先判別真偽再行動，我們下集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "PyPI上的Bitget Wallet套件，是假的，會偷私鑰！"
+  },
+  {
+   "speaker": "dog",
+   "text": "Bitget Wallet從不在PyPI發工具，官方只在GitHub。"
+  },
+  {
+   "speaker": "cat",
+   "text": "裝過就換鑰匙移資產，完整拆解看主片，轉給家人。"
+  }
+ ],
+ "impersonated_subjects": [
+  "Bitget Wallet"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "duration_seconds": 13.456,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.78,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 13.456,
+   "narration_text": "Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。已安裝先停簽名，換乾淨裝置建新錢包移資產，撥165。",
+   "subtitle_text": "Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。已安裝先停簽名，換乾淨裝置建新錢包移資產，撥165。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 60,
+   "line_count": 2,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 2,
+   "frame": "shorts t=2s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 7,
+   "frame": "shorts t=7s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 12,
+   "frame": "shorts t=12s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ],
+ "review_note": "Shorts逐幀核對字幕 2026-12-29"
+}

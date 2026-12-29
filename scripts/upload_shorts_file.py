@@ -20,6 +20,14 @@ def _subtitle_gate_check(privacy_status):
     from media.subtitle_gate import subtitle_gate_reasons
     evidence = None
     path = os.environ.get("SUBTITLE_EVIDENCE_PATH")
+    if not path:
+        # build_shorts_grok 把 subtitle_evidence.json 寫在成片旁；
+        # workflow 未傳 SUBTITLE_EVIDENCE_PATH 時自動找同目錄證據。
+        sibling = os.path.join(
+            os.path.dirname(os.environ.get("SHORTS_PATH") or ""),
+            "subtitle_evidence.json")
+        if os.path.isfile(sibling):
+            path = sibling
     if path:
         try:
             with open(path, encoding="utf-8") as handle:
@@ -36,11 +44,26 @@ def _subtitle_gate_check(privacy_status):
           "公開前必須補字幕證據）：" + "；".join(reasons))
 
 
+def _freshness_gate_check(privacy_status):
+    # 生產載體新鮮度（2026-12-29 下午審計）：舊集分支落後 main
+    # 245 commit、字幕覆蓋閘門不在分支上仍公開。公開 fail-closed。
+    from media.production_freshness import head_freshness_reasons
+    reasons, checked = head_freshness_reasons()
+    if not reasons:
+        print(f"[Freshness Gate] checked={checked} behind_ok=True")
+        return
+    if str(privacy_status or "").strip().lower() == "public":
+        raise RuntimeError("[Freshness Gate] " + "；".join(reasons))
+    print("[Freshness Gate] 載體分支落後 main（不公開放行，"
+          "公開前先合併 main）：" + "；".join(reasons))
+
+
 def main():
     path = os.environ["SHORTS_PATH"]
     title = os.environ["SHORTS_TITLE"]
     description = os.environ.get("SHORTS_DESCRIPTION") or ""
     privacy_status = youtube_uploader.env_privacy_status()
+    _freshness_gate_check(privacy_status)
     _subtitle_gate_check(privacy_status)
     youtube = youtube_uploader.build_youtube_client()
     video_id = youtube_uploader._insert_video(

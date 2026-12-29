@@ -83,9 +83,20 @@ def main():
             print("created playlist", playlist_id)
 
         def list_items():
-            return youtube.playlistItems().list(
-                part="snippet", playlistId=playlist_id, maxResults=50
-            ).execute().get("items", [])
+            # A just-created playlist can 404 on playlistItems for a few
+            # seconds (eventual consistency, 2026-12-28 weekly playlist).
+            import time
+            from googleapiclient.errors import HttpError
+            for attempt in range(7):
+                try:
+                    return youtube.playlistItems().list(
+                        part="snippet", playlistId=playlist_id, maxResults=50
+                    ).execute().get("items", [])
+                except HttpError as exc:
+                    if exc.resp.status != 404 or attempt == 6:
+                        raise
+                    time.sleep(5)
+            return []
 
         if not any(i["snippet"]["resourceId"]["videoId"] == cfg["video_id"]
                    for i in list_items()):
