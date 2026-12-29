@@ -26,7 +26,7 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          if [ -f shorts_build/facestealer-2026-12-26-evening/audio/L7.wav ]; then echo 'reuse committed Azure audio'; exit 0; fi
+          if [ -f shorts_build/facestealer-2026-12-26-evening/audio/L12.wav ]; then echo 'reuse committed Azure audio'; exit 0; fi
           python - <<'PY'
           import json, os, subprocess
           ep=json.load(open('shorts_build/facestealer-2026-12-26-evening/episode.json',encoding='utf-8'))
@@ -37,7 +37,7 @@ jobs:
           subprocess.run(['python','scripts/azure_tts_lines.py'],env=env,check=True)
           PY
           mkdir -p shorts_build/facestealer-2026-12-26-evening/audio
-          for i in 0 1 2 3 4 5 6 7; do
+          for i in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
             cp "qishan_tts_out/v${i}.mp3" "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.mp3"
             ffmpeg -y -v error -i "qishan_tts_out/v${i}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/facestealer-2026-12-26-evening/audio/L${i}.wav"
           done
