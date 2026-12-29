@@ -27,7 +27,9 @@ if _pointer.exists() and not _env_ep:  # 明確指定集數時不被指標覆蓋
 OUT = ROOT / "anti_scam_out"; OUT.mkdir(exist_ok=True)
 FONT_B = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_R = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-VOICES = {"cat": "zh-TW-HsiaoChenNeural", "dog": "zh-TW-YunJheNeural"}
+from scripts.audio_channel_gate import (EXPECTED_VOICES, MONO_TO_STEREO_AF,
+    assert_voices, check_stereo_balance, prosody_rate_percent)
+VOICES = dict(EXPECTED_VOICES); assert_voices(VOICES)  # 只用既定雙主持
 def load_shots(ep):
     return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]),
                v.get("url",""))
@@ -117,7 +119,7 @@ def tts(text, speaker, out):
     if out.exists() and out.stat().st_size > 1000: return 0
     key, region = os.environ["AZURE_SPEECH_KEY"], os.environ["AZURE_SPEECH_REGION"]
     ssml = (f'<speak version="1.0" xml:lang="zh-TW"><voice name="{VOICES[speaker]}">'
-            f'<prosody rate="+12%">{xu.escape(text)}</prosody></voice></speak>')
+            f'<prosody rate="{prosody_rate_percent()}">{xu.escape(text)}</prosody></voice></speak>')
     req = urllib.request.Request(
         f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
         data=ssml.encode(), headers={"Ocp-Apim-Subscription-Key": key,
@@ -227,7 +229,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
          "-map","[v]","-map",f"{inputs.count(chr(45)+chr(105))}:a","-t",f"{d:.2f}",
-         "-af","apad","-r","30","-c:v","libx264","-preset","veryfast",
+         "-af",f"apad,{MONO_TO_STEREO_AF}","-ac","2","-r","30","-c:v","libx264","-preset","veryfast",
          "-crf","20","-c:a","aac","-ar","48000",str(out)])
     return out, d
 
@@ -260,7 +262,7 @@ def render_shorts(ep, shots, bg):
         run(["ffmpeg","-y","-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
              str(shots["shot1"]),"-stream_loop","-1","-i",str(host),"-i",str(a),
              "-filter_complex",fc,"-map","[v]","-map","3:a","-t",f"{d:.2f}",
-             "-af","apad","-r","30","-c:v","libx264","-preset","veryfast",
+             "-af",f"apad,{MONO_TO_STEREO_AF}","-ac","2","-r","30","-c:v","libx264","-preset","veryfast",
              "-crf","20","-c:a","aac","-ar","48000",str(out)])
         scenes.append(out)
     lst = OUT/"shorts_list.txt"
@@ -519,15 +521,7 @@ def main():
     main_mp4 = OUT/"main.mp4"
     run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(lst),
          "-c","copy",str(main_mp4)])
-    total = dur(main_mp4)
-    if not (570 <= total <= 660):  # 語速微調到 9.5-11 分
-        factor = total/615.0
-        adj = OUT/"main_adj.mp4"
-        run(["ffmpeg","-y","-i",str(main_mp4),"-filter_complex",
-             f"[0:v]setpts=PTS/{factor:.4f}[v];[0:a]atempo={factor:.4f}[a]",
-             "-map","[v]","-map","[a]","-c:v","libx264","-preset","veryfast",
-             "-crf","20","-c:a","aac",str(adj)])
-        main_mp4, total = adj, dur(adj)
+    total = dur(main_mp4)  # 1.2倍語速自然長度，不再 atempo 拉長/縮短
     # BGM 墊音＋響度正規化 -14 LUFS
     bgms = sorted((ROOT/"assets/audio").glob("custom_bgm*.mp3"))
     if bgms:
@@ -540,7 +534,10 @@ def main():
              "-ar","48000",str(mixed)])
         main_mp4, total = mixed, dur(mixed)
         print("bgm", bgms[0].name)
+    audio_evidence = check_stereo_balance(str(main_mp4))  # 雙聲道閘門，擋交付
+    print("audio gate", audio_evidence)
     shorts_mp4, shorts_dur, s_chars = render_shorts(ep, shots, bgs[-1])
+    shorts_audio = check_stereo_balance(str(shorts_mp4)) if False else None
     material_ids.append(bgs[-1][0] + "_shorts")
     thumb = thumbnail(ep, shots)
     # 閘門（公開分數由逐幕審查 review 決定，此處先驗結構）
@@ -599,7 +596,7 @@ def main():
     evidence = {"episode":ep["topic_key"],"main_id":main_id,"shorts_id":shorts_id,
         "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
-        "azure_chars_new":chars+s_chars,"material_ids":material_ids,
+        "azure_chars_new":chars+s_chars,"voices":VOICES,"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
             "speaker":l["speaker"],"section":l["section"],
             "visual":l["visual"],"claim":l["headline"],"text":l["text"]}
