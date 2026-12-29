@@ -4,7 +4,9 @@
 → Azure TTS 雙主持 → 場景組裝（動態素材庫/主播庫，帳本14天冷卻）
 → anti_scam_rules 閘門 → 上傳 unlisted＋播放清單＋引流 Shorts
 → 逐幕證據清單/逐10秒截圖 → 狀態寫回（供逐幕審查後公開階段）。
-公開階段：review 檔（自評>=90＋逐幕證據）存在時才把主片/Shorts 轉公開。
+公開階段：review 檔（自評>=90＋逐幕證據）存在、且主片/Shorts
+各自字幕證據通過 subtitle_gate（scripts/anti_scam_publish_gate.py，
+fail-closed）時，才把主片/Shorts 轉公開。
 """
 from __future__ import annotations
 import json, os, re, subprocess, sys, urllib.request, xml.sax.saxutils as xu
@@ -432,6 +434,19 @@ def main():
         review = json.loads(review_p.read_text("utf-8"))
         assert review["self_score"] >= 90, "自評未達90不得公開"
         assert review.get("version") == state.get("version"), "review版本與成品不符，擋公開"
+        # 字幕閘門（Mo 2026-12-25；2026-12-29 早上審計補洞）：翻
+        # public 與公開上傳同標準，主片/Shorts 各自須字幕證據通過
+        # subtitle_gate，缺證據 fail-closed 擋下維持 unlisted。
+        # 證據來源見 scripts/anti_scam_publish_gate.py。
+        from scripts.anti_scam_publish_gate import (
+            anti_scam_subtitle_gate_reasons)
+        subtitle_reasons = anti_scam_subtitle_gate_reasons(
+            review, EP_DIR, ROOT, state.get("main_id"),
+            state.get("shorts_id"))
+        if subtitle_reasons:
+            raise RuntimeError(
+                "[Subtitle Gate] 防詐騙翻公開字幕閘門擋下（維持 "
+                "unlisted）：" + "；".join(subtitle_reasons))
         yt = yt_client()
         for vid in [state["main_id"], state["shorts_id"]]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
