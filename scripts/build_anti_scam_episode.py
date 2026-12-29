@@ -14,12 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-EP_DIR = ROOT / os.environ.get("ANTI_SCAM_EP_DIR","assets/anti_scam/cathay_2026-12-28")
+_env_ep = os.environ.get("ANTI_SCAM_EP_DIR")
+EP_DIR = ROOT / (_env_ep or "assets/anti_scam/cathay_2026-12-28")
 # active_episode 指標：GitHub App 無 workflow 檔權限，既有 workflow 的
 # ANTI_SCAM_EP_DIR 固定指向舊集；指標檔存在時以指標為準，讓既有
 # workflow 能建最新一集（state/rebuild 版本閘門防重複上傳）。
 _pointer = ROOT / "assets/anti_scam/active_episode.txt"
-if _pointer.exists():
+if _pointer.exists() and not _env_ep:  # 明確指定集數時不被指標覆蓋
     _target = _pointer.read_text("utf-8").strip()
     if _target:
         EP_DIR = ROOT / _target
