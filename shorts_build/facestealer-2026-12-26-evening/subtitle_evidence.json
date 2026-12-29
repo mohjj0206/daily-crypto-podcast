@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 71.19,
+  "duration_seconds": 57.16,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "借貸協議要自己賠壞帳了！Aave通過拿出三萬九千六百三十九顆以太幣，約六千三百萬美元，補以太坊市場的洞。",
-      "subtitle_text": "借貸協議自己賠壞帳？39,639顆ETH、約6,300萬美元",
+      "narration_text": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
+      "subtitle_text": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 8.621208333333332,
+      "end_seconds": 4.3798125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "洞是今年四月挖的：攻擊者利用Kelp跨鏈橋，釋出十一萬六千五百顆沒有資產支撐的rsETH，拿去抵押借走真錢。",
-      "subtitle_text": "洞是今年四月被挖的假抵押品借走真錢",
+      "narration_text": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
+      "subtitle_text": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 8.621208333333332,
-      "end_seconds": 17.127812499999997,
+      "start_seconds": 4.3798125,
+      "end_seconds": 8.7513125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "這一賠，金庫從約九千四百萬美元剩約三千一百萬，其中約二千五百萬是穩定幣；貓的罐罐預算直接少一大截。",
-      "subtitle_text": "金庫從約九千四百萬剩約三千一百萬貓的罐罐預算直接少一大截",
+      "narration_text": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
+      "subtitle_text": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 17.127812499999997,
-      "end_seconds": 25.321979166666665,
+      "start_seconds": 8.7513125,
+      "end_seconds": 13.258770833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "投票有百分之九十九點一八贊成。錢從既有金庫出，不賣AAVE、也不借錢，而且明說自願、只賠這一次。",
-      "subtitle_text": "投票有百分之九十九點一八贊成不賣AAVE、也不借錢，只賠這一次",
+      "narration_text": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
+      "subtitle_text": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 25.321979166666665,
-      "end_seconds": 34.0608125,
+      "start_seconds": 13.258770833333333,
+      "end_seconds": 17.6493125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "它今年到十二月十四日營運盈餘約三千七百九十萬美元，所以主張金庫能靠收入慢慢補回來，不是賠完就關門。",
-      "subtitle_text": "今年營運盈餘約3,790萬美元金庫還能靠收入補",
+      "narration_text": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
+      "subtitle_text": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 34.0608125,
-      "end_seconds": 42.135437499999995,
+      "start_seconds": 17.6493125,
+      "end_seconds": 21.7900625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -91,12 +91,12 @@
     },
     {
       "scene": "s6",
-      "narration_text": "但通過不等於清完：以太坊還等Aave Labs技術提案，Arbitrum另外二萬九千八百三十五顆WETH缺口，也不在這次範圍。",
-      "subtitle_text": "通過不等於清完Arbitrum還有29,835 WETH",
+      "narration_text": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
+      "subtitle_text": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 42.135437499999995,
-      "end_seconds": 50.7633125,
+      "start_seconds": 21.7900625,
+      "end_seconds": 25.79804166666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "重點是，借貸利息不是保險；別的協議和跨鏈橋出事，也會燒到池子。我們還是現貨分批、不開槓桿，利息再香也先看風險。",
-      "subtitle_text": "利息不是保險跨鏈橋出事也會燒到你",
+      "narration_text": "準備約十九個月，從二零二五年五月就開始小額測試。",
+      "subtitle_text": "準備約十九個月，從二零二五年五月就開始小額測試。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 50.7633125,
-      "end_seconds": 60.99239583333333,
+      "start_seconds": 25.79804166666667,
+      "end_seconds": 29.7841875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -125,12 +125,97 @@
     },
     {
       "scene": "s8",
-      "narration_text": "你覺得協議該自己賠，還是存款人自己扛？你最想喵講哪個DeFi風險？留言點題，每天兩則拆解，訂閱跟上，晚上見！",
-      "subtitle_text": "協議該不該自己賠？留言點題，訂閱跟上",
+      "narration_text": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
+      "subtitle_text": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 60.99239583333333,
-      "end_seconds": 71.18752083333334,
+      "start_seconds": 29.7841875,
+      "end_seconds": 34.7914375,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s9",
+      "narration_text": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
+      "subtitle_text": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 34.7914375,
+      "end_seconds": 38.706375,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s10",
+      "narration_text": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
+      "subtitle_text": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 38.706375,
+      "end_seconds": 43.304,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s11",
+      "narration_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "subtitle_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 43.304,
+      "end_seconds": 47.331270833333335,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s12",
+      "narration_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "subtitle_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 47.331270833333335,
+      "end_seconds": 51.83747916666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 2
+    },
+    {
+      "scene": "s13",
+      "narration_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
+      "subtitle_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 51.83747916666667,
+      "end_seconds": 57.1604375,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -145,51 +230,44 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
-    },
-    {
-      "time_seconds": 65,
-      "frame": "frames/t0065.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -199,5 +277,12 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": []
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
 }

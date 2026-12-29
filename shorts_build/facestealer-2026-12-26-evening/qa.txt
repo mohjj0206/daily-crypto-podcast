@@ -1,3 +1,4 @@
+[Freshness Gate] checked=True behind_ok=True
 {
   "timeline": [
     [
@@ -6,68 +7,108 @@
       "dual",
       "paradox_split",
       0.0,
-      8.62
+      4.38
     ],
     [
       "s2",
       "cat",
       "dual",
       "doubt_card",
-      8.62,
-      8.51
+      4.38,
+      4.37
     ],
     [
       "s3",
       "cat",
       "dual",
-      "etf_bars",
-      17.13,
-      8.19
+      "doubt_card",
+      8.75,
+      4.51
     ],
     [
       "s4",
       "cat",
       "dual",
-      "risks_panel",
-      25.32,
-      8.74
+      "paradox_split",
+      13.26,
+      4.39
     ],
     [
       "s5",
       "cat",
       "dual",
-      "alpenglow_speed",
-      34.06,
-      8.07
+      "etf_bars",
+      17.65,
+      4.14
     ],
     [
       "s6",
       "cat",
       "dual",
-      "paradox_split",
-      42.14,
-      8.63
+      "etf_bars",
+      21.79,
+      4.01
     ],
     [
       "s7",
       "cat",
       "dual",
       "risks_panel",
-      50.76,
-      10.23
+      25.8,
+      3.99
     ],
     [
       "s8",
       "cat",
       "dual",
+      "alpenglow_speed",
+      29.78,
+      5.01
+    ],
+    [
+      "s9",
+      "cat",
+      "dual",
+      "alpenglow_speed",
+      34.79,
+      3.91
+    ],
+    [
+      "s10",
+      "cat",
+      "dual",
+      "paradox_split",
+      38.71,
+      4.6
+    ],
+    [
+      "s11",
+      "cat",
+      "dual",
+      "risks_panel",
+      43.3,
+      4.03
+    ],
+    [
+      "s12",
+      "cat",
+      "dual",
+      "risks_panel",
+      47.33,
+      4.51
+    ],
+    [
+      "s13",
+      "cat",
+      "dual",
       "cta_ep02",
-      60.99,
-      10.2
+      51.84,
+      5.32
     ]
   ],
   "qa": {
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
-    "duration_sec": 71.19,
+    "duration_sec": 57.16,
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
@@ -81,7 +122,7 @@
     "duplicate_assets": 0,
     "template_source": "v4Rr5apHPCE",
     "fps_ok": true,
-    "static_frame_ratio": 0.2406,
+    "static_frame_ratio": 0.1608,
     "static_frame_ratio_max": 0.25,
     "fps_gate_ok": true,
     "fps_gate": {
@@ -90,9 +131,9 @@
       "fps": 30.0,
       "required_fps": 30,
       "fps_ok": true,
-      "static_frame_ratio": 0.2406,
-      "static_frames": 513,
-      "diff_frames": 2132,
+      "static_frame_ratio": 0.1608,
+      "static_frames": 275,
+      "diff_frames": 1710,
       "static_ratio_max": 0.25,
       "static_diff_threshold": 0.05,
       "reference_static_ratio": 0.17,
@@ -100,16 +141,16 @@
       "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
     },
     "unique_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/ethlogo.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/thinking.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/happy.jpg"
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/laugh.jpg"
     ],
     "unique_sol_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/ethlogo.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/thinking.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/happy.jpg"
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/laugh.jpg"
     ],
     "vtuber_clips_used": [
       "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
@@ -122,8 +163,7 @@
       "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
     ]
   }
 }
