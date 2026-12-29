@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'assets/anti_scam/fake_investment_redo_2026-12-29/episode.json'
-      - 'assets/anti_scam/fake_investment_redo_2026-12-29/rebuild.json'
+      - 'assets/anti_scam/line_fake_verify_redo_2026-12-30/episode.json'
+      - 'assets/anti_scam/line_fake_verify_redo_2026-12-30/rebuild.json'
       - 'scripts/capture_anti_scam_shots.py'
       - '.github/workflows/anti_scam_bitget.yml'
 concurrency:
@@ -38,7 +38,7 @@ jobs:
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-          ANTI_SCAM_EP_DIR: assets/anti_scam/fake_investment_redo_2026-12-29
+          ANTI_SCAM_EP_DIR: assets/anti_scam/line_fake_verify_redo_2026-12-30
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -49,7 +49,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: anti-scam-fake-investment-redo-preview-${{ github.run_id }}
+          name: anti-scam-line-fake-verify-redo-preview-${{ github.run_id }}
           path: |
             anti_scam_out/main*.mp4
             anti_scam_out/shorts.mp4
@@ -57,7 +57,7 @@ jobs:
             anti_scam_out/evidence.json
             anti_scam_out/frame_*.jpg
             anti_scam_out/*_annotated.png
-            assets/anti_scam/fake_investment_redo_2026-12-29/shots/
+            assets/anti_scam/line_fake_verify_redo_2026-12-30/shots/
             anti_scam_build.log
           retention-days: 14
       - name: Publish preview release for strict review
@@ -68,10 +68,10 @@ jobs:
         run: |
           if [ -f anti_scam_out/main.mp4 ] || [ -f anti_scam_out/main_adj.mp4 ]; then
             MAIN=$(ls anti_scam_out/main_adj.mp4 anti_scam_out/main.mp4 anti_scam_out/main_mixed.mp4 2>/dev/null | head -1)
-            gh release create "anti-scam-fake-investment-redo-${{ github.run_id }}" \
+            gh release create "anti-scam-line-fake-verify-redo-${{ github.run_id }}" \
               "$MAIN" anti_scam_out/shorts.mp4 anti_scam_out/thumbnail.jpg \
               anti_scam_out/evidence.json \
-              --title "防詐騙宣導 假投資重做集 逐幕審查預覽 ${{ github.run_id }}" \
+              --title "防詐騙宣導 LINE假驗證重做集 逐幕審查預覽 ${{ github.run_id }}" \
               --notes "unlisted 預覽，逐幕審查用" || echo "release create failed"
           fi
       - name: Commit state and ledgers back
@@ -81,9 +81,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add assets/anti_scam/fake_investment_redo_2026-12-29/state.json \
+          git add assets/anti_scam/line_fake_verify_redo_2026-12-30/state.json \
                   assets/material_usage_ledger.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(anti-scam): 假投資重做集狀態與素材帳本寫回"
+            git commit -m "chore(anti-scam): LINE假驗證重做集狀態與素材帳本寫回"
             git push
           fi

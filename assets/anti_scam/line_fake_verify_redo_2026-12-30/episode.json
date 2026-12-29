@@ -1,0 +1,644 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "line_fake_verify_redo_20261230",
+ "category": "line_account_scam",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "假冒LINE驗證關不掉，身分證字號先別填！官方說這是假的",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "LINE不會跳出關不掉的畫面要你填身分證字號",
+ "description": "手機突然跳出「LINE帳號驗證」畫面，關不掉，還要填身分證字號、姓名、出生年月日和手機號碼？先停，LINE官方直接說：這個是假的。\n\n一句判別：LINE不會跳出關不掉的畫面要你填身分證字號。\n\n本集用真實截圖拆解假驗證畫面：為什麼關不掉、身分證字號有多危險、真的帳號設定異動長什麼樣、怎麼自己查證、已經填了的止血步驟（含165）。\n\n查證：自己開啟LINE進「設定＞我的帳號」確認，不要點陌生連結；有疑問撥165反詐騙專線。\n\n來源：LINE TODAY（鏡週刊）https://today.line.me/tw/v3/article/ZajmvKr\n三立新聞網 https://www.setn.com/news/1961074\n\n#防詐騙 #假冒LINE #帳號驗證 #身分證字號 #165",
+ "tags": [
+  "防詐騙",
+  "假冒LINE",
+  "LINE帳號驗證",
+  "身分證字號",
+  "165",
+  "帳號詐騙"
+ ],
+ "dedupe_keywords": [
+  "身分證字號先別填"
+ ],
+ "shorts_headline": "假冒LINE驗證？先別填",
+ "shorts_title": "LINE驗證關不掉要填身分證字號？假冒LINE詐騙 #Shorts",
+ "shorts_desc": "LINE跳出關不掉的帳號驗證，要填身分證字號？先停，官方說這是假的。LINE不會跳出關不掉的畫面要你填身分證字號。完整拆解看主片，轉給爸媽。\n#防詐騙 #假冒LINE #Shorts",
+ "thumbnail_lines": [
+  "假冒LINE驗證",
+  "關不掉？",
+  "身分證先別填"
+ ],
+ "thumbnail_pill": "LINE不會要身分證",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": false,
+ "bg_keywords": [
+  "phone",
+  "office",
+  "city",
+  "computer",
+  "street",
+  "laptop"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "line_real_full.jpg",
+   "kind": "real_screenshot",
+   "source": "民眾Threads照片經新聞轉載之真實截圖全圖（個資已實心遮罩），來源LINE TODAY/三立新聞",
+   "boxes": [
+    [
+     0.238,
+     0.182,
+     0.663,
+     0.248,
+     "LINE帳號驗證標題"
+    ],
+    [
+     0.237,
+     0.392,
+     0.677,
+     0.5,
+     "身分證字號標籤與欄位"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "line_real_top.jpg",
+   "kind": "real_screenshot",
+   "source": "同一真實截圖上半部放大（個資已實心遮罩）",
+   "boxes": [
+    [
+     0.198,
+     0.18,
+     0.826,
+     0.298,
+     "LINE帳號驗證標題"
+    ],
+    [
+     0.21,
+     0.618,
+     0.548,
+     0.692,
+     "身分證字號標籤"
+    ],
+    [
+     0.199,
+     0.82,
+     0.852,
+     0.892,
+     "英文字母須為大寫共10碼"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "line_real_bottom.jpg",
+   "kind": "real_screenshot",
+   "source": "同一真實截圖下半部放大（個資已實心遮罩）",
+   "boxes": [
+    [
+     0.17,
+     0.25,
+     0.86,
+     0.486,
+     "出生年月日標籤與欄位"
+    ],
+    [
+     0.155,
+     0.717,
+     0.465,
+     0.803,
+     "手機號碼標籤"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "LINE TODAY（鏡週刊）長輩LINE突遭強制驗證關不掉",
+   "url": "https://today.line.me/tw/v3/article/ZajmvKr"
+  },
+  {
+   "name": "三立新聞網 LINE詐騙又升級",
+   "url": "https://www.setn.com/news/1961074"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "LINE跳驗證關不掉？先停",
+   "text": "收到詐騙不用慌，先判別真偽再行動。最近有網友分享，家中長輩的手機突然跳出LINE帳號驗證畫面，關也關不掉，還要填身分證字號。先講結論，這是假的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "官方直接說：這是假的",
+   "text": "我先吐槽，正規驗證會讓你慢慢來，詐騙才把門鎖起來。LINE官方看到這張截圖，直接回應，這個是假的，還提醒不要輸入密碼和驗證碼。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "三個紅旗一起出現",
+   "text": "紅旗有三個。第一，畫面無法正常退出，只能強制關機。第二，一開口就要身分證字號、姓名和生日。第三，只用維護帳號安全催你馬上填。三個一起出現，先當詐騙。",
+   "steps": [
+    "畫面關不掉",
+    "要身分證字號",
+    "催你馬上填"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "記住這一句就夠了，LINE不會跳出關不掉的畫面要你填身分證字號。看到這種畫面，不用研究，先停，不要填。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "長輩被嚇到只能強制關機",
+   "text": "新聞說，長輩遇到這個畫面無法退出，最後只能強制關機，LINE重新下載也解決不了。家人上網求救，才發現很多人一眼就看出是假的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "假驗證的固定公式",
+   "text": "公式很固定，先仿冒綠色官方版面，再用帳號安全嚇你，最後收走整包個資。換成銀行或電商，公式都一樣，認公式比認標誌重要。",
+   "steps": [
+    "仿冒官方版面",
+    "帳號安全嚇你",
+    "收走整包個資"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "註冊都沒用身分證",
+   "text": "網友一句話點破，註冊LINE都沒有用身分證字號了，現在是要驗什麼？這句話很直白，但就是判別關鍵，官方沒收過的資料，不會突然來收。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "綠色版面誰都能做",
+   "text": "比特汪補一刀，綠色底加LINE字樣，誰都做得出來。判斷真假不能看顏色，要看它跟你要什麼。要身分證字號的，顏色再像都是假的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "慌張是對方的工具",
+   "text": "對方最想要你慌。畫面關不掉、怕帳號不見，你就來不及查證，順手把資料填完。防詐第一步不是填得快，是先停十秒。",
+   "steps": [
+    "怕帳號不見",
+    "來不及查證",
+    "先停十秒"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "先看它跟你要什麼",
+   "text": "判斷一個畫面是不是詐騙，有個簡單方法，先看它跟你要什麼。如果一開口就是身分證字號這種最敏感的個資，不管標誌多像，先當詐騙處理。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "破綻一：標題仿官方",
+   "text": "看這張真實截圖上半部，紅框一是LINE帳號驗證標題，綠色版面做得很像。紅框二是身分證字號欄位，這才是真正的破綻。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "身分證字號有多危險",
+   "text": "身分證字號加上姓名、生日、手機，就是一整包個資。對方可以冒名申辦、猜密碼，甚至假冒你跟家人借錢。這不是填表格，是交鑰匙。",
+   "steps": [
+    "冒名申辦",
+    "猜你的密碼",
+    "假冒你借錢"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼專挑LINE下手",
+   "text": "因為LINE是大家每天用的工具，帳號被鎖的恐慌最強。對方賭你怕聯絡不到家人，來不及查證就先填。越急著要你填，越要先停。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot3",
+   "headline": "破綻二：生日手機全要",
+   "text": "這張真實截圖下半部，紅框一是出生年月日欄位，紅框二是手機號碼。姓名、生日、手機一個都不少，範例號碼我們已經遮罩。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "填了會發生什麼事",
+   "text": "填下去可能三件事。第一，個資被拿去冒名開戶或申辦門號。第二，詐騙集團用你的資料取信家人。第三，帳號被接管，再向好友借錢。",
+   "steps": [
+    "冒名開戶",
+    "取信家人",
+    "帳號被接管"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "關不掉不是手機壞掉",
+   "text": "再想想，畫面關不掉是設計，不是故障。正規通知會讓你關閉、讓你慢慢確認。把你鎖在畫面裡的，就是怕你離開去查證。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "官方提醒比對細節",
+   "text": "LINE官方提醒，看到可疑介面，先不要輸入密碼、驗證碼或其他敏感個資。還要交叉比對標誌、字型、排版和用詞，有疑慮就停止操作。",
+   "steps": [
+    "不輸入密碼",
+    "比對字型排版",
+    "有疑慮先停"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "可能誤裝了惡意程式",
+   "text": "有網友懷疑，長輩可能誤點廣告，下載了偽裝成文件閱讀器的惡意程式，才跳出這種畫面。這是網友的推測，但提醒我們，來路不明的程式不要裝。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "再念一次，LINE不會跳出關不掉的畫面要你填身分證字號。版面再像、理由再正當，都不用糾纏，先停就好。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "冷笑話：我的錢包關很緊",
+   "text": "說個冷笑話，詐騙畫面關不掉，我的錢包倒是關得很緊。笑歸笑，記住原則，要身分證的畫面，先停再說。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "真異動跟假畫面不一樣",
+   "text": "要注意，LINE近期確實有帳號設定異動，但跟這個假畫面完全不同。只有用臉書連動的部分用戶，要在今年底前完成電話號碼設定。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "真設定自己進去看",
+   "text": "真的要設定，自己開啟LINE，進設定裡的我的帳號確認，不要透過陌生連結操作。自己開的門才算數，對方給的門不要走。",
+   "steps": [
+    "自己開LINE",
+    "設定我的帳號",
+    "不點陌生連結"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "沒操作卻要認證最可疑",
+   "text": "官方也說，真正需要帳號移動或登入認證時，才會依操作流程收到提醒。如果你什麼都沒做，卻突然被要求認證，務必提高警覺。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "整條鏈看懂就斷鏈",
+   "text": "整條鏈是這樣，假畫面嚇你，收整包個資，再冒名詐騙或接管帳號。每一環都靠你慌張配合，你在第一環停下來，整條鏈就斷了。",
+   "steps": [
+    "假畫面嚇你",
+    "收整包個資",
+    "冒名或接管"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給爸媽先講一句",
+   "text": "這種畫面最容易嚇到長輩，怕LINE不能用就趕快填。請把這集轉給爸媽，先教他們一句，要身分證的畫面，先打電話問家人。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "範例號碼也是話術",
+   "text": "截圖裡欄位還寫著範例格式，教你英文字母要大寫、共十碼。寫得越仔細，越像真的，這正是話術。仔細不代表官方，仔細只代表對方很認真騙你。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證一：先離開畫面",
+   "text": "查證第一步，先離開假畫面。關不掉就強制重新開機，不要在畫面上亂點。離開之後先不要急著登入，先查官方消息。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "停查問三步驟",
+   "text": "停，不要填任何欄位。查，自己打開LINE官方程式看帳號狀態。問，有疑問撥一六五反詐騙專線確認。三步做完，再決定下一步。",
+   "steps": [
+    "停：不填資料",
+    "查：自己開官方",
+    "問：撥一六五"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "不要點畫面上的按鈕",
+   "text": "假畫面上的按鈕和連結都不要點，點了可能下載惡意程式，或被導向更多假頁面。要查就自己找官方，不要照對方給的路走。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "安卓手機這樣清",
+   "text": "新聞建議，安卓手機可以進安全模式，檢查最近安裝的程式，把不明或可疑的程式移除。不確定怎麼處理，尋求專業人員協助，不要下載不明清除工具。",
+   "steps": [
+    "進安全模式",
+    "移除可疑程式",
+    "不下載清除工具"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "鬥嘴：誰的手機比較乖",
+   "text": "以太喵說我的手機很乖，從不跳假驗證。我說那是因為你根本不亂點廣告。笑歸笑，不亂點、不亂裝，就是最便宜的防護。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "平常先做好防護",
+   "text": "平常先把帳號安全設定做好，綁定手機和信箱，開啟雙重驗證。不要安裝來路不明的程式，不要點陌生連結。防護先做好，詐騙就難下手。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "家人約定一個暗號",
+   "text": "跟家人約定一個暗號，遇到借錢或緊急求助先問暗號。詐騙集團拿到個資後，最愛假冒家人。暗號對不上，一律先掛電話查證。",
+   "steps": [
+    "約定家人暗號",
+    "借錢先問暗號",
+    "對不上先掛斷"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱陪你拆詐騙",
+   "text": "想定期收到這種拆解，順手訂閱幣圈報報。我們陪你把最新詐騙手法一集一集拆清楚，讓家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "長輩記一句就好",
+   "text": "長輩記不住整集，記一句就夠，LINE不會要你填身分證字號。看到這種畫面，先停，打電話問家人，或直接撥一六五。",
+   "steps": [
+    "記一句就好",
+    "先停不填",
+    "問家人撥一六五"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "通報幫助下一個人",
+   "text": "把假畫面截圖通報一六五和LINE官方，能幫助下一個人。你的通報可能讓別人少被騙一次，這也是防詐騙的一部分。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "正確動作三步",
+   "text": "看到關不掉的驗證畫面，動作只有三步。強制重新開機，不填任何資料，撥一六五通報。順序不要亂，先離開畫面，再查證通報。",
+   "steps": [
+    "強制重新開機",
+    "不填任何資料",
+    "撥一六五通報"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "陪爸媽查一次",
+   "text": "看到長輩遇到這種畫面，先不要笑他，陪他一起查官方、看帳號狀態。陪查一次，下次他就知道先停下來問人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證不要怕麻煩",
+   "text": "查證其實不麻煩，強制重新開機、自己開官方程式、撥一六五，三分鐘就夠。被騙一次的代價，可能是冒名申辦和好幾個月的處理。三分鐘換安心，怎麼算都划算。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "手機設定幫你擋",
+   "text": "日常也可以先設防。陌生連結不要點，廣告先查證，重要帳號密碼不要共用，開啟雙重驗證。這些小設定平常沒感覺，出事時就是你的防火牆。",
+   "steps": [
+    "陌生連結不點",
+    "密碼不要共用",
+    "開啟雙重驗證"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "已經填了怎麼辦",
+   "text": "如果你已經填了身分證字號、生日和手機，先不要自責，馬上止血。時間越快，損失越小。接下來照步驟一步一步做。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "止血第一步",
+   "text": "立刻撥一六五通報，說明填了哪些資料。再到派出所報警，保留截圖和時間紀錄。通報越早，越有機會攔截冒名申辦。",
+   "steps": [
+    "撥一六五通報",
+    "到派出所報警",
+    "保留截圖紀錄"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "止血第二步",
+   "text": "聯絡銀行和電信公司，說明個資可能外洩，請他們加強驗證、留意冒名申辦。改掉重要帳號密碼，開啟雙重驗證，檢查交易紀錄。",
+   "steps": [
+    "聯絡銀行電信",
+    "加強身分驗證",
+    "改密碼開雙重"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "檢查帳號有沒有被接管",
+   "text": "檢查LINE和其他帳號的登入紀錄，有陌生裝置就登出並改密碼。通知家人朋友，說你的個資可能外洩，遇到借錢訊息先打電話確認。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "手機也要清乾淨",
+   "text": "如果懷疑誤裝惡意程式，進安全模式移除最近安裝的可疑程式。不確定就找專業人員，不要自己亂下載清除工具，越清越糟。",
+   "steps": [
+    "安全模式檢查",
+    "移除可疑程式",
+    "找專業人員"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "被騙不要自責",
+   "text": "真的填了，先處理帳戶，再處理心情。假畫面做得跟真的一樣，連官方都出面警告。你不是笨，是被專業騙子盯上。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血總整理",
+   "text": "止血總整理，撥一六五、報警、聯絡銀行和電信、改密碼、通知家人。把這幾步存下來，遇到事情照著做，不用慌。",
+   "steps": [
+    "撥一六五報警",
+    "聯絡銀行電信",
+    "改密碼通知家人"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後記一次，LINE不會跳出關不掉的畫面要你填身分證字號。收到詐騙不用慌，先判別真偽再行動。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "家人填了先陪他",
+   "text": "如果家人已經填了，先陪他處理，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先撥一六五、聯絡銀行，情緒等帳戶守住再說。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "時間就是帳戶安全",
+   "text": "止血為什麼要快？因為個資一旦被拿去冒名申辦，處理起來又慢又麻煩。越早通報一六五、銀行和電信，攔截機會越大。發現不對勁，不要等明天，現在就打。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給家人一起防",
+   "text": "請把這集轉給爸媽和家人，尤其是怕LINE被鎖的長輩。多一個人知道，就少一個人被騙。順手訂閱幣圈報報，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "LINE跳出關不掉的帳號驗證，要填身分證字號？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，官方說這是假的。LINE不會跳出關不掉的畫面要你填身分證字號。"
+  },
+  {
+   "speaker": "cat",
+   "text": "強制重新開機，自己查官方，有疑問撥一六五。完整拆解在主片。"
+  }
+ ],
+ "impersonated_subjects": [
+  "LINE"
+ ]
+}
