@@ -51,12 +51,29 @@ def _subtitle_gate_check(privacy_status, video_ids=()):
                 f"證據通過）{video_id}: " + "；".join(reasons))
 
 
+def _quality_gate_check(privacy_status, video_ids=()):
+    if str(privacy_status or "").strip().lower() != "public":
+        return
+    from scripts.quality_gate import quality_gate_reasons
+    env_path = os.environ.get("QUALITY_EVIDENCE_PATH")
+    for video_id in list(video_ids) or [""]:
+        evidence = _load_evidence(env_path) if env_path else None
+        if evidence is None and video_id:
+            evidence = _load_evidence(os.path.join(
+                "episodes", "quality_evidence", f"{video_id}.json"))
+        reasons = quality_gate_reasons(evidence)
+        if reasons:
+            raise RuntimeError("[Quality Gate] 90分門檻擋公開 "
+                f"{video_id}: " + ";".join(reasons))
+
+
 def main():
     ids = [v.strip() for v in str(os.environ.get("YT_VIDEO_IDS") or "").split(",") if v.strip()]
     privacy = youtube_uploader.env_privacy_status()
     if not ids:
         raise SystemExit("YT_VIDEO_IDS 為空")
     _subtitle_gate_check(privacy, ids)
+    _quality_gate_check(privacy, ids)
     youtube = youtube_uploader.build_youtube_client()
     import time
 
