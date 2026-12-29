@@ -12,7 +12,7 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "impact",
-      "display": "40.9萬美元重複用\n估計捲走約8,760萬美元",
+      "display": "四十點九萬美元重複用，\n估計捲走約八千七百六十萬美元！",
       "panel": {
         "left": {
           "heading": "BitOK估計本金",
@@ -30,7 +30,7 @@
           "countup_suffix": " 倍"
         }
       },
-      "tts": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！Coinbase聖誕節的假入金攻擊，BitOK說本金被用了又用。",
+      "tts": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -41,36 +41,94 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "錢進來又被拿回去\n系統卻記成入金成功",
+      "display": "Coinbase聖誕節假入金攻擊，\nBitOK十二月二十八日公布調查。",
       "panel": {
-        "heading": "假入金怎麼騙過系統？",
+        "heading": "這是什麼攻擊？",
         "items": [
           {
-            "tag": "第一步",
-            "desc": "Solana上的USDC送進入金地址"
+            "tag": "聖誕節",
+            "desc": "Coinbase入金處理漏洞"
           },
           {
-            "tag": "第二步",
-            "desc": "幾乎同時把同一筆USDC拿回"
+            "tag": "12月28日",
+            "desc": "BitOK公布調查估計"
           },
           {
-            "tag": "第三步",
-            "desc": "系統仍記成功，再提領真錢"
+            "tag": "官方未確認",
+            "desc": "8,760萬美元是估計"
           }
         ]
       },
-      "tts": "手法是：Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去，系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
+      "tts": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
       "id": "s3",
       "speaker": "cat",
       "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "sfx": "warn",
+      "display": "Solana上的USDC送進入金地址，\n幾乎同時把同一筆拿回去。",
+      "panel": {
+        "heading": "假入金第一步",
+        "items": [
+          {
+            "tag": "送入",
+            "desc": "USDC進入金地址"
+          },
+          {
+            "tag": "拿回",
+            "desc": "幾乎同時取回同一筆"
+          },
+          {
+            "tag": "關鍵",
+            "desc": "錢其實沒留在Coinbase"
+          }
+        ]
+      },
+      "tts": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
+    },
+    {
+      "id": "s4",
+      "speaker": "cat",
+      "framing": "dual",
       "emotion": "roast",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "impact",
+      "display": "系統卻還記成入金成功，\n攻擊者再提領真錢、一直重複。",
+      "panel": {
+        "left": {
+          "heading": "系統紀錄",
+          "main": "入金成功",
+          "quote": "「假的也入帳」",
+          "metric_text": "至少227筆被入帳"
+        },
+        "right": {
+          "heading": "攻擊者提領",
+          "main": "真錢離開",
+          "quote": "「重複操作」",
+          "countup_prefix": "估計 ",
+          "countup_value": 8760,
+          "countup_decimals": 0,
+          "countup_suffix": " 萬美元"
+        }
+      },
+      "tts": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
+    },
+    {
+      "id": "s5",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "至少227筆假入金被入帳\n約98%在35分鐘內離開",
+      "display": "至少二百二十七筆假入金被入帳，\n主攻擊約六十六分鐘。",
       "panel": {
         "badge_text": "BitOK 12月28日報告（估計）",
         "bars": [
@@ -92,18 +150,51 @@
           }
         ]
       },
-      "tts": "BitOK說至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘，約百分之九十八的估計損失，在三十五分鐘內就離開Coinbase。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
+      "tts": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
-      "id": "s4",
+      "id": "s6",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "etf_bars",
+      "asset": null,
+      "sfx": "tick",
+      "display": "約百分之九十八的估計損失，\n三十五分鐘內就離開了。",
+      "panel": {
+        "badge_text": "錢跑得比貓追罐罐還快",
+        "bars": [
+          {
+            "label": "35分鐘內離開約",
+            "value": 98,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": " %",
+            "bar_fraction": 0.98
+          },
+          {
+            "label": "估計損失",
+            "value": 8760,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": " 萬美元",
+            "bar_fraction": 0.6
+          }
+        ]
+      },
+      "tts": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
+    },
+    {
+      "id": "s7",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
       "asset": "assets/photos_collected/keyboard.jpg",
       "sfx": "chime",
-      "display": "準備了約19個月\n340次小測試、至少57個帳號",
+      "display": "準備約十九個月，\n從二零二五年五月就開始小額測試。",
       "panel": {
         "heading": "不是臨時起意",
         "items": [
@@ -129,23 +220,51 @@
           }
         ]
       },
-      "tts": "更嚇人的是準備約十九個月：從二零二五年五月開始三百四十次小測試，至少五十七個Coinbase帳號，十二月還有約一百五十次疑似預演。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
+      "tts": "準備約十九個月，從二零二五年五月就開始小額測試。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
-      "id": "s5",
+      "id": "s8",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
       "visual": "alpenglow_speed",
       "asset": "assets/thumb_expressions/shocked.jpg",
       "sfx": "whoosh",
-      "display": "其他交易所也被測試\n沒有證據顯示得手",
+      "display": "三百四十次測試、至少五十七個帳號，\n十二月約一百五十次預演。",
+      "panel": {
+        "badge_text": "BitOK追蹤（2025年5月起）",
+        "top": {
+          "label": "小額測試",
+          "value_text": "340 次",
+          "bar_fraction": 0.85
+        },
+        "bottom": {
+          "label": "有關聯帳號",
+          "from_value": 57,
+          "to_value": 57,
+          "unit": " 個（至少）",
+          "bar_fraction": 0.4
+        },
+        "footnote": "12月約150次疑似預演"
+      },
+      "tts": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
+    },
+    {
+      "id": "s9",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "alpenglow_speed",
+      "asset": null,
+      "sfx": "whoosh",
+      "display": "其他交易所也被測試，\n但沒有證據顯示其他平台得手。",
       "panel": {
         "badge_text": "被測試不代表有同一漏洞",
         "top": {
-          "label": "BitOK看到測試的平台",
-          "value_text": "Kraken、KuCoin等5家＋Cobo",
+          "label": "被測試平台",
+          "value_text": "Kraken、KuCoin等＋Cobo",
           "bar_fraction": 0.6
         },
         "bottom": {
@@ -155,49 +274,49 @@
           "unit": " 家（目前）",
           "bar_fraction": 0.05
         },
-        "footnote": "Coinbase已把手法分享給Crypto ISAC與其他交易所"
+        "footnote": "Coinbase已分享手法給Crypto ISAC與其他交易所"
       },
-      "tts": "Kraken、KuCoin等平台也被測試，但BitOK沒找到其他平台得手的證據；被測試，不代表有同一個漏洞。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
+      "tts": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L8.wav"
     },
     {
-      "id": "s6",
+      "id": "s10",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
       "visual": "paradox_split",
       "asset": null,
       "sfx": "warn",
-      "display": "官方說客戶資金未受影響\n損失只說公司現金「小額」",
+      "display": "Coinbase說客戶資金未受影響、\n漏洞已修補，金額官方未確認。",
       "panel": {
         "left": {
           "heading": "Coinbase官方說法",
           "main": "客戶資金未受影響",
           "quote": "「漏洞已修補」",
-          "metric_text": "12月28日說明"
+          "metric_text": "損失只說公司現金小額"
         },
         "right": {
-          "heading": "金額還沒定案",
+          "heading": "BitOK估計",
           "main": "約8,760萬美元",
-          "quote": "「BitOK估計」",
-          "countup_prefix": "官方未確認 ",
-          "countup_value": 8760,
+          "quote": "「官方未確認」",
+          "countup_prefix": "約 ",
+          "countup_value": 214,
           "countup_decimals": 0,
-          "countup_suffix": " 萬"
+          "countup_suffix": " 倍本金"
         }
       },
-      "tts": "Coinbase說客戶資金未受影響、漏洞已修補，損失只說是公司現金小額；八千七百六十萬是BitOK估計，官方還沒確認。貓聽到小額，罐罐先抱緊。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
+      "tts": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L9.wav"
     },
     {
-      "id": "s7",
+      "id": "s11",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
       "asset": "assets/photos_collected/serverroom.jpg",
       "sfx": "warn",
-      "display": "大交易所也會出包\n別把全部身家放一處",
+      "display": "別把全部身家放一處，\n也別信要你轉去安全錢包的訊息。",
       "panel": {
         "heading": "散戶該記住什麼？",
         "items": [
@@ -213,7 +332,7 @@
           },
           {
             "num": "03",
-            "title": "警惕「安全錢包」訊息",
+            "title": "警惕「安全錢包」",
             "sub": "要你轉幣多半是詐騙"
           },
           {
@@ -223,23 +342,60 @@
           }
         ]
       },
-      "tts": "重點是，大交易所的入金確認也會出包。別把全部身家放一處，也別信要你轉去安全錢包的訊息；我們還是現貨分批、不開槓桿。",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
+      "tts": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"
     },
     {
-      "id": "s8",
+      "id": "s12",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "risks_panel",
+      "asset": null,
+      "sfx": "chime",
+      "display": "我們還是現貨分批、不開槓桿\n，罐罐分開放才不會一次全沒。",
+      "tts": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "panel": {
+        "heading": "我們的立場",
+        "items": [
+          {
+            "num": "01",
+            "title": "現貨分批",
+            "sub": "不一次全壓"
+          },
+          {
+            "num": "02",
+            "title": "不開槓桿",
+            "sub": "不借錢放大風險"
+          },
+          {
+            "num": "03",
+            "title": "分散存放",
+            "sub": "交易所＋冷錢包"
+          },
+          {
+            "num": "04",
+            "title": "罐罐分開放",
+            "sub": "貓的風險管理"
+          }
+        ]
+      },
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
+    },
+    {
+      "id": "s13",
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
       "visual": "cta_ep02",
       "asset": "assets/thumb_expressions/laugh.jpg",
       "sfx": "ding",
-      "display": "你的幣放交易所嗎？\n留言點題，訂閱跟上",
+      "display": "你的幣還全放交易所嗎？\n留言點題，訂閱跟上，明天中午見！",
       "panel": {
         "cta_text": "留言點題＋訂閱，明天中午見"
       },
-      "tts": "你的幣還全放交易所嗎？你最想喵講哪個交易所風險？留言點題，每天兩則拆解，訂閱跟上，明天中午見！",
-      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
+      "tts": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"
     }
   ]
 }
