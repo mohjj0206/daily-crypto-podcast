@@ -58,6 +58,29 @@ def _freshness_gate_check(privacy_status):
           "公開前先合併 main）：" + "；".join(reasons))
 
 
+def _quality_gate_check(privacy_status):
+    from scripts.quality_gate import quality_gate_reasons
+    evidence = None
+    path = os.environ.get("QUALITY_EVIDENCE_PATH")
+    if not path:
+        sibling = os.path.join(os.path.dirname(
+            os.environ.get("SHORTS_PATH") or ""), "quality_evidence.json")
+        if os.path.isfile(sibling):
+            path = sibling
+    if path:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                evidence = json.load(handle)
+        except (OSError, ValueError):
+            evidence = None
+    reasons = quality_gate_reasons(evidence)
+    if not reasons:
+        return
+    if str(privacy_status or "").strip().lower() == "public":
+        raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
+    print("[Quality Gate] 未達90/缺證據（不公開放行）：" + ";".join(reasons))
+
+
 def main():
     path = os.environ["SHORTS_PATH"]
     title = os.environ["SHORTS_TITLE"]
@@ -65,6 +88,7 @@ def main():
     privacy_status = youtube_uploader.env_privacy_status()
     _freshness_gate_check(privacy_status)
     _subtitle_gate_check(privacy_status)
+    _quality_gate_check(privacy_status)
     youtube = youtube_uploader.build_youtube_client()
     video_id = youtube_uploader._insert_video(
         youtube, path, title, description,
