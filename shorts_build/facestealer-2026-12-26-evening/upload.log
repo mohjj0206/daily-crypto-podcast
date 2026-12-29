@@ -1,8 +1,6 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 56, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 44, in main
-    _subtitle_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 33, in _subtitle_gate_check
-    raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
-RuntimeError: [Subtitle Gate] 字幕閘門擋公開：subtitle_narration_mismatch:scenes3:字幕與旁白對位比例 0.20 < 0.3，疑似貼錯幕／舊字幕殘留；subtitle_narration_mismatch:scenes4:字幕與旁白對位比例 0.24 < 0.3，疑似貼錯幕／舊字幕殘留
+[舊產物閘門] 引流 Shorts 產出時間 2026-12-26T13:10:00+00:00（戳記），通過。
+引流 Shorts 已上傳，YouTube 仍在處理：fadt9mQvYfQ uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：fadt9mQvYfQ uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：fadt9mQvYfQ uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: fadt9mQvYfQ
+https://youtube.com/shorts/fadt9mQvYfQ
