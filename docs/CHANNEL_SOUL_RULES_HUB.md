@@ -216,3 +216,9 @@
 - 程式閘門 scripts/anti_scam_rules.py（assert_episode_ready：四段式/核心訊息/真實截圖/遮罩/去重/長度/Shorts 連結/播放清單/CTA/90 分全檢查，擋交付擋公開），測試 tests/test_anti_scam_rules.py 進 validate。
 - 每日海巡排程 anti-scam-daily-patrol：查社群「這是詐騙嗎」貼文、新聞、165、MyGoPen、TFC；發現新手法或翻新 → 蒐集真實截圖 → 四段式製作 → 閘門＋逐幕審查 → ≥90 公開 → 寫回題材帳本；無新題材靜默不打擾 Mo。
 - 圖文解說與一句話判別（Mo 2026-12-28 補充）：圖文解說非常清楚、越仔細越好——收到簡訊慌張時判斷力下降，不能只有文字恐怖說明；標註截圖≥2、四段各至少一幕圖文逐步解說、純文字幕≤25%。每集給一句話明確判別方式（如「Apple 沒有 LINE 客服帳號」），旁白講出＋畫面大字，閘門檢查。
+
+
+## 語速1.2倍與雙聲道（Mo 2026-12-29）
+- 相關系列語速原來1.2倍，字幕依實際音檔重對齊逐幕驗證同步。
+- 只用以太喵 Azure HsiaoChen、比特汪 Azure YunJhe，程式閘門 scripts/audio_channel_gate.py。
+- 雙聲道平衡、loudnorm約-14 LUFS，閘門擋單聲道/不平衡；已發布舊片不動。
