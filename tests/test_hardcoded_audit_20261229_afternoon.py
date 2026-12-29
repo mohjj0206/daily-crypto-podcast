@@ -76,8 +76,9 @@ def test_freshness_missing_or_failed_compare_fail_closed():
     assert checked and reasons
 
 
-def test_freshness_local_no_sha_not_blocked():
+def test_freshness_local_no_sha_not_blocked(monkeypatch):
     from media.production_freshness import head_freshness_reasons
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
     reasons, checked = head_freshness_reasons("")
     assert reasons == [] and checked is False
 
