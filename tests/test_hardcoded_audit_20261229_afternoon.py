@@ -93,5 +93,6 @@ def test_production_wiring_present():
     upload = (root / "scripts/upload_shorts_file.py").read_text(
         encoding="utf-8")
     assert "_freshness_gate_check(privacy_status)" in upload
-    assert upload.index("_freshness_gate_check(privacy_status)") < \
-        upload.index("_subtitle_gate_check(privacy_status)")
+    main_body = upload[upload.index("def main():"):]
+    assert main_body.index("_freshness_gate_check(privacy_status)") < \
+        main_body.index("_subtitle_gate_check(privacy_status)")
