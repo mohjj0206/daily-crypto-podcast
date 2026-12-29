@@ -41,7 +41,7 @@
     {
       "scene": "s3",
       "narration_text": "這一賠，金庫從約九千四百萬美元剩約三千一百萬，其中約二千五百萬是穩定幣；貓的罐罐預算直接少一大截。",
-      "subtitle_text": "金庫約9,400萬美元賠完剩約3,100萬",
+      "subtitle_text": "金庫從約九千四百萬剩約三千一百萬貓的罐罐預算直接少一大截",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 17.127812499999997,
@@ -58,7 +58,7 @@
     {
       "scene": "s4",
       "narration_text": "投票有百分之九十九點一八贊成。錢從既有金庫出，不賣AAVE、也不借錢，而且明說自願、只賠這一次。",
-      "subtitle_text": "99.18%贊成通過不賣幣、不借錢來賠",
+      "subtitle_text": "投票有百分之九十九點一八贊成不賣AAVE、也不借錢，只賠這一次",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 25.321979166666665,
@@ -145,51 +145,51 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 65,
       "frame": "frames/t0065.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -199,5 +199,13 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": []
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
 }
