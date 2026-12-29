@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 77.4,
+  "duration_seconds": 71.19,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -11,7 +11,7 @@
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 9.371291666666666,
+      "end_seconds": 8.621208333333332,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -27,8 +27,8 @@
       "subtitle_text": "洞是今年四月被挖的假抵押品借走真錢",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 9.371291666666666,
-      "end_seconds": 18.628541666666663,
+      "start_seconds": 8.621208333333332,
+      "end_seconds": 17.127812499999997,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -44,8 +44,8 @@
       "subtitle_text": "金庫約9,400萬美元賠完剩約3,100萬",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 18.628541666666663,
-      "end_seconds": 27.537999999999997,
+      "start_seconds": 17.127812499999997,
+      "end_seconds": 25.321979166666665,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -61,8 +61,8 @@
       "subtitle_text": "99.18%贊成通過不賣幣、不借錢來賠",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 27.537999999999997,
-      "end_seconds": 37.035916666666665,
+      "start_seconds": 25.321979166666665,
+      "end_seconds": 34.0608125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -78,8 +78,8 @@
       "subtitle_text": "今年營運盈餘約3,790萬美元金庫還能靠收入補",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 37.035916666666665,
-      "end_seconds": 45.82383333333333,
+      "start_seconds": 34.0608125,
+      "end_seconds": 42.135437499999995,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -95,8 +95,8 @@
       "subtitle_text": "通過不等於清完Arbitrum還有29,835 WETH",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 45.82383333333333,
-      "end_seconds": 55.20847916666666,
+      "start_seconds": 42.135437499999995,
+      "end_seconds": 50.7633125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -112,8 +112,8 @@
       "subtitle_text": "利息不是保險跨鏈橋出事也會燒到你",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 55.20847916666666,
-      "end_seconds": 66.3295,
+      "start_seconds": 50.7633125,
+      "end_seconds": 60.99239583333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -129,8 +129,8 @@
       "subtitle_text": "協議該不該自己賠？留言點題，訂閱跟上",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 66.3295,
-      "end_seconds": 77.41199999999999,
+      "start_seconds": 60.99239583333333,
+      "end_seconds": 71.18752083333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -190,13 +190,6 @@
       "subtitle_visible": null,
       "subtitle_readable": null,
       "subtitle_occluded": null
-    },
-    {
-      "time_seconds": 75,
-      "frame": "frames/t0075.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -215,7 +208,6 @@
     "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
   ]
 }
