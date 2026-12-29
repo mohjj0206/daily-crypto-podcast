@@ -29,7 +29,7 @@
  ],
  "thumbnail_pill": "PyPI上就是假的",
  "thumbnail_shot": "shot1",
- "thumbnail_focus_x": 0.5,
+ "thumbnail_focus_x": 0.28,
  "add_playlist": true,
  "bg_keywords": [
   "computer",
@@ -49,7 +49,7 @@
     [
      0.06,
      0.058,
-     0.84,
+     0.55,
      0.082,
      "已隔離警告"
     ],
@@ -215,6 +215,14 @@
    ]
   },
   {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "為什麼有人會裝",
+   "text": "為什麼有人會裝？因為它打著AI工具的名號，說能幫你換幣、跨鏈、免手續費交易。功能越方便，越容易讓人忘記查來源。"
+  },
+  {
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "serious",
@@ -323,6 +331,40 @@
    "text": "再說一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。這一句能擋下這整包假工具。"
   },
   {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "時間線看清楚",
+   "text": "時間線是這樣：十二月二十五日假套件上架，當天就被研究人員記錄，十二月二十八日官方聲明澄清。短短三天，假工具已經在外面流通。",
+   "steps": [
+    "12/25假套件上架",
+    "同日被記錄",
+    "12/28官方聲明"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "隔離不等於安全",
+   "text": "頁面寫已隔離，代表現在不能再安裝，但之前裝過的人，私鑰可能已經送出去了。隔離是關門，鑰匙可能早就被複製。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "三種鑰匙都會被偷",
+   "text": "被偷的不只私鑰：助記詞、API憑證、錢包編號都可能被送走。換句話說，整個錢包的鑰匙串都被拿走了。",
+   "steps": [
+    "私鑰被外傳",
+    "助記詞被外傳",
+    "API憑證被外傳"
+   ]
+  },
+  {
    "section": "verify_and_protect",
    "speaker": "cat",
    "emotion": "serious",
@@ -415,6 +457,35 @@
    "text": "最後確認一次：Bitget Wallet從不在PyPI發工具，PyPI上的Bitget Wallet套件就是假的。"
   },
   {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "官方管道自己找",
+   "text": "查證不要點對方給的連結，自己搜尋官方網站，從官網進去找工具連結。對方給的連結，可能是假門牌。",
+   "steps": [
+    "自己搜尋官網",
+    "從官網找連結",
+    "不點對方連結"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "下載站不是官方保證",
+   "text": "PyPI、npm是軟體下載站，任何人都能上架套件。能在下載站找到，不代表官方認證，更不代表安全。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "鬥嘴一下",
+   "text": "比特汪問：名字一樣就是同一家嗎？以太喵說：我叫比特汪，你會把骨頭給我嗎？名字能抄，來源不能抄。"
+  },
+  {
    "section": "damage_control_sop",
    "speaker": "cat",
    "emotion": "serious",
@@ -476,6 +547,40 @@
    "visual": "host",
    "headline": "不要找假客服追回",
    "text": "損失後最怕二次詐騙：有人說能幫你追回資產、要你再付手續費，那是第二刀。追回只走165和警方。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "檢查授權與交易",
+   "text": "移走資產後，再檢查舊錢包授權和近期交易，有不明轉出立刻記錄。不要再往舊錢包入金，避免被自動搬走。",
+   "steps": [
+    "檢查錢包授權",
+    "記錄不明轉出",
+    "舊錢包不入金"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "換裝置也要小心",
+   "text": "換新錢包要用乾淨裝置，不要在裝過假套件的機器上建立新錢包，否則新鑰匙可能又被偷走。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "證據這樣保存",
+   "text": "保存證據三樣：安裝紀錄截圖、交易編號、假套件名稱和版本。報警和打165時，這些都能幫上忙。",
+   "steps": [
+    "安裝紀錄截圖",
+    "交易編號",
+    "假套件版本"
+   ]
   },
   {
    "section": "damage_control_sop",
