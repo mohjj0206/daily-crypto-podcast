@@ -70,7 +70,7 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "金庫約9,400萬美元\n賠完剩約3,100萬",
+      "display": "金庫從約九千四百萬剩約三千一百萬\n貓的罐罐預算直接少一大截",
       "panel": {
         "badge_text": "DAO金庫估算（不含AAVE）",
         "bars": [
@@ -103,7 +103,7 @@
       "visual": "risks_panel",
       "asset": "assets/photos_collected/ethlogo.jpg",
       "sfx": "chime",
-      "display": "99.18%贊成通過\n不賣幣、不借錢來賠",
+      "display": "投票有百分之九十九點一八贊成\n不賣AAVE、也不借錢，只賠這一次",
       "panel": {
         "heading": "賠款條件先看清楚",
         "items": [
