@@ -172,7 +172,7 @@
    "section": "red_flags",
    "speaker": "dog",
    "emotion": "serious",
-   "visual": "shot1",
+   "visual": "steps",
    "headline": "26,770點快到期？",
    "text": "畫面這張是真實截圖，新聞翻攝民眾分享的信件。標題寫帳戶積分到期通知，下面一個大數字，兩萬六千七百七十點。"
   },
@@ -316,7 +316,7 @@
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "explain",
-   "visual": "shot2",
+   "visual": "steps",
    "headline": "數字為什麼每封不一樣",
    "text": "你注意到了嗎？一封寫兩萬六千七百七十點，另一封寫五千三百四十點。數字每封都不一樣，因為它根本不是你的點數，是寫來讓你心動的。"
   },
@@ -332,7 +332,7 @@
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "shot3",
+   "visual": "steps",
    "headline": "隨便填號碼是鐵證",
    "text": "隨便捏造手機號碼也能進兌換頁，這是鐵證。真的中華電信兌換，系統要認你的門號和帳號；假網站不認人，因為它認的是你接下來要填的卡號。"
   },
