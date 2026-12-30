@@ -1,7 +1,7 @@
 {
-  "banner_label": "交易所安全深入解讀",
+  "banner_label": "ETH質押安全深入解讀",
   "channel_text": "幣圈報報｜以太喵 × 比特汪",
-  "title": "40.9萬重複用捲走8,760萬？Coinbase假入金",
+  "title": "你的ETH質押會被誤罰嗎？1月7日先停自動罰沒",
   "asset_dir": "assets/photos_collected",
   "beats": [
     {
@@ -12,25 +12,25 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "impact",
-      "display": "四十點九萬美元重複用，\n估計捲走約八千七百六十萬美元！",
+      "display": "你的ETH質押會被AI偽造簽名誤罰嗎？\n一份假證據最多波及十三萬驗證者！",
       "panel": {
         "left": {
-          "heading": "BitOK估計本金",
-          "main": "約40.9萬美元",
-          "quote": "「同一筆USDC重複用」",
-          "metric_text": "Coinbase未確認金額"
+          "heading": "一份偽造證據最多波及",
+          "main": "131,072名驗證者",
+          "quote": "「誠實的人一起被罰？」",
+          "metric_text": "EIP-8560提案數字"
         },
         "right": {
-          "heading": "估計被捲走",
-          "main": "約8,760萬美元",
-          "quote": "「約214倍」",
-          "countup_prefix": "約 ",
-          "countup_value": 214,
+          "heading": "以太坊的決定",
+          "main": "1月7日先暫停",
+          "quote": "「自動投票罰沒」",
+          "countup_prefix": "最多 ",
+          "countup_value": 131072,
           "countup_decimals": 0,
-          "countup_suffix": " 倍"
+          "countup_suffix": " 名"
         }
       },
-      "tts": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
+      "tts": "你的ETH質押會被AI偽造簽名誤罰嗎？一份假證據最多波及十三萬驗證者！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
     },
     {
@@ -41,25 +41,25 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "Coinbase聖誕節假入金攻擊，\nBitOK十二月二十八日公布調查。",
+      "display": "以太坊基金會十二月二十九日宣布，\n一月七日暫停自動投票罰沒。",
       "panel": {
-        "heading": "這是什麼攻擊？",
+        "heading": "官方宣布了什麼？",
         "items": [
           {
-            "tag": "聖誕節",
-            "desc": "Coinbase入金處理漏洞"
+            "tag": "12月29日",
+            "desc": "以太坊基金會公告"
           },
           {
-            "tag": "12月28日",
-            "desc": "BitOK公布調查估計"
+            "tag": "1月7日",
+            "desc": "台北14:27啟動暫停"
           },
           {
-            "tag": "官方未確認",
-            "desc": "8,760萬美元是估計"
+            "tag": "EIP-8560",
+            "desc": "暫時停用投票罰沒"
           }
         ]
       },
-      "tts": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
+      "tts": "以太坊基金會十二月二十九日宣布，一月七日暫停自動投票罰沒。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
     },
     {
@@ -70,87 +70,87 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "Solana上的USDC送進入金地址，\n幾乎同時把同一筆拿回去。",
+      "display": "罰沒本來是懲罰簽衝突投票的人，\n扣掉一部分質押的ETH。",
       "panel": {
-        "heading": "假入金第一步",
+        "heading": "罰沒是什麼？",
         "items": [
           {
-            "tag": "送入",
-            "desc": "USDC進入金地址"
+            "tag": "違規",
+            "desc": "簽署互相衝突的投票"
           },
           {
-            "tag": "拿回",
-            "desc": "幾乎同時取回同一筆"
+            "tag": "懲罰",
+            "desc": "扣一部分質押ETH"
           },
           {
-            "tag": "關鍵",
-            "desc": "錢其實沒留在Coinbase"
+            "tag": "目的",
+            "desc": "讓作弊變貴"
           }
         ]
       },
-      "tts": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
+      "tts": "罰沒本來是懲罰簽衝突投票的人，扣掉一部分質押的ETH。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
     },
     {
       "id": "s4",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "roast",
+      "emotion": "serious",
       "visual": "paradox_split",
       "asset": null,
       "sfx": "impact",
-      "display": "系統卻還記成入金成功，\n攻擊者再提領真錢、一直重複。",
+      "display": "驗證者用BLS簽名投票，\n很多人的簽名能合成一個。",
       "panel": {
         "left": {
-          "heading": "系統紀錄",
-          "main": "入金成功",
-          "quote": "「假的也入帳」",
-          "metric_text": "至少227筆被入帳"
+          "heading": "每個驗證者",
+          "main": "用BLS簽名投票",
+          "quote": "「確認哪個區塊有效」",
+          "metric_text": "質押ETH的人"
         },
         "right": {
-          "heading": "攻擊者提領",
-          "main": "真錢離開",
-          "quote": "「重複操作」",
-          "countup_prefix": "估計 ",
-          "countup_value": 8760,
+          "heading": "簽名可以聚合",
+          "main": "合成一個簽名",
+          "quote": "「方便、但風險集中」",
+          "countup_prefix": "最多 ",
+          "countup_value": 131072,
           "countup_decimals": 0,
-          "countup_suffix": " 萬美元"
+          "countup_suffix": " 人共用證據"
         }
       },
-      "tts": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
+      "tts": "驗證者用BLS簽名投票，很多人的簽名能合成一個。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
     },
     {
       "id": "s5",
       "speaker": "cat",
       "framing": "dual",
-      "emotion": "serious",
+      "emotion": "roast",
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "至少二百二十七筆假入金被入帳，\n主攻擊約六十六分鐘。",
+      "display": "一份偽造的聚合簽名，\n最多列入十三萬一千零七十二名驗證者。",
       "panel": {
-        "badge_text": "BitOK 12月28日報告（估計）",
+        "badge_text": "EIP-8560：單份證據上限",
         "bars": [
           {
-            "label": "假入金入帳至少",
-            "value": 227,
+            "label": "最多波及驗證者",
+            "value": 131072,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 筆",
+            "suffix": " 名",
             "bar_fraction": 1.0
           },
           {
-            "label": "主攻擊長度",
-            "value": 66,
+            "label": "偽造證據只要",
+            "value": 1,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 分鐘",
-            "bar_fraction": 0.29
+            "suffix": " 份",
+            "bar_fraction": 0.08
           }
         ]
       },
-      "tts": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
+      "tts": "一份偽造的聚合簽名，最多列入十三萬一千零七十二名驗證者。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
     },
     {
@@ -161,29 +161,29 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "約百分之九十八的估計損失，\n三十五分鐘內就離開了。",
+      "display": "官方擔心未來AI模型偽造簽名，\n誠實的人反而被一起罰。",
       "panel": {
-        "badge_text": "錢跑得比貓追罐罐還快",
+        "badge_text": "貓被冤枉還要賠罐罐？",
         "bars": [
           {
-            "label": "35分鐘內離開約",
-            "value": 98,
+            "label": "官方說已破解",
+            "value": 0,
             "decimals": 0,
             "prefix": "",
-            "suffix": " %",
-            "bar_fraction": 0.98
+            "suffix": " 次",
+            "bar_fraction": 0.05
           },
           {
-            "label": "估計損失",
-            "value": 8760,
+            "label": "先暫停的罰沒種類",
+            "value": 1,
             "decimals": 0,
             "prefix": "",
-            "suffix": " 萬美元",
-            "bar_fraction": 0.6
+            "suffix": " 種",
+            "bar_fraction": 0.9
           }
         ]
       },
-      "tts": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
+      "tts": "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -192,35 +192,35 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/photos_collected/keyboard.jpg",
+      "asset": "assets/photos_collected/ethlogo.jpg",
       "sfx": "chime",
-      "display": "準備約十九個月，\n從二零二五年五月就開始小額測試。",
+      "display": "所以一月七日台北下午兩點二十七分，\n自動投票罰沒先暫停。",
       "panel": {
-        "heading": "不是臨時起意",
+        "heading": "1月7日怎麼變？",
         "items": [
           {
             "num": "01",
-            "title": "2025年5月起",
-            "sub": "開始小額測試"
+            "title": "台北14:27",
+            "sub": "2027年1月7日啟動"
           },
           {
             "num": "02",
-            "title": "340次測試",
-            "sub": "BitOK追蹤紀錄"
+            "title": "暫停投票罰沒",
+            "sub": "自動懲罰先關掉"
           },
           {
             "num": "03",
-            "title": "至少57個帳號",
-            "sub": "與攻擊者有關聯"
+            "title": "軟分叉",
+            "sub": "更新節點共同執行"
           },
           {
             "num": "04",
-            "title": "12月約150次",
-            "sub": "疑似預演"
+            "title": "過半質押要更新",
+            "sub": "才安全生效"
           }
         ]
       },
-      "tts": "準備約十九個月，從二零二五年五月就開始小額測試。",
+      "tts": "所以一月七日台北下午兩點二十七分，自動投票罰沒先暫停。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
     },
     {
@@ -229,26 +229,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "alpenglow_speed",
-      "asset": "assets/thumb_expressions/shocked.jpg",
+      "asset": "assets/photos_collected/circuit.jpg",
       "sfx": "whoosh",
-      "display": "三百四十次測試、至少五十七個帳號，\n十二月約一百五十次預演。",
+      "display": "更新後的節點不接受這種罰沒，\n含罰沒的區塊直接拒收。",
       "panel": {
-        "badge_text": "BitOK追蹤（2025年5月起）",
+        "badge_text": "更新節點的新規則",
         "top": {
-          "label": "小額測試",
-          "value_text": "340 次",
-          "bar_fraction": 0.85
+          "label": "接受自動投票罰沒",
+          "value_text": "不接受、不轉傳",
+          "bar_fraction": 0.1
         },
         "bottom": {
-          "label": "有關聯帳號",
-          "from_value": 57,
-          "to_value": 57,
-          "unit": " 個（至少）",
-          "bar_fraction": 0.4
+          "label": "含罰沒的區塊",
+          "from_value": 0,
+          "to_value": 0,
+          "unit": " 個會被接受",
+          "bar_fraction": 0.05
         },
-        "footnote": "12月約150次疑似預演"
+        "footnote": "沒更新的節點提的區塊可能被拒"
       },
-      "tts": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
+      "tts": "更新後的節點不接受這種罰沒，含罰沒的區塊直接拒收。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
     },
     {
@@ -259,24 +259,24 @@
       "visual": "alpenglow_speed",
       "asset": null,
       "sfx": "whoosh",
-      "display": "其他交易所也被測試，\n但沒有證據顯示其他平台得手。",
+      "display": "但提案者罰沒還在，\n同時提兩個區塊照樣被罰。",
       "panel": {
-        "badge_text": "被測試不代表有同一漏洞",
+        "badge_text": "不是全部罰沒都停",
         "top": {
-          "label": "被測試平台",
-          "value_text": "Kraken、KuCoin等＋Cobo",
-          "bar_fraction": 0.6
+          "label": "投票罰沒",
+          "value_text": "暫停",
+          "bar_fraction": 0.15
         },
         "bottom": {
-          "label": "其他平台得手證據",
-          "from_value": 0,
-          "to_value": 0,
-          "unit": " 家（目前）",
-          "bar_fraction": 0.05
+          "label": "提案者罰沒",
+          "from_value": 1,
+          "to_value": 1,
+          "unit": " 種仍有效",
+          "bar_fraction": 0.9
         },
-        "footnote": "Coinbase已分享手法給Crypto ISAC與其他交易所"
+        "footnote": "投票規則與防護仍要開啟"
       },
-      "tts": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
+      "tts": "但提案者罰沒還在，同時提兩個區塊照樣被罰。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L8.wav"
     },
     {
@@ -287,25 +287,25 @@
       "visual": "paradox_split",
       "asset": null,
       "sfx": "warn",
-      "display": "Coinbase說客戶資金未受影響、\n漏洞已修補，金額官方未確認。",
+      "display": "這不是說BLS已經被破解，\n官方說是保守預防。",
       "panel": {
         "left": {
-          "heading": "Coinbase官方說法",
-          "main": "客戶資金安全",
-          "quote": "「漏洞已修補」",
-          "metric_text": "損失只說公司現金小額"
+          "heading": "不是這樣",
+          "main": "BLS已被破解",
+          "quote": "「官方沒有這樣說」",
+          "metric_text": "沒有已破解證據"
         },
         "right": {
-          "heading": "BitOK估計",
-          "main": "約8,760萬美元",
-          "quote": "「官方未確認」",
-          "countup_prefix": "約 ",
-          "countup_value": 214,
+          "heading": "官方定調",
+          "main": "保守預防",
+          "quote": "「先限制誤罰影響」",
+          "countup_prefix": "恢復預計 ",
+          "countup_value": 2027,
           "countup_decimals": 0,
-          "countup_suffix": " 倍本金"
+          "countup_suffix": " 年Q1"
         }
       },
-      "tts": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
+      "tts": "這不是說BLS已經被破解，官方說是保守預防。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L9.wav"
     },
     {
@@ -316,25 +316,25 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "Coinbase說沒人入侵系統或帳號，弱\n點在入金到帳判斷。",
-      "tts": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
+      "display": "一般持有ETH的人不用動作，\n節點和驗證者才要更新軟體。",
       "panel": {
-        "heading": "弱點到底在哪？",
+        "heading": "你要做什麼？",
         "items": [
           {
-            "tag": "不是私鑰被偷",
-            "desc": "官方說沒入侵系統或帳號"
+            "tag": "一般持有者",
+            "desc": "不用採取任何行動"
           },
           {
-            "tag": "入金判斷",
-            "desc": "錢到沒到，系統判錯"
+            "tag": "節點營運者",
+            "desc": "更新共識客戶端"
           },
           {
-            "tag": "待公布",
-            "desc": "官方技術報告與正式金額"
+            "tag": "驗證者",
+            "desc": "信標節點＋驗證者都更新"
           }
         ]
       },
+      "tts": "一般持有ETH的人不用動作，節點和驗證者才要更新軟體。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"
     },
     {
@@ -343,26 +343,26 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "risks_panel",
-      "asset": "assets/photos_collected/serverroom.jpg",
+      "asset": "assets/photos_collected/dev.jpg",
       "sfx": "warn",
-      "display": "別把全部身家放一處，\n也別信要你轉去安全錢包的訊息。",
+      "display": "質押在交易所或平台的人，\n先確認平台有沒有公告更新。",
       "panel": {
-        "heading": "散戶該記住什麼？",
+        "heading": "質押族檢查清單",
         "items": [
           {
             "num": "01",
-            "title": "入金確認是弱點",
-            "sub": "到帳判斷出錯就出事"
+            "title": "看平台公告",
+            "sub": "有沒有寫1月7日更新"
           },
           {
             "num": "02",
-            "title": "別全放交易所",
-            "sub": "分散並考慮冷錢包"
+            "title": "別信私訊連結",
+            "sub": "更新不用你點陌生連結"
           },
           {
             "num": "03",
-            "title": "警惕「安全錢包」",
-            "sub": "要你轉幣多半是詐騙"
+            "title": "自架驗證者",
+            "sub": "期限前更新軟體"
           },
           {
             "num": "04",
@@ -371,7 +371,7 @@
           }
         ]
       },
-      "tts": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "tts": "質押在交易所或平台的人，先確認平台有沒有公告更新。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
     },
     {
@@ -382,33 +382,33 @@
       "visual": "risks_panel",
       "asset": null,
       "sfx": "chime",
-      "display": "我們還是現貨分批、不開槓桿\n，罐罐分開放才不會一次全沒。",
-      "tts": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "display": "後量子簽名預計明年第一季上路，\n到時自動罰沒才恢復，罐罐先鎖好。",
       "panel": {
-        "heading": "我們的立場",
+        "heading": "什麼時候恢復？",
         "items": [
           {
             "num": "01",
-            "title": "現貨分批",
-            "sub": "不一次全壓"
+            "title": "後量子簽名",
+            "sub": "換掉BLS簽名方式"
           },
           {
             "num": "02",
-            "title": "不開槓桿",
-            "sub": "不借錢放大風險"
+            "title": "2027年Q1",
+            "sub": "官方預計時間"
           },
           {
             "num": "03",
-            "title": "分散存放",
-            "sub": "交易所＋冷錢包"
+            "title": "Izar升級",
+            "sub": "恢復自動罰沒"
           },
           {
             "num": "04",
-            "title": "罐罐分開放",
+            "title": "罐罐先鎖好",
             "sub": "貓的風險管理"
           }
         ]
       },
+      "tts": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"
     },
     {
@@ -417,13 +417,13 @@
       "framing": "dual",
       "emotion": "roast",
       "visual": "cta_ep02",
-      "asset": "assets/thumb_expressions/laugh.jpg",
+      "asset": "assets/thumb_expressions/curious.jpg",
       "sfx": "ding",
-      "display": "你的幣還全放交易所嗎？\n留言點題，訂閱跟上，明天中午見！",
+      "display": "你會把ETH拿去質押嗎？留言點題，\n訂閱跟上每天兩則加週一週報！",
       "panel": {
-        "cta_text": "留言點題＋訂閱，明天中午見"
+        "cta_text": "留言點題＋訂閱，今晚還有一則"
       },
-      "tts": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
+      "tts": "你會把ETH拿去質押嗎？留言點題，訂閱跟上每天兩則加週一週報！",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L13.wav"
     }
   ]
