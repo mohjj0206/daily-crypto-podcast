@@ -29,6 +29,7 @@ jobs:
           PY
       - name: Upload public Shorts and set cover
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
           YT_PRIVACY_STATUS: public

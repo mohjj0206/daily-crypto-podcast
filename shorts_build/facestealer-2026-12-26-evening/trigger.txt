@@ -1,1 +1,1 @@
-brasil-bitcoin-2026-12-30-evening build v3 always-commit
+brasil-bitcoin-2026-12-30-evening build v4 freshness token

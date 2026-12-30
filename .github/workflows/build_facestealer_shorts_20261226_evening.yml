@@ -46,6 +46,8 @@ jobs:
             j=$((j+1))
           done
       - name: Build Shorts and fps gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           python3 -u video_engine_v2/build_shorts_grok.py --episode shorts_build/facestealer-2026-12-26-evening/episode.json --out shorts_build/facestealer-2026-12-26-evening/final.mp4 --contact-sheet shorts_build/facestealer-2026-12-26-evening/sheet.jpg --frames-dir shorts_build/facestealer-2026-12-26-evening/frames 2>&1 | tee shorts_build/facestealer-2026-12-26-evening/qa.txt
