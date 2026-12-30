@@ -20,7 +20,7 @@ EP_DIR = ROOT / (_env_ep or "assets/anti_scam/cathay_2026-12-28")
 # ANTI_SCAM_EP_DIR 固定指向舊集；指標檔存在時以指標為準，讓既有
 # workflow 能建最新一集（state/rebuild 版本閘門防重複上傳）。
 _pointer = ROOT / "assets/anti_scam/active_episode.txt"
-if _pointer.exists() and not _env_ep:  # 明確指定集數時不被指標覆蓋
+if _pointer.exists():  # 指標優先於 workflow 固定 env（新集觸發）
     _target = _pointer.read_text("utf-8").strip()
     if _target:
         EP_DIR = ROOT / _target

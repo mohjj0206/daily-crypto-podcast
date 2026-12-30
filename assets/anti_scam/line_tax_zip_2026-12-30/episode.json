@@ -1,0 +1,679 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "line_tax_audit_zip_20261230",
+ "category": "line_account_scam",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "LINE收到「2027年最新稅務審查通告，請電腦查閱.zip」是木馬！熟人傳也要先電話確認",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認",
+ "description": "LINE收到「2027年最新稅務審查通告，請電腦查閱.zip」？先停，不要下載、不要用電腦開啟，這是木馬。\n\n一句判別：稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。\n\n本集用真實截圖拆解：為什麼指定電腦開啟、VirusTotal 47家廠商12家標記惡意、憑證被偷後帳號如何自動轉發給聯絡人、怎麼自己查證、已經執行了的止血步驟（含165）。\n\n查證：打電話向傳送者確認；稅務疑問撥0800-000-321或165反詐騙專線。\n\n來源：數位發展部資通安全署 https://moda.gov.tw/ACS/press/news/press/21944\n台灣事實查核中心 https://tfc-taiwan.org.tw/fact-check-reports/fake-2027-tax-audit-zip-line-malware-warning/\nMyGoPen https://www.mygopen.com/2026/12/line-zip.html\n中央社 https://www.cna.com.tw/news/ahel/202612290296.aspx\n\n#防詐騙 #假冒稅務 #LINE木馬 #稅務審查 #165",
+ "tags": [
+  "防詐騙",
+  "假冒稅務",
+  "LINE木馬",
+  "稅務審查通告",
+  "165",
+  "帳號詐騙"
+ ],
+ "dedupe_keywords": [
+  "稅務審查通告",
+  "木馬"
+ ],
+ "shorts_headline": "假冒稅務ZIP？先別開",
+ "shorts_title": "LINE收到稅務審查ZIP是木馬，熟人傳也要先電話確認 #Shorts",
+ "shorts_desc": "LINE收到「2027年最新稅務審查通告，請電腦查閱.zip」？先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。完整拆解看主片，轉給爸媽。\n#防詐騙 #假冒稅務 #Shorts",
+ "thumbnail_lines": [
+  "假冒稅務LINE",
+  "稅務ZIP是木馬",
+  "熟人傳先電話"
+ ],
+ "thumbnail_pill": "稅務不會傳ZIP",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": true,
+ "bg_keywords": [
+  "phone",
+  "computer",
+  "office",
+  "laptop",
+  "city",
+  "street"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "mygopen_line.png",
+   "kind": "real_screenshot",
+   "source": "MyGoPen案例真實LINE截圖（646kB，查證單位詐騙印章），來源MyGoPen https://www.mygopen.com/2026/12/line-zip.html",
+   "boxes": [
+    [
+     0.262,
+     0.258,
+     0.746,
+     0.636,
+     "2027年最新稅務審查通告查閱請電腦查閱ZIP檔名"
+    ],
+    [
+     0.264,
+     0.822,
+     0.577,
+     0.908,
+     "檔案大小646kB"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "mygopen_vt.png",
+   "kind": "real_screenshot",
+   "source": "MyGoPen引用VirusTotal檢測截圖（12/47標記惡意），來源MyGoPen https://www.mygopen.com/2026/12/line-zip.html",
+   "boxes": [
+    [
+     0.188,
+     0.13,
+     0.437,
+     0.172,
+     "12/47廠商標記惡意"
+    ],
+    [
+     0.04,
+     0.535,
+     0.52,
+     0.59,
+     "trojan與phishing威脅分類"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "tfc_social_big.png",
+   "kind": "real_screenshot",
+   "source": "台灣事實查核中心社群流傳訊息擷圖（849KB，頭像名稱已馬賽克），來源TFC https://tfc-taiwan.org.tw/fact-check-reports/fake-2027-tax-audit-zip-line-malware-warning/",
+   "boxes": [
+    [
+     0.348,
+     0.595,
+     0.762,
+     0.705,
+     "2027年最新稅務審查通告請電腦查閱ZIP檔名"
+    ],
+    [
+     0.352,
+     0.782,
+     0.608,
+     0.84,
+     "檔案大小849KB"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "mygopen_social.png",
+   "kind": "real_screenshot",
+   "source": "MyGoPen社群通報合併截圖（左870kB右646kB，名稱已馬賽克），來源MyGoPen https://www.mygopen.com/2026/12/line-zip.html",
+   "boxes": [
+    [
+     0.225,
+     0.144,
+     0.469,
+     0.257,
+     "左側稅務審查ZIP檔名"
+    ],
+    [
+     0.646,
+     0.202,
+     0.872,
+     0.413,
+     "右側稅務審查ZIP檔名"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "數位發展部資通安全署新聞稿",
+   "url": "https://moda.gov.tw/ACS/press/news/press/21944"
+  },
+  {
+   "name": "台灣事實查核中心報告4474",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/fake-2027-tax-audit-zip-line-malware-warning/"
+  },
+  {
+   "name": "MyGoPen查證",
+   "url": "https://www.mygopen.com/2026/12/line-zip.html"
+  },
+  {
+   "name": "中央社",
+   "url": "https://www.cna.com.tw/news/ahel/202612290296.aspx"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "LINE收到稅務ZIP？先停",
+   "text": "收到詐騙不用慌，先判別真偽再行動。這幾天很多人在LINE收到一個壓縮檔，檔名叫做二零二七年最新稅務審查通告，請電腦查閱，副檔名是ZIP。先講結論，這不是稅務通知，這是木馬。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "資安署已公開示警",
+   "text": "我先吐槽，真的查稅哪有這麼貼心，還指定你用電腦打開。數位發展部資通安全署已經公開示警，這類檔案暗藏木馬，下載執行可能中毒、被遠端控制，帳號還會被拿去轉發。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "三個紅旗一起出現",
+   "text": "紅旗有三個。第一，稅務審查用LINE傳壓縮檔。第二，檔名催你換電腦查閱。第三，傳的人可能是熟人，但內容完全不像他平常講話。三個一起出現，先當木馬。",
+   "steps": [
+    "LINE傳稅務ZIP",
+    "催你用電腦開",
+    "熟人傳也不對勁"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "記住這一句就夠了，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。不用研究檔名，先停，不要下載。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "熟人帳號可能已被盜",
+   "text": "最可怕的是，它常常是親友、同事，甚至主管的帳號傳來的。不是他們故意害你，是他們的帳號可能已經被盜，惡意程式自動向聯絡人轉發，變成連鎖感染。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "急迫加公務是話術",
+   "text": "公式很固定，先用稅務審查、稽查名單這種公務字眼嚇你，再用下載期限催你，最後把可執行程式藏進壓縮檔。越急、越正式，越要先查證。",
+   "steps": [
+    "稅務字眼嚇你",
+    "下載期限催你",
+    "木馬藏進壓縮檔"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "還有第二種檔名",
+   "text": "資安署說，流傳的還有二零二六年違規違紀人員稽查名單公示，請在電腦端查閱，ZIP。檔名可以一直換，手法都一樣。認手法，不認檔名，才不會被新名字騙。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "比特汪：我查稅不用ZIP",
+   "text": "比特汪補一刀，我每天被以太喵查零食帳，她也沒傳ZIP給我。真的機關要通知你，會用正式管道，不會躲在LINE壓縮檔裡等你解壓縮。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "慌張是對方的工具",
+   "text": "對方最想要你慌。怕被查稅、怕名單有自己，你就來不及打電話確認，順手下載到電腦執行。防詐第一步不是開得快，是先停十秒。",
+   "steps": [
+    "怕被查稅",
+    "來不及確認",
+    "先停十秒"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "先看它要你做什麼",
+   "text": "判斷方法很簡單，先看它要你做什麼。要你下載、解壓縮、執行程式的，不管檔名多正式，先當木馬。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "破綻一：檔名催電腦查閱",
+   "text": "看這張真實截圖，紅框一是完整檔名，稅務審查通告，還寫請電腦查閱。紅框二是檔案大小六百四十六KB。畫面上的詐騙印章是查證單位蓋的，提醒你這是假的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "為什麼指定電腦",
+   "text": "為什麼指定電腦？因為這波木馬主要針對電腦。台灣事實查核中心引述資安專家，點開後可能竊取LINE登入憑證，讀取好友名單，再冒用你的身分繼續散播。",
+   "steps": [
+    "木馬針對電腦",
+    "竊取LINE憑證",
+    "冒名繼續散播"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot4",
+   "headline": "破綻二：不同人收到同一檔",
+   "text": "這張是社群通報合併截圖，左邊八百七十KB，右邊六百四十六KB，紅框都是同一個稅務審查檔名。不同人、不同大小、同一套話術，這就是大量散播的證據。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "有人帳號自己傳出去",
+   "text": "社群上有人說，自己的LINE帳號在不知情的情況下把檔案傳出去，還提醒好友不要開啟，已經點開的人趕快掃毒。這句話很重要，傳的人可能也是受害者。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot3",
+   "headline": "破綻三：另一位受害者截圖",
+   "text": "再看台灣事實查核中心的截圖，紅框一還是同一個檔名，紅框二檔案大小八百四十九KB。傳送者頭像和名稱已經馬賽克，我們只看檔案本身，不曝光任何人。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "大小不同不代表安全",
+   "text": "六百四十六、八百四十九、八百七十KB，大小不一樣，不代表其中一個是真的。惡意程式換個包裝就換大小，判別看手法，不看檔案大小。",
+   "steps": [
+    "大小一直變",
+    "包裝一直換",
+    "手法都一樣"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "證據：12家廠商標記惡意",
+   "text": "這是MyGoPen引用的VirusTotal檢測截圖。紅框一寫著，四十七家資安廠商裡有十二家標記這個檔案為惡意。紅框二是威脅分類，木馬程式和網路釣魚。這不是猜測，是檢測結果。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "憑證被偷有多危險",
+   "text": "憑證被偷為什麼危險？登入憑證就像暫時的鑰匙，拿到的人不用你的密碼，就能冒用你的LINE，傳訊息給好友、借錢，甚至把帳號賣給詐騙集團。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "整條鏈看懂就斷鏈",
+   "text": "整條鏈是這樣，假稅務檔名嚇你，你下載執行，憑證被偷，帳號自動轉發給所有聯絡人。每一環都靠你配合，你在第一環停下來，整條鏈就斷了。",
+   "steps": [
+    "假檔名嚇你",
+    "執行偷憑證",
+    "帳號自動轉發"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "再念一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。傳的人越熟，越要打電話問，因為他的帳號可能正在被別人用。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "冷笑話：壓縮檔不壓驚",
+   "text": "說個冷笑話，這個壓縮檔壓得住檔案，壓不住我的警覺心。笑歸笑，記住原則，來路不明的ZIP，先停再說。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "財政部怎麼說",
+   "text": "財政部提醒，收到查稅、補稅這類通知，不要點擊連結、不要下載附件、不要提供個資。有疑問撥一六五，或稅務免付費專線零八零零零零零三二一查證。",
+   "steps": [
+    "不點連結",
+    "不下載附件",
+    "撥一六五查證"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "真稅務通知長什麼樣",
+   "text": "真的稅務調查等重要事項，會以正式公文寄送，不會用LINE傳一個ZIP叫你自己解壓縮。記住這個對比，公文是真的，LINE壓縮檔是假的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "手機開就安全嗎",
+   "text": "用手機看就沒事嗎？專家說這波主要針對電腦，手機暫時未受影響，但不排除以後有手機版。不要下載轉傳，才是真的安全。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "轉傳原檔等於幫忙散播",
+   "text": "想提醒親友，請分享警示文章或這一集，不要轉傳那個ZIP原檔。轉傳原檔，就是幫木馬找下一個受害者，好心也會變成幫兇。",
+   "steps": [
+    "分享警示文章",
+    "不要轉傳原檔",
+    "別幫木馬散播"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "轉給爸媽先講一句",
+   "text": "這種檔案最容易嚇到長輩，怕被查稅就趕快找電腦開。請把這集轉給爸媽，先教他們一句，稅務ZIP不要開，先打電話問家人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "停查問三步驟",
+   "text": "查證只要三步。停，不要下載、不要解壓縮。查，自己打電話給傳送的人確認。問，有稅務疑問自己撥國稅局或一六五。三步做完，再決定下一步。",
+   "steps": [
+    "停：不下載",
+    "查：電話確認",
+    "問：撥一六五"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "電話確認怎麼問",
+   "text": "打電話不要只問，你有傳嗎？要問，你剛剛傳了什麼檔名給我？對方答不出來，或根本不知道有傳，就是帳號被盜，馬上提醒他處理。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "只收到訊息這樣做",
+   "text": "如果你只是收到訊息，還沒下載，恭喜你沒事。不要下載、不要解壓縮、不要轉傳原檔，直接刪除或忽略，再提醒傳送的人，他的帳號可能有問題。",
+   "steps": [
+    "不下載不解壓",
+    "刪除或忽略",
+    "提醒傳送者"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "已下載未開啟",
+   "text": "如果已經下載但還沒開啟，不要為了確認內容先打開。個人裝置用更新過的安全軟體掃描隔離；公司設備先通知資訊人員，照內部流程處理。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "自己查稅務這樣查",
+   "text": "真的擔心稅務問題，自己到國稅局官網查詢，或撥免費服務電話零八零零零零零三二一。不要用可疑訊息提供的方式查證，那是對方設計好的路。",
+   "steps": [
+    "自己開官網",
+    "撥免費專線",
+    "不用訊息管道"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "鬥嘴：誰的電腦比較乖",
+   "text": "以太喵說她的電腦很乖，從不亂開壓縮檔。我說那是因為她只開罐頭，不開ZIP。笑歸笑，不亂下載，就是最便宜的防護。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "平常先做好防護",
+   "text": "平常先把防護做好，電腦安裝並更新防毒軟體，作業系統定期更新，LINE綁定手機和信箱，重要密碼不要共用。防護先做好，木馬就難下手。",
+   "steps": [
+    "更新防毒軟體",
+    "系統定期更新",
+    "密碼不要共用"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "家人約定一個暗號",
+   "text": "跟家人約定一個暗號，遇到借錢或緊急求助先問暗號。帳號被盜後，對方最愛冒充家人。暗號對不上，一律先掛電話，用原本熟悉的管道查證。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "訂閱陪你拆詐騙",
+   "text": "想定期收到這種拆解，順手訂閱幣圈報報。我們陪你把最新詐騙手法一集一集拆清楚，讓家人少踩一個坑。",
+   "steps": [
+    "訂閱幣圈報報",
+    "每集拆新手法",
+    "家人少踩坑"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "長輩記一句就好",
+   "text": "長輩記不住整集，記一句就夠，稅務審查不會用LINE傳ZIP。看到這種檔案，先停，打電話問家人，或直接撥一六五。",
+   "steps": [
+    "記一句就好",
+    "先停不下載",
+    "問家人撥一六五"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "通報幫助下一個人",
+   "text": "把假檔名和截圖通報一六五，能幫助下一個人。你的通報可能讓別人少被騙一次，這也是防詐騙的一部分。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "正確動作三步",
+   "text": "收到稅務ZIP，動作只有三步。不下載，打電話確認傳送者，撥一六五或國稅局查證。順序不要亂，先停下來，再查證。",
+   "steps": [
+    "不下載",
+    "電話確認",
+    "撥一六五查證"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "陪爸媽查一次",
+   "text": "看到長輩收到這種檔案，先不要笑他，陪他一起刪掉，再打電話確認。陪查一次，下次他就知道先停下來問人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "查證不要怕麻煩",
+   "text": "查證不麻煩，一通電話三分鐘。帳號被偷的代價，是好友全部收到假訊息，還要一個一個解釋。怎麼算都划算。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "已經執行了怎麼辦",
+   "text": "如果你已經下載並執行了檔案，先不要自責，馬上止血。時間越快，損失越小。接下來照步驟一步一步做，不要跳步。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "止血第一步：斷網",
+   "text": "立刻切斷裝置網路，關掉Wi-Fi或拔掉網路線，登出LINE帳號。先斷網，才能阻止木馬繼續轉發和回傳資料。",
+   "steps": [
+    "切斷網路",
+    "登出LINE",
+    "阻止繼續轉發"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "止血第二步：掃毒",
+   "text": "重新啟動電腦進入安全模式，開啟防毒軟體全面掃描，刪除可疑程式。掃不出異常，就換另一種防毒軟體再檢查一次。",
+   "steps": [
+    "安全模式開機",
+    "全面掃毒",
+    "刪除可疑程式"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "止血第三步：改密碼",
+   "text": "用手機或另一台安全裝置變更LINE密碼，進設定裡的我的帳號，查看登入中的裝置，發現不明裝置立刻登出移除，讓被偷的憑證失效。",
+   "steps": [
+    "安全裝置改密碼",
+    "檢查登入裝置",
+    "移除不明裝置"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "通知聯絡人不要開",
+   "text": "主動通知親友和聯絡人，說你的帳號可能被盜，剛剛傳的稅務ZIP不要開啟。通知越快，連鎖感染就斷得越早。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "輸入過資料怎麼辦",
+   "text": "如果曾在可疑頁面輸入密碼，用另一台可信裝置到官方網站改密碼。提供過金融資料或有不明交易，立刻聯絡銀行，並撥一六五諮詢。",
+   "steps": [
+    "官方網站改密碼",
+    "聯絡銀行",
+    "撥一六五諮詢"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "公司設備先找資訊人員",
+   "text": "公司電腦先通知資訊人員，不要自己亂刪。早通報，才能保護整個辦公室。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "止血總整理",
+   "text": "止血總整理，斷網登出、安全模式掃毒、安全裝置改密碼、移除不明裝置、通知聯絡人。把這幾步存下來，遇到事情照著做，不用慌。",
+   "steps": [
+    "斷網登出掃毒",
+    "改密碼移裝置",
+    "通知聯絡人"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後記一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。收到詐騙不用慌，先判別真偽再行動。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "家人中招先陪他",
+   "text": "如果家人已經執行了，先陪他處理，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先斷網改密碼，情緒等帳號守住再說。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "轉給家人一起防",
+   "text": "請把這集轉給爸媽和家人，尤其是怕被查稅的長輩。多一個人知道，就少一個人中木馬。順手訂閱幣圈報報，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "LINE收到二零二七年最新稅務審查通告，請電腦查閱，ZIP？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不要下載，撥一六五查證。完整拆解在主片，轉給爸媽。"
+  }
+ ],
+ "impersonated_subjects": [
+  "稅務",
+  "LINE"
+ ]
+}
