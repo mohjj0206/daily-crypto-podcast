@@ -1,0 +1,73 @@
+name: Anti Scam Tax ZIP Shorts Only
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: build or delete_old
+        default: build
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/anti_scam_tax_zip_shorts.yml'
+concurrency:
+  group: video-production-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
+        with:
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          video-type: story
+      - name: Build Tax ZIP anti-scam Shorts only (main untouched)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          ANTI_SCAM_EP_DIR: assets/anti_scam/line_tax_zip_2026-12-30
+          SHORTS_MODE: ${{ inputs.mode || 'build' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -o pipefail
+          python scripts/build_anti_scam_tax_zip_shorts.py 2>&1 | tee anti_scam_shorts_build.log
+      - name: Upload preview artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: anti-scam-tax-zip-shorts-v2-preview-${{ github.run_id }}
+          path: |
+            anti_scam_out/shorts.mp4
+            anti_scam_out/evidence.json
+            anti_scam_out/shorts_frame_*.jpg
+            anti_scam_shorts_build.log
+          retention-days: 14
+      - name: Publish preview release for strict review
+        if: ${{ success() && (inputs.mode || 'build') == 'build' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f anti_scam_out/shorts.mp4 ]; then
+            gh release create "anti-scam-tax-zip-shorts-v2-${{ github.run_id }}" \
+              anti_scam_out/shorts.mp4 anti_scam_out/evidence.json \
+              anti_scam_out/shorts_frame_*.jpg \
+              --title "防詐騙宣導 ZIP集 Shorts v2 逐幀審查預覽 ${{ github.run_id }}" \
+              --notes "unlisted Shorts 版面v2，逐幀審查用；主片不動" || echo "release create failed"
+          fi

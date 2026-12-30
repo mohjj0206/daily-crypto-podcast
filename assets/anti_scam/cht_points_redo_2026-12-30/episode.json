@@ -1,0 +1,565 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_cht_points_expiry_airpods_redo_20261230",
+ "category": "credit_card_fraud",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "中華電信積分到期、加價1000換AirPods是詐騙嗎？先別點！",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "中華電信只有 Hami Point，沒有積分到期加價兌換",
+ "description": "收到「中華電信積分到期」信，說 26,770 點快到期、加價1000元換 AirPods / iPad Air？先停，這是詐騙。\n\n一句判別：中華電信只有 Hami Point，沒有積分到期加價兌換。\n\n本集用真實截圖拆解：紅旗怎麼看、假網站怎麼騙卡號、怎麼自己查證、誤填卡號後止血 SOP。\n\n查證：自己開 Hami Pay App / 會員中心查點數；官方網域 cht.com.tw、hinet.net、cht.tw、hamimall.com.tw；客服 0800-080-123；165 反詐騙專線。\n\n來源：台視新聞（圖翻攝 Threads）、台灣事實查核中心報告 4271、中華電信防詐提醒。\n轉給爸媽或常網購的家人。\n#防詐騙 #中華電信 #HamiPoint #積分到期 #165",
+ "tags": [
+  "防詐騙",
+  "中華電信",
+  "Hami Point",
+  "積分到期",
+  "165",
+  "詐騙信",
+  "假網站"
+ ],
+ "dedupe_keywords": [
+  "中華電信積分到期",
+  "加價1000換AirPods是詐騙嗎"
+ ],
+ "shorts_headline": "中華電信積分到期？",
+ "shorts_title": "中華電信積分到期加價1000換AirPods？先別點是詐騙 #Shorts",
+ "shorts_desc": "中華電信積分到期、加價1000換AirPods？先停，這是詐騙。只有 Hami Point，沒有積分到期加價兌換。完整拆解看主片。\n#防詐騙 #Shorts",
+ "thumbnail_lines": [
+  "假冒中華電信",
+  "積分到期換AirPods？",
+  "先別點！這是假的"
+ ],
+ "thumbnail_pill": "只有 Hami Point",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": false,
+ "bg_keywords": [
+  "phone",
+  "email",
+  "office",
+  "city",
+  "family",
+  "warning"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "cht_ttv.jpg",
+   "kind": "real_screenshot",
+   "url": "https://cdn.ttv.com.tw/summernotefiles/News/564aa7bb-c486-4721-a2de-7ada4b29579a.jpg",
+   "source": "台視新聞翻攝Threads民眾分享真實詐騙信截圖",
+   "boxes": [
+    [
+     0.04,
+     0.405,
+     0.63,
+     0.565,
+     "帳戶積分到期通知"
+    ],
+    [
+     0.04,
+     0.865,
+     0.7,
+     0.995,
+     "26,770點積分"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "4271-2.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/08/4271-2.jpg",
+   "source": "台灣事實查核中心報告4271真實詐騙信截圖",
+   "boxes": [
+    [
+     0.07,
+     0.17,
+     0.55,
+     0.22,
+     "積分即將過期"
+    ],
+    [
+     0.07,
+     0.38,
+     0.75,
+     0.5,
+     "5,340點剩3天"
+    ],
+    [
+     0.33,
+     0.72,
+     0.67,
+     0.79,
+     "立即兌換按鈕"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "4271-3.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/08/4271-3.jpg",
+   "source": "台灣事實查核中心報告4271假網站實測截圖",
+   "boxes": [
+    [
+     0.02,
+     0.3,
+     0.48,
+     0.45,
+     "隨便填號碼也能進"
+    ],
+    [
+     0.52,
+     0.08,
+     0.98,
+     0.2,
+     "假兌換頁面"
+    ]
+   ],
+   "masks": [
+    [
+     0.2,
+     0.365,
+     0.32,
+     0.39
+    ]
+   ]
+  },
+  "shot4": {
+   "file": "4271-4.jpg",
+   "kind": "real_screenshot",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/08/4271-4.jpg",
+   "source": "台灣事實查核中心報告4271要卡號截圖",
+   "boxes": [
+    [
+     0.02,
+     0.18,
+     0.48,
+     0.3,
+     "要姓名地址"
+    ],
+    [
+     0.52,
+     0.52,
+     0.98,
+     0.72,
+     "要卡號與安全碼"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "台視新聞 2026-12-23（圖翻攝Threads真實截圖）",
+   "url": "https://news.ttv.com.tw/news/11512230012200I"
+  },
+  {
+   "name": "台灣事實查核中心報告4271",
+   "url": "https://tfc-taiwan.org.tw/wp-content/uploads/2026/08/4271-2.jpg"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "中華電信積分到期？先停",
+   "text": "收到詐騙不用慌，先判別真偽再行動。最近很多人收到信，說中華電信積分快到期，還寫兩萬六千七百七十點。先講結論，這封信是假的，今天把真實截圖攤開指給你看。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "26,770點快到期？",
+   "text": "畫面這張是真實截圖，新聞翻攝民眾分享的信件。標題寫帳戶積分到期通知，下面一個大數字，兩萬六千七百七十點。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "30秒先看三個紅旗",
+   "text": "先看三個紅旗。第一，它叫積分，不叫 Hami Point。第二，一開口兩萬多點又快到期，專門製造怕浪費的心情。第三，後面叫你點連結、加價換高價商品。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "頁尾電話是真的？",
+   "text": "這封信最陰險的地方，是信件下方放的中華電信官網和客服電話，看起來都是正確的。有人看到這裡就放下戒心。記住，頁尾寫真的，不代表寄信的人是真的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "先把這一句記下來：中華電信只有 Hami Point，沒有積分到期加價兌換。只要信裡寫積分到期、加價換 AirPods，不管做得多像，都不用點。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼這麼有效？",
+   "text": "為什麼這封信這麼有效？它同時踩中三個心理開關：怕浪費、想撿便宜、怕期限過了就沒了。點數到期是損失，加價換耳機是好康，期限是催促你不要想。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "加價1,000換AirPods？",
+   "text": "有民眾分享，點開後頁面說只要加價一千元，就能換 AirPods 或 iPad Air。她剛好缺耳機，差點就下單。詐騙最厲害的，就是剛好猜中你正想要的東西。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "連醫師都差點上當",
+   "text": "分享這封信的是一位醫師，她整理信箱看到兩萬多點積分到期，第一反應也是納悶自己哪來這麼多點數。可是看到信下方官網和電話都正確，差點就相信了。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "先講判別順序",
+   "text": "今天順序很簡單：先看紅旗，再拆真實截圖，接著教你自己查證，最後講填了資料怎麼止血。收到詐騙不用慌，先判別真偽再行動。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "shot2",
+   "headline": "真實詐騙信長這樣",
+   "text": "這張是台灣事實查核中心公布的真實詐騙信截圖。重要提醒、你的積分即將過期，五千三百四十點、剩三天，下面一個大按鈕叫你立即兌換。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "破綻一：名稱叫錯",
+   "text": "第一個破綻，中華電信官方紅利點數叫 Hami Point，查核中心和中華電信都這樣說。詐騙信從頭到尾只寫積分，連自己冒充的品牌，產品名稱都叫錯。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "破綻二：沒有帳號資訊",
+   "text": "第二個破綻，這封信沒有你的門號、沒有帳號資訊，只叫你親愛的客戶。真的點數通知要查，應該進會員中心或 Hami Pay 登入看，不會靠一封信叫你點連結。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot3",
+   "headline": "假網站：隨便填也能進",
+   "text": "查核記者實測，點進連結後隨便捏造一個手機號碼，照樣進到兌換頁面，還跳出耳機、音箱這些商品。真的兌換要登入認證，假網站誰來都放行，因為它只想要你的資料。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "破綻三：商品太划算",
+   "text": "第三個破綻，商品價格寫得太漂亮。幾十元加點數就換耳機、換平板，划算到不合理。詐騙不用真的出貨，頁面只要讓你心動、願意往下填資料就夠了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "shot4",
+   "headline": "最後一步：要你的卡號",
+   "text": "看這張真實截圖，選完商品下一步就要收件姓名、地址，再來是持卡人姓名、卡號、到期日和安全碼。這就是整封信真正的目的，拿到你的信用卡資料去盜刷。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "給了卡號就真的出事",
+   "text": "分享的民眾說得很直接，只要加購給了信用卡資料就完了。加價一千是誘餌，卡號和驗證碼才是詐騙集團要的東西。看到要填卡號，立刻停。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "整條鏈一次看懂",
+   "text": "整條鏈是這樣：積分到期信讓你慌，連結帶你進假網站，假商品讓你心動，最後填卡號被盜刷。每一步都設計好，讓你來不及想，所以我們要先把鏈看懂。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "詐騙信的固定公式",
+   "text": "把這封信拆成公式：冒充大品牌、給你一筆不存在的點數、設一個快到期的期限、放一個划算的商品、最後要你的卡號。換成航空公司、超商、銀行，公式都一樣。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "驗證碼絕對不能給",
+   "text": "再強調一次，簡訊驗證碼絕對不能給任何人。銀行、電信、客服都不會跟你要驗證碼。有人要驗證碼，就是有人正在用你的卡刷錢，看到就立刻停。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "數字為什麼每封不一樣",
+   "text": "你注意到了嗎？一封寫兩萬六千七百七十點，另一封寫五千三百四十點。數字每封都不一樣，因為它根本不是你的點數，是寫來讓你心動的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "期限為什麼只剩三天",
+   "text": "期限只剩三天也不是巧合。給你太久，你會冷靜下來查證；只剩三天，你怕浪費，就會先點再說。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "隨便填號碼是鐵證",
+   "text": "隨便捏造手機號碼也能進兌換頁，這是鐵證。真的中華電信兌換，系統要認你的門號和帳號；假網站不認人，因為它認的是你接下來要填的卡號。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "中華電信只有 Hami Point，沒有積分到期加價兌換。這一句記住，信做得再像、頁尾電話再正確，都不用跟它糾纏，直接刪掉就好。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "冷笑話時間",
+   "text": "比特汪說，這封信的積分比我的狗糧點數還多。以太喵回，狗糧至少是真的，這封信的點數，連換一顆飼料都不行。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "拆解小結",
+   "text": "拆解小結：名稱叫錯、沒有帳號、隨便填也能進、最後要卡號。四個破綻任何一個出現，就夠你停下來了，不用等四個湊齊。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證一：自己開App",
+   "text": "怎麼查證？不要點信裡的連結，自己打開 Hami Pay App 或中華電信會員中心，登入看點數。查不到、點數是零，那封信就是假的，不用再跟它確認。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "查證二：認明官方網域",
+   "text": "中華電信提醒，官方網域認明這四個：cht.com.tw、hinet.net、cht.tw、hamimall.com.tw。不在這四個裡面的兌換連結，一律不要點、不要填。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證三：自己打客服",
+   "text": "還是不放心，自己查號碼打中華電信客服零八零零、零八零、一二三，或撥一六五反詐騙專線。重點是號碼自己查，不要用信裡的連結。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "日常自保三件事",
+   "text": "日常自保三件事：點數只在官方 App 查；任何信叫你填卡號、身分證、驗證碼，先停；把這一集轉給爸媽和常網購的家人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "為什麼不能點進去看",
+   "text": "有人會問，我點進去看看又不填資料，不行嗎？假網站可能有惡意程式、可能跳假驗證畫面，也可能一步一步把你帶到填資料。最安全的做法，就是不要點。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "家人群組這樣轉",
+   "text": "轉給家人時不要只丟連結，加一句話：爸媽，收到中華電信積分到期信不要點，中華電信只有 Hami Point。長輩記一句話最有用。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "官方不會這樣要資料",
+   "text": "中華電信說得很清楚，他們不會用電話或訊息要求你提供信用卡、身分證字號和銀行帳號。只要對方開口要這些，不管他自稱哪一家公司，都是詐騙。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "收到信的正確動作",
+   "text": "收到這種信，正確動作只有三步：停，不點連結。查，自己開官方 App。刪，確認是假的就刪掉檢舉。不用回信跟對方吵。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱陪你拆詐騙",
+   "text": "如果你想每週都收到這種拆解，順手訂閱幣圈報報。我們不只講幣圈，也陪你把最新詐騙手法一集一集拆清楚，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "換品牌也適用",
+   "text": "這一集講中華電信，方法換到任何品牌都適用：名稱對不對、有沒有帳號資訊、連結是不是官方網域、最後是不是要卡號。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "點數真的到期怎麼辦",
+   "text": "那點數真的快到期怎麼辦？一樣自己開 App 查，官方活動都在 App 和會員中心裡，不會靠一封信叫你加價換高價商品。查得到才是真的。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "verdict",
+   "headline": "查證記住這一句",
+   "text": "查證記住這一句：中華電信只有 Hami Point，沒有積分到期加價兌換。信裡寫積分到期，先停、自己查、不要點。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "已經點了連結怎麼辦",
+   "text": "如果你已經點了連結，先不要慌。只是點開、沒有填資料，通常先關掉頁面、不要下載任何東西就好。真正危險的是填了卡號、驗證碼或身分資料。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "填了卡號：立刻停卡",
+   "text": "填了信用卡資料，第一件事打給銀行停卡和爭議款項處理，不要等帳單。第二件撥一六五通報。第三件改密碼，檢查不明交易。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "給了驗證碼怎麼辦",
+   "text": "給了簡訊驗證碼，代表對方可能正在完成交易。立刻打銀行、撥一六五，說明你給了驗證碼，請銀行攔截。時間越早，攔下來的機會越大。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "被盜刷不要自責",
+   "text": "真的被盜刷，先處理錢，再處理心情。這種信連醫師都差點上當，手法就是設計來騙認真生活的人。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血SOP總整理",
+   "text": "止血 SOP 總整理：停卡、通報一六五、改密碼、保留截圖和交易紀錄。截圖不要刪，報警和銀行爭議時都用得到。一步一步來，不要慌。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "保留證據怎麼做",
+   "text": "保留證據怎麼做？信件不要刪，截圖存好，假網站網址、交易時間、金額都記下來。打銀行和報警時，把時間講清楚，處理會快很多。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "家人中招怎麼幫",
+   "text": "家人中招了，先陪他打銀行和一六五，不要先罵他不小心。越慌越容易再被假客服騙第二次，冷靜陪他做完步驟最重要。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "假客服會再打來",
+   "text": "還有一個陷阱：通報之後，可能有人假冒銀行或警察打來，說要幫你追回錢，再要你操作轉帳。記住，追錢不會要你先轉錢。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "最後的冷笑話",
+   "text": "以太喵說，積分到期最可怕的不是點數沒了，是卡號沒了。比特汪點頭，所以我們寧可點數過期，也不要卡號過戶。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後再記一次：中華電信只有 Hami Point，沒有積分到期加價兌換。收到詐騙不用慌，先判別真偽再行動。把這句話轉給家人。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我們下一集見",
+   "text": "這一集就到這裡。如果你最近也收到類似的信，留言告訴我們是哪一家，我們幫大家一起避雷。訂閱幣圈報報，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "收到中華電信積分到期信，說兩萬多點快到期，加價一千換 AirPods？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是詐騙。中華電信只有 Hami Point，沒有積分到期加價兌換。"
+  },
+  {
+   "speaker": "cat",
+   "text": "不點連結，自己開 Hami Pay 查，有疑問撥一六五。完整拆解在主片。"
+  }
+ ],
+ "impersonated_subjects": [
+  "中華電信"
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "duration_seconds": 36.93,
+ "frame_width": 720,
+ "frame_height": 1280,
+ "reserved_zone": [
+  0.02,
+  0.78,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 12,
+   "narration_text": "喵，今天最矛盾的數字是4.494億美元。美國現貨比特幣ETF連續三個交易日淨流入，合計約4.494億美元，可是比特幣最新約47,948美元，24小時反而跌1.69%。",
+   "subtitle_text": "喵，今天最矛盾的數字是4.494億美元。美國現貨比特幣ETF連續三個交易日淨流入，合計約4.494億美元，可是比特幣最新約47,948美元，24小時反而跌1.69%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  },
+  {
+   "scene": 2,
+   "start_seconds": 12,
+   "end_seconds": 24,
+   "narration_text": "汪，機構在買，價格在跌，恐懼與貪婪指數還只有12。問題來了，這到底是止血，還是有人邊買邊漏？",
+   "subtitle_text": "汪，機構在買，價格在跌，恐懼與貪婪指數還只有12。問題來了，這到底是止血，還是有人邊買邊漏？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  },
+  {
+   "scene": 3,
+   "start_seconds": 24,
+   "end_seconds": 36,
+   "narration_text": "今天我們把三筆帳分開：ETF三天流入、全年流出，還有今晚聯準會紀要。先提醒一句，訂閱我們，每天早上把這種矛盾數字拆給你聽。[[鬥嘴]]",
+   "subtitle_text": "今天我們把三筆帳分開：ETF三天流入、全年流出，還有今晚聯準會紀要。先提醒一句，訂閱我們，每天早上把這種矛盾數字拆給你聽。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 36,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.05,
+     0.55,
+     0.95,
+     0.78
+    ]
+   }
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 2,
+   "frame": "shorts-contact t=2s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 7,
+   "frame": "shorts-contact t=7s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 12,
+   "frame": "shorts-contact t=12s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 17,
+   "frame": "shorts-contact t=17s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 22,
+   "frame": "shorts-contact t=22s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 27,
+   "frame": "shorts-contact t=27s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 32,
+   "frame": "shorts-contact t=32s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}

@@ -56,12 +56,22 @@ def main() -> int:
         # Thumbnail packaging: short conflict title + big verified number.
         # Never repeat the full video title (series/date already in pill).
         tt = re.sub(r"\s*[（(]\d{4}年\d{1,2}月\d{1,2}日[）)]\s*$", "", meta["title"])
-        tt = re.sub(r"(每日晨報|幣圈週報)\s*$", "", tt).strip()
+        # Series suffix after a separator (e.g. "…？止血還是輸血｜每日晨報")
+        # must be dropped whole; stripping only the series name left a
+        # trailing "｜" and the long-title branch below duplicated the
+        # headline (2026-12-30 thumbnail defect).
+        tt = re.split(r"[｜|]\s*(每日晨報|幣圈週報)\s*$", tt)[0].strip()
+        tt = re.sub(r"(每日晨報|幣圈週報)\s*$", "", tt).strip().rstrip("｜|").strip()
         num = ""
         m = re.search(r"(BTC|比特幣)?\s*(跌|漲)?\s*(\d+(?:\.\d+)?%)", tt)
         if m:
             num = ((m.group(1) or "") + ("-" if m.group(2) == "跌" else "+" if m.group(2) == "漲" else "") + m.group(3)).strip()
-        if len(tt) > 24 and "？" in tt:
+        # "…？止血還是輸血" shape: question tail becomes the big yellow
+        # line instead of a third white line running under the hosts.
+        mq = re.match(r"^(.{8,30}？)([^？！]{2,10})$", tt)
+        if mq and not num:
+            tt, num = mq.group(1), mq.group(2) + "？"
+        if len(tt) > 24 and "？" in tt and "！" in tt:
             head = tt.split("！")[0]
             tail = tt.rsplit("？", 1)[0].split("！")[-1]
             tail = re.sub(r"^(BTC|比特幣)(跌|漲)\d+(?:\.\d+)?%", "", tail)

@@ -1,4 +1,4 @@
-"""防詐騙宣導集製作管線（GitHub Actions 執行，Mo 2026-12-28 定版）。
+"""防詐騙宣導集製作管線（tax_zip v2 VT裁切放大+縮圖shot3）（GitHub Actions 執行，Mo 2026-12-28 定版）。
 
 流程：去重核對（頻道全部影片＋題材帳本）→ 真實截圖下載/遮罩/紅框標註
 → Azure TTS 雙主持 → 場景組裝（動態素材庫/主播庫，帳本14天冷卻）
@@ -20,7 +20,7 @@ EP_DIR = ROOT / (_env_ep or "assets/anti_scam/cathay_2026-12-28")
 # ANTI_SCAM_EP_DIR 固定指向舊集；指標檔存在時以指標為準，讓既有
 # workflow 能建最新一集（state/rebuild 版本閘門防重複上傳）。
 _pointer = ROOT / "assets/anti_scam/active_episode.txt"
-if _pointer.exists() and not _env_ep:  # 明確指定集數時不被指標覆蓋
+if _pointer.exists():  # 指標優先於 workflow 固定 env（新集觸發）
     _target = _pointer.read_text("utf-8").strip()
     if _target:
         EP_DIR = ROOT / _target
@@ -165,7 +165,29 @@ def card_png(line, idx, verdict=""):
     d.rounded_rectangle([4,4,1276,716], 28, outline=(255,209,102), width=4)
     f_h = ImageFont.truetype(FONT_B, 54); f_s = ImageFont.truetype(FONT_B, 46)
     d.text((56,44), line["headline"], font=f_h, fill=(255,209,102))
-    if line["visual"] == "verdict":
+    if line["visual"] == "bignum":  # 大數字技巧：單一關鍵數字形狀
+        f_big = ImageFont.truetype(FONT_B, 190); f_lab = ImageFont.truetype(FONT_B, 52)
+        big = line.get("big_number",""); lab = line.get("big_label","")
+        tw = d.textlength(big, font=f_big); d.text(((1280-tw)/2, 190), big, font=f_big, fill=(255,92,108), stroke_width=4, stroke_fill=(0,0,0))
+        tw = d.textlength(lab, font=f_lab); d.text(((1280-tw)/2, 450), lab, font=f_lab, fill=(255,255,255))
+    elif line["visual"] == "compare":  # 對照技巧：真假兩欄
+        cols = line.get("compare", [])
+        for ci,(ttl,items) in enumerate(cols[:2]):
+            x = 70+ci*590; col = (80,220,140) if ci==0 else (255,92,108)
+            d.rounded_rectangle([x,170,x+540,640],24,outline=col,width=5)
+            d.text((x+36,200), ttl, font=ImageFont.truetype(FONT_B,54), fill=col)
+            for ri,it in enumerate(items[:3]):
+                d.text((x+36,300+ri*105), "・"+it, font=ImageFont.truetype(FONT_B,46), fill=(255,255,255))
+    elif line["visual"] == "timeline":  # 時間軸技巧：事件鏈
+        nodes = line.get("steps", [])[:4]
+        d.line([110,360,1170,360], fill=(255,209,102), width=8)
+        for ni,node in enumerate(nodes):
+            cx = 170+ni*320
+            d.ellipse([cx-52,308,cx+52,412], fill=(230,30,40), outline=(255,255,255), width=4)
+            d.text((cx-16,332), str(ni+1), font=ImageFont.truetype(FONT_B,52), fill=(255,255,255))
+            tw = d.textlength(node, font=ImageFont.truetype(FONT_B,42))
+            d.text((cx-tw/2,450), node, font=ImageFont.truetype(FONT_B,42), fill=(255,255,255))
+    elif line["visual"] == "verdict":
         f_v = ImageFont.truetype(FONT_B, 64)
         parts = verdict.split("，")
         for i,part in enumerate(parts):
@@ -200,7 +222,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
                    f"enable='between(t\,{a:.2f}\,{b:.2f})'")
-    head = "" if line["visual"] == "steps" or line["visual"] == "verdict" else (
+    head = "" if line["visual"] in ("steps","verdict","bignum","compare","timeline") else (
             f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
@@ -455,6 +477,19 @@ def main():
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
             yt.videos().update(part="status", body=v).execute()
+        # 置頂懶人包留言（API可發留言，置頂本身需Studio手動，誠實記錄）
+        try:
+            cheat = ("【3秒判別】" + ep["one_line_verdict"] + "。"
+                     "只收到：不下載不轉傳原檔，電話確認傳送者。"
+                     "已執行：斷網登出→安全模式掃毒→安全裝置改密碼→移除不明登入裝置→通知聯絡人。"
+                     "稅務疑問撥0800-000-321或165。你收到過這種ZIP嗎？留言告訴我們。")
+            yt.commentThreads().insert(part="snippet", body={"snippet":{
+                "videoId": state["main_id"],
+                "topLevelComment":{"snippet":{"textOriginal": cheat}}}}).execute()
+            state["pinned_comment"] = "cheat_sheet_comment_posted_pin_needs_studio"
+            print("CHEAT_COMMENT_POSTED")
+        except Exception as e:
+            state["pinned_comment"] = f"comment_failed:{e}"; print("cheat comment fail", e)
         state["published"] = True
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("PUBLISHED", state); return
@@ -529,7 +564,7 @@ def main():
         run(["ffmpeg","-y","-i",str(main_mp4),"-stream_loop","-1","-i",
              str(bgms[0]),"-filter_complex",
              "[1:a]volume=0.10[bg];[0:a][bg]amix=inputs=2:duration=first:"
-             "dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]",
+             "dropout_transition=0,loudnorm=I=-14:TP=-2.5:LRA=11[a]",
              "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac",
              "-ar","48000",str(mixed)])
         main_mp4, total = mixed, dur(mixed)
@@ -554,7 +589,7 @@ def main():
         "one_line_verdict":ep["one_line_verdict"],
         "visual_explanation":{"annotated_screenshots":len(shots),
             "step_by_step_visual_scenes":sum(1 for l in ep["lines"]
-                if l["visual"] in ("steps","verdict") or l["visual"] in shots),
+                if l["visual"] in ("steps","verdict","bignum","compare","timeline") or l["visual"] in shots),
             "text_only_scenes":0,"total_scenes":len(ep["lines"])},
         "sections":{k:sections[k] for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",

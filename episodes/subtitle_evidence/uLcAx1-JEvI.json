@@ -1,0 +1,2584 @@
+{
+ "duration_seconds": 668.12,
+ "frame_width": 1280,
+ "frame_height": 720,
+ "reserved_zone": [
+  0.02,
+  0.8,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "id": "b01",
+   "start_seconds": 0.0,
+   "end_seconds": 20.3,
+   "narration_text": "喵，今天最矛盾的數字是4.494億美元。美國現貨比特幣ETF連續三個交易日淨流入，合計約4.494億美元，可是比特幣最新約47,948美元，24小時反而跌1.69%。",
+   "subtitle_text": "喵，今天最矛盾的數字是4.494億美元。美國現貨比特幣ETF連續三個交易日淨流入，合計約4.494億美元，可是比特幣最新約47,948美元，24小時反而跌1.69%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 2,
+   "id": "b02",
+   "start_seconds": 20.3,
+   "end_seconds": 29.0,
+   "narration_text": "汪，機構在買，價格在跌，恐懼與貪婪指數還只有12。問題來了，這到底是止血，還是有人邊買邊漏？",
+   "subtitle_text": "汪，機構在買，價格在跌，恐懼與貪婪指數還只有12。問題來了，這到底是止血，還是有人邊買邊漏？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 3,
+   "id": "b03",
+   "start_seconds": 29.0,
+   "end_seconds": 40.8,
+   "narration_text": "今天我們把三筆帳分開：ETF三天流入、全年流出，還有今晚聯準會紀要。先提醒一句，訂閱我們，每天早上把這種矛盾數字拆給你聽。[[鬥嘴]]",
+   "subtitle_text": "今天我們把三筆帳分開：ETF三天流入、全年流出，還有今晚聯準會紀要。先提醒一句，訂閱我們，每天早上把這種矛盾數字拆給你聽。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 4,
+   "id": "b04",
+   "start_seconds": 40.8,
+   "end_seconds": 45.2,
+   "narration_text": "汪，貓拆帳，狗看門，數字別想偷跑。",
+   "subtitle_text": "汪，貓拆帳，狗看門，數字別想偷跑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 5,
+   "id": "b05",
+   "start_seconds": 45.2,
+   "end_seconds": 55.2,
+   "narration_text": "喵，先說清楚，47,948美元是台北凌晨快照，盤中還會變，但方向很清楚：買盤進來，價格沒跟上。",
+   "subtitle_text": "喵，先說清楚，47,948美元是台北凌晨快照，盤中還會變，但方向很清楚：買盤進來，價格沒跟上。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 6,
+   "id": "b06",
+   "start_seconds": 55.2,
+   "end_seconds": 59.7,
+   "narration_text": "汪，這種背離最值得盯，因為它告訴你賣壓還在場上。",
+   "subtitle_text": "汪，這種背離最值得盯，因為它告訴你賣壓還在場上。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 7,
+   "id": "b07",
+   "start_seconds": 59.7,
+   "end_seconds": 69.8,
+   "narration_text": "喵，第一筆是短線止血，第二筆是全年趨勢，第三筆是今晚的利率風向。三筆放在一起，才不會被單一標題帶著跑。",
+   "subtitle_text": "喵，第一筆是短線止血，第二筆是全年趨勢，第三筆是今晚的利率風向。三筆放在一起，才不會被單一標題帶著跑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 8,
+   "id": "b08",
+   "start_seconds": 69.8,
+   "end_seconds": 74.0,
+   "narration_text": "汪，就像我聞到肉味，不代表整桌菜都是我的。[[鬥嘴]]",
+   "subtitle_text": "汪，就像我聞到肉味，不代表整桌菜都是我的。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 9,
+   "id": "b09",
+   "start_seconds": 74.0,
+   "end_seconds": 80.5,
+   "narration_text": "這比喻居然合理。先看價格，比特幣為什麼守不住48,000美元。",
+   "subtitle_text": "這比喻居然合理。先看價格，比特幣為什麼守不住48,000美元。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 10,
+   "id": "b10",
+   "start_seconds": 80.5,
+   "end_seconds": 88.5,
+   "narration_text": "喵，順序也重要：先看錢，再看情緒，最後看今晚的利率，免得被單日漲跌牽著鼻子走。",
+   "subtitle_text": "喵，順序也重要：先看錢，再看情緒，最後看今晚的利率，免得被單日漲跌牽著鼻子走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 11,
+   "id": "b11",
+   "start_seconds": 88.5,
+   "end_seconds": 100.9,
+   "narration_text": "汪，比特幣約47,948美元，24小時跌1.69%，又回到48,000美元下方。拉長看，近一個月跌18.97%，今年以來跌45.62%。",
+   "subtitle_text": "汪，比特幣約47,948美元，24小時跌1.69%，又回到48,000美元下方。拉長看，近一個月跌18.97%，今年以來跌45.62%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 12,
+   "id": "b12",
+   "start_seconds": 100.9,
+   "end_seconds": 112.9,
+   "narration_text": "喵，以太幣約1,529美元，24小時跌0.8%，跌得比比特幣輕一點，但方向一樣。年底量薄，價格很容易被一筆大單推著走。",
+   "subtitle_text": "喵，以太幣約1,529美元，24小時跌0.8%，跌得比比特幣輕一點，但方向一樣。年底量薄，價格很容易被一筆大單推著走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 13,
+   "id": "b13",
+   "start_seconds": 112.9,
+   "end_seconds": 118.8,
+   "narration_text": "汪，48,000這道門，昨天開了，今天又關上，比我家自動門還忙。[[鬥嘴]]",
+   "subtitle_text": "汪，48,000這道門，昨天開了，今天又關上，比我家自動門還忙。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 14,
+   "id": "b14",
+   "start_seconds": 118.8,
+   "end_seconds": 127.1,
+   "narration_text": "喵，年底假期量薄，一筆大單就能把價格推過整數關卡，所以站上站下都要看量，不能只看數字。",
+   "subtitle_text": "喵，年底假期量薄，一筆大單就能把價格推過整數關卡，所以站上站下都要看量，不能只看數字。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 15,
+   "id": "b15",
+   "start_seconds": 127.1,
+   "end_seconds": 131.7,
+   "narration_text": "汪，薄量市場最愛演假動作，觀眾要學會等確認。",
+   "subtitle_text": "汪，薄量市場最愛演假動作，觀眾要學會等確認。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 16,
+   "id": "b16",
+   "start_seconds": 131.7,
+   "end_seconds": 142.0,
+   "narration_text": "喵，情緒面更冷。恐懼與貪婪指數12，滿分100，昨日是13，整個12月都在極度恐懼區，連續第47天。",
+   "subtitle_text": "喵，情緒面更冷。恐懼與貪婪指數12，滿分100，昨日是13，整個12月都在極度恐懼區，連續第47天。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 17,
+   "id": "b17",
+   "start_seconds": 142.0,
+   "end_seconds": 149.2,
+   "narration_text": "汪，價格偶爾反彈，情緒完全不跟。大家不是看不到買盤，是不敢相信買盤。",
+   "subtitle_text": "汪，價格偶爾反彈，情緒完全不跟。大家不是看不到買盤，是不敢相信買盤。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 18,
+   "id": "b18",
+   "start_seconds": 149.2,
+   "end_seconds": 154.0,
+   "narration_text": "這就是今天的主線：錢有進來一點，心還沒回來。",
+   "subtitle_text": "這就是今天的主線：錢有進來一點，心還沒回來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 19,
+   "id": "b19",
+   "start_seconds": 154.0,
+   "end_seconds": 160.9,
+   "narration_text": "汪，極度恐懼第47天，代表很多人已經把部位降到很低，壞消息的邊際殺傷力反而變小。",
+   "subtitle_text": "汪，極度恐懼第47天，代表很多人已經把部位降到很低，壞消息的邊際殺傷力反而變小。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 20,
+   "id": "b20",
+   "start_seconds": 160.9,
+   "end_seconds": 166.2,
+   "narration_text": "喵，但情緒低不自動等於反轉，還是要等買盤連續出現。",
+   "subtitle_text": "喵，但情緒低不自動等於反轉，還是要等買盤連續出現。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 21,
+   "id": "b21",
+   "start_seconds": 166.2,
+   "end_seconds": 180.4,
+   "narration_text": "汪，先講好消息。美國現貨比特幣ETF在12月23日流入約1,980萬美元，12月24日流入約2.817億美元，12月28日再流入約1.479億美元，三日合計約4.494億美元。",
+   "subtitle_text": "汪，先講好消息。美國現貨比特幣ETF在12月23日流入約1,980萬美元，12月24日流入約2.817億美元，12月28日再流入約1.479億美元，三日合計約4.494億美元。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 22,
+   "id": "b22",
+   "start_seconds": 180.4,
+   "end_seconds": 187.2,
+   "narration_text": "喵，連續三個交易日淨流入，是12月連續失血後，第一組像樣的止血證據。",
+   "subtitle_text": "喵，連續三個交易日淨流入，是12月連續失血後，第一組像樣的止血證據。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 23,
+   "id": "b23",
+   "start_seconds": 187.2,
+   "end_seconds": 191.3,
+   "narration_text": "汪，傷口貼上OK繃了，但先別宣布出院。[[冷笑話]]",
+   "subtitle_text": "汪，傷口貼上OK繃了，但先別宣布出院。[[冷笑話]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 24,
+   "id": "b24",
+   "start_seconds": 191.3,
+   "end_seconds": 199.8,
+   "narration_text": "喵，三天裡平安夜那筆2.817億最大，假期前資金提前布局的味道很濃，後續能不能延續才是重點。",
+   "subtitle_text": "喵，三天裡平安夜那筆2.817億最大，假期前資金提前布局的味道很濃，後續能不能延續才是重點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 25,
+   "id": "b25",
+   "start_seconds": 199.8,
+   "end_seconds": 212.8,
+   "narration_text": "喵，但錢只進兩檔。三日貝萊德的IBIT流入約2.725億美元，富達的FBTC流入約2.135億美元，其餘十檔合計反而流出約3,670萬美元。",
+   "subtitle_text": "喵，但錢只進兩檔。三日貝萊德的IBIT流入約2.725億美元，富達的FBTC流入約2.135億美元，其餘十檔合計反而流出約3,670萬美元。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 26,
+   "id": "b26",
+   "start_seconds": 212.8,
+   "end_seconds": 217.3,
+   "narration_text": "汪，這不是全班一起舉手，是兩個同學舉得特別高。",
+   "subtitle_text": "汪，這不是全班一起舉手，是兩個同學舉得特別高。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 27,
+   "id": "b27",
+   "start_seconds": 217.3,
+   "end_seconds": 223.0,
+   "narration_text": "所以機構買盤是真的，全面回流還談不上，集中度就是風險。",
+   "subtitle_text": "所以機構買盤是真的，全面回流還談不上，集中度就是風險。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 28,
+   "id": "b28",
+   "start_seconds": 223.0,
+   "end_seconds": 228.7,
+   "narration_text": "汪，集中買盤的好處是力道強，壞處是只要一家停手，流入立刻縮水。",
+   "subtitle_text": "汪，集中買盤的好處是力道強，壞處是只要一家停手，流入立刻縮水。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 29,
+   "id": "b29",
+   "start_seconds": 228.7,
+   "end_seconds": 234.3,
+   "narration_text": "喵，所以第四天、第五天的數據，比這三天更能證明趨勢。",
+   "subtitle_text": "喵，所以第四天、第五天的數據，比這三天更能證明趨勢。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 30,
+   "id": "b30",
+   "start_seconds": 234.3,
+   "end_seconds": 244.2,
+   "narration_text": "汪，再看全年。2026年至今，現貨比特幣ETF淨流出約74億美元，幾乎確定是2024年1月上市以來第一個淨流出年。",
+   "subtitle_text": "汪，再看全年。2026年至今，現貨比特幣ETF淨流出約74億美元，幾乎確定是2024年1月上市以來第一個淨流出年。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 31,
+   "id": "b31",
+   "start_seconds": 244.2,
+   "end_seconds": 254.2,
+   "narration_text": "喵，12月至今也還淨流出約15.5億美元。三天流入4.494億，放在74億旁邊，比例自己會說話。",
+   "subtitle_text": "喵，12月至今也還淨流出約15.5億美元。三天流入4.494億，放在74億旁邊，比例自己會說話。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 32,
+   "id": "b32",
+   "start_seconds": 254.2,
+   "end_seconds": 259.0,
+   "narration_text": "汪，止血是真的，輸血還沒開始，這句今天要記住。",
+   "subtitle_text": "汪，止血是真的，輸血還沒開始，這句今天要記住。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 33,
+   "id": "b33",
+   "start_seconds": 259.0,
+   "end_seconds": 267.3,
+   "narration_text": "喵，74億流出也不是世界末日，它代表2026年機構整體在降風險，而不是離開這個市場。",
+   "subtitle_text": "喵，74億流出也不是世界末日，它代表2026年機構整體在降風險，而不是離開這個市場。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 34,
+   "id": "b34",
+   "start_seconds": 267.3,
+   "end_seconds": 271.5,
+   "narration_text": "汪，降風險和清倉跑路，是兩件不同的事。",
+   "subtitle_text": "汪，降風險和清倉跑路，是兩件不同的事。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 35,
+   "id": "b35",
+   "start_seconds": 271.5,
+   "end_seconds": 283.1,
+   "narration_text": "喵，背景是11月單月流出約62億美元，創下紀錄。12月交易量約604億美元，是3月以來最高月量，代表大家交易很熱鬧。",
+   "subtitle_text": "喵，背景是11月單月流出約62億美元，創下紀錄。12月交易量約604億美元，是3月以來最高月量，代表大家交易很熱鬧。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 36,
+   "id": "b36",
+   "start_seconds": 283.1,
+   "end_seconds": 290.3,
+   "narration_text": "汪，熱鬧歸熱鬧，淨流向還是負的。市場像夜市人很多，但攤位收入要另外算。[[鬥嘴]]",
+   "subtitle_text": "汪，熱鬧歸熱鬧，淨流向還是負的。市場像夜市人很多，但攤位收入要另外算。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 37,
+   "id": "b37",
+   "start_seconds": 290.3,
+   "end_seconds": 295.7,
+   "narration_text": "量大只證明有人進出，不證明買方贏了，這個分辨很重要。",
+   "subtitle_text": "量大只證明有人進出，不證明買方贏了，這個分辨很重要。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 38,
+   "id": "b38",
+   "start_seconds": 295.7,
+   "end_seconds": 301.5,
+   "narration_text": "汪，交易量604億美元說明市場還活著，只是買賣雙方還沒分出勝負。",
+   "subtitle_text": "汪，交易量604億美元說明市場還活著，只是買賣雙方還沒分出勝負。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 39,
+   "id": "b39",
+   "start_seconds": 301.5,
+   "end_seconds": 312.1,
+   "narration_text": "汪，以太幣那邊更弱。12月28日現貨以太幣ETF淨流出約970萬美元，前一交易日還流入約3,640萬美元，方向說變就變。",
+   "subtitle_text": "汪，以太幣那邊更弱。12月28日現貨以太幣ETF淨流出約970萬美元，前一交易日還流入約3,640萬美元，方向說變就變。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 40,
+   "id": "b40",
+   "start_seconds": 312.1,
+   "end_seconds": 318.4,
+   "narration_text": "喵，比特幣ETF連買三天，以太幣ETF卻轉流出，資金明顯挑食。",
+   "subtitle_text": "喵，比特幣ETF連買三天，以太幣ETF卻轉流出，資金明顯挑食。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 41,
+   "id": "b41",
+   "start_seconds": 318.4,
+   "end_seconds": 322.7,
+   "narration_text": "汪，貓挑罐頭，資金挑幣種，道理相通。[[冷笑話]]",
+   "subtitle_text": "汪，貓挑罐頭，資金挑幣種，道理相通。[[冷笑話]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 42,
+   "id": "b42",
+   "start_seconds": 322.7,
+   "end_seconds": 331.5,
+   "narration_text": "喵，以太幣ETF規模本來就小，970萬美元的流出象徵意義大於金額意義，代表資金還沒輪動到第二大幣。",
+   "subtitle_text": "喵，以太幣ETF規模本來就小，970萬美元的流出象徵意義大於金額意義，代表資金還沒輪動到第二大幣。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 43,
+   "id": "b43",
+   "start_seconds": 331.5,
+   "end_seconds": 342.6,
+   "narration_text": "喵，鏈上數據也給了兩面訊號。現貨累積成交量差七日內由約負5,010萬美元轉為約正6,860萬美元，主動買盤回來了。",
+   "subtitle_text": "喵，鏈上數據也給了兩面訊號。現貨累積成交量差七日內由約負5,010萬美元轉為約正6,860萬美元，主動買盤回來了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 44,
+   "id": "b44",
+   "start_seconds": 342.6,
+   "end_seconds": 351.4,
+   "narration_text": "汪，但期貨未平倉量升到約53.9萬枚比特幣，是2025年10月以來最高。買盤回來，槓桿也回來。",
+   "subtitle_text": "汪，但期貨未平倉量升到約53.9萬枚比特幣，是2025年10月以來最高。買盤回來，槓桿也回來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 45,
+   "id": "b45",
+   "start_seconds": 351.4,
+   "end_seconds": 359.3,
+   "narration_text": "槓桿高、情緒低，年底薄量一碰就晃。順手訂閱，今晚紀要出來我們明天接著拆。",
+   "subtitle_text": "槓桿高、情緒低，年底薄量一碰就晃。順手訂閱，今晚紀要出來我們明天接著拆。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 46,
+   "id": "b46",
+   "start_seconds": 359.3,
+   "end_seconds": 365.5,
+   "narration_text": "汪，未平倉量高代表槓桿部位擁擠，今晚紀要一出，任何方向都可能被放大。",
+   "subtitle_text": "汪，未平倉量高代表槓桿部位擁擠，今晚紀要一出，任何方向都可能被放大。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 47,
+   "id": "b47",
+   "start_seconds": 365.5,
+   "end_seconds": 369.6,
+   "narration_text": "喵，這也是為什麼今天不適合把槓桿開滿。",
+   "subtitle_text": "喵，這也是為什麼今天不適合把槓桿開滿。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 48,
+   "id": "b48",
+   "start_seconds": 369.6,
+   "end_seconds": 380.0,
+   "narration_text": "汪，部位洗牌也不輕。12月29日清晨快照，過去24小時全市場爆倉約3.35億美元，多單約2.33億美元，佔約七成。",
+   "subtitle_text": "汪，部位洗牌也不輕。12月29日清晨快照，過去24小時全市場爆倉約3.35億美元，多單約2.33億美元，佔約七成。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 49,
+   "id": "b49",
+   "start_seconds": 380.0,
+   "end_seconds": 387.2,
+   "narration_text": "喵，先洗多單、再逼空單回補，反彈的燃料有一部分是被迫買回，不是真心追價。",
+   "subtitle_text": "喵，先洗多單、再逼空單回補，反彈的燃料有一部分是被迫買回，不是真心追價。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 50,
+   "id": "b50",
+   "start_seconds": 387.2,
+   "end_seconds": 390.9,
+   "narration_text": "汪，被迫回頭的，不叫回心轉意。[[鬥嘴]]",
+   "subtitle_text": "汪，被迫回頭的，不叫回心轉意。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 51,
+   "id": "b51",
+   "start_seconds": 390.9,
+   "end_seconds": 399.8,
+   "narration_text": "喵，爆倉數字是12月29日清晨快照，之後盤勢修復，部位結構已經換了一輪，解讀時要記得時間點。",
+   "subtitle_text": "喵，爆倉數字是12月29日清晨快照，之後盤勢修復，部位結構已經換了一輪，解讀時要記得時間點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 52,
+   "id": "b52",
+   "start_seconds": 399.8,
+   "end_seconds": 411.8,
+   "narration_text": "喵，礦工那邊也寫下紀錄。比特幣挖礦難度在12月27日下調約5.9%，降到約126.67兆，是2026年第14次下調。",
+   "subtitle_text": "喵，礦工那邊也寫下紀錄。比特幣挖礦難度在12月27日下調約5.9%，降到約126.67兆，是2026年第14次下調。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 53,
+   "id": "b53",
+   "start_seconds": 411.8,
+   "end_seconds": 419.9,
+   "narration_text": "汪，2026年將是歷史上第一次，難度年底比年初還低。礦工退場或關機，網路自己調節。",
+   "subtitle_text": "汪，2026年將是歷史上第一次，難度年底比年初還低。礦工退場或關機，網路自己調節。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 54,
+   "id": "b54",
+   "start_seconds": 419.9,
+   "end_seconds": 425.8,
+   "narration_text": "這不直接等於價格方向，但它告訴你，今年挖礦的經濟壓力有多大。",
+   "subtitle_text": "這不直接等於價格方向，但它告訴你，今年挖礦的經濟壓力有多大。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 55,
+   "id": "b55",
+   "start_seconds": 425.8,
+   "end_seconds": 432.4,
+   "narration_text": "汪，難度下調代表部分礦機關機，剩下的礦工分到的餅變大，網路安全靠自動調節維持。",
+   "subtitle_text": "汪，難度下調代表部分礦機關機，剩下的礦工分到的餅變大，網路安全靠自動調節維持。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 56,
+   "id": "b56",
+   "start_seconds": 432.4,
+   "end_seconds": 438.4,
+   "narration_text": "喵，比特幣的設計就是這樣，價格跌、難度降、系統繼續跑。",
+   "subtitle_text": "喵，比特幣的設計就是這樣，價格跌、難度降、系統繼續跑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 57,
+   "id": "b57",
+   "start_seconds": 438.4,
+   "end_seconds": 446.1,
+   "narration_text": "汪，另一個數字很有感：已挖出的比特幣逾2,013萬枚，佔總量2,100萬枚的95.9%以上。",
+   "subtitle_text": "汪，另一個數字很有感：已挖出的比特幣逾2,013萬枚，佔總量2,100萬枚的95.9%以上。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 58,
+   "id": "b58",
+   "start_seconds": 446.1,
+   "end_seconds": 455.5,
+   "narration_text": "喵，剩下不到一成，要慢慢挖到2140年前後。稀缺是程式寫死的，價格不是，這兩句要分開。",
+   "subtitle_text": "喵，剩下不到一成，要慢慢挖到2140年前後。稀缺是程式寫死的，價格不是，這兩句要分開。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 59,
+   "id": "b59",
+   "start_seconds": 455.5,
+   "end_seconds": 459.4,
+   "narration_text": "汪，稀缺保證數量，不保證我買的時機。[[鬥嘴]]",
+   "subtitle_text": "汪，稀缺保證數量，不保證我買的時機。[[鬥嘴]]",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 60,
+   "id": "b60",
+   "start_seconds": 459.4,
+   "end_seconds": 468.2,
+   "narration_text": "喵，95.9%已挖出，未來新增供給只會越來越少，長期供給曲線是確定的，不確定的是需求。",
+   "subtitle_text": "喵，95.9%已挖出，未來新增供給只會越來越少，長期供給曲線是確定的，不確定的是需求。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 61,
+   "id": "b61",
+   "start_seconds": 468.2,
+   "end_seconds": 477.9,
+   "narration_text": "喵，今晚真正的變數是聯準會。12月8日至9日會議紀要將在12月30日公布，市場要找繼續升息的線索。",
+   "subtitle_text": "喵，今晚真正的變數是聯準會。12月8日至9日會議紀要將在12月30日公布，市場要找繼續升息的線索。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 62,
+   "id": "b62",
+   "start_seconds": 477.9,
+   "end_seconds": 488.1,
+   "narration_text": "汪，11月個人消費支出物價指數年增3.8%，高於預期3.7%。市場定價1月27日再升息的機率約82.7%。",
+   "subtitle_text": "汪，11月個人消費支出物價指數年增3.8%，高於預期3.7%。市場定價1月27日再升息的機率約82.7%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 63,
+   "id": "b63",
+   "start_seconds": 488.1,
+   "end_seconds": 495.6,
+   "narration_text": "現任主席華許的聯準會如果偏鷹，美元與殖利率走強，幣圈這種高波動資產通常先被賣。",
+   "subtitle_text": "現任主席華許的聯準會如果偏鷹，美元與殖利率走強，幣圈這種高波動資產通常先被賣。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 64,
+   "id": "b64",
+   "start_seconds": 495.6,
+   "end_seconds": 502.4,
+   "narration_text": "汪，紀要公布時間在台北深夜，睡前掛單的人要想清楚，醒來價格可能已經換了一個世界。",
+   "subtitle_text": "汪，紀要公布時間在台北深夜，睡前掛單的人要想清楚，醒來價格可能已經換了一個世界。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 65,
+   "id": "b65",
+   "start_seconds": 502.4,
+   "end_seconds": 511.4,
+   "narration_text": "汪，傳導很直接：升息預期推高美元和殖利率，持有現金與債券的報酬變好，比特幣這種不生利息的資產就要跟更高的報酬競爭。",
+   "subtitle_text": "汪，傳導很直接：升息預期推高美元和殖利率，持有現金與債券的報酬變好，比特幣這種不生利息的資產就要跟更高的報酬競爭。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 66,
+   "id": "b66",
+   "start_seconds": 511.4,
+   "end_seconds": 521.9,
+   "narration_text": "喵，所以ETF買盤再努力，也要先過利率這一關。紀要偏鷹，壓力續在；紀要若露出停手訊號，市場才有喘息空間。",
+   "subtitle_text": "喵，所以ETF買盤再努力，也要先過利率這一關。紀要偏鷹，壓力續在；紀要若露出停手訊號，市場才有喘息空間。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 67,
+   "id": "b67",
+   "start_seconds": 521.9,
+   "end_seconds": 526.4,
+   "narration_text": "汪，今晚不是看熱鬧，是看水龍頭要不要再關緊。",
+   "subtitle_text": "汪，今晚不是看熱鬧，是看水龍頭要不要再關緊。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 68,
+   "id": "b68",
+   "start_seconds": 526.4,
+   "end_seconds": 535.0,
+   "narration_text": "喵，簡單講，利率是所有資產的折現率，折現率上升，遠期夢想的現值就縮水，幣圈感受最直接。",
+   "subtitle_text": "喵，簡單講，利率是所有資產的折現率，折現率上升，遠期夢想的現值就縮水，幣圈感受最直接。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 69,
+   "id": "b69",
+   "start_seconds": 535.0,
+   "end_seconds": 548.6,
+   "narration_text": "喵，明天還有個別標的的壓力。本週懸崖解鎖合計約2.89億美元，最大一筆在12月31日，Hedera的HBAR解鎖約1.77億美元，佔流通量約8.63%。",
+   "subtitle_text": "喵，明天還有個別標的的壓力。本週懸崖解鎖合計約2.89億美元，最大一筆在12月31日，Hedera的HBAR解鎖約1.77億美元，佔流通量約8.63%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 70,
+   "id": "b70",
+   "start_seconds": 548.6,
+   "end_seconds": 556.2,
+   "narration_text": "汪，解鎖不等於全賣，但撞上跨年薄量，波動容易被放大。持有的人先記下日期。",
+   "subtitle_text": "汪，解鎖不等於全賣，但撞上跨年薄量，波動容易被放大。持有的人先記下日期。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 71,
+   "id": "b71",
+   "start_seconds": 556.2,
+   "end_seconds": 564.8,
+   "narration_text": "今天上午10點，幣安也停用Scroll網路的儲值與提幣，有資產在那條鏈上的人先處理，別等到跨年才發現。",
+   "subtitle_text": "今天上午10點，幣安也停用Scroll網路的儲值與提幣，有資產在那條鏈上的人先處理，別等到跨年才發現。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 72,
+   "id": "b72",
+   "start_seconds": 564.8,
+   "end_seconds": 572.2,
+   "narration_text": "汪，Scroll停用是交易所的網路調整，不是Scroll倒閉，但資產放錯鏈一樣會卡住，操作前先確認。",
+   "subtitle_text": "汪，Scroll停用是交易所的網路調整，不是Scroll倒閉，但資產放錯鏈一樣會卡住，操作前先確認。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 73,
+   "id": "b73",
+   "start_seconds": 572.2,
+   "end_seconds": 577.4,
+   "narration_text": "喵，年底操作更要慢，轉錯地址沒有客服能幫你撈回來。",
+   "subtitle_text": "喵，年底操作更要慢，轉錯地址沒有客服能幫你撈回來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 74,
+   "id": "b74",
+   "start_seconds": 577.4,
+   "end_seconds": 585.1,
+   "narration_text": "汪，今天看三個驗證點。第一，ETF能不能連續第四個交易日淨流入，還是三天就結束。",
+   "subtitle_text": "汪，今天看三個驗證點。第一，ETF能不能連續第四個交易日淨流入，還是三天就結束。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 75,
+   "id": "b75",
+   "start_seconds": 585.1,
+   "end_seconds": 595.0,
+   "narration_text": "喵，第二，聯準會紀要偏鷹還是偏鴿。第三，比特幣能不能帶量站回48,000美元上方，而不是薄量假動作。",
+   "subtitle_text": "喵，第二，聯準會紀要偏鷹還是偏鴿。第三，比特幣能不能帶量站回48,000美元上方，而不是薄量假動作。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 76,
+   "id": "b76",
+   "start_seconds": 595.0,
+   "end_seconds": 600.4,
+   "narration_text": "汪，三個都過，止血才有機會變輸血；過不了，就繼續防守。",
+   "subtitle_text": "汪，三個都過，止血才有機會變輸血；過不了，就繼續防守。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 77,
+   "id": "b77",
+   "start_seconds": 600.4,
+   "end_seconds": 608.0,
+   "narration_text": "喵，三個驗證點不用全中，過兩個，盤面定性就會明顯不同，明天我們逐項對答案。",
+   "subtitle_text": "喵，三個驗證點不用全中，過兩個，盤面定性就會明顯不同，明天我們逐項對答案。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 78,
+   "id": "b78",
+   "start_seconds": 608.0,
+   "end_seconds": 624.4,
+   "narration_text": "喵，收尾記三個數字。ETF三日流入約4.494億美元，但全年仍流出約74億美元；恐懼指數12，極度恐懼第47天；比特幣約47,948美元，24小時跌1.69%。",
+   "subtitle_text": "喵，收尾記三個數字。ETF三日流入約4.494億美元，但全年仍流出約74億美元；恐懼指數12，極度恐懼第47天；比特幣約47,948美元，24小時跌1.69%。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 79,
+   "id": "b79",
+   "start_seconds": 624.4,
+   "end_seconds": 631.9,
+   "narration_text": "汪，止血是真的，趨勢反轉證據還沒到。年底先管好部位，別被一天的標題牽著跑。",
+   "subtitle_text": "汪，止血是真的，趨勢反轉證據還沒到。年底先管好部位，別被一天的標題牽著跑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 80,
+   "id": "b80",
+   "start_seconds": 631.9,
+   "end_seconds": 639.5,
+   "narration_text": "覺得這種拆帳方式有用，順手訂閱幣圈報報，明天我們看紀要落地後，錢有沒有繼續進來。",
+   "subtitle_text": "覺得這種拆帳方式有用，順手訂閱幣圈報報，明天我們看紀要落地後，錢有沒有繼續進來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 81,
+   "id": "b81",
+   "start_seconds": 639.5,
+   "end_seconds": 644.8,
+   "narration_text": "汪，跨年前最後兩天，保住本金和睡眠，比追一根K線重要。",
+   "subtitle_text": "汪，跨年前最後兩天，保住本金和睡眠，比追一根K線重要。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 82,
+   "id": "b82",
+   "start_seconds": 644.8,
+   "end_seconds": 651.2,
+   "narration_text": "汪，最後提醒，本集數字來自公開來源查證，價格是快照口徑，盤中會變動。",
+   "subtitle_text": "汪，最後提醒，本集數字來自公開來源查證，價格是快照口徑，盤中會變動。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 83,
+   "id": "b83",
+   "start_seconds": 651.2,
+   "end_seconds": 659.5,
+   "narration_text": "喵，加密貨幣波動大，請自行評估風險。資訊整理，非投資建議。我們明天見。",
+   "subtitle_text": "喵，加密貨幣波動大，請自行評估風險。資訊整理，非投資建議。我們明天見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  },
+  {
+   "scene": 84,
+   "id": "b84",
+   "start_seconds": 659.5,
+   "end_seconds": 664.0,
+   "narration_text": "喵，祝大家跨年平安，我們明天同一時間見。",
+   "subtitle_text": "喵，祝大家跨年平安，我們明天同一時間見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 31,
+   "line_count": 2,
+   "occluders": {
+    "host": [
+     0.02,
+     0.55,
+     0.98,
+     0.8
+    ]
+   }
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 0,
+   "frame": "frame-001.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 10,
+   "frame": "frame-002.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 20,
+   "frame": "frame-003.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 30,
+   "frame": "frame-004.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 40,
+   "frame": "frame-005.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 50,
+   "frame": "frame-006.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 60,
+   "frame": "frame-007.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 70,
+   "frame": "frame-008.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 80,
+   "frame": "frame-009.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 90,
+   "frame": "frame-010.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 100,
+   "frame": "frame-011.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 110,
+   "frame": "frame-012.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 120,
+   "frame": "frame-013.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 130,
+   "frame": "frame-014.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 140,
+   "frame": "frame-015.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 150,
+   "frame": "frame-016.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 160,
+   "frame": "frame-017.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 170,
+   "frame": "frame-018.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 180,
+   "frame": "frame-019.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 190,
+   "frame": "frame-020.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 200,
+   "frame": "frame-021.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 210,
+   "frame": "frame-022.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 220,
+   "frame": "frame-023.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 230,
+   "frame": "frame-024.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 240,
+   "frame": "frame-025.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 250,
+   "frame": "frame-026.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 260,
+   "frame": "frame-027.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 270,
+   "frame": "frame-028.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 280,
+   "frame": "frame-029.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 290,
+   "frame": "frame-030.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 300,
+   "frame": "frame-031.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 310,
+   "frame": "frame-032.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 320,
+   "frame": "frame-033.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 330,
+   "frame": "frame-034.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 340,
+   "frame": "frame-035.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 350,
+   "frame": "frame-036.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 360,
+   "frame": "frame-037.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 370,
+   "frame": "frame-038.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 380,
+   "frame": "frame-039.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 390,
+   "frame": "frame-040.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 400,
+   "frame": "frame-041.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 410,
+   "frame": "frame-042.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 420,
+   "frame": "frame-043.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 430,
+   "frame": "frame-044.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 440,
+   "frame": "frame-045.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 450,
+   "frame": "frame-046.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 460,
+   "frame": "frame-047.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 470,
+   "frame": "frame-048.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 480,
+   "frame": "frame-049.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 490,
+   "frame": "frame-050.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 500,
+   "frame": "frame-051.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 510,
+   "frame": "frame-052.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 520,
+   "frame": "frame-053.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 530,
+   "frame": "frame-054.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 540,
+   "frame": "frame-055.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 550,
+   "frame": "frame-056.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 560,
+   "frame": "frame-057.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 570,
+   "frame": "frame-058.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 580,
+   "frame": "frame-059.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 590,
+   "frame": "frame-060.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 600,
+   "frame": "frame-061.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 610,
+   "frame": "frame-062.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 620,
+   "frame": "frame-063.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 630,
+   "frame": "frame-064.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 640,
+   "frame": "frame-065.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 650,
+   "frame": "frame-066.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 660,
+   "frame": "frame-067.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}

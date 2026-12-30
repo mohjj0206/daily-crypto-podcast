@@ -1,0 +1,1490 @@
+{
+ "version": 2,
+ "self_score": 90,
+ "main_id": "9gt-x_T1uvo",
+ "shorts_id": "5kv1_wBuVik",
+ "duration_sec": 589.547,
+ "shorts_duration_sec": 17.689,
+ "audio_gate": {
+  "left_mean_db": -17.8,
+  "left_max_db": -1.4,
+  "right_mean_db": -17.8,
+  "right_max_db": -1.4,
+  "channel_diff_db": 0.0,
+  "lufs": -14.29,
+  "true_peak_dbtp": -1.42
+ },
+ "voices": {
+  "cat": "zh-TW-HsiaoChenNeural",
+  "dog": "zh-TW-YunJheNeural"
+ },
+ "speech_rate_factor": 1.2,
+ "red_box_evidence": {
+  "shot1_MyGoPen_LINE_646kB": {
+   "boxes": [
+    [
+     0.262,
+     0.258,
+     0.746,
+     0.636,
+     "2027年最新稅務審查通告查閱請電腦查閱ZIP檔名"
+    ],
+    [
+     0.264,
+     0.822,
+     0.577,
+     0.908,
+     "檔案大小646kB"
+    ]
+   ],
+   "line_px": 3,
+   "badge": "框外左上",
+   "checked": "逐張放大親眼核對通過，不壓字"
+  },
+  "shot2_MyGoPen_VirusTotal": {
+   "boxes": [
+    [
+     0.188,
+     0.21,
+     0.437,
+     0.277,
+     "12/47廠商標記惡意"
+    ],
+    [
+     0.04,
+     0.863,
+     0.52,
+     0.952,
+     "trojan與phishing威脅分類"
+    ]
+   ],
+   "line_px": 3,
+   "badge": "框外左上",
+   "checked": "逐張放大親眼核對通過，框2右緣修正至0.520不切Family labels"
+  },
+  "shot3_TFC_849KB": {
+   "boxes": [
+    [
+     0.348,
+     0.595,
+     0.762,
+     0.705,
+     "2027年最新稅務審查通告請電腦查閱ZIP檔名"
+    ],
+    [
+     0.352,
+     0.782,
+     0.608,
+     0.84,
+     "檔案大小849KB"
+    ]
+   ],
+   "line_px": 3,
+   "badge": "框外左上",
+   "checked": "逐張放大親眼核對通過，框1上緣修正0.595完整框住檔名、框2右緣0.608完整框住849KB，頭像名稱馬賽克"
+  },
+  "shot4_MyGoPen_社群通報": {
+   "boxes": [
+    [
+     0.225,
+     0.144,
+     0.469,
+     0.257,
+     "左側稅務審查ZIP檔名"
+    ],
+    [
+     0.646,
+     0.202,
+     0.872,
+     0.413,
+     "右側稅務審查ZIP檔名"
+    ]
+   ],
+   "line_px": 4,
+   "badge": "框外左上",
+   "checked": "逐張放大親眼核對通過，不壓字，名稱馬賽克"
+  }
+ },
+ "techniques": [
+  "大數字646→870KB",
+  "真假對照公文vsLINE ZIP",
+  "時間軸事件鏈",
+  "步驟揭示"
+ ],
+ "sop_type": "帳號被盜型：斷網/掃毒/改密碼/登出裝置/通知聯絡人為主，165為輔",
+ "subtitle_evidence_main": {
+  "duration_seconds": 589.547,
+  "frame_width": 1920,
+  "frame_height": 1080,
+  "reserved_zone": [
+   0.02,
+   0.76,
+   0.98,
+   0.99
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "start_seconds": 0.0,
+    "end_seconds": 16.0,
+    "narration_text": "收到詐騙不用慌，先判別真偽再行動。這幾天很多人在LINE收到一個壓縮檔，檔名叫做二零二七年最新稅務審查通告，請電腦查閱，副檔名是ZIP。先講結論，這不是稅務通知，這是木馬。",
+    "subtitle_text": "收到詐騙不用慌，先判別真偽再行動。這幾天很多人在LINE收到一個壓縮檔，檔名叫做二零二七年最新稅務審查通告，請電腦查閱，副檔名是ZIP。先講結論，這不是稅務通知，這是木馬。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 2,
+    "start_seconds": 16.0,
+    "end_seconds": 28.9,
+    "narration_text": "我先吐槽，真的查稅哪有這麼貼心，還指定你用電腦打開。數位發展部資通安全署已經公開示警，這類檔案暗藏木馬，下載執行可能中毒、被遠端控制，帳號還會被拿去轉發。",
+    "subtitle_text": "我先吐槽，真的查稅哪有這麼貼心，還指定你用電腦打開。數位發展部資通安全署已經公開示警，這類檔案暗藏木馬，下載執行可能中毒、被遠端控制，帳號還會被拿去轉發。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 3,
+    "start_seconds": 28.9,
+    "end_seconds": 44.5,
+    "narration_text": "紅旗有三個。第一，稅務審查用LINE傳壓縮檔。第二，檔名催你換電腦查閱。第三，傳的人可能是熟人，但內容完全不像他平常講話。三個一起出現，先當木馬。",
+    "subtitle_text": "紅旗有三個。第一，稅務審查用LINE傳壓縮檔。第二，檔名催你換電腦查閱。第三，傳的人可能是熟人，但內容完全不像他平常講話。三個一起出現，先當木馬。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 4,
+    "start_seconds": 44.5,
+    "end_seconds": 53.5,
+    "narration_text": "記住這一句就夠了，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。不用研究檔名，先停，不要下載。",
+    "subtitle_text": "記住這一句就夠了，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。不用研究檔名，先停，不要下載。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 5,
+    "start_seconds": 53.5,
+    "end_seconds": 66.6,
+    "narration_text": "最可怕的是，它常常是親友、同事，甚至主管的帳號傳來的。不是他們故意害你，是他們的帳號可能已經被盜，惡意程式自動向聯絡人轉發，變成連鎖感染。",
+    "subtitle_text": "最可怕的是，它常常是親友、同事，甚至主管的帳號傳來的。不是他們故意害你，是他們的帳號可能已經被盜，惡意程式自動向聯絡人轉發，變成連鎖感染。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 6,
+    "start_seconds": 66.6,
+    "end_seconds": 78.1,
+    "narration_text": "公式很固定，先用稅務審查、稽查名單這種公務字眼嚇你，再用下載期限催你，最後把可執行程式藏進壓縮檔。越急、越正式，越要先查證。",
+    "subtitle_text": "公式很固定，先用稅務審查、稽查名單這種公務字眼嚇你，再用下載期限催你，最後把可執行程式藏進壓縮檔。越急、越正式，越要先查證。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 7,
+    "start_seconds": 78.1,
+    "end_seconds": 92.2,
+    "narration_text": "資安署說，流傳的還有二零二六年違規違紀人員稽查名單公示，請在電腦端查閱，ZIP。檔名可以一直換，手法都一樣。認手法，不認檔名，才不會被新名字騙。",
+    "subtitle_text": "資安署說，流傳的還有二零二六年違規違紀人員稽查名單公示，請在電腦端查閱，ZIP。檔名可以一直換，手法都一樣。認手法，不認檔名，才不會被新名字騙。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 8,
+    "start_seconds": 92.2,
+    "end_seconds": 102.0,
+    "narration_text": "比特汪補一刀，我每天被以太喵查零食帳，她也沒傳ZIP給我。真的機關要通知你，會用正式管道，不會躲在LINE壓縮檔裡等你解壓縮。",
+    "subtitle_text": "比特汪補一刀，我每天被以太喵查零食帳，她也沒傳ZIP給我。真的機關要通知你，會用正式管道，不會躲在LINE壓縮檔裡等你解壓縮。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 9,
+    "start_seconds": 102.0,
+    "end_seconds": 114.1,
+    "narration_text": "對方最想要你慌。怕被查稅、怕名單有自己，你就來不及打電話確認，順手下載到電腦執行。防詐第一步不是開得快，是先停十秒。",
+    "subtitle_text": "對方最想要你慌。怕被查稅、怕名單有自己，你就來不及打電話確認，順手下載到電腦執行。防詐第一步不是開得快，是先停十秒。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 10,
+    "start_seconds": 114.1,
+    "end_seconds": 122.9,
+    "narration_text": "判斷方法很簡單，先看它要你做什麼。要你下載、解壓縮、執行程式的，不管檔名多正式，先當木馬。",
+    "subtitle_text": "判斷方法很簡單，先看它要你做什麼。要你下載、解壓縮、執行程式的，不管檔名多正式，先當木馬。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 11,
+    "start_seconds": 124.7,
+    "end_seconds": 138.2,
+    "narration_text": "回頭拆這個檔名，稅務審查通告，還寫請電腦查閱，副檔名ZIP，檔案大小六百四十六KB。開頭那張真實截圖上的詐騙印章，是查證單位蓋的，提醒你這是假的。",
+    "subtitle_text": "回頭拆這個檔名，稅務審查通告，還寫請電腦查閱，副檔名ZIP，檔案大小六百四十六KB。開頭那張真實截圖上的詐騙印章，是查證單位蓋的，提醒你這是假的。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 12,
+    "start_seconds": 138.2,
+    "end_seconds": 150.2,
+    "narration_text": "為什麼指定電腦？因為這波木馬主要針對電腦。台灣事實查核中心引述資安專家，點開後可能竊取LINE登入憑證，讀取好友名單，再冒用你的身分繼續散播。",
+    "subtitle_text": "為什麼指定電腦？因為這波木馬主要針對電腦。台灣事實查核中心引述資安專家，點開後可能竊取LINE登入憑證，讀取好友名單，再冒用你的身分繼續散播。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 13,
+    "start_seconds": 150.2,
+    "end_seconds": 163.7,
+    "narration_text": "這張是社群通報合併截圖，左邊八百七十KB，右邊六百四十六KB，紅框都是同一個稅務審查檔名。不同人、不同大小、同一套話術，這就是大量散播的證據。",
+    "subtitle_text": "這張是社群通報合併截圖，左邊八百七十KB，右邊六百四十六KB，紅框都是同一個稅務審查檔名。不同人、不同大小、同一套話術，這就是大量散播的證據。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 14,
+    "start_seconds": 163.7,
+    "end_seconds": 175.2,
+    "narration_text": "社群上有人說，自己的LINE帳號在不知情的情況下把檔案傳出去，還提醒好友不要開啟，已經點開的人趕快掃毒。這句話很重要，傳的人可能也是受害者。",
+    "subtitle_text": "社群上有人說，自己的LINE帳號在不知情的情況下把檔案傳出去，還提醒好友不要開啟，已經點開的人趕快掃毒。這句話很重要，傳的人可能也是受害者。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 15,
+    "start_seconds": 175.2,
+    "end_seconds": 188.5,
+    "narration_text": "再看台灣事實查核中心的截圖，紅框一還是同一個檔名，紅框二檔案大小八百四十九KB。傳送者頭像和名稱已經馬賽克，我們只看檔案本身，不曝光任何人。",
+    "subtitle_text": "再看台灣事實查核中心的截圖，紅框一還是同一個檔名，紅框二檔案大小八百四十九KB。傳送者頭像和名稱已經馬賽克，我們只看檔案本身，不曝光任何人。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 16,
+    "start_seconds": 188.5,
+    "end_seconds": 199.5,
+    "narration_text": "六百四十六、八百四十九、八百七十KB，大小不一樣，不代表其中一個是真的。惡意程式換個包裝就換大小，判別看手法，不看檔案大小。",
+    "subtitle_text": "六百四十六、八百四十九、八百七十KB，大小不一樣，不代表其中一個是真的。惡意程式換個包裝就換大小，判別看手法，不看檔案大小。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 17,
+    "start_seconds": 199.5,
+    "end_seconds": 215.3,
+    "narration_text": "這是MyGoPen引用的VirusTotal檢測截圖。紅框一寫著，四十七家資安廠商裡有十二家標記這個檔案為惡意。紅框二是威脅分類，木馬程式和網路釣魚。這不是猜測，是檢測結果。",
+    "subtitle_text": "這是MyGoPen引用的VirusTotal檢測截圖。紅框一寫著，四十七家資安廠商裡有十二家標記這個檔案為惡意。紅框二是威脅分類，木馬程式和網路釣魚。這不是猜測，是檢測結果。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 18,
+    "start_seconds": 215.3,
+    "end_seconds": 226.5,
+    "narration_text": "憑證被偷為什麼危險？登入憑證就像暫時的鑰匙，拿到的人不用你的密碼，就能冒用你的LINE，傳訊息給好友、借錢，甚至把帳號賣給詐騙集團。",
+    "subtitle_text": "憑證被偷為什麼危險？登入憑證就像暫時的鑰匙，拿到的人不用你的密碼，就能冒用你的LINE，傳訊息給好友、借錢，甚至把帳號賣給詐騙集團。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 19,
+    "start_seconds": 226.5,
+    "end_seconds": 239.3,
+    "narration_text": "整條鏈是這樣，假稅務檔名嚇你，你下載執行，憑證被偷，帳號自動轉發給所有聯絡人。每一環都靠你配合，你在第一環停下來，整條鏈就斷了。",
+    "subtitle_text": "整條鏈是這樣，假稅務檔名嚇你，你下載執行，憑證被偷，帳號自動轉發給所有聯絡人。每一環都靠你配合，你在第一環停下來，整條鏈就斷了。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 20,
+    "start_seconds": 239.3,
+    "end_seconds": 249.5,
+    "narration_text": "再念一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。傳的人越熟，越要打電話問，因為他的帳號可能正在被別人用。",
+    "subtitle_text": "再念一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。傳的人越熟，越要打電話問，因為他的帳號可能正在被別人用。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 21,
+    "start_seconds": 249.5,
+    "end_seconds": 259.2,
+    "narration_text": "說個冷笑話，這個壓縮檔壓得住檔案，壓不住我的警覺心。笑歸笑，記住原則，來路不明的ZIP，先停再說。",
+    "subtitle_text": "說個冷笑話，這個壓縮檔壓得住檔案，壓不住我的警覺心。笑歸笑，記住原則，來路不明的ZIP，先停再說。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 22,
+    "start_seconds": 259.2,
+    "end_seconds": 271.4,
+    "narration_text": "財政部提醒，收到查稅、補稅這類通知，不要點擊連結、不要下載附件、不要提供個資。有疑問撥一六五，或稅務免付費專線零八零零零零零三二一查證。",
+    "subtitle_text": "財政部提醒，收到查稅、補稅這類通知，不要點擊連結、不要下載附件、不要提供個資。有疑問撥一六五，或稅務免付費專線零八零零零零零三二一查證。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 23,
+    "start_seconds": 271.4,
+    "end_seconds": 282.5,
+    "narration_text": "真的稅務調查等重要事項，會以正式公文寄送，不會用LINE傳一個ZIP叫你自己解壓縮。記住這個對比，公文是真的，LINE壓縮檔是假的。",
+    "subtitle_text": "真的稅務調查等重要事項，會以正式公文寄送，不會用LINE傳一個ZIP叫你自己解壓縮。記住這個對比，公文是真的，LINE壓縮檔是假的。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 24,
+    "start_seconds": 282.5,
+    "end_seconds": 293.2,
+    "narration_text": "用手機看就沒事嗎？專家說這波主要針對電腦，手機暫時未受影響，但不排除以後有手機版。不要下載轉傳，才是真的安全。",
+    "subtitle_text": "用手機看就沒事嗎？專家說這波主要針對電腦，手機暫時未受影響，但不排除以後有手機版。不要下載轉傳，才是真的安全。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 25,
+    "start_seconds": 293.2,
+    "end_seconds": 304.2,
+    "narration_text": "想提醒親友，請分享警示文章或這一集，不要轉傳那個ZIP原檔。轉傳原檔，就是幫木馬找下一個受害者，好心也會變成幫兇。",
+    "subtitle_text": "想提醒親友，請分享警示文章或這一集，不要轉傳那個ZIP原檔。轉傳原檔，就是幫木馬找下一個受害者，好心也會變成幫兇。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 26,
+    "start_seconds": 304.2,
+    "end_seconds": 314.1,
+    "narration_text": "這種檔案最容易嚇到長輩，怕被查稅就趕快找電腦開。請把這集轉給爸媽，先教他們一句，稅務ZIP不要開，先打電話問家人。",
+    "subtitle_text": "這種檔案最容易嚇到長輩，怕被查稅就趕快找電腦開。請把這集轉給爸媽，先教他們一句，稅務ZIP不要開，先打電話問家人。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 27,
+    "start_seconds": 315.9,
+    "end_seconds": 330.5,
+    "narration_text": "查證只要三步。停，不要下載、不要解壓縮。查，自己打電話給傳送的人確認。問，有稅務疑問自己撥國稅局或一六五。三步做完，再決定下一步。",
+    "subtitle_text": "查證只要三步。停，不要下載、不要解壓縮。查，自己打電話給傳送的人確認。問，有稅務疑問自己撥國稅局或一六五。三步做完，再決定下一步。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 28,
+    "start_seconds": 330.5,
+    "end_seconds": 342.0,
+    "narration_text": "打電話不要只問，你有傳嗎？要問，你剛剛傳了什麼檔名給我？對方答不出來，或根本不知道有傳，就是帳號被盜，馬上提醒他處理。",
+    "subtitle_text": "打電話不要只問，你有傳嗎？要問，你剛剛傳了什麼檔名給我？對方答不出來，或根本不知道有傳，就是帳號被盜，馬上提醒他處理。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 29,
+    "start_seconds": 342.0,
+    "end_seconds": 355.0,
+    "narration_text": "如果你只是收到訊息，還沒下載，恭喜你沒事。不要下載、不要解壓縮、不要轉傳原檔，直接刪除或忽略，再提醒傳送的人，他的帳號可能有問題。",
+    "subtitle_text": "如果你只是收到訊息，還沒下載，恭喜你沒事。不要下載、不要解壓縮、不要轉傳原檔，直接刪除或忽略，再提醒傳送的人，他的帳號可能有問題。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 30,
+    "start_seconds": 355.0,
+    "end_seconds": 365.5,
+    "narration_text": "如果已經下載但還沒開啟，不要為了確認內容先打開。個人裝置用更新過的安全軟體掃描隔離；公司設備先通知資訊人員，照內部流程處理。",
+    "subtitle_text": "如果已經下載但還沒開啟，不要為了確認內容先打開。個人裝置用更新過的安全軟體掃描隔離；公司設備先通知資訊人員，照內部流程處理。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 31,
+    "start_seconds": 365.5,
+    "end_seconds": 377.4,
+    "narration_text": "真的擔心稅務問題，自己到國稅局官網查詢，或撥免費服務電話零八零零零零零三二一。不要用可疑訊息提供的方式查證，那是對方設計好的路。",
+    "subtitle_text": "真的擔心稅務問題，自己到國稅局官網查詢，或撥免費服務電話零八零零零零零三二一。不要用可疑訊息提供的方式查證，那是對方設計好的路。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 32,
+    "start_seconds": 377.4,
+    "end_seconds": 388.0,
+    "narration_text": "以太喵說她的電腦很乖，從不亂開壓縮檔。我說那是因為她只開罐頭，不開ZIP。笑歸笑，不亂下載，就是最便宜的防護。",
+    "subtitle_text": "以太喵說她的電腦很乖，從不亂開壓縮檔。我說那是因為她只開罐頭，不開ZIP。笑歸笑，不亂下載，就是最便宜的防護。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 33,
+    "start_seconds": 388.0,
+    "end_seconds": 400.4,
+    "narration_text": "平常先把防護做好，電腦安裝並更新防毒軟體，作業系統定期更新，LINE綁定手機和信箱，重要密碼不要共用。防護先做好，木馬就難下手。",
+    "subtitle_text": "平常先把防護做好，電腦安裝並更新防毒軟體，作業系統定期更新，LINE綁定手機和信箱，重要密碼不要共用。防護先做好，木馬就難下手。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 34,
+    "start_seconds": 400.4,
+    "end_seconds": 412.3,
+    "narration_text": "跟家人約定一個暗號，遇到借錢或緊急求助先問暗號。帳號被盜後，對方最愛冒充家人。暗號對不上，一律先掛電話，用原本熟悉的管道查證。",
+    "subtitle_text": "跟家人約定一個暗號，遇到借錢或緊急求助先問暗號。帳號被盜後，對方最愛冒充家人。暗號對不上，一律先掛電話，用原本熟悉的管道查證。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 35,
+    "start_seconds": 412.3,
+    "end_seconds": 421.6,
+    "narration_text": "想定期收到這種拆解，順手訂閱幣圈報報。我們陪你把最新詐騙手法一集一集拆清楚，讓家人少踩一個坑。",
+    "subtitle_text": "想定期收到這種拆解，順手訂閱幣圈報報。我們陪你把最新詐騙手法一集一集拆清楚，讓家人少踩一個坑。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 36,
+    "start_seconds": 421.6,
+    "end_seconds": 431.1,
+    "narration_text": "長輩記不住整集，記一句就夠，稅務審查不會用LINE傳ZIP。看到這種檔案，先停，打電話問家人，或直接撥一六五。",
+    "subtitle_text": "長輩記不住整集，記一句就夠，稅務審查不會用LINE傳ZIP。看到這種檔案，先停，打電話問家人，或直接撥一六五。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 37,
+    "start_seconds": 431.1,
+    "end_seconds": 440.1,
+    "narration_text": "把假檔名和截圖通報一六五，能幫助下一個人。你的通報可能讓別人少被騙一次，這也是防詐騙的一部分。",
+    "subtitle_text": "把假檔名和截圖通報一六五，能幫助下一個人。你的通報可能讓別人少被騙一次，這也是防詐騙的一部分。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 38,
+    "start_seconds": 440.1,
+    "end_seconds": 451.4,
+    "narration_text": "收到稅務ZIP，動作只有三步。不下載，打電話確認傳送者，撥一六五或國稅局查證。順序不要亂，先停下來，再查證。",
+    "subtitle_text": "收到稅務ZIP，動作只有三步。不下載，打電話確認傳送者，撥一六五或國稅局查證。順序不要亂，先停下來，再查證。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 39,
+    "start_seconds": 451.4,
+    "end_seconds": 461.3,
+    "narration_text": "看到長輩收到這種檔案，先不要笑他，陪他一起刪掉，再打電話確認。陪查一次，下次他就知道先停下來問人。",
+    "subtitle_text": "看到長輩收到這種檔案，先不要笑他，陪他一起刪掉，再打電話確認。陪查一次，下次他就知道先停下來問人。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 40,
+    "start_seconds": 461.3,
+    "end_seconds": 471.2,
+    "narration_text": "查證不麻煩，一通電話三分鐘。帳號被偷的代價，是好友全部收到假訊息，還要一個一個解釋。怎麼算都划算。",
+    "subtitle_text": "查證不麻煩，一通電話三分鐘。帳號被偷的代價，是好友全部收到假訊息，還要一個一個解釋。怎麼算都划算。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 41,
+    "start_seconds": 473.0,
+    "end_seconds": 484.1,
+    "narration_text": "如果你已經下載並執行了檔案，先不要自責，馬上止血。時間越快，損失越小。接下來照步驟一步一步做，不要跳步。",
+    "subtitle_text": "如果你已經下載並執行了檔案，先不要自責，馬上止血。時間越快，損失越小。接下來照步驟一步一步做，不要跳步。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 42,
+    "start_seconds": 484.1,
+    "end_seconds": 493.0,
+    "narration_text": "立刻切斷裝置網路，關掉Wi-Fi或拔掉網路線，登出LINE帳號。先斷網，才能阻止木馬繼續轉發和回傳資料。",
+    "subtitle_text": "立刻切斷裝置網路，關掉Wi-Fi或拔掉網路線，登出LINE帳號。先斷網，才能阻止木馬繼續轉發和回傳資料。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 43,
+    "start_seconds": 493.0,
+    "end_seconds": 503.6,
+    "narration_text": "重新啟動電腦進入安全模式，開啟防毒軟體全面掃描，刪除可疑程式。掃不出異常，就換另一種防毒軟體再檢查一次。",
+    "subtitle_text": "重新啟動電腦進入安全模式，開啟防毒軟體全面掃描，刪除可疑程式。掃不出異常，就換另一種防毒軟體再檢查一次。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 44,
+    "start_seconds": 503.6,
+    "end_seconds": 512.8,
+    "narration_text": "用手機或另一台安全裝置變更LINE密碼，進設定裡的我的帳號，查看登入中的裝置，發現不明裝置立刻登出移除，讓被偷的憑證失效。",
+    "subtitle_text": "用手機或另一台安全裝置變更LINE密碼，進設定裡的我的帳號，查看登入中的裝置，發現不明裝置立刻登出移除，讓被偷的憑證失效。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 45,
+    "start_seconds": 512.8,
+    "end_seconds": 522.6,
+    "narration_text": "主動通知親友和聯絡人，說你的帳號可能被盜，剛剛傳的稅務ZIP不要開啟。通知越快，連鎖感染就斷得越早。",
+    "subtitle_text": "主動通知親友和聯絡人，說你的帳號可能被盜，剛剛傳的稅務ZIP不要開啟。通知越快，連鎖感染就斷得越早。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 46,
+    "start_seconds": 522.6,
+    "end_seconds": 532.7,
+    "narration_text": "如果曾在可疑頁面輸入密碼，用另一台可信裝置到官方網站改密碼。提供過金融資料或有不明交易，立刻聯絡銀行，並撥一六五諮詢。",
+    "subtitle_text": "如果曾在可疑頁面輸入密碼，用另一台可信裝置到官方網站改密碼。提供過金融資料或有不明交易，立刻聯絡銀行，並撥一六五諮詢。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 47,
+    "start_seconds": 532.7,
+    "end_seconds": 539.9,
+    "narration_text": "公司電腦先通知資訊人員，不要自己亂刪。早通報，才能保護整個辦公室。",
+    "subtitle_text": "公司電腦先通知資訊人員，不要自己亂刪。早通報，才能保護整個辦公室。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 48,
+    "start_seconds": 539.9,
+    "end_seconds": 550.9,
+    "narration_text": "止血總整理，斷網登出、安全模式掃毒、安全裝置改密碼、移除不明裝置、通知聯絡人。把這幾步存下來，遇到事情照著做，不用慌。",
+    "subtitle_text": "止血總整理，斷網登出、安全模式掃毒、安全裝置改密碼、移除不明裝置、通知聯絡人。把這幾步存下來，遇到事情照著做，不用慌。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 49,
+    "start_seconds": 550.9,
+    "end_seconds": 560.6,
+    "narration_text": "最後記一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。收到詐騙不用慌，先判別真偽再行動。",
+    "subtitle_text": "最後記一次，稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。收到詐騙不用慌，先判別真偽再行動。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 50,
+    "start_seconds": 560.6,
+    "end_seconds": 571.6,
+    "narration_text": "如果家人已經執行了，先陪他處理，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先斷網改密碼，情緒等帳號守住再說。",
+    "subtitle_text": "如果家人已經執行了，先陪他處理，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先斷網改密碼，情緒等帳號守住再說。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 51,
+    "start_seconds": 571.6,
+    "end_seconds": 582.7,
+    "narration_text": "請把這集轉給爸媽和家人，尤其是怕被查稅的長輩。多一個人知道，就少一個人中木馬。順手訂閱幣圈報報，我們下一集見。",
+    "subtitle_text": "請把這集轉給爸媽和家人，尤其是怕被查稅的長輩。多一個人知道，就少一個人中木馬。順手訂閱幣圈報報，我們下一集見。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.1,
+     0.84,
+     0.9,
+     0.96
+    ],
+    "font_size_px": 52,
+    "line_count": 1,
+    "occluders": {}
+   }
+  ],
+  "frame_checks": [
+   {
+    "time_seconds": 5,
+    "frame": "frame_001.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 15,
+    "frame": "frame_002.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 25,
+    "frame": "frame_003.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 35,
+    "frame": "frame_004.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 45,
+    "frame": "frame_005.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 55,
+    "frame": "frame_006.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 65,
+    "frame": "frame_007.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 75,
+    "frame": "frame_008.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 85,
+    "frame": "frame_009.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 95,
+    "frame": "frame_010.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 105,
+    "frame": "frame_011.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 115,
+    "frame": "frame_012.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 125,
+    "frame": "frame_013.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 135,
+    "frame": "frame_014.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 145,
+    "frame": "frame_015.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 155,
+    "frame": "frame_016.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 165,
+    "frame": "frame_017.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 175,
+    "frame": "frame_018.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 185,
+    "frame": "frame_019.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 195,
+    "frame": "frame_020.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 205,
+    "frame": "frame_021.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 215,
+    "frame": "frame_022.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 225,
+    "frame": "frame_023.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 235,
+    "frame": "frame_024.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 245,
+    "frame": "frame_025.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 255,
+    "frame": "frame_026.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 265,
+    "frame": "frame_027.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 275,
+    "frame": "frame_028.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 285,
+    "frame": "frame_029.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 295,
+    "frame": "frame_030.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 305,
+    "frame": "frame_031.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 315,
+    "frame": "frame_032.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 325,
+    "frame": "frame_033.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 335,
+    "frame": "frame_034.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 345,
+    "frame": "frame_035.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 355,
+    "frame": "frame_036.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 365,
+    "frame": "frame_037.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 375,
+    "frame": "frame_038.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 385,
+    "frame": "frame_039.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 395,
+    "frame": "frame_040.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 405,
+    "frame": "frame_041.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 415,
+    "frame": "frame_042.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 425,
+    "frame": "frame_043.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 435,
+    "frame": "frame_044.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 445,
+    "frame": "frame_045.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 455,
+    "frame": "frame_046.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 465,
+    "frame": "frame_047.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 475,
+    "frame": "frame_048.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 485,
+    "frame": "frame_049.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 495,
+    "frame": "frame_050.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 505,
+    "frame": "frame_051.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 515,
+    "frame": "frame_052.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 525,
+    "frame": "frame_053.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 535,
+    "frame": "frame_054.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 545,
+    "frame": "frame_055.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 555,
+    "frame": "frame_056.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 565,
+    "frame": "frame_057.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 575,
+    "frame": "frame_058.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 585,
+    "frame": "frame_059.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   }
+  ]
+ },
+ "subtitle_evidence_shorts": {
+  "duration_seconds": 17.689,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "reserved_zone": [
+   0.02,
+   0.8,
+   0.98,
+   0.99
+  ],
+  "scenes": [
+   {
+    "scene": 1,
+    "start_seconds": 0.0,
+    "end_seconds": 5.9,
+    "narration_text": "LINE收到二零二七年最新稅務審查通告，請電腦查閱，ZIP？",
+    "subtitle_text": "LINE收到二零二七年最新稅務審查通告，請電腦查閱，ZIP？",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.05,
+     0.84,
+     0.95,
+     0.96
+    ],
+    "font_size_px": 54,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 2,
+    "start_seconds": 5.9,
+    "end_seconds": 11.8,
+    "narration_text": "先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。",
+    "subtitle_text": "先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.05,
+     0.84,
+     0.95,
+     0.96
+    ],
+    "font_size_px": 54,
+    "line_count": 1,
+    "occluders": {}
+   },
+   {
+    "scene": 3,
+    "start_seconds": 11.8,
+    "end_seconds": 17.7,
+    "narration_text": "不要下載，撥一六五查證。完整拆解在主片，轉給爸媽。",
+    "subtitle_text": "不要下載，撥一六五查證。完整拆解在主片，轉給爸媽。",
+    "emphasis": false,
+    "subtitle_bbox": [
+     0.05,
+     0.84,
+     0.95,
+     0.96
+    ],
+    "font_size_px": 54,
+    "line_count": 1,
+    "occluders": {}
+   }
+  ],
+  "frame_checks": [
+   {
+    "time_seconds": 5,
+    "frame": "frame_001.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   },
+   {
+    "time_seconds": 15,
+    "frame": "frame_002.jpg",
+    "subtitle_visible": true,
+    "subtitle_readable": true,
+    "subtitle_occluded": false
+   }
+  ]
+ }
+}
