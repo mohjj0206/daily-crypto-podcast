@@ -1,0 +1,122 @@
+{
+ "duration_seconds": 17.75,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.87,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0.0,
+   "end_seconds": 5.9,
+   "narration_text": "LINE收到二零二七年最新稅務審查通告，請電腦查閱，ZIP？",
+   "subtitle_text": "LINE收到二零二七年最新稅務審查通告，請電腦查閱，ZIP？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 1,
+   "occluders": {
+    "host": [
+     0.1,
+     0.63,
+     0.9,
+     0.87
+    ]
+   }
+  },
+  {
+   "scene": 2,
+   "start_seconds": 5.9,
+   "end_seconds": 11.8,
+   "narration_text": "先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。",
+   "subtitle_text": "先停，這是木馬。稅務審查不會用LINE傳ZIP，熟人傳也要先電話確認。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 1,
+   "occluders": {
+    "host": [
+     0.1,
+     0.63,
+     0.9,
+     0.87
+    ]
+   }
+  },
+  {
+   "scene": 3,
+   "start_seconds": 11.8,
+   "end_seconds": 17.7,
+   "narration_text": "不要下載，撥一六五查證。完整拆解在主片，轉給爸媽。",
+   "subtitle_text": "不要下載，撥一六五查證。完整拆解在主片，轉給爸媽。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 1,
+   "occluders": {
+    "host": [
+     0.1,
+     0.63,
+     0.9,
+     0.87
+    ]
+   }
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 1,
+   "frame": "contact_v3 t=1s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 5,
+   "frame": "contact_v3 t=5s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 9,
+   "frame": "contact_v3 t=9s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 13,
+   "frame": "contact_v3 t=13s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 17,
+   "frame": "contact_v3 t=17s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}
