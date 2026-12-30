@@ -1,0 +1,36 @@
+{
+  "self_score": 90,
+  "line": "shorts",
+  "title": "你的ETH質押會被誤罰嗎？1月7日先停自動罰沒",
+  "first_cut_score": 87,
+  "iterations": 3,
+  "deductions": "素材示意圖非現場-3、單人配音無鬥嘴-2、笑話梗同罐罐主題-2、資訊密度高-2、面板技巧重複-1",
+  "checks": {
+    "fact": true,
+    "claim_picture": true,
+    "subtitle": true,
+    "audio_stereo": true,
+    "voice": true,
+    "speech_rate": true,
+    "thumbnail": true,
+    "joke_cta": true,
+    "material": true,
+    "no_internal_terms": true,
+    "audience_fit": true,
+    "memory_point": true
+  },
+  "evidence": {
+    "fact": "Ethereum Foundation官方部落格2026-12-29 + BlockTempo 2026-12-29交叉核對131,072/台北14:27",
+    "claim_picture": "scene-audit逐幕14幕宣稱vs畫面全通過，sheet/contact_2s親眼核對，面板溢出已修",
+    "subtitle": "subtitle_evidence frame_checks 5/15/25/35/45/55逐張填寫，逐字覆蓋旁白",
+    "audio_stereo": "左右mean皆-16.7dB max-4.3dB，-14.0 LUFS，無>=0.8s靜音",
+    "voice": "Azure HsiaoChen 378+32=410字",
+    "speech_rate": "Azure +10% + atempo1.0909 = 有效1.2倍",
+    "thumbnail": "cover.jpg標題單行完整、131,072大數字、主播右側",
+    "joke_cta": "笑話梗2處(s6罐罐冤枉/s13罐罐分開放)標記閘門通過，結尾CTA一次綁每天兩則+週一週報",
+    "material": "ethlogo/circuit/dev/curious各一次duplicate=0，示意圖已標明",
+    "no_internal_terms": "旁白字幕畫面無鉤子/hook等內部術語，笑話標記已剝除",
+    "audience_fit": "個人代價選題：質押/持有者要不要動作，一般持有者不用動作",
+    "memory_point": "一份假證據最多波及131,072名驗證者"
+  }
+}
