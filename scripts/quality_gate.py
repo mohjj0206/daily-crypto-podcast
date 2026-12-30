@@ -6,14 +6,17 @@
  "checks": {"fact": true, "claim_picture": true, "subtitle": true,
             "audio_stereo": true, "voice": true, "speech_rate": true,
             "thumbnail": true, "joke_cta": true, "material": true,
-            "no_internal_terms": true}}
+            "no_internal_terms": true, "audience_fit": true,
+            "memory_point": true}}
 缺證據、缺檢查項、分數 <90 一律 fail-closed 擋公開。
+audience_fit＝對照主要觀眾（台灣剛入幣圈、怕被騙、長期持有）選題講法；
+memory_point＝每片一個記憶點（判別句/鬥嘴梗/關鍵數字擇一突出）。
 """
 MIN_SCORE = 90
 REQUIRED_CHECKS = (
     "fact", "claim_picture", "subtitle", "audio_stereo", "voice",
     "speech_rate", "thumbnail", "joke_cta", "material",
-    "no_internal_terms",
+    "no_internal_terms", "audience_fit", "memory_point",
 )
 
 def quality_gate_reasons(evidence):
