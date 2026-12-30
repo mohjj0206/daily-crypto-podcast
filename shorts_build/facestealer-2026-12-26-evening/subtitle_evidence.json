@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 61.13,
+  "duration_seconds": 61.42,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
-      "subtitle_text": "四十點九萬美元重複用，估計捲走約八千七百六十萬美元！",
+      "narration_text": "你的ETH質押會被AI偽造簽名誤罰嗎？一份假證據最多波及十三萬驗證者！",
+      "subtitle_text": "你的ETH質押會被AI偽造簽名誤罰嗎？一份假證據最多波及十三萬驗證者！",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 4.3798125,
+      "end_seconds": 5.798875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
-      "subtitle_text": "Coinbase聖誕節假入金攻擊，BitOK十二月二十八日公布調查。",
+      "narration_text": "以太坊基金會十二月二十九日宣布，一月七日暫停自動投票罰沒。",
+      "subtitle_text": "以太坊基金會十二月二十九日宣布，一月七日暫停自動投票罰沒。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 4.3798125,
-      "end_seconds": 8.7513125,
+      "start_seconds": 5.798875,
+      "end_seconds": 10.6885625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
-      "subtitle_text": "Solana上的USDC送進入金地址，幾乎同時把同一筆拿回去。",
+      "narration_text": "罰沒本來是懲罰簽衝突投票的人，扣掉一部分質押的ETH。",
+      "subtitle_text": "罰沒本來是懲罰簽衝突投票的人，扣掉一部分質押的ETH。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 8.7513125,
-      "end_seconds": 13.258770833333333,
+      "start_seconds": 10.6885625,
+      "end_seconds": 14.590333333333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
-      "subtitle_text": "系統卻還記成入金成功，攻擊者再提領真錢、一直重複。",
+      "narration_text": "驗證者用BLS簽名投票，很多人的簽名能合成一個。",
+      "subtitle_text": "驗證者用BLS簽名投票，很多人的簽名能合成一個。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 13.258770833333333,
-      "end_seconds": 17.6493125,
+      "start_seconds": 14.590333333333334,
+      "end_seconds": 18.368958333333335,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
-      "subtitle_text": "至少二百二十七筆假入金被入帳，主攻擊約六十六分鐘。",
+      "narration_text": "一份偽造的聚合簽名，最多列入十三萬一千零七十二名驗證者。",
+      "subtitle_text": "一份偽造的聚合簽名，最多列入十三萬一千零七十二名驗證者。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 17.6493125,
-      "end_seconds": 21.7900625,
+      "start_seconds": 18.368958333333335,
+      "end_seconds": 22.8384375,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -91,12 +91,12 @@
     },
     {
       "scene": "s6",
-      "narration_text": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
-      "subtitle_text": "約百分之九十八的估計損失，三十五分鐘內就離開了。",
+      "narration_text": "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。",
+      "subtitle_text": "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 21.7900625,
-      "end_seconds": 25.79804166666667,
+      "start_seconds": 22.8384375,
+      "end_seconds": 26.952479166666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "準備約十九個月，從二零二五年五月就開始小額測試。",
-      "subtitle_text": "準備約十九個月，從二零二五年五月就開始小額測試。",
+      "narration_text": "所以一月七日台北下午兩點二十七分，自動投票罰沒先暫停。",
+      "subtitle_text": "所以一月七日台北下午兩點二十七分，自動投票罰沒先暫停。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 25.79804166666667,
-      "end_seconds": 29.7841875,
+      "start_seconds": 26.952479166666667,
+      "end_seconds": 31.4535625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -125,12 +125,12 @@
     },
     {
       "scene": "s8",
-      "narration_text": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
-      "subtitle_text": "三百四十次測試、至少五十七個帳號，十二月約一百五十次預演。",
+      "narration_text": "更新後的節點不接受這種罰沒，含罰沒的區塊直接拒收。",
+      "subtitle_text": "更新後的節點不接受這種罰沒，含罰沒的區塊直接拒收。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 29.7841875,
-      "end_seconds": 34.7914375,
+      "start_seconds": 31.4535625,
+      "end_seconds": 35.46372916666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -142,12 +142,12 @@
     },
     {
       "scene": "s9",
-      "narration_text": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
-      "subtitle_text": "其他交易所也被測試，但沒有證據顯示其他平台得手。",
+      "narration_text": "但提案者罰沒還在，同時提兩個區塊照樣被罰。",
+      "subtitle_text": "但提案者罰沒還在，同時提兩個區塊照樣被罰。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 34.7914375,
-      "end_seconds": 38.706375,
+      "start_seconds": 35.46372916666667,
+      "end_seconds": 38.9815625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -159,12 +159,12 @@
     },
     {
       "scene": "s10",
-      "narration_text": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
-      "subtitle_text": "Coinbase說客戶資金未受影響、漏洞已修補，金額官方未確認。",
+      "narration_text": "這不是說BLS已經被破解，官方說是保守預防。",
+      "subtitle_text": "這不是說BLS已經被破解，官方說是保守預防。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 38.706375,
-      "end_seconds": 43.304,
+      "start_seconds": 38.9815625,
+      "end_seconds": 42.59879166666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -176,12 +176,12 @@
     },
     {
       "scene": "s11",
-      "narration_text": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
-      "subtitle_text": "Coinbase說沒人入侵系統或帳號，弱點在入金到帳判斷。",
+      "narration_text": "一般持有ETH的人不用動作，節點和驗證者才要更新軟體。",
+      "subtitle_text": "一般持有ETH的人不用動作，節點和驗證者才要更新軟體。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 43.304,
-      "end_seconds": 47.2874375,
+      "start_seconds": 42.59879166666667,
+      "end_seconds": 46.84552083333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -193,12 +193,12 @@
     },
     {
       "scene": "s12",
-      "narration_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
-      "subtitle_text": "別把全部身家放一處，也別信要你轉去安全錢包的訊息。",
+      "narration_text": "質押在交易所或平台的人，先確認平台有沒有公告更新。",
+      "subtitle_text": "質押在交易所或平台的人，先確認平台有沒有公告更新。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 47.2874375,
-      "end_seconds": 51.314708333333336,
+      "start_seconds": 46.84552083333334,
+      "end_seconds": 50.87920833333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -210,12 +210,12 @@
     },
     {
       "scene": "s13",
-      "narration_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
-      "subtitle_text": "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。",
+      "narration_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
+      "subtitle_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 51.314708333333336,
-      "end_seconds": 55.82091666666667,
+      "start_seconds": 50.87920833333334,
+      "end_seconds": 56.004937500000004,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -227,12 +227,12 @@
     },
     {
       "scene": "s14",
-      "narration_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
-      "subtitle_text": "你的幣還全放交易所嗎？留言點題，訂閱跟上，明天中午見！",
+      "narration_text": "你會把ETH拿去質押嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你會把ETH拿去質押嗎？留言點題，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 55.82091666666667,
-      "end_seconds": 61.143875,
+      "start_seconds": 56.004937500000004,
+      "end_seconds": 61.421875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -247,44 +247,44 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
