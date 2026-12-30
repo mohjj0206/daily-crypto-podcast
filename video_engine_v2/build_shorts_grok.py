@@ -147,8 +147,91 @@ def _reject_layout_keys(obj: Any, path: str = "episode") -> None:
             _reject_layout_keys(v, f"{path}[{i}]")
 
 
+# 笑話梗內容詞（2026-12-30 下午審計）：早上閘門只數 [[笑話梗]] 標記，
+# 今日中午 ctkPtSKRcNA s6 標記旁白是正經句「誠實的人反而被一起罰」、
+# 梗只在 panel badge「貓被冤枉還要賠罐罐？」，標記充數照樣通過——
+# 與 12-27 鬥嘴標記充數同型。標記 beat 的旁白（tts/display）必須含
+# 貓狗/生活梗詞才計數，panel 梗不算旁白梗；無詞的冷笑話改寫成
+# 貓狗/生活比喻（頻道靈魂）再標記。
+JOKE_CUES = ("貓", "狗", "汪", "喵", "罐罐", "魚乾", "骨頭", "肉乾",
+             "牽繩", "貓砂", "尾巴", "爪子", "明牌", "跳水", "洗澡",
+             "罰單", "搬家", "下班", "碎屑", "雷射", "敲門", "帳單",
+             "電費", "年終", "薪水", "餐廳", "電梯", "薄冰", "熟客",
+             "會員卡", "禮物", "錢包先", "先下班")
+SHORTS_HISTORY_PATH = REPO_ROOT / "assets" / "shorts_grok_episode_history.json"
+
+
+def _gag_clause(text: str) -> str:
+    """取笑話梗所在子句（最後一個逗號後）供跨集重複比對。"""
+    import re as _re
+    parts = [t for t in _re.split(r"[，。！？、；：\n]", text) if t.strip()]
+    return parts[-1].strip() if parts else text.strip()
+
+
+def episode_history_reasons(beats: list, gag_texts: list,
+                            history: list) -> list:
+    """跨集防複製（2026-12-30 下午審計）：今日中午 Shorts 與昨晚
+    visual+sfx 逐幕序列 14/14 完全相同（複製上一集骨架換文案），
+    且 s13「罐罐先分開放」與昨晚「罐罐分開放」同梗重複。
+    與近 3 集任一集同長且 visual/sfx 逐幕相同率皆 >=0.8 擋下；
+    笑話子句與近集相似度 >=0.5 擋下（同一梗不重複，Mo 2026-12-26）。
+    """
+    import difflib
+    reasons = []
+    visuals = [b.get("visual") for b in beats if isinstance(b, dict)]
+    sfxs = [b.get("sfx") for b in beats if isinstance(b, dict)]
+    for prev in (history or [])[-3:]:
+        pv, ps = prev.get("visuals") or [], prev.get("sfx") or []
+        if len(pv) == len(visuals) and len(visuals) >= 6:
+            v_same = sum(a == b for a, b in zip(visuals, pv)) / len(visuals)
+            s_same = (sum(a == b for a, b in zip(sfxs, ps)) / len(sfxs)
+                      if len(ps) == len(sfxs) else 0.0)
+            if v_same >= 0.8 and s_same >= 0.8:
+                reasons.append(
+                    f"visual+sfx 序列與近集 {prev.get('label', '?')} "
+                    f"逐幕相同率 visual {v_same:.0%}/sfx {s_same:.0%}"
+                    "（複製上一集骨架）：依本集內容重選面板順序與音效，"
+                    "技巧依數據形狀匹配、歷史罰分真輪替，不得整集複製")
+        for cur in gag_texts:
+            for old in prev.get("gag_texts") or []:
+                ratio = difflib.SequenceMatcher(
+                    None, _gag_clause(cur), _gag_clause(old)).ratio()
+                if ratio >= 0.5:
+                    reasons.append(
+                        f"笑話梗與近集 {prev.get('label', '?')} 重複"
+                        f"（{_gag_clause(cur)!r} vs {_gag_clause(old)!r}，"
+                        f"相似度 {ratio:.2f}）：同一梗不重複，換新梗扣主題")
+    return reasons
+
+
+def load_shorts_history(path=None) -> list:
+    p = Path(path) if path else SHORTS_HISTORY_PATH
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def record_episode_history(ep: dict, label: str = "", path=None) -> dict:
+    """build 成功後寫回歷史（本地檔＋成片旁 entry 供生產者批次 commit）。"""
+    entry = {"label": label or ep.get("title", ""),
+             "title": ep.get("title", ""),
+             "visuals": [b.get("visual") for b in ep["beats"]],
+             "sfx": [b.get("sfx") for b in ep["beats"]],
+             "gag_texts": ep.get("_gag_texts") or []}
+    p = Path(path) if path else SHORTS_HISTORY_PATH
+    history = load_shorts_history(p)
+    history.append(entry)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(history[-30:], ensure_ascii=False, indent=2),
+                 encoding="utf-8")
+    return entry
+
+
 def validate_episode(ep: dict[str, Any], *,
-                     production: bool = False) -> dict[str, Any]:
+                     production: bool = False,
+                     history: list | None = None) -> dict[str, Any]:
     """驗證 episode 只含內容參數；回傳正規化後的 episode（不改版型值）。
 
     production=True（正式 build 路徑）：display 是實際燒入字幕，
@@ -174,6 +257,8 @@ def validate_episode(ep: dict[str, Any], *,
     from scripts.narration_rules import JOKE_MARKERS, strip_joke_markers
     gag_marker = JOKE_MARKERS["gag"]
     gag_beats = 0
+    gag_texts: list[str] = []
+    invalid_gag_beats: list[str] = []
     for b in beats:
         if not isinstance(b, dict):
             continue
@@ -182,19 +267,37 @@ def validate_episode(ep: dict[str, Any], *,
             raise ValueError(
                 f"beat {b.get('id')} panel 含笑話梗標記：內部製作術語"
                 "不得出現在畫面，標記只加在 tts/display 句尾")
-        if gag_marker in str(b.get("tts") or "") or \
-                gag_marker in str(b.get("display") or ""):
-            gag_beats += 1
+        narration = (str(b.get("tts") or "") + str(b.get("display") or ""))
+        if gag_marker in narration:
+            # 標記充數防線（2026-12-30 下午）：旁白須含貓狗/生活梗詞，
+            # 梗只在 panel badge、正經句掛標記不計數。
+            clean = strip_joke_markers(str(b.get("tts") or
+                                               b.get("display") or ""))
+            if any(cue in clean for cue in JOKE_CUES):
+                gag_beats += 1
+                gag_texts.append(clean)
+            else:
+                invalid_gag_beats.append(str(b.get("id")))
         for key in ("tts", "display"):
             if isinstance(b.get(key), str):
                 b[key] = strip_joke_markers(b[key])
+    ep["_gag_texts"] = gag_texts
     if production and len(beats) >= 6 and gag_beats < 2:
         raise ValueError(
-            f"笑話梗不足（shorts）：標記 {gag_beats} 處、須至少 2 處"
+            f"笑話梗不足（shorts）：有效標記 {gag_beats} 處、須至少 2 處"
             "不同 beat（Mo 2026-12-26 單人線 >=2，開頭或轉折一處、"
             "結尾收梗一處，扣主題不硬塞）；在笑話梗句尾 tts/display "
             "加 [[笑話梗]] 標記（計數後自動剝除、不進字幕配音），"
-            "擋在燒 TTS/渲染之前重寫劇本")
+            + (f"標記充數 beat {invalid_gag_beats} 旁白無貓狗/生活梗詞"
+               "不計數（梗只在 panel 不算旁白梗），改寫旁白笑話句；"
+               if invalid_gag_beats else "")
+            + "擋在燒 TTS/渲染之前重寫劇本")
+    if production and len(beats) >= 6:
+        _history = history if history is not None else load_shorts_history()
+        _hist_reasons = episode_history_reasons(beats, gag_texts, _history)
+        if _hist_reasons:
+            raise ValueError("跨集複製擋下（shorts）："
+                             + "；".join(_hist_reasons))
     seen_ids: set[str] = set()
     for b in beats:
         for key in ("id", "speaker", "framing", "visual", "display"):
@@ -1156,6 +1259,17 @@ def main() -> None:
         out.parent / "subtitle_evidence.json")
     rep["subtitle_gate_reasons"] = _sub_reasons
     (out.parent / "qa_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 跨集歷史寫回（2026-12-30 下午）：本地歷史檔＋成片旁 entry，
+    # 生產者批次 commit entry 進 assets/shorts_grok_episode_history.json，
+    # 下一集 validate 才能比對防複製（未 commit 則閘門只比到舊歷史）。
+    try:
+        _entry = record_episode_history(ep, label=out.parent.name)
+        (out.parent / "shorts_history_entry.json").write_text(
+            json.dumps(_entry, ensure_ascii=False, indent=2),
+            encoding="utf-8")
+        print(f"[ShortsHistory] recorded visuals={_entry['visuals']}")
+    except Exception as _e:  # 歷史寫回失敗不擋已完成成片，但要出聲
+        print(f"[ShortsHistory] record failed: {_e}")
     print(json.dumps({
         "timeline": [(b["id"], b["speaker"], b["framing"], b["visual"], round(b["start"], 2), round(b["shot_dur"], 2)) for b in tl],
         "qa": rep,
