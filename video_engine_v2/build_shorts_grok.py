@@ -165,6 +165,36 @@ def validate_episode(ep: dict[str, Any], *,
     beats = ep["beats"]
     if not isinstance(beats, list) or not beats:
         raise ValueError("episode.beats 必須是非空 list")
+    # 笑話梗閘門（Mo 2026-12-26 單人線 >=2 處；2026-12-30 早上審計接線）：
+    # 2026-12-29 中午/晚間 Shorts 旁白明確笑話梗各僅 1 處、紀錄卻寫
+    # 2 處，validate_episode 不查笑話是根因。正式集（>=6 beats）須在
+    # 至少 2 個不同 beat 的 tts/display 句尾標 [[笑話梗]]；計數後剝除，
+    # 標記不進字幕/TTS；panel 帶標記 = 內部術語上畫面，直接擋。
+    # 範例集等非生產驗證不套門檻，但標記一律剝除防外露。
+    from scripts.narration_rules import JOKE_MARKERS, strip_joke_markers
+    gag_marker = JOKE_MARKERS["gag"]
+    gag_beats = 0
+    for b in beats:
+        if not isinstance(b, dict):
+            continue
+        if gag_marker in json.dumps(b.get("panel") or {},
+                                    ensure_ascii=False):
+            raise ValueError(
+                f"beat {b.get('id')} panel 含笑話梗標記：內部製作術語"
+                "不得出現在畫面，標記只加在 tts/display 句尾")
+        if gag_marker in str(b.get("tts") or "") or \
+                gag_marker in str(b.get("display") or ""):
+            gag_beats += 1
+        for key in ("tts", "display"):
+            if isinstance(b.get(key), str):
+                b[key] = strip_joke_markers(b[key])
+    if production and len(beats) >= 6 and gag_beats < 2:
+        raise ValueError(
+            f"笑話梗不足（shorts）：標記 {gag_beats} 處、須至少 2 處"
+            "不同 beat（Mo 2026-12-26 單人線 >=2，開頭或轉折一處、"
+            "結尾收梗一處，扣主題不硬塞）；在笑話梗句尾 tts/display "
+            "加 [[笑話梗]] 標記（計數後自動剝除、不進字幕配音），"
+            "擋在燒 TTS/渲染之前重寫劇本")
     seen_ids: set[str] = set()
     for b in beats:
         for key in ("id", "speaker", "framing", "visual", "display"):
