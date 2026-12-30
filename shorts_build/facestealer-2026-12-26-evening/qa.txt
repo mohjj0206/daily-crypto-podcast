@@ -1,1 +1,1 @@
-[Freshness Gate] checked=True behind_ok=True
+[Freshness Gate] production_branch_stale:compare 查詢失敗（HTTP Error 403: rate limit exceeded），無法確認載體分支新鮮度，不得公開
