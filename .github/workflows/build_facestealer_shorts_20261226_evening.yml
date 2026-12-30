@@ -55,6 +55,7 @@ jobs:
           for t in 5 15 25 35 45 55 65; do ffmpeg -y -v error -ss "$t" -i shorts_build/facestealer-2026-12-26-evening/final.mp4 -frames:v 1 -q:v 2 "shorts_build/facestealer-2026-12-26-evening/check10s/check_${t}.jpg" || true; done
           ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json shorts_build/facestealer-2026-12-26-evening/final.mp4 | tee shorts_build/facestealer-2026-12-26-evening/ffprobe.json
       - name: Commit output back
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
