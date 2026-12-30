@@ -161,7 +161,7 @@
       "visual": "etf_bars",
       "asset": null,
       "sfx": "tick",
-      "display": "官方擔心未來AI模型偽造簽名，\n誠實的人反而被一起罰。",
+      "display": "官方擔心未來AI模型偽造簽名，\n誠實的人反而被一起罰。[[笑話梗]]",
       "panel": {
         "badge_text": "貓被冤枉還要賠罐罐？",
         "bars": [
@@ -183,7 +183,7 @@
           }
         ]
       },
-      "tts": "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。",
+      "tts": "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。[[笑話梗]]",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
     },
     {
@@ -382,7 +382,7 @@
       "visual": "risks_panel",
       "asset": null,
       "sfx": "chime",
-      "display": "後量子簽名預計明年第一季上路，\n到時自動罰沒才恢復，罐罐先鎖好。",
+      "display": "後量子簽名預計明年第一季上路，\n到時自動罰沒才恢復，罐罐先鎖好。[[笑話梗]]",
       "panel": {
         "heading": "什麼時候恢復？",
         "items": [
@@ -408,7 +408,7 @@
           }
         ]
       },
-      "tts": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
+      "tts": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。[[笑話梗]]",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"
     },
     {
