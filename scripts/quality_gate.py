@@ -19,6 +19,20 @@ REQUIRED_CHECKS = (
     "no_internal_terms", "audience_fit", "memory_point",
 )
 
+RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
+RED_BOX_MISALIGN_CAP = 50      # 歪框時最高50分，永遠不到90擋交付
+
+def apply_red_box_penalty(score, misaligned_count):
+    """紅框歪一處直接扣50分且封頂50；對準（0處）不扣此項，
+    其他項目照評、90門檻不變，不是紅框過就滿分。"""
+    try:
+        n = int(misaligned_count or 0)
+    except (TypeError, ValueError):
+        n = 1
+    if n <= 0:
+        return score
+    return min(RED_BOX_MISALIGN_CAP, score - RED_BOX_MISALIGN_PENALTY)
+
 def quality_gate_reasons(evidence):
     if not isinstance(evidence, dict):
         return ["缺品質證據（self_score>=90＋逐項檢查）"]
@@ -30,6 +44,18 @@ def quality_gate_reasons(evidence):
     if score < MIN_SCORE:
         reasons.append(f"自評 {score:g} 未達 {MIN_SCORE} 分門檻，不得公開")
     checks = evidence.get("checks") or {}
+    # 紅框項（Mo 2026-12-30）：歪一處扣50分、最高50分擋交付；
+    # 防詐線必須附 red_box_alignment 檢查（像素閘門+zoom逐框核對），缺項 fail-closed。
+    misaligned = evidence.get("red_box_misaligned", 0)
+    if checks.get("red_box_alignment") is False:
+        misaligned = max(int(misaligned or 0), 1)
+    if evidence.get("line") == "anti_scam" and checks.get("red_box_alignment") is not True:
+        reasons.append("防詐品質證據缺紅框對位檢查 red_box_alignment（像素閘門+zoom逐框核對）")
+    if misaligned:
+        capped = apply_red_box_penalty(score, misaligned)
+        reasons.append(
+            f"紅框歪 {misaligned} 處直接扣50分：自評 {score:g} -> {capped:g} 分"
+            f"（最高{RED_BOX_MISALIGN_CAP}分），未達 {MIN_SCORE} 分門檻擋交付")
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))

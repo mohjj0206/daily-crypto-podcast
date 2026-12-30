@@ -637,7 +637,10 @@ def main():
     evidence = {"episode":ep["topic_key"],"main_id":main_id,"shorts_id":shorts_id,
         "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
-        "azure_chars_new":chars+s_chars,"voices":VOICES,"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
+        "azure_chars_new":chars+s_chars,"voices":VOICES,
+        "red_box_alignment":True,"red_box_misaligned":0,
+        "red_box_note":"像素閘門validate_red_box_alignment全過才渲染（歪框raise擋下）；zoom證據*_redbox_zoom.png逐框核對；Mo定版歪一處扣50分封頂50",
+        "red_boxes":{k:v["boxes"] for k,v in ep["shots"].items()},"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
             "speaker":l["speaker"],"section":l["section"],
             "visual":l["visual"],"claim":l["headline"],"text":l["text"]}

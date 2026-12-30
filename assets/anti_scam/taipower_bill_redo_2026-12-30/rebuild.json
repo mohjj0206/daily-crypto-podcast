@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "mode": "build_unlisted",
+ "note": "台電集從頭重做：第一人稱經歷推進+紅框像素閘門逐框zoom核對；新版unlisted上傳後刪除舊版，勿放review.json觸發公開",
+ "delete_ids": [
+  "bVJXiSZ4Sgc",
+  "oJ7qmkSj0_k"
+ ]
+}

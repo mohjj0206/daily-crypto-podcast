@@ -72,7 +72,9 @@ def write_zoom_evidence(image, boxes, out_path, zoom=3, pad_ratio=0.04):
         crop = im.crop(box)
         crop = crop.resize((crop.width*zoom, crop.height*zoom), Image.NEAREST)
         d = ImageDraw.Draw(crop)
-        d.rectangle([px*zoom, py*zoom, crop.width-px*zoom, crop.height-py*zoom],
+        # 框邊裁切時 pad 被截斷，須以實際裁切原點換算，否則證據圖紅框本身歪掉
+        d.rectangle([(int(w*x0)-box[0])*zoom, (int(h*y0)-box[1])*zoom,
+                     (int(w*x1)-box[0])*zoom, (int(h*y1)-box[1])*zoom],
                     outline=(230, 30, 40), width=3)
         d.text((6, 4), f"#{j} {b[4] if len(b) > 4 else ''}", fill=(230, 30, 40))
         crops.append(crop)

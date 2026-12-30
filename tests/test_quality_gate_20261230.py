@@ -23,3 +23,19 @@ def test_audience_and_memory_point_required():
     for k in ("audience_fit", "memory_point"):
         bad = dict(FULL); del bad[k]
         assert quality_gate_reasons({"self_score": 95, "checks": bad})
+
+def test_red_box_misaligned_deducts_50_caps_at_50():
+    # Mo 2026-12-30 定版：紅框歪一處直接扣50分（最高50分，永遠不到90擋交付）
+    from scripts.quality_gate import apply_red_box_penalty
+    assert apply_red_box_penalty(100, 1) == 50
+    assert apply_red_box_penalty(95, 2) == 45
+    assert apply_red_box_penalty(90, 1) == 40
+    assert apply_red_box_penalty(95, 0) == 95  # 對準不扣此項，其他照評
+    ev = {"self_score": 100, "line": "anti_scam", "red_box_misaligned": 1,
+          "checks": dict(FULL, red_box_alignment=False)}
+    assert quality_gate_reasons(ev)  # 滿分宣稱也擋下
+    ev2 = {"self_score": 95, "line": "anti_scam", "red_box_misaligned": 0,
+           "checks": dict(FULL, red_box_alignment=True)}
+    assert quality_gate_reasons(ev2) == []
+    ev3 = {"self_score": 95, "line": "anti_scam", "checks": FULL}
+    assert quality_gate_reasons(ev3)  # 防詐缺紅框檢查項 fail-closed
