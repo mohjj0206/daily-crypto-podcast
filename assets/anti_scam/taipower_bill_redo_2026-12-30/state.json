@@ -1,11 +1,34 @@
 {
- "version": 1,
- "main_id": "Q9LbrsEjRSY",
- "shorts_id": "88pGaI1dEtY",
+ "version": 2,
+ "main_id": "SwIHsACrJwg",
+ "shorts_id": "TS2rNFBczPU",
  "playlist_id": "PLTFQHi7GlqG4",
- "duration_sec": 603.371,
+ "duration_sec": 602.304,
  "shorts_duration_sec": 19.989,
- "azure_chars_new": 3107,
- "published": false,
- "related_video_note": "API無法設定相關影片，需Studio手動連回主片"
+ "azure_chars_new": 3101,
+ "published": true,
+ "self_score": 90,
+ "quality_evidence": {
+  "self_score": 90,
+  "line": "anti_scam",
+  "red_box_misaligned": 0,
+  "checks": {
+   "fact": true,
+   "claim_picture": true,
+   "subtitle": true,
+   "audio_stereo": true,
+   "voice": true,
+   "speech_rate": true,
+   "thumbnail": true,
+   "joke_cta": true,
+   "material": true,
+   "no_internal_terms": true,
+   "audience_fit": true,
+   "memory_point": true,
+   "red_box_alignment": true
+  },
+  "note": "紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"
+ },
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片",
+ "pinned_comment": "comment_failed:<HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/commentThreads?part=snippet&alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">"
 }
