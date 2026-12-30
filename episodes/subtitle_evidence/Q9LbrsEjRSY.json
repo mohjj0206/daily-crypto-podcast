@@ -1,0 +1,1183 @@
+{
+ "duration_seconds": 603.371,
+ "frame_width": 1920,
+ "frame_height": 1080,
+ "reserved_zone": [
+  0.02,
+  0.76,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0.0,
+   "end_seconds": 15.5,
+   "narration_text": "晚上九點四十七分，我剛洗完澡，手機在桌上震了一下。螢幕跳出一行字，電費未繳，限期繳清，逾期停電。我的心跳先快了一拍，因為我真的想不起來，這期電費我到底繳了沒有。",
+   "subtitle_text": "晚上九點四十七分，我剛洗完澡，手機在桌上震了一下。螢幕跳出一行字，電費未繳，限期繳清，逾期停電。我的心跳先快了一拍，因為我真的想不起來，這期電費我到底繳了沒有。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 15.5,
+   "end_seconds": 31.4,
+   "narration_text": "我點開那則通知，眼睛只看到三個詞，未繳、限期、停電。我的拇指已經停在連結上方，腦子裡全是冰箱裡的食物、明天要用的熱水，還有半夜被斷電的畫面。差一秒，我就按下去。",
+   "subtitle_text": "我點開那則通知，眼睛只看到三個詞，未繳、限期、停電。我的拇指已經停在連結上方，腦子裡全是冰箱裡的食物、明天要用的熱水，還有半夜被斷電的畫面。差一秒，我就按下去。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 31.4,
+   "end_seconds": 46.1,
+   "narration_text": "先停一下。剛剛那一分鐘，是我們用綜合查證案例改編重演的，不是誰的真實故事。但那種慌，是真的。收到詐騙不用慌，先判別真偽再行動，這一集，我陪你把那一秒走完。",
+   "subtitle_text": "先停一下。剛剛那一分鐘，是我們用綜合查證案例改編重演的，不是誰的真實故事。但那種慌，是真的。收到詐騙不用慌，先判別真偽再行動，這一集，我陪你把那一秒走完。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 4,
+   "start_seconds": 46.1,
+   "end_seconds": 59.7,
+   "narration_text": "我後來問自己，我為什麼差點就信了？因為電費每戶都要繳，金額又不大，我怕的不是那筆錢，是停電兩個字。詐騙要的從來不是我多聰明，是我慌的那三秒鐘。",
+   "subtitle_text": "我後來問自己，我為什麼差點就信了？因為電費每戶都要繳，金額又不大，我怕的不是那筆錢，是停電兩個字。詐騙要的從來不是我多聰明，是我慌的那三秒鐘。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 5,
+   "start_seconds": 59.7,
+   "end_seconds": 73.5,
+   "narration_text": "所以我先把這一句刻在腦子裡。台電簡訊不會附連結，有連結就是假的，認明111。那天晚上救我的不是知識，是我手指停住的那一秒，還有這一句話。",
+   "subtitle_text": "所以我先把這一句刻在腦子裡。台電簡訊不會附連結，有連結就是假的，認明111。那天晚上救我的不是知識，是我手指停住的那一秒，還有這一句話。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 6,
+   "start_seconds": 73.5,
+   "end_seconds": 88.4,
+   "narration_text": "我把真假攤開來比。真的台電提醒，從一一一政府專屬短碼來，只寫電號和月份，沒有連結。假的，陌生來源、附繳費連結、催我怕停電。比完，我的手就不抖了。",
+   "subtitle_text": "我把真假攤開來比。真的台電提醒，從一一一政府專屬短碼來，只寫電號和月份，沒有連結。假的，陌生來源、附繳費連結、催我怕停電。比完，我的手就不抖了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 7,
+   "start_seconds": 88.4,
+   "end_seconds": 101.6,
+   "narration_text": "我還查到一個新細節。從二零二五年六月起，台電的一一一簡訊，開頭會加上我手機的後三碼。我盯著那則通知看，開頭沒有我的後三碼，心裡又涼了半截。",
+   "subtitle_text": "我還查到一個新細節。從二零二五年六月起，台電的一一一簡訊，開頭會加上我手機的後三碼。我盯著那則通知看，開頭沒有我的後三碼，心裡又涼了半截。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 8,
+   "start_seconds": 101.6,
+   "end_seconds": 117.3,
+   "narration_text": "回頭看，我差點踩了四個坑。第一，被停電嚇到。第二，想點連結。第三，差點輸入電號。第四，差點拿出信用卡。這四步只要走完，我的卡就交出去了。",
+   "subtitle_text": "回頭看，我差點踩了四個坑。第一，被停電嚇到。第二，想點連結。第三，差點輸入電號。第四，差點拿出信用卡。這四步只要走完，我的卡就交出去了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 9,
+   "start_seconds": 117.3,
+   "end_seconds": 130.0,
+   "narration_text": "說個冷笑話，我家電表是全家最有禮貌的成員，用多少寫多少，從不半夜傳訊息催我。笑歸笑，真的台電也一樣，數字寫清楚，連結一個都不給。",
+   "subtitle_text": "說個冷笑話，我家電表是全家最有禮貌的成員，用多少寫多少，從不半夜傳訊息催我。笑歸笑，真的台電也一樣，數字寫清楚，連結一個都不給。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 10,
+   "start_seconds": 130.0,
+   "end_seconds": 142.1,
+   "narration_text": "這跟你的荷包直接有關。假通知要的不是一期電費，是你整張信用卡。接下來，我把我那天晚上看到的畫面，一張一張攤給你看，你跟著我的眼睛走。",
+   "subtitle_text": "這跟你的荷包直接有關。假通知要的不是一期電費，是你整張信用卡。接下來，我把我那天晚上看到的畫面，一張一張攤給你看，你跟著我的眼睛走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 11,
+   "start_seconds": 143.9,
+   "end_seconds": 159.3,
+   "narration_text": "這是台灣事實查核中心報告裡的網傳擷圖。紅框一寫著尚欠電費新台幣九十三元，紅框二是線上服務平台的連結。我當時想，九十三元而已，繳掉就沒事了，這正是它要我這樣想。",
+   "subtitle_text": "這是台灣事實查核中心報告裡的網傳擷圖。紅框一寫著尚欠電費新台幣九十三元，紅框二是線上服務平台的連結。我當時想，九十三元而已，繳掉就沒事了，這正是它要我這樣想。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 12,
+   "start_seconds": 159.3,
+   "end_seconds": 171.3,
+   "narration_text": "九十三元小到讓人放下戒心。但它要的不是九十三元，是你下一步輸入的卡號、有效期限和安全碼。金額越小，你的手指越快，這就是設計。",
+   "subtitle_text": "九十三元小到讓人放下戒心。但它要的不是九十三元，是你下一步輸入的卡號、有效期限和安全碼。金額越小，你的手指越快，這就是設計。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 13,
+   "start_seconds": 171.3,
+   "end_seconds": 186.4,
+   "narration_text": "我把那封信從頭看到尾，找不到我的電號，也找不到我家地址。查核中心也指出，這正是破綻。連我是哪一戶都寫不出來，憑什麼催我繳費？我心裡那根弦，鬆了一點。",
+   "subtitle_text": "我把那封信從頭看到尾，找不到我的電號，也找不到我家地址。查核中心也指出，這正是破綻。連我是哪一戶都寫不出來，憑什麼催我繳費？我心裡那根弦，鬆了一點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 14,
+   "start_seconds": 186.4,
+   "end_seconds": 200.1,
+   "narration_text": "如果我那天點下去，會進到這種假查詢頁。紅框裡要我輸入電號，看起來跟真的一模一樣。查核中心實測，隨便輸入一組電號，它照樣查得到欠費，因為它根本沒在查我的帳。",
+   "subtitle_text": "如果我那天點下去，會進到這種假查詢頁。紅框裡要我輸入電號，看起來跟真的一模一樣。查核中心實測，隨便輸入一組電號，它照樣查得到欠費，因為它根本沒在查我的帳。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 15,
+   "start_seconds": 200.1,
+   "end_seconds": 214.1,
+   "narration_text": "再往下走，就是這一頁。紅框一寫著線上支付信息，這不是台灣慣用說法。紅框二是卡號輸入欄。我盯著那個欄位想，我差一點，就把整張卡送進去了。",
+   "subtitle_text": "再往下走，就是這一頁。紅框一寫著線上支付信息，這不是台灣慣用說法。紅框二是卡號輸入欄。我盯著那個欄位想，我差一點，就把整張卡送進去了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 16,
+   "start_seconds": 214.1,
+   "end_seconds": 223.9,
+   "narration_text": "假網站還有兩個破綻，選單按鈕點了沒反應，網址也不是台電官方網域。我那天如果多看一眼網址，就會發現它根本不是台電的家。",
+   "subtitle_text": "假網站還有兩個破綻，選單按鈕點了沒反應，網址也不是台電官方網域。我那天如果多看一眼網址，就會發現它根本不是台電的家。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 17,
+   "start_seconds": 223.9,
+   "end_seconds": 238.5,
+   "narration_text": "過幾天，我又看到退款版。紅框一是寄件網域，寫的是ccsend，不是台電。紅框二是退款連結，看起來像台電網址，其實整張圖片都是釣魚連結，點下去就進假網站。",
+   "subtitle_text": "過幾天，我又看到退款版。紅框一是寄件網域，寫的是ccsend，不是台電。紅框二是退款連結，看起來像台電網址，其實整張圖片都是釣魚連結，點下去就進假網站。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 18,
+   "start_seconds": 238.5,
+   "end_seconds": 252.0,
+   "narration_text": "這張是台電的警示圖，經MyGoPen查核轉載。紅框一是帳單錯誤退款的標題，紅框二是那個假連結。台電把話說死了，電費郵件內容不會有網址連結，也不會要你的信用卡。",
+   "subtitle_text": "這張是台電的警示圖，經MyGoPen查核轉載。紅框一是帳單錯誤退款的標題，紅框二是那個假連結。台電把話說死了，電費郵件內容不會有網址連結，也不會要你的信用卡。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 19,
+   "start_seconds": 252.0,
+   "end_seconds": 265.8,
+   "narration_text": "我查證後才知道，真的溢收電費退款，只會轉入下期電費抵扣，或是臨櫃辦理。任何用郵件或簡訊叫我線上申請退款的，都是假的。這句話，我也記下來了。",
+   "subtitle_text": "我查證後才知道，真的溢收電費退款，只會轉入下期電費抵扣，或是臨櫃辦理。任何用郵件或簡訊叫我線上申請退款的，都是假的。這句話，我也記下來了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 20,
+   "start_seconds": 265.8,
+   "end_seconds": 280.6,
+   "narration_text": "台電整理三大類電費詐騙，我這樣記。簡訊附連結，就有鬼。郵件遮電號、無地址、附壓縮檔，是釣魚。電話聽到身分證、轉接、匯款，立刻掛掉。",
+   "subtitle_text": "台電整理三大類電費詐騙，我這樣記。簡訊附連結，就有鬼。郵件遮電號、無地址、附壓縮檔，是釣魚。電話聽到身分證、轉接、匯款，立刻掛掉。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 21,
+   "start_seconds": 280.6,
+   "end_seconds": 294.6,
+   "narration_text": "比特汪說他也要領節電獎勵一千零八元。我說真的獎勵每省一度電零點六元，折抵電費，不用信用卡。你要領一千零八元，先省一千六百八十度電，狗窩先熄燈。",
+   "subtitle_text": "比特汪說他也要領節電獎勵一千零八元。我說真的獎勵每省一度電零點六元，折抵電費，不用信用卡。你要領一千零八元，先省一千六百八十度電，狗窩先熄燈。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 22,
+   "start_seconds": 294.6,
+   "end_seconds": 307.1,
+   "narration_text": "把整條鏈攤開，我差點這樣走完。假通知嚇我，我點連結，我輸入電號和卡號，卡被盜刷。每一環都要我配合，我在第一環停下來，整條鏈就斷了。",
+   "subtitle_text": "把整條鏈攤開，我差點這樣走完。假通知嚇我，我點連結，我輸入電號和卡號，卡被盜刷。每一環都要我配合，我在第一環停下來，整條鏈就斷了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 23,
+   "start_seconds": 307.1,
+   "end_seconds": 322.3,
+   "narration_text": "我再念一次給自己聽。台電簡訊不會附連結，有連結就是假的，認明111。簡訊看連結，郵件看寄件網域，電話聽關鍵字。先停，再查，這是我那晚學到的。",
+   "subtitle_text": "我再念一次給自己聽。台電簡訊不會附連結，有連結就是假的，認明111。簡訊看連結，郵件看寄件網域，電話聽關鍵字。先停，再查，這是我那晚學到的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 24,
+   "start_seconds": 322.3,
+   "end_seconds": 333.2,
+   "narration_text": "這種通知最容易嚇到長輩，怕停電就趕快點。請把這集轉給爸媽，先教他們一句，台電通知有連結就是假的，先打電話問家人，不要自己點。",
+   "subtitle_text": "這種通知最容易嚇到長輩，怕停電就趕快點。請把這集轉給爸媽，先教他們一句，台電通知有連結就是假的，先打電話問家人，不要自己點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 25,
+   "start_seconds": 333.2,
+   "end_seconds": 343.8,
+   "narration_text": "如果你也想在慌的時候有人陪你停一秒，順手訂閱幣圈報報。我們把最新詐騙手法一集一集重演拆解，讓你和家人少踩一個坑。",
+   "subtitle_text": "如果你也想在慌的時候有人陪你停一秒，順手訂閱幣圈報報。我們把最新詐騙手法一集一集重演拆解，讓你和家人少踩一個坑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 26,
+   "start_seconds": 345.6,
+   "end_seconds": 361.3,
+   "narration_text": "那天晚上我實際做了三步。停，我把手機放下，不點連結。查，我自己開台電官網查繳費狀況。問，我撥一九一一確認。查完，根本沒有欠費，我才敢去睡覺。",
+   "subtitle_text": "那天晚上我實際做了三步。停，我把手機放下，不點連結。查，我自己開台電官網查繳費狀況。問，我撥一九一一確認。查完，根本沒有欠費，我才敢去睡覺。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 27,
+   "start_seconds": 361.3,
+   "end_seconds": 374.7,
+   "narration_text": "官網查法我走給你看。進用戶服務、網路櫃檯、電子帳單服務、簡易帳單查詢，用帳單上的電號就能查，不用登入。重點是路要自己走，不要用通知給的連結。",
+   "subtitle_text": "官網查法我走給你看。進用戶服務、網路櫃檯、電子帳單服務、簡易帳單查詢，用帳單上的電號就能查，不用登入。重點是路要自己走，不要用通知給的連結。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 28,
+   "start_seconds": 374.7,
+   "end_seconds": 388.2,
+   "narration_text": "我記住一個原則，查證的路要自己走。對方給的連結、對方給的電話、對方給的客服，都是對方設計好的路。我自己開的官網、自己撥的一九一一，才是真的。",
+   "subtitle_text": "我記住一個原則，查證的路要自己走。對方給的連結、對方給的電話、對方給的客服，都是對方設計好的路。我自己開的官網、自己撥的一九一一，才是真的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 29,
+   "start_seconds": 388.2,
+   "end_seconds": 403.5,
+   "narration_text": "我查完把真假總整理。真通知，一一一不附連結、郵件有電號地址、電話不問身分證。假通知，附連結催繳、遮電號無地址、電話要轉接匯款。對照完，答案自己跳出來。",
+   "subtitle_text": "我查完把真假總整理。真通知，一一一不附連結、郵件有電號地址、電話不問身分證。假通知，附連結催繳、遮電號無地址、電話要轉接匯款。對照完，答案自己跳出來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 30,
+   "start_seconds": 403.5,
+   "end_seconds": 416.7,
+   "narration_text": "如果你跟我一樣只是收到訊息，還沒點，恭喜你沒事。不要點、不要回覆、不要轉傳連結，直接刪除，再提醒家人最近有這種假台電通知，看到先停。",
+   "subtitle_text": "如果你跟我一樣只是收到訊息，還沒點，恭喜你沒事。不要點、不要回覆、不要轉傳連結，直接刪除，再提醒家人最近有這種假台電通知，看到先停。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 31,
+   "start_seconds": 416.7,
+   "end_seconds": 428.5,
+   "narration_text": "如果你已經點了連結，但沒有輸入任何資料，先關掉頁面，不要下載檔案，也不要照頁面指示操作。接著自己到官網查一次電費，確認帳戶沒事，心就安了。",
+   "subtitle_text": "如果你已經點了連結，但沒有輸入任何資料，先關掉頁面，不要下載檔案，也不要照頁面指示操作。接著自己到官網查一次電費，確認帳戶沒事，心就安了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 32,
+   "start_seconds": 428.5,
+   "end_seconds": 443.4,
+   "narration_text": "那晚之後，我平常先做好三件事。電費帳單留好電號，查證時自己查。信用卡開即時消費通知，盜刷第一時間知道。跟家人約好，收到催繳通知先打電話問人。",
+   "subtitle_text": "那晚之後，我平常先做好三件事。電費帳單留好電號，查證時自己查。信用卡開即時消費通知，盜刷第一時間知道。跟家人約好，收到催繳通知先打電話問人。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 33,
+   "start_seconds": 443.4,
+   "end_seconds": 455.6,
+   "narration_text": "以太喵說她家冷氣最乖，從不催繳。我說那是因為她把冷氣開得像冰箱，電費乖不乖我不知道，荷包先哭了。笑歸笑，催繳通知先查證，永遠不吃虧。",
+   "subtitle_text": "以太喵說她家冷氣最乖，從不催繳。我說那是因為她把冷氣開得像冰箱，電費乖不乖我不知道，荷包先哭了。笑歸笑，催繳通知先查證，永遠不吃虧。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 34,
+   "start_seconds": 455.6,
+   "end_seconds": 468.5,
+   "narration_text": "長輩記不住整集，記一句就夠，台電簡訊不會附連結。看到這種訊息，先停，打電話問家人，或直接撥一六五，不要自己點下去研究，越研究越慌。",
+   "subtitle_text": "長輩記不住整集，記一句就夠，台電簡訊不會附連結。看到這種訊息，先停，打電話問家人，或直接撥一六五，不要自己點下去研究，越研究越慌。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 35,
+   "start_seconds": 468.5,
+   "end_seconds": 479.6,
+   "narration_text": "看到長輩收到這種訊息，先不要笑他，陪他一起刪掉，再示範一次怎麼自己查電費。陪查一次，下次他就知道先停下來問人，這比講十次有用。",
+   "subtitle_text": "看到長輩收到這種訊息，先不要笑他，陪他一起刪掉，再示範一次怎麼自己查電費。陪查一次，下次他就知道先停下來問人，這比講十次有用。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 36,
+   "start_seconds": 479.6,
+   "end_seconds": 491.5,
+   "narration_text": "我把那則假通知的截圖和來源，通報給一六五。我的通報可能讓下一個人少被騙一次。防詐騙不是只有保護自己，也是把路上的坑標出來。",
+   "subtitle_text": "我把那則假通知的截圖和來源，通報給一六五。我的通報可能讓下一個人少被騙一次。防詐騙不是只有保護自己，也是把路上的坑標出來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 37,
+   "start_seconds": 493.3,
+   "end_seconds": 506.4,
+   "narration_text": "如果我那天晚上真的輸入了卡號，現在這一段就是寫給那個我的。先不要自責，盜刷型詐騙，時間就是錢。接下來照順序做，不要跳步，也不要先打給假客服。",
+   "subtitle_text": "如果我那天晚上真的輸入了卡號，現在這一段就是寫給那個我的。先不要自責，盜刷型詐騙，時間就是錢。接下來照順序做，不要跳步，也不要先打給假客服。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 38,
+   "start_seconds": 506.4,
+   "end_seconds": 522.6,
+   "narration_text": "止血順序記好。第一，立刻打給發卡銀行停卡換新卡。第二，向銀行申請爭議款。第三，撥一六五通報。第四，撥一九一一查清真電費。卡先停，錢才守得住。",
+   "subtitle_text": "止血順序記好。第一，立刻打給發卡銀行停卡換新卡。第二，向銀行申請爭議款。第三，撥一六五通報。第四，撥一九一一查清真電費。卡先停，錢才守得住。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 39,
+   "start_seconds": 522.6,
+   "end_seconds": 534.6,
+   "narration_text": "申請爭議款時，說明卡號是在假冒台電的網站輸入的。假訊息截圖、交易通知都留好，不要因為生氣就刪掉證據。這些紙，之後每一張都用得上。",
+   "subtitle_text": "申請爭議款時，說明卡號是在假冒台電的網站輸入的。假訊息截圖、交易通知都留好，不要因為生氣就刪掉證據。這些紙，之後每一張都用得上。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 40,
+   "start_seconds": 534.6,
+   "end_seconds": 547.4,
+   "narration_text": "如果還輸入過身分證字號或其他個資，更要提高警覺。留意異常來電和帳戶通知，有疑問撥一六五，重要帳戶密碼也一併更換，不要用同一組密碼到處走。",
+   "subtitle_text": "如果還輸入過身分證字號或其他個資，更要提高警覺。留意異常來電和帳戶通知，有疑問撥一六五，重要帳戶密碼也一併更換，不要用同一組密碼到處走。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 41,
+   "start_seconds": 547.4,
+   "end_seconds": 559.8,
+   "narration_text": "假通知處理完，真的電費還是要查清。自己到台電官網簡易帳單查詢，或撥一九一一確認本期狀況。該繳的走正式管道繳，不要因為怕詐騙就不繳真帳單。",
+   "subtitle_text": "假通知處理完，真的電費還是要查清。自己到台電官網簡易帳單查詢，或撥一九一一確認本期狀況。該繳的走正式管道繳，不要因為怕詐騙就不繳真帳單。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 42,
+   "start_seconds": 559.8,
+   "end_seconds": 573.1,
+   "narration_text": "最後，我把這一句留給你。台電簡訊不會附連結，有連結就是假的，認明111。那天晚上我沒有點下去，希望下一個晚上，你也停得住那一秒。",
+   "subtitle_text": "最後，我把這一句留給你。台電簡訊不會附連結，有連結就是假的，認明111。那天晚上我沒有點下去，希望下一個晚上，你也停得住那一秒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 43,
+   "start_seconds": 573.1,
+   "end_seconds": 584.2,
+   "narration_text": "如果家人已經輸入卡號，先陪他打銀行停卡，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先停卡，情緒等錢守住再說。",
+   "subtitle_text": "如果家人已經輸入卡號，先陪他打銀行停卡，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先停卡，情緒等錢守住再說。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 44,
+   "start_seconds": 584.2,
+   "end_seconds": 596.8,
+   "narration_text": "請把這集轉給爸媽和家人，尤其是怕停電、看到催繳就緊張的長輩。多一個人知道，就少一張卡被盜刷。順手訂閱幣圈報報，我們下一集見。",
+   "subtitle_text": "請把這集轉給爸媽和家人，尤其是怕停電、看到催繳就緊張的長輩。多一個人知道，就少一張卡被盜刷。順手訂閱幣圈報報，我們下一集見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.82,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 48,
+   "line_count": 2,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "contact t=5s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "contact t=15s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 25,
+   "frame": "contact t=25s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 35,
+   "frame": "contact t=35s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 45,
+   "frame": "contact t=45s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 55,
+   "frame": "contact t=55s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 65,
+   "frame": "contact t=65s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 75,
+   "frame": "contact t=75s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 85,
+   "frame": "contact t=85s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 95,
+   "frame": "contact t=95s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 105,
+   "frame": "contact t=105s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 115,
+   "frame": "contact t=115s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 125,
+   "frame": "contact t=125s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 135,
+   "frame": "contact t=135s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 145,
+   "frame": "contact t=145s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 155,
+   "frame": "contact t=155s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 165,
+   "frame": "contact t=165s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 175,
+   "frame": "contact t=175s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 185,
+   "frame": "contact t=185s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 195,
+   "frame": "contact t=195s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 205,
+   "frame": "contact t=205s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 215,
+   "frame": "contact t=215s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 225,
+   "frame": "contact t=225s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 235,
+   "frame": "contact t=235s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 245,
+   "frame": "contact t=245s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 255,
+   "frame": "contact t=255s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 265,
+   "frame": "contact t=265s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 275,
+   "frame": "contact t=275s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 285,
+   "frame": "contact t=285s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 295,
+   "frame": "contact t=295s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 305,
+   "frame": "contact t=305s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 315,
+   "frame": "contact t=315s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 325,
+   "frame": "contact t=325s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 335,
+   "frame": "contact t=335s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 345,
+   "frame": "contact t=345s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 355,
+   "frame": "contact t=355s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 365,
+   "frame": "contact t=365s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 375,
+   "frame": "contact t=375s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 385,
+   "frame": "contact t=385s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 395,
+   "frame": "contact t=395s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 405,
+   "frame": "contact t=405s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 415,
+   "frame": "contact t=415s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 425,
+   "frame": "contact t=425s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 435,
+   "frame": "contact t=435s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 445,
+   "frame": "contact t=445s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 455,
+   "frame": "contact t=455s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 465,
+   "frame": "contact t=465s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 475,
+   "frame": "contact t=475s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 485,
+   "frame": "contact t=485s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 495,
+   "frame": "contact t=495s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 505,
+   "frame": "contact t=505s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 515,
+   "frame": "contact t=515s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 525,
+   "frame": "contact t=525s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 535,
+   "frame": "contact t=535s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 545,
+   "frame": "contact t=545s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 555,
+   "frame": "contact t=555s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 565,
+   "frame": "contact t=565s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 575,
+   "frame": "contact t=575s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 585,
+   "frame": "contact t=585s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 595,
+   "frame": "contact t=595s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}
