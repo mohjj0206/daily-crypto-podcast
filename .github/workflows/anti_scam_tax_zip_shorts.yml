@@ -46,7 +46,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           set -o pipefail
-          python scripts/build_anti_scam_shorts_only.py 2>&1 | tee anti_scam_shorts_build.log
+          python scripts/build_anti_scam_tax_zip_shorts.py 2>&1 | tee anti_scam_shorts_build.log
       - name: Upload preview artifact
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
