@@ -210,6 +210,13 @@ def validate_episode(ep: dict[str, Any], *,
         if b["visual"] not in VISUAL_TYPES:
             raise ValueError(
                 f"visual 只能用原程式七種面板 {VISUAL_TYPES}: {b['visual']}")
+        # sfx kind 驗證（2026-12-30 早上審計）：synth_sfx 未知 kind
+        # 靜默退 tick，打錯字等於音效被換掉沒人知道；明確擋下。
+        if b.get("sfx") not in (None, "impact", "tick", "whoosh",
+                                "chime", "warn", "ding"):
+            raise ValueError(
+                f"beat {b['id']} sfx 未知 kind: {b['sfx']!r}"
+                "（只能 impact|tick|whoosh|chime|warn|ding|null）")
         if not b.get("tts") and not b.get("wav"):
             raise ValueError(f"beat {b['id']} 需 tts 或 wav（配音內容）")
         if not b.get("clip") and not b.get("emotion"):

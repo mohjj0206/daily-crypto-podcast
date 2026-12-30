@@ -92,3 +92,13 @@ def test_nonproduction_example_not_gated_but_stripped():
     beats[8]["tts"] += "[[笑話梗]]"
     ep = validate_episode(_episode(beats))
     assert "[[笑話梗]]" not in ep["beats"][8]["tts"]
+
+
+def test_unknown_sfx_kind_blocked_not_silent_tick():
+    from video_engine_v2.build_shorts_grok import validate_episode
+    beats = copy.deepcopy(YESTERDAY_EVENING)
+    beats[0]["sfx"] = "explosion"
+    with pytest.raises(ValueError, match="sfx 未知 kind"):
+        validate_episode(_episode(beats))
+    beats[0]["sfx"] = "warn"
+    validate_episode(_episode(beats))
