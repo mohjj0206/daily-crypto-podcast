@@ -1,0 +1,190 @@
+{
+  "duration_seconds": 50.622,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "reserved_zone": [
+    0.02,
+    0.76,
+    0.98,
+    0.99
+  ],
+  "scenes": [
+    {
+      "scene": 1,
+      "start_seconds": 0.0,
+      "end_seconds": 7.02,
+      "narration_text": "冷錢包裡按了賺幣，幣還在自己手上嗎？私鑰在手，就等於幣沒離開嗎？",
+      "subtitle_text": "冷錢包裡按了賺幣，幣還在自己手上嗎？私鑰在手，就等於幣沒離開嗎？",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 2,
+      "start_seconds": 7.02,
+      "end_seconds": 14.35,
+      "narration_text": "以太幣質押像押保證金：驗證者認真記帳領獎勵，作弊就扣保證金，不是押去買罐頭。",
+      "subtitle_text": "以太幣質押像押保證金：驗證者認真記帳領獎勵，作弊就扣保證金，不是押去買罐頭。",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 3,
+      "start_seconds": 14.35,
+      "end_seconds": 21.71,
+      "narration_text": "但冷錢包質押，要簽一筆交易，把幣送進質押池合約鎖起來，期間不能轉、不能賣。",
+      "subtitle_text": "但冷錢包質押，要簽一筆交易，把幣送進質押池合約鎖起來，期間不能轉、不能賣。",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 4,
+      "start_seconds": 21.71,
+      "end_seconds": 28.47,
+      "narration_text": "所以私鑰還在卡片裡，資產卻離開了你能隨時動用的狀態，這一點最容易誤會。",
+      "subtitle_text": "所以私鑰還在卡片裡，資產卻離開了你能隨時動用的狀態，這一點最容易誤會。",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 5,
+      "start_seconds": 28.47,
+      "end_seconds": 35.16,
+      "narration_text": "比特幣不一樣：它沒有原生質押，賺幣頁的百分比，一定是別的機制包裝出來的。",
+      "subtitle_text": "比特幣不一樣：它沒有原生質押，賺幣頁的百分比，一定是別的機制包裝出來的。",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 6,
+      "start_seconds": 35.16,
+      "end_seconds": 43.09,
+      "narration_text": "比特幣負責挖礦，不負責生利息。看到收益先問：幣去哪、多久回、最壞怎樣？",
+      "subtitle_text": "比特幣負責挖礦，不負責生利息。看到收益先問：幣去哪、多久回、最壞怎樣？",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    },
+    {
+      "scene": 7,
+      "start_seconds": 43.09,
+      "end_seconds": 50.57,
+      "narration_text": "判斷方法都在第十堂，點進主片看完再按，順手訂閱陪你走完最後一堂。喵。",
+      "subtitle_text": "判斷方法都在第十堂，點進主片看完再按，順手訂閱陪你走完最後一堂。喵。",
+      "emphasis": false,
+      "subtitle_bbox": [
+        50,
+        1628,
+        1030,
+        1850
+      ],
+      "font_size_px": 48,
+      "line_count": 2,
+      "occluders": {}
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 2,
+      "frame": "frames/f2.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 9,
+      "frame": "frames/f9.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 16,
+      "frame": "frames/f16.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 23,
+      "frame": "frames/f23.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 30,
+      "frame": "frames/f30.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 37,
+      "frame": "frames/f37.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 44,
+      "frame": "frames/f44.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 49,
+      "frame": "frames/f49.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
+    }
+  ]
+}

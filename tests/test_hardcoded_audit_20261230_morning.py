@@ -60,10 +60,11 @@ def test_production_blocks_zero_gag_unmarked():
 def test_production_passes_two_gags_and_strips_markers():
     from video_engine_v2.build_shorts_grok import validate_episode
     beats = copy.deepcopy(YESTERDAY_EVENING)
-    beats[3]["tts"] += "[[笑話梗]]"
-    beats[3]["display"] += "[[笑話梗]]"
-    beats[8]["tts"] += "[[笑話梗]]"
-    beats[8]["display"] += "[[笑話梗]]"
+    # 下午審計後標記須旁白含梗詞：beat4 改真笑話句（原正經句掛標記充數）
+    beats[3]["tts"] = "系統記成入金成功，像貓把魚乾叼走還回頭看你。[[笑話梗]]"
+    beats[3]["display"] = beats[3]["tts"]
+    beats[8]["tts"] = "別把全部身家放一處，骨頭別全埋同一個院子。[[笑話梗]]"
+    beats[8]["display"] = beats[8]["tts"]
     ep = validate_episode(_episode(beats), production=True)
     for beat in ep["beats"]:
         assert "[[笑話梗]]" not in beat["tts"]

@@ -226,8 +226,11 @@ def resolve_evidence(value, base_dir: str = ""):
 # 內部標籤不得上畫面（Mo 2026-12-24 09:05 截圖：12/23 日報 7:26
 # 出現「逗哏」「捧哏」藥丸）。只掃上畫面文字欄位，不掃旁白/字幕
 # （主持人口頭講相聲分工是內容，畫面標籤是流程外露）。
+# 2026-12-30 下午審計補冷笑話/鬥嘴/笑話梗：假冒台電重做版
+# unlisted frame_013 上畫面標題「冷笑話：我家電表不催繳」外露，
+# 黑名單原缺此三詞。
 _INTERNAL_LABEL_RE = re.compile(
-    r"逗哏|捧哏|衝突開場|編輯註解|v2_[a-z_]+|"
+    r"逗哏|捧哏|冷笑話|鬥嘴|笑話梗|衝突開場|編輯註解|v2_[a-z_]+|"
     r"\b(?:hook|overlay|storyboard|checklist|placeholder|lorem)\b",
     re.IGNORECASE)
 _ON_SCREEN_KEYS = (

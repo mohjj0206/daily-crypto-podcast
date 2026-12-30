@@ -1,0 +1,87 @@
+{
+ "duration_seconds": 19.989,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.87,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0.0,
+   "end_seconds": 6.66,
+   "narration_text": "晚上收到台電電費未繳簡訊，附連結催我繳費，我差點點下去。",
+   "subtitle_text": "晚上收到台電電費未繳簡訊，附連結催我繳費，我差點點下去。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 6.66,
+   "end_seconds": 13.33,
+   "narration_text": "先停，這是假的。台電簡訊不會附連結，有連結就是假的，認明111。",
+   "subtitle_text": "先停，這是假的。台電簡訊不會附連結，有連結就是假的，認明111。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 13.33,
+   "end_seconds": 19.99,
+   "narration_text": "自己開台電官網查，或撥一九一一、一六五。完整重演在主片，轉給爸媽。",
+   "subtitle_text": "自己開台電官網查，或撥一九一一、一六五。完整重演在主片，轉給爸媽。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.9,
+    0.95,
+    0.97
+   ],
+   "font_size_px": 56,
+   "line_count": 2,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 2,
+   "frame": "shorts_contact t=2s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 9,
+   "frame": "shorts_contact t=9s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 17,
+   "frame": "shorts_contact t=17s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}

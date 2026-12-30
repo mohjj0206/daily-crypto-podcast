@@ -1,0 +1,36 @@
+{
+  "self_score": 90,
+  "line": "shorts",
+  "video_id": "mUgvflxzK94",
+  "checks": {
+    "fact": true,
+    "claim_picture": true,
+    "subtitle": true,
+    "audio_stereo": true,
+    "voice": true,
+    "speech_rate": true,
+    "thumbnail": true,
+    "joke_cta": true,
+    "material": true,
+    "no_internal_terms": true,
+    "audience_fit": true,
+    "memory_point": true
+  },
+  "evidence": {
+    "duration_seconds": 50.622,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "voice": "zh-TW-HsiaoChenNeural",
+    "prosody_rate": "+20%",
+    "azure_chars": 247,
+    "joke_markers": 2,
+    "left_mean_db": -17.5,
+    "right_mean_db": -17.5,
+    "channel_diff_db": 0.0,
+    "lufs": -14.17,
+    "true_peak_dbtp": -1.53,
+    "memory_point": "私鑰在手，不等於幣沒離開",
+    "deductions": "靜態圖卡中段留白（沿用第9堂定版版型）-4、笑話梗強度普通-3、無主播動畫-3"
+  }
+}

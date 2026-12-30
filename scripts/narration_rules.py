@@ -414,3 +414,50 @@ def check_book_chapter_jokes(chapters):
                 f"{title}：鬥嘴 {banter} 處，每章須 2–3 處"
                 f"（缺 {result['missing'].get('banter', 0)} 處，擋下重寫劇本）")
     return {"ok": not reasons, "chapters": per_chapter, "reasons": reasons}
+
+# 內部製作術語零外露（Mo 2026-12-24/25 定版；2026-12-30 台電防詐集
+# 標題「冷笑話：…」「鬥嘴：…」與旁白「說個冷笑話」外露教訓）：
+# 畫面標題、旁白、字幕、標題/說明/縮圖字等觀眾可見文字一律不得
+# 出現製作術語；管線渲染前逐欄掃描，命中擋渲染（fail-closed）。
+INTERNAL_TERMS = (
+    "冷笑話", "鬥嘴", "笑話梗", "逗哏", "捧哏",
+    "鉤子", "衝突開場", "衝突點", "對焦點", "對照性",
+    "內部標記", "[[", "]]",
+)
+INTERNAL_TERMS_EN = ("hook", "cta")
+
+
+def find_internal_terms(text):
+    """回傳 text 中出現的內部製作術語清單（英文不分大小寫）。"""
+    body = str(text or "")
+    found = [t for t in INTERNAL_TERMS if t in body]
+    low = body.lower()
+    found += [t for t in INTERNAL_TERMS_EN if t in low]
+    return found
+
+
+def find_internal_terms_in_episode(ep):
+    """掃 episode 全部觀眾可見欄位，回傳 [(欄位, 術語, 原文節錄)]。
+
+    涵蓋主片/Shorts 標題、說明、縮圖字、判別句、置頂留言、每幕
+    headline 與旁白 text、Shorts 旁白。內部欄位（topic_key、shots
+    座標、sources 等）不掃。
+    """
+    hits = []
+
+    def scan(field, value):
+        for term in find_internal_terms(value):
+            hits.append((field, term, str(value)[:80]))
+
+    for field in ("title", "description", "core_message",
+                  "one_line_verdict", "shorts_headline", "shorts_title",
+                  "shorts_desc", "thumbnail_pill", "pinned_comment"):
+        scan(field, ep.get(field, ""))
+    for i, line in enumerate(ep.get("thumbnail_lines", []) or []):
+        scan(f"thumbnail_lines[{i}]", line)
+    for i, line in enumerate(ep.get("lines", []) or []):
+        scan(f"lines[{i}].headline", line.get("headline", ""))
+        scan(f"lines[{i}].text", line.get("text", ""))
+    for i, line in enumerate(ep.get("shorts_lines", []) or []):
+        scan(f"shorts_lines[{i}].text", line.get("text", ""))
+    return hits

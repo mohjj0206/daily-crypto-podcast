@@ -1,0 +1,28 @@
+{
+ "self_score": 90,
+ "line": "anti_scam",
+ "video_id": "Q9LbrsEjRSY",
+ "checks": {
+  "fact": true,
+  "claim_picture": true,
+  "subtitle": true,
+  "audio_stereo": true,
+  "voice": true,
+  "speech_rate": true,
+  "thumbnail": true,
+  "joke_cta": true,
+  "material": true,
+  "no_internal_terms": true,
+  "audience_fit": true,
+  "memory_point": true,
+  "red_box_alignment": true
+ },
+ "red_box_misaligned": 0,
+ "deductions": "截圖幕空曠-3 徽章壓鄰字邊緣-1 背景漸層非真動態-3 雙主持不分說話者-1 Shorts空曠/判別句非前2秒-2",
+ "audio": {
+  "channel_diff_db": 0.0,
+  "lufs": -14.35,
+  "true_peak_dbtp": -1.02
+ },
+ "red_box_note": "9框像素閘門+zoom逐框對準，歪框0"
+}

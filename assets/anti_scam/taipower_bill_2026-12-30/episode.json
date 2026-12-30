@@ -1,0 +1,700 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "fake_taipower_bill_sms_email_20261230",
+ "category": "credit_card_fraud",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "台電電費未繳簡訊附連結？每個人都可能收到，點下去信用卡被盜刷！認明111",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "台電簡訊不會附連結，有連結就是假的，認明111",
+ "description": "台電電費未繳簡訊附連結、節電獎勵1008元郵件、電費退款通知？先停，不要點，這是假冒台電詐騙。每戶都要繳電費，每個人都可能收到。\n\n一句判別：台電簡訊不會附連結，有連結就是假的，認明111。\n\n開頭情節為綜合查證案例改編，人物情節為敘事重演；手法與數字來自台電、經濟部與台灣事實查核中心公開資料。\n\n本集用真實擷圖拆解三大類電費詐騙：簡訊附連結、釣魚郵件遮電號無地址附壓縮檔、電話身分證轉接匯款關鍵字；怎麼自己查證（台電官網簡易帳單查詢、台灣電力APP、客服1911、165），以及已經輸入信用卡的止血步驟（停卡、銀行爭議款、165通報）。\n\n來源：台電三大類電費詐騙（LINE TODAY中廣新聞網） https://today.line.me/tw/v3/article/wJX9lMp\n經濟部台電新聞 https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=116067\n台灣事實查核中心報告3837 https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/\n台電澄清專區（節電獎勵金郵件為詐騙） https://www.taipower.com.tw/2289/2323/2333/68024/\n\n#防詐騙 #假冒台電 #電費未繳 #節電獎勵 #165",
+ "tags": [
+  "防詐騙",
+  "假冒台電",
+  "電費未繳簡訊",
+  "節電獎勵詐騙",
+  "信用卡盜刷",
+  "165",
+  "1911"
+ ],
+ "dedupe_keywords": [
+  "台電",
+  "電費"
+ ],
+ "shorts_headline": "台電簡訊附連結？是假的",
+ "shorts_title": "台電電費未繳簡訊附連結是假的，認明111 #Shorts",
+ "shorts_desc": "台電電費未繳簡訊附連結？先停，這是假的。台電簡訊不會附連結，有連結就是假的，認明111。完整拆解看主片，轉給爸媽。\n#防詐騙 #假冒台電 #Shorts",
+ "thumbnail_lines": [
+  "假冒台電",
+  "電費簡訊有連結",
+  "點下去卡被盜刷"
+ ],
+ "thumbnail_pill": "認明111先別點",
+ "thumbnail_shot": "shot5",
+ "thumbnail_focus_x": 0.36,
+ "add_playlist": true,
+ "bg_keywords": [
+  "phone",
+  "home",
+  "city",
+  "office",
+  "street"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "tfc_fake_email.jpg",
+   "kind": "real_screenshot",
+   "source": "台灣事實查核中心報告3837網傳訊息擷圖（假電費欠繳郵件與假網站），來源 https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/",
+   "boxes": [
+    [
+     0.03,
+     0.3,
+     0.315,
+     0.62,
+     "假郵件93元限期停電話術"
+    ],
+    [
+     0.105,
+     0.805,
+     0.23,
+     0.855,
+     "線上服務平台繳費連結"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "tfc_fake_site.jpg",
+   "kind": "real_screenshot",
+   "source": "台灣事實查核中心報告3837假網站擷圖（任意電號可查、線上支付信息、卡號欄），來源 https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/",
+   "boxes": [
+    [
+     0.543,
+     0.345,
+     0.615,
+     0.385,
+     "線上支付信息非台灣慣用字"
+    ],
+    [
+     0.54,
+     0.435,
+     0.985,
+     0.54,
+     "信用卡卡號輸入欄"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "taipower_1008_warning.jpg",
+   "kind": "real_screenshot",
+   "source": "台電提供警示圖（領取1008元節電獎勵金假郵件），經CTWANT台電三大類電費詐騙報導，來源 https://www.ctwant.com/article/510589/",
+   "boxes": [
+    [
+     0.015,
+     0.03,
+     0.66,
+     0.24,
+     "領取1008元節電獎勵金誘餌"
+    ],
+    [
+     0.615,
+     0.68,
+     0.99,
+     0.83,
+     "勿輸入信用卡卡號"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "taipower_three_types.jpg",
+   "kind": "real_screenshot",
+   "source": "台電提供三大類電費詐騙特徵表，經CTWANT台電三大類電費詐騙報導，來源 https://www.ctwant.com/article/510589/",
+   "boxes": [
+    [
+     0.29,
+     0.185,
+     0.97,
+     0.3,
+     "手機簡訊附帶網址連結"
+    ],
+    [
+     0.29,
+     0.315,
+     0.97,
+     0.555,
+     "電子郵件遮電號無地址附壓縮檔"
+    ],
+    [
+     0.29,
+     0.57,
+     0.97,
+     0.92,
+     "電話身分證轉接匯款關鍵字"
+    ]
+   ],
+   "masks": []
+  },
+  "shot5": {
+   "file": "taipower_refund_warning.jpg",
+   "kind": "real_screenshot",
+   "source": "台電提供警示圖（假退款Email、內容不會有網址連結），經CTWANT台電三大類電費詐騙報導，來源 https://www.ctwant.com/article/510589/",
+   "boxes": [
+    [
+     0.25,
+     0.23,
+     0.45,
+     0.585,
+     "假退款郵件擷圖"
+    ],
+    [
+     0.25,
+     0.7,
+     0.715,
+     0.905,
+     "不會有網址連結不要求信用卡"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "台電三大類電費詐騙（LINE TODAY中廣新聞網2026-12-16）",
+   "url": "https://today.line.me/tw/v3/article/wJX9lMp"
+  },
+  {
+   "name": "經濟部台電新聞（電費未繳提醒簡訊認明111）",
+   "url": "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=116067"
+  },
+  {
+   "name": "台灣事實查核中心報告3837假冒台電網站",
+   "url": "https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/"
+  },
+  {
+   "name": "台電澄清專區節電獎勵金郵件為詐騙",
+   "url": "https://www.taipower.com.tw/2289/2323/2333/68024/"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "電費未繳簡訊？先停",
+   "text": "那天晚上我收到一封電費未繳的通知，寫著限期繳清、逾期停電，手已經移到連結上了，怕家裡突然沒電，差一點就點下去。先講結論，附連結的台電繳費通知，是假的。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "先說清楚：情節是重演",
+   "text": "先說清楚，剛剛是綜合查證案例改編的敘事重演，人物情節不是真人故事；但手法、數字和判別方式，全部來自台電和查核單位的公開資料。收到詐騙不用慌，先判別真偽再行動。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "一句話判別",
+   "text": "每個人家裡都要繳電費，所以這一招每個人都可能收到。記住這一句，台電簡訊不會附連結，有連結就是假的，認明111。不用研究內容，先看有沒有連結。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "三大管道一起來",
+   "text": "台電在二零二六年十二月整理出三大類電費詐騙，簡訊、電子郵件、電話，三個管道一起來。名目換來換去，電費未繳、節電獎勵、退款通知，目的都一樣，騙你的個資和信用卡。",
+   "steps": [
+    "簡訊：附連結繳費",
+    "郵件：獎勵金與退款",
+    "電話：要身分證與匯款"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼這麼容易中招",
+   "text": "為什麼這麼容易中招？因為電費是每戶都有的日常帳單，金額不大、期限又近，怕停電的慌張一來，手指就比腦袋快。詐騙集團要的就是你這三秒鐘的慌張。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "紅旗一：催你限期繳清",
+   "text": "紅旗先看三個。第一，催你限期、今日內繳清，不繳就停電。第二，附上連結要你線上繳費。第三，要你輸入信用卡或身分證。三個出現任何一個，先停，不要點。",
+   "steps": [
+    "限期繳清、逾期停電",
+    "附連結要你線上繳",
+    "要信用卡或身分證"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "真台電簡訊長什麼樣",
+   "text": "真的台電電費提醒簡訊，從二零二四年起統一用數位發展部的111政府專屬短碼發送，內容只提醒未繳電費的電號和月份，不附任何引導連結。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "真簡訊對假簡訊",
+   "text": "對照就很清楚。真簡訊，111發送、只有電號月份、沒有連結。假簡訊，陌生號碼、附繳費連結、催你怕停電。看到連結，答案就出來了。",
+   "compare": [
+    [
+     "真台電簡訊",
+     [
+      "111政府短碼發送",
+      "只有電號和月份",
+      "不附任何連結"
+     ]
+    ],
+    [
+     "假台電簡訊",
+     [
+      "陌生號碼發送",
+      "附繳費連結",
+      "催限期怕停電"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "冷笑話：電表最誠實",
+   "text": "說個冷笑話，我家電表是全家最誠實的成員，用多少寫多少，從不附連結。笑歸笑，真的台電通知也一樣，數字寫清楚，連結一個都不給。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "荷包警報先拉起來",
+   "text": "這一集跟你的荷包直接相關。點進假網站輸入信用卡，損失的不是一期電費，是整張卡被盜刷。先把警報拉起來，我們一幕一幕拆給你看。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "真擷圖：假欠繳郵件",
+   "text": "這是台灣事實查核中心報告裡的網傳訊息擷圖。左邊假郵件寫著電費欠繳通知函，紅框一是九十三元欠費和限期停電的話術，紅框二是線上服務平台的繳費連結。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "九十三元為什麼可怕",
+   "text": "九十三元聽起來很小，小到你覺得趕快繳掉就沒事。但詐騙集團要的從來不是九十三元，是你接下來輸入的信用卡卡號、有效期限和安全碼。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "破綻一：沒有電號地址",
+   "text": "查核中心指出，這封郵件沒有附上你的電號，也沒有用電地址。真的台電帳單通知，會對應你的電號；連你是哪一戶都寫不出來的通知，憑什麼催你繳費？",
+   "steps": [
+    "郵件沒有你的電號",
+    "沒有用電地址",
+    "只剩限期與連結"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "shot2",
+   "headline": "真擷圖：假網站要卡號",
+   "text": "再看假網站的擷圖，紅框一是線上支付信息這種非台灣慣用文字，紅框二是卡號輸入欄。隨便輸入電號都能查到欠費，因為這個網站根本沒在查你的帳，它只在等你的卡。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "隨便輸入都能查",
+   "text": "查核中心實際測試，輸入任意電號，假網站照樣顯示繳費狀況，選單按鈕點了也沒反應，網址也不是台電官方網域。這種網站做得再像，都是假的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot3",
+   "headline": "台電警示圖：1008元獎勵",
+   "text": "第二種名目是節電獎勵。這張是台電提供的警示圖，紅框一寫著領取一千零八元節電獎勵金，紅框二是勿輸入信用卡卡號。假郵件把你導到假網站，登錄電號之後，就要你的信用卡。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "bignum",
+   "headline": "真獎勵每度0.6元",
+   "text": "真的節電獎勵完全不同。完成電號登錄後，每節省一度電得零點六元，直接折抵當期電費，登錄時不需要信用卡，也不需要帳戶資訊。一千零八元一次領，那是誘餌。",
+   "big_number": "0.6元",
+   "big_label": "真節電獎勵：每省一度，直接折抵電費"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "比特汪算給你聽",
+   "text": "比特汪算給你聽，我省一度電拿零點六元，省到能買一顆罐頭，要省好幾百度的電。突然有人說登錄就領一千零八元，這種好康，連狗都不信。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot5",
+   "headline": "台電警示圖：假退款郵件",
+   "text": "第三種是退款通知。這張也是台電提供的警示圖，紅框一是假退款郵件，紅框二寫著內容不會有網址連結、不會要求提供信用卡及帳戶。退款、獎勵、欠繳，換湯不換藥。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "釣魚郵件三大特點",
+   "text": "台電歸納釣魚郵件三大特點，遮電號、無地址、附壓縮檔。郵件標題遮擋你的電號、信件顯示不出用電地址、還夾帶ZIP壓縮檔案，看到這三個特點，就是詐騙釣魚信。",
+   "steps": [
+    "遮電號：標題藏起電號",
+    "無地址：寫不出用電地址",
+    "壓縮檔：夾帶ZIP檔案"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "shot4",
+   "headline": "台電三大類特徵表",
+   "text": "這張是台電提供的三大類電費詐騙特徵表。紅框一，手機簡訊附帶網址連結。紅框二，電子郵件遮電號、無地址、附壓縮檔。紅框三，電話要你核對身分證、轉接警察或提供匯款帳號。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "電話詐騙三個關鍵字",
+   "text": "電話這一類，記三個關鍵字，身分證、轉接、匯款。真的語音提醒播完就結束，不會轉接客服；台電人員來電，也不會要你核對身分證字號，更不會轉接警察機構。",
+   "steps": [
+    "聽到身分證：先掛掉",
+    "聽到轉接：先掛掉",
+    "聽到匯款：先掛掉"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "timeline",
+   "headline": "整條鏈看懂就斷鏈",
+   "text": "整條鏈是這樣，假通知嚇你怕停電，你點連結進假網站，輸入電號和信用卡，卡號被拿去盜刷。每一環都靠你配合，你在第一環停下來，整條鏈就斷了。",
+   "steps": [
+    "假通知嚇停電",
+    "點連結進假網站",
+    "輸入信用卡資料",
+    "卡號遭盜刷"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "verdict",
+   "headline": "再念一次判別句",
+   "text": "再念一次，台電簡訊不會附連結，有連結就是假的，認明111。簡訊看連結，郵件看電號地址，電話聽關鍵字，三個管道，一個原則，先停再查。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給爸媽先講一句",
+   "text": "這種通知最容易嚇到長輩，怕停電就趕快點。請把這集轉給爸媽，先教他們一句，台電簡訊有連結就是假的，先打電話問家人。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱陪你拆詐騙",
+   "text": "想定期收到這種拆解，順手訂閱幣圈報報。我們把最新詐騙手法一集一集拆清楚，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "停查問三步驟",
+   "text": "查證只要三步。停，不要點連結、不要回撥對方給的號碼。查，自己開台電官網或台灣電力APP查繳費狀況。問，有疑問撥台電客服一九一一，或一六五反詐騙專線。",
+   "steps": [
+    "停：不點連結不回撥",
+    "查：官網或台灣電力APP",
+    "問：1911或165查證"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "官網簡易帳單這樣查",
+   "text": "官網查法很簡單，進用戶服務、網路櫃檯、電子帳單服務、簡易帳單查詢，用電費帳單上的電號就能查，不需要登入。重點是自己開官網，不要用通知裡的連結。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "自己查，不走對方的路",
+   "text": "記住原則，查證的路要自己走。對方給的連結、對方給的電話、對方給的客服，都是對方設計好的路。你自己開的官網、自己撥的一九一一，才是真的。",
+   "steps": [
+    "連結：自己開官網",
+    "電話：自己撥1911",
+    "客服：不加陌生帳號"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "只收到訊息這樣做",
+   "text": "如果你只是收到訊息，還沒點，恭喜你沒事。不要點、不要回覆、不要轉傳連結，直接刪除，再提醒家人最近有這種假台電通知，看到先停。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "點了連結沒輸入資料",
+   "text": "如果已經點了連結，但沒有輸入任何資料，先關掉頁面，不要下載任何檔案，也不要照頁面指示操作。接著自己到官網查一次電費狀況，確認帳戶沒事。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "真通知對假通知總整理",
+   "text": "總整理一次。真通知，簡訊111不附連結、郵件有電號地址、電話不問身分證。假通知，附連結催繳、遮電號無地址、電話要轉接匯款。對照完，答案自己會跳出來。",
+   "compare": [
+    [
+     "真台電通知",
+     [
+      "簡訊111不附連結",
+      "郵件有電號與地址",
+      "電話不問身分證"
+     ]
+    ],
+    [
+     "假台電通知",
+     [
+      "附連結催限期繳費",
+      "遮電號、無地址",
+      "轉接、匯款關鍵字"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "平常先做好三件事",
+   "text": "平常先做好三件事。第一，電費帳單留好電號，查證時自己查。第二，信用卡開啟即時消費通知，盜刷第一時間知道。第三，跟家人約好，收到催繳通知先打電話問人。",
+   "steps": [
+    "留好電號自己查",
+    "信用卡開消費通知",
+    "催繳先打電話問家人"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "鬥嘴：誰家電費比較乖",
+   "text": "以太喵說她家電費最乖，從不催繳。我說那是因為她把冷氣開到像冰箱，電費乖不乖我不知道，荷包先哭了。笑歸笑，催繳通知先查證，永遠不吃虧。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "長輩記一句就好",
+   "text": "長輩記不住整集，記一句就夠，台電簡訊不會附連結。看到這種訊息，先停，打電話問家人，或直接撥一六五，不要自己點下去研究。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "正確動作三步",
+   "text": "收到電費通知，動作只有三步。不點連結，自己開官網或APP查，撥一九一一或一六五問。順序不要亂，先停下來，再查證。",
+   "steps": [
+    "不點連結",
+    "自己查官網或APP",
+    "撥1911或165"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "陪爸媽查一次",
+   "text": "看到長輩收到這種訊息，先不要笑他，陪他一起刪掉，再示範一次怎麼自己查電費。陪查一次，下次他就知道先停下來問人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證不怕麻煩",
+   "text": "查證不麻煩，一通電話三分鐘。卡號被偷的代價，是停卡、爭議款、換新卡，還要擔心個資被拿去做什麼。怎麼算，查證都划算。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "通報幫助下一個人",
+   "text": "把假訊息的截圖和號碼通報一六五，能幫助下一個人。你的通報可能讓別人少被騙一次，這也是防詐騙的一部分。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "已經輸入卡號怎麼辦",
+   "text": "如果你已經在假網站輸入信用卡，先不要自責，馬上止血。盜刷型詐騙，時間就是錢，接下來照步驟一步一步做，不要跳步。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "止血第一步：立刻停卡",
+   "text": "第一步，立刻打給發卡銀行，要求停卡或掛失換發新卡。不要等帳單來，也不要先打給假客服。卡先停掉，對方拿到號碼也刷不了。",
+   "steps": [
+    "打發卡銀行客服",
+    "要求停卡掛失",
+    "換發新卡號"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血第二步：爭議款處理",
+   "text": "第二步，向銀行提出爭議款申請，說明卡號是在假冒台電的網站輸入的，請銀行協助處理不明交易。保留假訊息截圖和交易通知，之後都用得上。",
+   "steps": [
+    "向銀行提爭議款",
+    "說明假網站輸入卡號",
+    "保留截圖與交易通知"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血第三步：165與報警",
+   "text": "第三步，撥一六五反詐騙專線諮詢與通報，必要時到派出所報案。把假連結、假訊息、交易紀錄都留好，不要因為生氣就刪掉證據。",
+   "steps": [
+    "撥165通報諮詢",
+    "必要時報案",
+    "保留連結與紀錄"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "輸入過身分證怎麼辦",
+   "text": "如果還輸入過身分證字號或其他個資，更要提高警覺。留意異常來電和帳戶通知，有疑問撥一六五，重要帳戶密碼也一併更換。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "電費本身另外查清",
+   "text": "別忘了，假通知處理完，真的電費還是要查清。自己到台電官網簡易帳單查詢，或撥一九一一確認本期繳費狀況，該繳的走正式管道繳。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "止血總整理：卡先停",
+   "text": "止血總整理，順序記好。先停卡，再爭議款，接著一六五通報，最後一九一一查清真電費。卡先停，錢才守得住。",
+   "steps": [
+    "停卡掛失換新卡",
+    "銀行爭議款申請",
+    "165通報、1911查電費"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "verdict",
+   "headline": "最後記住這一句",
+   "text": "最後記一次，台電簡訊不會附連結，有連結就是假的，認明111。收到詐騙不用慌，先判別真偽再行動。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "家人中招先陪他",
+   "text": "如果家人已經輸入卡號，先陪他打銀行停卡，不要先罵他。被罵的人會隱瞞，隱瞞就會錯過止血時間。先停卡，情緒等錢守住再說。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給家人一起防",
+   "text": "請把這集轉給爸媽和家人，尤其是怕停電、看到催繳就緊張的長輩。多一個人知道，就少一張卡被盜刷。順手訂閱幣圈報報，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "台電電費未繳簡訊，附連結要你繳費？"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是假的。台電簡訊不會附連結，有連結就是假的，認明111。"
+  },
+  {
+   "speaker": "cat",
+   "text": "自己開台電官網查，或撥一九一一、一六五。完整拆解在主片，轉給爸媽。"
+  }
+ ],
+ "impersonated_subjects": [
+  "台電"
+ ]
+}

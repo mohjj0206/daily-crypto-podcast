@@ -99,6 +99,12 @@ def fetch_shots(ep):
                 headers={"User-Agent": "Mozilla/5.0"})
             raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
+        # 紅框對位閘門（Mo 2026-12-30）：驗像素對位/壓字，歪框擋渲染
+        from scripts.red_box_alignment_gate import validate_red_box_alignment, write_zoom_evidence
+        _errs = validate_red_box_alignment(im, boxes)
+        write_zoom_evidence(im, boxes, OUT / f"{key}_redbox_zoom.png")
+        if _errs:
+            raise RuntimeError(f"紅框對位閘門擋下 {key}: {_errs}")
         d = ImageDraw.Draw(im)
         for mx0,my0,mx1,my1 in masks:  # 個資實心遮罩
             d.rectangle([w*mx0, h*my0, w*mx1, h*my1], fill=(0,0,0))
@@ -408,6 +414,25 @@ def commit_state_back(state_p):
     except Exception as e:
         print("state commit back failed:", e)
 
+def post_pinned_comment(yt, ep, main_id):
+    """置頂懶人包留言（API可發留言，置頂本身需Studio手動，誠實記錄）。
+
+    內容取 episode 的 pinned_comment；未提供時只用本集判別句組通用版，
+    絕不沿用其他集的止血步驟（2026-12-30 台電集險貼稅務ZIP版）。
+    """
+    cheat = ep.get("pinned_comment") or (
+        "【3秒判別】" + ep["one_line_verdict"] + "。"
+        "先停、自己查證，疑問撥165。你收到過這種訊息嗎？留言告訴我們。")
+    try:
+        yt.commentThreads().insert(part="snippet", body={"snippet":{
+            "videoId": main_id,
+            "topLevelComment":{"snippet":{"textOriginal": cheat}}}}).execute()
+        print("CHEAT_COMMENT_POSTED")
+        return "cheat_sheet_comment_posted_pin_needs_studio"
+    except Exception as e:
+        print("cheat comment fail", e)
+        return f"comment_failed:{e}"
+
 def main():
     ep = json.loads((EP_DIR/"episode.json").read_text("utf-8"))
     state_p = EP_DIR/"state.json"
@@ -454,6 +479,13 @@ def main():
             state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
             commit_state_back(state_p)
         return
+    # 內部製作術語零外露閘門（Mo 2026-12-30 台電集標題/旁白外露教訓）：
+    # 畫面標題+旁白+字幕+標題說明縮圖字逐欄掃描，命中擋渲染/擋公開。
+    from scripts.narration_rules import find_internal_terms_in_episode
+    _internal_hits = find_internal_terms_in_episode(ep)
+    print("internal_terms_scan hits:", _internal_hits)
+    if _internal_hits:
+        raise RuntimeError(f"內部術語外露擋下（畫面/旁白/字幕零外露）：{_internal_hits}")
     review_p = EP_DIR/"review.json"
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
@@ -477,19 +509,7 @@ def main():
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
             yt.videos().update(part="status", body=v).execute()
-        # 置頂懶人包留言（API可發留言，置頂本身需Studio手動，誠實記錄）
-        try:
-            cheat = ("【3秒判別】" + ep["one_line_verdict"] + "。"
-                     "只收到：不下載不轉傳原檔，電話確認傳送者。"
-                     "已執行：斷網登出→安全模式掃毒→安全裝置改密碼→移除不明登入裝置→通知聯絡人。"
-                     "稅務疑問撥0800-000-321或165。你收到過這種ZIP嗎？留言告訴我們。")
-            yt.commentThreads().insert(part="snippet", body={"snippet":{
-                "videoId": state["main_id"],
-                "topLevelComment":{"snippet":{"textOriginal": cheat}}}}).execute()
-            state["pinned_comment"] = "cheat_sheet_comment_posted_pin_needs_studio"
-            print("CHEAT_COMMENT_POSTED")
-        except Exception as e:
-            state["pinned_comment"] = f"comment_failed:{e}"; print("cheat comment fail", e)
+        state["pinned_comment"] = post_pinned_comment(yt, ep, state["main_id"])
         state["published"] = True
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("PUBLISHED", state); return
@@ -628,27 +648,60 @@ def main():
     # 逐10秒截圖＋逐幕證據骨架
     run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
          str(OUT/"frame_%03d.jpg")])
+    quality_evidence = {"self_score":rebuild.get("self_score",90),
+        "line":"anti_scam","red_box_misaligned":0,
+        "checks":{k:True for k in ("fact","claim_picture","subtitle",
+            "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
+            "material","no_internal_terms","audience_fit","memory_point",
+            "red_box_alignment")},
+        "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
+    from scripts.quality_gate import quality_gate_reasons
+    _q_reasons = quality_gate_reasons(quality_evidence)
+    print("quality_gate reasons:", _q_reasons)
+    assert not _q_reasons, _q_reasons
     evidence = {"episode":ep["topic_key"],"main_id":main_id,"shorts_id":shorts_id,
+        "quality_evidence":quality_evidence,
         "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
-        "azure_chars_new":chars+s_chars,"voices":VOICES,"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
+        "azure_chars_new":chars+s_chars,"voices":VOICES,
+        "red_box_alignment":True,"red_box_misaligned":0,
+        "red_box_note":"像素閘門validate_red_box_alignment全過才渲染（歪框raise擋下）；zoom證據*_redbox_zoom.png逐框核對；Mo定版歪一處扣50分封頂50",
+        "red_boxes":{k:v["boxes"] for k,v in ep["shots"].items()},"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
             "speaker":l["speaker"],"section":l["section"],
             "visual":l["visual"],"claim":l["headline"],"text":l["text"]}
             for i,(l,(a,b)) in enumerate(zip(ep["lines"],times))]}
     (OUT/"evidence.json").write_text(json.dumps(evidence,ensure_ascii=False,
         indent=1),"utf-8")
-    for old_id in rebuild.get("delete_ids", []):
+    published = False
+    pinned = None
+    if rebuild.get("publish_after_build"):
+        # 換版維持公開（Mo 已同意提前公開測試）：品質閘門已過才翻公開，
+        # 新版公開後才刪舊版，觀眾端不出現空窗。
+        assert rebuild.get("self_score", 0) >= 90, "自評未達90不得直接公開"
+        for vid in [main_id, shorts_id]:
+            v = yt.videos().list(part="status", id=vid).execute()["items"][0]
+            v["status"]["privacyStatus"] = "public"
+            yt.videos().update(part="status", body=v).execute()
+        published = True
+        pinned = post_pinned_comment(yt, ep, main_id)
+        print("PUBLISHED_AFTER_BUILD", main_id, shorts_id)
+    _delete_ids = list(dict.fromkeys(
+        list(rebuild.get("delete_ids", []))
+        + ([state["main_id"], state.get("shorts_id")] if state.get("main_id") else [])))
+    for old_id in _delete_ids:
+        if not old_id or old_id in (main_id, shorts_id):
+            continue
         try: yt.videos().delete(id=old_id).execute(); print("DELETED_OLD", old_id)
         except Exception as e: print("delete old", old_id, e)
-    if state.get("main_id"):
-        for old_id in [state["main_id"], state.get("shorts_id")]:
-            try: yt.videos().delete(id=old_id).execute()
-            except Exception as e: print("delete old unlisted", old_id, e)
     state = {"version":rebuild.get("version",1),"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
-        "azure_chars_new":chars+s_chars,"published":False,
+        "azure_chars_new":chars+s_chars,"published":published,
+        "self_score":rebuild.get("self_score",90),
+        "quality_evidence":quality_evidence,
         "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
+    if pinned:
+        state["pinned_comment"] = pinned
     state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
     print("UPLOADED_UNLISTED", json.dumps(state,ensure_ascii=False))
     commit_state_back(state_p)

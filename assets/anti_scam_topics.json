@@ -52,6 +52,36 @@
     "https://pinnews.com.tw/archives/175796"
    ],
    "screenshot_sources": "內政部頁面圖1-4與附件PDF盜轉手法及防範說明；製作前核對至少3張不同真截圖，核對不到不得製作"
+  },
+  {
+   "date": "2026-12-30",
+   "is_refresh": false,
+   "producer": "小MO",
+   "refresh_diff": "重做版：第一人稱經歷推進敘事（舊版第三人稱套我）、紅框像素閘門+zoom逐框核對、新截圖裁切；舊版bVJXiSZ4Sgc/oJ7qmkSj0_k新版上傳後刪除",
+   "status": "superseded_by_redo_unlisted_pending_mo",
+   "topic_key": "fake_taipower_bill_sms_email_20261230",
+   "category": "credit_card_fraud",
+   "one_line_verdict_draft": "台電簡訊不會附連結，有連結就是假的，認明111",
+   "sources": [
+    "https://today.line.me/tw/v3/article/wJX9lMp",
+    "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=116067",
+    "https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "is_refresh": true,
+   "producer": "小MO",
+   "refresh_diff": "第一人稱經歷推進+紅框逐框zoom核對，從頭重做取代舊版",
+   "status": "unlisted_pending_mo_decision",
+   "topic_key": "fake_taipower_bill_sms_redo_20261230",
+   "category": "credit_card_fraud",
+   "one_line_verdict_draft": "台電簡訊不會附連結，有連結就是假的，認明111",
+   "sources": [
+    "https://www.moea.gov.tw/MNS/populace/news/News.aspx?kind=1&menu_id=40&news_id=116067",
+    "https://tfc-taiwan.org.tw/fact-check-reports/scam-fake-taipower-company-website/",
+    "https://hakkanews.tw/2025/11/18/242785/"
+   ]
   }
  ]
 }
