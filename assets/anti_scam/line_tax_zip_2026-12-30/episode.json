@@ -248,9 +248,14 @@
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "serious",
-   "visual": "shot1",
+   "visual": "steps",
    "headline": "破綻一：檔名催電腦查閱",
-   "text": "看這張真實截圖，紅框一是完整檔名，稅務審查通告，還寫請電腦查閱。紅框二是檔案大小六百四十六KB。畫面上的詐騙印章是查證單位蓋的，提醒你這是假的。"
+   "text": "回頭拆這個檔名，稅務審查通告，還寫請電腦查閱，副檔名ZIP，檔案大小六百四十六KB。開頭那張真實截圖上的詐騙印章，是查證單位蓋的，提醒你這是假的。",
+   "steps": [
+    "稅務審查通告",
+    "請電腦查閱.zip",
+    "646KB木馬檔"
+   ]
   },
   {
    "section": "real_screenshot_breakdown",
@@ -293,14 +298,11 @@
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "steps",
+   "visual": "bignum",
    "headline": "大小不同不代表安全",
    "text": "六百四十六、八百四十九、八百七十KB，大小不一樣，不代表其中一個是真的。惡意程式換個包裝就換大小，判別看手法，不看檔案大小。",
-   "steps": [
-    "大小一直變",
-    "包裝一直換",
-    "手法都一樣"
-   ]
+   "big_number": "646→870",
+   "big_label": "KB大小不同，都不安全"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -322,12 +324,13 @@
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "serious",
-   "visual": "steps",
+   "visual": "timeline",
    "headline": "整條鏈看懂就斷鏈",
    "text": "整條鏈是這樣，假稅務檔名嚇你，你下載執行，憑證被偷，帳號自動轉發給所有聯絡人。每一環都靠你配合，你在第一環停下來，整條鏈就斷了。",
    "steps": [
     "假檔名嚇你",
-    "執行偷憑證",
+    "下載執行",
+    "憑證被偷",
     "帳號自動轉發"
    ]
   },
@@ -364,9 +367,27 @@
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "serious",
-   "visual": "host",
+   "visual": "compare",
    "headline": "真稅務通知長什麼樣",
-   "text": "真的稅務調查等重要事項，會以正式公文寄送，不會用LINE傳一個ZIP叫你自己解壓縮。記住這個對比，公文是真的，LINE壓縮檔是假的。"
+   "text": "真的稅務調查等重要事項，會以正式公文寄送，不會用LINE傳一個ZIP叫你自己解壓縮。記住這個對比，公文是真的，LINE壓縮檔是假的。",
+   "compare": [
+    [
+     "真稅務通知",
+     [
+      "正式公文寄送",
+      "自己查官網",
+      "撥0800-000-321"
+     ]
+    ],
+    [
+     "假LINE ZIP",
+     [
+      "壓縮檔附件",
+      "催你電腦開啟",
+      "熟人帳號轉發"
+     ]
+    ]
+   ]
   },
   {
    "section": "real_screenshot_breakdown",

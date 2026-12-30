@@ -165,7 +165,29 @@ def card_png(line, idx, verdict=""):
     d.rounded_rectangle([4,4,1276,716], 28, outline=(255,209,102), width=4)
     f_h = ImageFont.truetype(FONT_B, 54); f_s = ImageFont.truetype(FONT_B, 46)
     d.text((56,44), line["headline"], font=f_h, fill=(255,209,102))
-    if line["visual"] == "verdict":
+    if line["visual"] == "bignum":  # 大數字技巧：單一關鍵數字形狀
+        f_big = ImageFont.truetype(FONT_B, 190); f_lab = ImageFont.truetype(FONT_B, 52)
+        big = line.get("big_number",""); lab = line.get("big_label","")
+        tw = d.textlength(big, font=f_big); d.text(((1280-tw)/2, 190), big, font=f_big, fill=(255,92,108), stroke_width=4, stroke_fill=(0,0,0))
+        tw = d.textlength(lab, font=f_lab); d.text(((1280-tw)/2, 450), lab, font=f_lab, fill=(255,255,255))
+    elif line["visual"] == "compare":  # 對照技巧：真假兩欄
+        cols = line.get("compare", [])
+        for ci,(ttl,items) in enumerate(cols[:2]):
+            x = 70+ci*590; col = (80,220,140) if ci==0 else (255,92,108)
+            d.rounded_rectangle([x,170,x+540,640],24,outline=col,width=5)
+            d.text((x+36,200), ttl, font=ImageFont.truetype(FONT_B,54), fill=col)
+            for ri,it in enumerate(items[:3]):
+                d.text((x+36,300+ri*105), "・"+it, font=ImageFont.truetype(FONT_B,46), fill=(255,255,255))
+    elif line["visual"] == "timeline":  # 時間軸技巧：事件鏈
+        nodes = line.get("steps", [])[:4]
+        d.line([110,360,1170,360], fill=(255,209,102), width=8)
+        for ni,node in enumerate(nodes):
+            cx = 170+ni*320
+            d.ellipse([cx-52,308,cx+52,412], fill=(230,30,40), outline=(255,255,255), width=4)
+            d.text((cx-16,332), str(ni+1), font=ImageFont.truetype(FONT_B,52), fill=(255,255,255))
+            tw = d.textlength(node, font=ImageFont.truetype(FONT_B,42))
+            d.text((cx-tw/2,450), node, font=ImageFont.truetype(FONT_B,42), fill=(255,255,255))
+    elif line["visual"] == "verdict":
         f_v = ImageFont.truetype(FONT_B, 64)
         parts = verdict.split("，")
         for i,part in enumerate(parts):
@@ -200,7 +222,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         common += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
                    f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
                    f"enable='between(t\,{a:.2f}\,{b:.2f})'")
-    head = "" if line["visual"] == "steps" or line["visual"] == "verdict" else (
+    head = "" if line["visual"] in ("steps","verdict","bignum","compare","timeline") else (
             f"drawbox=x=0:y=0:w=iw:h=104:color=black@0.55:t=fill,"
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
@@ -554,7 +576,7 @@ def main():
         "one_line_verdict":ep["one_line_verdict"],
         "visual_explanation":{"annotated_screenshots":len(shots),
             "step_by_step_visual_scenes":sum(1 for l in ep["lines"]
-                if l["visual"] in ("steps","verdict") or l["visual"] in shots),
+                if l["visual"] in ("steps","verdict","bignum","compare","timeline") or l["visual"] in shots),
             "text_only_scenes":0,"total_scenes":len(ep["lines"])},
         "sections":{k:sections[k] for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",
