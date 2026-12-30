@@ -229,7 +229,7 @@
       "framing": "dual",
       "emotion": "serious",
       "visual": "alpenglow_speed",
-      "asset": null,
+      "asset": "assets/photos_collected/cards.jpg",
       "sfx": "whoosh",
       "display": "被偷的二十九顆比特幣，佔它十二月十日\n公布儲備的百分之四十三。",
       "panel": {
@@ -352,7 +352,7 @@
       "framing": "dual",
       "emotion": "roast",
       "visual": "alpenglow_speed",
-      "asset": null,
+      "asset": "assets/photos_collected/containers.jpg",
       "sfx": "chime",
       "display": "長期放交易所的錢越少越好，現貨分批、不開槓桿，\n罐罐別全放同一個收銀台。",
       "panel": {
