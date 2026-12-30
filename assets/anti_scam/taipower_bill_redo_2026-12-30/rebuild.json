@@ -1,9 +1,11 @@
 {
- "version": 1,
+ "version": 2,
  "mode": "build_unlisted",
- "note": "台電集從頭重做：第一人稱經歷推進+紅框像素閘門逐框zoom核對；新版unlisted上傳後刪除舊版，勿放review.json觸發公開",
+ "publish_after_build": true,
+ "self_score": 90,
+ "note": "修內部術語外露換版：幕9/21/33標題去除冷笑話/鬥嘴前綴、旁白刪說個冷笑話；Mo已同意提前公開測試，新版直接公開後刪除舊版Q9LbrsEjRSY/88pGaI1dEtY",
  "delete_ids": [
-  "bVJXiSZ4Sgc",
-  "oJ7qmkSj0_k"
+  "Q9LbrsEjRSY",
+  "88pGaI1dEtY"
  ]
 }
