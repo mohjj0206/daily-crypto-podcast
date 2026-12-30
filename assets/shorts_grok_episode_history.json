@@ -1,0 +1,80 @@
+[
+  {
+    "label": "2026-12-29-evening RuWAMR8vQOk",
+    "title": "40.9萬重複用捲走8,760萬？Coinbase假入金",
+    "visuals": [
+      "paradox_split",
+      "doubt_card",
+      "doubt_card",
+      "paradox_split",
+      "etf_bars",
+      "etf_bars",
+      "risks_panel",
+      "alpenglow_speed",
+      "alpenglow_speed",
+      "paradox_split",
+      "doubt_card",
+      "risks_panel",
+      "risks_panel",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "warn",
+      "impact",
+      "tick",
+      "tick",
+      "chime",
+      "whoosh",
+      "whoosh",
+      "warn",
+      "warn",
+      "warn",
+      "chime",
+      "ding"
+    ],
+    "gag_texts": [
+      "我們還是現貨分批、不開槓桿，罐罐分開放才不會一次全沒。"
+    ]
+  },
+  {
+    "label": "2026-12-30-noon ctkPtSKRcNA",
+    "title": "你的ETH質押會被誤罰嗎？1月7日先停自動罰沒",
+    "visuals": [
+      "paradox_split",
+      "doubt_card",
+      "doubt_card",
+      "paradox_split",
+      "etf_bars",
+      "etf_bars",
+      "risks_panel",
+      "alpenglow_speed",
+      "alpenglow_speed",
+      "paradox_split",
+      "doubt_card",
+      "risks_panel",
+      "risks_panel",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "warn",
+      "impact",
+      "tick",
+      "tick",
+      "chime",
+      "whoosh",
+      "whoosh",
+      "warn",
+      "warn",
+      "warn",
+      "chime",
+      "ding"
+    ],
+    "gag_texts": [
+      "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先分開放。"
+    ]
+  }
+]
