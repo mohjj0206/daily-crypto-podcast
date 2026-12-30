@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 61.42,
+  "duration_seconds": 62.97,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -210,12 +210,12 @@
     },
     {
       "scene": "s13",
-      "narration_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
-      "subtitle_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先鎖好。",
+      "narration_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先分開放。",
+      "subtitle_text": "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先分開放。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 50.87920833333334,
-      "end_seconds": 56.004937500000004,
+      "end_seconds": 57.554833333333335,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -231,8 +231,8 @@
       "subtitle_text": "你會把ETH拿去質押嗎？留言點題，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 56.004937500000004,
-      "end_seconds": 61.421875,
+      "start_seconds": 57.554833333333335,
+      "end_seconds": 62.97177083333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
