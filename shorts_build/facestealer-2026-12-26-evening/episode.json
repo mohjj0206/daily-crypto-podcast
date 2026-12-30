@@ -15,9 +15,9 @@
       "display": "你的ETH質押會被AI偽造簽名誤罰嗎？\n一份假證據最多波及十三萬驗證者！",
       "panel": {
         "left": {
-          "heading": "一份偽造證據最多波及",
-          "main": "131,072名驗證者",
-          "quote": "「誠實的人一起被罰？」",
+          "heading": "假證據最多波及",
+          "main": "131,072名",
+          "quote": "「驗證者一起被罰？」",
           "metric_text": "EIP-8560提案數字"
         },
         "right": {
@@ -114,7 +114,7 @@
           "countup_prefix": "最多 ",
           "countup_value": 131072,
           "countup_decimals": 0,
-          "countup_suffix": " 人共用證據"
+          "countup_suffix": " 名"
         }
       },
       "tts": "驗證者用BLS簽名投票，很多人的簽名能合成一個。",
