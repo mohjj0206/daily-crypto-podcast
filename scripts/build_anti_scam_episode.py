@@ -99,6 +99,12 @@ def fetch_shots(ep):
                 headers={"User-Agent": "Mozilla/5.0"})
             raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
+        # 紅框對位閘門（Mo 2026-12-30）：驗像素對位/壓字，歪框擋渲染
+        from scripts.red_box_alignment_gate import validate_red_box_alignment, write_zoom_evidence
+        _errs = validate_red_box_alignment(im, boxes)
+        write_zoom_evidence(im, boxes, OUT / f"{key}_redbox_zoom.png")
+        if _errs:
+            raise RuntimeError(f"紅框對位閘門擋下 {key}: {_errs}")
         d = ImageDraw.Draw(im)
         for mx0,my0,mx1,my1 in masks:  # 個資實心遮罩
             d.rectangle([w*mx0, h*my0, w*mx1, h*my1], fill=(0,0,0))
