@@ -1,7 +1,9 @@
 [Freshness Gate] checked=True behind_ok=True
-[舊產物閘門] 引流 Shorts 產出時間 2026-12-29T12:44:19+00:00（戳記），通過。
-引流 Shorts 已上傳，YouTube 仍在處理：RuWAMR8vQOk uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
-引流 Shorts 已上傳，YouTube 仍在處理：RuWAMR8vQOk uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
-引流 Shorts 已完成 YouTube 處理：RuWAMR8vQOk uploadStatus=processed processingStatus=succeeded
-Uploaded funnel Shorts: RuWAMR8vQOk
-https://youtube.com/shorts/RuWAMR8vQOk
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 91, in main
+    _quality_gate_check(privacy_status)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 80, in _quality_gate_check
+    raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
+RuntimeError: [Quality Gate] 90分門檻擋公開：缺品質證據（self_score>=90＋逐項檢查）
