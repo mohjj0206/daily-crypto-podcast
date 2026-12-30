@@ -21,11 +21,11 @@
    "shorts_id": "ejtrBOpGdwY"
   },
   {
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "is_refresh": false,
-   "producer": "待選",
+   "producer": "小MO",
    "refresh_diff": "與LINE假驗證集不同：熟人信任鏈ZIP木馬自動轉傳，非假驗證頁",
-   "status": "candidate_pending",
+   "status": "published",
    "topic_key": "LINE稅務審查ZIP熟人轉傳木馬",
    "category": "line_account_scam",
    "one_line_verdict_draft": "國稅局查稅用正式公文，不會用LINE傳ZIP要你用電腦打開。",
@@ -34,7 +34,9 @@
     "https://ec.ltn.com.tw/article/breakingnews/5686336",
     "https://www.nownews.com/news/6904341"
    ],
-   "screenshot_sources": "MyGoPen頁面3張：LINE ZIP附件案例/社群通報合併/VirusTotal檢測，URL見hidden_files/anti-scam-patrol-2026-12-29/patrol-log.md"
+   "screenshot_sources": "MyGoPen頁面3張：LINE ZIP附件案例/社群通報合併/VirusTotal檢測，URL見hidden_files/anti-scam-patrol-2026-12-29/patrol-log.md",
+   "video_id": "9gt-x_T1uvo",
+   "shorts_id": "5kv1_wBuVik"
   },
   {
    "date": "2026-12-29",

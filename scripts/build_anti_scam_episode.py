@@ -477,6 +477,19 @@ def main():
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
             yt.videos().update(part="status", body=v).execute()
+        # 置頂懶人包留言（API可發留言，置頂本身需Studio手動，誠實記錄）
+        try:
+            cheat = ("【3秒判別】" + ep["one_line_verdict"] + "。"
+                     "只收到：不下載不轉傳原檔，電話確認傳送者。"
+                     "已執行：斷網登出→安全模式掃毒→安全裝置改密碼→移除不明登入裝置→通知聯絡人。"
+                     "稅務疑問撥0800-000-321或165。你收到過這種ZIP嗎？留言告訴我們。")
+            yt.commentThreads().insert(part="snippet", body={"snippet":{
+                "videoId": state["main_id"],
+                "topLevelComment":{"snippet":{"textOriginal": cheat}}}}).execute()
+            state["pinned_comment"] = "cheat_sheet_comment_posted_pin_needs_studio"
+            print("CHEAT_COMMENT_POSTED")
+        except Exception as e:
+            state["pinned_comment"] = f"comment_failed:{e}"; print("cheat comment fail", e)
         state["published"] = True
         state_p.write_text(json.dumps(state,ensure_ascii=False,indent=1),"utf-8")
         print("PUBLISHED", state); return
