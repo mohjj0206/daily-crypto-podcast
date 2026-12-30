@@ -269,7 +269,7 @@
         },
         "right": {
           "heading": "熱錢包",
-          "main": "12月29日被清空",
+          "main": "12月29日清空",
           "quote": "「證明擋不住駭客」",
           "countup_prefix": "相隔 ",
           "countup_value": 19,
@@ -351,25 +351,26 @@
       "speaker": "cat",
       "framing": "dual",
       "emotion": "roast",
-      "visual": "alpenglow_speed",
-      "asset": "assets/photos_collected/containers.jpg",
+      "visual": "doubt_card",
+      "asset": null,
       "sfx": "chime",
       "display": "長期放交易所的錢越少越好，現貨分批、不開槓桿，\n罐罐別全放同一個收銀台。",
       "panel": {
-        "badge_text": "我們的立場",
-        "top": {
-          "label": "放交易所的錢",
-          "value_text": "只放需要的",
-          "bar_fraction": 0.3
-        },
-        "bottom": {
-          "label": "長期持有",
-          "from_value": 0,
-          "to_value": 0,
-          "unit": " 現貨分批",
-          "bar_fraction": 0.9
-        },
-        "footnote": "不開槓桿，罐罐分開放"
+        "heading": "我們的立場",
+        "items": [
+          {
+            "tag": "放交易所",
+            "desc": "只放需要的錢"
+          },
+          {
+            "tag": "長期持有",
+            "desc": "現貨分批進場"
+          },
+          {
+            "tag": "槓桿",
+            "desc": "不開，罐罐分開放"
+          }
+        ]
       },
       "tts": "長期放交易所的錢越少越好，現貨分批、不開槓桿，罐罐別全放同一個收銀台。[[笑話梗]]",
       "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
