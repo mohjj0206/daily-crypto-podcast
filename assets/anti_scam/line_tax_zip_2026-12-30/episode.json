@@ -29,8 +29,8 @@
   "熟人傳先電話"
  ],
  "thumbnail_pill": "稅務不會傳ZIP",
- "thumbnail_shot": "shot1",
- "thumbnail_focus_x": 0.5,
+ "thumbnail_shot": "shot3",
+ "thumbnail_focus_x": 0.55,
  "add_playlist": true,
  "bg_keywords": [
   "phone",
@@ -64,22 +64,22 @@
    "masks": []
   },
   "shot2": {
-   "file": "mygopen_vt.png",
+   "file": "mygopen_vt_crop.png",
    "kind": "real_screenshot",
    "source": "MyGoPen引用VirusTotal檢測截圖（12/47標記惡意），來源MyGoPen https://www.mygopen.com/2026/12/line-zip.html",
    "boxes": [
     [
      0.188,
-     0.13,
+     0.21,
      0.437,
-     0.172,
+     0.277,
      "12/47廠商標記惡意"
     ],
     [
      0.04,
-     0.535,
+     0.863,
      0.52,
-     0.59,
+     0.952,
      "trojan與phishing威脅分類"
     ]
    ],
