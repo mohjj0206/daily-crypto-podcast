@@ -1,0 +1,26 @@
+{
+ "self_score": 90,
+ "line": "anti_scam_shorts",
+ "video_id": "1VFB48MYvf8",
+ "main_id": "9gt-x_T1uvo",
+ "checks": {
+  "fact": true,
+  "claim_picture": true,
+  "subtitle": true,
+  "audio_stereo": true,
+  "voice": true,
+  "speech_rate": true,
+  "thumbnail": true,
+  "joke_cta": true,
+  "material": true,
+  "no_internal_terms": true,
+  "audience_fit": true,
+  "memory_point": true
+ },
+ "deductions": "VT幕文字偏小-3 主播矩形-2 判別句與字幕重複-2 無BGM轉場-2 靜態證據幕-1",
+ "audio": {
+  "channel_diff_db": 0.0,
+  "lufs": -14.55,
+  "true_peak_dbtp": -2.49
+ }
+}
