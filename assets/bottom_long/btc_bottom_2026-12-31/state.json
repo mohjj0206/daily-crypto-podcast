@@ -1,1 +1,13 @@
-{"version": 1, "main_id": "8M8bADuZPGs", "shorts_id": "AGZEApEz8OE", "playlist_id": null, "duration_sec": 767.382, "shorts_duration_sec": 19.489, "azure_chars_new": 4009, "published": false, "self_score": 90, "related_video_note": "API無法設定相關影片，需Studio手動連回主片；unlisted先給Mo看，不要公開"}
+{
+ "version": 1,
+ "main_id": "8M8bADuZPGs",
+ "shorts_id": "AGZEApEz8OE",
+ "playlist_id": null,
+ "duration_sec": 767.382,
+ "shorts_duration_sec": 19.489,
+ "azure_chars_new": 4009,
+ "published": true,
+ "self_score": 90,
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片；unlisted先給Mo看，不要公開",
+ "pinned_comment": "comment_failed:<HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/commentThreads?part=snippet&alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">"
+}
