@@ -157,3 +157,43 @@ def check_grok_evidence_layout(plan: dict) -> None:
     errs = validate_shot_plan(plan)
     if errs:
         raise ValueError("GROK evidence layout gate failed:\n- " + "\n- ".join(errs))
+
+
+def validate_grok_distribution(lines) -> list[str]:
+    """Big-change gate (Mo 2026-12-31: teal_right colour swap = <60).
+
+    A GROK evidence episode must visibly rotate structure, not recolour
+    the old card layout: all six shot kinds present, no kind dominates,
+    steps <=25%, host+pip <=45%, evidence >=3 scenes, url_compare >=1,
+    pip sides alternate. Fail-closed before rendering.
+    """
+    from collections import Counter
+    errs: list[str] = []
+    total = len(lines or [])
+    if total < 12:
+        return [f"GROK evidence 長片幕數 {total} < 12"]
+    c = Counter(l.get("shot", "?") for l in lines)
+    for kind in SHOT_KINDS:
+        if c.get(kind, 0) == 0:
+            errs.append(f"GROK 版型缺 {kind} 幕，六種 shot 必須全用")
+    for kind, n in c.items():
+        if kind in SHOT_KINDS and n / total > 0.35:
+            errs.append(f"{kind} 占比 {n}/{total} 超過 35%，版型單調")
+    if c.get("steps", 0) / total > 0.25:
+        errs.append(f"steps 占比 {c['steps']}/{total} 超過 25%")
+    if (c.get("host", 0) + c.get("pip", 0)) / total > 0.45:
+        errs.append("host+pip 占比超過 45%，證據/資訊幕不足")
+    if c.get("evidence", 0) < 3:
+        errs.append(f"evidence 幕僅 {c.get('evidence', 0)}，至少 3")
+    sides = [l.get("side", "right") for l in lines if l.get("shot") == "pip"]
+    if len(sides) >= 2 and len(set(sides)) < 2:
+        errs.append("pip 主播窗未左右交替")
+    # No three same-kind scenes in a row (visible monotony)
+    run_kind, run_n = None, 0
+    for l in lines:
+        run_n = run_n + 1 if l.get("shot") == run_kind else 1
+        run_kind = l.get("shot")
+        if run_n >= 3:
+            errs.append(f"連續 3 幕同為 {run_kind}，必須輪替")
+            break
+    return errs

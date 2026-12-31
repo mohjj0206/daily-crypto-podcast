@@ -1,1 +1,10 @@
-{"version": 3, "mode": "build_unlisted", "self_score": 90, "delete_ids": ["VzXMmezTeHo", "rjDOvP2l5g0", "_o2Ardwaj8s", "-8dqMT7nKZQ", "vmvownP-5Hg", "qFy9jPvQoJM"], "note": "MyData v3 截圖幕放大/縮圖紅框裁切，刪舊unlisted，unlisted先給Mo看"}
+{
+ "version": 4,
+ "mode": "build_unlisted",
+ "self_score": 90,
+ "delete_ids": [
+  "gkbkXQpLOjw",
+  "FC_992V5MBs"
+ ],
+ "note": "MyData v4 GROK evidence大變化重做（Mo判teal_right<60），刪舊unlisted，unlisted先給Mo看"
+}

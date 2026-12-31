@@ -47,3 +47,20 @@ def test_static_card_plan_blocked():
     p = {f"b{i:02d}": [dict(kind="broll", src=f"x{i}")] for i in range(12)}
     errs = validate_shot_plan(p)
     assert any("evidence" in e for e in errs) and any("kinds" in e for e in errs)
+
+
+def test_distribution_big_change():
+    from scripts.grok_evidence_layout import validate_grok_distribution
+    kinds = (["pip", "evidence", "broll", "steps", "pip", "url_compare",
+              "host", "steps", "pip", "host", "broll", "steps"] * 4)
+    lines = [{"shot": k, "side": "right" if (i // 4) % 2 == 0 else "left"}
+             for i, k in enumerate(kinds[:49])]
+    # evidence appears 4x in this rotation; all six kinds present
+    assert validate_grok_distribution(lines) == []
+
+
+def test_distribution_recolour_only_blocked():
+    from scripts.grok_evidence_layout import validate_grok_distribution
+    lines = [{"shot": "steps"}] * 20
+    errs = validate_grok_distribution(lines)
+    assert errs and any("缺" in e for e in errs)

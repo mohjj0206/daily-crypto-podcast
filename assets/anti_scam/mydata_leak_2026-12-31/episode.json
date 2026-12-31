@@ -4,10 +4,10 @@
  "category": "identity_fraud",
  "is_single_product": false,
  "is_small_amount": false,
- "title": "MyData外洩45.9萬戶你中了嗎？查詢連結別亂點，數發部不會傳連結給你",
+ "title": "45.9萬戶外洩，你收到查詢連結了嗎？數發部不會傳連結給你",
  "core_message": "收到詐騙不用慌，先判別真偽再行動",
  "one_line_verdict": "數發部不會傳連結給你",
- "description": "MyData外洩45萬8986戶，你中了嗎？先別點別人傳來的查詢連結。\n\n一句判別：數發部不會傳連結給你。數發部明說不會用簡訊、Email或通訊軟體通知當事人。親手輸入查詢網址 check.moda.gov.tw，只填證號、姓名、生日；要卡號、網銀密碼或簡訊驗證碼立刻關閉。\n\n確認外洩可帶身分證、相片、戶口名簿到戶籍地戶政事務所免費變更身分證字號，但換號不可逆，護照、健保卡、銀行、保險、電信都要更新，先盤點再決定。防冒貸可向聯徵中心申請當事人註記並查信用報告。已經點假連結或給資料的止血順序：停卡止付、改密碼、165或110、保留截圖。\n\n來源：數位發展部公告 https://moda.gov.tw/press/press-releases/21940\n中央社內政部換字號 https://www.cna.com.tw/news/aipl/202612300198.aspx\nTVBS查詢與換證整理 https://news.tvbs.com.tw/life/4073424\n官方查詢 https://check.moda.gov.tw/\n\n#防詐騙 #MyData外洩 #個資外洩 #換身分證字號 #165",
+ "description": "45.9萬戶MyData外洩，你收到查詢連結了嗎？先別點。\n\n一句判別：數發部不會傳連結給你。官方不會用簡訊、Email或通訊軟體通知當事人。親手輸入 check.moda.gov.tw，只填證號、姓名、生日；要卡號、網銀密碼或簡訊驗證碼立刻關閉。\n\n確認外洩可到戶籍地戶政事務所免費變更身分證字號，但換號不可逆，護照、健保卡、銀行、保險、電信都要更新。防冒貸可向聯徵中心申請當事人註記並查信用報告。已經點假連結的止血順序：停卡止付、改密碼、165或110、保留截圖。\n\n本頻道由AI協助製作。\n\n來源：數位發展部公告 https://moda.gov.tw/press/press-releases/21940\n中央社 https://www.cna.com.tw/news/aipl/202612300198.aspx\nTVBS https://news.tvbs.com.tw/life/4073424\n官方查詢 https://check.moda.gov.tw/\n\n#防詐騙 #MyData外洩 #個資外洩 #換身分證字號 #165",
  "tags": [
   "防詐騙",
   "MyData外洩",
@@ -20,13 +20,13 @@
   "MyData外洩45.9萬戶",
   "數發部不會傳連結"
  ],
- "shorts_headline": "MyData外洩你中了嗎？連結別亂點",
- "shorts_title": "MyData外洩45.9萬戶你中了嗎？數發部不會傳連結給你 #Shorts",
- "shorts_desc": "MyData外洩45.9萬戶，查詢連結別亂點。數發部不會傳連結給你，親手打官方網址查。完整流程看主片，轉給家人。\n#防詐騙 #MyData外洩 #Shorts",
+ "shorts_headline": "收到查詢連結？先別點",
+ "shorts_title": "45.9萬戶外洩，查詢連結別亂點，數發部不會傳連結 #Shorts",
+ "shorts_desc": "45.9萬戶外洩，收到查詢連結先別點。親手打官方網址查，完整流程在主片，轉給家人。\n#防詐騙 #MyData外洩 #Shorts",
  "thumbnail_lines": [
   "假冒數位發展部",
-  "MyData外洩45.9萬戶",
-  "查詢連結別亂點"
+  "45.9萬戶外洩",
+  "連結別亂點"
  ],
  "thumbnail_pill": "數發部不會傳連結給你",
  "thumbnail_shot": "shot1",
@@ -110,691 +110,640 @@
    "section": "red_flags",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "bignum",
-   "headline": "45.9萬戶，你中了嗎",
-   "text": "以太喵，新聞說MyData外洩45萬8986戶，我是不是也中了？先別慌，這一集教你自己查，還要防查的時候被釣魚。",
-   "big_number": "45.9萬戶",
-   "big_label": "戶籍資料可能遭不當讀取，約占全國4.6%"
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "先停一秒",
+   "headline": "45.9萬戶，連結別點",
+   "text": "以太喵，我手機收到一則MyData外洩查詢連結，45.9萬戶裡面有我嗎？手指差一點就點下去了。先深呼吸，慌的時候最容易點錯。",
+   "side": "right"
   },
   {
    "section": "red_flags",
    "speaker": "cat",
    "emotion": "serious",
-   "visual": "verdict",
-   "headline": "數發部不會傳連結給你",
-   "text": "收到詐騙不用慌，先判別真偽再行動。先記判別句，數發部不會傳連結給你。因為數發部明說，不會用簡訊、電子郵件或通訊軟體通知當事人。收到查詢連結，先當詐騙。"
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "為什麼政府不直接通知我",
-   "text": "為什麼政府不直接通知我？因為這次外流沒有手機號碼和電子郵件，沒辦法這樣通知。之後會寄紙本通知，現在先自己上官方系統查。",
-   "compare": [
-    [
-     "沒有的聯絡資料",
-     [
-      "手機號碼",
-      "電子郵件"
-     ]
-    ],
-    [
-     "官方通知方式",
-     [
-      "自己查詢",
-      "之後寄紙本"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "外洩什麼，沒外洩什麼",
-   "text": "先看外洩的是戶籍謄本欄位和身分證相關資料。沒有信用卡、銀行帳戶，也沒有手機、電子郵件和社群帳號。分清楚，才不會自己嚇自己。",
-   "compare": [
-    [
-     "可能外洩",
-     [
-      "戶籍謄本欄位",
-      "身分證相關資料",
-      "全戶戶籍資料"
-     ]
-    ],
-    [
-     "不在範圍",
-     [
-      "信用卡與銀行帳戶",
-      "手機與電子郵件",
-      "社群與通訊帳號"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "warn",
-   "visual": "steps",
-   "headline": "那詐騙會怎麼利用",
-   "text": "那詐騙會怎麼利用？他們會假冒政府傳查詢連結，叫你輸入身分證字號和生日，再騙驗證碼或卡號。查外洩，反而把資料送給詐騙。",
-   "steps": [
-    "假冒政府傳連結",
-    "叫你填證號生日",
-    "再騙驗證碼卡號"
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "steps",
-   "headline": "二次釣魚三種話術",
-   "text": "對，二次釣魚常見三種話術。點連結查詢、協助換身分證、代辦賠償。只要有人主動傳來這三種服務，先停，不要點，不要給驗證碼。",
-   "steps": [
-    "點連結查詢",
-    "協助換身分證",
-    "代辦賠償"
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "roast",
-   "visual": "host",
-   "headline": "我家門牌也不自己上網",
-   "text": "比特汪說，我家門牌最乖，從不自己上網查自己。以太喵回，門牌不會，詐騙會。笑歸笑，連結自己輸入，資料才不會送錯人。"
-  },
-  {
-   "section": "red_flags",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "timeline",
-   "headline": "事情是怎麼發生的",
-   "text": "時間軸這樣看。十一月初駭客少量多次讀取，十二月十六日數發部發現異常阻斷，十二月二十九日公布，十二月三十日開放查詢。",
-   "steps": [
-    "11月初少量讀取",
-    "12/16發現阻斷",
-    "12/29公布說明",
-    "12/30開放查詢"
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "timeline",
-   "headline": "駭客是怎麼進去的",
-   "text": "駭客是怎麼進去的？數發部研判，駭客用人工智慧工具和美國位址跳板，繞過身分驗證，透過程式介面取得戶籍資料。不是直接駭進戶政系統。",
-   "steps": [
-    "人工智慧工具",
-    "美國位址跳板",
-    "繞過身分驗證",
-    "程式介面取資料"
-   ]
-  },
-  {
-   "section": "red_flags",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "訂閱陪你查清楚",
-   "text": "所以如果你也怕查錯、點錯，順手訂閱幣圈報報。我們把判別方式一集講清楚，讓你和家人先停一秒，再行動。"
-  },
-  {
-   "section": "red_flags",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "比特汪，你會先點連結嗎",
-   "text": "比特汪，如果你收到查詢連結，你會先點嗎？先說好，點下去之前，先想想寄件人是誰。因為官方根本不會這樣通知你。"
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "warn",
-   "visual": "verdict",
-   "headline": "我先停，不點",
-   "text": "我先停，不點。因為判別句說了，官方不會傳連結來。所以我自己打網址，慢慢查，不被催。"
-  },
-  {
-   "section": "red_flags",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "我先查再決定",
-   "text": "我先查再決定，不被連結催著跑。因為查清楚是不是外洩對象，才知道下一步要不要換字號、要不要註記。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "explain",
+   "shot": "evidence",
    "visual": "shot1",
-   "headline": "這是數位發展部",
-   "text": "這是數位發展部官方公告頁面。紅框就是四十五萬八千九百八十六戶這個數字。記住，官方單位不會因為這件事傳連結要你查詢。"
+   "kicker": "官方公告",
+   "headline": "458,986戶是真的",
+   "text": "先把手指停住。收到詐騙不用慌，先判別真偽再行動。記住判別句，數發部不會傳連結給你。畫面是官方公告，458,986戶這個數字是真的。數字先看清楚，判別句先記牢。",
+   "notes": [
+    "官方公告數字",
+    "不會傳連結通知"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "為什麼沒通知",
+   "headline": "政府為何不傳訊息給我",
+   "text": "那為什麼政府不直接傳訊息通知我？45.9萬戶這麼多，逐一通知不是比較快嗎？逐一通知聽起來快，實際上做不到。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "外洩範圍",
+   "headline": "什麼外洩，什麼沒有",
+   "text": "因為這次流出的資料裡，沒有手機號碼，也沒有電子郵件，官方沒辦法用訊息找人。之後會寄紙本，現在先自己查。分清楚範圍，心裡先有底。",
+   "steps": [
+    "可能外洩|戶籍謄本欄位",
+    "可能外洩|身分證相關資料",
+    "不在範圍|信用卡與銀行帳戶",
+    "不在範圍|手機與電子郵件"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "二次釣魚",
+   "headline": "查外洩，查到詐騙家",
+   "text": "所以詐騙就趁大家緊張，假冒政府傳查詢連結嗎？查外洩查到詐騙家，這也太倒楣了。緊張就是詐騙最好的朋友。",
+   "side": "left"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "網址判別",
+   "headline": "結尾不是gov.tw就關掉",
+   "text": "對，他們要你填證號和生日，再一步步騙走驗證碼。先看網址結尾，不是官方的gov.tw，整頁直接關掉，不要填任何資料。結尾看錯，整頁都不要信。",
+   "url_compare": {
+    "real_label": "✓ 官方查詢網址",
+    "real_url": "check.moda.gov.tw",
+    "real_suffix": ".gov.tw",
+    "real_points": [
+     "自己親手輸入",
+     "只填證號、姓名、生日"
+    ],
+    "fake_label": "× 假查詢頁（示意）",
+    "fake_url": "check-moda-gov.com",
+    "fake_suffix": ".com",
+    "fake_points": [
+     "別人傳連結給你",
+     "還要卡號或驗證碼"
+    ]
+   }
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "roast",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "貓狗鬥嘴",
+   "headline": "骨頭埋哪我都記得",
+   "text": "我埋骨頭的地方都記得一清二楚，偏偏記不住一串網址。以太喵回，記不住就寫紙上，別靠陌生人傳連結。紙筆有時候比手機可靠。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "時間軸",
+   "headline": "事情怎麼走到今天",
+   "text": "事情是這樣走的。十一月初有人少量多次讀取資料，十二月十六日官方發現異常並阻斷，二十九日公布，三十日開放查詢。日期記下來，之後對照用得上。",
+   "steps": [
+    "11月初|少量多次讀取",
+    "12/16|發現異常阻斷",
+    "12/29|官方公布事件",
+    "12/30|開放民眾查詢"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "怎麼進去的",
+   "headline": "駭客鑽了哪個洞",
+   "text": "駭客是鑽了哪個洞？是直接闖進戶政系統，把整批資料搬走嗎？洞在哪裡，先聽官方怎麼說。",
+   "side": "right"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "先講結論",
+   "headline": "不是闖進戶政系統",
+   "text": "官方研判不是這樣。對方用人工智慧工具加美國位址跳板，繞過身分驗證，再透過程式介面讀取戶籍資料。怕查錯點錯的，順手訂閱幣圈報報，我們陪你一步步判別。判別方式講清楚，比嚇人有用。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "先查再決定",
+   "headline": "我到底要先做什麼",
+   "text": "聽完我更緊張了。我到底先查有沒有中，還是先換身分證字號？順序錯了會不會更麻煩？順序對了，後面就不亂。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "三種話術",
+   "headline": "主動找上門的都先停",
+   "text": "對，先查，再決定。查詢連結、協助換證、代辦賠償，這三種主動找上門的服務都先停。官方不會這樣找你，詐騙才會。三種話術，記住就不上當。",
+   "steps": [
+    "點連結查詢|先停，不要點",
+    "協助換身分證|自己去戶政",
+    "代辦賠償|目前沒有代辦"
+   ],
+   "cols": 1
   },
   {
    "section": "real_screenshot_breakdown",
-   "speaker": "cat",
+   "speaker": "dog",
    "emotion": "explain",
+   "shot": "evidence",
    "visual": "shot3",
-   "headline": "查詢步驟整理長這樣",
-   "text": "這是新聞整理的查詢步驟頁面。紅框就是整理官方查詢網址。真官方要你查，會叫你親手打官方網址，不會把連結塞進簡訊裡。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "warn",
-   "visual": "compare",
-   "headline": "真查詢和假查詢差在哪",
-   "text": "真查詢和假查詢差在哪？真查詢自己輸入網址，只填證號、姓名、生日。假查詢別人傳連結，還要卡號、網銀密碼或簡訊驗證碼。",
-   "compare": [
-    [
-     "真查詢",
-     [
-      "親手打官方網址",
-      "只填三項基本資料",
-      "完成真人驗證"
-     ]
-    ],
-    [
-     "假查詢",
-     [
-      "別人傳來連結",
-      "要卡號或網銀密碼",
-      "要簡訊驗證碼"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "cat",
-   "emotion": "serious",
-   "visual": "shot2",
-   "headline": "身分證資料為什麼重要",
-   "text": "這是中央社報導內政部換字號的頁面。紅框就是可變更身分證字號。這次外流涉及身分證相關資料，所以才開放換字號。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "bignum",
-   "headline": "換字號是免費的嗎",
-   "text": "換字號免費嗎？確認是外洩對象，帶身分證、相片和戶口名簿到戶籍地戶政事務所，變更字號、換身分證和戶口名簿都免規費。",
-   "big_number": "免規費",
-   "big_label": "變更字號、換身分證與戶口名簿"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "cat",
-   "emotion": "warn",
-   "visual": "compare",
-   "headline": "換了就不能改回來",
-   "text": "但換了不能改回舊字號。護照、健保卡、銀行、保險和電信都要跟著更新。先盤點證件和帳戶，再決定要不要換，不要衝動。",
-   "compare": [
-    [
-     "換號後要更新",
-     [
-      "護照與健保卡",
-      "銀行與保險",
-      "電信資料"
-     ]
-    ],
-    [
-     "決定前先做",
-     [
-      "盤點證件",
-      "盤點帳戶"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "bignum",
-   "headline": "每100戶近5戶",
-   "text": "45萬8986戶約占全國百分之四點六，每一百戶近五戶。家人要各自查，因為一戶可能有好幾個人，不能只查戶長就安心。",
-   "big_number": "4.6%",
-   "big_label": "約每100戶近5戶，家人各自查詢"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "steps",
-   "headline": "查到沒有外流就安全嗎",
-   "text": "查到沒有外流，先確認證號、姓名與生日都填對。資料打錯，系統也可能顯示沒有外流。逐字核對，再看結果。",
-   "steps": [
-    "核對證號",
-    "核對姓名",
-    "核對生日",
-    "再看結果"
-   ]
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "roast",
-   "visual": "host",
-   "headline": "比特汪查罐罐也逐字核對",
-   "text": "比特汪查罐罐庫存都逐字核對，怕少一罐。以太喵說，查身分更要逐字。笑歸笑，填錯就查錯，結果就不能信。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "verdict",
-   "headline": "再念一次判別句",
-   "text": "再念一次判別句，官方不會傳連結給你。查詢自己輸入，換證自己去戶政，賠償沒有代辦。主動找上門的，先當詐騙。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "你分得出真假查詢嗎",
-   "text": "比特汪，你分得出真假查詢嗎？關鍵只有一個，路是誰給的。別人給的路不要走，自己找的路才安全。"
-  },
-  {
-   "section": "real_screenshot_breakdown",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "路是誰給的",
-   "text": "對，路是誰給的很重要。別人傳連結是假路，自己輸入網址是真路。不過網址也要逐字看，差一個字母就不同。",
-   "compare": [
-    [
-     "假路",
-     [
-      "別人傳連結",
-      "催你快點查"
-     ]
-    ],
-    [
-     "真路",
-     [
-      "自己輸入網址",
-      "逐字核對字母"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "steps",
-   "headline": "自己查的三步驟",
-   "text": "自己查三步驟。第一，親手輸入查詢網址。第二，填證號、姓名與生日。第三，完成真人驗證按查詢。不要點別人傳的連結。",
-   "steps": [
+   "kicker": "查詢入口",
+   "headline": "官方網址長這樣",
+   "text": "這是新聞整理的查詢頁面，紅框圈的是官方查詢網址。真入口要你自己打字進去，不會把連結塞進簡訊裡催你點。入口對了，查詢才安全。",
+   "notes": [
     "親手打官方網址",
-    "填三項基本資料",
-    "真人驗證後查詢"
+    "不點別人給的連結"
    ]
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "explain",
-   "visual": "verdict",
-   "headline": "官方網址怎麼記",
-   "text": "官方網址是check點moda點gov點tw。也可以從MyData官網首頁的資安事件公告進入。自己打字，不要複製陌生人給的連結。"
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "真假查詢",
+   "headline": "差別在誰給你路",
+   "text": "真查詢和假查詢，差別只在誰給你路。自己輸入是真路，別人傳來的是假路。路不對，後面填什麼都危險。比特汪，你分得出來嗎？路對了，才有資格談下一步。",
+   "side": "left"
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "warn",
-   "visual": "verdict",
-   "headline": "頁面要卡號怎麼辦",
-   "text": "頁面要卡號怎麼辦？立刻關閉。查詢只需要證號、姓名與生日。要信用卡、網銀密碼或簡訊驗證碼的，都是假的。"
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "逐字看網址",
+   "headline": "差一個字母就不同",
+   "text": "分不出來，所以我才怕。假網址長得很像，我眼睛又不好，差一個字母真的看得出來嗎？眼睛不好，就看最後一段。",
+   "url_compare": {
+    "real_label": "✓ 官方網址",
+    "real_url": "check.moda.gov.tw",
+    "real_suffix": ".gov.tw",
+    "real_points": [
+     "moda是數發部英文縮寫",
+     "結尾固定gov.tw"
+    ],
+    "fake_label": "× 仿冒網址（示意）",
+    "fake_url": "check-moda-gov.top",
+    "fake_suffix": ".top",
+    "fake_points": [
+     "把gov塞進名字裡",
+     "結尾根本不是gov.tw"
+    ]
+   }
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "cat",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "收到通知先這樣分",
-   "text": "對，收到通知先這樣分。簡訊、電子郵件、通訊軟體傳來的外洩通知，不是官方。紙本通知之後會寄，查詢還是親手打官方網址。",
-   "compare": [
-    [
-     "不是官方",
-     [
-      "簡訊傳連結",
-      "電子郵件傳連結",
-      "通訊軟體代辦"
-     ]
-    ],
-    [
-     "官方做法",
-     [
-      "自己輸入查詢網址",
-      "之後寄紙本通知",
-      "戶政事務所換證"
-     ]
-    ]
+   "emotion": "serious",
+   "shot": "evidence",
+   "visual": "shot2",
+   "kicker": "換字號依據",
+   "headline": "身分證資料是關鍵",
+   "text": "看結尾就夠了，不用背整串。這是中央社報導，紅框寫著可變更身分證字號。因為外流牽涉身分證資料，才開放這條路。依據在這裡，不是網路傳言。",
+   "notes": [
+    "可變更身分證字號",
+    "確認外洩才適用"
    ]
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "explain",
-   "visual": "bignum",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "換證免費",
+   "headline": "帶什麼去戶政",
+   "text": "換字號要花錢嗎？我帶身分證去戶政，櫃檯會不會叫我先繳一筆規費？文件帶齊，少跑一趟。",
+   "steps": [
+    "身分證正本|本人親自辦理",
+    "戶口名簿|一起換新",
+    "相片|可沿用戶政存檔",
+    "免規費|字號與證件都免費"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "warn",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "不可逆",
+   "headline": "換了就回不去",
+   "text": "確認是外洩對象，變更字號、換身分證和戶口名簿都免規費。但新字號換了就不能改回舊的，先想清楚再辦。不可逆的事，決定前多想一晚。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "每100戶近5戶",
    "headline": "家人也要各自查嗎",
-   "text": "家人也要各自查嗎？要。外洩以戶計算，一戶多人，建議每個人用自己的資料查。幫爸媽查時，陪他自己輸入，不要用陌生連結。",
-   "big_number": "一戶多人",
-   "big_label": "每個人用自己的資料查詢"
+   "text": "45.9萬戶約占全國百分之四點六，每一百戶近五戶。我查完沒事，爸媽是不是就不用查了？比例不低，家人不能漏查。",
+   "side": "right"
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "explain",
-   "visual": "steps",
-   "headline": "確認外洩後先做三件事",
-   "text": "對，確認外洩後先做三件事。保存查詢結果和日期。評估要不要換字號。向聯徵中心申請當事人註記，提醒金融機構加強查核。",
-   "steps": [
-    "保存查詢結果",
-    "評估換字號",
-    "聯徵當事人註記"
-   ]
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "一戶多人",
+   "headline": "每個人查自己的",
+   "text": "不行，因為一戶可能住好幾個人。建議每個人用自己的資料查，陪爸媽查的時候，讓他看著你親手輸入，不要用陌生連結。一人一查，結果才算數。",
+   "side": "left"
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "dog",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "聯徵註記有什麼用",
-   "text": "聯徵註記有什麼用？它在信用資料留話，銀行審貸款或信用卡時多確認一次。不能保證擋下所有冒名，但多一層提醒。",
-   "compare": [
-    [
-     "註記作用",
-     [
-      "提醒金融機構",
-      "審核多確認一次"
-     ]
-    ],
-    [
-     "註記限制",
-     [
-      "不能保證擋下",
-      "仍要查信用報告"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "steps",
-   "headline": "也查信用報告",
-   "text": "所以也申請個人信用報告，看有沒有陌生貸款、信用卡或查詢紀錄。發現不認識的紀錄，立刻聯絡金融機構和一六五。",
-   "steps": [
-    "申請信用報告",
-    "看陌生貸款",
-    "看陌生信用卡",
-    "發現立刻聯絡"
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "timeline",
-   "headline": "換字號流程這樣走",
-   "text": "換字號流程這樣走。先查詢確認，再帶文件到戶籍地戶政，查證資格後重新配賦字號，同時免費換身分證和戶口名簿。",
-   "steps": [
-    "查詢確認外洩",
-    "帶文件到戶政",
-    "查證資格",
-    "換新字號與證件"
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "cat",
-   "emotion": "warn",
-   "visual": "steps",
-   "headline": "換證要帶什麼",
-   "text": "換證帶身分證正本、戶口名簿和相片，相片可沿用戶政存檔影像。須本人親自辦理，不能線上申請，也不能委託代辦。",
-   "steps": [
-    "身分證正本",
-    "戶口名簿",
-    "相片或存檔影像",
-    "本人親自辦理"
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "換完還要更新哪些",
-   "text": "換完還要更新護照、駕照、健保卡、銀行、保險和電信。戶政可申請跨機關通報，減少奔波，但金融機構多半要自己跑。",
-   "compare": [
-    [
-     "可跨機關通報",
-     [
-      "健保與地政",
-      "稅籍與水電"
-     ]
-    ],
-    [
-     "自己跑的",
-     [
-      "護照與駕照",
-      "銀行與保險"
-     ]
-    ]
-   ]
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "cat",
    "emotion": "roast",
+   "shot": "host",
    "visual": "host",
-   "headline": "換字號像搬家",
-   "text": "換字號像搬家，門牌換了，信件地址都要改。以太喵說，所以先盤點再決定。比特汪點頭，罐罐地址也要改。"
+   "kicker": "貓狗鬥嘴",
+   "headline": "罐罐也要逐字核對",
+   "text": "我數罐罐都要逐字核對，少一罐都睡不著。以太喵說，查身分更要逐字，填錯一個字，結果就不能信。逐字核對，笑歸笑是真的。"
   },
   {
-   "section": "verify_and_protect",
+   "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "查無外流",
+   "headline": "先檢查有沒有填錯",
+   "text": "查到沒有外流，先別急著放心。證號、姓名、生日逐字核對一次，資料填錯，系統也可能顯示沒有外流。結果出來，先檢查再放心。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "路是誰給的",
+   "headline": "我這樣分對嗎",
+   "text": "我整理一下，別人給的路不走，自己找的路才走。這樣分真假查詢，對嗎？分法簡單，慌的時候也記得住。",
+   "side": "right"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
    "visual": "host",
-   "headline": "爸媽不會打網址怎麼辦",
-   "text": "爸媽不會打網址怎麼辦？陪他查一次就好。把官方網址寫在紙上貼冰箱，下次他就知道自己打，不用等連結。"
+   "kicker": "判別句",
+   "headline": "官方不會傳連結給你",
+   "text": "對，再念一次判別句，數發部不會傳連結給你。查詢自己輸入，換證自己去戶政，賠償沒有代辦，主動上門先當詐騙。判別句念出來，手指就停得住。"
   },
   {
    "section": "verify_and_protect",
    "speaker": "dog",
    "emotion": "explain",
+   "shot": "steps",
    "visual": "steps",
-   "headline": "陪爸媽查一次",
-   "text": "對，陪爸媽查一次。先寫下官方網址，再陪他輸入資料，最後保存結果。不過不要幫他點陌生連結，那會教錯習慣。",
+   "kicker": "自己查三步",
+   "headline": "親手打，不要點",
+   "text": "那我現在自己查，第一步到底打什麼？你慢慢講，我拿紙筆記下來。紙筆準備好，我們一步一步來。",
    "steps": [
-    "寫下官方網址",
-    "陪他輸入資料",
-    "保存查詢結果"
-   ]
+    "親手輸入|check.moda.gov.tw",
+    "填三項|證號、姓名、生日",
+    "真人驗證|完成後按查詢"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "網址怎麼記",
+   "headline": "check點moda點gov點tw",
+   "text": "簡單說，記法很簡單，check點moda點gov點tw。也可以從MyData官網首頁的資安事件公告進入。自己打字，不要複製陌生人給的連結。記法簡單，寫下來更保險。",
+   "url_compare": {
+    "real_label": "✓ 親手輸入",
+    "real_url": "check.moda.gov.tw",
+    "real_suffix": ".gov.tw",
+    "real_points": [
+     "從官網公告進入也可以",
+     "逐字核對再按查詢"
+    ],
+    "fake_label": "× 複製來的連結",
+    "fake_url": "陌生人傳的短連結",
+    "fake_suffix": "看不到結尾",
+    "fake_points": [
+     "短連結藏住真網址",
+     "催你立刻點開查詢"
+    ]
+   }
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "要卡號怎麼辦",
+   "headline": "頁面跟我要卡號",
+   "text": "如果頁面跟我要信用卡號，還說不填就查不到，我是不是填了比較快？填了不會比較快，只會更危險。",
+   "side": "left"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "立刻關閉",
+   "headline": "要卡號就是假的",
+   "text": "對，立刻關閉，一秒都不要填。查詢只需要證號、姓名與生日。要卡號、網銀密碼或簡訊驗證碼的頁面，全部是假的。關掉頁面，就是最好的回答。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "陪爸媽查",
+   "headline": "寫紙上貼冰箱",
+   "text": "爸媽不會打網址怎麼辦？我直接把連結傳給他們點，不就省事了嗎？陪查一次，習慣就建立起來。",
+   "steps": [
+    "寫在紙上|官方網址貼冰箱",
+    "陪他輸入|看著他自己打",
+    "保存結果|截圖加上日期"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "不要教錯習慣",
+   "headline": "陪查一次就好",
+   "text": "不要傳連結，那會教錯習慣。陪他查一次，把官方網址寫在紙上，下次他就知道自己打，不用等任何人傳連結。你會陪爸媽查嗎？教對習慣，比幫他查十次有用。",
+   "side": "right"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "確認外洩後",
+   "headline": "先做哪三件事",
+   "text": "會，因為陪爸媽查一次最安心。可是如果查到我真的外洩了，接下來先做哪三件事？你排順序給我，不要一次塞太多。順序排好，照著做就不慌。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "確認後三件事",
+   "headline": "保存、評估、註記",
+   "text": "先看順序，第一保存查詢結果和日期，第二評估要不要換字號，第三向聯徵中心申請當事人註記，提醒金融機構加強查核。三件事做完，心裡踏實一半。",
+   "steps": [
+    "保存結果|截圖加日期",
+    "評估換號|先盤點證件帳戶",
+    "聯徵註記|提醒銀行加強查核"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "註記有什麼用",
+   "headline": "銀行會多看一眼嗎",
+   "text": "聯徵註記真的有用嗎？銀行審貸款或信用卡的時候，會因為這行註記多確認一次嗎？多一層提醒，就多一次機會。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "也查信用報告",
+   "headline": "看有沒有陌生紀錄",
+   "text": "會多一層提醒，但不能保證擋下所有冒名。所以也申請個人信用報告，看有沒有陌生貸款、信用卡或查詢紀錄。紀錄自己看，不認識的要追到底。",
+   "steps": [
+    "申請信用報告|看陌生貸款",
+    "看查詢紀錄|不認識的要追",
+    "發現冒名|聯絡銀行與165"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "roast",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "貓狗鬥嘴",
+   "headline": "換字號像搬家",
+   "text": "換字號像搬家，門牌換了，信件地址全要改。我的罐罐宅配地址也要改，不然罐罐寄去別人家。搬家清單列好，罐罐才不會寄錯。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "換完更新清單",
+   "headline": "金融類先處理",
+   "text": "所以先盤點再決定。換完要更新護照、駕照、健保卡、銀行、保險和電信。戶政可申請跨機關通報，金融機構多半要自己跑。比特汪，你清單列好了嗎？清單逐項打勾，漏掉的補回來。",
+   "steps": [
+    "證件類|護照、駕照、健保卡",
+    "金融類|銀行、保險先更新",
+    "日常類|電信與自動扣款"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "紙本通知",
+   "headline": "收到紙本就安全嗎",
+   "text": "列好了，不過紙本通知寄到家裡，上面有電話和條碼，我照著打、照著掃，應該就安全了吧？紙本看起來正式，也要先核對。",
+   "side": "left"
   },
   {
    "section": "verify_and_protect",
    "speaker": "cat",
    "emotion": "warn",
-   "visual": "host",
-   "headline": "查詢結果要保存嗎",
-   "text": "查詢結果要保存嗎？要，因為之後換證或賠償都可能用到。截圖加上日期，放在手機相簿和雲端各一份。"
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "紙本通知收到要怎麼辦",
-   "text": "紙本通知收到要怎麼辦？先看寄件單位和內容，不要照紙上的電話亂打。因為假紙本也可能出現，所以自己查官方電話再確認。"
-  },
-  {
-   "section": "verify_and_protect",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "steps",
-   "headline": "紙本通知先核對",
-   "text": "對，紙本通知先核對。看寄件單位、看內容、自己查官方電話。不過紙上若有連結或條碼，不要直接掃，先查證。",
-   "steps": [
-    "看寄件單位",
-    "看通知內容",
-    "自己查官方電話"
-   ]
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "紙本也要核對",
+   "headline": "自己查官方電話",
+   "text": "紙本也要核對。先看寄件單位和內容，電話自己查官方號碼再撥。紙上有連結或條碼，不要直接掃，先查證再說。自己查的電話，才撥得安心。"
   },
   {
    "section": "damage_control_sop",
    "speaker": "dog",
    "emotion": "warn",
+   "shot": "steps",
    "visual": "steps",
-   "headline": "已經點了假連結怎麼辦",
-   "text": "已經點了假連結怎麼辦？先停，不要再輸入任何資料。關閉頁面，截圖保留連結和對話，撥一六五確認是不是詐騙。",
+   "kicker": "已經點了",
+   "headline": "我點了假連結怎麼辦",
+   "text": "糟了，如果我已經點了假連結，還填了證號和生日，現在第一步做什麼？點了不要慌，先停下來處理。",
    "steps": [
-    "立刻停止輸入",
-    "關閉頁面",
-    "截圖保留",
-    "撥165確認"
-   ]
+    "先停|不要再輸入資料",
+    "關閉頁面|截圖保留連結",
+    "撥165|確認是不是詐騙"
+   ],
+   "cols": 1
   },
   {
    "section": "damage_control_sop",
    "speaker": "cat",
    "emotion": "serious",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "先止血",
+   "headline": "給了卡號先停卡",
+   "text": "先停，不要再輸入。給了卡號或驗證碼，先打銀行停卡止付，再改網銀密碼，撥165或110報案，保留截圖證據。止血越快，損失越小。",
+   "side": "right"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "給了身分資料",
+   "headline": "冒名貸款怎麼辦",
+   "text": "如果只給了身分證資料，沒給卡號，會不會有人拿去冒名貸款？我該盯著什麼看？冒名最怕你不看紀錄。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "盯信用紀錄",
+   "headline": "陌生通知要警覺",
+   "text": "所以先到聯徵中心申請註記，查信用報告，留意陌生貸款和信用卡通知。發現冒名，立刻報案並通知銀行，不要等帳單來。帳單來之前，先把紀錄看好。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "賠償能申請嗎",
+   "headline": "有人說能代辦賠償",
+   "text": "有人傳訊息說能代辦賠償，還說每人可以領兩萬元。這種好康，我要不要先登記？好康主動上門，通常不是好康。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "steps",
    "visual": "steps",
-   "headline": "給了卡號或驗證碼先止血",
-   "text": "對，給了卡號或驗證碼，先打銀行停卡和止付，再改網銀密碼，撥一六五或一一零報案，保留截圖。先止血，不要等。",
+   "kicker": "賠償未定",
+   "headline": "代辦賠償不要信",
+   "text": "不要登記。賠償目前還沒有公布方案。個資法有每人五百到二萬元的規定，但能不能賠、賠多少，要看後續處理。方案沒公布，登記就是送資料。",
    "steps": [
-    "打銀行停卡止付",
-    "改網銀密碼",
-    "撥165或110",
-    "保留截圖證據"
-   ]
+    "方案未公布|不要先登記",
+    "個資法規定|五百到二萬元",
+    "代辦訊息|直接當詐騙"
+   ],
+   "cols": 1
   },
   {
    "section": "damage_control_sop",
    "speaker": "dog",
    "emotion": "explain",
-   "visual": "compare",
-   "headline": "給了身分證資料怎麼辦",
-   "text": "給了身分證資料，先到聯徵中心申請註記，查信用報告，也留意陌生貸款和信用卡通知。發現冒名，立刻報案並通知銀行。",
-   "compare": [
-    [
-     "先做",
-     [
-      "聯徵註記",
-      "查信用報告"
-     ]
-    ],
-    [
-     "發現冒名",
-     [
-      "立刻報案",
-      "通知銀行"
-     ]
-    ]
-   ]
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "電話打哪支",
+   "headline": "客服與165",
+   "text": "查詢有疑問打哪支？懷疑詐騙又打哪支？我把兩支電話寫在冰箱上，爸媽也看得到。兩支電話，寫大一點貼冰箱。",
+   "side": "left"
   },
   {
    "section": "damage_control_sop",
    "speaker": "cat",
    "emotion": "explain",
-   "visual": "bignum",
-   "headline": "賠償現在能申請嗎",
-   "text": "賠償現在還沒有公布方案。個資法有每人五百到二萬元的規定，但能不能賠、賠多少，要看後續處理。代辦賠償的訊息不要信。",
-   "big_number": "500到2萬元",
-   "big_label": "個資法規定，方案尚未公布"
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "自己查自己撥",
+   "headline": "不要回撥陌生號碼",
+   "text": "查詢疑問打客服零八零零零零九八六八，懷疑詐騙撥165。電話自己查、自己撥，不要回撥陌生訊息裡的號碼。號碼自己查，不回撥陌生來電。",
+   "side": "right"
   },
   {
    "section": "damage_control_sop",
    "speaker": "dog",
-   "emotion": "explain",
+   "emotion": "roast",
+   "shot": "host",
    "visual": "host",
-   "headline": "客服電話打哪支",
-   "text": "查詢有疑問，客服專線零八零零零零九八六八。懷疑詐騙撥一六五。電話自己查、自己撥，不要回撥陌生訊息裡的號碼。"
-  },
-  {
-   "section": "damage_control_sop",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "被騙了不要自責",
-   "text": "被騙了不要自責。因為手法就是利用慌張，連小心的人都可能點。先止血，再報案，家人陪著處理。"
-  },
-  {
-   "section": "damage_control_sop",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "steps",
+   "kicker": "不要自責",
    "headline": "家人中招先陪他",
-   "text": "對，家人中招先陪他。先打銀行，再撥一六五，最後保留證據。不過不要先罵人，罵了反而隱瞞，錯過止血時間。",
-   "steps": [
-    "先打銀行止血",
-    "再撥165",
-    "保留證據"
-   ]
+   "text": "家人中招先陪他，不要先罵人。罵了反而隱瞞，錯過止血時間。狗都知道，慌的時候先牽好繩子。陪著處理，比責備有用得多。"
   },
   {
    "section": "damage_control_sop",
    "speaker": "cat",
-   "emotion": "explain",
-   "visual": "verdict",
-   "headline": "最後記住這一句",
-   "text": "最後記住，數發部不會傳連結給你。自己輸入、自己查詢、自己去戶政。主動傳連結、代辦換證和賠償的，都是詐騙。"
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "最後記住",
+   "headline": "自己輸入自己查",
+   "text": "最後記住，數發部不會傳連結給你。自己輸入、自己查詢、自己去戶政。主動傳連結、代辦換證和賠償的，都是詐騙。判別句記住，家人一起記住。"
   },
   {
    "section": "damage_control_sop",
    "speaker": "dog",
    "emotion": "explain",
-   "visual": "host",
-   "headline": "轉給家人一起查",
-   "text": "請轉給爸媽和家人，陪他們親手打官方網址查一次。查完保存結果，確認外洩再評估換字號。順手訂閱幣圈報報，下一集見。"
-  },
-  {
-   "section": "damage_control_sop",
-   "speaker": "dog",
-   "emotion": "explain",
-   "visual": "host",
-   "headline": "換字號前先列清單",
-   "text": "換字號前先列清單。銀行、保險、電信、護照、駕照都寫下來，逐一打勾更新。因為漏掉一項，之後辦事就會卡住。"
-  },
-  {
-   "section": "damage_control_sop",
-   "speaker": "cat",
-   "emotion": "explain",
-   "visual": "compare",
-   "headline": "清單這樣列",
-   "text": "對，清單這樣列。金融類先更新，證件類排時間，自動扣款逐一確認。不過不要一天跑完所有地方，先處理最重要的帳戶。",
-   "compare": [
-    [
-     "先更新",
-     [
-      "銀行與保險",
-      "自動扣款"
-     ]
-    ],
-    [
-     "排時間",
-     [
-      "護照與駕照",
-      "電信門號"
-     ]
-    ]
-   ]
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "轉給家人",
+   "headline": "陪爸媽查一次",
+   "text": "請轉給爸媽和家人，陪他們親手打官方網址查一次。查完保存結果，確認外洩再評估換字號。順手訂閱幣圈報報，下一集見。轉給家人，就是最好的提醒。",
+   "side": "left"
   }
  ],
  "shorts_lines": [
   {
    "speaker": "dog",
-   "text": "MyData外洩45.9萬戶，你中了嗎？查詢連結先別點。"
+   "text": "45.9萬戶外洩，你收到查詢連結了嗎？先別點。"
   },
   {
    "speaker": "cat",
@@ -808,5 +757,6 @@
  "impersonated_subjects": [
   "數位發展部",
   "MyData"
- ]
+ ],
+ "layout_mode": "grok_evidence"
 }

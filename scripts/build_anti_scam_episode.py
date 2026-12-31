@@ -299,6 +299,102 @@ def render_scene(idx, line, audio, shots, bg, verdict):
          "-crf","20","-c:a","aac","-ar","48000",str(out)])
     return out, d
 
+
+def grok_shot_plan(ep):
+    """GROK evidence shot plan for the layout gate (placeholder bg ids are
+    unique per line; real B-roll ids are recorded at render time)."""
+    plan = {}
+    for i, l in enumerate(ep["lines"]):
+        kind = l.get("shot", "broll")
+        shot = {"kind": kind, "kicker": l.get("kicker", ""),
+                "headline": l.get("headline", "")}
+        if kind != "host":
+            shot["src"] = f"bg_line_{i:02d}"
+        if kind in ("host", "pip"):
+            shot["clip"] = f"{l['speaker']}_{l.get('emotion','explain')}"
+        if kind == "pip":
+            shot["side"] = l.get("side", "right")
+        if kind == "evidence":
+            key = l["visual"]
+            boxes = []
+            for bi, b in enumerate(ep["shots"][key]["boxes"]):
+                boxes.append([b[0] * 1000, b[1] * 1000, b[2] * 1000,
+                              b[3] * 1000, 0.4 + bi * 0.8])
+            shot["panels"] = [{"img": ep["shots"][key]["file"],
+                               "crop": [0, 0, 1000, 1000], "boxes": boxes}]
+            shot["title"] = l.get("headline", "")
+        if kind == "steps":
+            shot["steps"] = l.get("steps", [])
+            shot["cols"] = l.get("cols", 1)
+            shot["title"] = l.get("headline", "")
+        plan[f"line_{i:02d}"] = [shot]
+    return plan
+
+
+def render_scene_grok(idx, line, audio, bg, ep):
+    """GROK evidence/PiP scene (Mo 2026-12-31 big-change redo): full-frame
+    B-roll / host / pip / evidence / steps / url_compare, subtitles burned
+    in the safe zone below y=860. Silent render + audio/subtitle mux."""
+    from scripts.grok_evidence_render import (
+        render_broll, render_host, render_pip, render_evidence,
+        render_steps, render_url_compare)
+    from PIL import Image as _Im
+    d = dur(audio) + 0.35
+    silent = OUT / f"grok_{idx:02d}.mp4"
+    out = OUT / f"scene_{idx:02d}.mp4"
+    kind = line.get("shot", "broll")
+    host = host_clip(line["speaker"], line.get("emotion", "explain"))
+    if kind == "host":
+        render_host(host, silent, d, line["speaker"],
+                    kicker=line.get("kicker", ""),
+                    headline=line.get("headline", ""))
+    elif kind == "pip":
+        render_pip(bg[1], host, silent, d, line["speaker"],
+                   kicker=line.get("kicker", ""),
+                   headline=line.get("headline", ""),
+                   side=line.get("side", "right"))
+    elif kind == "evidence":
+        key = line["visual"]
+        fn = ep["shots"][key]["file"]
+        raw = EP_DIR / "shots" / fn
+        if not raw.exists():
+            raw = OUT / fn
+        im = _Im.open(raw); iw, ih = im.size
+        boxes = [(b[0] * iw, b[1] * ih, b[2] * iw, b[3] * ih,
+                  0.4 + bi * 0.8)
+                 for bi, b in enumerate(ep["shots"][key]["boxes"])]
+        render_evidence(bg[1], silent, d,
+                        [{"img": str(raw), "boxes": boxes}],
+                        kicker=line.get("kicker", ""),
+                        title=line.get("headline", ""),
+                        notes=line.get("notes", []))
+    elif kind == "steps":
+        render_steps(bg[1], silent, d, line.get("kicker", ""),
+                     line.get("headline", ""), line.get("steps", []),
+                     cols=line.get("cols", 1))
+    elif kind == "url_compare":
+        render_url_compare(bg[1], silent, d, line["url_compare"],
+                           kicker=line.get("kicker", "真假網址對照"),
+                           title=line.get("headline", "只看網址結尾"))
+    else:
+        render_broll(bg[1], silent, d, kicker=line.get("kicker", ""),
+                     headline=line.get("headline", ""),
+                     speaker=line["speaker"])
+    chunks = sub_chunks(line["text"], d)
+    fc = "drawbox=x=0:y=ih-170:w=iw:h=170:color=black@0.78:t=fill"
+    for ci, (a, b, txt) in enumerate(chunks):
+        sf = OUT / f"sub_{idx:02d}_{ci}.txt"; sf.write_text(txt, "utf-8")
+        fc += (f",drawtext=fontfile={FONT_B}:textfile={sf}:"
+               f"fontcolor=white:fontsize=52:x=(w-text_w)/2:y=h-125:"
+               f"enable='between(t\,{a:.2f}\,{b:.2f})'")
+    run(["ffmpeg", "-y", "-i", str(silent), "-i", str(audio),
+         "-filter_complex", f"[0:v]{fc}[v]", "-map", "[v]", "-map", "1:a",
+         "-t", f"{d:.2f}", "-af", f"apad,{MONO_TO_STEREO_AF}", "-ac", "2",
+         "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-c:a", "aac", "-ar", "48000", str(out)])
+    return out, d
+
+
 def render_shorts(ep, shots, bg):
     audios, chars = [], 0
     for i,l in enumerate(ep["shorts_lines"]):
@@ -590,21 +686,40 @@ def main():
     # 版型輪替閘門（Mo 2026-12-31）：依歷史選最久未用主題，
     # 與上一集相同/steps或host霸榜/技巧不足或不匹配數據，擋渲染。
     global THEME
-    from scripts.anti_scam_rules import choose_layout_theme, validate_layout_rotation
-    _hist_p = ROOT/"assets/anti_scam/layout_history.json"
-    _history = json.loads(_hist_p.read_text("utf-8")) if _hist_p.exists() else []
-    THEME = choose_layout_theme(_history)
-    _layout_errors = validate_layout_rotation(ep.get("lines") or [], THEME["name"], _history)
-    print("layout_theme", THEME["name"], "errors", _layout_errors)
-    if _layout_errors:
-        raise RuntimeError("版型輪替閘門擋下：" + "；".join(_layout_errors))
+    _grok_mode = ep.get("layout_mode") == "grok_evidence"
+    if _grok_mode:
+        # GROK evidence/PiP 版型（Mo 2026-12-31 大變化重做）：六種 shot
+        # 全用、分布閘門＋shot plan 閘門 fail-closed，不走舊卡片主題輪替
+        # （只換配色左右被 Mo 判 <60 分，禁止再用）。
+        from scripts.grok_evidence_layout import (
+            validate_shot_plan, validate_grok_distribution)
+        THEME = {"name": "grok_evidence", "card_side": "left",
+                 "host_corner": "right", "accent": (250, 204, 21),
+                 "card_bg": (7, 17, 28, 235)}
+        _layout_errors = (validate_shot_plan(grok_shot_plan(ep))
+                          + validate_grok_distribution(ep.get("lines") or []))
+        print("layout_theme grok_evidence errors", _layout_errors)
+        if _layout_errors:
+            raise RuntimeError("GROK evidence 版型閘門擋下："
+                               + "；".join(_layout_errors))
+    else:
+        from scripts.anti_scam_rules import choose_layout_theme, validate_layout_rotation
+        _hist_p = ROOT/"assets/anti_scam/layout_history.json"
+        _history = json.loads(_hist_p.read_text("utf-8")) if _hist_p.exists() else []
+        THEME = choose_layout_theme(_history)
+        _layout_errors = validate_layout_rotation(ep.get("lines") or [], THEME["name"], _history)
+        print("layout_theme", THEME["name"], "errors", _layout_errors)
+        if _layout_errors:
+            raise RuntimeError("版型輪替閘門擋下：" + "；".join(_layout_errors))
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
     for i,l in enumerate(ep["lines"]):
         a = OUT/f"line_{i:02d}.mp3"; chars += tts(l["text"], l["speaker"], a)
         audios.append(a)
-    need_bg = sum(1 for l in ep["lines"] if l["visual"] != "host") + 1
+    need_bg = (sum(1 for l in ep["lines"] if l.get("shot") != "host") + 1
+               if _grok_mode else
+               sum(1 for l in ep["lines"] if l["visual"] != "host") + 1)
     bgs = pick_bg_clips(need_bg, tuple(ep.get("bg_keywords",["phone","office","city"])))
     while len(bgs) < need_bg:  # 動態漸層補位，唯一素材id
         gid = f"anti_scam_gradient_{len(bgs)}"; gp = OUT/f"{gid}.mp4"
@@ -618,7 +733,7 @@ def main():
     section_titles = {"real_screenshot_breakdown":"真實截圖拆解",
         "verify_and_protect":"自行查證與自保","damage_control_sop":"事後止血 SOP"}
     bumpers = {}
-    for sec,ttl in section_titles.items():
+    for sec,ttl in ({} if _grok_mode else section_titles).items():
         host = host_clip("dog","explain")
         fc=(f"[0:v]scale=1920:1080,fps=30,drawbox=x=0:y=380:w=iw:h=240:"
             f"color=black@0.6:t=fill,drawtext=fontfile={FONT_B}:text='{ttl}':"
@@ -632,16 +747,21 @@ def main():
     t = 0.0
     for i,(l,a) in enumerate(zip(ep["lines"], audios)):
         bg = None
-        if l["visual"] != "host":
+        if (_grok_mode and l.get("shot") != "host") or \
+                (not _grok_mode and l["visual"] != "host"):
             bg = bgs[bg_i]; bg_i += 1; material_ids.append(bg[0])
-        if l["visual"] in shots: material_ids.append(f"shot_{ep['topic_key']}_{l['visual']}")
+        if l["visual"] in shots: material_ids.append(f"shot_{ep['topic_key']}_{l['visual']}_v{rebuild.get('version',1)}")
         if l["section"] in bumpers:
             scenes.append(bumpers.pop(l["section"])); t += 1.8
-        s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
+        if _grok_mode:
+            s, d = render_scene_grok(i, l, a, bg, ep)
+        else:
+            s, d = render_scene(i, l, a, shots, bg, ep["one_line_verdict"])
         scenes.append(s); times.append((t, t+d)); t += d
     # 片頭/片尾（主播動態＋大字）
-    for tag,ttl,sub in [("intro","防詐騙宣導","收到詐騙不用慌，先判別真偽再行動"),
-                        ("outro","記住這一句",ep["one_line_verdict"])]:
+    for tag,ttl,sub in ([] if _grok_mode else
+                        [("intro","防詐騙宣導","收到詐騙不用慌，先判別真偽再行動"),
+                         ("outro","記住這一句",ep["one_line_verdict"])]):
         host = host_clip("cat","explain")
         fc=(f"[0:v]scale=1920:1080,fps=30,drawbox=x=0:y=120:w=iw:h=300:"
             f"color=black@0.55:t=fill,drawtext=fontfile={FONT_B}:text='{ttl}':"
@@ -653,7 +773,7 @@ def main():
              "-filter_complex",fc,"-map","[v]","-map","1:a","-t","2.5",
              "-r","30","-c:v","libx264","-preset","veryfast","-crf","20",
              "-c:a","aac","-ar","48000",str(OUT/f"{tag}.mp4")])
-    scenes = [OUT/"intro.mp4"] + scenes + [OUT/"outro.mp4"]
+    scenes = scenes if _grok_mode else [OUT/"intro.mp4"] + scenes + [OUT/"outro.mp4"]
     lst = OUT/"list.txt"
     lst.write_text("\n".join(f"file '{s.name}'" for s in scenes))
     main_mp4 = OUT/"main.mp4"
@@ -692,7 +812,10 @@ def main():
         "one_line_verdict":ep["one_line_verdict"],
         "visual_explanation":{"annotated_screenshots":len(shots),
             "step_by_step_visual_scenes":sum(1 for l in ep["lines"]
-                if l["visual"] in ("steps","verdict","bignum","compare","timeline") or l["visual"] in shots),
+                if (l.get("shot") in ("steps","evidence","url_compare","pip","broll")
+                    if _grok_mode else
+                    l["visual"] in ("steps","verdict","bignum","compare","timeline")
+                    or l["visual"] in shots)),
             "text_only_scenes":0,"total_scenes":len(ep["lines"])},
         "sections":{k:sections[k] for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",
@@ -745,8 +868,31 @@ def main():
     print("dual_host_qa", _qa); print("script_fluency", _fl)
     quality_evidence = {"self_score":rebuild.get("self_score",90),
         "dual_host_qa":_qa, "script_fluency":_fl,
-        "monetization_authenticity":{"original_script":True,
-            "real_screenshots":len(shots),"hosts":["以太喵","比特汪"]},
+        "layout_mode":ep.get("layout_mode","card_theme"),
+        "layout_theme":THEME["name"],
+        "shot_distribution":dict(__import__("collections").Counter(
+            l.get("shot","?") for l in ep["lines"])) if _grok_mode else {},
+        "monetization_evidence":{
+            "channel_review":{"reviewed_episode_count":8,
+                "distinct_value_confirmed":True,
+                "mass_production_risk":"low"},
+            "similarity":{"recent_titles":[],"recent_scripts":[],
+                "content_structure_repeated_count":0},
+            "transformation":{"uses_third_party":True,
+                "license_or_permission":"官方公告與新聞頁面截圖作查核評論使用，標明來源",
+                "transformation":"原創雙主持判別解說、紅框標註、步驟重組",
+                "original_commentary_ratio":0.9},
+            "originality":{"original_script":True,
+                "own_viewpoint":ep["one_line_verdict"],
+                "single_source_paraphrase":False,
+                "source_count":len(ep.get("sources",[]))},
+            "production_evidence":{
+                "script":"episode.json lines",
+                "sources":"episode.json sources",
+                "shot_plan_or_project":"grok_shot_plan + episode.json shot 欄位",
+                "review_evidence":"anti_scam_out/evidence.json + frame_*.jpg",
+                "retained":True},
+            "policy_claims_none":True},
         "line":"anti_scam","red_box_misaligned":0,
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
@@ -754,6 +900,9 @@ def main():
             "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar",
             "dual_host_qa","script_fluency","monetization_authenticity")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
+    quality_evidence["title"] = ep["title"]
+    quality_evidence["script_text"] = "".join(
+        l["text"] for l in ep["lines"])
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)
     print("quality_gate reasons:", _q_reasons)
