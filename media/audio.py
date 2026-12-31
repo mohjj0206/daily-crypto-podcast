@@ -449,12 +449,135 @@ def bgm_candidates(folder=None):
     return found
 
 
+BGM_HISTORY_FILENAME = "bgm_history.json"
+
+
+def load_bgm_history_entries(folder=None):
+    """讀 BGM 使用歷史（assets/audio/bgm_history.json，dict 列表）。
+
+    2026-12-31 下午審計：pick_bgm_track 的 history 參數全生產呼叫端
+    都沒傳、也沒有歷史檔，歷史罰分形同未接線——池內加第二首授權曲
+    就會重演寫死式挑選。改為 history=None 時自動讀歷史檔，所有
+    既有呼叫端（日報/週報/好書/新手/Shorts）不改程式即接線。
+    """
+    folder = folder or os.path.join("assets", "audio")
+    try:
+        with open(os.path.join(folder, BGM_HISTORY_FILENAME),
+                  encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return []
+    return [e for e in data if isinstance(e, dict)] if isinstance(data, list) else []
+
+
+def load_bgm_history(folder=None):
+    return [str(e.get("track") or "") for e in load_bgm_history_entries(folder)
+            if e.get("track")]
+
+
+def merge_bgm_history_entry(entries, entry):
+    """合併一筆 BGM 歷史（同 label 去重，保留最近 60 筆）。"""
+    out = [e for e in (entries or []) if isinstance(e, dict)]
+    if any(e.get("label") == entry.get("label") for e in out):
+        return out[-60:]
+    out.append(entry)
+    return out[-60:]
+
+
+def commit_bgm_history_entry_to_github(entry):
+    """Actions 內用 GITHUB_TOKEN 把 BGM 歷史寫回 main（Contents API）。
+
+    比照 2026-12-31 早上 Shorts 歷史寫回：只寫 runner 本機檔等於
+    沒寫。無 token / 非 Actions 回 skipped；失敗回 failed:<status>
+    由呼叫端印 log 出聲，不擋出片（BGM 歷史不該讓成片失敗）。
+    """
+    import base64 as _b64
+    import urllib.request as _rq
+    token = os.environ.get("GITHUB_TOKEN") or ""
+    repo = os.environ.get("GITHUB_REPOSITORY") or ""
+    if not token or not repo or os.environ.get("GITHUB_ACTIONS") != "true":
+        return "skipped:no-token"
+    path = "assets/audio/" + BGM_HISTORY_FILENAME
+    api = f"https://api.github.com/repos/{repo}/contents/{path}"
+    headers = {"Authorization": f"Bearer {token}",
+               "Accept": "application/vnd.github+json",
+               "User-Agent": "bgm-history-writeback"}
+    for attempt in range(2):
+        try:
+            req = _rq.Request(api + "?ref=main", headers=headers)
+            with _rq.urlopen(req, timeout=30) as resp:
+                cur = json.loads(resp.read().decode())
+            remote = json.loads(_b64.b64decode(cur["content"]).decode())
+            merged = merge_bgm_history_entry(remote, entry)
+            if merged == remote:
+                return "already-recorded"
+            body = json.dumps({
+                "message": "chore(bgm): record track use "
+                           f"{entry.get('label', '')} [skip ci]",
+                "content": _b64.b64encode(
+                    (json.dumps(merged, ensure_ascii=False, indent=2)
+                     + "\n").encode()).decode(),
+                "sha": cur["sha"], "branch": "main"}).encode()
+            req = _rq.Request(api, data=body, method="PUT",
+                              headers={**headers,
+                                       "Content-Type": "application/json"})
+            with _rq.urlopen(req, timeout=30) as resp:
+                return f"committed:{resp.status}"
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if code == 409 and attempt == 0:
+                continue
+            return f"failed:{code or type(exc).__name__}"
+    return "failed:409"
+
+
+def record_bgm_use(folder, *, line="", seed_text="", track=""):
+    """記錄一次 BGM 使用：寫本機歷史檔＋寫回 main，回傳狀態字串。
+
+    label 由 line+seed 雜湊決定：同一集重跑/重試去重，不同集不同
+    label；無 seed 時用日期+line（同日同線重跑去重）。
+    """
+    name = os.path.basename(str(track or ""))
+    if not name.startswith("custom_bgm"):
+        return "skipped:not-custom-track"
+    if seed_text:
+        digest = hashlib.sha256(str(seed_text).encode()).hexdigest()[:12]
+        label = f"{line or 'unknown'}:{digest}"
+    else:
+        import datetime as _dt
+        label = f"{line or 'unknown'}:{_dt.date.today().isoformat()}"
+    entry = {"label": label, "line": line or "", "track": name}
+    folder = folder or os.path.join("assets", "audio")
+    merged = merge_bgm_history_entry(load_bgm_history_entries(folder), entry)
+    try:
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, BGM_HISTORY_FILENAME), "w",
+                  encoding="utf-8") as handle:
+            json.dump(merged, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+    except OSError as exc:
+        print(f"[BGMHistory] local_write=failed:{type(exc).__name__}")
+    # 只在正式素材目錄寫回 main；測試 temp 目錄不污染 repo 歷史。
+    if os.path.normpath(folder).endswith(os.path.join("assets", "audio")):
+        status = commit_bgm_history_entry_to_github(entry)
+    else:
+        status = "skipped:non-production-folder"
+    print(f"[BGMHistory] track={name} label={label} writeback_to_main={status}")
+    return status
+
+
 def pick_bgm_track(folder=None, *, line="", mood="", history=None, seed_text=""):
-    """依情緒適配＋歷史罰分挑 BGM；無候選回 None（呼叫端退回合成墊音）。"""
+    """依情緒適配＋歷史罰分挑 BGM；無候選回 None（呼叫端退回合成墊音）。
+
+    history=None（所有生產呼叫端現況）自動讀 bgm_history.json；
+    明確傳 [] 表示不用歷史（測試/覆寫）。
+    """
     candidates = bgm_candidates(folder)
     if not candidates:
         return None
     want = (mood or BGM_MOOD_BY_LINE.get(str(line).lower(), "")).lower()
+    if history is None:
+        history = load_bgm_history(folder)
     recent = [str(h) for h in (history or [])]
 
     def score(candidate):
@@ -644,6 +767,13 @@ def mix_voice_with_bed(speech_path, output_path, transition_times, *, outro_tail
         audio_folder=audio_folder,
     )
     subprocess.run(command, check=True)
+    # 混音成功才記錄 BGM 使用（2026-12-31 下午審計接線）：同參數
+    # 重挑必得同一首；歷史寫回 main 供下一集罰分真輪替。
+    _picked = pick_bgm_track(audio_folder, line=line, history=history,
+                             seed_text=seed_text)
+    if _picked:
+        record_bgm_use(audio_folder, line=line, seed_text=seed_text,
+                       track=_picked)
     kind_counts = {}
     for cue in cues:
         kind_counts[cue["kind"]] = kind_counts.get(cue["kind"], 0) + 1
