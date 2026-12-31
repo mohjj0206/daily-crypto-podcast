@@ -14,24 +14,22 @@
   "duplicate_assets": 0,
   "template_source": "v4Rr5apHPCE",
   "fps_ok": true,
-  "static_frame_ratio": 0.2603,
+  "static_frame_ratio": 0.1971,
   "static_frame_ratio_max": 0.25,
-  "fps_gate_ok": false,
+  "fps_gate_ok": true,
   "fps_gate": {
-    "ok": false,
+    "ok": true,
     "template_source": "v4Rr5apHPCE",
     "fps": 30.0,
     "required_fps": 30,
     "fps_ok": true,
-    "static_frame_ratio": 0.2603,
-    "static_frames": 535,
+    "static_frame_ratio": 0.1971,
+    "static_frames": 405,
     "diff_frames": 2055,
     "static_ratio_max": 0.25,
     "static_diff_threshold": 0.05,
     "reference_static_ratio": 0.17,
-    "reasons": [
-      "靜止幀比例 26.0% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
-    ],
+    "reasons": [],
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
   },
   "unique_assets": [
