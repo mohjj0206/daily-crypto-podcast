@@ -16,6 +16,7 @@
   "audience_fit": true,
   "memory_point": true,
   "red_box_alignment": true,
-  "opening_no_preamble": true
+  "opening_no_preamble": true,
+  "thumbnail_bottom_bar": true
  }
 }
