@@ -175,6 +175,9 @@ def validate_editorial_gates(beats):
     # no price prediction / no old-episode wording / no internal terms
     for bad in ("舊片","目標價","保證漲","一定漲","鉤子","冷笑話","鬥嘴"):
         if bad in text: raise ValueError("Banned wording in narration: "+bad)
+    for b in beats:
+        if b["shot_type"]=="chapter_divider" and not (b.get("chapter_start") and b.get("chapter_sub")):
+            raise ValueError("Blank chapter divider "+b["id"])
     print(f"Editorial gates PASS alt={alt} questions={qs}", flush=True)
 
 
@@ -619,7 +622,7 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
         for fi in range(n_frames):
             im = render_be_chapter_divider_frame(
                 fi / float(FPS), dur,
-                b.get("chapter_num", ""), b.get("title", ""), b.get("subtitle", ""),
+                b.get("chapter_num") or b.get("chapter",""), b.get("title") or b.get("chapter_start",""), b.get("subtitle") or b.get("chapter_sub",""),
                 FONT_BOLD, FONT_REG,
             )
             ov_rgb, ov_a = overlays[_page_for_frame(fi, page_starts)]
