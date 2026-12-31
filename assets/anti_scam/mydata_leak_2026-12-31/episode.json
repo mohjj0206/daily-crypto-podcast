@@ -64,10 +64,10 @@
    "source": "中央社2026-12-30內政部換字號報導頁面真實截圖，來源 https://www.cna.com.tw/news/aipl/202612300198.aspx",
    "boxes": [
     [
-     0.05,
-     0.05,
-     0.95,
-     0.2,
+     0.6593,
+     0.32,
+     0.9241,
+     0.3538,
      "可變更身分證字號"
     ]
    ],
@@ -76,9 +76,9 @@
   "shot3": {
    "file": "shot3_check_site.png",
    "kind": "real_screenshot",
-   "capture_url": "https://check.moda.gov.tw/",
-   "capture_text": "",
-   "source": "數發部個資影響查詢系統官方頁面真實截圖，來源 https://check.moda.gov.tw/",
+   "capture_url": "https://news.tvbs.com.tw/life/4073424",
+   "capture_text": "官方查詢網址",
+   "source": "TVBS新聞網查詢步驟整理頁面真實截圖，來源 https://news.tvbs.com.tw/life/4073424",
    "boxes": [
     [
      0.05,
