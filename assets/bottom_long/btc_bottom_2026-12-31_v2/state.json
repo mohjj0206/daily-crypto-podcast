@@ -1,1 +1,37 @@
-{}
+{
+ "version": 1,
+ "main_id": "Ol523yHuSxg",
+ "shorts_id": "8ZveXAP8Oyw",
+ "playlist_id": null,
+ "duration_sec": 624.768,
+ "shorts_duration_sec": 18.055,
+ "azure_chars_new": 3194,
+ "published": true,
+ "self_score": 90,
+ "quality_evidence": {
+  "self_score": 90,
+  "line": "bottom_long",
+  "red_box_misaligned": 0,
+  "checks": {
+   "fact": true,
+   "claim_picture": true,
+   "subtitle": true,
+   "audio_stereo": true,
+   "voice": true,
+   "speech_rate": true,
+   "thumbnail": true,
+   "joke_cta": true,
+   "material": true,
+   "no_internal_terms": true,
+   "audience_fit": true,
+   "memory_point": true,
+   "red_box_alignment": true,
+   "opening_no_preamble": true,
+   "thumbnail_bottom_bar": true,
+   "script_fluency": true
+  },
+  "note": "自製圖表標來源日期、無紅框；縮圖底部雙頭像+以太喵×比特汪+黃字內容行；內部術語掃描0命中才渲染"
+ },
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片",
+ "pinned_comment": "comment_failed:<HttpError 403 when requesting https://youtube.googleapis.com/youtube/v3/commentThreads?part=snippet&alt=json returned \"Request had insufficient authentication scopes.\". Details: \"[{'message': 'Insufficient Permission', 'domain': 'global', 'reason': 'insufficientPermissions'}]\">"
+}
