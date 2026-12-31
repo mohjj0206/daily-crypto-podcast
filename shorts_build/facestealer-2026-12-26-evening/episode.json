@@ -1,1 +1,360 @@
-{"asset_dir":"assets/photos_collected","banner_label":"槓桿爆倉時事解讀","beats":[{"asset":null,"display":"你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，\n空單一天爆了三點五億美元！","emotion":"roast","framing":"dual","id":"s1","panel":{"left":{"heading":"BTC盤中高點","main":"51,629美元","metric_text":"12月31日盤中","quote":"「週四漲逾7%」"},"right":{"countup_decimals":1,"countup_prefix":"佔BTC清算 ","countup_suffix":"%","countup_value":82.4,"heading":"空單清算","main":"約3.5億美元","quote":"「保證金歸零」"}},"sfx":"impact","speaker":"cat","tts":"你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，空單一天爆了三點五億美元！","visual":"paradox_split","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"},{"asset":null,"display":"十二月三十一日，比特幣盤中漲逾百分之七，\n發稿時約五萬零六百四十九美元。","emotion":"serious","framing":"dual","id":"s2","panel":{"heading":"發生什麼事？","items":[{"desc":"比特幣週四急漲","tag":"12月31日"},{"desc":"盤中衝上51,629","tag":"漲逾7%"},{"desc":"50,649美元","tag":"發稿時"}]},"sfx":"warn","speaker":"cat","tts":"十二月三十一日，比特幣盤中漲逾百分之七，發稿時約五萬零六百四十九美元。","visual":"doubt_card","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"},{"asset":null,"display":"二十四小時漲百分之五點二五，\n價格一衝，逆勢空單先被系統盯上。","emotion":"serious","framing":"dual","id":"s3","panel":{"badge_text":"漲勢急，空單最先痛","bars":[{"bar_fraction":0.95,"decimals":0,"label":"盤中高點","prefix":"","suffix":" 美元","value":51629},{"bar_fraction":0.9,"decimals":0,"label":"發稿時價格","prefix":"","suffix":" 美元","value":50649}]},"sfx":"tick","speaker":"cat","tts":"二十四小時漲百分之五點二五，價格一衝，逆勢空單先被系統盯上。","visual":"etf_bars","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"},{"asset":null,"display":"二十四小時比特幣清算四點二四八億美元，\n其中八成二，全是看空的人。","emotion":"roast","framing":"dual","id":"s4","panel":{"left":{"heading":"BTC清算總額","main":"4.248億美元","metric_text":"CoinGlass數據","quote":"「24小時內」"},"right":{"countup_decimals":1,"countup_prefix":"佔比 ","countup_suffix":"%","countup_value":82.4,"heading":"其中空單","main":"約3.5億美元","quote":"「被迫買回」"}},"sfx":"impact","speaker":"cat","tts":"二十四小時比特幣清算四點二四八億美元，其中八成二，全是看空的人。","visual":"paradox_split","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"},{"asset":null,"display":"空單約三點五億、多單約零點七五億，\n這次被抬走的，主要是空方。","emotion":"serious","framing":"dual","id":"s5","panel":{"badge_text":"空單清算遠多於多單","bars":[{"bar_fraction":0.824,"decimals":1,"label":"空單清算","prefix":"","suffix":" 億美元","value":3.5},{"bar_fraction":0.176,"decimals":2,"label":"多單清算（推算）","prefix":"","suffix":" 億美元","value":0.75}]},"sfx":"warn","speaker":"cat","tts":"空單約三點五億、多單約零點七五億，這次被抬走的，主要是空方。","visual":"etf_bars","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"},{"asset":null,"display":"爆倉不是看錯而已，是被迫在高點買回，\n像貓撲雷射筆，撲到只剩地板。","emotion":"roast","framing":"dual","id":"s6","panel":{"heading":"爆倉有多痛？","items":[{"desc":"還能自己停損","tag":"看錯方向"},{"desc":"系統替你出場","tag":"被強制平倉"},{"desc":"常在價格高點","tag":"買回時點"}]},"sfx":"warn","speaker":"cat","tts":"爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。[[笑話梗]]","visual":"doubt_card","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"},{"asset":"assets/photos_collected/nyse_floor.jpg","display":"全加密市場二十四小時清算約七點七七億美元，\n近七成八也是空單。","emotion":"serious","framing":"dual","id":"s7","panel":{"heading":"不只比特幣在爆","items":[{"num":"01","sub":"全市場24小時清算","title":"7.77億美元"},{"num":"02","sub":"清算來自空單","title":"近78%"},{"num":"03","sub":"集中在4小時內","title":"約六成"},{"num":"04","sub":"被迫買回推高價格","title":"連鎖反應"}]},"sfx":"impact","speaker":"cat","tts":"全加密市場二十四小時清算約七點七七億美元，近七成八也是空單。","visual":"risks_panel","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"},{"asset":"assets/photos_collected/cbot_floor.jpg","display":"以太幣也清算約一點八五億美元，\n槓桿開在哪裡，風險就跟到哪裡。","emotion":"serious","framing":"dual","id":"s8","panel":{"badge_text":"ETH也沒躲過清算","bottom":{"bar_fraction":0.24,"from_value":777,"label":"其中ETH清算","to_value":185,"unit":" 百萬美元"},"footnote":"槓桿在哪，風險就跟到哪","top":{"bar_fraction":0.9,"label":"全市場清算","value_text":"7.77億美元"}},"sfx":"whoosh","speaker":"cat","tts":"以太幣也清算約一點八五億美元，槓桿開在哪裡，風險就跟到哪裡。","visual":"alpenglow_speed","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"},{"asset":null,"display":"分析指出五萬一千美元是關鍵阻力，\n能不能站穩，要看現貨買盤跟不跟。","emotion":"serious","framing":"dual","id":"s9","panel":{"left":{"heading":"關鍵阻力","main":"51,000美元","metric_text":"本週分析","quote":"「Glassnode指出」"},"right":{"countup_decimals":0,"countup_prefix":"盤中已衝 ","countup_suffix":" 美元","countup_value":51629,"heading":"站穩條件","main":"現貨買盤配合","quote":"「不預測價格」"}},"sfx":"chime","speaker":"cat","tts":"分析指出五萬一千美元是關鍵阻力，能不能站穩，要看現貨買盤跟不跟。","visual":"paradox_split","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L8.wav"},{"asset":null,"display":"如果你是現貨長期持有者，今天不用動作，\n急漲急跌，都跟你的錢包保持距離。","emotion":"serious","framing":"dual","id":"s10","panel":{"heading":"現貨持有者呢？","items":[{"desc":"沒有保證金壓力","tag":"不用動作"},{"desc":"價格波動不逼你賣","tag":"不會被平倉"},{"desc":"分批、不追高","tag":"照計畫"}]},"sfx":"chime","speaker":"cat","tts":"如果你是現貨長期持有者，今天不用動作，急漲急跌，都跟你的錢包保持距離。","visual":"doubt_card","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L9.wav"},{"asset":"assets/photos_collected/circuit.jpg","display":"開槓桿前先想清楚：價格衝一根，\n你的保證金撐不撐得住那幾分鐘？","emotion":"roast","framing":"dual","id":"s11","panel":{"heading":"開槓桿前先檢查","items":[{"num":"01","sub":"一根急漲就可能歸零","title":"保證金夠嗎"},{"num":"02","sub":"別等系統替你決定","title":"停損設了嗎"},{"num":"03","sub":"小到睡得著才行","title":"部位太大嗎"},{"num":"04","sub":"空單最怕連鎖買回","title":"逆勢硬撐嗎"}]},"sfx":"warn","speaker":"cat","tts":"開槓桿前先想清楚：價格衝一根，你的保證金撐不撐得住那幾分鐘？","visual":"risks_panel","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"},{"asset":null,"display":"我們的立場很簡單：現貨分批、不開槓桿，\n狗埋的骨頭，至少不會被系統挖走。","emotion":"roast","framing":"dual","id":"s12","panel":{"heading":"我們的立場","items":[{"desc":"現貨分批進場","tag":"長期持有"},{"desc":"不開，不賭方向","tag":"槓桿"},{"desc":"不追高、不逆勢","tag":"急漲時"}]},"sfx":"chime","speaker":"cat","tts":"我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。[[笑話梗]]","visual":"doubt_card","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"},{"asset":null,"display":"記住一句話：爆倉最痛的不是看錯，\n是被迫在最高點買回。","emotion":"serious","framing":"dual","id":"s13","panel":{"heading":"記住這一句","items":[{"desc":"保證金直接歸零","tag":"爆倉"},{"desc":"被迫高點買回","tag":"最痛"},{"desc":"不開槓桿最乾脆","tag":"避開方法"}]},"sfx":"impact","speaker":"cat","tts":"記住一句話：爆倉最痛的不是看錯，是被迫在最高點買回。","visual":"doubt_card","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L12.wav"},{"asset":"assets/thumb_expressions/shocked.jpg","display":"你開過槓桿嗎？留言點題，\n訂閱跟上每天兩則加週一週報！","emotion":"roast","framing":"dual","id":"s14","panel":{"cta_text":"留言點題＋訂閱，晚上還有一則"},"sfx":"ding","speaker":"cat","tts":"你開過槓桿嗎？留言點題，訂閱跟上每天兩則加週一週報！","visual":"cta_ep02","wav":"shorts_build/facestealer-2026-12-26-evening/audio/L13.wav"}],"channel_text":"幣圈報報｜以太喵 × 比特汪","title":"開空單被抬走？BTC衝51,629，空單爆3.5億"}
+{
+  "asset_dir": "assets/photos_collected",
+  "banner_label": "帳戶安全時事解讀",
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "你的交易紀錄被看光？資金沒事，釣魚才要命",
+  "beats": [
+    {
+      "id": "s1",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "你的交易紀錄，可能被陌生人看光了？資金沒事，真正的麻煩在後面。",
+      "tts": "你的交易紀錄，可能被陌生人看光了？資金沒事，真正的麻煩在後面。",
+      "panel": {
+        "heading": "先講結論",
+        "items": [
+          {
+            "tag": "可能外洩",
+            "desc": "交易所交易紀錄"
+          },
+          {
+            "tag": "官方說法",
+            "desc": "客戶資金安全"
+          },
+          {
+            "tag": "真正風險",
+            "desc": "精準釣魚找上門"
+          }
+        ]
+      },
+      "sfx": "impact",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L0.wav"
+    },
+    {
+      "id": "s2",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "十二月三十一日，Crypto點com證實，資料庫供應商出事，部分交易紀錄可能受影響。",
+      "tts": "十二月三十一日，Crypto點com證實，資料庫供應商出事，部分交易紀錄可能受影響。",
+      "panel": {
+        "heading": "發生什麼事？",
+        "items": [
+          {
+            "tag": "12月31日",
+            "desc": "官方公開說明"
+          },
+          {
+            "tag": "供應商",
+            "desc": "ScyllaDB資料庫"
+          },
+          {
+            "tag": "受影響",
+            "desc": "Exchange交易紀錄"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L1.wav"
+    },
+    {
+      "id": "s3",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "paradox_split",
+      "asset": null,
+      "display": "官方說，已經聯絡所有可能受影響的客戶，資金從來沒有風險。",
+      "tts": "官方說，已經聯絡所有可能受影響的客戶，資金從來沒有風險。",
+      "panel": {
+        "left": {
+          "heading": "可能外洩",
+          "main": "交易紀錄",
+          "metric_text": "Exchange客戶",
+          "quote": "「可能受影響」"
+        },
+        "right": {
+          "heading": "官方保證",
+          "main": "資金安全",
+          "metric_text": "從未有風險",
+          "quote": "「已聯絡客戶」"
+        }
+      },
+      "sfx": "chime",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L2.wav"
+    },
+    {
+      "id": "s4",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "但有多少人、哪些紀錄、到底有沒有被讀走，官方都還沒說清楚。",
+      "tts": "但有多少人、哪些紀錄、到底有沒有被讀走，官方都還沒說清楚。",
+      "panel": {
+        "heading": "還沒說清楚的",
+        "items": [
+          {
+            "tag": "多少人",
+            "desc": "人數未公布"
+          },
+          {
+            "tag": "哪些紀錄",
+            "desc": "欄位未公布"
+          },
+          {
+            "tag": "有無被讀",
+            "desc": "尚未證實"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L3.wav"
+    },
+    {
+      "id": "s5",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "risks_panel",
+      "asset": "assets/photos_collected/serverroom.jpg",
+      "display": "入侵發生在十二月十六到十九日，供應商十二月二十日通知十一家企業客戶。",
+      "tts": "入侵發生在十二月十六到十九日，供應商十二月二十日通知十一家企業客戶。",
+      "panel": {
+        "heading": "時間線",
+        "items": [
+          {
+            "num": "01",
+            "title": "12/16–19",
+            "sub": "供應商雲端遭入侵"
+          },
+          {
+            "num": "02",
+            "title": "12/20",
+            "sub": "通知11家企業客戶"
+          },
+          {
+            "num": "03",
+            "title": "12/31",
+            "sub": "Crypto.com公開說明"
+          },
+          {
+            "num": "04",
+            "title": "間隔",
+            "sub": "事發逾一週才公開"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L4.wav"
+    },
+    {
+      "id": "s6",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "供應商說，少數資料庫確實有資料流出，但沒證據顯示資料被竄改或刪除。",
+      "tts": "供應商說，少數資料庫確實有資料流出，但沒證據顯示資料被竄改或刪除。",
+      "panel": {
+        "heading": "供應商說法",
+        "items": [
+          {
+            "tag": "有流出",
+            "desc": "少數資料庫"
+          },
+          {
+            "tag": "無證據",
+            "desc": "竄改或刪除"
+          },
+          {
+            "tag": "未證實",
+            "desc": "你的紀錄在內"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L5.wav"
+    },
+    {
+      "id": "s7",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "risks_panel",
+      "asset": "assets/photos_collected/keyboard.jpg",
+      "display": "為什麼交易紀錄值錢？騙子知道你買什麼、何時買，假客服就演得像真的。",
+      "tts": "為什麼交易紀錄值錢？騙子知道你買什麼、何時買，假客服就演得像真的。",
+      "panel": {
+        "heading": "紀錄外洩的代價",
+        "items": [
+          {
+            "num": "01",
+            "title": "知道金額",
+            "sub": "假客服對得上帳"
+          },
+          {
+            "num": "02",
+            "title": "知道時間",
+            "sub": "謊話編得更像"
+          },
+          {
+            "num": "03",
+            "title": "假通知",
+            "sub": "誘你點連結登入"
+          },
+          {
+            "num": "04",
+            "title": "真損失",
+            "sub": "密碼交出去才發生"
+          }
+        ]
+      },
+      "sfx": "impact",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L6.wav"
+    },
+    {
+      "id": "s8",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "就像貓的罐頭藏哪被狗知道，狗不用撬門，坐在旁邊等你自己開。",
+      "tts": "就像貓的罐頭藏哪被狗知道，狗不用撬門，坐在旁邊等你自己開。[[笑話梗]]",
+      "panel": {
+        "heading": "打個比方",
+        "items": [
+          {
+            "tag": "罐頭位置",
+            "desc": "等於交易紀錄"
+          },
+          {
+            "tag": "不用撬門",
+            "desc": "等你自己開門"
+          },
+          {
+            "tag": "防法",
+            "desc": "別被話術牽著走"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L7.wav"
+    },
+    {
+      "id": "s9",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "risks_panel",
+      "asset": "assets/photos_collected/cards.jpg",
+      "display": "收到自稱客服的訊息，先別點連結，自己打開官方App查通知。",
+      "tts": "收到自稱客服的訊息，先別點連結，自己打開官方App查通知。",
+      "panel": {
+        "heading": "現在該做什麼",
+        "items": [
+          {
+            "num": "01",
+            "title": "不點連結",
+            "sub": "訊息裡的都別點"
+          },
+          {
+            "num": "02",
+            "title": "自己開App",
+            "sub": "手動查官方通知"
+          },
+          {
+            "num": "03",
+            "title": "查登入紀錄",
+            "sub": "有異常立刻處理"
+          },
+          {
+            "num": "04",
+            "title": "開提幣白名單",
+            "sub": "多一層鎖"
+          }
+        ]
+      },
+      "sfx": "chime",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L8.wav"
+    },
+    {
+      "id": "s10",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "paradox_split",
+      "asset": null,
+      "display": "密碼和卡片資料，官方說沒有受影響；但雙重驗證像狗看門，現在檢查一次不吃虧。",
+      "tts": "密碼和卡片資料，官方說沒有受影響；但雙重驗證像狗看門，現在檢查一次不吃虧。[[笑話梗]]",
+      "panel": {
+        "left": {
+          "heading": "官方說沒事",
+          "main": "密碼與卡片",
+          "metric_text": "未受影響",
+          "quote": "「資金也安全」"
+        },
+        "right": {
+          "heading": "你該做的",
+          "main": "檢查雙重驗證",
+          "metric_text": "順手查登入紀錄",
+          "quote": "「不吃虧」"
+        }
+      },
+      "sfx": "chime",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L9.wav"
+    },
+    {
+      "id": "s11",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "serious",
+      "visual": "doubt_card",
+      "asset": null,
+      "display": "記住：資金沒事不等於沒事，紀錄外洩最怕的，是下一次釣魚太逼真。",
+      "tts": "記住：資金沒事不等於沒事，紀錄外洩最怕的，是下一次釣魚太逼真。",
+      "panel": {
+        "heading": "記住這一句",
+        "items": [
+          {
+            "tag": "資金",
+            "desc": "官方說安全"
+          },
+          {
+            "tag": "紀錄",
+            "desc": "可能已外洩"
+          },
+          {
+            "tag": "防線",
+            "desc": "不點連結自己查"
+          }
+        ]
+      },
+      "sfx": "impact",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L10.wav"
+    },
+    {
+      "id": "s12",
+      "speaker": "cat",
+      "framing": "dual",
+      "emotion": "roast",
+      "visual": "cta_ep02",
+      "asset": "assets/thumb_expressions/warn.jpg",
+      "display": "你收到過假客服訊息嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "tts": "你收到過假客服訊息嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "panel": {
+        "cta_text": "留言點題＋訂閱，明天中午見"
+      },
+      "sfx": "ding",
+      "wav": "shorts_build/facestealer-2026-12-26-evening/audio/L11.wav"
+    }
+  ]
+}
