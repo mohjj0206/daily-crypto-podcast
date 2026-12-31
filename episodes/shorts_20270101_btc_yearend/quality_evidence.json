@@ -1,0 +1,24 @@
+{
+ "self_score": 95,
+ "line": "shorts",
+ "title": "年初喊 18 萬、年末守 5 萬？2026 BTC 跌 43.6% 真相與抗量子反轉",
+ "checks": {
+  "fact": true,
+  "claim_picture": true,
+  "subtitle": true,
+  "audio_stereo": true,
+  "voice": true,
+  "speech_rate": true,
+  "thumbnail": true,
+  "joke_cta": true,
+  "material": true,
+  "no_internal_terms": true,
+  "audience_fit": true,
+  "memory_point": true,
+  "opening_no_preamble": true,
+  "script_fluency": true,
+  "monetization_authenticity": true,
+  "storytelling_presentation": true
+ },
+ "note": "Mo 2027-01-01 提供成品並指示公開；1080x1920 fps30 73.1s；LUFS -14.34；每5秒抽幀親眼核對字幕完整可讀無遮擋；數據來源畫面標示 HTX/CryptoQuant 等"
+}
