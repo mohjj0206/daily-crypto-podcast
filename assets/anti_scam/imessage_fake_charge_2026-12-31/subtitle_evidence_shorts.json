@@ -1,0 +1,81 @@
+{
+ "duration_seconds": 15.723,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.81,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 4.7,
+   "narration_text": "沒買卻收到9萬元扣款通知，我差點加假客服LINE。",
+   "subtitle_text": "沒買卻收到9萬元扣款通知，我差點加假客服LINE。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.885
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 4.7,
+   "end_seconds": 9.1,
+   "narration_text": "先停，這是假的。Apple不會叫你加LINE。",
+   "subtitle_text": "先停，這是假的。Apple不會叫你加LINE。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.885
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 9.1,
+   "end_seconds": 15.7,
+   "narration_text": "Apple和全支付都不會用LINE取消交易。完整重演在主片，轉給爸媽。",
+   "subtitle_text": "Apple和全支付都不會用LINE取消交易。完整重演在主片，轉給爸媽。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.885
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "artifact frame_001.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 14,
+   "frame": "artifact shorts frame t=14s",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ],
+ "note": "字幕由builder以同一text逐字drawtext燒入(52px主片/54px Shorts,底部黑帶最上層);時間依字數比例近似;frame_checks依builder每10秒抽幀與字幕帶幾何核對"
+}
