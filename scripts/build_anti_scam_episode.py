@@ -109,14 +109,16 @@ def fetch_shots(ep):
     SHOTS.clear(); SHOTS.update(load_shots(ep))
     from PIL import Image, ImageDraw, ImageFont
     paths = {}
+    # 先擷取全部真截圖再驗紅框：任一框歪擋下時 artifact 仍有全部證據圖可量測
+    for _k, (_fn, _b, _m, _u, _cu, _ct) in SHOTS.items():
+        _local = EP_DIR / "shots" / _fn
+        if _cu and not _local.exists():
+            capture_page(_cu, _ct, OUT / _fn)
+            import shutil as _sh
+            _sh.copy(OUT / _fn, OUT / f"frame_{_k}.jpg")
     for key, (fn, boxes, masks, url, capture_url, capture_text) in SHOTS.items():
         local = EP_DIR / "shots" / fn
         raw = local if local.exists() else OUT / fn
-        if capture_url and not local.exists():
-            capture_page(capture_url, capture_text, raw)
-            # 證據圖進 artifact（frame_*.jpg）供逐框量測核對
-            import shutil as _sh
-            _sh.copy(raw, OUT / f"frame_{key}.jpg")
         if not raw.exists():
             req = urllib.request.Request(
                 url or f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}",
