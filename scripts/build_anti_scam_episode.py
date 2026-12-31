@@ -42,7 +42,7 @@ def capture_page(url, text, out):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width":1080,"height":1600})
-        page.goto(url, wait_until="networkidle", timeout=60000)
+        page.goto(url, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
         if text:
             try:
