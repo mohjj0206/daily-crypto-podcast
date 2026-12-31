@@ -656,7 +656,7 @@ def main():
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
-            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar","script_fluency")},
+            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar","script_fluency","dual_host_qa")},
         "note":"自製圖表標來源日期、無紅框；縮圖底部雙頭像+以太喵×比特汪+黃字內容行；內部術語掃描0命中才渲染"}
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)
