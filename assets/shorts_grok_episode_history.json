@@ -76,5 +76,45 @@
     "gag_texts": [
       "後量子簽名預計明年第一季上路，到時自動罰沒才恢復，罐罐先分開放。"
     ]
+  },
+  {
+    "label": "2026-12-30-evening f9_cgdwNomY",
+    "title": "交易所被駭後你還入金？660萬美元六成是後來被偷",
+    "visuals": [
+      "paradox_split",
+      "doubt_card",
+      "etf_bars",
+      "paradox_split",
+      "etf_bars",
+      "doubt_card",
+      "risks_panel",
+      "alpenglow_speed",
+      "paradox_split",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "doubt_card",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "impact",
+      "warn",
+      "tick",
+      "warn",
+      "chime",
+      "whoosh",
+      "warn",
+      "warn",
+      "warn",
+      "chime",
+      "impact",
+      "ding"
+    ],
+    "gag_texts": [
+      "二十二筆一萬美元以上大額入金全被偷，十二筆一分鐘內消失，收銀台沒人顧，貓都想報警。",
+      "長期放交易所的錢越少越好，現貨分批、不開槓桿，罐罐別全放同一個收銀台。"
+    ]
   }
 ]

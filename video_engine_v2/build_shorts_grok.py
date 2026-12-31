@@ -229,6 +229,66 @@ def record_episode_history(ep: dict, label: str = "", path=None) -> dict:
     return entry
 
 
+def merge_history_entry(history: list, entry: dict) -> list:
+    """合併一筆歷史 entry（去重：同 label 或同 visuals+sfx+gag 不重複加）。
+    2026-12-31 早上審計：昨晚 f9_cgdwNomY build 成功只寫 runner 本機檔，
+    main 歷史仍只有 2 筆，下一集複製昨晚序列也擋不到。"""
+    out = [h for h in (history or []) if isinstance(h, dict)]
+    for h in out:
+        if h.get("label") == entry.get("label") or (
+                h.get("visuals") == entry.get("visuals")
+                and h.get("sfx") == entry.get("sfx")
+                and h.get("gag_texts") == entry.get("gag_texts")):
+            return out[-30:]
+    out.append(entry)
+    return out[-30:]
+
+
+def commit_history_entry_to_github(entry: dict) -> str:
+    """Actions 內用 GITHUB_TOKEN 把 entry 寫回 main 歷史檔（Contents API）。
+    本機/無 token 回傳 skipped；API 失敗回傳 failed:<status>，由呼叫端出聲。
+    不改 workflow（App 無 workflows 權限），寫回在程式內完成。"""
+    import base64 as _b64
+    import os as _os
+    import urllib.request as _rq
+    token = _os.environ.get("GITHUB_TOKEN") or ""
+    repo = _os.environ.get("GITHUB_REPOSITORY") or ""
+    if not token or not repo:
+        return "skipped:no-token"
+    path = "assets/shorts_grok_episode_history.json"
+    api = f"https://api.github.com/repos/{repo}/contents/{path}"
+    headers = {"Authorization": f"Bearer {token}",
+               "Accept": "application/vnd.github+json",
+               "User-Agent": "shorts-history-writeback"}
+    for _attempt in range(2):
+        try:
+            req = _rq.Request(api + "?ref=main", headers=headers)
+            with _rq.urlopen(req, timeout=30) as resp:
+                cur = json.loads(resp.read().decode())
+            remote = json.loads(_b64.b64decode(cur["content"]).decode())
+            merged = merge_history_entry(remote, entry)
+            if merged == remote:
+                return "already-recorded"
+            body = json.dumps({
+                "message": "chore(shorts): record episode history "
+                           f"{entry.get('label', '')} [skip ci]",
+                "content": _b64.b64encode(
+                    (json.dumps(merged, ensure_ascii=False, indent=2)
+                     + "\n").encode()).decode(),
+                "sha": cur["sha"], "branch": "main"}).encode()
+            req = _rq.Request(api, data=body, method="PUT",
+                              headers={**headers,
+                                       "Content-Type": "application/json"})
+            with _rq.urlopen(req, timeout=30) as resp:
+                return f"committed:{resp.status}"
+        except Exception as exc:  # 409 競爭重試一次，其餘出聲不吞
+            code = getattr(exc, "code", None)
+            if code == 409 and _attempt == 0:
+                continue
+            return f"failed:{code or type(exc).__name__}"
+    return "failed:409"
+
+
 def validate_episode(ep: dict[str, Any], *,
                      production: bool = False,
                      history: list | None = None) -> dict[str, Any]:
@@ -1268,7 +1328,15 @@ def main() -> None:
             json.dumps(_entry, ensure_ascii=False, indent=2),
             encoding="utf-8")
         print(f"[ShortsHistory] recorded visuals={_entry['visuals']}")
-    except Exception as _e:  # 歷史寫回失敗不擋已完成成片，但要出聲
+        _wb = commit_history_entry_to_github(_entry)
+        print(f"[ShortsHistory] writeback_to_main={_wb}")
+        if _wb.startswith("failed:"):
+            raise RuntimeError(
+                f"Shorts 歷史寫回 main 失敗（{_wb}）：成片已產出但"
+                "下一集防複製閘門比不到本集，先修 token/權限再上傳")
+    except RuntimeError:
+        raise  # 寫回 main 失敗必須讓 build 紅燈，不可吞掉假裝完成
+    except Exception as _e:  # 本地記錄失敗出聲
         print(f"[ShortsHistory] record failed: {_e}")
     print(json.dumps({
         "timeline": [(b["id"], b["speaker"], b["framing"], b["visual"], round(b["start"], 2), round(b["shot_dur"], 2)) for b in tl],
