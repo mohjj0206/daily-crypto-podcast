@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 77.27,
+  "duration_seconds": 78.26,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "交易所被駭後你還入金？六百六十萬美元，六成是後來才進去被偷的！",
-      "subtitle_text": "交易所被駭後你還入金？六百六十萬美元，六成是後來才進去被偷的！",
+      "narration_text": "你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，空單一天爆了三點五億美元！",
+      "subtitle_text": "你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，空單一天爆了三點五億美元！",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 5.693395833333333,
+      "end_seconds": 6.9715625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "十二月二十九日，巴西交易所Brasil Bitcoin八條鏈的熱錢包被清空。",
-      "subtitle_text": "十二月二十九日，巴西交易所Brasil Bitcoin八條鏈的熱錢包被清空。",
+      "narration_text": "十二月三十一日，比特幣盤中漲逾百分之七，發稿時約五萬零六百四十九美元。",
+      "subtitle_text": "十二月三十一日，比特幣盤中漲逾百分之七，發稿時約五萬零六百四十九美元。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 5.693395833333333,
-      "end_seconds": 10.201270833333332,
+      "start_seconds": 6.9715625,
+      "end_seconds": 12.8414375,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "先用十美元小額測試，四十一秒後，約一分鐘掃走二百六十萬美元。",
-      "subtitle_text": "先用十美元小額測試，四十一秒後，約一分鐘掃走二百六十萬美元。",
+      "narration_text": "二十四小時漲百分之五點二五，價格一衝，逆勢空單先被系統盯上。",
+      "subtitle_text": "二十四小時漲百分之五點二五，價格一衝，逆勢空單先被系統盯上。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 10.201270833333332,
-      "end_seconds": 15.4429375,
+      "start_seconds": 12.8414375,
+      "end_seconds": 17.896270833333332,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "熱錢包像店裡的收銀台，一直上線處理充提款，新錢還不斷進來。",
-      "subtitle_text": "熱錢包像店裡的收銀台，一直上線處理充提款，新錢還不斷進來。",
+      "narration_text": "二十四小時比特幣清算四點二四八億美元，其中八成二，全是看空的人。",
+      "subtitle_text": "二十四小時比特幣清算四點二四八億美元，其中八成二，全是看空的人。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 15.4429375,
-      "end_seconds": 20.4066875,
+      "start_seconds": 17.896270833333332,
+      "end_seconds": 23.366875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "後來進來的三百九十萬美元幾乎全被拿走，佔總損失約六成。",
-      "subtitle_text": "後來進來的三百九十萬美元幾乎全被拿走，佔總損失約六成。",
+      "narration_text": "空單約三點五億、多單約零點七五億，這次被抬走的，主要是空方。",
+      "subtitle_text": "空單約三點五億、多單約零點七五億，這次被抬走的，主要是空方。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 20.4066875,
-      "end_seconds": 24.972145833333332,
+      "start_seconds": 23.366875,
+      "end_seconds": 28.47597916666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -91,12 +91,12 @@
     },
     {
       "scene": "s6",
-      "narration_text": "二十二筆一萬美元以上大額入金全被偷，十二筆一分鐘內消失，收銀台沒人顧，貓都想報警。",
-      "subtitle_text": "二十二筆一萬美元以上大額入金全被偷，十二筆一分鐘內消失，收銀台沒人顧，貓都想報警。",
+      "narration_text": "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
+      "subtitle_text": "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 24.972145833333332,
-      "end_seconds": 33.12733333333333,
+      "start_seconds": 28.47597916666667,
+      "end_seconds": 35.241687500000005,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "公開警報二十八分鐘後才出現，之後八十八分鐘又被拿走二百五十萬美元。",
-      "subtitle_text": "公開警報二十八分鐘後才出現，之後八十八分鐘又被拿走二百五十萬美元。",
+      "narration_text": "全加密市場二十四小時清算約七點七七億美元，近七成八也是空單。",
+      "subtitle_text": "全加密市場二十四小時清算約七點七七億美元，近七成八也是空單。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 33.12733333333333,
-      "end_seconds": 38.75414583333333,
+      "start_seconds": 35.241687500000005,
+      "end_seconds": 40.51627083333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -125,12 +125,12 @@
     },
     {
       "scene": "s8",
-      "narration_text": "被偷的二十九顆比特幣，佔它十二月十日公布儲備的百分之四十三。",
-      "subtitle_text": "被偷的二十九顆比特幣，佔它十二月十日公布儲備的百分之四十三。",
+      "narration_text": "以太幣也清算約一點八五億美元，槓桿開在哪裡，風險就跟到哪裡。",
+      "subtitle_text": "以太幣也清算約一點八五億美元，槓桿開在哪裡，風險就跟到哪裡。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 38.75414583333333,
-      "end_seconds": 43.513437499999995,
+      "start_seconds": 40.51627083333334,
+      "end_seconds": 45.53783333333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -142,12 +142,12 @@
     },
     {
       "scene": "s9",
-      "narration_text": "有儲備證明不代表熱錢包安全，報告是十九天前，錢包今天還在上線。",
-      "subtitle_text": "有儲備證明不代表熱錢包安全，報告是十九天前，錢包今天還在上線。",
+      "narration_text": "分析指出五萬一千美元是關鍵阻力，能不能站穩，要看現貨買盤跟不跟。",
+      "subtitle_text": "分析指出五萬一千美元是關鍵阻力，能不能站穩，要看現貨買盤跟不跟。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 43.513437499999995,
-      "end_seconds": 48.909208333333325,
+      "start_seconds": 45.53783333333334,
+      "end_seconds": 50.86783333333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -159,12 +159,12 @@
     },
     {
       "scene": "s10",
-      "narration_text": "平台後續暫停存取與提款，能不能賠、為什麼入金沒停，還沒有答案。",
-      "subtitle_text": "平台後續暫停存取與提款，能不能賠、為什麼入金沒停，還沒有答案。",
+      "narration_text": "如果你是現貨長期持有者，今天不用動作，急漲急跌，都跟你的錢包保持距離。",
+      "subtitle_text": "如果你是現貨長期持有者，今天不用動作，急漲急跌，都跟你的錢包保持距離。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 48.909208333333325,
-      "end_seconds": 54.32156249999999,
+      "start_seconds": 50.86783333333334,
+      "end_seconds": 56.7496875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -176,12 +176,12 @@
     },
     {
       "scene": "s11",
-      "narration_text": "你的交易所出事，先停入金，別往舊地址轉錢，先看官方公告。",
-      "subtitle_text": "你的交易所出事，先停入金，別往舊地址轉錢，先看官方公告。",
+      "narration_text": "開槓桿前先想清楚：價格衝一根，你的保證金撐不撐得住那幾分鐘？",
+      "subtitle_text": "開槓桿前先想清楚：價格衝一根，你的保證金撐不撐得住那幾分鐘？",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 54.32156249999999,
-      "end_seconds": 59.34168749999999,
+      "start_seconds": 56.7496875,
+      "end_seconds": 61.67483333333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -193,12 +193,12 @@
     },
     {
       "scene": "s12",
-      "narration_text": "長期放交易所的錢越少越好，現貨分批、不開槓桿，罐罐別全放同一個收銀台。",
-      "subtitle_text": "長期放交易所的錢越少越好，現貨分批、不開槓桿，罐罐別全放同一個收銀台。",
+      "narration_text": "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。",
+      "subtitle_text": "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 59.34168749999999,
-      "end_seconds": 66.77635416666666,
+      "start_seconds": 61.67483333333333,
+      "end_seconds": 68.9590625,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -210,12 +210,12 @@
     },
     {
       "scene": "s13",
-      "narration_text": "記住一句話：交易所被駭，第一件事不是抄底，是先停入金。",
-      "subtitle_text": "記住一句話：交易所被駭，第一件事不是抄底，是先停入金。",
+      "narration_text": "記住一句話：爆倉最痛的不是看錯，是被迫在最高點買回。",
+      "subtitle_text": "記住一句話：爆倉最痛的不是看錯，是被迫在最高點買回。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 66.77635416666666,
-      "end_seconds": 71.49770833333334,
+      "start_seconds": 68.9590625,
+      "end_seconds": 73.36089583333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -227,12 +227,12 @@
     },
     {
       "scene": "s14",
-      "narration_text": "你會把幣長期放交易所嗎？留言點題，訂閱跟上每天兩則加週一週報！",
-      "subtitle_text": "你會把幣長期放交易所嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "narration_text": "你開過槓桿嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你開過槓桿嗎？留言點題，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 71.49770833333334,
-      "end_seconds": 77.268125,
+      "start_seconds": 73.36089583333333,
+      "end_seconds": 78.25595833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -247,58 +247,58 @@
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 65,
       "frame": "frames/t0065.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 75,
       "frame": "frames/t0075.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -308,5 +308,14 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": []
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
 }

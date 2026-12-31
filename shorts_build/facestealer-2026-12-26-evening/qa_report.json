@@ -1,20 +1,20 @@
 {
   "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
-  "duration_sec": 77.27,
+  "duration_sec": 78.26,
   "width": 1080,
   "height": 1920,
   "fps": "30/1",
   "video_codec": "h264 High yuv420p",
   "audio_codec": "aac 48000Hz 2ch",
   "black_segments": 0,
-  "lufs": -14.1,
+  "lufs": -14.0,
   "faststart": true,
   "duration_ok": false,
   "lufs_ok": true,
   "duplicate_assets": 0,
   "template_source": "v4Rr5apHPCE",
   "fps_ok": true,
-  "static_frame_ratio": 0.2348,
+  "static_frame_ratio": 0.2244,
   "static_frame_ratio_max": 0.25,
   "fps_gate_ok": true,
   "fps_gate": {
@@ -23,9 +23,9 @@
     "fps": 30.0,
     "required_fps": 30,
     "fps_ok": true,
-    "static_frame_ratio": 0.2348,
-    "static_frames": 544,
-    "diff_frames": 2317,
+    "static_frame_ratio": 0.2244,
+    "static_frames": 526,
+    "diff_frames": 2344,
     "static_ratio_max": 0.25,
     "static_diff_threshold": 0.05,
     "reference_static_ratio": 0.17,
@@ -33,16 +33,16 @@
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
   },
   "unique_assets": [
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cards.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg"
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/nyse_floor.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cbot_floor.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
   ],
   "unique_sol_assets": [
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cards.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
-    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg"
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/nyse_floor.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cbot_floor.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
   ],
   "vtuber_clips_used": [
     "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
