@@ -6,7 +6,7 @@ Includes:
 - 6-Indicator Historical Bear Bottom Scorecard (2015 / 2018 / 2022 vs Dec 2026)
 - BTC Realized Price & Bitfinex Alpha 8-Day / 90% Drawdown Proof Chart
 - Institutional vs Newly Mined BTC Supply Shock Chart (21Shares 2026)
-- ETH Price vs Fundamentals Extreme Divergence Dashboard (MVRV 0.61 + 44.6M Staked + 74% RWA + Glamsterdam)
+- ETH Price vs Fundamentals Extreme Divergence Dashboard (MVRV 0.61 + 44.21M Staked + 74% RWA + Glamsterdam)
 - 2027-2028 Recovery Timeline & BTC / ETH Target Price Range Roadmap (with clear non-financial-advice disclaimer)
 - Genuine Laomo v2 Desk (explain-grey_mci30.mp4 + stepped TV reveal cards)
 """
@@ -192,12 +192,12 @@ def render_be_historical_scorecard_frame(
     _draw_chart_header(d, kicker, headline, badge, fb, fr)
 
     rows = [
-        ("BTC 距前高回撤", "-84%", "-83%", "-77%", "-63% ~ -67%", "底部區"),
-        ("跌破已實現價格", "已跌破", "已跌破", "已跌破", "$44K–47K < $51K", "已觸發"),
-        ("BTC MVRV Z-Score", "-0.25", "-0.40", "-0.18", "-0.11 ~ -0.16", "低估區"),
-        ("BTC NUPL 情緒", "-0.20 (投降)", "-0.35 (投降)", "-0.19 (投降)", "-0.165 (投降區)", "已投降"),
-        ("恐懼與貪婪指數", "9 (極度恐懼)", "8 (極度恐懼)", "6 (極度恐懼)", "7 ~ 8 (極度恐懼)", "冰點區"),
-        ("ETH MVRV 估值", "—", "0.58", "0.60", "0.61 ~ 0.62", "4年最低"),
+        ("BTC 距前高回撤", "-84%", "-83%", "-77%", "約 -59%", "底部區"),
+        ("跌破已實現價格", "已跌破", "已跌破", "已跌破", "$51.3K > 成本線", "已站回"),
+        ("BTC MVRV Z-Score", "-0.25", "-0.40", "-0.18", "+0.02 ~ +0.058", "已轉正"),
+        ("BTC NUPL 情緒", "-0.20 (投降)", "-0.35 (投降)", "-0.19 (投降)", "已轉正", "已轉正"),
+        ("恐懼與貪婪指數", "9 (極度恐懼)", "8 (極度恐懼)", "6 (極度恐懼)", "19 (極度恐懼)", "還冷"),
+        ("ETH MVRV 估值", "—", "0.58", "0.60", "0.834", "仍低於1"),
     ]
 
     cols_x = [68, 420, 675, 930, 1190, 1635]
@@ -246,7 +246,7 @@ def render_be_historical_scorecard_frame(
     if sp > 0.05:
         d.rounded_rectangle([64, 830, W - 64, 886], radius=12, fill=(22, 54, 42), outline=EMERALD, width=2)
         f_sum = _font(fb, 26)
-        stxt = "結論：6 大長線指標全數進入歷史熊市底部冷區（綜合週期分數僅 8 分｜Reserve Risk 第 0 百分位）"
+        stxt = "結論：三顆翻正、三顆還冷（恐懼指數19｜週期分數7-12）"
         d.text((90, 844), stxt, font=f_sum, fill=EMERALD)
 
     return img
@@ -278,7 +278,7 @@ def render_be_realized_price_bars_frame(
         ("2015 熊市大底", 91.0, "隨後盤整築底，啟動 2016–2017 主升段", CYAN),
         ("2018 熊市大底", 89.0, "投降賣壓集中釋放，4–5 個月後站回成本線", CYAN),
         ("2022 熊市大底", 90.0, "FTX 清洗後完成築底，隔年啟動大復甦", CYAN),
-        ("2026 年 12 月 (現在)", 90.0, "已跌破 $50,985–$54,092 成本線，進入黃金吸籌區", EMERALD),
+        ("2026 年 12 月 (現在)", 90.0, "已站回 $49,312–$49,548 成本線，差距仍薄", EMERALD),
     ]
 
     for i, (lbl, pct, desc, col) in enumerate(bars):
@@ -301,9 +301,9 @@ def render_be_realized_price_bars_frame(
 
     levels = [
         ("2025/10 歷史前高", 126000, "$126,000", CRIMSON),
-        ("全市場成本 (Realized)", 52500, "$50,985–$54,092", GOLD),
-        ("目前現價區間 (折價)", 46000, "$44,000–$47,000", EMERALD),
-        ("2027 Q1 極端插針風險", 39000, "$36,000–$42,000", CYAN),
+        ("全市場成本 (Realized)", 49430, "$49,312–$49,548", GOLD),
+        ("目前比特幣價格", 51300, "$51,300", EMERALD),
+        ("上一集價格區間", 45500, "$44,000–$47,000", CYAN),
     ]
     p_r = ease_out_quart(max(0.0, min(1.0, (t - 0.35) / 1.0)))
     for i, (lbl, val, vtxt, col) in enumerate(levels):
@@ -394,10 +394,10 @@ def render_be_eth_fundamentals_frame(
     cards = [
         (
             "ETH MVRV 估值冰點",
-            0.61,
+            0.834,
             "",
             " (4年最低)",
-            "遠低於全市場成本 $2,187 與質押成本 $2,720\n歷史上跌破 0.68 後皆緊接強勢反彈",
+            "低於1代表以太幣持有人整體仍在帳面虧損\n比特幣帳面已轉正，以太幣落後一步",
             GOLD,
             True,
         ),
@@ -406,7 +406,7 @@ def render_be_eth_fundamentals_frame(
             4460,
             "",
             " 萬顆 ETH",
-            "高達 36.5% 流通供給被長期質押鎖定\n持幣地址數年增 22.2%，達 2.13 億個",
+            "高達 約36% 流通供給被長期質押鎖定\n持幣地址數年增 22.2%，達 2.13 億個",
             EMERALD,
             False,
         ),
