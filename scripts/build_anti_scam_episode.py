@@ -203,6 +203,9 @@ def pick_bg_clips(n, kw=("phone","office","city")):
             if not base.exists(): continue
             for p in sorted(base.glob("*.mp4")):
                 aid = p.stem
+                # 語意不合的幣圈奇幻素材不用於防詐背景（礦機/ETH水晶/比喻動畫）
+                if aid.startswith(("eth_", "metaphor_")) or aid == "asic_miner":
+                    continue
                 if aid in recent or aid in seen: continue
                 if p.stat().st_size <= 200_000: continue
                 seen.add(aid); picked.append((aid, p))
@@ -657,7 +660,7 @@ def main():
     review_p = EP_DIR/"review.json"
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
-        assert review["self_score"] >= 90, "自評未達90不得公開"
+        assert review["self_score"] >= 95, "自評未達95不得公開"
         assert review.get("version") == state.get("version"), "review版本與成品不符，擋公開"
         # 字幕閘門（Mo 2026-12-25；2026-12-29 早上審計補洞）：翻
         # public 與公開上傳同標準，主片/Shorts 各自須字幕證據通過
@@ -736,6 +739,21 @@ def main():
                if _grok_mode else
                sum(1 for l in ep["lines"] if l["visual"] != "host") + 1)
     bgs = pick_bg_clips(need_bg, tuple(ep.get("bg_keywords",["phone","office","city"])))
+    _photos = sorted((ROOT/"assets/scene_library/photos").glob("*.jpg"))
+    _photo_i = 0
+    while len(bgs) < need_bg and _photo_i < len(_photos):
+        # 證據/步驟幕背景壓暗模糊：用真實場景照片墊底（台北/晶片/銀行），
+        # 不用空漸層；照片只作模糊背景，前景卡片動畫承載資訊。
+        _ph = _photos[_photo_i]; _photo_i += 1
+        gid = f"photo_bg_{_ph.stem}"; gp = OUT/f"{gid}.mp4"
+        if gid in [b[0] for b in bgs]:
+            continue
+        if not gp.exists():
+            run(["ffmpeg","-y","-loop","1","-i",str(_ph),
+                 "-vf","scale=1920:1080:force_original_aspect_ratio=increase,"
+                       "crop=1920:1080,fps=30,format=yuv420p",
+                 "-t","20","-c:v","libx264","-preset","veryfast",str(gp)])
+        bgs.append((gid, gp))
     while len(bgs) < need_bg:  # 動態漸層補位，唯一素材id
         gid = f"anti_scam_gradient_{len(bgs)}"; gp = OUT/f"{gid}.mp4"
         if not gp.exists():
@@ -745,14 +763,30 @@ def main():
                  str(gp)])
         bgs.append((gid, gp))
     scenes, times, bg_i, material_ids = [], [], 0, []
-    _real_bgs = [b for b in bgs if not b[0].startswith("anti_scam_gradient")]
-    _grad_bgs = [b for b in bgs if b[0].startswith("anti_scam_gradient")]
+    _real_bgs = [b for b in bgs if not b[0].startswith(("anti_scam_gradient", "photo_bg_"))]
+    _grad_bgs = [b for b in bgs if b[0].startswith(("anti_scam_gradient", "photo_bg_"))]
     _bg_queue = {"real": list(_real_bgs), "grad": list(_grad_bgs)}
-    def _next_bg(kind):
-        # GROK 版型：真 B-roll 優先給 pip/broll 全幅幕；evidence/steps/
-        # url_compare 背景壓暗模糊，漸層墊底不搶畫面。
-        if kind in ("pip", "broll") and _bg_queue["real"]:
-            return _bg_queue["real"].pop(0)
+    _BG_HINTS = {"phone": ["phone_trading_btc"],
+                 "server": ["server_room"],
+                 "gov": ["us_capitol_dome", "washington_dc_timelapse",
+                         "white_house"],
+                 "city": ["manhattan_aerial", "wall_street_nyse_street"],
+                 "bank": ["federal_reserve_dallas", "nyse_columns",
+                          "wall_street_sign", "broll2_wallstreet"],
+                 "chart": ["ticker_board", "trading_screens_heatmap"],
+                 "vault": ["broll3_vault"],
+                 "shatter": ["broll1_shatter"]}
+    def _next_bg(kind, hint=""):
+        # GROK 版型：真 B-roll 優先給 pip/broll 全幅幕且語意對位
+        # （phone/server/gov/bank...）；evidence/steps/url_compare
+        # 背景壓暗模糊，照片/漸層墊底不搶畫面。
+        if kind in ("pip", "broll"):
+            for want in _BG_HINTS.get(hint, []):
+                for i, b in enumerate(_bg_queue["real"]):
+                    if b[0] == want:
+                        return _bg_queue["real"].pop(i)
+            if _bg_queue["real"]:
+                return _bg_queue["real"].pop(0)
         if _bg_queue["grad"]:
             return _bg_queue["grad"].pop(0)
         if _bg_queue["real"]:
@@ -776,7 +810,7 @@ def main():
     for i,(l,a) in enumerate(zip(ep["lines"], audios)):
         bg = None
         if _grok_mode and l.get("shot") != "host":
-            bg = _next_bg(l.get("shot")); material_ids.append(bg[0])
+            bg = _next_bg(l.get("shot"), l.get("bg_hint", "")); material_ids.append(bg[0])
         elif not _grok_mode and l["visual"] != "host":
             bg = bgs[bg_i]; bg_i += 1; material_ids.append(bg[0])
         if l["visual"] in shots: material_ids.append(f"shot_{ep['topic_key']}_{l['visual']}_v{rebuild.get('version',1)}")
@@ -855,7 +889,7 @@ def main():
         "shorts_related_video_is_main":True,
         "shorts_description_first_line_is_main_link":True,
         "playlist":"防詐騙宣導","hosts":["以太喵","比特汪"],
-        "cta_count":3,"self_score":90,
+        "cta_count":3,"self_score":rebuild.get("self_score",0),
         "impersonated_subjects":ep.get("impersonated_subjects",[]),
         "thumbnail":{"width":1280,"height":720,"dark_background":True,
             "label":{"text":"防詐騙宣導","position":"top_left","color":"yellow"},
@@ -895,7 +929,7 @@ def main():
     _qa = check_dual_host_qa(ep["lines"])
     _fl = check_script_fluency(ep["lines"], verdict=ep["one_line_verdict"])
     print("dual_host_qa", _qa); print("script_fluency", _fl)
-    quality_evidence = {"self_score":rebuild.get("self_score",90),
+    quality_evidence = {"self_score":rebuild.get("self_score",0),
         "dual_host_qa":_qa, "script_fluency":_fl,
         "layout_mode":ep.get("layout_mode","card_theme"),
         "layout_theme":THEME["name"],
@@ -955,7 +989,7 @@ def main():
     if rebuild.get("publish_after_build"):
         # 換版維持公開（Mo 已同意提前公開測試）：品質閘門已過才翻公開，
         # 新版公開後才刪舊版，觀眾端不出現空窗。
-        assert rebuild.get("self_score", 0) >= 90, "自評未達90不得直接公開"
+        assert rebuild.get("self_score", 0) >= 95, "自評未達95不得直接公開"
         for vid in [main_id, shorts_id]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
@@ -974,7 +1008,7 @@ def main():
     state = {"version":rebuild.get("version",1),"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"published":published,
-        "self_score":rebuild.get("self_score",90),
+        "self_score":rebuild.get("self_score",0),
         "quality_evidence":quality_evidence,
         "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
     if pinned:

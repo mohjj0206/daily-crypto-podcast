@@ -169,9 +169,12 @@ def render_host(clip, out, dur, speaker, kicker="", headline=""):
         pill(d, 54, 106, kicker, font(30), (7, 17, 28, 215),
              (254, 240, 138, 255), outline=(250, 204, 21, 200))
     if headline:
-        d.text((56, 176), headline, font=font(40),
-               fill=(255, 255, 255, 255), stroke_width=3,
-               stroke_fill=(0, 0, 0, 220))
+        _hw = text_w(d, headline, font(44)) + 48
+        d.rounded_rectangle([54, 168, 54 + _hw, 168 + 72], radius=16,
+                            fill=(7, 17, 28, 220),
+                            outline=(250, 204, 21, 220), width=3)
+        d.text((78, 182), headline, font=font(44),
+               fill=(255, 255, 255, 255))
     ovp = Path(out).with_suffix(".ov.png"); ov.save(ovp)
     track = Path(out).with_suffix(".host.mp4")
     _host_segment(clip, track, dur)
@@ -398,7 +401,7 @@ def render_steps(bg, out, dur, kicker, title, steps, cols=1):
         dd = ImageDraw.Draw(ov)
         if cols == 1:
             y0 = 290
-            bh = min(110, int((845 - y0) / n) - 14)
+            bh = min(150, int((845 - y0) / n) - 14)
             for k, st in enumerate(steps):
                 if t < 0.3 + k * max(0.6, (dur - 1.2) / n):
                     continue
@@ -414,12 +417,12 @@ def render_steps(bg, out, dur, kicker, title, steps, cols=1):
                         fill=(15, 23, 42, 255))
                 head, _, sub = st.partition("|")
                 dd.text((236, y + (bh - 52) / 2 if not sub else y + 8),
-                        head, font=font(42), fill=(255, 255, 255, 255))
+                        head, font=font(48), fill=(255, 255, 255, 255))
                 if sub:
-                    dd.text((236, y + 58), sub, font=font(30),
+                    dd.text((236, y + 72), sub, font=font(34),
                             fill=(186, 230, 253, 255))
         else:
-            cw, bh = 860, 200
+            cw, bh = 860, 235
             for k, st in enumerate(steps):
                 if t < 0.3 + k * max(0.6, (dur - 1.2) / n):
                     continue
