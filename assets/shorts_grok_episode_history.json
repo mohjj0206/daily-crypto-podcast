@@ -116,5 +116,45 @@
       "二十二筆一萬美元以上大額入金全被偷，十二筆一分鐘內消失，收銀台沒人顧，貓都想報警。",
       "長期放交易所的錢越少越好，現貨分批、不開槓桿，罐罐別全放同一個收銀台。"
     ]
+  },
+  {
+    "label": "facestealer-2026-12-26-evening",
+    "title": "開空單被抬走？BTC衝51,629，空單爆3.5億",
+    "visuals": [
+      "paradox_split",
+      "doubt_card",
+      "etf_bars",
+      "paradox_split",
+      "etf_bars",
+      "doubt_card",
+      "risks_panel",
+      "alpenglow_speed",
+      "paradox_split",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "doubt_card",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "tick",
+      "impact",
+      "warn",
+      "warn",
+      "impact",
+      "whoosh",
+      "chime",
+      "chime",
+      "warn",
+      "chime",
+      "impact",
+      "ding"
+    ],
+    "gag_texts": [
+      "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
+      "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。"
+    ]
   }
 ]
