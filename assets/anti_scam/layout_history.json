@@ -1,10 +1,38 @@
 [
- {"episode":"cathay_2026-12-28","theme":"navy_left"},
- {"episode":"fake_bitget_wallet_redo_2026-12-29","theme":"navy_left"},
- {"episode":"fake_investment_redo_2026-12-29","theme":"navy_left"},
- {"episode":"cht_points_redo_2026-12-30","theme":"navy_left"},
- {"episode":"line_fake_verify_redo_2026-12-30","theme":"navy_left"},
- {"episode":"line_tax_zip_2026-12-30","theme":"navy_left"},
- {"episode":"taipower_bill_redo_2026-12-30","theme":"navy_left"},
- {"episode":"imessage_fake_charge_2026-12-31","theme":"navy_left"}
+ {
+  "episode": "cathay_2026-12-28",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "fake_bitget_wallet_redo_2026-12-29",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "fake_investment_redo_2026-12-29",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "cht_points_redo_2026-12-30",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "line_fake_verify_redo_2026-12-30",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "line_tax_zip_2026-12-30",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "taipower_bill_redo_2026-12-30",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "imessage_fake_charge_2026-12-31",
+  "theme": "navy_left"
+ },
+ {
+  "episode": "mydata_leak_2026-12-31",
+  "theme": "teal_right"
+ }
 ]
