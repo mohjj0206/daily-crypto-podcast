@@ -221,3 +221,10 @@
 - Mo 聽底部訊號片指出播報稿重複贅詞、不通順（如「我們不喊單」反覆出現、口號念太多次）。
 - 製片前劇本自己檢查 2-3 遍：查重複（口號/片語/整句，判別句全片至多3次）、查贅詞（填充詞、同句重字）、查通順（過長句、連接詞堆疊）。
 - 程式閘門：scripts/narration_rules.py SCRIPT_FLUENCY_RULE＋check_script_fluency，builder 渲染前 fail-closed 擋下重寫；quality_gate 證據必含 script_fluency，缺項擋公開。
+
+## 14. 比特幣底部訊號每週追蹤系列定調（Mo 2026-12-31 17:30 CST）
+- 每週一集（週四排程 btc-bottom-signal-weekly），架構與首集呼應：6大底部訊號逐顆對當下數據、訊號全亮當時價格 vs 本集價格與漲勢對照、短期拉回/反轉訊號分析（底部訊號減少可能是價格往上，不能只看底部）。
+- 語句前後通順、邏輯連貫、不重複不贅詞；製片前劇本內部順過 2–3 遍，過 check_script_fluency 才渲染。
+- 不要一直講「不喊單」：風險提醒結尾簡短一次即可，不反覆強調；量力分批、自己學習自己觀察只簡短帶。
+- 不預測價格：不給目標價、不猜會漲到哪；只從客觀數據分析目前漲勢或跌勢，給客觀判斷（訊號兌現、趨勢方向、拉回風險）。
+- 程式閘門：scripts/narration_rules.py BOTTOM_SERIES_RULE＋check_bottom_series_tone（免責詞全片各至多1次、預測價格語句命中擋），bottom_long builder 渲染前 fail-closed。

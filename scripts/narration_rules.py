@@ -642,3 +642,44 @@ def check_script_fluency(text, *, verdict=""):
     reasons = p1 + p2 + p3
     return {"ok": not reasons, "reasons": reasons,
             "reason": "；".join(reasons), "passes": passes}
+
+# ── 底部訊號系列定調（Mo 2026-12-31 17:30 CST）──────────────────
+# 語句通順不重複、內部順2-3遍（check_script_fluency 把關）；
+# 不要一直講「不喊單」——風險提醒結尾簡短一次即可；
+# 不預測價格（不給目標價、不猜漲到哪），只從客觀數據分析
+# 目前漲勢/跌勢，給客觀判斷。違反 fail-closed 擋渲染重寫。
+BOTTOM_SERIES_RULE = (
+    "底部訊號系列定調（Mo 2026-12-31）：語句通順、邏輯連貫、"
+    "不重複不贅詞，製片前內部順2-3遍；不一直講不喊單，"
+    "風險提醒結尾簡短一次；不預測價格、不給目標價，只用"
+    "客觀數據分析目前漲跌趨勢與訊號兌現，給客觀判斷。"
+)
+# 免責/口號詞上限：全片各至多1次（結尾一次），超過即重複贅詞
+_BOTTOM_DISCLAIMER_MAX = {"不喊單": 1, "非投資建議": 1, "不是投資建議": 1,
+                          "量力而為": 1, "自己學習自己觀察": 1}
+# 預測價格語句：命中即擋（描述已發生漲跌不在此列）
+_PRICE_PREDICTION_PATTERNS = (
+    r"目標價", r"會漲到", r"會跌到", r"漲到\s*\d", r"跌到\s*\d",
+    r"上看\s*\d", r"下看\s*\d", r"預測.{0,6}價格", r"保證.{0,4}漲",
+    r"必漲", r"一定會漲", r"一定會跌", r"下一站\s*\d",
+)
+
+def check_bottom_series_tone(text):
+    """底部系列定調檢查：免責不重複＋不預測價格。回傳 ok/reasons。"""
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    for word, limit in _BOTTOM_DISCLAIMER_MAX.items():
+        n = body.count(word)
+        if n > limit:
+            reasons.append(f"「{word}」出現{n}次（上限{limit}次，"
+                           "不要一直講，結尾簡短一次即可）")
+    for pat in _PRICE_PREDICTION_PATTERNS:
+        m = re.search(pat, body)
+        if m:
+            reasons.append(f"預測價格語句「{m.group(0)}」：本系列不預測"
+                           "價格，只客觀分析目前漲跌趨勢")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}

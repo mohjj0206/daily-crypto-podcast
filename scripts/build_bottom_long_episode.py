@@ -527,6 +527,15 @@ def main():
         print(f"script_fluency {_label}:", _flu["ok"], _flu["reasons"])
         if not _flu["ok"]:
             raise RuntimeError(f"劇本通順自檢擋下（{_label}）：{_flu['reason']}")
+    # 底部系列定調閘門（Mo 2026-12-31 17:30）：不一直講不喊單、
+    # 不預測價格，只客觀數據分析漲跌；違反擋渲染重寫。
+    from scripts.narration_rules import check_bottom_series_tone
+    for _label, _lines in (("主片", ep.get("lines") or []),
+                           ("Shorts", ep.get("shorts_lines") or [])):
+        _tone = check_bottom_series_tone(_lines)
+        print(f"bottom_series_tone {_label}:", _tone["ok"], _tone["reasons"])
+        if not _tone["ok"]:
+            raise RuntimeError(f"底部系列定調擋下（{_label}）：{_tone['reason']}")
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
