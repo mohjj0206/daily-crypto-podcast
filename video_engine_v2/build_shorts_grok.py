@@ -353,6 +353,16 @@ def validate_episode(ep: dict[str, Any], *,
                if invalid_gag_beats else "")
             + "擋在燒 TTS/渲染之前重寫劇本")
     if production and len(beats) >= 6:
+        # 開頭不鋪陳閘門（Mo 2026-12-31）：前2 beat 直接情境/衝突、
+        # 標題承諾立刻兌現，鋪陳擋在燒 TTS/渲染之前重寫。
+        from scripts.narration_rules import check_opening_no_preamble
+        _opening_text = "".join(
+            str(b.get("tts") or b.get("display") or "")
+            for b in beats[:2] if isinstance(b, dict))
+        _opening = check_opening_no_preamble(
+            _opening_text, ep.get("title", ""), is_shorts=True)
+        if not _opening["ok"]:
+            raise ValueError("開頭不鋪陳閘門（shorts）：" + _opening["reason"])
         _history = history if history is not None else load_shorts_history()
         _hist_reasons = episode_history_reasons(beats, gag_texts, _history)
         if _hist_reasons:
