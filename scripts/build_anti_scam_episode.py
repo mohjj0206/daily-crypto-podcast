@@ -739,7 +739,18 @@ def main():
                if _grok_mode else
                sum(1 for l in ep["lines"] if l["visual"] != "host") + 1)
     bgs = pick_bg_clips(need_bg, tuple(ep.get("bg_keywords",["phone","office","city"])))
-    _photos = sorted((ROOT/"assets/scene_library/photos").glob("*.jpg"))
+    # 照片背景白名單：只用建築/城市/晶片，禁用人物臉與幣圖（Vitalik/
+    # Powell/Saylor 當防詐背景語意錯誤，2027-01-01 逐幕檢查抓到）
+    _photo_ok = {"taipei_101_skyline", "semiconductor_wafer",
+                 "bank_of_england", "european_central_bank",
+                 "federal_reserve_eccles_building",
+                 "goldman_sachs_200_west_street", "hong_kong_skyline",
+                 "nasdaq_marketsite", "nyse_building",
+                 "sec_headquarters", "us_capitol_building",
+                 "us_treasury_building"}
+    _photos = [q for q in sorted(
+        (ROOT/"assets/scene_library/photos").glob("*.jpg"))
+        if q.stem in _photo_ok]
     _photo_i = 0
     while len(bgs) < need_bg and _photo_i < len(_photos):
         # 證據/步驟幕背景壓暗模糊：用真實場景照片墊底（台北/晶片/銀行），

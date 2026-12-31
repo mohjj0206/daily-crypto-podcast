@@ -1,10 +1,12 @@
 {
- "version": 4,
+ "version": 5,
  "mode": "build_unlisted",
  "self_score": 95,
  "delete_ids": [
   "gkbkXQpLOjw",
-  "FC_992V5MBs"
+  "FC_992V5MBs",
+  "2QFH2If9Ze0",
+  "Xs3ZJ7J7Skw"
  ],
  "note": "MyData v4 GROK evidence大變化重做（Mo判teal_right<60；95門檻迭代：語意B-roll/照片背景/步驟填滿），刪舊unlisted，unlisted先給Mo看"
 }

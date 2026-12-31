@@ -514,7 +514,7 @@ def render_url_compare(bg, out, dur, data, kicker="真假網址對照",
     ovp = Path(out).with_suffix(".urlcmp.png"); ov.save(ovp)
     run(["ffmpeg", "-y", "-v", "error"] + bg_input(bg)
         + ["-loop", "1", "-i", str(ovp), "-filter_complex",
-           bg_filter(dark=0.32, blur=6)
+           bg_filter(dark=0.48, blur=6)
            + ";[bgv][1:v]overlay=0:0:shortest=1,format=yuv420p[v]",
            "-map", "[v]", "-t", f"{dur:.3f}"] + ENC + [str(out)])
     return out
