@@ -352,11 +352,18 @@ def thumbnail(ep, shots):
     fx,fy,fw,fh=842,56,382,608
     raw=EP_DIR/"shots"/ep["shots"][ep.get("thumbnail_shot","shot1")]["file"]
     shot=Image.open(raw if raw.exists() else shots[ep.get("thumbnail_shot","shot1")]).convert("RGB")
-    scale=max(fw/shot.width,fh/shot.height)
-    shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
-    fxr=float(ep.get("thumbnail_focus_x",0.5))
-    cx=min(max(int(shot.width*fxr)-fw//2,0),max(shot.width-fw,0))
-    shot=shot.crop((cx,(shot.height-fh)//2,cx+fw,(shot.height-fh)//2+fh))
+    if shot.width > shot.height * 1.5:
+        # 寬幅元素截圖完整置入手機框（白底），不裁切文字
+        scale=fw/shot.width
+        shot=shot.resize((fw,int(shot.height*scale)))
+        canvas=Image.new("RGB",(fw,fh),(255,255,255))
+        canvas.paste(shot,(0,(fh-shot.height)//2)); shot=canvas
+    else:
+        scale=max(fw/shot.width,fh/shot.height)
+        shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
+        fxr=float(ep.get("thumbnail_focus_x",0.5))
+        cx=min(max(int(shot.width*fxr)-fw//2,0),max(shot.width-fw,0))
+        shot=shot.crop((cx,(shot.height-fh)//2,cx+fw,(shot.height-fh)//2+fh))
     mask=Image.new("L",(fw,fh),0); ImageDraw.Draw(mask).rounded_rectangle([0,0,fw,fh],36,fill=255)
     im.paste(shot,(fx,fy),mask)
     d.rounded_rectangle([fx,fy,fx+fw,fy+fh],36,outline=(230,30,40),width=10)
