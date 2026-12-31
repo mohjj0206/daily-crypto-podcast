@@ -56,12 +56,12 @@ def capture_page(url, text, out):
                 print("capture element miss", text, e)
         if not done:
             page.screenshot(path=str(out))
+        browser.close()
     # 白邊 padding：紅框留白閘門需要框邊不壓字
     from PIL import Image as _Im
     _im = _Im.open(out).convert("RGB")
     _pad = _Im.new("RGB", (_im.width + 48, _im.height + 48), (255, 255, 255))
     _pad.paste(_im, (24, 24)); _pad.save(out)
-        browser.close()
     print("captured", url, out)
 SHOTS = {}
 def run(cmd, **kw):
