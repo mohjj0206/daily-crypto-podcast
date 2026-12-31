@@ -1,0 +1,207 @@
+{
+ "duration_seconds": 73.1,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.76,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 5,
+   "narration_text": "結果2026年最後一天，連5萬都守得超驚險！",
+   "subtitle_text": "結果2026年最後一天，連5萬都守得超驚險！",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 5,
+   "end_seconds": 20,
+   "narration_text": "先確認數字！根據HTX行情，BTC全年跌43.59%，最低殺到40,888，ETH跌46.12%，年終剩1,609左右",
+   "subtitle_text": "先確認數字！根據HTX行情，BTC全年跌43.59%，最低殺到40,888，ETH跌46.12%，年終剩1,609左右",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 20,
+   "end_seconds": 35,
+   "narration_text": "高盛點出三大引擎熄火，基差撤退、財庫溢價歸零、礦工賣幣轉型AI，加上所安被盜63億、ETF單月流出62億與量子恐慌",
+   "subtitle_text": "高盛點出三大引擎熄火，基差撤退、財庫溢價歸零、礦工賣幣轉型AI，加上所安被盜63億、ETF單月流出62億與量子恐慌",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 4,
+   "start_seconds": 35,
+   "end_seconds": 40,
+   "narration_text": "那今天怎麼又拉回5萬附近？不是都怕量子電腦嗎？",
+   "subtitle_text": "那今天怎麼又拉回5萬附近？不是都怕量子電腦嗎？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 5,
+   "start_seconds": 40,
+   "end_seconds": 50,
+   "narration_text": "公鑰暴露佔比從35.9%降到27.1%，已實現價約49,400，25天有24天低於成本線",
+   "subtitle_text": "公鑰暴露佔比從35.9%降到27.1%，已實現價約49,400，25天有24天低於成本線",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 6,
+   "start_seconds": 50,
+   "end_seconds": 55,
+   "narration_text": "所以2027能直接起飛？華爾街自己都吵翻了耶！",
+   "subtitle_text": "所以2027能直接起飛？華爾街自己都吵翻了耶！",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 7,
+   "start_seconds": 55,
+   "end_seconds": 68,
+   "narration_text": "目標價從25K喊到150K，築底恐怕還要幾個月，短期風暴不等於故事結束，關鍵看Fed政策與升級落地",
+   "subtitle_text": "目標價從25K喊到150K，築底恐怕還要幾個月，短期風暴不等於故事結束，關鍵看Fed政策與升級落地",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  },
+  {
+   "scene": 8,
+   "start_seconds": 68,
+   "end_seconds": 73.1,
+   "narration_text": "非投資建議，追蹤看更多硬核數據！訂閱加開啟小鈴鐺",
+   "subtitle_text": "非投資建議，追蹤看更多硬核數據！訂閱加開啟小鈴鐺",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.8,
+    0.95,
+    0.88
+   ],
+   "font_size_px": 54,
+   "line_count": 2,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 0,
+   "frame": "frame_0.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 10,
+   "frame": "frame_10.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 20,
+   "frame": "frame_20.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 30,
+   "frame": "frame_30.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 40,
+   "frame": "frame_40.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 50,
+   "frame": "frame_50.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 60,
+   "frame": "frame_60.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 70,
+   "frame": "frame_70.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}
