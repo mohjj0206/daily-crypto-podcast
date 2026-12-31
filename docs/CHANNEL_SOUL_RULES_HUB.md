@@ -233,3 +233,10 @@
 - Mo 聽底部訊號重做版指出：以太喵/比特汪只是把一份稿兩個人分開念，沒有角色分工。下一集起調整。
 - 分工定版：比特汪站觀眾視角提問/質疑/追問（「等一下，這樣是不是…？」），以太喵用數據回答/判讀，提問者再追問或吐槽收束；以太喵也可反問比特汪，兩人都要問、都要答。鬥嘴笑話在問答裡自然發生，不另貼標籤充數。
 - 程式閘門：scripts/narration_rules.py DUAL_HOST_QA_RULE＋check_dual_host_qa——問答組數（長片至少 max(4, 幕數/8) 組、Shorts 至少1組）、回答接住問題 ≥70%（回應詞/數據/同題詞）、兩人各提問 ≥2 次、追問鏈 ≥2 處、同一人連念 ≤3 幕（Shorts ≤2）、出聲各 ≥25%。bottom_long builder 渲染前 fail-closed 擋下重寫；quality_gate 雙主持線證據必含 dual_host_qa，缺項擋公開。
+
+## 16. 底部訊號週四定版：版型、六燈、播放清單、B-roll對位（Mo 2026-12-31 20:14 CST）
+- 每週四做一集（排程 btc-bottom-signal-weekly 週四16:33），不得漏週；版型一律參考 GROK 原集 X3KWi-UJkCU 與 2026-12-31 修正版 1Wh4d43bCW0（grokbot build_btc_eth_2027_bottom.py＋btc_eth_2027_visuals.py：全幅B-roll、雙主持同框、CHAPTER章節卡、scorecard/成本線/ETH圖表、fps30），照抄版型只更新數據與播報，不得自創版型。
+- 六燈組成固定：BTC回撤、BTC已實現價格（成本線）、BTC MVRV Z、BTC NUPL、恐懼指數、ETH MVRV；不得以週期分數/Cycle投降區取代任一燈。每集逐燈講還亮/已熄與當日最新數字（標日期與BTC/ETH/比特幣ETF主體、ETF用淨額），對照圖六列齊全分色，不得全綠誤讀全亮；不稱「舊片」，改「上一集/上次觀察」。
+- 播放清單固定「比特幣技術分析」：上一集 X3KWi-UJkCU 與 1Wh4d43bCW0 同清單，之後每集公開後立即加入同一清單並驗證（builder playlist_add 預設此清單、不得以 add_playlist=false 跳過）；Shorts不入長片清單。
+- B-roll素材配合播報內容更換（Mo 2026-12-31）：每一幕B-roll必須對應該幕旁白講的主題/物件/情緒逐幕挑選並宣告 broll_query（具體關鍵詞，如恐懼指數幕用恐慌/市場下跌畫面、成本線幕用帳本/成本畫面、ETF幕用資金流入畫面），播報換主題素材就換；禁止全片共用一組泛用關鍵詞（phone/office/city）輪播、禁止與旁白無關的素材湊數、同素材不重複。逐幕證據列素材與對應旁白句。
+- 程式閘門：scripts/narration_rules.py BOTTOM_SIX_SIGNALS＋check_bottom_six_signals（六燈齊全、禁用替代燈、禁稱舊片、須講明亮幾顆）＋check_bottom_broll_match（broll幕逐幕宣告具體broll_query、泛用詞擋、同query重複擋），bottom_long builder 渲染前 fail-closed。

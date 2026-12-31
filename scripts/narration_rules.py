@@ -684,6 +684,63 @@ def check_bottom_series_tone(text):
     return {"ok": not reasons, "reasons": reasons,
             "reason": "；".join(reasons)}
 
+
+# ── 底部六燈定版＋B-roll對位（Mo 2026-12-31 20:14 CST）────────
+BOTTOM_PLAYLIST_TITLE = "比特幣技術分析"
+BOTTOM_LAYOUT_REFERENCE = ("X3KWi-UJkCU", "1Wh4d43bCW0")  # GROK原集＋修正版
+BOTTOM_SIX_SIGNALS = ("BTC回撤", "BTC成本線", "BTC MVRV Z",
+                      "BTC NUPL", "恐懼指數", "ETH MVRV")
+_SIGNAL_ALIASES = {
+    "BTC回撤": ("回撤", "跌幅", "離高點"),
+    "BTC成本線": ("成本線", "已實現價格", "Realized Price"),
+    "BTC MVRV Z": ("MVRV Z", "MVRV-Z"),
+    "BTC NUPL": ("NUPL",),
+    "恐懼指數": ("恐懼指數", "恐懼貪婪", "Fear"),
+    "ETH MVRV": ("ETH MVRV", "以太幣 MVRV", "以太 MVRV"),
+}
+_BANNED_SIGNAL_SUBSTITUTES = ("週期分數", "Cycle投降", "投降區")
+_GENERIC_BROLL = {"phone", "office", "city", "crypto", "bitcoin",
+                  "money", "chart", "generic", "stock"}
+
+def check_bottom_six_signals(text):
+    """六燈齊全/禁替代燈/禁稱舊片/須講明亮幾顆。"""
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    for sig, aliases in _SIGNAL_ALIASES.items():
+        if not any(a in body for a in aliases):
+            reasons.append(f"六燈缺「{sig}」：組成固定不得更換")
+    for bad in _BANNED_SIGNAL_SUBSTITUTES:
+        if bad in body:
+            reasons.append(f"禁用替代燈「{bad}」：六燈組成固定")
+    if "舊片" in body:
+        reasons.append("不稱「舊片」，改「上一集/上次觀察」")
+    if not re.search(r"(六顆|六燈|6顆|6/6|3/6|亮\s*[0-9一二三四五六]\s*顆)", body):
+        reasons.append("須講明六燈現在亮幾顆（還亮/已熄）")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}
+
+def check_bottom_broll_match(lines):
+    """B-roll配合播報逐幕更換：broll幕須宣告具體broll_query。"""
+    reasons, seen = [], {}
+    for i, l in enumerate(lines or []):
+        if not isinstance(l, dict) or l.get("visual") != "broll":
+            continue
+        q = str(l.get("broll_query") or l.get("broll_keywords") or "").strip()
+        if not q:
+            reasons.append(f"第{i+1}幕broll未宣告broll_query：素材須配合該幕播報逐幕挑選")
+            continue
+        words = {w.strip().lower() for w in re.split(r"[,/\s]+", q) if w.strip()}
+        if words and words <= _GENERIC_BROLL:
+            reasons.append(f"第{i+1}幕broll_query「{q}」太泛用：須對應該幕旁白主題")
+        if q in seen:
+            reasons.append(f"第{i+1}幕broll_query與第{seen[q]+1}幕重複「{q}」：播報換主題素材就換")
+        seen[q] = i
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}
+
 # ── 雙主持一問一答分工（Mo 2026-12-31 18:10 CST）────────────────
 # Mo 聽底部訊號重做版指出：以太喵/比特汪目前只是把一份稿兩個人
 # 分開念，沒有角色分工。定版：比特汪站觀眾視角提問/質疑/追問

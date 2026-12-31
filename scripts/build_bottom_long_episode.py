@@ -370,7 +370,7 @@ def upload(yt, path, title, desc, tags, thumb=None):
             media_body=MediaFileUpload(str(thumb))).execute()
     return vid
 
-def playlist_add(yt, vid, title="幣圈深度"):
+def playlist_add(yt, vid, title="比特幣技術分析"):
     pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()
     pid = next((p["id"] for p in pls.get("items",[])
                 if p["snippet"]["title"]==title), None)
@@ -555,6 +555,18 @@ def main():
         print(f"bottom_series_tone {_label}:", _tone["ok"], _tone["reasons"])
         if not _tone["ok"]:
             raise RuntimeError(f"底部系列定調擋下（{_label}）：{_tone['reason']}")
+    # 底部六燈＋B-roll對位閘門（Mo 2026-12-31 20:14）：六燈組成
+    # 固定、禁替代燈/舊片；B-roll逐幕配合播報更換，泛用輪播擋。
+    from scripts.narration_rules import (check_bottom_six_signals,
+        check_bottom_broll_match)
+    _six = check_bottom_six_signals(ep.get("lines") or [])
+    print("bottom_six_signals:", _six["ok"], _six["reasons"])
+    if not _six["ok"]:
+        raise RuntimeError(f"底部六燈定版擋下：{_six['reason']}")
+    _br = check_bottom_broll_match(ep.get("lines") or [])
+    print("bottom_broll_match:", _br["ok"], _br["reasons"][:5])
+    if not _br["ok"]:
+        raise RuntimeError(f"B-roll對位擋下：{_br['reason']}")
     # 雙主持一問一答閘門（Mo 2026-12-31 18:10）：比特汪觀眾視角
     # 提問/追問、以太喵數據回答；分稿念（無問答/連念/答非所問）擋渲染。
     from scripts.narration_rules import check_dual_host_qa
@@ -663,7 +675,7 @@ def main():
     yt = yt_client()
     main_id = upload(yt, main_mp4, ep["title"], ep["description"],
                      ep["tags"], thumb)
-    pid = playlist_add(yt, main_id, ep.get("series","幣圈深度")) if ep.get("add_playlist", False) else None
+    pid = playlist_add(yt, main_id, "比特幣技術分析")  # Mo 2026-12-31固定清單，不得跳過
     s_desc = f"https://www.youtube.com/watch?v={main_id}\n" + ep.get("shorts_desc","")
     shorts_id = upload(yt, shorts_mp4, ep.get("shorts_title", ep["title"]+" #Shorts"),
         s_desc, ep["tags"])
