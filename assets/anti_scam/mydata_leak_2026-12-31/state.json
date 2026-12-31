@@ -1,0 +1,68 @@
+{
+ "version": 2,
+ "main_id": "vmvownP-5Hg",
+ "shorts_id": "qFy9jPvQoJM",
+ "playlist_id": "PLTFQHi7GlqG4",
+ "duration_sec": 594.816,
+ "shorts_duration_sec": 16.523,
+ "azure_chars_new": 2912,
+ "published": false,
+ "self_score": 90,
+ "quality_evidence": {
+  "self_score": 90,
+  "dual_host_qa": {
+   "ok": true,
+   "reasons": [],
+   "reason": "",
+   "stats": {
+    "lines": 53,
+    "qa_pairs": 15,
+    "followups": 7,
+    "max_run": 3,
+    "cat_share": 0.49
+   }
+  },
+  "script_fluency": {
+   "ok": true,
+   "reasons": [],
+   "reason": "",
+   "passes": {
+    "repeat": [],
+    "filler": [],
+    "fluency": []
+   }
+  },
+  "monetization_authenticity": {
+   "original_script": true,
+   "real_screenshots": 3,
+   "hosts": [
+    "以太喵",
+    "比特汪"
+   ]
+  },
+  "line": "anti_scam",
+  "red_box_misaligned": 0,
+  "checks": {
+   "fact": true,
+   "claim_picture": true,
+   "subtitle": true,
+   "audio_stereo": true,
+   "voice": true,
+   "speech_rate": true,
+   "thumbnail": true,
+   "joke_cta": true,
+   "material": true,
+   "no_internal_terms": true,
+   "audience_fit": true,
+   "memory_point": true,
+   "red_box_alignment": true,
+   "opening_no_preamble": true,
+   "thumbnail_bottom_bar": true,
+   "dual_host_qa": true,
+   "script_fluency": true,
+   "monetization_authenticity": true
+  },
+  "note": "紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"
+ },
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片"
+}
