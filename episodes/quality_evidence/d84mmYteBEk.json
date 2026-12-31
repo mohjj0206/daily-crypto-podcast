@@ -1,0 +1,21 @@
+{
+ "self_score": 90,
+ "line": "anti_scam",
+ "red_box_misaligned": 0,
+ "checks": {
+  "fact": true,
+  "claim_picture": true,
+  "subtitle": true,
+  "audio_stereo": true,
+  "voice": true,
+  "speech_rate": true,
+  "thumbnail": true,
+  "joke_cta": true,
+  "material": true,
+  "no_internal_terms": true,
+  "audience_fit": true,
+  "memory_point": true,
+  "red_box_alignment": true,
+  "opening_no_preamble": true
+ }
+}
