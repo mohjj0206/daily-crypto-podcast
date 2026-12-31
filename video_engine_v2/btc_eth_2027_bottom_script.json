@@ -6,7 +6,7 @@
   {
    "id": "b01",
    "speaker": "dog",
-   "emotion": "serious",
+   "emotion": "excited",
    "kicker": "恐懼19，BTC站回成本線",
    "headline": "恐懼19，BTC站回成本線",
    "right_badge": "12月31日更新",
@@ -78,7 +78,7 @@
   {
    "id": "b07",
    "speaker": "dog",
-   "emotion": "roast",
+   "emotion": "excited",
    "kicker": "罐罐也漲了嗎？",
    "headline": "罐罐也漲了嗎？",
    "right_badge": "12月31日更新",
@@ -208,7 +208,7 @@
   {
    "id": "b18",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "投降區的讀法",
    "headline": "投降區的讀法",
    "right_badge": "12月31日更新",
@@ -312,7 +312,7 @@
   {
    "id": "b27",
    "speaker": "dog",
-   "emotion": "roast",
+   "emotion": "excited",
    "kicker": "情緒賴床？",
    "headline": "情緒賴床？",
    "right_badge": "12月31日更新",
@@ -373,7 +373,7 @@
   {
    "id": "b32",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "這一顆還不穩",
    "headline": "這一顆還不穩",
    "right_badge": "12月31日更新",
@@ -480,7 +480,7 @@
   {
    "id": "b41",
    "speaker": "dog",
-   "emotion": "roast",
+   "emotion": "excited",
    "kicker": "三顆燈換色？",
    "headline": "三顆燈換色？",
    "right_badge": "12月31日更新",
@@ -561,7 +561,7 @@
   {
    "id": "b48",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "風險沒消失",
    "headline": "風險沒消失",
    "right_badge": "12月31日更新",
@@ -685,7 +685,7 @@
   {
    "id": "b59",
    "speaker": "dog",
-   "emotion": "roast",
+   "emotion": "excited",
    "kicker": "鎖進櫃子的罐罐？",
    "headline": "鎖進櫃子的罐罐？",
    "right_badge": "12月31日更新",
@@ -790,7 +790,7 @@
   {
    "id": "b68",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "毛額不是淨額",
    "headline": "毛額不是淨額",
    "right_badge": "12月31日更新",
@@ -894,7 +894,7 @@
   {
    "id": "b77",
    "speaker": "dog",
-   "emotion": "roast",
+   "emotion": "excited",
    "kicker": "比特幣不怕冷？",
    "headline": "比特幣不怕冷？",
    "right_badge": "12月31日更新",
@@ -1025,7 +1025,7 @@
   {
    "id": "b88",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "先分批，不恐慌",
    "headline": "先分批，不恐慌",
    "right_badge": "12月31日更新",
@@ -1145,7 +1145,7 @@
   {
    "id": "b98",
    "speaker": "cat",
-   "emotion": "warn",
+   "emotion": "serious",
    "kicker": "槓桿風險",
    "headline": "槓桿風險",
    "right_badge": "12月31日更新",
