@@ -515,6 +515,21 @@ def main():
         print("PUBLISHED", state); return
     if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
+    # 開頭不鋪陳閘門（Mo 2026-12-31）：新製集渲染前查主片/Shorts
+    # 第一句情境/衝突＋標題承諾兌現；已製成待翻公開集不回溯擋。
+    from scripts.narration_rules import check_opening_no_preamble
+    for _label, _lines, _title, _shorts in (
+            ("主片", ep.get("lines") or [], ep.get("title", ""), False),
+            ("Shorts", ep.get("shorts_lines") or [],
+             ep.get("shorts_title", ""), True)):
+        if _lines:
+            _opening_text = "".join(
+                str(_l.get("text") or "") for _l in _lines[:2])
+            _opening = check_opening_no_preamble(
+                _opening_text, _title, is_shorts=_shorts)
+            if not _opening["ok"]:
+                raise RuntimeError(
+                    f"開頭不鋪陳閘門（防詐{_label}）：" + _opening["reason"])
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
