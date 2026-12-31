@@ -1,0 +1,697 @@
+{
+ "series": "幣圈深度",
+ "topic_key": "btc_bottom_signals_redo_v2_20261231",
+ "category": "market_signals",
+ "title": "6大底部訊號重對一次：BTC站回成本線，恐懼19還沒退",
+ "core_message": "底部往上，訊號正在兌現",
+ "one_line_verdict": "底部往上，訊號正在兌現",
+ "description": "恐懼指數19，市場還在極度恐懼，比特幣價格卻站回成本線之上。6大底部訊號逐顆更新到2026-12-31：比特幣回撤仍深、恐懼指數19、週期分數7-12；比特幣成本線約49,312-49,548美元，比特幣價格約51,300美元；比特幣MVRV Z約0.02-0.058、比特幣NUPL由負轉正。以太幣價格約1,647美元、以太幣MVRV 0.834、以太幣質押約4,421萬顆約36%。比特幣ETF在12月30日淨流入約5,320萬美元，全年累計淨流出約73-75億美元。\n\n立場：今日漲勢印證當初底部觀察，市場正離開最深投降狀態；邊界風險仍在（恐懼指數19、比特幣成本差距薄、比特幣ETF全年淨流出）。有興趣分批進場，現貨、紀律、只用閒錢。客觀數據分析，非投資建議，量力而為，自己學習自己觀察。\n\n資料來源（2026-12-31查證，區間為不同來源算法差異）：比特幣價格Finnhub 2026-12-31；恐懼指數Alternative.me；以太幣MVRV CoinMetrics 12月30日；比特幣ETF流量SoSoValue/Farside口徑。圖表為自製圖表，已標示主體、來源與日期。\n\n#比特幣 #BTC #以太幣 #恐懼指數 #MVRV",
+ "tags": [
+  "比特幣",
+  "BTC",
+  "以太幣",
+  "恐懼指數",
+  "MVRV",
+  "NUPL",
+  "Realized Price",
+  "比特幣ETF"
+ ],
+ "dedupe_keywords": [
+  "6大底部訊號重對一次"
+ ],
+ "shorts_headline": "恐懼19，BTC站回成本線",
+ "shorts_title": "6大底部訊號重對一次：恐懼19，BTC成本線翻正 #Shorts",
+ "shorts_desc": "恐懼指數19還是極度恐懼，比特幣卻站回成本線，比特幣MVRV Z與NUPL由負轉正。底部往上，訊號正在兌現。完整逐顆對照看主片。\n#比特幣 #BTC #Shorts",
+ "thumbnail_lines": [
+  "6大訊號重對一次",
+  "BTC站回成本線",
+  "恐懼指數19"
+ ],
+ "thumbnail_pill": "底部往上，訊號兌現",
+ "thumbnail_label": "幣圈深度",
+ "thumbnail_shot": "shot4",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": false,
+ "bg_keywords": [
+  "bitcoin",
+  "crypto",
+  "chart",
+  "city",
+  "office"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "shot1_old_vs_now.png",
+   "kind": "self_made_chart",
+   "source": "自製圖表，2026-12-31查證公開資料（Alternative.me恐懼指數、CoinMetrics等）",
+   "boxes": [],
+   "masks": []
+  },
+  "shot2": {
+   "file": "shot2_cost_line.png",
+   "kind": "self_made_chart",
+   "source": "自製圖表，BTC價格Finnhub 2026-12-31約51,300美元，BTC Realized Price約49,312-49,548公開鏈上資料區間",
+   "boxes": [],
+   "masks": []
+  },
+  "shot3": {
+   "file": "shot3_eth_etf.png",
+   "kind": "self_made_chart",
+   "source": "自製圖表，ETH價格約1,647美元、ETH MVRV 0.834（CoinMetrics 12/30）、ETH質押44.21M約36%；比特幣ETF 12/30淨流入5,320萬美元、全年淨流出約73-75億美元（SoSoValue/Farside口徑）",
+   "boxes": [],
+   "masks": []
+  },
+  "shot4": {
+   "file": "shot4_thumb.png",
+   "kind": "self_made_chart",
+   "source": "自製縮圖圖表，2026-12-31查證公開資料",
+   "boxes": [],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "Finnhub BTC價格 2026-12-31 約51,300美元",
+   "url": ""
+  },
+  {
+   "name": "Alternative.me恐懼指數19",
+   "url": ""
+  },
+  {
+   "name": "CoinMetrics ETH MVRV 0.834（12/30）",
+   "url": ""
+  },
+  {
+   "name": "比特幣ETF 12/30淨流入5,320萬美元、全年淨流出約73-75億美元",
+   "url": ""
+  }
+ ],
+ "lines": [
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "bignum",
+   "headline": "恐懼19，BTC站回成本線",
+   "text": "恐懼指數19，市場還在極度恐懼，比特幣價格卻站回成本線之上。上一集6大底部訊號全亮，今天逐顆重對，看哪幾顆還亮。",
+   "big_number": "19",
+   "big_label": "恐懼指數（全市場），25以下極度恐懼"
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "先把價格講清楚",
+   "text": "先把兩個價格分開講。比特幣約51,300美元，單日漲約5.4%。以太幣約1,647美元，漲約4.5%。兩個都反彈，情緒卻還很冷，這個落差就是今天要解釋的重點。"
+  },
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "shot1",
+   "headline": "舊片與今天對照",
+   "text": "這張自製圖表是對照表。左邊是舊片讀數，右邊是12月31日。接下來照順序看，先看還冷的三顆，再看已經翻正的三顆，最後才談以太幣與資金流向。"
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "第一顆 BTC回撤",
+   "text": "第一顆看比特幣回撤。舊片時比特幣價格在44,000到47,000美元，離高點很遠。現在比特幣回到51,300美元附近，跌幅收窄，位置仍然偏低。"
+  },
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "罐罐也跌深了",
+   "text": "比特汪的罐罐存量也跌深了，櫃子裡只剩三罐。"
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "那是被你吃掉",
+   "text": "那是被你吃掉，跟市場回撤沒關係。[[鬥嘴]]"
+  },
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "bignum",
+   "headline": "第二顆 恐懼指數19",
+   "text": "第二顆是恐懼指數，這是全加密市場的情緒，不是單一幣種。舊片只有7到8，今天19，25以下都算極度恐懼。",
+   "big_number": "19",
+   "big_label": "恐懼指數舊片7-8，今天19"
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "情緒還沒追價",
+   "text": "指數19代表多數人還在害怕，追價的人不多。對長期持有的人來說，市場還沒熱起來。訂閱幣圈報報，訊號有變化我們就回來重對。"
+  },
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "第三顆 週期分數",
+   "text": "第三顆是週期綜合分數，滿分100。舊片8分，今天不同算法落在7到12分，仍在投降區。多數指標一起趴著，代表冷意還沒散。"
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "低分不是買賣訊號",
+   "text": "提醒一句，週期分數低，只說明位置冷，不說明明天漲跌。投降區可能停留很久，我們把它當觀察工具，不當買賣依據，也不拿它猜日期。"
+  },
+  {
+   "section": "cold",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "還冷的三顆",
+   "text": "還冷的三顆整理在這裡。比特幣回撤仍深，恐懼指數19，週期分數7到12。三顆指向同一件事，情緒與位置都還沒回暖。",
+   "compare": [
+    [
+     "還冷著",
+     [
+      "BTC回撤仍深",
+      "恐懼指數19",
+      "週期7-12"
+     ]
+    ],
+    [
+     "讀法",
+     [
+      "冷不等於最低",
+      "投降區會磨人",
+      "先看轉向證據"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "cold",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "冷要看轉向",
+   "text": "冷本身不是結論，重點是冷的狀態有沒有開始鬆動。下一段三顆，正是鬆動的證據，而且三顆都跟比特幣帳面狀態有關。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "翻正的三顆",
+   "text": "翻正的三顆是比特幣成本線、比特幣MVRV Z、比特幣NUPL。舊片三顆都在負的那邊，今天三顆都回到正的那邊。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "timeline",
+   "headline": "轉向順序",
+   "text": "轉向通常有順序。比特幣價格先反彈，站回成本線，帳面盈虧跟著轉正。市場情緒往往最後才變，所以恐懼指數還停在19。",
+   "steps": [
+    "BTC價格反彈",
+    "站回成本線",
+    "帳面盈虧轉正",
+    "情緒最後跟上"
+   ]
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "情緒賴床",
+   "text": "情緒像冬天賴床的貓，鬧鐘響了還縮在棉被裡。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "棉被是成本線",
+   "text": "你的棉被就是成本線，掀開要靠毅力。[[鬥嘴]]"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "shot2",
+   "headline": "BTC成本線圖表",
+   "text": "這張自製圖表只看比特幣。比特幣價格約51,300美元，全市場平均成本約49,312到49,548美元，價格高於成本。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "成本線的意義",
+   "text": "成本線可以理解成全市場平均買入價。比特幣價格高於它，代表整體持有人從帳面虧損回到小幅獲利，恐慌賣壓暫時減輕，這是帳面狀態改變，不是情緒已經回暖。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "差距還薄",
+   "text": "不過比特幣價格只比成本線高一點，差距很薄。比特幣只要回檔幾個百分點，就會再貼近成本線，所以這一顆還不穩。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "bignum",
+   "headline": "BTC MVRV Z轉正",
+   "text": "再看比特幣MVRV Z。它衡量比特幣市值偏離成本的程度，舊片是負0.11到負0.16，今天約正0.02到正0.058。",
+   "big_number": "+0.02~0.058",
+   "big_label": "BTC MVRV Z由負轉正，仍貼近0"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "貼近0的讀法",
+   "text": "比特幣MVRV Z貼近0，意思是市場不算極端便宜，也完全不熱。舊片的負值很罕見，今天回到0附近，極端狀態已經過去，但離熱絡還很遠，中間這段路通常最磨人。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "BTC NUPL轉正",
+   "text": "比特幣NUPL看未實現盈虧。舊片是負0.165，今天約正0.014到正3.51%。比特幣持有人整體帳面由虧轉盈，跟前兩顆方向一致。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "翻正整理",
+   "text": "三顆翻正放在一起看。比特幣站回成本線，比特幣MVRV Z轉正，比特幣NUPL轉正。方向一致，不是單一指標跳動。",
+   "compare": [
+    [
+     "已翻正",
+     [
+      "BTC站回成本線",
+      "BTC MVRV Z轉正",
+      "BTC NUPL轉正"
+     ]
+    ],
+    [
+     "保留意見",
+     [
+      "成本差距薄",
+      "讀數貼近0",
+      "回測仍可能"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "三顆燈換色",
+   "text": "三顆燈一起換色，像聖誕樹終於通電。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "你家燈會漏電",
+   "text": "你家那串會漏電，先修好再來比喻。[[鬥嘴]]"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "反方看法",
+   "text": "反方看法也合理。比特幣成本差距這麼薄，一次回檔就可能跌回去。恐懼指數19也可能再降，所以翻正不等於趨勢確認。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我們的判斷",
+   "text": "我們的判斷只根據已發生的數據。比特幣三顆帳面訊號翻正，加上今天漲勢，顯示市場正離開最深的投降狀態。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "verdict",
+   "headline": "記住這一句",
+   "text": "記住這一句。底部往上，訊號正在兌現。翻正的是比特幣帳面狀態，還冷的是市場情緒，兩邊都要一起看。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "邊界風險",
+   "text": "邊界風險也要講。恐懼指數還在19，比特幣成本差距薄，後面會談的比特幣ETF全年仍是淨流出。這些都還沒消失。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "中段訂閱",
+   "text": "如果這種逐顆對照對你有用，順手訂閱。下一段換以太幣，另外再看比特幣ETF，兩個主體分開講，不混在一起。"
+  },
+  {
+   "section": "flipped",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "下一段三件事",
+   "text": "下一段看三件事。以太幣帳面狀態到哪裡，以太幣質押說明什麼，比特幣ETF的錢是進還是出。",
+   "steps": [
+    "ETH帳面狀態",
+    "ETH質押量",
+    "比特幣ETF流向"
+   ]
+  },
+  {
+   "section": "flipped",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "數字給區間",
+   "text": "先說明數字口徑。不同來源算法略有差異，所以部分讀數給區間。方向一致時，區間已經足夠判讀。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "換以太幣",
+   "text": "現在換以太幣。以太幣價格約1,647美元，今天漲約4.5%。以太幣跟比特幣同步反彈，帳面狀態卻落後一步。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot3",
+   "headline": "ETH與BTC ETF圖表",
+   "text": "這張自製圖表分兩邊。上半部是以太幣價格、MVRV與質押量。下半部是比特幣ETF流向，標題已經分開標明。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "bignum",
+   "headline": "ETH MVRV 0.834",
+   "text": "以太幣MVRV在12月30日是0.834，資料來自CoinMetrics。低於1代表以太幣持有人整體仍在帳面虧損，還沒翻正。",
+   "big_number": "0.834",
+   "big_label": "ETH MVRV低於1，帳面仍虧損"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "ETH落後BTC",
+   "text": "對照來看，比特幣帳面已經轉正，以太幣MVRV還在1以下。龍頭先穩住，其他幣種通常晚一點跟上，這次也是如此。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "ETH質押量",
+   "text": "以太幣質押量約4,421萬顆，占總量約36%。這麼多以太幣鎖在質押裡，顯示長期持有人沒有大規模解鎖離場，籌碼面相對穩定，這點值得記錄。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "鎖進櫃子的罐罐",
+   "text": "質押像把罐罐鎖進櫃子，鑰匙交給別人保管。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "半夜數櫃子",
+   "text": "難怪你半夜起來數櫃子，原來在查庫存。[[鬥嘴]]"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "ETH升級日期",
+   "text": "以太幣下一個升級Glamsterdam，暫定2027年1月26日。暫定就是可能延後，我們只記錄時程，不把升級跟價格綁在一起。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "換比特幣ETF",
+   "text": "以太幣講完，換比特幣ETF。以下ETF數字全部是美國比特幣現貨ETF，跟以太幣無關，請分開聽。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "BTC ETF單日淨流入",
+   "text": "12月30日，比特幣ETF淨流入約5,320萬美元。這個淨額已經扣掉當天流出的基金，不是只加流入的部分。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "BTC ETF全年淨流出",
+   "text": "把時間拉長，比特幣ETF全年累計淨流出約73到75億美元。單日流入是暖意，全年流出代表長線資金還沒回頭。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "BTC ETF冷暖",
+   "text": "比特幣ETF兩個數字都真。12月30日淨流入5,320萬美元，全年淨流出約73到75億美元。差別只在時間尺度。",
+   "compare": [
+    [
+     "單日",
+     [
+      "BTC ETF淨流入",
+      "5,320萬美元",
+      "12月30日"
+     ]
+    ],
+    [
+     "全年",
+     [
+      "BTC ETF淨流出",
+      "約73-75億美元",
+      "累計到12月30日"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "資金態度",
+   "text": "所以機構資金態度還沒真正轉彎。比特幣ETF單日流入值得記錄，要確認轉向，需要連續幾週都維持流入，單日數字只能當線索，不能當結論。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "timeline",
+   "headline": "驗證清單",
+   "text": "接下來驗證四件事。比特幣守不守得住成本線，恐懼指數能不能離開極度恐懼，比特幣ETF能否連續流入，以太幣MVRV能否回到1。",
+   "steps": [
+    "BTC守成本線",
+    "恐懼離開極區",
+    "BTC ETF連續流入",
+    "ETH MVRV回到1"
+   ]
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "改變看法的條件",
+   "text": "什麼情況會改變看法？比特幣重新跌破成本線，MVRV Z與NUPL再轉負，翻正就只是反彈。條件先講好，之後照數據對照。"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "比特幣不怕冷",
+   "text": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。[[冷笑話]]"
+  },
+  {
+   "section": "eth_etf",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "ETH也有對應訊號",
+   "text": "補充一句，六顆燈這一集以比特幣為主體。以太幣也有成本線、MVRV與NUPL，恐懼指數則是全市場共用，下週對照表會加一欄以太幣。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "回到紀律",
+   "text": "訊號看完，回到紀律。我們的態度很簡單，有興趣就分批進場，不用等到情緒熱起來才追。做法只有三個詞，現貨、分批、紀律。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "現貨分批紀律",
+   "text": "現貨是不用槓桿，跌深也不會被清算。分批是把買入拆開，不押單一價格。紀律是照事先定好的規則執行。",
+   "steps": [
+    "現貨不用槓桿",
+    "分批拆開買入",
+    "紀律照規則走"
+   ]
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼現在分批",
+   "text": "為什麼現在分批？比特幣帳面訊號已經翻正，市場情緒還冷。分批讓你現在有部位，之後跌深還有資金，漲上去也不會完全踏空。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "槓桿風險",
+   "text": "槓桿在這種盤面特別危險。恐懼指數19、波動又大，一次急跌就可能被清算。先活下來，才有資格談長期報酬。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "閒錢原則",
+   "text": "進場前先留生活費與緊急預備金。急用的錢放進市場，遇到急跌最容易被迫賣出。用閒錢，紀律才執行得下去，遇到波動時也比較不會臨時改規則。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "觀望與分批",
+   "text": "觀望的人常等到情緒熱了、價格高了才追。分批的人照規則慢慢建立部位，定期回來對訊號。我們選後者。",
+   "compare": [
+    [
+     "一直觀望",
+     [
+      "等情緒回暖",
+      "價格高了才追",
+      "越等越不敢"
+     ]
+    ],
+    [
+     "照紀律分批",
+     [
+      "拆開買入",
+      "只用閒錢現貨",
+      "定期對照訊號"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "全集總結",
+   "text": "總結今天對照。比特幣回撤、恐懼指數、週期分數還冷。比特幣成本線、MVRV Z、NUPL翻正。以太幣MVRV還在1以下。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "ETF總結",
+   "text": "資金面再補一句。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73到75億美元。短線有暖意，長線還沒轉彎。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "verdict",
+   "headline": "最後記住",
+   "text": "最後記住，底部往上、訊號正在兌現。當初的底部觀察，今天逐顆對照，兌現的與還冷的都照實講。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "留言一題",
+   "text": "留言只問一題。有興趣分批進場的你，打算分幾批？不用報金額，分享批數與間隔就好，我們看大家的紀律規劃。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "下週再對照",
+   "text": "下週我們把這張對照表再拿出來，逐顆看變化。訂閱幣圈報報，下一次對照就不會漏掉。數字變了，我們就更新判斷。"
+  },
+  {
+   "section": "discipline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "結尾提醒",
+   "text": "結尾提醒一次。以上是客觀數據分析，非投資建議，量力而為，自己學習自己觀察。我們是幣圈報報，下集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "恐懼指數19還是極度恐懼，比特幣價格卻站回成本線了。"
+  },
+  {
+   "speaker": "dog",
+   "text": "比特幣MVRV Z和NUPL也由負轉正，週期分數還在投降區。"
+  },
+  {
+   "speaker": "cat",
+   "text": "底部往上，訊號正在兌現。有興趣分批進場，逐顆對照在主片，訂閱不漏下一次。"
+  }
+ ],
+ "pinned_comment": "二選一，你站哪邊？A｜底部已到：恐懼指數19、比特幣站回成本線，現在分批佈局。B｜還沒到底：恐懼還沒退，先等更低。留言A或B說說理由。"
+}
