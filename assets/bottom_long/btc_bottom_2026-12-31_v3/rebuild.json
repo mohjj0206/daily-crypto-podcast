@@ -1,5 +1,5 @@
 {
  "version": 1,
  "self_score": 90,
- "publish_after_build": false
+ "publish_after_build": true
 }
