@@ -344,7 +344,7 @@ def thumbnail(ep, shots):
         d.ellipse([48+i*122,578,48+i*122+110,578+110],outline=(255,209,102),width=5)
     # 定版底部（蝦皮/國泰首集，Mo 2026-12-31指正）：雙頭像＋頻道主持名＋黃字內容判別句，不得用紅pill取代
     d.text((320,592),"以太喵 × 比特汪",font=ImageFont.truetype(FONT_B,44),fill=(255,255,255),stroke_width=2,stroke_fill=(0,0,0))
-    pill=ep.get("thumbnail_pill","先別慌，先判別真偽")
+    pill=ep.get("thumbnail_pill","先判別真偽")
     d.text((320,648),pill,font=ImageFont.truetype(FONT_B,40),fill=(255,209,102),stroke_width=2,stroke_fill=(0,0,0))
     out=OUT/"thumbnail.jpg"; im.save(out,quality=92); return out
 
@@ -648,7 +648,11 @@ def main():
             "headline":{"position":"left","high_contrast":True,"min_font_px":76,
                         "text_lines":ep.get("thumbnail_lines",[])},
             "screenshot_phone_frame":{"position":"right","red_border":True,"is_real":True},
-            "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]}}}
+            "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]},
+            "bottom_bar":{"position":"bottom","hosts":["以太喵","比特汪"],
+                "channel_name":"以太喵 × 比特汪",
+                "content_line":ep.get("thumbnail_pill","先判別真偽"),
+                "content_color":"yellow"}}}
     errs = [e for e in validate_episode_plan(plan, [])]
     print("gate errors:", errs)
     assert not errs, errs
@@ -674,7 +678,7 @@ def main():
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
-            "red_box_alignment","opening_no_preamble")},
+            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)

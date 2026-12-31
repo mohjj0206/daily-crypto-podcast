@@ -35,7 +35,7 @@ def test_red_box_misaligned_deducts_50_caps_at_50():
           "checks": dict(FULL, red_box_alignment=False)}
     assert quality_gate_reasons(ev)  # 滿分宣稱也擋下
     ev2 = {"self_score": 95, "line": "anti_scam", "red_box_misaligned": 0,
-           "checks": dict(FULL, red_box_alignment=True)}
+           "checks": dict(FULL, red_box_alignment=True, thumbnail_bottom_bar=True)}
     assert quality_gate_reasons(ev2) == []
     ev3 = {"self_score": 95, "line": "anti_scam", "checks": FULL}
     assert quality_gate_reasons(ev3)  # 防詐缺紅框檢查項 fail-closed

@@ -73,6 +73,10 @@ THUMBNAIL_SPEC = {
                  "text_lines": []},  # 大字原文，須含每一位被冒用主體
     "screenshot_phone_frame": {"position": "right", "red_border": True, "is_real": True},
     "host_avatars": {"position": "bottom_left", "hosts": list(HOSTS)},
+    # Mo 2026-12-31：底部定版雙頭像+頻道主持名+黃字內容行，禁紅pill取代
+    "bottom_bar": {"position": "bottom", "hosts": list(HOSTS),
+                   "channel_name": "以太喵 × 比特汪", "content_line": "先判別真偽",
+                   "content_color": "yellow"},
 }
 
 
@@ -94,7 +98,7 @@ def validate_impersonated_subjects(subjects, headline_lines) -> list:
     return errors
 
 
-def validate_thumbnail(thumb, impersonated_subjects=None) -> list:
+def validate_thumbnail(thumb, impersonated_subjects=None, script_text=None, verdict=None) -> list:
     """縮圖規格閘門：照 GROK 首集格式，參數不符逐項擋下。
 
     impersonated_subjects 給定時（episode 閘門必給）一併核對大字
@@ -123,6 +127,20 @@ def validate_thumbnail(thumb, impersonated_subjects=None) -> list:
     avatars = thumb.get("host_avatars") or {}
     if avatars.get("position") != "bottom_left" or set(avatars.get("hosts") or []) != set(HOSTS):
         errors.append("縮圖左下須以太喵x比特汪雙主持頭像")
+    bar = thumb.get("bottom_bar") or {}
+    if bar.get("position") != "bottom" or set(bar.get("hosts") or []) != set(HOSTS):
+        errors.append("縮圖底部須雙頭像定版（以太喵+比特汪，Mo 2026-12-31）")
+    if "以太喵" not in str(bar.get("channel_name") or "") or "比特汪" not in str(bar.get("channel_name") or ""):
+        errors.append("縮圖底部須頻道主持名「以太喵 × 比特汪」")
+    content = str(bar.get("content_line") or "").strip()
+    if not content:
+        errors.append("縮圖底部須黃字內容行（判別句/第一步），不得缺、不得紅pill取代")
+    if bar.get("content_color") not in (None, "yellow"):
+        errors.append("縮圖底部內容行須黃字定版")
+    if content and script_text is not None:
+        hay = str(script_text or "") + str(verdict or "")
+        if content.replace(" ", "") not in hay.replace(" ", ""):
+            errors.append(f"縮圖底部內容行「{content}」與劇本不一致（劇本未講此句，如查Apple誤寫查銀行）擋下")
     if impersonated_subjects is not None:
         errors.extend(validate_impersonated_subjects(
             impersonated_subjects, head.get("text_lines")))
@@ -374,7 +392,8 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     if not (CTA_RANGE[0] <= cta <= CTA_RANGE[1]):
         errors.append("訂閱/分享提醒須自然出現 2-3 次")
     errors.extend(validate_thumbnail(plan.get("thumbnail"),
-                                     plan.get("impersonated_subjects") or []))
+                                     plan.get("impersonated_subjects") or [],
+                                     script_text=script, verdict=verdict))
     errors.extend(validate_annotations(shots))
     if float(plan.get("self_score") or 0) < MIN_SCORE:
         errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")

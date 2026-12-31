@@ -11,6 +11,7 @@
 缺證據、缺檢查項、分數 <90 一律 fail-closed 擋公開。
 audience_fit＝對照主要觀眾（台灣剛入幣圈、怕被騙、長期持有）選題講法；
 memory_point＝每片一個記憶點（判別句/鬥嘴梗/關鍵數字擇一突出）；
+thumbnail_bottom_bar＝防詐縮圖底部定版（Mo 2026-12-31）：雙頭像+以太喵×比特汪+黃字內容行且與劇本一致，缺/錯擋公開。
 opening_no_preamble＝開頭不鋪陳（Mo 2026-12-31）：第一句情境/衝突、
 標題承諾開頭兌現，scripts.narration_rules.check_opening_no_preamble 通過。
 """
@@ -52,6 +53,8 @@ def quality_gate_reasons(evidence):
     misaligned = evidence.get("red_box_misaligned", 0)
     if checks.get("red_box_alignment") is False:
         misaligned = max(int(misaligned or 0), 1)
+    if evidence.get("line") == "anti_scam" and checks.get("thumbnail_bottom_bar") is not True:
+        reasons.append("防詐品質證據缺縮圖底部定版檢查 thumbnail_bottom_bar（雙頭像+頻道名+內容行與劇本一致）")
     if evidence.get("line") == "anti_scam" and checks.get("red_box_alignment") is not True:
         reasons.append("防詐品質證據缺紅框對位檢查 red_box_alignment（像素閘門+zoom逐框核對）")
     if misaligned:

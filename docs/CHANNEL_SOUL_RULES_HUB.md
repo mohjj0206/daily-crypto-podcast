@@ -211,3 +211,8 @@
 - 第一句直接丟觀眾自己會遇到的情境或衝突數字/判別句，標題與縮圖答應的事在開頭（長片前30秒、Shorts前2句）立刻兌現；品牌片頭不得擋在情境/衝突之前。
 - 禁止「今天要聊什麼／為什麼要聊／先了解一下／先介紹背景／先講定義／歡迎收看」式鋪陳與寒暄；解釋觀念先給情境，定義在情境裡帶出來。
 - 程式閘門：scripts/narration_rules.py OPENING_NO_PREAMBLE_RULE＋check_opening_no_preamble（鋪陳句、第一句情境/衝突、標題承諾兌現三項），各線 builder 渲染前 fail-closed；quality_gate 證據必含 opening_no_preamble。已製成待翻公開集不回溯擋，新製集一律適用。
+
+
+## 縮圖底部定版閘門（Mo 2026-12-31）
+- 防詐縮圖底部：雙頭像＋「以太喵 × 比特汪」＋黃字內容行，禁紅pill取代、不得缺。
+- 內容行須與劇本一致（劇本逐字講到，如先查Apple購買紀錄不得寫自己查銀行），`validate_thumbnail` 渲染前擋、quality_gate `thumbnail_bottom_bar` 缺項擋公開。
