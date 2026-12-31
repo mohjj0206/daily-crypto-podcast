@@ -1,0 +1,64 @@
+{
+ "duration_seconds": 19.489,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.84,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 4.7,
+   "narration_text": "恐懼指數19還是極度恐懼，比特幣卻站回成本線了。",
+   "subtitle_text": "恐懼指數19還是極度恐懼，比特幣卻站回成本線了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 4.7,
+   "end_seconds": 10.1,
+   "narration_text": "MVRV Z和NUPL也由負轉正，但週期分數還在投降區。",
+   "subtitle_text": "MVRV Z和NUPL也由負轉正，但週期分數還在投降區。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 10.1,
+   "end_seconds": 19.5,
+   "narration_text": "底部區往上，訊號兌現中，不要再觀望，有興趣量力分批進場。6大訊號逐顆對照在主片，訂閱不漏下一次。",
+   "subtitle_text": "底部區往上，訊號兌現中，不要再觀望，有興趣量力分批進場。6大訊號逐顆對照在主片，訂閱不漏下一次。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  }
+ ]
+}
