@@ -267,8 +267,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
               f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
               f"[2:v]scale=500:-2[host];"
-              f"[bg][shot]overlay=x={56 if THEME["card_side"]=="left" else 684}:y=124[tmp];"
-              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
+              f"[bg][shot]overlay=x={56 if THEME['card_side']=='left' else 684}:y=124[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else "W-w-36"}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
     else:
@@ -276,8 +276,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
               f"[1:v]scale=1240:698[card];[2:v]scale=500:-2[host];"
-              f"[bg][card]overlay=x={48 if THEME["card_side"]=="left" else 632}:y=118[tmp];"
-              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
+              f"[bg][card]overlay=x={48 if THEME['card_side']=='left' else 632}:y=118[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else "W-w-36"}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
