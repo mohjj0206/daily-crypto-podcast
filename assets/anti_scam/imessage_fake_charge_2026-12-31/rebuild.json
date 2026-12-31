@@ -1,7 +1,10 @@
 {
- "version": 1,
- "mode": "thumbnail_only",
- "note": "Mo 2026-12-31指定同日題 iMessage假扣款，第一人稱重演+真截圖4張10框，unlisted先送Mo確認，勿放review.json",
- "delete_ids": [],
- "video_id": "Gt6ztNrtudI"
+ "version": 2,
+ "mode": "build_unlisted",
+ "self_score": 90,
+ "note": "Mo指正劇本查證順序:第一步查Apple購買紀錄,銀行真有扣款才打;縮圖底部定版+先查Apple購買紀錄;重做取代v1",
+ "delete_ids": [
+  "Gt6ztNrtudI",
+  "YS4BkcPWtyE"
+ ]
 }

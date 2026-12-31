@@ -28,7 +28,7 @@
   "沒買收9萬元扣款",
   "先別加LINE"
  ],
- "thumbnail_pill": "Apple不會叫你加LINE",
+ "thumbnail_pill": "先查Apple購買紀錄",
  "thumbnail_shot": "shot1",
  "thumbnail_focus_x": 0.5,
  "add_playlist": true,
@@ -260,13 +260,13 @@
    "emotion": "explain",
    "visual": "compare",
    "headline": "我把真假攤開來比",
-   "text": "我把真假攤開來比。真的扣款，銀行App查得到，客服在官方App裡。假的，陌生信箱寄來，催我今晚處理，要我加LINE。比完，我的手就不抖了。",
+   "text": "我把真假攤開來比。真的買過，Apple購買紀錄查得到，客服在官方管道。假的，陌生信箱寄來，催我今晚處理，要我加LINE。比完，我的手就不抖了。",
    "compare": [
     [
      "真扣款",
      [
-      "銀行App查得到",
-      "官方App找客服",
+      "Apple購買紀錄查得到",
+      "官方管道找客服",
       "不催你加LINE"
      ]
     ],
@@ -308,7 +308,7 @@
    "emotion": "roast",
    "visual": "host",
    "headline": "我家禮品卡從不自己買",
-   "text": "我家禮品卡最乖，從不半夜自己買自己，還一次三十張。笑歸笑，沒買的東西突然說扣款，先查銀行，不要先找訊息裡的客服。"
+   "text": "我家禮品卡最乖，從不半夜自己買自己，還一次三十張。笑歸笑，沒買的東西突然說扣款，先查Apple購買紀錄，不要先找訊息裡的客服。"
   },
   {
    "section": "red_flags",
@@ -341,8 +341,8 @@
    "speaker": "cat",
    "emotion": "explain",
    "visual": "host",
-   "headline": "我查了銀行，根本沒扣",
-   "text": "我自己打開銀行App查，根本沒有這筆扣款。那一刻我才懂，訊息寫得再詳細，都只是字。錢有沒有動，銀行說了算，訊息說了不算。"
+   "headline": "我查了購買紀錄，根本沒買",
+   "text": "我自己打開Apple購買紀錄查，根本沒有這筆禮品卡。那一刻我才懂，訊息寫得再詳細，都只是字。有沒有買過，購買紀錄說了算，訊息說了不算。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -398,7 +398,7 @@
    "emotion": "roast",
    "visual": "host",
    "headline": "比特汪的罐罐也沒被扣款",
-   "text": "比特汪說他也收到罐罐扣款通知，嚇得抱緊罐罐。我說你先查帳戶，沒扣就刪掉，別加客服LINE。狗都懂先查銀行，人更要懂。"
+   "text": "比特汪說他也收到罐罐扣款通知，嚇得抱緊罐罐。我說你先查Apple購買紀錄，沒買就刪掉，別加客服LINE。狗都懂先查紀錄，人更要懂。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -428,7 +428,7 @@
    "emotion": "explain",
    "visual": "host",
    "headline": "轉給爸媽，先教這一句",
-   "text": "這種訊息最容易嚇到長輩，怕扣款就趕快加客服。請轉給爸媽，先教一句，沒買的扣款通知不要加LINE，先打電話問家人，或查銀行App。"
+   "text": "這種訊息最容易嚇到長輩，怕扣款就趕快加客服。請轉給爸媽，先教一句，沒買的扣款通知不要加LINE，先打電話問家人，或查Apple購買紀錄。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -444,10 +444,10 @@
    "emotion": "explain",
    "visual": "steps",
    "headline": "我那晚實際做的三步",
-   "text": "那晚我實際做了三步。停，手機放下，不加LINE。查，自己開銀行App看有沒有扣款。問，不確定就撥一六五。查完根本沒扣，我才敢去睡覺。",
+   "text": "那晚我實際做了三步。停，手機放下，不加LINE。查，自己開Apple購買紀錄看有沒有買過。問，不確定就撥一六五。查完根本沒買，我才敢去睡覺。真有陌生扣款才打卡片背面電話問銀行。",
    "steps": [
     "停：不加LINE",
-    "查：銀行App看扣款",
+    "查：Apple購買紀錄",
     "問：撥165確認"
    ]
   },
@@ -457,7 +457,7 @@
    "emotion": "explain",
    "visual": "host",
    "headline": "查證的路，我自己走",
-   "text": "我記住一個原則，查證的路要自己走。訊息給的LINE、訊息給的電話，都是對方設計好的路。我自己開的銀行App、自己撥的一六五，才是真的。"
+   "text": "我記住一個原則，查證的路要自己走。訊息給的LINE、訊息給的電話，都是對方設計好的路。我自己開的Apple購買紀錄、自己撥的一六五，才是真的。"
   },
   {
    "section": "verify_and_protect",
@@ -473,12 +473,12 @@
    "emotion": "explain",
    "visual": "compare",
    "headline": "我查完的真假總整理",
-   "text": "我查完總整理。真扣款，銀行App查得到、官方管道處理、不催加LINE。假通知，陌生信箱、限今晚、加LINE取消。對照完，不用猜。",
+   "text": "我查完總整理。真購買，Apple購買紀錄查得到、官方管道處理、不催加LINE。假通知，陌生信箱、限今晚、加LINE取消。對照完，不用猜。",
    "compare": [
     [
      "真扣款",
      [
-      "銀行App查得到",
+      "Apple購買紀錄查得到",
       "官方管道處理",
       "不催加LINE"
      ]
@@ -543,8 +543,8 @@
    "speaker": "dog",
    "emotion": "explain",
    "visual": "host",
-   "headline": "陪爸媽查一次銀行App",
-   "text": "看到長輩收到這種訊息，先不要笑他，陪他一起查銀行App，確認沒扣款，再一起刪掉訊息。陪查一次，下次他就知道先停下來問人。"
+   "headline": "陪爸媽查一次購買紀錄",
+   "text": "看到長輩收到這種訊息，先不要笑他，陪他一起查Apple購買紀錄，確認沒買過，再一起刪掉訊息。陪查一次，下次他就知道先停下來問人。"
   },
   {
    "section": "verify_and_protect",
