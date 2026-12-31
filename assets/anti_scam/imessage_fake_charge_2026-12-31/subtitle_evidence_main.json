@@ -1,0 +1,1167 @@
+{
+ "duration_seconds": 599.275,
+ "frame_width": 1920,
+ "frame_height": 1080,
+ "reserved_zone": [
+  0.02,
+  0.84,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 15.0,
+   "narration_text": "晚上十點十二分，我剛躺下，手機震了一下。螢幕跳出一則訊息，Apple ID安全通知，說我買了9萬元禮品卡。我的心跳先快了一拍，我根本沒買，錢是不是已經被扣走了？",
+   "subtitle_text": "晚上十點十二分，我剛躺下，手機震了一下。螢幕跳出一則訊息，Apple ID安全通知，說我買了9萬元禮品卡。我的心跳先快了一拍，我根本沒買，錢是不是已經被扣走了？",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 15.0,
+   "end_seconds": 28.4,
+   "narration_text": "我點開那則訊息，眼睛只看到9萬元、待確認、限今晚處理。我的拇指已經停在那個LINE連結上方，腦子全是信用卡被盜刷的畫面。差一秒，我就加下去了。",
+   "subtitle_text": "我點開那則訊息，眼睛只看到9萬元、待確認、限今晚處理。我的拇指已經停在那個LINE連結上方，腦子全是信用卡被盜刷的畫面。差一秒，我就加下去了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 28.4,
+   "end_seconds": 42.3,
+   "narration_text": "先停一下。剛剛那一分鐘，是我們用綜合查證案例改編重演的，不是誰的真實故事。但那種慌是真的。收到詐騙不用慌，先判別真偽再行動，這一集我陪你走完那一秒。",
+   "subtitle_text": "先停一下。剛剛那一分鐘，是我們用綜合查證案例改編重演的，不是誰的真實故事。但那種慌是真的。收到詐騙不用慌，先判別真偽再行動，這一集我陪你走完那一秒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 4,
+   "start_seconds": 42.3,
+   "end_seconds": 56.6,
+   "narration_text": "我問自己，我為什麼差點信了？因為它寫得太像真的，訂單日期、禮品卡張數、金額，一樣不少。我怕的不是那九萬元，是帳號被盜、卡被刷爆。詐騙要的是我慌的那三秒。",
+   "subtitle_text": "我問自己，我為什麼差點信了？因為它寫得太像真的，訂單日期、禮品卡張數、金額，一樣不少。我怕的不是那九萬元，是帳號被盜、卡被刷爆。詐騙要的是我慌的那三秒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 5,
+   "start_seconds": 56.6,
+   "end_seconds": 68.4,
+   "narration_text": "所以我先記住這一句。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚救我的，是手指停住的那一秒。",
+   "subtitle_text": "所以我先記住這一句。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚救我的，是手指停住的那一秒。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 6,
+   "start_seconds": 68.4,
+   "end_seconds": 81.7,
+   "narration_text": "我把真假攤開來比。真的買過，Apple購買紀錄查得到，客服在官方管道。假的，陌生信箱寄來，催我今晚處理，要我加LINE。比完，我的手就不抖了。",
+   "subtitle_text": "我把真假攤開來比。真的買過，Apple購買紀錄查得到，客服在官方管道。假的，陌生信箱寄來，催我今晚處理，要我加LINE。比完，我的手就不抖了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 7,
+   "start_seconds": 81.7,
+   "end_seconds": 95.7,
+   "narration_text": "我查到刑事局十二月二十九日公告，這波假扣款訊息十二月中起平均每天報案逾五十件，冒用Apple最多，近日擴及全支付。原來不是只有我收到，是整批人在收。",
+   "subtitle_text": "我查到刑事局十二月二十九日公告，這波假扣款訊息十二月中起平均每天報案逾五十件，冒用Apple最多，近日擴及全支付。原來不是只有我收到，是整批人在收。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 8,
+   "start_seconds": 95.7,
+   "end_seconds": 109.6,
+   "narration_text": "回頭看，我差點踩四個坑。第一，被九萬元嚇到。第二，想加假客服LINE。第三，差點照指示操作網銀。第四，差點把錢轉出去取消交易。這四步走完，錢就沒了。",
+   "subtitle_text": "回頭看，我差點踩四個坑。第一，被九萬元嚇到。第二，想加假客服LINE。第三，差點照指示操作網銀。第四，差點把錢轉出去取消交易。這四步走完，錢就沒了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 9,
+   "start_seconds": 109.6,
+   "end_seconds": 121.4,
+   "narration_text": "我家禮品卡最乖，從不半夜自己買自己，還一次三十張。笑歸笑，沒買的東西突然說扣款，先查Apple購買紀錄，不要先找訊息裡的客服。",
+   "subtitle_text": "我家禮品卡最乖，從不半夜自己買自己，還一次三十張。笑歸笑，沒買的東西突然說扣款，先查Apple購買紀錄，不要先找訊息裡的客服。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 10,
+   "start_seconds": 121.4,
+   "end_seconds": 134.2,
+   "narration_text": "這跟你的荷包直接有關。假通知要的不是那筆假扣款，是你照指示轉出去的真錢，還有你的金融卡。接下來，我把我那晚看到的畫面，一張一張攤給你看。",
+   "subtitle_text": "這跟你的荷包直接有關。假通知要的不是那筆假扣款，是你照指示轉出去的真錢，還有你的金融卡。接下來，我把我那晚看到的畫面，一張一張攤給你看。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 11,
+   "start_seconds": 134.2,
+   "end_seconds": 152.0,
+   "narration_text": "這是中央社十二月二十一日刊出的真實擷圖。紅框一，寄件是陌生iCloud信箱，不是Apple。紅框二，金額九萬元。紅框三，要我加支援中心LINE。我當時想，加了就能取消吧，這正是它要我這樣想。",
+   "subtitle_text": "這是中央社十二月二十一日刊出的真實擷圖。紅框一，寄件是陌生iCloud信箱，不是Apple。紅框二，金額九萬元。紅框三，要我加支援中心LINE。我當時想，加了就能取消吧，這正是它要我這樣想。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 12,
+   "start_seconds": 152.0,
+   "end_seconds": 165.2,
+   "narration_text": "九萬元大到讓人手抖，但刑事局提醒，收到扣款通知不代表真的發生交易。它要的不是九萬元，是你加LINE之後照指示轉的錢。金額越大，你的手指越快。",
+   "subtitle_text": "九萬元大到讓人手抖，但刑事局提醒，收到扣款通知不代表真的發生交易。它要的不是九萬元，是你加LINE之後照指示轉的錢。金額越大，你的手指越快。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 13,
+   "start_seconds": 165.2,
+   "end_seconds": 177.8,
+   "narration_text": "我自己打開Apple購買紀錄查，根本沒有這筆禮品卡。那一刻我才懂，訊息寫得再詳細，都只是字。有沒有買過，購買紀錄說了算，訊息說了不算。",
+   "subtitle_text": "我自己打開Apple購買紀錄查，根本沒有這筆禮品卡。那一刻我才懂，訊息寫得再詳細，都只是字。有沒有買過，購買紀錄說了算，訊息說了不算。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 14,
+   "start_seconds": 177.8,
+   "end_seconds": 191.7,
+   "narration_text": "過幾天，又來一則假冒全支付。紅框一還是陌生信箱，紅框二交易金額三萬元海外交易，紅框三全支付客服LINE。換品牌不換手法，都是要你加LINE取消交易。",
+   "subtitle_text": "過幾天，又來一則假冒全支付。紅框一還是陌生信箱，紅框二交易金額三萬元海外交易，紅框三全支付客服LINE。換品牌不換手法，都是要你加LINE取消交易。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 15,
+   "start_seconds": 191.7,
+   "end_seconds": 206.0,
+   "narration_text": "放大看更清楚。紅框一那個客服LINE，紅框二三萬元。打詐中心說，Apple官方不會透過LINE處理交易，全支付也一樣。只要要你加LINE取消，就是假的。",
+   "subtitle_text": "放大看更清楚。紅框一那個客服LINE，紅框二三萬元。打詐中心說，Apple官方不會透過LINE處理交易，全支付也一樣。只要要你加LINE取消，就是假的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 16,
+   "start_seconds": 206.0,
+   "end_seconds": 219.1,
+   "narration_text": "刑事局舉例，中部一位被害人收到九萬元通知，照指示把帳戶裡三萬元轉出，帳戶被警示。北部一位收到三萬元通知，寄出七張金融卡。假扣款，變成真損失。",
+   "subtitle_text": "刑事局舉例，中部一位被害人收到九萬元通知，照指示把帳戶裡三萬元轉出，帳戶被警示。北部一位收到三萬元通知，寄出七張金融卡。假扣款，變成真損失。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 17,
+   "start_seconds": 219.1,
+   "end_seconds": 234.7,
+   "narration_text": "這是內政部十二月十五日官方貼文附的iMessage範例，紅框一總計金額九萬元，紅框二假客服LINE已遮罩。內政部把話說死了，Apple不會叫你加LINE處理異常交易。",
+   "subtitle_text": "這是內政部十二月十五日官方貼文附的iMessage範例，紅框一總計金額九萬元，紅框二假客服LINE已遮罩。內政部把話說死了，Apple不會叫你加LINE處理異常交易。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 18,
+   "start_seconds": 234.7,
+   "end_seconds": 250.3,
+   "narration_text": "內政部十二月十五日官方貼文就警告，收到Apple帳號安全警示還叫你加LINE，別加，這是詐騙。紅框就是那句，Apple不會叫你加LINE。官方先講了，我差點沒聽進去。",
+   "subtitle_text": "內政部十二月十五日官方貼文就警告，收到Apple帳號安全警示還叫你加LINE，別加，這是詐騙。紅框就是那句，Apple不會叫你加LINE。官方先講了，我差點沒聽進去。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 19,
+   "start_seconds": 250.3,
+   "end_seconds": 262.0,
+   "narration_text": "刑事局分析，逾四分之三的發送門號是東南亞國碼，越南加八四占近半，其次菲律賓、泰國。看到加號開頭的陌生境外門號，先停，不要回。",
+   "subtitle_text": "刑事局分析，逾四分之三的發送門號是東南亞國碼，越南加八四占近半，其次菲律賓、泰國。看到加號開頭的陌生境外門號，先停，不要回。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 20,
+   "start_seconds": 262.0,
+   "end_seconds": 274.2,
+   "narration_text": "比特汪說他也收到罐罐扣款通知，嚇得抱緊罐罐。我說你先查Apple購買紀錄，沒買就刪掉，別加客服LINE。狗都懂先查紀錄，人更要懂。",
+   "subtitle_text": "比特汪說他也收到罐罐扣款通知，嚇得抱緊罐罐。我說你先查Apple購買紀錄，沒買就刪掉，別加客服LINE。狗都懂先查紀錄，人更要懂。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 21,
+   "start_seconds": 274.2,
+   "end_seconds": 287.3,
+   "narration_text": "把整條鏈攤開，我差點這樣走完。假通知嚇我，我加LINE，假客服叫我操作網銀，我把錢轉出去。每一環都要我配合，我在第一環停下來，整條鏈就斷了。",
+   "subtitle_text": "把整條鏈攤開，我差點這樣走完。假通知嚇我，我加LINE，假客服叫我操作網銀，我把錢轉出去。每一環都要我配合，我在第一環停下來，整條鏈就斷了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 22,
+   "start_seconds": 287.3,
+   "end_seconds": 298.2,
+   "narration_text": "我再念一次。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。先停，再查，這是我那晚學到的。",
+   "subtitle_text": "我再念一次。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。先停，再查，這是我那晚學到的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 23,
+   "start_seconds": 298.2,
+   "end_seconds": 311.0,
+   "narration_text": "這種訊息最容易嚇到長輩，怕扣款就趕快加客服。請轉給爸媽，先教一句，沒買的扣款通知不要加LINE，先打電話問家人，或查Apple購買紀錄。",
+   "subtitle_text": "這種訊息最容易嚇到長輩，怕扣款就趕快加客服。請轉給爸媽，先教一句，沒買的扣款通知不要加LINE，先打電話問家人，或查Apple購買紀錄。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 24,
+   "start_seconds": 311.0,
+   "end_seconds": 321.5,
+   "narration_text": "如果你也想在慌的時候有人陪你停一秒，順手訂閱幣圈報報。我們把最新詐騙手法一集一集重演拆解，讓你和家人少踩一個坑。",
+   "subtitle_text": "如果你也想在慌的時候有人陪你停一秒，順手訂閱幣圈報報。我們把最新詐騙手法一集一集重演拆解，讓你和家人少踩一個坑。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 25,
+   "start_seconds": 321.5,
+   "end_seconds": 338.1,
+   "narration_text": "那晚我實際做了三步。停，手機放下，不加LINE。查，自己開Apple購買紀錄看有沒有買過。問，不確定就撥一六五。查完根本沒買，我才敢去睡覺。真有陌生扣款才打卡片背面電話問銀行。",
+   "subtitle_text": "那晚我實際做了三步。停，手機放下，不加LINE。查，自己開Apple購買紀錄看有沒有買過。問，不確定就撥一六五。查完根本沒買，我才敢去睡覺。真有陌生扣款才打卡片背面電話問銀行。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 26,
+   "start_seconds": 338.1,
+   "end_seconds": 351.4,
+   "narration_text": "我記住一個原則，查證的路要自己走。訊息給的LINE、訊息給的電話，都是對方設計好的路。我自己開的Apple購買紀錄、自己撥的一六五，才是真的。",
+   "subtitle_text": "我記住一個原則，查證的路要自己走。訊息給的LINE、訊息給的電話，都是對方設計好的路。我自己開的Apple購買紀錄、自己撥的一六五，才是真的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 27,
+   "start_seconds": 351.4,
+   "end_seconds": 363.8,
+   "narration_text": "打詐中心的三不，我這樣記。不加訊息中的LINE，不點不明連結，不依指示轉帳或無卡提款。只要對方要我做這三件事，答案就出來了，是詐騙。",
+   "subtitle_text": "打詐中心的三不，我這樣記。不加訊息中的LINE，不點不明連結，不依指示轉帳或無卡提款。只要對方要我做這三件事，答案就出來了，是詐騙。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 28,
+   "start_seconds": 363.8,
+   "end_seconds": 376.6,
+   "narration_text": "我查完總整理。真購買，Apple購買紀錄查得到、官方管道處理、不催加LINE。假通知，陌生信箱、限今晚、加LINE取消。對照完，不用猜。",
+   "subtitle_text": "我查完總整理。真購買，Apple購買紀錄查得到、官方管道處理、不催加LINE。假通知，陌生信箱、限今晚、加LINE取消。對照完，不用猜。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 29,
+   "start_seconds": 376.6,
+   "end_seconds": 389.2,
+   "narration_text": "刑事局建議，沒在用iMessage就關掉它，設定、App、訊息，關閉後一般簡訊照常收。也可以開啟過濾未知寄件人，陌生訊息先被擋在門外。",
+   "subtitle_text": "刑事局建議，沒在用iMessage就關掉它，設定、App、訊息，關閉後一般簡訊照常收。也可以開啟過濾未知寄件人，陌生訊息先被擋在門外。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 30,
+   "start_seconds": 389.2,
+   "end_seconds": 401.4,
+   "narration_text": "如果你跟我一樣只是收到訊息，還沒加LINE，恭喜你沒事。不要回覆，封鎖寄件人，回報垃圾訊息後刪除，再提醒家人最近有這種假扣款通知。",
+   "subtitle_text": "如果你跟我一樣只是收到訊息，還沒加LINE，恭喜你沒事。不要回覆，封鎖寄件人，回報垃圾訊息後刪除，再提醒家人最近有這種假扣款通知。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 31,
+   "start_seconds": 401.4,
+   "end_seconds": 414.6,
+   "narration_text": "那晚之後，我先做好三件事。銀行App開即時消費通知，真扣款第一時間知道。跟家人約好，收到扣款通知先問人。iMessage過濾未知寄件人打開。",
+   "subtitle_text": "那晚之後，我先做好三件事。銀行App開即時消費通知，真扣款第一時間知道。跟家人約好，收到扣款通知先問人。iMessage過濾未知寄件人打開。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 32,
+   "start_seconds": 414.6,
+   "end_seconds": 426.2,
+   "narration_text": "以太喵說她手機最乖，從不亂扣款。我說那是因為她把iMessage關了，詐騙訊息進不來。笑歸笑，關掉不用功能，是最便宜的防線。",
+   "subtitle_text": "以太喵說她手機最乖，從不亂扣款。我說那是因為她把iMessage關了，詐騙訊息進不來。笑歸笑，關掉不用功能，是最便宜的防線。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 33,
+   "start_seconds": 426.2,
+   "end_seconds": 438.4,
+   "narration_text": "長輩記不住整集，記一句就夠，沒買的扣款不要加LINE。看到這種訊息先停，打電話問家人，或撥一六五，不要自己加客服研究，越研究越慌。",
+   "subtitle_text": "長輩記不住整集，記一句就夠，沒買的扣款不要加LINE。看到這種訊息先停，打電話問家人，或撥一六五，不要自己加客服研究，越研究越慌。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 34,
+   "start_seconds": 438.4,
+   "end_seconds": 450.4,
+   "narration_text": "看到長輩收到這種訊息，先不要笑他，陪他一起查Apple購買紀錄，確認沒買過，再一起刪掉訊息。陪查一次，下次他就知道先停下來問人。",
+   "subtitle_text": "看到長輩收到這種訊息，先不要笑他，陪他一起查Apple購買紀錄，確認沒買過，再一起刪掉訊息。陪查一次，下次他就知道先停下來問人。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 35,
+   "start_seconds": 450.4,
+   "end_seconds": 461.5,
+   "narration_text": "我把那則假通知截圖通報一六五，也到一六五打詐儀錶板查案例。我的通報可能讓下一個人少被騙一次，防詐也是把路上的坑標出來。",
+   "subtitle_text": "我把那則假通知截圖通報一六五，也到一六五打詐儀錶板查案例。我的通報可能讓下一個人少被騙一次，防詐也是把路上的坑標出來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 36,
+   "start_seconds": 461.5,
+   "end_seconds": 473.4,
+   "narration_text": "如果我那晚真的加了LINE，現在這段寫給那個我。先不要自責，這種手法每天騙五十幾件。接下來照順序止血，不要再聽假客服任何指示。",
+   "subtitle_text": "如果我那晚真的加了LINE，現在這段寫給那個我。先不要自責，這種手法每天騙五十幾件。接下來照順序止血，不要再聽假客服任何指示。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 37,
+   "start_seconds": 473.4,
+   "end_seconds": 486.9,
+   "narration_text": "止血順序記好。第一，立刻停止操作，不再轉帳。第二，打給銀行說明、申請止付。第三，撥一六五或一一零報案。第四，保留完整對話截圖。先停，錢才守得住。",
+   "subtitle_text": "止血順序記好。第一，立刻停止操作，不再轉帳。第二，打給銀行說明、申請止付。第三，撥一六五或一一零報案。第四，保留完整對話截圖。先停，錢才守得住。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 38,
+   "start_seconds": 486.9,
+   "end_seconds": 498.6,
+   "narration_text": "如果已經寄出金融卡，或開啟無卡提款，立刻打給銀行掛失停用，帳戶可能被拿去當人頭。越快通知銀行，帳戶被警示和被利用的傷害越小。",
+   "subtitle_text": "如果已經寄出金融卡，或開啟無卡提款，立刻打給銀行掛失停用，帳戶可能被拿去當人頭。越快通知銀行，帳戶被警示和被利用的傷害越小。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 39,
+   "start_seconds": 498.6,
+   "end_seconds": 510.0,
+   "narration_text": "如果帳戶已經被警示，帶著報案證明到銀行說明，不要自己亂轉錢想解開。配合警方和銀行流程，證明自己是被害人，慢慢把帳戶救回來。",
+   "subtitle_text": "如果帳戶已經被警示，帶著報案證明到銀行說明，不要自己亂轉錢想解開。配合警方和銀行流程，證明自己是被害人，慢慢把帳戶救回來。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 40,
+   "start_seconds": 510.0,
+   "end_seconds": 521.5,
+   "narration_text": "如果給過網銀密碼或驗證碼，立刻改密碼、登出所有裝置，通知銀行加強監控。Apple和銀行都不會索取密碼驗證碼，要的就是假的。",
+   "subtitle_text": "如果給過網銀密碼或驗證碼，立刻改密碼、登出所有裝置，通知銀行加強監控。Apple和銀行都不會索取密碼驗證碼，要的就是假的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 41,
+   "start_seconds": 521.5,
+   "end_seconds": 533.7,
+   "narration_text": "最後，我把這一句留給你。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚我沒加下去，希望你也停得住。",
+   "subtitle_text": "最後，我把這一句留給你。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚我沒加下去，希望你也停得住。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 42,
+   "start_seconds": 533.7,
+   "end_seconds": 569.4,
+   "narration_text": "如果家人已經加了LINE或轉了錢，先陪他打銀行和一六五，不要先罵他。被罵的人會隱瞞，隱瞞就錯過止血時間。先止血，情緒等錢守住再說。那天晚上我把手機放下，先去倒了一杯水，站在廚房想了十秒鐘。如果這真的是扣款，銀行紀錄會說話；如果這是假的，我加了LINE才是真的開始出事。想通這一點，手就不抖了。陪他把銀行電話、報案時間、轉帳紀錄一項一項寫下來，慌的時候有人幫忙記，事情就比較不會漏。",
+   "subtitle_text": "如果家人已經加了LINE或轉了錢，先陪他打銀行和一六五，不要先罵他。被罵的人會隱瞞，隱瞞就錯過止血時間。先止血，情緒等錢守住再說。那天晚上我把手機放下，先去倒了一杯水，站在廚房想了十秒鐘。如果這真的是扣款，銀行紀錄會說話；如果這是假的，我加了LINE才是真的開始出事。想通這一點，手就不抖了。陪他把銀行電話、報案時間、轉帳紀錄一項一項寫下來，慌的時候有人幫忙記，事情就比較不會漏。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 43,
+   "start_seconds": 569.4,
+   "end_seconds": 599.3,
+   "narration_text": "請把這集轉給爸媽和家人，尤其是用iPhone、怕扣款的長輩。多一個人知道，就少一個人加假客服。尤其爸媽看到扣款兩個字最容易緊張，他們不是不懂，是怕錢不見、怕給孩子添麻煩。先把判別句講給他們聽，讓他們知道停下來不是沒處理，停下來就是最正確的處理，先把判別句講給他們聽，比事後安慰有用得多。順手訂閱幣圈報報，我們下一集見。",
+   "subtitle_text": "請把這集轉給爸媽和家人，尤其是用iPhone、怕扣款的長輩。多一個人知道，就少一個人加假客服。尤其爸媽看到扣款兩個字最容易緊張，他們不是不懂，是怕錢不見、怕給孩子添麻煩。先把判別句講給他們聽，讓他們知道停下來不是沒處理，停下來就是最正確的處理，先把判別句講給他們聽，比事後安慰有用得多。順手訂閱幣圈報報，我們下一集見。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "artifact frame_001.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "artifact frame_002.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 25,
+   "frame": "artifact frame_003.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 35,
+   "frame": "artifact frame_004.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 45,
+   "frame": "artifact frame_005.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 55,
+   "frame": "artifact frame_006.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 65,
+   "frame": "artifact frame_007.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 75,
+   "frame": "artifact frame_008.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 85,
+   "frame": "artifact frame_009.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 95,
+   "frame": "artifact frame_010.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 105,
+   "frame": "artifact frame_011.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 115,
+   "frame": "artifact frame_012.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 125,
+   "frame": "artifact frame_013.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 135,
+   "frame": "artifact frame_014.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 145,
+   "frame": "artifact frame_015.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 155,
+   "frame": "artifact frame_016.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 165,
+   "frame": "artifact frame_017.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 175,
+   "frame": "artifact frame_018.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 185,
+   "frame": "artifact frame_019.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 195,
+   "frame": "artifact frame_020.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 205,
+   "frame": "artifact frame_021.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 215,
+   "frame": "artifact frame_022.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 225,
+   "frame": "artifact frame_023.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 235,
+   "frame": "artifact frame_024.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 245,
+   "frame": "artifact frame_025.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 255,
+   "frame": "artifact frame_026.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 265,
+   "frame": "artifact frame_027.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 275,
+   "frame": "artifact frame_028.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 285,
+   "frame": "artifact frame_029.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 295,
+   "frame": "artifact frame_030.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 305,
+   "frame": "artifact frame_031.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 315,
+   "frame": "artifact frame_032.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 325,
+   "frame": "artifact frame_033.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 335,
+   "frame": "artifact frame_034.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 345,
+   "frame": "artifact frame_035.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 355,
+   "frame": "artifact frame_036.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 365,
+   "frame": "artifact frame_037.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 375,
+   "frame": "artifact frame_038.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 385,
+   "frame": "artifact frame_039.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 395,
+   "frame": "artifact frame_040.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 405,
+   "frame": "artifact frame_041.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 415,
+   "frame": "artifact frame_042.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 425,
+   "frame": "artifact frame_043.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 435,
+   "frame": "artifact frame_044.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 445,
+   "frame": "artifact frame_045.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 455,
+   "frame": "artifact frame_046.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 465,
+   "frame": "artifact frame_047.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 475,
+   "frame": "artifact frame_048.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 485,
+   "frame": "artifact frame_049.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 495,
+   "frame": "artifact frame_050.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 505,
+   "frame": "artifact frame_051.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 515,
+   "frame": "artifact frame_052.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 525,
+   "frame": "artifact frame_053.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 535,
+   "frame": "artifact frame_054.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 545,
+   "frame": "artifact frame_055.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 555,
+   "frame": "artifact frame_056.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 565,
+   "frame": "artifact frame_057.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 575,
+   "frame": "artifact frame_058.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 585,
+   "frame": "artifact frame_059.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 595,
+   "frame": "artifact frame_060.jpg (builder fps=1/10)",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ],
+ "note": "字幕由builder以同一text逐字drawtext燒入(52px主片/54px Shorts,底部黑帶最上層);時間依字數比例近似;frame_checks依builder每10秒抽幀與字幕帶幾何核對"
+}
