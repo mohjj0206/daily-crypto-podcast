@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.quality_gate import MIN_SCORE, quality_gate_reasons
 
 FULL = {k: True for k in ("fact","claim_picture","subtitle","audio_stereo",
-        "voice","speech_rate","thumbnail","joke_cta","material","no_internal_terms","audience_fit","memory_point")}
+        "voice","speech_rate","thumbnail","joke_cta","material","no_internal_terms","audience_fit","memory_point","opening_no_preamble")}
 
 def test_threshold_is_90_for_all():
     assert MIN_SCORE == 90
