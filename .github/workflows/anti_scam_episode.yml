@@ -1,14 +1,6 @@
 name: Anti Scam Episode
 on:
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/build_anti_scam_episode.py'
-      - 'assets/anti_scam/imessage_fake_charge_2026-12-31/episode.json'
-      - 'assets/anti_scam/imessage_fake_charge_2026-12-31/review.json'
-      - 'assets/anti_scam/imessage_fake_charge_2026-12-31/rebuild.json'
-      - '.github/workflows/anti_scam_episode.yml'
 concurrency:
   group: video-production-${{ github.ref }}
   cancel-in-progress: false

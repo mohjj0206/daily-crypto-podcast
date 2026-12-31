@@ -302,7 +302,7 @@ def render_shorts(ep, shots, bg):
 
 def thumbnail(ep, shots):
     """縮圖照 GROK 首集格式：深色漸層底、左上黃色標籤、左側大字高對比、
-    右側真實截圖直式手機框紅邊、左下判別 pill。"""
+    右側真實截圖直式手機框紅邊、左下雙頭像＋以太喵×比特汪＋黃字判別句。"""
     from PIL import Image, ImageDraw, ImageFont
     W,H=1280,720
     im=Image.new("RGB",(W,H),(10,16,40)); px=im.load()
@@ -342,10 +342,10 @@ def thumbnail(ep, shots):
         m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
         im.paste(av,(48+i*122,578),m)
         d.ellipse([48+i*122,578,48+i*122+110,578+110],outline=(255,209,102),width=5)
+    # 定版底部（蝦皮/國泰首集，Mo 2026-12-31指正）：雙頭像＋頻道主持名＋黃字內容判別句，不得用紅pill取代
+    d.text((320,592),"以太喵 × 比特汪",font=ImageFont.truetype(FONT_B,44),fill=(255,255,255),stroke_width=2,stroke_fill=(0,0,0))
     pill=ep.get("thumbnail_pill","先別慌，先判別真偽")
-    f=ImageFont.truetype(FONT_B,38); tw=d.textlength(pill,font=f)
-    d.rounded_rectangle([316,596,316+tw+48,596+68],34,fill=(230,30,40))
-    d.text((340,608),pill,font=f,fill=(255,255,255))
+    d.text((320,648),pill,font=ImageFont.truetype(FONT_B,40),fill=(255,209,102),stroke_width=2,stroke_fill=(0,0,0))
     out=OUT/"thumbnail.jpg"; im.save(out,quality=92); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
@@ -439,6 +439,12 @@ def main():
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
     rebuild_p = EP_DIR/"rebuild.json"
     rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
+    if rebuild.get("mode") == "thumbnail_only":
+        from googleapiclient.http import MediaFileUpload
+        yt = yt_client(); OUT.mkdir(parents=True, exist_ok=True)
+        thumb = thumbnail(ep, {})
+        yt.thumbnails().set(videoId=rebuild["video_id"], media_body=MediaFileUpload(str(thumb))).execute()
+        print("THUMBNAIL_UPDATED", rebuild["video_id"]); return
     if rebuild.get("mode") == "delete_only":
         yt = yt_client()
         for old_id in rebuild.get("delete_ids", []):
