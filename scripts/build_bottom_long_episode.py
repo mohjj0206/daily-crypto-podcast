@@ -536,6 +536,15 @@ def main():
         print(f"bottom_series_tone {_label}:", _tone["ok"], _tone["reasons"])
         if not _tone["ok"]:
             raise RuntimeError(f"底部系列定調擋下（{_label}）：{_tone['reason']}")
+    # 雙主持一問一答閘門（Mo 2026-12-31 18:10）：比特汪觀眾視角
+    # 提問/追問、以太喵數據回答；分稿念（無問答/連念/答非所問）擋渲染。
+    from scripts.narration_rules import check_dual_host_qa
+    for _label, _lines, _shorts in (("主片", ep.get("lines") or [], False),
+                                    ("Shorts", ep.get("shorts_lines") or [], True)):
+        _qa = check_dual_host_qa(_lines, is_shorts=_shorts)
+        print(f"dual_host_qa {_label}:", _qa["ok"], _qa["stats"], _qa["reasons"])
+        if not _qa["ok"]:
+            raise RuntimeError(f"雙主持一問一答擋下（{_label}）：{_qa['reason']}")
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []

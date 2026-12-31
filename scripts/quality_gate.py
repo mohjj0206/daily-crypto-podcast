@@ -16,6 +16,9 @@ opening_no_preamble＝開頭不鋪陳（Mo 2026-12-31）：第一句情境/衝�
 標題承諾開頭兌現，scripts.narration_rules.check_opening_no_preamble 通過。
 script_fluency＝劇本通順自檢（Mo 2026-12-31）：製片前查2-3遍重複/贅詞/通順，
 scripts.narration_rules.check_script_fluency 通過，判別句全片至多3次。
+dual_host_qa＝雙主持一問一答（Mo 2026-12-31）：雙主持線（bottom/weekly/
+daily/book/anti_scam）證據必含，check_dual_host_qa 通過，缺項擋公開；
+單人線不適用。分稿念（無提問/連念/答非所問）不得公開。
 """
 MIN_SCORE = 90
 REQUIRED_CHECKS = (
@@ -57,6 +60,8 @@ def quality_gate_reasons(evidence):
         misaligned = max(int(misaligned or 0), 1)
     if evidence.get("line") == "anti_scam" and checks.get("thumbnail_bottom_bar") is not True:
         reasons.append("防詐品質證據缺縮圖底部定版檢查 thumbnail_bottom_bar（雙頭像+頻道名+內容行與劇本一致）")
+    if evidence.get("line") in ("bottom", "weekly", "daily", "book", "anti_scam") and checks.get("dual_host_qa") is not True:
+        reasons.append("雙主持品質證據缺一問一答檢查 dual_host_qa（提問/數據回答/追問，非分稿念）")
     if evidence.get("line") == "anti_scam" and checks.get("red_box_alignment") is not True:
         reasons.append("防詐品質證據缺紅框對位檢查 red_box_alignment（像素閘門+zoom逐框核對）")
     if misaligned:

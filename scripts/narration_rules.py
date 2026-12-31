@@ -683,3 +683,107 @@ def check_bottom_series_tone(text):
                            "價格，只客觀分析目前漲跌趨勢")
     return {"ok": not reasons, "reasons": reasons,
             "reason": "；".join(reasons)}
+
+# ── 雙主持一問一答分工（Mo 2026-12-31 18:10 CST）────────────────
+# Mo 聽底部訊號重做版指出：以太喵/比特汪目前只是把一份稿兩個人
+# 分開念，沒有角色分工。定版：比特汪站觀眾視角提問/質疑/追問
+# （「等一下，這樣是不是…？」），以太喵用數據回答/判讀，再由
+# 提問者追問或吐槽收束；以太喵也可反問比特汪，但兩人都要問、
+# 都要答。禁止分稿念：無提問、答非所問、同一人連念多幕都擋。
+DUAL_HOST_QA_RULE = (
+    "雙主持一問一答分工（Mo 2026-12-31）：比特汪站觀眾視角"
+    "提問/質疑/追問，以太喵用數據回答/判讀，提問者再追問或"
+    "吐槽收束；兩人都要問、都要答。禁止把一份稿兩個人分開念："
+    "每段至少一組問答、回答須接住問題、同一人不得連念超過3幕。"
+)
+_QUESTION_MARKERS = ("？", "?", "嗎", "呢", "為什麼", "怎麼", "是不是",
+                     "會不會", "等一下", "可是", "那如果", "難道",
+                     "真的假的", "所以呢", "然後呢", "怎麼辦")
+_RESPONSE_MARKERS = ("對", "沒錯", "先看", "因為", "所以", "不過", "但",
+                     "換句話", "也就是", "數字", "答案", "其實", "看這",
+                     "這就是", "意思是", "簡單說", "證據", "判讀")
+
+def _qa_lines(lines):
+    """正規化為 [(speaker, text)]；接受 dict lines 或「以太喵：…」文字。"""
+    out = []
+    if isinstance(lines, str):
+        for raw in lines.splitlines():
+            m = re.match(r"\s*(以太喵|比特汪|cat|dog)\s*[：:]\s*(.*)", raw)
+            if m:
+                sp = "cat" if m.group(1) in ("以太喵", "cat") else "dog"
+                out.append((sp, m.group(2)))
+        return out
+    for l in lines or []:
+        if isinstance(l, dict):
+            sp = str(l.get("speaker") or "")
+            sp = {"以太喵": "cat", "比特汪": "dog"}.get(sp, sp)
+            out.append((sp, str(l.get("text") or "")))
+    return [(s, re.sub(r"\[\[[^\]]*\]\]", "", t)) for s, t in out if s in ("cat", "dog")]
+
+def _is_question(text):
+    return any(m in text for m in _QUESTION_MARKERS)
+
+def _responds(question, answer):
+    if any(m in answer for m in _RESPONSE_MARKERS):
+        return True
+    if re.search(r"\d", answer):  # 用數據回答
+        return True
+    q_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", question))
+    return any(tok in answer for tok in q_tokens)
+
+def check_dual_host_qa(lines, *, is_shorts=False):
+    """雙主持一問一答檢查（分稿念擋下）。回傳 ok/reasons/stats。"""
+    pairs = _qa_lines(lines)
+    reasons = []
+    n = len(pairs)
+    if n < 2:
+        return {"ok": False, "reasons": ["雙主持台詞不足，無法一問一答"],
+                "reason": "雙主持台詞不足", "stats": {"lines": n}}
+    speakers = [s for s, _ in pairs]
+    if len(set(speakers)) < 2:
+        reasons.append("只有一位主持出聲，雙主持必須兩人都在")
+    # 連續獨白上限（分稿念的典型形狀）
+    max_run = run = 1
+    for a, b in zip(speakers, speakers[1:]):
+        run = run + 1 if a == b else 1
+        max_run = max(max_run, run)
+    run_limit = 2 if is_shorts else 3
+    if max_run > run_limit:
+        reasons.append(f"同一主持連念{max_run}幕（上限{run_limit}幕），"
+                       "這是分稿念不是一問一答")
+    # 出聲平衡
+    for sp, name in (("cat", "以太喵"), ("dog", "比特汪")):
+        share = speakers.count(sp) / n
+        if share < 0.25:
+            reasons.append(f"{name}出聲僅{share:.0%}（至少25%），角色分工失衡")
+    # 問答組：提問後下一幕換人回答
+    qa = []  # (asker, responsive)
+    followups = 0
+    for i in range(n - 1):
+        sp, text = pairs[i]
+        nsp, ntext = pairs[i + 1]
+        if _is_question(text) and nsp != sp:
+            qa.append((sp, _responds(text, ntext)))
+            if i + 2 < n and pairs[i + 2][0] == sp and _is_question(pairs[i + 2][1]):
+                followups += 1
+    min_pairs = 1 if is_shorts else max(4, n // 8)
+    if len(qa) < min_pairs:
+        reasons.append(f"一問一答僅{len(qa)}組（至少{min_pairs}組）："
+                       "比特汪要站觀眾視角提問、以太喵用數據回答，"
+                       "不是把一份稿兩個人分開念")
+    if qa:
+        responsive = sum(1 for _, r in qa if r) / len(qa)
+        if responsive < 0.7:
+            reasons.append(f"回答接住問題僅{responsive:.0%}（至少70%），"
+                           "答非所問等於分稿念")
+        for sp, name in (("cat", "以太喵"), ("dog", "比特汪")):
+            if not is_shorts and sum(1 for a, _ in qa if a == sp) < 2:
+                reasons.append(f"{name}提問不足2次：兩人都要問、都要答")
+    if not is_shorts and followups < 2:
+        reasons.append(f"追問鏈僅{followups}處（至少2處）：回答後提問者"
+                       "要追問或吐槽收束，不是問完就換話題")
+    stats = {"lines": n, "qa_pairs": len(qa), "followups": followups,
+             "max_run": max_run,
+             "cat_share": round(speakers.count("cat") / n, 2)}
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons), "stats": stats}
