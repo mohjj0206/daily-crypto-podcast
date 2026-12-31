@@ -53,9 +53,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "對。這張自製圖表六列全列出來，左邊是上一集全亮的讀數，右邊是12月31日。今天正確是六顆亮三顆，先看還亮的三顆，再看已熄翻正的三顆。",
    "tts": "對。這張自製圖表六列全列出來，左邊是上一集全亮的讀數，右邊是12月31日。今天正確是六顆亮三顆，先看還亮的三顆，再看已熄翻正的三顆。",
-   "shot_type": "broll_video",
-   "video": "scene_library/videos/phone_trading_btc.mp4",
-   "zoom_dir": 1
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b05",
@@ -88,7 +86,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "那我的罐罐存量有跟著漲嗎？櫃子裡還是只剩三罐。",
    "tts": "那我的罐罐存量有跟著漲嗎？櫃子裡還是只剩三罐。",
-   "shot_type": "chart_scorecard"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b08",
@@ -97,8 +95,8 @@
    "kicker": "被你吃掉的",
    "headline": "被你吃掉的",
    "right_badge": "12月31日更新",
-   "display_sub": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。[[鬥嘴]]",
-   "tts": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。[[鬥嘴]]",
+   "display_sub": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。",
+   "tts": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。",
    "shot_type": "broll_photo",
    "photo": "scene_library/photos/physical_bitcoin.jpg"
   },
@@ -184,7 +182,7 @@
    "display_sub": "從7爬到19，這樣算回暖了嗎？還是只是沒那麼冷？",
    "tts": "從7爬到19，這樣算回暖了嗎？還是只是沒那麼冷？",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/gold_vault_nara.jpg"
+   "photo": "photos_collected/fire2.jpg"
   },
   {
    "id": "b16",
@@ -196,7 +194,7 @@
    "display_sub": "只是沒那麼極端。恐懼指數離開個位數，方向有改善，但19仍在極度恐懼區，情緒這一顆還亮著。",
    "tts": "只是沒那麼極端。恐懼指數離開個位數，方向有改善，但19仍在極度恐懼區，情緒這一顆還亮著。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/charging_bull.jpg"
+   "photo": "scene_library/photos/gold_vault_nara.jpg"
   },
   {
    "id": "b17",
@@ -207,9 +205,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "第三顆還亮的是以太幣MVRV，12月30日0.834。這顆為什麼算進六大訊號裡？",
    "tts": "第三顆還亮的是以太幣MVRV，12月30日0.834。這顆為什麼算進六大訊號裡？",
-   "shot_type": "broll_video",
-   "video": "scene_library/videos/nyse_columns.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "scene_library/photos/ethereum_coin.jpg"
   },
   {
    "id": "b18",
@@ -271,9 +268,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "所以冷本身就是結論嗎？還是要看冷的狀態有沒有鬆動？",
    "tts": "所以冷本身就是結論嗎？還是要看冷的狀態有沒有鬆動？",
-   "shot_type": "broll_video",
-   "video": "scene_library/videos/asic_miner.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "scene_library/photos/mining_facility.jpg"
   },
   {
    "id": "b22",
@@ -285,7 +281,7 @@
    "display_sub": "看鬆動。下一段三顆翻正的訊號，全部跟比特幣帳面狀態有關，那是鬆動的證據。訂閱幣圈報報，下週我們再逐顆對。",
    "tts": "看鬆動。下一段三顆翻正的訊號，全部跟比特幣帳面狀態有關，那是鬆動的證據。訂閱幣圈報報，下週我們再逐顆對。",
    "shot_type": "broll_photo",
-   "photo": "book_ep03_long/wallstreet_etf.jpg"
+   "photo": "broll_ai_concepts/dormant_vault.png"
   },
   {
    "id": "b23",
@@ -311,7 +307,7 @@
    "display_sub": "比特幣成本線、比特幣MVRV Z、比特幣NUPL。上一集三顆都在負的那邊，今天三顆都回到正的那邊。",
    "tts": "比特幣成本線、比特幣MVRV Z、比特幣NUPL。上一集三顆都在負的那邊，今天三顆都回到正的那邊。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/michael_saylor_keynote.jpg"
+   "photo": "scene_library/photos/charging_bull.jpg"
   },
   {
    "id": "b25",
@@ -359,10 +355,9 @@
    "kicker": "棉被是成本線",
    "headline": "棉被是成本線",
    "right_badge": "12月31日更新",
-   "display_sub": "你那條棉被就是成本線，掀不掀得開要看你自己。[[鬥嘴]]",
-   "tts": "你那條棉被就是成本線，掀不掀得開要看你自己。[[鬥嘴]]",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/ethereum_coin.jpg"
+   "display_sub": "你那條棉被就是成本線，掀不掀得開要看你自己。",
+   "tts": "你那條棉被就是成本線，掀不掀得開要看你自己。",
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b29",
@@ -373,9 +368,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "這張自製圖表只看比特幣。比特幣價格51,100美元，成本線約49,368到49,548美元，我讀對了嗎？",
    "tts": "這張自製圖表只看比特幣。比特幣價格51,100美元，成本線約49,368到49,548美元，我讀對了嗎？",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/eth_crystal_core.mp4",
-   "zoom_dir": 1
+   "shot_type": "chart_realized_price"
   },
   {
    "id": "b30",
@@ -387,7 +380,7 @@
    "display_sub": "讀對了。成本線是全市場平均買入價，比特幣價格高於它，整體持有人從帳面虧損回到小幅獲利。",
    "tts": "讀對了。成本線是全市場平均買入價，比特幣價格高於它，整體持有人從帳面虧損回到小幅獲利。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/vitalik_buterin.jpg"
+   "photo": "evolution_c9/c9_zoom_lens_macro_desk_3d.jpg"
   },
   {
    "id": "b31",
@@ -398,9 +391,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "可是差距這麼薄，比特幣回檔幾個百分點，不就又貼回去？",
    "tts": "可是差距這麼薄，比特幣回檔幾個百分點，不就又貼回去？",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/eth_wallstreet_vault.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "evolution_c6/c6_liquidity_dam_3d.jpg"
   },
   {
    "id": "b32",
@@ -411,8 +403,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "會。所以成本線這一顆翻正了，但還不穩。恐慌賣壓暫時減輕，不等於情緒已經回暖。",
    "tts": "會。所以成本線這一顆翻正了，但還不穩。恐慌賣壓暫時減輕，不等於情緒已經回暖。",
-   "shot_type": "broll_photo",
-   "photo": "book_ep03_long/rwa_tokenization.jpg"
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b33",
@@ -449,9 +440,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "貼近0，算不算市場已經熱起來？",
    "tts": "貼近0，算不算市場已經熱起來？",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/eth_l2_highway.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "photos_collected/nyse_floor.jpg"
   },
   {
    "id": "b36",
@@ -484,8 +474,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "一致。比特幣NUPL看未實現盈虧，持有人整體帳面由虧轉盈，跟成本線、MVRV Z同方向。",
    "tts": "一致。比特幣NUPL看未實現盈虧，持有人整體帳面由虧轉盈，跟成本線、MVRV Z同方向。",
-   "shot_type": "broll_photo",
-   "photo": "book_ep03_long/antifragile_storm.jpg"
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b39",
@@ -525,9 +514,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "對，但保留意見也要講。成本差距薄、讀數貼近0、回測仍可能，這三點都還在。",
    "tts": "對，但保留意見也要講。成本差距薄、讀數貼近0、回測仍可能，這三點都還在。",
-   "shot_type": "broll_video",
-   "video": "scene_library/videos/federal_reserve_dallas.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "photos_collected/cbot_floor.jpg"
   },
   {
    "id": "b41",
@@ -539,7 +527,7 @@
    "display_sub": "三顆燈一起換色，像不像聖誕樹終於通電？",
    "tts": "三顆燈一起換色，像不像聖誕樹終於通電？",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/federal_reserve_eccles_building.jpg"
+   "photo": "photos_collected/fire3.jpg"
   },
   {
    "id": "b42",
@@ -548,10 +536,10 @@
    "kicker": "你家燈會漏電",
    "headline": "你家燈會漏電",
    "right_badge": "12月31日更新",
-   "display_sub": "你家那串會漏電，先修好再來比喻。[[鬥嘴]]",
-   "tts": "你家那串會漏電，先修好再來比喻。[[鬥嘴]]",
+   "display_sub": "你家那串會漏電，先修好再來比喻。",
+   "tts": "你家那串會漏電，先修好再來比喻。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/nyse_building.jpg"
+   "photo": "eth_ep01_long/electricity_transmission_towers.jpg"
   },
   {
    "id": "b43",
@@ -573,8 +561,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "站得住一部分。比特幣成本差距薄，一次回檔可能跌回去，恐懼指數19也可能再降。",
    "tts": "站得住一部分。比特幣成本差距薄，一次回檔可能跌回去，恐懼指數19也可能再降。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/jerome_powell.jpg"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b45",
@@ -585,8 +572,9 @@
    "right_badge": "12月31日更新",
    "display_sub": "那我們的判斷是什麼？只根據已經發生的數據講。",
    "tts": "那我們的判斷是什麼？只根據已經發生的數據講。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/nasdaq_marketsite.jpg"
+   "shot_type": "broll_video",
+   "video": "scene_library/videos/wall_street_sign.mp4",
+   "zoom_dir": "1"
   },
   {
    "id": "b46",
@@ -648,7 +636,7 @@
    "display_sub": "對。先說明口徑，不同來源算法略有差異，部分讀數給區間。方向一致時，區間足夠判讀。順手訂閱，下一段繼續。",
    "tts": "對。先說明口徑，不同來源算法略有差異，部分讀數給區間。方向一致時，區間足夠判讀。順手訂閱，下一段繼續。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/goldman_sachs_200_west_street.jpg"
+   "photo": "photos_collected/circuit.jpg"
   },
   {
    "id": "b51",
@@ -761,10 +749,9 @@
    "kicker": "半夜數櫃子",
    "headline": "半夜數櫃子",
    "right_badge": "12月31日更新",
-   "display_sub": "難怪你半夜起來數櫃子，原來在查庫存。[[鬥嘴]]",
-   "tts": "難怪你半夜起來數櫃子，原來在查庫存。[[鬥嘴]]",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/taipei_101_skyline.jpg"
+   "display_sub": "難怪你半夜起來數櫃子，原來在查庫存。",
+   "tts": "難怪你半夜起來數櫃子，原來在查庫存。",
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b61",
@@ -798,7 +785,7 @@
    "display_sub": "等一下，六顆裡本來就有一顆以太幣MVRV，對嗎？我剛剛差點又聽成全是比特幣。",
    "tts": "等一下，六顆裡本來就有一顆以太幣MVRV，對嗎？我剛剛差點又聽成全是比特幣。",
    "shot_type": "broll_photo",
-   "photo": "book_ep03_long/ai_depin.jpg"
+   "photo": "photos_collected/ethlogo.jpg"
   },
   {
    "id": "b64",
@@ -809,9 +796,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "對，組成照上一集不變。比特幣四顆、恐懼指數全市場共用一顆、以太幣MVRV一顆，合起來六顆。今天還亮的是回撤、恐懼、以太幣MVRV。",
    "tts": "對，組成照上一集不變。比特幣四顆、恐懼指數全市場共用一顆、以太幣MVRV一顆，合起來六顆。今天還亮的是回撤、恐懼、以太幣MVRV。",
-   "shot_type": "broll_video",
-   "video": "broll_3d/broll1_shatter.mp4",
-   "zoom_dir": 1
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b65",
@@ -869,7 +854,7 @@
    "display_sub": "把時間拉長呢？比特幣ETF全年累計是多少？",
    "tts": "把時間拉長呢？比特幣ETF全年累計是多少？",
    "shot_type": "broll_photo",
-   "photo": "book_ep03_long/book_cover_real.jpg"
+   "photo": "book_ep03_long/wallstreet_etf.jpg"
   },
   {
    "id": "b70",
@@ -950,8 +935,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "比特幣守不守得住成本線、恐懼指數離不離開極區、比特幣ETF能否連續流入、以太幣MVRV能否回到1。",
    "tts": "比特幣守不守得住成本線、恐懼指數離不離開極區、比特幣ETF能否連續流入、以太幣MVRV能否回到1。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/gold_bar.jpg"
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b75",
@@ -973,8 +957,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "比特幣重新跌破成本線，MVRV Z與NUPL再轉負，翻正就只是反彈。條件先講好，之後照數據對。",
    "tts": "比特幣重新跌破成本線，MVRV Z與NUPL再轉負，翻正就只是反彈。條件先講好，之後照數據對。",
-   "shot_type": "broll_photo",
-   "photo": "book_ep03_long/hero_stage.jpg"
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b77",
@@ -983,10 +966,10 @@
    "kicker": "比特幣不怕冷？",
    "headline": "比特幣不怕冷？",
    "right_badge": "12月31日更新",
-   "display_sub": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。[[冷笑話]]",
-   "tts": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。[[冷笑話]]",
+   "display_sub": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。",
+   "tts": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。",
    "shot_type": "broll_photo",
-   "photo": "book_ep03_long/stablecoin_rails.jpg"
+   "photo": "photos_collected/campfire.jpg"
   },
   {
    "id": "b78",
@@ -1032,9 +1015,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,100美元，這段趨勢說明什麼？",
    "tts": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,100美元，這段趨勢說明什麼？",
-   "shot_type": "broll_video",
-   "video": "broll_3d/metaphor_nokia_vs_eth.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "photos_collected/bridge.jpg"
   },
   {
    "id": "b82",
@@ -1046,8 +1028,8 @@
    "display_sub": "說明當初底部觀察有兌現。比特幣價格離開低點區，帳面三顆跟著翻正，不是單日跳動。",
    "tts": "說明當初底部觀察有兌現。比特幣價格離開低點區，帳面三顆跟著翻正，不是單日跳動。",
    "shot_type": "broll_video",
-   "video": "eth_ep01_long/asic_miner.mp4",
-   "zoom_dir": 1
+   "video": "scene_library/videos/phone_trading_btc.mp4",
+   "zoom_dir": "1"
   },
   {
    "id": "b83",
@@ -1058,8 +1040,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "那這段上漲要怎麼讀？是趨勢確認，還是離開投降區的第一步？",
    "tts": "那這段上漲要怎麼讀？是趨勢確認，還是離開投降區的第一步？",
-   "shot_type": "broll_photo",
-   "photo": "book_ep03_long/taiwan_vasp.jpg"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b84",
@@ -1071,7 +1052,7 @@
    "display_sub": "第一步。比特幣成本差距還薄，恐懼指數19，趨勢要確認，還要看守不守得住成本線。",
    "tts": "第一步。比特幣成本差距還薄，恐懼指數19，趨勢要確認，還要看守不守得住成本線。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/us_dollar_banknotes.jpg"
+   "photo": "photos_collected/clifton.jpg"
   },
   {
    "id": "b85",
@@ -1082,8 +1063,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "短期拉回訊號具體看什麼？給觀眾一個觀察清單。",
    "tts": "短期拉回訊號具體看什麼？給觀眾一個觀察清單。",
-   "shot_type": "broll_photo",
-   "photo": "book_ep03_long/thumb_book_ep03_long.jpg"
+   "shot_type": "chart_scorecard"
   },
   {
    "id": "b86",
@@ -1134,7 +1114,7 @@
    "display_sub": "觀眾常問，恐懼指數19這麼冷，現在進場會不會接刀？",
    "tts": "觀眾常問，恐懼指數19這麼冷，現在進場會不會接刀？",
    "shot_type": "broll_photo",
-   "photo": "book_ep03_long/web3_wallet.jpg"
+   "photo": "photos_collected/cards.jpg"
   },
   {
    "id": "b90",
@@ -1145,9 +1125,8 @@
    "right_badge": "12月31日更新",
    "display_sub": "分批就是回答。一次買滿才怕接刀，拆開買入，跌深還有下一批，紀律先定好。",
    "tts": "分批就是回答。一次買滿才怕接刀，拆開買入，跌深還有下一批，紀律先定好。",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/eth_burn_furnace.mp4",
-   "zoom_dir": 1
+   "shot_type": "broll_photo",
+   "photo": "evolution_c9/c9_wallstreet_etf_tides_3d.jpg"
   },
   {
    "id": "b91",
@@ -1172,9 +1151,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "可以等，但要接受踏空。比特幣帳面已經翻正，等更低的人常等到情緒熱了才追。",
    "tts": "可以等，但要接受踏空。比特幣帳面已經翻正，等更低的人常等到情緒熱了才追。",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/eth_crystal_shatter.mp4",
-   "zoom_dir": 1
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b93",
@@ -1186,7 +1163,7 @@
    "display_sub": "以太幣MVRV還沒翻正，以太幣要等它回到1再說嗎？",
    "tts": "以太幣MVRV還沒翻正，以太幣要等它回到1再說嗎？",
    "shot_type": "broll_photo",
-   "photo": "btc_eth_2027_bottom/btc_eth_2027_thumb_bg.jpg"
+   "photo": "eth_ep01_long/web3_wallet.jpg"
   },
   {
    "id": "b94",
@@ -1209,9 +1186,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "訊號看完，回到紀律。我們的態度是什麼？一句話講完。",
    "tts": "訊號看完，回到紀律。我們的態度是什麼？一句話講完。",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/metaphor_bull_vs_bear.mp4",
-   "zoom_dir": 1
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b96",
@@ -1261,7 +1236,7 @@
    "display_sub": "分批怎麼拆？是把買入拆開，不押單一價格嗎？",
    "tts": "分批怎麼拆？是把買入拆開，不押單一價格嗎？",
    "shot_type": "broll_photo",
-   "photo": "btc_eth_2027_bottom/thumb_btc_eth_2027_bottom.jpg"
+   "photo": "scene_library/photos/gold_bar.jpg"
   },
   {
    "id": "b100",
@@ -1286,8 +1261,8 @@
    "display_sub": "為什麼是現在分批，不是等情緒回暖再說？",
    "tts": "為什麼是現在分批，不是等情緒回暖再說？",
    "shot_type": "broll_video",
-   "video": "eth_ep01_long/metaphor_l2_train.mp4",
-   "zoom_dir": 1
+   "video": "scene_library/videos/manhattan_aerial.mp4",
+   "zoom_dir": "1"
   },
   {
    "id": "b102",
@@ -1298,8 +1273,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "比特幣帳面訊號已經翻正，市場情緒還冷。等情緒回暖，價格通常已經墊高，追價成本更高。",
    "tts": "比特幣帳面訊號已經翻正，市場情緒還冷。等情緒回暖，價格通常已經墊高，追價成本更高。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/bank_of_england.jpg"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b103",
@@ -1311,7 +1285,7 @@
    "display_sub": "進場前要先留什麼錢？這點觀眾最容易忽略。",
    "tts": "進場前要先留什麼錢？這點觀眾最容易忽略。",
    "shot_type": "broll_photo",
-   "photo": "scene_library/photos/bitcoin_atm.jpg"
+   "photo": "scene_library/photos/us_dollar_banknotes.jpg"
   },
   {
    "id": "b104",
@@ -1363,8 +1337,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "等到情緒熱了、價格高了才追，越等越不敢。照紀律分批的人，定期回來對訊號，我們選後者。",
    "tts": "等到情緒熱了、價格高了才追，越等越不敢。照紀律分批的人，定期回來對訊號，我們選後者。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/european_central_bank.jpg"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b107",
@@ -1397,8 +1370,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "以太幣和比特幣ETF那邊呢？各一句。",
    "tts": "以太幣和比特幣ETF那邊呢？各一句。",
-   "shot_type": "broll_photo",
-   "photo": "scene_library/photos/hong_kong_skyline.jpg"
+   "shot_type": "vtuber_dual"
   },
   {
    "id": "b110",
@@ -1409,9 +1381,7 @@
    "right_badge": "12月31日更新",
    "display_sub": "以太幣MVRV 0.834還在1以下，所以那顆還亮。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73億美元。",
    "tts": "以太幣MVRV 0.834還在1以下，所以那顆還亮。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73億美元。",
-   "shot_type": "broll_video",
-   "video": "eth_ep01_long/server_room.mp4",
-   "zoom_dir": 1
+   "shot_type": "chart_eth_fundamentals"
   },
   {
    "id": "b111",
