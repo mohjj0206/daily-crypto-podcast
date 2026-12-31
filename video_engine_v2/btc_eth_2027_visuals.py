@@ -192,12 +192,12 @@ def render_be_historical_scorecard_frame(
     _draw_chart_header(d, kicker, headline, badge, fb, fr)
 
     rows = [
-        ("BTC 距前高回撤", "-84%", "-83%", "-77%", "約 -59%", "底部區"),
-        ("跌破已實現價格", "已跌破", "已跌破", "已跌破", "$51.3K > 成本線", "已站回"),
-        ("BTC MVRV Z-Score", "-0.25", "-0.40", "-0.18", "+0.02 ~ +0.058", "已轉正"),
-        ("BTC NUPL 情緒", "-0.20 (投降)", "-0.35 (投降)", "-0.19 (投降)", "已轉正", "已轉正"),
-        ("恐懼與貪婪指數", "9 (極度恐懼)", "8 (極度恐懼)", "6 (極度恐懼)", "19 (極度恐懼)", "還冷"),
-        ("ETH MVRV 估值", "—", "0.58", "0.60", "0.834", "仍低於1"),
+        ("BTC 距前高回撤", "-84%", "-83%", "-77%", "約 -59%", "● 還亮·跌深"),
+        ("跌破已實現價格", "已跌破", "已跌破", "已跌破", "$51.1K > 成本線", "○ 已熄·站回"),
+        ("BTC MVRV Z-Score", "-0.25", "-0.40", "-0.18", "+0.05 ~ +0.058", "○ 已熄·轉正"),
+        ("BTC NUPL 情緒", "-0.20 (投降)", "-0.35 (投降)", "-0.19 (投降)", "已轉正", "○ 已熄·轉正"),
+        ("恐懼與貪婪指數", "9 (極度恐懼)", "8 (極度恐懼)", "6 (極度恐懼)", "19 (極度恐懼)", "● 還亮"),
+        ("ETH MVRV 估值", "—", "0.58", "0.60", "0.834", "● 還亮·<1"),
     ]
 
     cols_x = [68, 420, 675, 930, 1190, 1635]
@@ -237,8 +237,11 @@ def render_be_historical_scorecard_frame(
 
         # Glowing green status badge
         pill_x = cols_x[5] + 4
-        d.rounded_rectangle([pill_x, ry + 16, W - 82, ry + 68], radius=22, fill=(18, 92, 62), outline=EMERALD, width=2)
-        d.ellipse([pill_x + 14, ry + 34, pill_x + 30, ry + 50], fill=EMERALD)
+        lit = status.startswith("●")
+        pill_fill = (92, 58, 10) if lit else (14, 62, 58)
+        pill_out = GOLD if lit else EMERALD
+        d.rounded_rectangle([pill_x, ry + 16, W - 82, ry + 68], radius=22, fill=pill_fill, outline=pill_out, width=2)
+        d.ellipse([pill_x + 14, ry + 34, pill_x + 30, ry + 50], fill=pill_out)
         d.text((pill_x + 40, ry + 26), status, font=f_st, fill=WHITE)
 
     # Bottom summary strip
@@ -246,7 +249,7 @@ def render_be_historical_scorecard_frame(
     if sp > 0.05:
         d.rounded_rectangle([64, 830, W - 64, 886], radius=12, fill=(22, 54, 42), outline=EMERALD, width=2)
         f_sum = _font(fb, 26)
-        stxt = "結論：三顆翻正、三顆還冷（恐懼指數19｜週期分數7-12）"
+        stxt = "結論：六顆亮3顆 — 回撤、恐懼19、ETH MVRV還亮；成本線、MVRV Z、NUPL已熄翻正"
         d.text((90, 844), stxt, font=f_sum, fill=EMERALD)
 
     return img
@@ -278,7 +281,7 @@ def render_be_realized_price_bars_frame(
         ("2015 熊市大底", 91.0, "隨後盤整築底，啟動 2016–2017 主升段", CYAN),
         ("2018 熊市大底", 89.0, "投降賣壓集中釋放，4–5 個月後站回成本線", CYAN),
         ("2022 熊市大底", 90.0, "FTX 清洗後完成築底，隔年啟動大復甦", CYAN),
-        ("2026 年 12 月 (現在)", 90.0, "已站回 $49,312–$49,548 成本線，差距仍薄", EMERALD),
+        ("2026 年 12 月 (現在)", 90.0, "已站回 $49,368–$49,548 成本線，差距仍薄", EMERALD),
     ]
 
     for i, (lbl, pct, desc, col) in enumerate(bars):
@@ -301,8 +304,8 @@ def render_be_realized_price_bars_frame(
 
     levels = [
         ("2025/10 歷史前高", 126000, "$126,000", CRIMSON),
-        ("全市場成本 (Realized)", 49430, "$49,312–$49,548", GOLD),
-        ("目前比特幣價格", 51300, "$51,300", EMERALD),
+        ("全市場成本 (Realized)", 49430, "$49,368–$49,548", GOLD),
+        ("目前比特幣價格", 51100, "$51,100", EMERALD),
         ("上一集價格區間", 45500, "$44,000–$47,000", CYAN),
     ]
     p_r = ease_out_quart(max(0.0, min(1.0, (t - 0.35) / 1.0)))
