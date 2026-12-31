@@ -6,7 +6,7 @@ def _spec(scenes=None):
       "impact":{"benefit":"b","harm":"h","actual_impact":"i","verified_numbers":"n","causality_proven":False},
       "interview_seconds":360,"total_seconds":600,
       "scenes":scenes or [
-        ["op","E","開場說明","k","開場旁白",("t",["l"],"src","Y","SubCmt","k2")],
+        ["op","E","開場說明","k","你手上的比特幣被說成龐氏，塞勒直接回擊",("t",["l"],"src","Y","SubCmt","k2")],
         ["i01","I","訪談","k","",("a.mp4","src",[(0,10,"第一句"),(10,20,"第二句")],"評論")],
         ["i02","I","訪談","k","",("b.mp4","src",[(0,10,"第一句")],"評論")],
         ["i03","I","訪談","k","",("c.mp4","src",[(0,10,"第一句")],"評論")],
