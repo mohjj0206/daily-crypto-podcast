@@ -52,8 +52,8 @@ OUTRO_IMG = ASSETS_ROOT / "branding" / "short_outro_frame.png"
 
 # Energetic natural YouTube pacing + authoritative low-pitch Laomo voice
 VOICES = {
-    "cat": ("zh-TW-HsiaoChenNeural", "+6%", "+0Hz"),
-    "dog": ("zh-TW-YunJheNeural", "+6%", "+0Hz"),
+    "cat": ("zh-TW-HsiaoChenNeural", "+20%", "+2Hz"),
+    "dog": ("zh-TW-YunJheNeural", "+20%", "+0Hz"),
     "laomo": ("zh-TW-YunJheNeural", "+2%", "+0Hz"),
 }
 
@@ -172,8 +172,10 @@ async def synth_all_tts(beats: list[dict[str, Any]], audio_dir: Path) -> dict[st
         if not wav.exists():
             async with sem:
                 await _synth_one(b["tts"], b["speaker"], mp3)
-            # Decode + trim leading silence + crisp 0.28s breathing pad
+            # Decode + trim leading silence + crisp 0.28s breathing pad (+ warm low-pitch shift for Laomo)
             af = "silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,apad=pad_dur=0.28"
+            if b["speaker"] == "laomo":
+                af = "asetrate=48000*0.91,aresample=48000,atempo=1.098," + af
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-v", "error", "-i", str(mp3),
