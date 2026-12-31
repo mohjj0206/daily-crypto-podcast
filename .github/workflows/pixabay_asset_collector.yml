@@ -211,9 +211,30 @@ jobs:
       - name: Material library stats (Mo 2026-12-28 sustainability)
         if: ${{ success() }}
         run: |
+          set -euo pipefail
           python scripts/material_library_stats.py
+          # Container workspace is owned by a different uid; without this the
+          # first git command dies with "dubious ownership" (exit 128), which
+          # silently dropped the stats/ledger commit-back on every run.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/library_stats.json assets/material_usage_ledger.json 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "chore(material): library stats + usage ledger [skip ci]"
-          git push || true
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/library_stats.json assets/material_usage_ledger.json
+          if git diff --cached --quiet; then
+            echo "素材庫統計無變動，不提交。"
+            exit 0
+          fi
+          git commit -m "chore(material): library stats + usage ledger [skip ci]"
+          # main may have moved during collection; rebase and retry instead of
+          # masking a non-fast-forward push failure with "|| true".
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${{ github.ref_name }}"; then
+              echo "素材庫統計已回寫（第 ${attempt} 次嘗試）。"
+              exit 0
+            fi
+            echo "::warning::push 失敗，fetch/rebase 後重試（${attempt}/3）"
+            git fetch origin "${{ github.ref_name }}"
+            git rebase "origin/${{ github.ref_name }}"
+          done
+          echo "::error::素材庫統計回寫失敗（push 重試 3 次仍失敗）"
+          exit 1
