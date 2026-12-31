@@ -1,7 +1,8 @@
-[Freshness Gate] checked=True behind_ok=True
-[舊產物閘門] 引流 Shorts 產出時間 2026-12-31T04:29:35+00:00（戳記），通過。
-引流 Shorts 已上傳，YouTube 仍在處理：Qq72CP4a5Bo uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
-引流 Shorts 已上傳，YouTube 仍在處理：Qq72CP4a5Bo uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
-引流 Shorts 已完成 YouTube 處理：Qq72CP4a5Bo uploadStatus=processed processingStatus=succeeded
-Uploaded funnel Shorts: Qq72CP4a5Bo
-https://youtube.com/shorts/Qq72CP4a5Bo
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 89, in main
+    _freshness_gate_check(privacy_status)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 56, in _freshness_gate_check
+    raise RuntimeError("[Freshness Gate] " + "；".join(reasons))
+RuntimeError: [Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 1 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
