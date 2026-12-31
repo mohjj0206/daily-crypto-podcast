@@ -1,0 +1,122 @@
+{
+ "duration_seconds": 16.09,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "reserved_zone": [
+  0.02,
+  0.8,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 5.44,
+   "narration_text": "45.9萬戶外洩，你收到查詢連結了嗎？先別點。",
+   "subtitle_text": "45.9萬戶外洩，你收到查詢連結了嗎？先別點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.895
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 5.44,
+   "end_seconds": 10.17,
+   "narration_text": "數發部不會傳連結給你。親手打官方網址查。",
+   "subtitle_text": "數發部不會傳連結給你。親手打官方網址查。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.895
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 10.17,
+   "end_seconds": 16.09,
+   "narration_text": "要卡號或驗證碼立刻關閉。完整流程在主片，轉給家人。",
+   "subtitle_text": "要卡號或驗證碼立刻關閉。完整流程在主片，轉給家人。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.845,
+    0.95,
+    0.895
+   ],
+   "font_size_px": 54,
+   "line_count": 1,
+   "occluders": {}
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 1,
+   "frame": "shorts_t1.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 3,
+   "frame": "shorts_t3.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 5,
+   "frame": "shorts_t5.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 7,
+   "frame": "shorts_t7.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 9,
+   "frame": "shorts_t9.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 11,
+   "frame": "shorts_t11.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 13,
+   "frame": "shorts_t13.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "shorts_t15.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}
