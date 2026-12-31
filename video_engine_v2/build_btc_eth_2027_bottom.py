@@ -139,8 +139,28 @@ def validate_unique_assets(beats: list[dict[str, Any]]) -> dict[str, int]:
     return {"unique_videos": len(seen_videos), "unique_images": len(seen_images), "duplicates": 0}
 
 
+INTERNAL_MARKERS = ("[[冷笑話]]", "[[鬥嘴]]", "[[笑話梗]]", "[[hook]]", "[[鉤子]]")
+BROLL_BANNED = ("book_cover", "thumb_", "_thumb", "jerome_powell", "vitalik_buterin", "michael_saylor")
+
+def validate_no_internal_markers(beats):
+    bad = [b["id"] for b in beats if any(m in (b.get("display_sub","") + b.get("tts","") + b.get("headline","")) for m in INTERNAL_MARKERS)]
+    if bad:
+        raise ValueError("Internal markers in narration/subtitles: " + ",".join(bad))
+    # B-roll must match narration: no book covers / thumbnails / named-person photos
+    # unless the narration actually names that person/topic.
+    bad2 = []
+    for b in beats:
+        asset = str(b.get("photo") or b.get("video") or "")
+        if any(x in asset for x in BROLL_BANNED):
+            bad2.append(b["id"] + ":" + asset)
+    if bad2:
+        raise ValueError("B-roll semantic mismatch (banned asset): " + ",".join(bad2))
+    print("Internal-marker + B-roll semantic gate PASS", flush=True)
+
+
 def clean_display_sub(text: str) -> str:
-    return text.replace("**", "").strip()
+    import re as _re
+    return _re.sub(r"\s*\[\[[^\]]*\]\]", "", text.replace("**", "")).strip()
 
 
 async def _synth_one(text: str, speaker: str, out_mp3: Path) -> None:
@@ -725,6 +745,7 @@ def main() -> None:
 
     script = json.loads(SCRIPT_PATH.read_text())
     beats = script["beats"]
+    validate_no_internal_markers(beats)
     asset_stats = validate_unique_assets(beats)
     print("Asset uniqueness PASS:", asset_stats, flush=True)
 
