@@ -44,13 +44,18 @@ def capture_page(url, text, out):
         page = browser.new_page(viewport={"width":1080,"height":1600})
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(2500)
+        done = False
         if text:
             try:
-                page.get_by_text(text, exact=False).first.scroll_into_view_if_needed(timeout=10000)
+                loc = page.get_by_text(text, exact=False).first
+                loc.scroll_into_view_if_needed(timeout=10000)
                 page.wait_for_timeout(800)
+                loc.screenshot(path=str(out))  # 元素截圖，座標穩定可量測
+                done = True
             except Exception as e:
-                print("capture scroll miss", text, e)
-        page.screenshot(path=str(out))
+                print("capture element miss", text, e)
+        if not done:
+            page.screenshot(path=str(out))
         browser.close()
     print("captured", url, out)
 SHOTS = {}
