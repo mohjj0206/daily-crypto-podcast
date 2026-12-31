@@ -14,13 +14,15 @@ memory_point＝每片一個記憶點（判別句/鬥嘴梗/關鍵數字擇一突
 thumbnail_bottom_bar＝防詐縮圖底部定版（Mo 2026-12-31）：雙頭像+以太喵×比特汪+黃字內容行且與劇本一致，缺/錯擋公開。
 opening_no_preamble＝開頭不鋪陳（Mo 2026-12-31）：第一句情境/衝突、
 標題承諾開頭兌現，scripts.narration_rules.check_opening_no_preamble 通過。
+script_fluency＝劇本通順自檢（Mo 2026-12-31）：製片前查2-3遍重複/贅詞/通順，
+scripts.narration_rules.check_script_fluency 通過，判別句全片至多3次。
 """
 MIN_SCORE = 90
 REQUIRED_CHECKS = (
     "fact", "claim_picture", "subtitle", "audio_stereo", "voice",
     "speech_rate", "thumbnail", "joke_cta", "material",
     "no_internal_terms", "audience_fit", "memory_point",
-    "opening_no_preamble",
+    "opening_no_preamble", "script_fluency",
 )
 
 RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
