@@ -24,8 +24,8 @@
  "shorts_title": "MyData外洩45.9萬戶你中了嗎？數發部不會傳連結給你 #Shorts",
  "shorts_desc": "MyData外洩45.9萬戶，查詢連結別亂點。數發部不會傳連結給你，親手打官方網址查。完整流程看主片，轉給家人。\n#防詐騙 #MyData外洩 #Shorts",
  "thumbnail_lines": [
+  "假冒數位發展部",
   "MyData外洩45.9萬戶",
-  "你中了嗎？",
   "查詢連結別亂點"
  ],
  "thumbnail_pill": "數發部不會傳連結給你",
@@ -65,9 +65,9 @@
    "boxes": [
     [
      0.6512096774193549,
-     0.22727272727272727,
+     0.2727272727272727,
      0.9758064516129032,
-     0.7727272727272727,
+     0.7272727272727273,
      "可變更身分證字號"
     ]
    ],
@@ -122,7 +122,7 @@
    "emotion": "serious",
    "visual": "verdict",
    "headline": "數發部不會傳連結給你",
-   "text": "先記判別句，數發部不會傳連結給你。因為數發部明說，不會用簡訊、電子郵件或通訊軟體通知當事人。收到查詢連結，先當詐騙。"
+   "text": "收到詐騙不用慌，先判別真偽再行動。先記判別句，數發部不會傳連結給你。因為數發部明說，不會用簡訊、電子郵件或通訊軟體通知當事人。收到查詢連結，先當詐騙。"
   },
   {
    "section": "red_flags",
@@ -259,6 +259,14 @@
    "visual": "verdict",
    "headline": "我先停，不點",
    "text": "我先停，不點。因為判別句說了，官方不會傳連結來。所以我自己打網址，慢慢查，不被催。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我先查再決定",
+   "text": "我先查再決定，不被連結催著跑。因為查清楚是不是外洩對象，才知道下一步要不要換字號、要不要註記。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -623,6 +631,27 @@
    "text": "查詢結果要保存嗎？要，因為之後換證或賠償都可能用到。截圖加上日期，放在手機相簿和雲端各一份。"
   },
   {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "紙本通知收到要怎麼辦",
+   "text": "紙本通知收到要怎麼辦？先看寄件單位和內容，不要照紙上的電話亂打。因為假紙本也可能出現，所以自己查官方電話再確認。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "紙本通知先核對",
+   "text": "對，紙本通知先核對。看寄件單位、看內容、自己查官方電話。不過紙上若有連結或條碼，不要直接掃，先查證。",
+   "steps": [
+    "看寄件單位",
+    "看通知內容",
+    "自己查官方電話"
+   ]
+  },
+  {
    "section": "damage_control_sop",
    "speaker": "dog",
    "emotion": "warn",
@@ -728,6 +757,38 @@
    "visual": "host",
    "headline": "轉給家人一起查",
    "text": "請轉給爸媽和家人，陪他們親手打官方網址查一次。查完保存結果，確認外洩再評估換字號。順手訂閱幣圈報報，下一集見。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "換字號前先列清單",
+   "text": "換字號前先列清單。銀行、保險、電信、護照、駕照都寫下來，逐一打勾更新。因為漏掉一項，之後辦事就會卡住。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "清單這樣列",
+   "text": "對，清單這樣列。金融類先更新，證件類排時間，自動扣款逐一確認。不過不要一天跑完所有地方，先處理最重要的帳戶。",
+   "compare": [
+    [
+     "先更新",
+     [
+      "銀行與保險",
+      "自動扣款"
+     ]
+    ],
+    [
+     "排時間",
+     [
+      "護照與駕照",
+      "電信門號"
+     ]
+    ]
+   ]
   }
  ],
  "shorts_lines": [
