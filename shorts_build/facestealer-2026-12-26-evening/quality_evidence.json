@@ -1,10 +1,10 @@
 {
   "self_score": 90,
   "line": "shorts",
-  "title": "開空單被抬走？BTC衝51,629，空單爆3.5億",
-  "first_cut_score": 90,
-  "iterations": 1,
-  "deductions": "素材示意圖非現場-3、單人配音無雙主持鬥嘴-2、片長78秒偏長-2、面板技巧重複-1、笑話梗偏溫-1、數字密度高-1",
+  "title": "你的交易紀錄被看光？資金沒事，釣魚才要命",
+  "first_cut_score": 88,
+  "iterations": 2,
+  "deductions": "素材示意圖非現場-3、單人配音無雙主持鬥嘴-2、doubt_card面板重複-2、笑話梗偏溫-1、時間線日期密度-1、首版靜止幀26.0%超標修正-1",
   "checks": {
     "fact": true,
     "claim_picture": true,
@@ -20,17 +20,17 @@
     "memory_point": true
   },
   "evidence": {
-    "fact": "Cointelegraph 2026-12-31引CoinGlass/CoinMarketCap（51,629高點、50,649發稿+5.25%、BTC清算4.248億空單82.4%約3.5億、Glassnode 51,000阻力）+ BeInCrypto 2026-12-31引CoinGlass（全市場7.77億、空單近78%、六成集中4小時、ETH 1.85億）交叉核對；多單0.75億為推算已標明",
-    "claim_picture": "scene-audit逐幕14幕宣稱vs畫面全通過，beats_sheet逐幕85%定格+sheet+check10s親眼核對，面板數字定格對位無溢出無零值",
-    "subtitle": "subtitle_evidence frame_checks 5/15/25/35/45/55/65/75逐張填寫，逐字覆蓋旁白",
-    "audio_stereo": "左右mean皆-16.7dB max-4.0dB，-14.0 LUFS",
-    "voice": "Azure HsiaoChen 456字（含笑話標記12字）只合成一次（build run 52899630628，合併main後重組重用wav）",
+    "fact": "crypto.news 2026-12-31（Crypto.com 12/31 X聲明僅Exchange交易紀錄可能受影響、已聯絡客戶、資金安全；ScyllaDB 12/16-19入侵、12/20通知11家）+BSC News 2026-12-31（聲明原文、少數資料庫流出、無竄改證據）+CryptoBriefing 2026-12-31（密碼卡片未受影響）交叉核對；人數/欄位/是否被讀未公布已明說",
+    "claim_picture": "scene-audit逐幕12幕宣稱vs畫面全通過，beats_sheet逐幕85%定格+check10s親眼核對，首幀數字計數0（標題行無數字、面板無數字、字幕無數字）",
+    "subtitle": "subtitle_evidence frame_checks 5/15/25/35/45/55/65逐張填寫，逐字覆蓋旁白",
+    "audio_stereo": "左右mean皆-16.8dB max-4.1dB，-14.0 LUFS",
+    "voice": "Azure HsiaoChen 400字（含笑話標記12字）只合成一次（build run 52966784926，重組 run 52967727702 重用wav新增0字）",
     "speech_rate": "Azure +10% + atempo1.0909 = 有效1.2倍",
-    "thumbnail": "cover.jpg標題單行完整、51,629 vs 約3.5億大數字、主播雙人窗",
-    "joke_cta": "笑話梗2處(s6貓撲雷射筆/s12狗埋骨頭)標記閘門通過，結尾CTA一次綁每天兩則+週一週報",
-    "material": "nyse_floor/cbot_floor/circuit/shocked各一次duplicate=0，示意圖已標明",
+    "thumbnail": "cover.jpg標題單行完整、首幀無數字重複、主播雙人窗",
+    "joke_cta": "笑話梗2處(s8貓罐頭被狗知道/s10雙重驗證像狗看門)，結尾CTA一次綁每天兩則+週一週報",
+    "material": "serverroom/keyboard/cards/warn各一次duplicate=0，示意圖已標明",
     "no_internal_terms": "旁白字幕畫面無內部術語，笑話標記已剝除",
-    "audience_fit": "個人代價選題：開槓桿空單會被強制平倉抬走、保證金歸零",
-    "memory_point": "BTC衝51,629，空單一天爆3.5億美元佔82.4%"
+    "audience_fit": "個人代價選題：交易紀錄可能外洩導致精準釣魚、假客服對帳",
+    "memory_point": "資金沒事不等於沒事，紀錄外洩最怕下一次釣魚太逼真"
   }
 }
