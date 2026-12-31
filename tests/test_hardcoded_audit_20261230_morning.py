@@ -23,7 +23,7 @@ def _beat(i, tts, display=None, panel=None):
 
 def _episode(beats):
     return {"banner_label": "交易所安全深入解讀", "channel_text": "幣圈報報",
-            "title": "測試標題", "beats": copy.deepcopy(beats)}
+            "title": "假入金捲走真錢", "beats": copy.deepcopy(beats)}
 
 
 # 昨晚 RuWAMR8vQOk 真實形狀濃縮：旁白梗僅 s13 一處、s6 梗只在 badge
