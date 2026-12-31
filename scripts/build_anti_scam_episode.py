@@ -280,7 +280,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
               f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
               f"[2:v]scale=500:-2[host];"
-              f"[bg][shot]overlay=x={56 if THEME['card_side']=='left' else 684}:y=124[tmp];"
+              f"[bg][shot]overlay=x=(W-w)/2:y=220[tmp];"
               f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else 'W-w-36'}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
@@ -354,11 +354,17 @@ def thumbnail(ep, shots):
     raw=EP_DIR/"shots"/ep["shots"][ep.get("thumbnail_shot","shot1")]["file"]
     shot=Image.open(raw if raw.exists() else shots[ep.get("thumbnail_shot","shot1")]).convert("RGB")
     if shot.width > shot.height * 1.5:
-        # 寬幅元素截圖完整置入手機框（白底），不裁切文字
-        scale=fw/shot.width
-        shot=shot.resize((fw,int(shot.height*scale)))
+        # 寬幅元素截圖：裁紅框周邊放大置入手機框，文字可讀不裁切重點
+        _boxes = ep["shots"][ep.get("thumbnail_shot","shot1")].get("boxes",[])
+        if _boxes:
+            bx0,by0,bx1,by1 = _boxes[0][:4]
+            cx0=max(0,int(shot.width*bx0)-260); cx1=min(shot.width,int(shot.width*bx1)+260)
+            cy0=max(0,int(shot.height*by0)-90); cy1=min(shot.height,int(shot.height*by1)+90)
+            shot=shot.crop((cx0,cy0,cx1,cy1))
+        scale=min(fw/shot.width,fh/shot.height)
+        shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
         canvas=Image.new("RGB",(fw,fh),(255,255,255))
-        canvas.paste(shot,(0,(fh-shot.height)//2)); shot=canvas
+        canvas.paste(shot,((fw-shot.width)//2,(fh-shot.height)//2)); shot=canvas
     else:
         scale=max(fw/shot.width,fh/shot.height)
         shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
