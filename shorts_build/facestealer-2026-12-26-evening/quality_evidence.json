@@ -17,7 +17,9 @@
     "material": true,
     "no_internal_terms": true,
     "audience_fit": true,
-    "memory_point": true
+    "memory_point": true,
+    "opening_no_preamble": true,
+    "script_fluency": true
   },
   "evidence": {
     "fact": "crypto.news 2026-12-31（Crypto.com 12/31 X聲明僅Exchange交易紀錄可能受影響、已聯絡客戶、資金安全；ScyllaDB 12/16-19入侵、12/20通知11家）+BSC News 2026-12-31（聲明原文、少數資料庫流出、無竄改證據）+CryptoBriefing 2026-12-31（密碼卡片未受影響）交叉核對；人數/欄位/是否被讀未公布已明說",
@@ -31,6 +33,8 @@
     "material": "serverroom/keyboard/cards/warn各一次duplicate=0，示意圖已標明",
     "no_internal_terms": "旁白字幕畫面無內部術語，笑話標記已剝除",
     "audience_fit": "個人代價選題：交易紀錄可能外洩導致精準釣魚、假客服對帳",
-    "memory_point": "資金沒事不等於沒事，紀錄外洩最怕下一次釣魚太逼真"
+    "memory_point": "資金沒事不等於沒事，紀錄外洩最怕下一次釣魚太逼真",
+    "opening_no_preamble": "第一句即衝突情境「你的交易紀錄，可能被陌生人看光了？資金沒事，真正的麻煩在後面」標題承諾開頭兌現，無鋪陳",
+    "script_fluency": "劇本12幕通順自檢3遍：無重複句、無贅詞堆疊，判別句「資金沒事不等於沒事」全片1次"
   }
 }
