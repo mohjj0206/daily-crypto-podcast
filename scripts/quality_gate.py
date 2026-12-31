@@ -25,6 +25,12 @@ daily/book/anti_scam）證據必含，check_dual_host_qa 通過，缺項擋公�
 monetization_authenticity＝營利審核/原創真實性（Mo 2026-12-31 21:51，
 Hub §18）：全線必含，scripts.monetization_authenticity_gate 通過；
 證據另附 monetization_evidence 物件時本閘門直接複驗，缺/不過擋公開。
+storytelling_presentation＝敘述簡報主題技巧（Mo 2027-01-01 01:27，
+Hub §19，學 mTKxHp2ychA）：全線必含，scripts.storytelling_
+presentation_gate 通過（一句主題判準、標題衝突+判決、每段三級
+判決章/親測標示/生活場景/成本帳/就地注意事項、負面清單、只選
+一個收尾、量化句、長片反轉句）；附 storytelling_evidence 物件
+時直接複驗，缺/不過擋公開。
 """
 MIN_SCORE = 95
 REQUIRED_CHECKS = (
@@ -32,6 +38,7 @@ REQUIRED_CHECKS = (
     "speech_rate", "thumbnail", "joke_cta", "material",
     "no_internal_terms", "audience_fit", "memory_point",
     "opening_no_preamble", "script_fluency", "monetization_authenticity",
+    "storytelling_presentation",
 )
 
 RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
@@ -85,6 +92,15 @@ def quality_gate_reasons(evidence):
             evidence.get("monetization_evidence"),
             title=str(evidence.get("title") or ""),
             script=str(evidence.get("script_text") or "")))
+    # 敘述簡報主題技巧（Hub §19）：附物件證據時直接複驗
+    if "storytelling_evidence" in evidence:
+        try:
+            from scripts.storytelling_presentation_gate import storytelling_reasons
+        except ImportError:
+            from storytelling_presentation_gate import storytelling_reasons
+        reasons.extend(storytelling_reasons(
+            evidence.get("storytelling_evidence"),
+            line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))
