@@ -545,3 +545,100 @@ def check_opening_no_preamble(opening_text, title="", *, is_shorts=False):
     return {"ok": not reasons, "reasons": reasons,
             "reason": "；".join(reasons),
             "has_situation": has_situation, "preamble_found": found}
+
+# ── 劇本通順自檢閘門（Mo 2026-12-31，全部影片）──────────────────
+# Mo 聽底部訊號片指出播報稿重複贅詞、不通順（如「我們不喊單」
+# 反覆出現）。製片前劇本必須自己檢查 2-3 遍：第一遍查重複
+# （口號/片語/整句重複）、第二遍查贅詞（填充詞密度、同句重字）、
+# 第三遍查通順（過長句、連接詞堆疊、標點缺失）。任一遍不過
+# fail-closed 擋下重寫，不得渲染、不得只警告。判別句/記憶點
+# 允許開頭+結尾共 3 次，超過即贅詞重複。
+SCRIPT_FLUENCY_RULE = (
+    "劇本通順自檢（Mo 2026-12-31，全部影片）：製片前劇本自己檢查"
+    "2-3遍——查重複（口號/片語/整句，判別句全片至多3次）、"
+    "查贅詞（填充詞、同句重字）、查通順（過長句、連接詞堆疊）。"
+    "不過擋下重寫，不得帶贅詞渲染。"
+)
+_FILLER_WORDS = ("其實", "就是說", "然後然後", "那個那個", "這個這個",
+                 "基本上", "某種程度上", "可以說是", "的話的話")
+_CONNECTOR_WORDS = ("所以", "就是", "然後", "但是", "不過", "因為")
+# 全片片語重複上限：6字以上片語出現 >3 次視為口號贅詞
+_PHRASE_REPEAT_MAX = 3
+# 免計片語：專有名詞/系列固定稱呼不算贅詞
+_PHRASE_EXEMPT = ("以太喵", "比特汪", "幣圈報報", "MVRV", "NUPL",
+                  "比特幣", "以太幣", "成本線", "恐懼指數", "極度恐懼")
+
+def _script_sentences(text):
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    body = re.sub(r"^(以太喵|比特汪|cat|dog)[:：]", "", body, flags=re.M)
+    return [s.strip() for s in re.split(r"[。！？!?\n]+", body) if s.strip()]
+
+def check_script_fluency(text, *, verdict=""):
+    """劇本三遍自檢：重複/贅詞/通順。回傳 ok/reasons/passes 明細。
+
+    text 可為整稿字串或 lines 清單（dict 含 text 或字串）。
+    verdict＝判別句/記憶點，允許至多 3 次（開頭/中段/結尾）。
+    """
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    if len(body.strip()) < 20:
+        return {"ok": False, "reasons": ["劇本為空或過短"],
+                "reason": "劇本為空或過短", "passes": {}}
+    sentences = _script_sentences(body)
+    # 第一遍：重複
+    p1 = []
+    if verdict and body.count(verdict) > _PHRASE_REPEAT_MAX:
+        p1.append(f"判別句「{verdict}」出現{body.count(verdict)}次"
+                  f"（上限{_PHRASE_REPEAT_MAX}次，贅詞重複）")
+    seen = {}
+    for s in sentences:
+        key = re.sub(r"[^一-鿿A-Za-z0-9]", "", s)
+        if len(key) >= 8:
+            if key in seen:
+                p1.append(f"整句重複：「{s[:24]}…」")
+            seen[key] = 1
+    # 6字片語全片重複（排除專有名詞與判別句本身）
+    clean = re.sub(r"[^一-鿿]", "", body)
+    from collections import Counter
+    grams = Counter(clean[i:i+6] for i in range(len(clean)-5))
+    reported = []
+    for gram, n in grams.most_common():
+        if n <= _PHRASE_REPEAT_MAX:
+            break
+        if any(e in gram for e in _PHRASE_EXEMPT):
+            continue
+        if verdict and gram in re.sub(r"[^一-鿿]", "", verdict):
+            # 判別句片語由上方 verdict 計數把關，避免重複報
+            if body.count(verdict) > _PHRASE_REPEAT_MAX:
+                continue
+        if any(len(set(gram) & set(r)) >= 4 for r in reported):
+            continue
+        reported.append(gram)
+        p1.append(f"片語「{gram}」重複{n}次（上限{_PHRASE_REPEAT_MAX}次）")
+        if len(reported) >= 5:
+            break
+    # 第二遍：贅詞
+    p2 = []
+    for w in _FILLER_WORDS:
+        if body.count(w) >= 2:
+            p2.append(f"贅詞「{w}」出現{body.count(w)}次")
+    for s in sentences:
+        for dup in ("的的", "了了", "是是", "在在", "有有", "不不",
+                    "我們我們", "這個這個", "那個那個"):
+            if dup in s:
+                p2.append(f"同句重字「{dup}」：「{s[:24]}…」")
+    # 第三遍：通順（過長句/連接詞堆疊）
+    p3 = []
+    for s in sentences:
+        if len(s) > 70:
+            p3.append(f"句子過長{len(s)}字不通順：「{s[:24]}…」")
+        conn = sum(s.count(c) for c in _CONNECTOR_WORDS)
+        if conn >= 4:
+            p3.append(f"連接詞堆疊{conn}個：「{s[:24]}…」")
+    passes = {"repeat": p1, "filler": p2, "fluency": p3}
+    reasons = p1 + p2 + p3
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons), "passes": passes}
