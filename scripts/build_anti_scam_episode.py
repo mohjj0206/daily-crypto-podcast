@@ -668,7 +668,7 @@ def main():
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
-            "red_box_alignment")},
+            "red_box_alignment","opening_no_preamble")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)
