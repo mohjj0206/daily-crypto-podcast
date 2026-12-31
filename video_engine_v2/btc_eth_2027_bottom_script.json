@@ -1,6 +1,6 @@
 {
- "episode_id": "btc_bottom_2026_12_31_v3_grok_layout",
- "title": "6大底部訊號逐顆問：BTC站回成本線，恐懼19還沒退",
+ "episode_id": "btc_bottom_2026-12-31_v4",
+ "title": "六大底部訊號現在亮3顆：BTC站回成本線，恐懼19還沒退",
  "target_minutes": 14,
  "beats": [
   {
@@ -13,7 +13,11 @@
    "display_sub": "以太喵，恐懼指數只有19，比特幣價格卻站回成本線，這兩件事怎麼會同時發生？",
    "tts": "以太喵，恐懼指數只有19，比特幣價格卻站回成本線，這兩件事怎麼會同時發生？",
    "chapter_start": "CHAPTER 01｜6大歷史底部指標重對",
-   "shot_type": "chapter_divider"
+   "shot_type": "chapter_divider",
+   "chapter_sub": "上一集6/6全亮 vs 今天3/6還亮",
+   "chapter": "CHAPTER 01",
+   "big_number": "19",
+   "big_label": "恐懼指數（全市場），25以下極度恐懼"
   },
   {
    "id": "b02",
@@ -47,8 +51,8 @@
    "kicker": "上一集與今天對照",
    "headline": "上一集與今天對照",
    "right_badge": "12月31日更新",
-   "display_sub": "對。這張自製圖表左邊是上次觀察讀數，右邊是12月31日。先看還冷的三顆，再看翻正的三顆。",
-   "tts": "對。這張自製圖表左邊是上次觀察讀數，右邊是12月31日。先看還冷的三顆，再看翻正的三顆。",
+   "display_sub": "對。這張自製圖表六列全列出來，左邊是上一集全亮的讀數，右邊是12月31日。今天正確是六顆亮三顆，先看還亮的三顆，再看已熄翻正的三顆。",
+   "tts": "對。這張自製圖表六列全列出來，左邊是上一集全亮的讀數，右邊是12月31日。今天正確是六顆亮三顆，先看還亮的三顆，再看已熄翻正的三顆。",
    "shot_type": "broll_video",
    "video": "scene_library/videos/phone_trading_btc.mp4",
    "zoom_dir": 1
@@ -71,8 +75,8 @@
    "kicker": "BTC與ETH價格",
    "headline": "BTC與ETH價格",
    "right_badge": "12月31日更新",
-   "display_sub": "比特幣約51,300美元，單日漲約5.4%。以太幣約1,647美元，漲約4.5%。主體分開，數字不混。",
-   "tts": "比特幣約51,300美元，單日漲約5.4%。以太幣約1,647美元，漲約4.5%。主體分開，數字不混。",
+   "display_sub": "比特幣約51,100美元。以太幣約1,640美元。主體分開，數字不混。",
+   "tts": "比特幣約51,100美元。以太幣約1,640美元。主體分開，數字不混。",
    "shot_type": "vtuber_dual"
   },
   {
@@ -93,8 +97,8 @@
    "kicker": "被你吃掉的",
    "headline": "被你吃掉的",
    "right_badge": "12月31日更新",
-   "display_sub": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。",
-   "tts": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。",
+   "display_sub": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。[[鬥嘴]]",
+   "tts": "沒有，那三罐是你自己吃掉的，跟比特幣回撤無關。[[鬥嘴]]",
    "shot_type": "broll_photo",
    "photo": "scene_library/photos/physical_bitcoin.jpg"
   },
@@ -105,8 +109,8 @@
    "kicker": "第一顆 BTC回撤",
    "headline": "第一顆 BTC回撤",
    "right_badge": "12月31日更新",
-   "display_sub": "第一顆訊號是比特幣回撤。上一集時比特幣在44,000到47,000美元，現在回到51,300美元，跌幅收窄了嗎？",
-   "tts": "第一顆訊號是比特幣回撤。上一集時比特幣在44,000到47,000美元，現在回到51,300美元，跌幅收窄了嗎？",
+   "display_sub": "第一顆訊號是比特幣回撤。上一集時比特幣在44,000到47,000美元，現在回到51,100美元，跌幅收窄了嗎？",
+   "tts": "第一顆訊號是比特幣回撤。上一集時比特幣在44,000到47,000美元，現在回到51,100美元，跌幅收窄了嗎？",
    "shot_type": "vtuber_dual"
   },
   {
@@ -155,7 +159,9 @@
    "right_badge": "12月31日更新",
    "display_sub": "第二顆恐懼指數19，上一集只有7到8。這顆是全市場情緒，還是只看比特幣？",
    "tts": "第二顆恐懼指數19，上一集只有7到8。這顆是全市場情緒，還是只看比特幣？",
-   "shot_type": "chart_scorecard"
+   "shot_type": "chart_scorecard",
+   "big_number": "19",
+   "big_label": "恐懼指數上一集7-8，今天19"
   },
   {
    "id": "b14",
@@ -196,11 +202,11 @@
    "id": "b17",
    "speaker": "dog",
    "emotion": "explain",
-   "kicker": "第三顆 週期分數",
-   "headline": "第三顆 週期分數",
+   "kicker": "第三顆 ETH MVRV",
+   "headline": "第三顆 ETH MVRV",
    "right_badge": "12月31日更新",
-   "display_sub": "第三顆週期綜合分數，上一集8分，今天7到12分。分數這麼低，代表什麼？",
-   "tts": "第三顆週期綜合分數，上一集8分，今天7到12分。分數這麼低，代表什麼？",
+   "display_sub": "第三顆還亮的是以太幣MVRV，12月30日0.834。這顆為什麼算進六大訊號裡？",
+   "tts": "第三顆還亮的是以太幣MVRV，12月30日0.834。這顆為什麼算進六大訊號裡？",
    "shot_type": "broll_video",
    "video": "scene_library/videos/nyse_columns.mp4",
    "zoom_dir": 1
@@ -209,34 +215,52 @@
    "id": "b18",
    "speaker": "cat",
    "emotion": "serious",
-   "kicker": "投降區的讀法",
-   "headline": "投降區的讀法",
+   "kicker": "ETH帳面仍虧",
+   "headline": "ETH帳面仍虧",
    "right_badge": "12月31日更新",
-   "display_sub": "滿分100，7到12分仍在投降區。多數指標一起趴著，說明市場冷意還沒散，不說明明天漲跌。",
-   "tts": "滿分100，7到12分仍在投降區。多數指標一起趴著，說明市場冷意還沒散，不說明明天漲跌。",
+   "display_sub": "因為上一集六顆就是這樣定的：比特幣回撤、成本線、MVRV Z、NUPL、恐懼指數，再加一顆以太幣MVRV。以太幣MVRV低於1，代表以太幣持有人整體還在帳面虧損，所以這顆還亮著。",
+   "tts": "因為上一集六顆就是這樣定的：比特幣回撤、成本線、MVRV Z、NUPL、恐懼指數，再加一顆以太幣MVRV。以太幣MVRV低於1，代表以太幣持有人整體還在帳面虧損，所以這顆還亮著。",
    "shot_type": "vtuber_dual"
   },
   {
    "id": "b19",
    "speaker": "dog",
    "emotion": "explain",
-   "kicker": "低分會停很久嗎？",
-   "headline": "低分會停很久嗎？",
+   "kicker": "ETH落後正常嗎？",
+   "headline": "ETH落後正常嗎？",
    "right_badge": "12月31日更新",
-   "display_sub": "投降區會停留很久嗎？觀眾最怕的是買了之後一直磨。",
-   "tts": "投降區會停留很久嗎？觀眾最怕的是買了之後一直磨。",
+   "display_sub": "比特幣帳面翻正了，以太幣卻還沒。這種落後正常嗎？",
+   "tts": "比特幣帳面翻正了，以太幣卻還沒。這種落後正常嗎？",
    "shot_type": "vtuber_dual"
   },
   {
    "id": "b20",
    "speaker": "cat",
    "emotion": "explain",
-   "kicker": "還冷的三顆",
-   "headline": "還冷的三顆",
+   "kicker": "還亮的三顆",
+   "headline": "還亮的三顆",
    "right_badge": "12月31日更新",
-   "display_sub": "會，投降區可能磨一段時間。這張圖整理還冷的三顆，比特幣回撤、恐懼指數19、週期分數7到12。",
-   "tts": "會，投降區可能磨一段時間。這張圖整理還冷的三顆，比特幣回撤、恐懼指數19、週期分數7到12。",
-   "shot_type": "vtuber_dual"
+   "display_sub": "常見，龍頭先穩，其他幣種晚一點。這張圖整理還亮的三顆，比特幣回撤仍深、恐懼指數19、以太幣MVRV 0.834。六顆裡亮三顆，不是全亮。",
+   "tts": "常見，龍頭先穩，其他幣種晚一點。這張圖整理還亮的三顆，比特幣回撤仍深、恐懼指數19、以太幣MVRV 0.834。六顆裡亮三顆，不是全亮。",
+   "shot_type": "vtuber_dual",
+   "compare": [
+    [
+     "還亮 3/6",
+     [
+      "BTC回撤仍深",
+      "恐懼指數19",
+      "ETH MVRV 0.834"
+     ]
+    ],
+    [
+     "讀法",
+     [
+      "冷不等於最低",
+      "投降區會磨人",
+      "先看轉向證據"
+     ]
+    ]
+   ]
   },
   {
    "id": "b21",
@@ -270,17 +294,19 @@
    "kicker": "翻正的是哪三顆？",
    "headline": "翻正的是哪三顆？",
    "right_badge": "12月31日更新",
-   "display_sub": "翻正的三顆是哪三顆？先報名字，我一個一個追問。",
-   "tts": "翻正的三顆是哪三顆？先報名字，我一個一個追問。",
-   "chapter_start": "CHAPTER 02｜翻正的三顆",
-   "shot_type": "chapter_divider"
+   "display_sub": "已熄翻正的三顆是哪三顆？先報名字，我一個一個追問。",
+   "tts": "已熄翻正的三顆是哪三顆？先報名字，我一個一個追問。",
+   "chapter_start": "CHAPTER 02｜已熄翻正的三顆",
+   "shot_type": "chapter_divider",
+   "chapter_sub": "已熄3顆：成本線、MVRV Z、NUPL",
+   "chapter": "CHAPTER 02"
   },
   {
    "id": "b24",
    "speaker": "cat",
    "emotion": "serious",
-   "kicker": "成本線、MVRV Z、NUPL",
-   "headline": "成本線、MVRV Z、NUPL",
+   "kicker": "三顆已熄翻正",
+   "headline": "三顆已熄翻正",
    "right_badge": "12月31日更新",
    "display_sub": "比特幣成本線、比特幣MVRV Z、比特幣NUPL。上一集三顆都在負的那邊，今天三顆都回到正的那邊。",
    "tts": "比特幣成本線、比特幣MVRV Z、比特幣NUPL。上一集三顆都在負的那邊，今天三顆都回到正的那邊。",
@@ -296,7 +322,13 @@
    "right_badge": "12月31日更新",
    "display_sub": "轉向有順序嗎？為什麼帳面先動，情緒卻還停在19？",
    "tts": "轉向有順序嗎？為什麼帳面先動，情緒卻還停在19？",
-   "shot_type": "chart_scorecard"
+   "shot_type": "chart_scorecard",
+   "steps": [
+    "BTC價格反彈",
+    "站回成本線",
+    "帳面盈虧轉正",
+    "情緒最後跟上"
+   ]
   },
   {
    "id": "b26",
@@ -327,8 +359,8 @@
    "kicker": "棉被是成本線",
    "headline": "棉被是成本線",
    "right_badge": "12月31日更新",
-   "display_sub": "你那條棉被就是成本線，掀不掀得開要看你自己。",
-   "tts": "你那條棉被就是成本線，掀不掀得開要看你自己。",
+   "display_sub": "你那條棉被就是成本線，掀不掀得開要看你自己。[[鬥嘴]]",
+   "tts": "你那條棉被就是成本線，掀不掀得開要看你自己。[[鬥嘴]]",
    "shot_type": "broll_photo",
    "photo": "scene_library/photos/ethereum_coin.jpg"
   },
@@ -339,8 +371,8 @@
    "kicker": "BTC成本線圖表",
    "headline": "BTC成本線圖表",
    "right_badge": "12月31日更新",
-   "display_sub": "這張自製圖表只看比特幣。比特幣價格51,300美元，成本線約49,312到49,548美元，我讀對了嗎？",
-   "tts": "這張自製圖表只看比特幣。比特幣價格51,300美元，成本線約49,312到49,548美元，我讀對了嗎？",
+   "display_sub": "這張自製圖表只看比特幣。比特幣價格51,100美元，成本線約49,368到49,548美元，我讀對了嗎？",
+   "tts": "這張自製圖表只看比特幣。比特幣價格51,100美元，成本線約49,368到49,548美元，我讀對了嗎？",
    "shot_type": "broll_video",
    "video": "eth_ep01_long/eth_crystal_core.mp4",
    "zoom_dir": 1
@@ -389,9 +421,11 @@
    "kicker": "BTC MVRV Z轉正",
    "headline": "BTC MVRV Z轉正",
    "right_badge": "12月31日更新",
-   "display_sub": "再來比特幣MVRV Z，上一集負0.11到負0.16，今天正0.02到正0.058。這顆在量什麼？",
-   "tts": "再來比特幣MVRV Z，上一集負0.11到負0.16，今天正0.02到正0.058。這顆在量什麼？",
-   "shot_type": "chart_scorecard"
+   "display_sub": "再來比特幣MVRV Z，上一集負0.11到負0.16，今天正0.05到正0.058。這顆在量什麼？",
+   "tts": "再來比特幣MVRV Z，上一集負0.11到負0.16，今天正0.05到正0.058。這顆在量什麼？",
+   "shot_type": "chart_scorecard",
+   "big_number": "+0.05~0.058",
+   "big_label": "BTC MVRV Z由負轉正，仍貼近0"
   },
   {
    "id": "b34",
@@ -462,7 +496,25 @@
    "right_badge": "12月31日更新",
    "display_sub": "三顆一起看，方向一致就不是單一指標跳動，對嗎？",
    "tts": "三顆一起看，方向一致就不是單一指標跳動，對嗎？",
-   "shot_type": "chart_scorecard"
+   "shot_type": "chart_scorecard",
+   "compare": [
+    [
+     "已翻正",
+     [
+      "BTC站回成本線",
+      "BTC MVRV Z轉正",
+      "BTC NUPL轉正"
+     ]
+    ],
+    [
+     "保留意見",
+     [
+      "成本差距薄",
+      "讀數貼近0",
+      "回測仍可能"
+     ]
+    ]
+   ]
   },
   {
    "id": "b40",
@@ -496,8 +548,8 @@
    "kicker": "你家燈會漏電",
    "headline": "你家燈會漏電",
    "right_badge": "12月31日更新",
-   "display_sub": "你家那串會漏電，先修好再來比喻。",
-   "tts": "你家那串會漏電，先修好再來比喻。",
+   "display_sub": "你家那串會漏電，先修好再來比喻。[[鬥嘴]]",
+   "tts": "你家那串會漏電，先修好再來比喻。[[鬥嘴]]",
    "shot_type": "broll_photo",
    "photo": "scene_library/photos/nyse_building.jpg"
   },
@@ -579,7 +631,12 @@
    "right_badge": "12月31日更新",
    "display_sub": "下一段換以太幣和比特幣ETF。先說好，兩個主體分開講，對嗎？",
    "tts": "下一段換以太幣和比特幣ETF。先說好，兩個主體分開講，對嗎？",
-   "shot_type": "chart_scorecard"
+   "shot_type": "chart_scorecard",
+   "steps": [
+    "ETH帳面狀態",
+    "ETH質押量",
+    "比特幣ETF流向"
+   ]
   },
   {
    "id": "b50",
@@ -600,10 +657,12 @@
    "kicker": "換以太幣",
    "headline": "換以太幣",
    "right_badge": "12月31日更新",
-   "display_sub": "現在換以太幣。以太幣價格1,647美元，今天漲約4.5%，帳面狀態跟比特幣一樣翻正了嗎？",
-   "tts": "現在換以太幣。以太幣價格1,647美元，今天漲約4.5%，帳面狀態跟比特幣一樣翻正了嗎？",
+   "display_sub": "現在換以太幣細看。以太幣價格約1,640美元，剛剛講的以太幣MVRV 0.834還亮著，帳面還沒跟比特幣一樣翻正，對嗎？",
+   "tts": "現在換以太幣細看。以太幣價格約1,640美元，剛剛講的以太幣MVRV 0.834還亮著，帳面還沒跟比特幣一樣翻正，對嗎？",
    "chapter_start": "CHAPTER 03｜以太幣與比特幣ETF",
-   "shot_type": "chapter_divider"
+   "shot_type": "chapter_divider",
+   "chapter_sub": "兩個主體分開看",
+   "chapter": "CHAPTER 03"
   },
   {
    "id": "b52",
@@ -620,12 +679,14 @@
    "id": "b53",
    "speaker": "dog",
    "emotion": "explain",
-   "kicker": "ETH MVRV 0.834",
-   "headline": "ETH MVRV 0.834",
+   "kicker": "ETH MVRV再確認",
+   "headline": "ETH MVRV再確認",
    "right_badge": "12月31日更新",
-   "display_sub": "以太幣MVRV在12月30日是0.834，低於1代表什麼？",
-   "tts": "以太幣MVRV在12月30日是0.834，低於1代表什麼？",
-   "shot_type": "vtuber_dual"
+   "display_sub": "再確認一次，以太幣MVRV 0.834低於1，這顆還亮，代表什麼？",
+   "tts": "再確認一次，以太幣MVRV 0.834低於1，這顆還亮，代表什麼？",
+   "shot_type": "vtuber_dual",
+   "big_number": "0.834",
+   "big_label": "ETH MVRV低於1，帳面仍虧損"
   },
   {
    "id": "b54",
@@ -700,8 +761,8 @@
    "kicker": "半夜數櫃子",
    "headline": "半夜數櫃子",
    "right_badge": "12月31日更新",
-   "display_sub": "難怪你半夜起來數櫃子，原來在查庫存。",
-   "tts": "難怪你半夜起來數櫃子，原來在查庫存。",
+   "display_sub": "難怪你半夜起來數櫃子，原來在查庫存。[[鬥嘴]]",
+   "tts": "難怪你半夜起來數櫃子，原來在查庫存。[[鬥嘴]]",
    "shot_type": "broll_photo",
    "photo": "scene_library/photos/taipei_101_skyline.jpg"
   },
@@ -731,11 +792,11 @@
    "id": "b63",
    "speaker": "dog",
    "emotion": "explain",
-   "kicker": "六顆燈有ETH版嗎？",
-   "headline": "六顆燈有ETH版嗎？",
+   "kicker": "ETH就是第六顆",
+   "headline": "ETH就是第六顆",
    "right_badge": "12月31日更新",
-   "display_sub": "六顆燈是以比特幣為主體，那以太幣有沒有對應的訊號？",
-   "tts": "六顆燈是以比特幣為主體，那以太幣有沒有對應的訊號？",
+   "display_sub": "等一下，六顆裡本來就有一顆以太幣MVRV，對嗎？我剛剛差點又聽成全是比特幣。",
+   "tts": "等一下，六顆裡本來就有一顆以太幣MVRV，對嗎？我剛剛差點又聽成全是比特幣。",
    "shot_type": "broll_photo",
    "photo": "book_ep03_long/ai_depin.jpg"
   },
@@ -743,11 +804,11 @@
    "id": "b64",
    "speaker": "cat",
    "emotion": "explain",
-   "kicker": "ETH對應訊號",
-   "headline": "ETH對應訊號",
+   "kicker": "組成照上一集",
+   "headline": "組成照上一集",
    "right_badge": "12月31日更新",
-   "display_sub": "有。以太幣也有成本線、MVRV與NUPL，恐懼指數全市場共用。下週對照表加一欄以太幣。",
-   "tts": "有。以太幣也有成本線、MVRV與NUPL，恐懼指數全市場共用。下週對照表加一欄以太幣。",
+   "display_sub": "對，組成照上一集不變。比特幣四顆、恐懼指數全市場共用一顆、以太幣MVRV一顆，合起來六顆。今天還亮的是回撤、恐懼、以太幣MVRV。",
+   "tts": "對，組成照上一集不變。比特幣四顆、恐懼指數全市場共用一顆、以太幣MVRV一顆，合起來六顆。今天還亮的是回撤、恐懼、以太幣MVRV。",
    "shot_type": "broll_video",
    "video": "broll_3d/broll1_shatter.mp4",
    "zoom_dir": 1
@@ -817,9 +878,27 @@
    "kicker": "BTC ETF冷暖",
    "headline": "BTC ETF冷暖",
    "right_badge": "12月31日更新",
-   "display_sub": "全年累計淨流出約73到75億美元。單日流入是暖意，全年流出代表長線資金還沒回頭。",
-   "tts": "全年累計淨流出約73到75億美元。單日流入是暖意，全年流出代表長線資金還沒回頭。",
-   "shot_type": "vtuber_dual"
+   "display_sub": "全年累計淨流出約73億美元。單日流入是暖意，全年流出代表長線資金還沒回頭。",
+   "tts": "全年累計淨流出約73億美元。單日流入是暖意，全年流出代表長線資金還沒回頭。",
+   "shot_type": "vtuber_dual",
+   "compare": [
+    [
+     "單日",
+     [
+      "BTC ETF淨流入",
+      "5,320萬美元",
+      "12月30日"
+     ]
+    ],
+    [
+     "全年",
+     [
+      "BTC ETF淨流出",
+      "約73億美元",
+      "累計到12月30日"
+     ]
+    ]
+   ]
   },
   {
    "id": "b71",
@@ -854,7 +933,13 @@
    "right_badge": "12月31日更新",
    "display_sub": "接下來驗證哪四件事？講清楚，下週照表對。",
    "tts": "接下來驗證哪四件事？講清楚，下週照表對。",
-   "shot_type": "chart_scorecard"
+   "shot_type": "chart_scorecard",
+   "steps": [
+    "BTC守成本線",
+    "恐懼離開極區",
+    "BTC ETF連續流入",
+    "ETH MVRV回到1"
+   ]
   },
   {
    "id": "b74",
@@ -898,8 +983,8 @@
    "kicker": "比特幣不怕冷？",
    "headline": "比特幣不怕冷？",
    "right_badge": "12月31日更新",
-   "display_sub": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。",
-   "tts": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。",
+   "display_sub": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。[[冷笑話]]",
+   "tts": "為什麼比特幣冬天不怕冷？因為區塊鏈上全是暖暖包。[[冷笑話]]",
    "shot_type": "broll_photo",
    "photo": "book_ep03_long/stablecoin_rails.jpg"
   },
@@ -945,8 +1030,8 @@
    "kicker": "價格趨勢怎麼看？",
    "headline": "價格趨勢怎麼看？",
    "right_badge": "12月31日更新",
-   "display_sub": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,300美元，這段趨勢說明什麼？",
-   "tts": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,300美元，這段趨勢說明什麼？",
+   "display_sub": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,100美元，這段趨勢說明什麼？",
+   "tts": "比特汪，我反問你，比特幣從上一集44,000到47,000美元回到51,100美元，這段趨勢說明什麼？",
    "shot_type": "broll_video",
    "video": "broll_3d/metaphor_nokia_vs_eth.mp4",
    "zoom_dir": 1
@@ -1009,7 +1094,13 @@
    "right_badge": "12月31日更新",
    "display_sub": "看四件事。比特幣是否跌回成本線下方，恐懼指數是否再降，比特幣ETF是否轉為連續流出，以太幣MVRV是否續降。",
    "tts": "看四件事。比特幣是否跌回成本線下方，恐懼指數是否再降，比特幣ETF是否轉為連續流出，以太幣MVRV是否續降。",
-   "shot_type": "vtuber_dual"
+   "shot_type": "vtuber_dual",
+   "steps": [
+    "BTC跌破成本線",
+    "恐懼指數再降",
+    "BTC ETF連續流出",
+    "ETH MVRV續降"
+   ]
   },
   {
    "id": "b87",
@@ -1068,7 +1159,9 @@
    "display_sub": "等更低再買不行嗎？反正情緒還冷。",
    "tts": "等更低再買不行嗎？反正情緒還冷。",
    "chapter_start": "CHAPTER 04｜紀律與分批",
-   "shot_type": "chapter_divider"
+   "shot_type": "chapter_divider",
+   "chapter_sub": "現貨、分批、紀律",
+   "chapter": "CHAPTER 04"
   },
   {
    "id": "b92",
@@ -1129,7 +1222,12 @@
    "right_badge": "12月31日更新",
    "display_sub": "有興趣就分批進場，做法三個詞，現貨、分批、紀律。不用等情緒熱起來才追。",
    "tts": "有興趣就分批進場，做法三個詞，現貨、分批、紀律。不用等情緒熱起來才追。",
-   "shot_type": "vtuber_dual"
+   "shot_type": "vtuber_dual",
+   "steps": [
+    "現貨不用槓桿",
+    "分批拆開買入",
+    "紀律照規則走"
+   ]
   },
   {
    "id": "b97",
@@ -1224,7 +1322,25 @@
    "right_badge": "12月31日更新",
    "display_sub": "先留生活費與緊急預備金，只用閒錢。急用的錢進市場，遇到急跌最容易被迫賣出。",
    "tts": "先留生活費與緊急預備金，只用閒錢。急用的錢進市場，遇到急跌最容易被迫賣出。",
-   "shot_type": "vtuber_dual"
+   "shot_type": "vtuber_dual",
+   "compare": [
+    [
+     "一直觀望",
+     [
+      "等情緒回暖",
+      "價格高了才追",
+      "越等越不敢"
+     ]
+    ],
+    [
+     "照紀律分批",
+     [
+      "拆開買入",
+      "只用閒錢現貨",
+      "定期對照訊號"
+     ]
+    ]
+   ]
   },
   {
    "id": "b105",
@@ -1257,8 +1373,8 @@
    "kicker": "全集總結",
    "headline": "全集總結",
    "right_badge": "12月31日更新",
-   "display_sub": "最後總結一次。還冷的三顆、翻正的三顆，各是哪幾顆？",
-   "tts": "最後總結一次。還冷的三顆、翻正的三顆，各是哪幾顆？",
+   "display_sub": "最後總結一次。六顆現在亮幾顆？還亮與已熄各是哪幾顆？",
+   "tts": "最後總結一次。六顆現在亮幾顆？還亮與已熄各是哪幾顆？",
    "shot_type": "vtuber_dual"
   },
   {
@@ -1268,8 +1384,8 @@
    "kicker": "總結對照",
    "headline": "總結對照",
    "right_badge": "12月31日更新",
-   "display_sub": "還冷的是比特幣回撤、恐懼指數19、週期分數7到12。翻正的是比特幣成本線、MVRV Z、NUPL。",
-   "tts": "還冷的是比特幣回撤、恐懼指數19、週期分數7到12。翻正的是比特幣成本線、MVRV Z、NUPL。",
+   "display_sub": "六顆亮三顆。還亮的是比特幣回撤、恐懼指數19、以太幣MVRV 0.834。已熄翻正的是比特幣成本線、比特幣MVRV Z、比特幣NUPL。",
+   "tts": "六顆亮三顆。還亮的是比特幣回撤、恐懼指數19、以太幣MVRV 0.834。已熄翻正的是比特幣成本線、比特幣MVRV Z、比特幣NUPL。",
    "shot_type": "vtuber_dual"
   },
   {
@@ -1291,8 +1407,8 @@
    "kicker": "資金面總結",
    "headline": "資金面總結",
    "right_badge": "12月31日更新",
-   "display_sub": "以太幣MVRV 0.834還在1以下。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73到75億美元。",
-   "tts": "以太幣MVRV 0.834還在1以下。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73到75億美元。",
+   "display_sub": "以太幣MVRV 0.834還在1以下，所以那顆還亮。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73億美元。",
+   "tts": "以太幣MVRV 0.834還在1以下，所以那顆還亮。比特幣ETF單日淨流入5,320萬美元，全年仍淨流出約73億美元。",
    "shot_type": "broll_video",
    "video": "eth_ep01_long/server_room.mp4",
    "zoom_dir": 1
