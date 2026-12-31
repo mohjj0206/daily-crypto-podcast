@@ -27,6 +27,8 @@ from scripts.narration_rules import (
     check_title_no_hype,
     check_no_meta_announcements,
     find_meta_announcements,
+    OPENING_NO_PREAMBLE_RULE,
+    check_opening_no_preamble,
 )
 
 from presentation import (
@@ -271,8 +273,8 @@ OPENING_CONCLUSION_RULE = (
     "開頭重排（留存規則）：前 30 秒口播直接講本集結論和最衝突的一個數字，"
     "讓觀眾立刻知道跟自己有什麼關係，再進細節；禁止先寒暄、"
     "先鋪陳背景。每個段落同樣結論在前、再給證據與限制。"
-    + META_BAN_RULE + HOOK_FORMULA_RULE + KEY_POINT_RULE
-    + OPENING_TRANSITION_RULE + HANDOFF_RULE + BEGINNER_FRIENDLY_RULE + SELF_LEARNING_RULE
+    + OPENING_NO_PREAMBLE_RULE + META_BAN_RULE + HOOK_FORMULA_RULE
+    + KEY_POINT_RULE + OPENING_TRANSITION_RULE + HANDOFF_RULE + BEGINNER_FRIENDLY_RULE + SELF_LEARNING_RULE
 )
 TITLE_FRONTLOAD_RULE = (
     "標題前置（CTR 規則）：標題前 15 字內必須出現關鍵數字或明確衝突"
@@ -724,6 +726,12 @@ def build_packaging_check(title, full_script, selection=None):
         block_reasons.append(hype_check["reason"])
     if not meta_check["ok"]:
         block_reasons.append(meta_check["reason"])
+    # 開頭不鋪陳閘門（Mo 2026-12-31，全部影片）：第一句情境/衝突、
+    # 標題承諾開頭30秒兌現，鋪陳句擋下重寫（非警告級）。
+    opening_no_preamble = check_opening_no_preamble(
+        _opening_spoken_text(full_script), title)
+    if not opening_no_preamble["ok"]:
+        block_reasons.append("開頭不鋪陳閘門：" + opening_no_preamble["reason"])
     opening_structure = check_opening_evidence_structure(full_script)
     invalidation = check_invalidation_condition(full_script)
     counterpoint = check_counterpoint(full_script)
