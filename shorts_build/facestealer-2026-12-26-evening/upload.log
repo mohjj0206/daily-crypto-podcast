@@ -1,9 +1,7 @@
 [Freshness Gate] checked=True behind_ok=True
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 91, in main
-    _quality_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 80, in _quality_gate_check
-    raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
-RuntimeError: [Quality Gate] 90分門檻擋公開：品質檢查未全過：opening_no_preamble,script_fluency
+[舊產物閘門] 引流 Shorts 產出時間 2026-12-31T13:19:36+00:00（戳記），通過。
+引流 Shorts 已上傳，YouTube 仍在處理：AETS9Maj0tg uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：AETS9Maj0tg uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：AETS9Maj0tg uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: AETS9Maj0tg
+https://youtube.com/shorts/AETS9Maj0tg
