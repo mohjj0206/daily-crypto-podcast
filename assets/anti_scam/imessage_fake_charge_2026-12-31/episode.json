@@ -1,0 +1,599 @@
+{
+ "series": "防詐騙宣導",
+ "topic_key": "imessage_fake_charge_apple_pxpay_20261231",
+ "category": "credit_card_fraud",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "沒買卻收9萬元扣款通知？我差點加假客服LINE，假冒Apple全支付先別加",
+ "core_message": "收到詐騙不用慌，先判別真偽再行動",
+ "one_line_verdict": "沒買卻收到扣款通知，先別加LINE，自己查銀行",
+ "description": "沒買卻收到9萬元禮品卡扣款通知，寫著限今晚處理、加LINE取消？我差點加下去。先停，這是iMessage假扣款詐騙。\n\n一句判別：沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。\n\n開頭情節為綜合查證案例改編的第一人稱重演，人物與時間為敘事設計，不是真人故事；手法、金額與判別方式來自刑事局、打詐中心與中央社公開資料。\n\n刑事局2026-12-29公告：12月中起平均每日報案逾50件，冒用Apple最多、擴及全支付，逾75%為東南亞國碼。真實擷圖拆解假Apple 9萬元、假全支付3萬元與刑事局手法解析圖。已經加LINE或轉帳的止血順序：停止操作、打銀行止付、165或110報案、保留截圖。\n\n來源：刑事局公告 https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=172f7fbf-4476-4db1-a595-47e696010a38\n中央社假冒Apple https://www.cna.com.tw/news/aipl/202612210193.aspx\n中央社iMessage詐騙延燒 https://www.cna.com.tw/news/asoc/202612290261.aspx\n台視新聞 https://youtu.be/erRhCJRiO8U\n\n#防詐騙 #iMessage詐騙 #假扣款 #假冒Apple #165",
+ "tags": [
+  "防詐騙",
+  "iMessage詐騙",
+  "假扣款通知",
+  "假冒Apple",
+  "假冒全支付",
+  "165反詐騙"
+ ],
+ "dedupe_keywords": [
+  "沒買卻收9萬元",
+  "iMessage假扣款重演"
+ ],
+ "shorts_headline": "沒買卻收9萬元扣款？先別加LINE",
+ "shorts_title": "沒買卻收9萬元扣款通知？先別加LINE，自己查銀行 #Shorts",
+ "shorts_desc": "沒買卻收到9萬元扣款通知，我差點加假客服LINE。先停，這是假的。沒買卻收到扣款通知，先別加LINE，自己查銀行。完整重演看主片，轉給爸媽。\n#防詐騙 #iMessage詐騙 #Shorts",
+ "thumbnail_lines": [
+  "假冒Apple全支付",
+  "沒買收9萬元扣款",
+  "先別加LINE"
+ ],
+ "thumbnail_pill": "自己查銀行",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": true,
+ "bg_keywords": [
+  "phone",
+  "night",
+  "city",
+  "office"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "shot1_fake_apple_90k.jpg",
+   "kind": "real_screenshot",
+   "source": "中央社2026-12-21假冒Apple iMessage擷圖（9萬元禮品卡、假客服LINE），來源 https://www.cna.com.tw/news/aipl/202612210193.aspx",
+   "boxes": [
+    [
+     0.25,
+     0.088,
+     0.7,
+     0.102,
+     "寄件是陌生icloud信箱"
+    ],
+    [
+     0.07,
+     0.518,
+     0.4,
+     0.54,
+     "金額NT90,000話術"
+    ],
+    [
+     0.07,
+     0.885,
+     0.58,
+     0.91,
+     "要你加假客服LINE"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "shot2_fake_pxpay_30k.jpg",
+   "kind": "real_screenshot",
+   "source": "刑事局提供、中央社2026-12-29刊出假冒全支付iMessage擷圖（3萬元海外交易），來源 https://www.cna.com.tw/news/asoc/202612290261.aspx",
+   "boxes": [
+    [
+     0.15,
+     0.128,
+     0.85,
+     0.145,
+     "寄件陌生icloud信箱"
+    ],
+    [
+     0.07,
+     0.568,
+     0.47,
+     0.588,
+     "交易金額NT30,000"
+    ],
+    [
+     0.07,
+     0.805,
+     0.42,
+     0.85,
+     "全支付客服LINE ID"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "shot3_cib_method.jpg",
+   "kind": "real_screenshot",
+   "source": "刑事局假消費異常詐騙手法解析圖，經民視新聞2026-12-30轉載 https://www.ftvnews.com.tw/news/detail/2026C30W0290",
+   "boxes": [
+    [
+     0.12,
+     0.035,
+     0.6,
+     0.115,
+     "刑事局假消費異常手法解析"
+    ],
+    [
+     0.31,
+     0.6,
+     0.46,
+     0.665,
+     "加入LINE客服"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "shot4_fake_pxpay_zoom.jpg",
+   "kind": "real_screenshot",
+   "source": "刑事局假冒全支付擷圖放大版，經民視新聞2026-12-30轉載 https://www.ftvnews.com.tw/news/detail/2026C30W0290",
+   "boxes": [
+    [
+     0.52,
+     0.64,
+     0.7,
+     0.695,
+     "客服中心LINE ID"
+    ],
+    [
+     0.03,
+     0.875,
+     0.27,
+     0.92,
+     "交易金額NT30,000"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "刑事局2026-12-29 iMessage詐騙公告",
+   "url": "https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=172f7fbf-4476-4db1-a595-47e696010a38"
+  },
+  {
+   "name": "中央社2026-12-21假冒Apple傳訊",
+   "url": "https://www.cna.com.tw/news/aipl/202612210193.aspx"
+  },
+  {
+   "name": "中央社2026-12-29 iMessage詐騙延燒",
+   "url": "https://www.cna.com.tw/news/asoc/202612290261.aspx"
+  },
+  {
+   "name": "台視新聞沒買卻收9萬元扣款",
+   "url": "https://youtu.be/erRhCJRiO8U"
+  }
+ ],
+ "lines": [
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "晚上十點十二分，我手機震了",
+   "text": "晚上十點十二分，我剛躺下，手機震了一下。螢幕跳出一則訊息，Apple ID安全通知，說我買了九萬元禮品卡。我的心跳先快了一拍，我根本沒買，錢是不是已經被扣走了？"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "timeline",
+   "headline": "我點開它，手指停在LINE上",
+   "text": "我點開那則訊息，眼睛只看到九萬元、待確認、限今晚處理。我的拇指已經停在那個LINE連結上方，腦子全是信用卡被盜刷的畫面。差一秒，我就加下去了。",
+   "steps": [
+    "手機震動",
+    "看到九萬元",
+    "手指懸空",
+    "差一秒加入"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "先停，這是我重演給你看",
+   "text": "先停一下。剛剛那一分鐘，是我們用綜合查證案例改編重演的，不是誰的真實故事。但那種慌是真的。收到詐騙不用慌，先判別真偽再行動，這一集我陪你走完那一秒。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "host",
+   "headline": "我為什麼差點就信了",
+   "text": "我問自己，我為什麼差點信了？因為它寫得太像真的，訂單日期、禮品卡張數、金額，一樣不少。我怕的不是那九萬元，是帳號被盜、卡被刷爆。詐騙要的是我慌的那三秒。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "verdict",
+   "headline": "我先記住這一句",
+   "text": "所以我先記住這一句。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。那晚救我的，是手指停住的那一秒。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "我把真假攤開來比",
+   "text": "我把真假攤開來比。真的扣款，銀行App查得到，客服在官方App裡。假的，陌生信箱寄來，催我今晚處理，要我加LINE。比完，我的手就不抖了。",
+   "compare": [
+    [
+     "真扣款",
+     [
+      "銀行App查得到",
+      "官方App找客服",
+      "不催你加LINE"
+     ]
+    ],
+    [
+     "假扣款通知",
+     [
+      "陌生信箱寄來",
+      "限今晚處理",
+      "要你加LINE"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "刑事局說每天逾五十件",
+   "text": "我查到刑事局十二月二十九日公告，這波假扣款訊息十二月中起平均每天報案逾五十件，冒用Apple最多，近日擴及全支付。原來不是只有我收到，是整批人在收。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "steps",
+   "headline": "我差點踩的四個坑",
+   "text": "回頭看，我差點踩四個坑。第一，被九萬元嚇到。第二，想加假客服LINE。第三，差點照指示操作網銀。第四，差點把錢轉出去取消交易。這四步走完，錢就沒了。",
+   "steps": [
+    "被九萬元嚇到",
+    "想加假客服",
+    "操作網銀",
+    "轉帳取消"
+   ]
+  },
+  {
+   "section": "red_flags",
+   "speaker": "cat",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "我家禮品卡從不自己買",
+   "text": "我家禮品卡最乖，從不半夜自己買自己，還一次三十張。笑歸笑，沒買的東西突然說扣款，先查銀行，不要先找訊息裡的客服。"
+  },
+  {
+   "section": "red_flags",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "這跟你的荷包有關",
+   "text": "這跟你的荷包直接有關。假通知要的不是那筆假扣款，是你照指示轉出去的真錢，還有你的金融卡。接下來，我把我那晚看到的畫面，一張一張攤給你看。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot1",
+   "headline": "我看到的假Apple通知",
+   "text": "這是中央社十二月二十一日刊出的真實擷圖。紅框一，寄件是陌生iCloud信箱，不是Apple。紅框二，金額九萬元。紅框三，要我加支援中心LINE。我當時想，加了就能取消吧，這正是它要我這樣想。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "bignum",
+   "headline": "九萬元是嚇你的，不是真的",
+   "text": "九萬元大到讓人手抖，但刑事局提醒，收到扣款通知不代表真的發生交易。它要的不是九萬元，是你加LINE之後照指示轉的錢。金額越大，你的手指越快。",
+   "big_number": "9萬元",
+   "big_label": "嚇你的金額，目標是你轉的錢"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我查了銀行，根本沒扣",
+   "text": "我自己打開銀行App查，根本沒有這筆扣款。那一刻我才懂，訊息寫得再詳細，都只是字。錢有沒有動，銀行說了算，訊息說了不算。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "shot2",
+   "headline": "換個品牌，又來一則全支付",
+   "text": "過幾天，又來一則假冒全支付。紅框一還是陌生信箱，紅框二交易金額三萬元海外交易，紅框三全支付客服LINE。換品牌不換手法，都是要你加LINE取消交易。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "shot4",
+   "headline": "放大看，破綻更清楚",
+   "text": "放大看更清楚。紅框一那個客服LINE，紅框二三萬元。打詐中心說，Apple官方不會透過LINE處理交易，全支付也一樣。只要要你加LINE取消，就是假的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "真的有人轉了錢、寄了卡",
+   "text": "刑事局舉例，中部一位被害人收到九萬元通知，照指示把帳戶裡三萬元轉出，帳戶被警示。北部一位收到三萬元通知，寄出七張金融卡。假扣款，變成真損失。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "shot3",
+   "headline": "刑事局把手法畫出來了",
+   "text": "這是刑事局的手法解析圖。第一收到假通知，第二加入假客服，第三操作轉帳驗證，第四持續要求匯款。紅框就是第二步，加LINE那一刻，陷阱就合上了。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "為什麼iMessage擋不住",
+   "text": "為什麼這種訊息擋不住？打詐中心說，iMessage走網路，不經電信簡訊中心，電信端的攔截過濾用不上。詐團用臨時帳號和像官方的信箱，繞過防線直接到你手機。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "寄件門號多是東南亞國碼",
+   "text": "刑事局分析，逾四分之三的發送門號是東南亞國碼，越南加八四占近半，其次菲律賓、泰國。看到加號開頭的陌生境外門號，先停，不要回。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "比特汪的罐罐也沒被扣款",
+   "text": "比特汪說他也收到罐罐扣款通知，嚇得抱緊罐罐。我說你先查帳戶，沒扣就刪掉，別加客服LINE。狗都懂先查銀行，人更要懂。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "timeline",
+   "headline": "我差點走完的整條鏈",
+   "text": "把整條鏈攤開，我差點這樣走完。假通知嚇我，我加LINE，假客服叫我操作網銀，我把錢轉出去。每一環都要我配合，我在第一環停下來，整條鏈就斷了。",
+   "steps": [
+    "假通知嚇我",
+    "我加LINE",
+    "操作網銀",
+    "錢轉出去"
+   ]
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "verdict",
+   "headline": "我再念一次給自己聽",
+   "text": "我再念一次。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。先停，再查，這是我那晚學到的。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給爸媽，先教這一句",
+   "text": "這種訊息最容易嚇到長輩，怕扣款就趕快加客服。請轉給爸媽，先教一句，沒買的扣款通知不要加LINE，先打電話問家人，或查銀行App。"
+  },
+  {
+   "section": "real_screenshot_breakdown",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "訂閱陪你停住那一秒",
+   "text": "如果你也想在慌的時候有人陪你停一秒，順手訂閱幣圈報報。我們把最新詐騙手法一集一集重演拆解，讓你和家人少踩一個坑。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "我那晚實際做的三步",
+   "text": "那晚我實際做了三步。停，手機放下，不加LINE。查，自己開銀行App看有沒有扣款。問，不確定就撥一六五。查完根本沒扣，我才敢去睡覺。",
+   "steps": [
+    "停：不加LINE",
+    "查：銀行App看扣款",
+    "問：撥165確認"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "查證的路，我自己走",
+   "text": "我記住一個原則，查證的路要自己走。訊息給的LINE、訊息給的電話，都是對方設計好的路。我自己開的銀行App、自己撥的一六五，才是真的。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "三不原則，我這樣記",
+   "text": "打詐中心的三不，我這樣記。不加訊息中的LINE，不點不明連結，不依指示轉帳或無卡提款。只要對方要我做這三件事，答案就出來了，是詐騙。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "compare",
+   "headline": "我查完的真假總整理",
+   "text": "我查完總整理。真扣款，銀行App查得到、官方管道處理、不催加LINE。假通知，陌生信箱、限今晚、加LINE取消。對照完，不用猜。",
+   "compare": [
+    [
+     "真扣款",
+     [
+      "銀行App查得到",
+      "官方管道處理",
+      "不催加LINE"
+     ]
+    ],
+    [
+     "假通知",
+     [
+      "陌生信箱寄來",
+      "限今晚處理",
+      "加LINE取消"
+     ]
+    ]
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "不用iMessage就關掉它",
+   "text": "刑事局建議，沒在用iMessage就關掉它，設定、App、訊息，關閉後一般簡訊照常收。也可以開啟過濾未知寄件人，陌生訊息先被擋在門外。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "我只收到訊息，沒加怎麼辦",
+   "text": "如果你跟我一樣只是收到訊息，還沒加LINE，恭喜你沒事。不要回覆，封鎖寄件人，回報垃圾訊息後刪除，再提醒家人最近有這種假扣款通知。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "steps",
+   "headline": "我平常先做好的三件事",
+   "text": "那晚之後，我先做好三件事。銀行App開即時消費通知，真扣款第一時間知道。跟家人約好，收到扣款通知先問人。iMessage過濾未知寄件人打開。",
+   "steps": [
+    "開即時消費通知",
+    "跟家人約好先問人",
+    "過濾未知寄件人"
+   ]
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "roast",
+   "visual": "host",
+   "headline": "誰的手機比較乖",
+   "text": "以太喵說她手機最乖，從不亂扣款。我說那是因為她把iMessage關了，詐騙訊息進不來。笑歸笑，關掉不用功能，是最便宜的防線。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "長輩記一句就夠了",
+   "text": "長輩記不住整集，記一句就夠，沒買的扣款不要加LINE。看到這種訊息先停，打電話問家人，或撥一六五，不要自己加客服研究，越研究越慌。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "陪爸媽查一次銀行App",
+   "text": "看到長輩收到這種訊息，先不要笑他，陪他一起查銀行App，確認沒扣款，再一起刪掉訊息。陪查一次，下次他就知道先停下來問人。"
+  },
+  {
+   "section": "verify_and_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "我把截圖通報了一六五",
+   "text": "我把那則假通知截圖通報一六五，也到一六五打詐儀錶板查案例。我的通報可能讓下一個人少被騙一次，防詐也是把路上的坑標出來。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "warn",
+   "visual": "host",
+   "headline": "如果我那晚真的加了LINE",
+   "text": "如果我那晚真的加了LINE，現在這段寫給那個我。先不要自責，這種手法每天騙五十幾件。接下來照順序止血，不要再聽假客服任何指示。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "serious",
+   "visual": "steps",
+   "headline": "止血順序：先停再報",
+   "text": "止血順序記好。第一，立刻停止操作，不再轉帳。第二，打給銀行說明、申請止付。第三，撥一六五或一一零報案。第四，保留完整對話截圖。先停，錢才守得住。",
+   "steps": [
+    "立刻停止操作",
+    "打銀行申請止付",
+    "撥165或110報案",
+    "保留對話截圖"
+   ]
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "寄出金融卡更要快",
+   "text": "如果已經寄出金融卡，或開啟無卡提款，立刻打給銀行掛失停用，帳戶可能被拿去當人頭。越快通知銀行，帳戶被警示和被利用的傷害越小。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "帳戶被警示怎麼辦",
+   "text": "如果帳戶已經被警示，帶著報案證明到銀行說明，不要自己亂轉錢想解開。配合警方和銀行流程，證明自己是被害人，慢慢把帳戶救回來。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "給過密碼驗證碼怎麼辦",
+   "text": "如果給過網銀密碼或驗證碼，立刻改密碼、登出所有裝置，通知銀行加強監控。Apple和銀行都不會索取密碼驗證碼，要的就是假的。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "verdict",
+   "headline": "最後，我把這一句留給你",
+   "text": "最後，我把這一句留給你。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。那晚我沒加下去，希望你也停得住。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "dog",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "家人中招，先陪他止血",
+   "text": "如果家人已經加了LINE或轉了錢，先陪他打銀行和一六五，不要先罵他。被罵的人會隱瞞，隱瞞就錯過止血時間。先止血，情緒等錢守住再說。"
+  },
+  {
+   "section": "damage_control_sop",
+   "speaker": "cat",
+   "emotion": "explain",
+   "visual": "host",
+   "headline": "轉給家人，一起停住那一秒",
+   "text": "請把這集轉給爸媽和家人，尤其是用iPhone、怕扣款的長輩。多一個人知道，就少一個人加假客服。順手訂閱幣圈報報，我們下一集見。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "cat",
+   "text": "沒買卻收到九萬元扣款通知，我差點加假客服LINE。"
+  },
+  {
+   "speaker": "dog",
+   "text": "先停，這是假的。沒買卻收到扣款通知，先別加LINE，自己查銀行。"
+  },
+  {
+   "speaker": "cat",
+   "text": "Apple和全支付都不會用LINE取消交易。完整重演在主片，轉給爸媽。"
+  }
+ ],
+ "impersonated_subjects": [
+  "Apple",
+  "全支付"
+ ]
+}
