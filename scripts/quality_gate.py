@@ -19,13 +19,16 @@ scripts.narration_rules.check_script_fluency 通過，判別句全片至多3次�
 dual_host_qa＝雙主持一問一答（Mo 2026-12-31）：雙主持線（bottom/weekly/
 daily/book/anti_scam）證據必含，check_dual_host_qa 通過，缺項擋公開；
 單人線不適用。分稿念（無提問/連念/答非所問）不得公開。
+monetization_authenticity＝營利審核/原創真實性（Mo 2026-12-31 21:51，
+Hub §18）：全線必含，scripts.monetization_authenticity_gate 通過；
+證據另附 monetization_evidence 物件時本閘門直接複驗，缺/不過擋公開。
 """
 MIN_SCORE = 90
 REQUIRED_CHECKS = (
     "fact", "claim_picture", "subtitle", "audio_stereo", "voice",
     "speech_rate", "thumbnail", "joke_cta", "material",
     "no_internal_terms", "audience_fit", "memory_point",
-    "opening_no_preamble", "script_fluency",
+    "opening_no_preamble", "script_fluency", "monetization_authenticity",
 )
 
 RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
@@ -69,6 +72,16 @@ def quality_gate_reasons(evidence):
         reasons.append(
             f"紅框歪 {misaligned} 處直接扣50分：自評 {score:g} -> {capped:g} 分"
             f"（最高{RED_BOX_MISALIGN_CAP}分），未達 {MIN_SCORE} 分門檻擋交付")
+    # 營利審核/原創真實性（Hub §18）：附物件證據時直接複驗，不只信勾選
+    if "monetization_evidence" in evidence:
+        try:
+            from scripts.monetization_authenticity_gate import monetization_reasons
+        except ImportError:
+            from monetization_authenticity_gate import monetization_reasons
+        reasons.extend(monetization_reasons(
+            evidence.get("monetization_evidence"),
+            title=str(evidence.get("title") or ""),
+            script=str(evidence.get("script_text") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))
