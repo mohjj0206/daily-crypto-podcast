@@ -6,8 +6,8 @@
  "is_small_amount": false,
  "title": "沒買卻收9萬元扣款通知？我差點加假客服LINE，假冒Apple全支付先別加",
  "core_message": "收到詐騙不用慌，先判別真偽再行動",
- "one_line_verdict": "沒買卻收到扣款通知，先別加LINE，自己查銀行",
- "description": "沒買卻收到9萬元禮品卡扣款通知，寫著限今晚處理、加LINE取消？我差點加下去。先停，這是iMessage假扣款詐騙。\n\n一句判別：沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。\n\n開頭情節為綜合查證案例改編的第一人稱重演，人物與時間為敘事設計，不是真人故事；手法、金額與判別方式來自刑事局、打詐中心與中央社公開資料。\n\n刑事局2026-12-29公告：12月中起平均每日報案逾50件，冒用Apple最多、擴及全支付，逾75%為東南亞國碼。真實擷圖拆解假Apple 9萬元、假全支付3萬元與刑事局手法解析圖。已經加LINE或轉帳的止血順序：停止操作、打銀行止付、165或110報案、保留截圖。\n\n來源：刑事局公告 https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=172f7fbf-4476-4db1-a595-47e696010a38\n中央社假冒Apple https://www.cna.com.tw/news/aipl/202612210193.aspx\n中央社iMessage詐騙延燒 https://www.cna.com.tw/news/asoc/202612290261.aspx\n台視新聞 https://youtu.be/erRhCJRiO8U\n\n#防詐騙 #iMessage詐騙 #假扣款 #假冒Apple #165",
+ "one_line_verdict": "Apple不會叫你加LINE",
+ "description": "沒買卻收到9萬元禮品卡扣款通知，寫著限今晚處理、加LINE取消？我差點加下去。先停，這是iMessage假扣款詐騙。\n\n一句判別：Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。\n\n開頭情節為綜合查證案例改編的第一人稱重演，人物與時間為敘事設計，不是真人故事；手法、金額與判別方式來自刑事局、打詐中心與中央社公開資料。\n\n刑事局2026-12-29公告：12月中起平均每日報案逾50件，冒用Apple最多、擴及全支付，逾75%為東南亞國碼。真實擷圖拆解假Apple 9萬元、假全支付3萬元與刑事局手法解析圖。已經加LINE或轉帳的止血順序：停止操作、打銀行止付、165或110報案、保留截圖。\n\n來源：刑事局公告 https://www.cib.npa.gov.tw/ch/app/news/view?id=1887&module=news&serno=172f7fbf-4476-4db1-a595-47e696010a38\n中央社假冒Apple https://www.cna.com.tw/news/aipl/202612210193.aspx\n中央社iMessage詐騙延燒 https://www.cna.com.tw/news/asoc/202612290261.aspx\n台視新聞 https://youtu.be/erRhCJRiO8U\n內政部官方貼文2026-12-15 https://www.facebook.com/story.php?story_fbid=1644975357669491&id=moi.gov.tw\n\n#防詐騙 #iMessage詐騙 #假扣款 #假冒Apple #165",
  "tags": [
   "防詐騙",
   "iMessage詐騙",
@@ -21,8 +21,8 @@
   "iMessage假扣款重演"
  ],
  "shorts_headline": "沒買卻收9萬元扣款？先別加LINE",
- "shorts_title": "沒買卻收9萬元扣款通知？先別加LINE，自己查銀行 #Shorts",
- "shorts_desc": "沒買卻收到9萬元扣款通知，我差點加假客服LINE。先停，這是假的。沒買卻收到扣款通知，先別加LINE，自己查銀行。完整重演看主片，轉給爸媽。\n#防詐騙 #iMessage詐騙 #Shorts",
+ "shorts_title": "沒買卻收9萬元扣款通知？Apple不會叫你加LINE #Shorts",
+ "shorts_desc": "沒買卻收到9萬元扣款通知，我差點加假客服LINE。先停，這是假的。Apple不會叫你加LINE。完整重演看主片，轉給爸媽。\n#防詐騙 #iMessage詐騙 #Shorts",
  "thumbnail_lines": [
   "假冒Apple全支付",
   "沒買收9萬元扣款",
@@ -119,6 +119,43 @@
    ],
    "masks": []
   },
+  "shot5": {
+   "file": "shot5_moi_post.jpg",
+   "kind": "real_screenshot",
+   "source": "內政部官方貼文2026-12-15截圖（Mo提供，Apple不會叫你加LINE）",
+   "boxes": [
+    [
+     0.02,
+     0.68,
+     0.85,
+     0.74,
+     "Apple不會叫你加LINE"
+    ]
+   ],
+   "masks": []
+  },
+  "shot6": {
+   "file": "shot6_moi_imessage.jpg",
+   "kind": "real_screenshot",
+   "source": "內政部官方貼文2026-12-15附圖iMessage範例（Mo提供，電話與LINE ID已實心遮罩）",
+   "boxes": [
+    [
+     0.47,
+     0.3,
+     0.82,
+     0.36,
+     "總計金額NT90,000"
+    ],
+    [
+     0.45,
+     0.85,
+     0.83,
+     0.97,
+     "假客服LINE已遮罩"
+    ]
+   ],
+   "masks": []
+  },
   "shot4": {
    "file": "shot4_fake_pxpay_zoom.jpg",
    "kind": "real_screenshot",
@@ -158,6 +195,10 @@
   {
    "name": "台視新聞沒買卻收9萬元扣款",
    "url": "https://youtu.be/erRhCJRiO8U"
+  },
+  {
+   "name": "內政部官方貼文2026-12-15 Apple不會叫你加LINE",
+   "url": "https://www.facebook.com/story.php?story_fbid=1644975357669491&id=moi.gov.tw"
   }
  ],
  "lines": [
@@ -205,7 +246,7 @@
    "emotion": "explain",
    "visual": "verdict",
    "headline": "我先記住這一句",
-   "text": "所以我先記住這一句。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。那晚救我的，是手指停住的那一秒。"
+   "text": "所以我先記住這一句。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚救我的，是手指停住的那一秒。"
   },
   {
    "section": "red_flags",
@@ -325,17 +366,17 @@
    "section": "real_screenshot_breakdown",
    "speaker": "cat",
    "emotion": "explain",
-   "visual": "shot3",
-   "headline": "刑事局把手法畫出來了",
-   "text": "這是刑事局的手法解析圖。第一收到假通知，第二加入假客服，第三操作轉帳驗證，第四持續要求匯款。紅框就是第二步，加LINE那一刻，陷阱就合上了。"
+   "visual": "shot6",
+   "headline": "內政部貼的範例也是九萬元",
+   "text": "這是內政部十二月十五日官方貼文附的iMessage範例，紅框一總計金額九萬元，紅框二假客服LINE已遮罩。內政部把話說死了，Apple不會叫你加LINE處理異常交易。"
   },
   {
    "section": "real_screenshot_breakdown",
    "speaker": "dog",
    "emotion": "explain",
-   "visual": "host",
-   "headline": "為什麼iMessage擋不住",
-   "text": "為什麼這種訊息擋不住？打詐中心說，iMessage走網路，不經電信簡訊中心，電信端的攔截過濾用不上。詐團用臨時帳號和像官方的信箱，繞過防線直接到你手機。"
+   "visual": "shot5",
+   "headline": "內政部十二月十五日就警告了",
+   "text": "內政部十二月十五日官方貼文就警告，收到Apple帳號安全警示還叫你加LINE，別加，這是詐騙。紅框就是那句，Apple不會叫你加LINE。官方先講了，我差點沒聽進去。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -373,7 +414,7 @@
    "emotion": "explain",
    "visual": "verdict",
    "headline": "我再念一次給自己聽",
-   "text": "我再念一次。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。先停，再查，這是我那晚學到的。"
+   "text": "我再念一次。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。先停，再查，這是我那晚學到的。"
   },
   {
    "section": "real_screenshot_breakdown",
@@ -559,7 +600,7 @@
    "emotion": "explain",
    "visual": "verdict",
    "headline": "最後，我把這一句留給你",
-   "text": "最後，我把這一句留給你。沒買卻收到扣款通知，先別加LINE，自己查銀行。Apple和全支付都不會用LINE取消交易。那晚我沒加下去，希望你也停得住。"
+   "text": "最後，我把這一句留給你。Apple不會叫你加LINE。Apple和全支付都不會用LINE取消交易。那晚我沒加下去，希望你也停得住。"
   },
   {
    "section": "damage_control_sop",
@@ -585,7 +626,7 @@
   },
   {
    "speaker": "dog",
-   "text": "先停，這是假的。沒買卻收到扣款通知，先別加LINE，自己查銀行。"
+   "text": "先停，這是假的。Apple不會叫你加LINE。"
   },
   {
    "speaker": "cat",
