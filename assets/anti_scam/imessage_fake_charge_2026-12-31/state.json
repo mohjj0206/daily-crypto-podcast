@@ -6,7 +6,7 @@
  "duration_sec": 599.275,
  "shorts_duration_sec": 15.723,
  "azure_chars_new": 3272,
- "published": false,
+ "published": true,
  "self_score": 90,
  "quality_evidence": {
   "self_score": 90,
@@ -30,5 +30,6 @@
   },
   "note": "紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"
  },
- "related_video_note": "API無法設定相關影片，需Studio手動連回主片"
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片",
+ "pinned_comment": "cheat_sheet_comment_posted_pin_needs_studio"
 }
