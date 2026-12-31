@@ -518,6 +518,15 @@ def main():
             if not _opening["ok"]:
                 raise RuntimeError(
                     f"開頭不鋪陳閘門（長片{_label}）：" + _opening["reason"])
+    # 劇本通順自檢閘門（Mo 2026-12-31）：製片前查2-3遍重複/贅詞/
+    # 通順，判別句至多3次；不過擋渲染重寫，不得帶贅詞出片。
+    from scripts.narration_rules import check_script_fluency
+    for _label, _lines in (("主片", ep.get("lines") or []),
+                           ("Shorts", ep.get("shorts_lines") or [])):
+        _flu = check_script_fluency(_lines, verdict=ep.get("one_line_verdict", ""))
+        print(f"script_fluency {_label}:", _flu["ok"], _flu["reasons"])
+        if not _flu["ok"]:
+            raise RuntimeError(f"劇本通順自檢擋下（{_label}）：{_flu['reason']}")
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
@@ -629,7 +638,7 @@ def main():
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
-            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar")},
+            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar","script_fluency")},
         "note":"自製圖表標來源日期、無紅框；縮圖底部雙頭像+以太喵×比特汪+黃字內容行；內部術語掃描0命中才渲染"}
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)
