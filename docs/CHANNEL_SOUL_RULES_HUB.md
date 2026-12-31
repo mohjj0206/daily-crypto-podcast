@@ -216,3 +216,8 @@
 ## 縮圖底部定版閘門（Mo 2026-12-31）
 - 防詐縮圖底部：雙頭像＋「以太喵 × 比特汪」＋黃字內容行，禁紅pill取代、不得缺。
 - 內容行須與劇本一致（劇本逐字講到，如先查Apple購買紀錄不得寫自己查銀行），`validate_thumbnail` 渲染前擋、quality_gate `thumbnail_bottom_bar` 缺項擋公開。
+
+## 13. 劇本通順自檢（Mo 2026-12-31，全部影片）
+- Mo 聽底部訊號片指出播報稿重複贅詞、不通順（如「我們不喊單」反覆出現、口號念太多次）。
+- 製片前劇本自己檢查 2-3 遍：查重複（口號/片語/整句，判別句全片至多3次）、查贅詞（填充詞、同句重字）、查通順（過長句、連接詞堆疊）。
+- 程式閘門：scripts/narration_rules.py SCRIPT_FLUENCY_RULE＋check_script_fluency，builder 渲染前 fail-closed 擋下重寫；quality_gate 證據必含 script_fluency，缺項擋公開。
