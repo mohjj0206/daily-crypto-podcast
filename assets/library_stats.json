@@ -8,20 +8,20 @@
   "Central banks and institutions": 4,
   "Derivatives and risk": 2,
   "Ethereum and DeFi": 3,
-  "Exchange and cold wallet practice": 9,
+  "Exchange and cold wallet practice": 10,
   "Exchange and market structure": 17,
   "Funds and regulation": 5,
   "Infrastructure and security": 12,
-  "Life metaphors": 9,
+  "Life metaphors": 10,
   "Macro economy and cross assets": 11,
-  "Macro markets": 8,
+  "Macro markets": 9,
   "Major altcoins": 1,
-  "Onchain mining and energy": 18,
+  "Onchain mining and energy": 19,
   "Stablecoins and payments": 7,
   "Taiwan scenes": 12,
   "Vertical shorts": 15,
   "Visual transitions": 9,
-  "book_deep_dive_episode": 20,
+  "book_deep_dive_episode": 17,
   "central_bank_buildings": 21,
   "cold_wallet_practice": 2,
   "crypto_founders": 3,
@@ -33,13 +33,14 @@
   "taiwan_landmarks": 17,
   "wiki_book": 3,
   "wiki_person": 4,
-  "未分類": 121
+  "未分類": 120
  },
- "collected_new_last_7d": 142,
- "ledger_entries": 374,
- "ledger_unique_assets": 308,
+ "collected_new_last_7d": 146,
+ "ledger_entries": 395,
+ "ledger_unique_assets": 329,
  "ledger_by_line": {
-  "anti_scam": 374
+  "anti_scam": 374,
+  "bottom_long": 21
  },
- "cooldown_active_assets": 308
+ "cooldown_active_assets": 329
 }

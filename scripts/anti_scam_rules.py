@@ -196,6 +196,7 @@ TOPIC_PRIORITY = ("crypto", "daily_life")
 # 一律擋下（假藥局去疣筆集教訓：單一產品小額題材刪除重做）。
 LARGE_SCAM_CATEGORIES = {
     "credit_card_fraud": "信用卡盜刷",
+    "identity_fraud": "身分冒用/個資外洩冒貸",  # Mo 2026-12-31 MyData外洩45.9萬戶專題
     "high_value_goods": "高單價商品/贈品詐欺",
     "fake_investment": "假投資",
     "app_scam": "APP詐騙",

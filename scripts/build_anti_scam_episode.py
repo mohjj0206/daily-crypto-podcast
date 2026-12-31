@@ -32,8 +32,27 @@ from scripts.audio_channel_gate import (EXPECTED_VOICES, MONO_TO_STEREO_AF,
 VOICES = dict(EXPECTED_VOICES); assert_voices(VOICES)  # 只用既定雙主持
 def load_shots(ep):
     return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]),
-               v.get("url",""))
+               v.get("url",""),v.get("capture_url",""),v.get("capture_text",""))
             for k,v in ep["shots"].items()}
+
+def capture_page(url, text, out):
+    """真實截圖：Actions 容器 Playwright 開官方頁面截圖（Mo 真截圖鐵則）。
+    text 非空時捲到含該文字處再截 viewport，讓紅框對位可量測。"""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width":1080,"height":1600})
+        page.goto(url, wait_until="networkidle", timeout=60000)
+        page.wait_for_timeout(2500)
+        if text:
+            try:
+                page.get_by_text(text, exact=False).first.scroll_into_view_if_needed(timeout=10000)
+                page.wait_for_timeout(800)
+            except Exception as e:
+                print("capture scroll miss", text, e)
+        page.screenshot(path=str(out))
+        browser.close()
+    print("captured", url, out)
 SHOTS = {}
 def run(cmd, **kw):
     print("+", " ".join(map(str, cmd))[:220], flush=True)
@@ -90,9 +109,14 @@ def fetch_shots(ep):
     SHOTS.clear(); SHOTS.update(load_shots(ep))
     from PIL import Image, ImageDraw, ImageFont
     paths = {}
-    for key, (fn, boxes, masks, url) in SHOTS.items():
+    for key, (fn, boxes, masks, url, capture_url, capture_text) in SHOTS.items():
         local = EP_DIR / "shots" / fn
         raw = local if local.exists() else OUT / fn
+        if capture_url and not local.exists():
+            capture_page(capture_url, capture_text, raw)
+            # 證據圖進 artifact（frame_*.jpg）供逐框量測核對
+            import shutil as _sh
+            _sh.copy(raw, OUT / f"frame_{key}.jpg")
         if not raw.exists():
             req = urllib.request.Request(
                 url or f"https://tfc-taiwan.org.tw/wp-content/uploads/2026/12/{fn}",
@@ -243,8 +267,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
               f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
               f"[2:v]scale=500:-2[host];"
-              f"[bg][shot]overlay=x={56 if THEME["card_side"]=="left" else 684}:y=124[tmp];"
-              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
+              f"[bg][shot]overlay=x={56 if THEME['card_side']=='left' else 684}:y=124[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else 'W-w-36'}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
     else:
@@ -252,8 +276,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
               f"[1:v]scale=1240:698[card];[2:v]scale=500:-2[host];"
-              f"[bg][card]overlay=x={48 if THEME["card_side"]=="left" else 632}:y=118[tmp];"
-              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
+              f"[bg][card]overlay=x={48 if THEME['card_side']=='left' else 632}:y=118[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else 'W-w-36'}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
