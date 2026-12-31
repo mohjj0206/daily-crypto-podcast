@@ -1,0 +1,22 @@
+name: Bottom Playlist Ensure
+on:
+  workflow_dispatch: {}
+jobs:
+  playlist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet google-api-python-client google-auth
+      - name: Ensure 比特幣技術分析 playlist
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 scripts/ensure_bottom_playlist.py
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: bottom-playlist-${{ github.run_id }}
+          path: bottom_playlist_state.json
+          retention-days: 14

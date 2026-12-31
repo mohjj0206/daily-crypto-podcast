@@ -31,8 +31,16 @@ def validate_card_colors(title_color, body_color="white"):
     assert title_color in CARD_COLOR_RULE["title_palette"], "字卡標題色須在主題色盤內"
     assert title_color != body_color, "字卡標題與內容須不同色"
     return True
-def validate_scenes(scenes):
+def validate_scenes(scenes, title=""):
     assert scenes and str(scenes[0][2]).startswith("開場"), "開場說明必填: 第一幕 chapter 須以開場開頭"
+    # 開頭不鋪陳閘門（Mo 2026-12-31）：第一幕旁白直接情境/衝突或
+    # 名人衝突原話，不先介紹背景/為什麼聊；標題承諾開頭兌現。
+    try:
+        from scripts.narration_rules import check_opening_no_preamble
+    except ImportError:
+        from narration_rules import check_opening_no_preamble
+    _opening = check_opening_no_preamble(str(scenes[0][4]), title)
+    assert _opening["ok"], "開頭不鋪陳閘門（名人訪談）：" + _opening["reason"]
     assert str(scenes[-1][2]).startswith("結尾"), "結尾必填: 最後一幕 chapter 須以結尾開頭"
     for sc in scenes:
         if sc[1] != "I":
@@ -60,7 +68,7 @@ def scaffold(spec, out_root="episodes"):
     imp=spec.get("impact") or {}
     assert all(imp.get(k) for k in ("benefit","harm","actual_impact","verified_numbers")), "影響分析必填: 好處/壞處/實際影響/查證數字"
     assert "causality_proven" in imp, "因果證明標示必填"
-    validate_scenes(spec["scenes"])
+    validate_scenes(spec["scenes"], spec.get("title", ""))
     _fonts = spec.get("subtitle_fonts") or SUBTITLE_FONT_FLOOR
     assert all(_fonts.get(k, 0) >= v for k, v in SUBTITLE_FONT_FLOOR.items()), "字幕字級低於下限"
     validate_subtitle_layout(spec.get("subtitle_layout"))

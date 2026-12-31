@@ -1,0 +1,35 @@
+{
+ "version": 2,
+ "main_id": "d84mmYteBEk",
+ "shorts_id": "CTNvt_C2R1Q",
+ "playlist_id": "PLTFQHi7GlqG4",
+ "duration_sec": 599.275,
+ "shorts_duration_sec": 15.723,
+ "azure_chars_new": 3272,
+ "published": true,
+ "self_score": 90,
+ "quality_evidence": {
+  "self_score": 90,
+  "line": "anti_scam",
+  "red_box_misaligned": 0,
+  "checks": {
+   "fact": true,
+   "claim_picture": true,
+   "subtitle": true,
+   "audio_stereo": true,
+   "voice": true,
+   "speech_rate": true,
+   "thumbnail": true,
+   "joke_cta": true,
+   "material": true,
+   "no_internal_terms": true,
+   "audience_fit": true,
+   "memory_point": true,
+   "red_box_alignment": true,
+   "opening_no_preamble": true
+  },
+  "note": "紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"
+ },
+ "related_video_note": "API無法設定相關影片，需Studio手動連回主片",
+ "pinned_comment": "cheat_sheet_comment_posted_pin_needs_studio"
+}

@@ -1,0 +1,21 @@
+{
+ "self_score": 90,
+ "line": "bottom_signal",
+ "checks": {
+  "fact": true,
+  "claim_picture": true,
+  "subtitle": true,
+  "audio_stereo": true,
+  "voice": true,
+  "speech_rate": true,
+  "thumbnail": true,
+  "joke_cta": true,
+  "material": true,
+  "no_internal_terms": true,
+  "audience_fit": true,
+  "memory_point": true,
+  "opening_no_preamble": true
+ },
+ "red_box_misaligned": 0,
+ "source": "review-evidence.md 2026-12-31 run 52929070491"
+}

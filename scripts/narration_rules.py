@@ -461,3 +461,386 @@ def find_internal_terms_in_episode(ep):
     for i, line in enumerate(ep.get("shorts_lines", []) or []):
         scan(f"shorts_lines[{i}].text", line.get("text", ""))
     return hits
+
+
+# ── 開頭不鋪陳閘門（Mo 2026-12-31，全部影片適用）──────────────────
+# 觀眾因標題/縮圖的承諾點進來，每多鋪一句就多等一句。開頭禁止
+# 「今天要聊什麼、為什麼要聊、先講定義/背景」式鋪陳；第一句直接
+# 丟觀眾自己會遇到的情境或衝突數字，標題承諾在開頭窗內立刻兌現
+# （長片前約 30 秒口播、Shorts 前 2 beat）。各線 builder 渲染前
+# fail-closed 擋下重寫，不得只警告。
+OPENING_NO_PREAMBLE_RULE = (
+    "開頭不鋪陳（Mo 2026-12-31，全部影片）：第一句直接丟觀眾自己"
+    "會遇到的情境或衝突數字/判別句，標題與縮圖答應的事在開頭"
+    "（長片前30秒、Shorts前2句）立刻兌現。禁止「今天要聊什麼」"
+    "「為什麼要聊」「先了解一下/先介紹背景/先講定義」「歡迎收看」"
+    "式鋪陳與寒暄；要解釋觀念不用先講定義，先給情境，定義在情境"
+    "裡帶出來。品牌片頭不得擋在情境/衝突之前。"
+)
+
+PREAMBLE_PHRASES = (
+    "今天要聊", "今天來聊", "今天我們要", "今天想跟大家",
+    "今天跟大家分享", "這集要講", "這一集我們", "這一集要",
+    "本集要講", "今天的主題", "這次的主題", "本集主題",
+    "為什麼要聊", "先來了解一下", "先了解一下", "先介紹一下",
+    "先講一下背景", "先認識一下", "先搞懂什麼是",
+    "在開始之前", "開始之前先", "歡迎來到", "歡迎收看",
+    "大家好我是", "大家好，我是", "歡迎回到", "哈囉，各位", "讓我們先來", "首先我們來",
+    "接下來我們要", "跟大家聊聊",
+)
+# 定義先行只查第一句（情境句後帶定義合法）
+DEFINITION_FIRST_PHRASES = ("是一種", "所謂的", "指的是", "定義是")
+
+_SITUATION_MARKERS = (
+    "你", "收到", "如果", "假設", "想像", "手機", "簡訊", "錢包",
+    "帳戶", "被騙", "被盜", "爆倉", "歸零", "虧", "跌", "漲",
+    "假的", "詐騙", "停", "別點", "不要", "？", "?",
+)
+_TITLE_STOP_BIGRAMS = {"是詐", "騙嗎", "嗎先", "先別", "什麼", "怎麼",
+                       "為什", "麼會", "會怎", "怎樣", "你的", "自己"}
+
+
+def _title_bigrams(title):
+    text = re.sub(r"[^一-鿿]", "", str(title or ""))
+    return {text[i:i + 2] for i in range(len(text) - 1)} - _TITLE_STOP_BIGRAMS
+
+
+def check_opening_no_preamble(opening_text, title="", *, is_shorts=False):
+    """開頭不鋪陳檢查（Mo 2026-12-31）。
+
+    opening_text＝開頭窗口播（長片前約150字、Shorts前2 beat）。
+    三項全過才 ok：(1) 開頭窗無鋪陳句；(2) 第一句含情境/衝突
+    （數字、疑問或情境詞）；(3) 標題承諾在開頭窗兌現（標題數字
+    出現，或標題關鍵詞組至少一組出現；無標題時跳過此項）。
+    """
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(opening_text or "")).strip()
+    reasons = []
+    if not body:
+        return {"ok": False, "reasons": ["開頭口播為空"],
+                "reason": "開頭口播為空"}
+    window = body if is_shorts else body[:150]
+    preamble_zone = body if is_shorts else body[:70]
+    _m = re.match(r"[^。！？!?\n]*[。！？!?]?", body)
+    first_sentence = _m.group(0) if _m else body
+    found = [p for p in PREAMBLE_PHRASES if p in preamble_zone]
+    found += [p for p in DEFINITION_FIRST_PHRASES if p in first_sentence]
+    if found:
+        reasons.append("開頭鋪陳句：" + "、".join(found)
+                       + "（第一句直接給情境/衝突，不先講今天要聊什麼）")
+    has_situation = bool(_NUMBER_RE.search(first_sentence)) or any(
+        m in first_sentence for m in _SITUATION_MARKERS)
+    if not has_situation:
+        reasons.append("開頭第一句無情境/衝突/數字："
+                       + first_sentence[:40])
+    title_text = str(title or "")
+    title_numbers = re.findall(r"[0-9][0-9,]*", title_text)
+    if title_numbers:
+        if not any(n.replace(",", "") in window.replace(",", "")
+                   for n in title_numbers):
+            reasons.append("標題數字未在開頭兌現：" + "、".join(title_numbers))
+    elif title_text:
+        bigrams = _title_bigrams(title_text)
+        if bigrams and not any(b in window for b in bigrams):
+            reasons.append("標題承諾未在開頭兌現（關鍵詞組皆未出現）")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons),
+            "has_situation": has_situation, "preamble_found": found}
+
+# ── 劇本通順自檢閘門（Mo 2026-12-31，全部影片）──────────────────
+# Mo 聽底部訊號片指出播報稿重複贅詞、不通順（如「我們不喊單」
+# 反覆出現）。製片前劇本必須自己檢查 2-3 遍：第一遍查重複
+# （口號/片語/整句重複）、第二遍查贅詞（填充詞密度、同句重字）、
+# 第三遍查通順（過長句、連接詞堆疊、標點缺失）。任一遍不過
+# fail-closed 擋下重寫，不得渲染、不得只警告。判別句/記憶點
+# 允許開頭+結尾共 3 次，超過即贅詞重複。
+SCRIPT_FLUENCY_RULE = (
+    "劇本通順自檢（Mo 2026-12-31，全部影片）：製片前劇本自己檢查"
+    "2-3遍——查重複（口號/片語/整句，判別句全片至多3次）、"
+    "查贅詞（填充詞、同句重字）、查通順（過長句、連接詞堆疊）。"
+    "不過擋下重寫，不得帶贅詞渲染。"
+)
+_FILLER_WORDS = ("其實", "就是說", "然後然後", "那個那個", "這個這個",
+                 "基本上", "某種程度上", "可以說是", "的話的話")
+_CONNECTOR_WORDS = ("所以", "就是", "然後", "但是", "不過", "因為")
+# 全片片語重複上限：6字以上片語出現 >3 次視為口號贅詞
+_PHRASE_REPEAT_MAX = 3
+# 免計片語：專有名詞/系列固定稱呼不算贅詞
+_PHRASE_EXEMPT = ("以太喵", "比特汪", "幣圈報報", "MVRV", "NUPL",
+                  "比特幣", "以太幣", "成本線", "恐懼指數", "極度恐懼")
+
+def _script_sentences(text):
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    body = re.sub(r"^(以太喵|比特汪|cat|dog)[:：]", "", body, flags=re.M)
+    return [s.strip() for s in re.split(r"[。！？!?\n]+", body) if s.strip()]
+
+def check_script_fluency(text, *, verdict=""):
+    """劇本三遍自檢：重複/贅詞/通順。回傳 ok/reasons/passes 明細。
+
+    text 可為整稿字串或 lines 清單（dict 含 text 或字串）。
+    verdict＝判別句/記憶點，允許至多 3 次（開頭/中段/結尾）。
+    """
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    if len(body.strip()) < 20:
+        return {"ok": False, "reasons": ["劇本為空或過短"],
+                "reason": "劇本為空或過短", "passes": {}}
+    sentences = _script_sentences(body)
+    # 第一遍：重複
+    p1 = []
+    if verdict and body.count(verdict) > _PHRASE_REPEAT_MAX:
+        p1.append(f"判別句「{verdict}」出現{body.count(verdict)}次"
+                  f"（上限{_PHRASE_REPEAT_MAX}次，贅詞重複）")
+    seen = {}
+    for s in sentences:
+        key = re.sub(r"[^一-鿿A-Za-z0-9]", "", s)
+        if len(key) >= 8:
+            if key in seen:
+                p1.append(f"整句重複：「{s[:24]}…」")
+            seen[key] = 1
+    # 6字片語全片重複（排除專有名詞與判別句本身）
+    clean = re.sub(r"[^一-鿿]", "", body)
+    from collections import Counter
+    grams = Counter(clean[i:i+6] for i in range(len(clean)-5))
+    reported = []
+    for gram, n in grams.most_common():
+        if n <= _PHRASE_REPEAT_MAX:
+            break
+        if any(e in gram for e in _PHRASE_EXEMPT):
+            continue
+        if verdict and gram in re.sub(r"[^一-鿿]", "", verdict):
+            # 判別句片語由上方 verdict 計數把關，避免重複報
+            if body.count(verdict) > _PHRASE_REPEAT_MAX:
+                continue
+        if any(len(set(gram) & set(r)) >= 4 for r in reported):
+            continue
+        reported.append(gram)
+        p1.append(f"片語「{gram}」重複{n}次（上限{_PHRASE_REPEAT_MAX}次）")
+        if len(reported) >= 5:
+            break
+    # 第二遍：贅詞
+    p2 = []
+    for w in _FILLER_WORDS:
+        if body.count(w) >= 2:
+            p2.append(f"贅詞「{w}」出現{body.count(w)}次")
+    for s in sentences:
+        for dup in ("的的", "了了", "是是", "在在", "有有", "不不",
+                    "我們我們", "這個這個", "那個那個"):
+            if dup in s:
+                p2.append(f"同句重字「{dup}」：「{s[:24]}…」")
+    # 第三遍：通順（過長句/連接詞堆疊）
+    p3 = []
+    for s in sentences:
+        if len(s) > 70:
+            p3.append(f"句子過長{len(s)}字不通順：「{s[:24]}…」")
+        conn = sum(s.count(c) for c in _CONNECTOR_WORDS)
+        if conn >= 4:
+            p3.append(f"連接詞堆疊{conn}個：「{s[:24]}…」")
+    passes = {"repeat": p1, "filler": p2, "fluency": p3}
+    reasons = p1 + p2 + p3
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons), "passes": passes}
+
+# ── 底部訊號系列定調（Mo 2026-12-31 17:30 CST）──────────────────
+# 語句通順不重複、內部順2-3遍（check_script_fluency 把關）；
+# 不要一直講「不喊單」——風險提醒結尾簡短一次即可；
+# 不預測價格（不給目標價、不猜漲到哪），只從客觀數據分析
+# 目前漲勢/跌勢，給客觀判斷。違反 fail-closed 擋渲染重寫。
+BOTTOM_SERIES_RULE = (
+    "底部訊號系列定調（Mo 2026-12-31）：語句通順、邏輯連貫、"
+    "不重複不贅詞，製片前內部順2-3遍；不一直講不喊單，"
+    "風險提醒結尾簡短一次；不預測價格、不給目標價，只用"
+    "客觀數據分析目前漲跌趨勢與訊號兌現，給客觀判斷。"
+)
+# 免責/口號詞上限：全片各至多1次（結尾一次），超過即重複贅詞
+_BOTTOM_DISCLAIMER_MAX = {"不喊單": 1, "非投資建議": 1, "不是投資建議": 1,
+                          "量力而為": 1, "自己學習自己觀察": 1}
+# 預測價格語句：命中即擋（描述已發生漲跌不在此列）
+_PRICE_PREDICTION_PATTERNS = (
+    r"目標價", r"會漲到", r"會跌到", r"漲到\s*\d", r"跌到\s*\d",
+    r"上看\s*\d", r"下看\s*\d", r"預測.{0,6}價格", r"保證.{0,4}漲",
+    r"必漲", r"一定會漲", r"一定會跌", r"下一站\s*\d",
+)
+
+def check_bottom_series_tone(text):
+    """底部系列定調檢查：免責不重複＋不預測價格。回傳 ok/reasons。"""
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    for word, limit in _BOTTOM_DISCLAIMER_MAX.items():
+        n = body.count(word)
+        if n > limit:
+            reasons.append(f"「{word}」出現{n}次（上限{limit}次，"
+                           "不要一直講，結尾簡短一次即可）")
+    for pat in _PRICE_PREDICTION_PATTERNS:
+        m = re.search(pat, body)
+        if m:
+            reasons.append(f"預測價格語句「{m.group(0)}」：本系列不預測"
+                           "價格，只客觀分析目前漲跌趨勢")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}
+
+
+# ── 底部六燈定版＋B-roll對位（Mo 2026-12-31 20:14 CST）────────
+BOTTOM_PLAYLIST_TITLE = "比特幣技術分析"
+BOTTOM_LAYOUT_REFERENCE = ("X3KWi-UJkCU", "1Wh4d43bCW0")  # GROK原集＋修正版
+BOTTOM_SIX_SIGNALS = ("BTC回撤", "BTC成本線", "BTC MVRV Z",
+                      "BTC NUPL", "恐懼指數", "ETH MVRV")
+_SIGNAL_ALIASES = {
+    "BTC回撤": ("回撤", "跌幅", "離高點"),
+    "BTC成本線": ("成本線", "已實現價格", "Realized Price"),
+    "BTC MVRV Z": ("MVRV Z", "MVRV-Z"),
+    "BTC NUPL": ("NUPL",),
+    "恐懼指數": ("恐懼指數", "恐懼貪婪", "Fear"),
+    "ETH MVRV": ("ETH MVRV", "以太幣 MVRV", "以太 MVRV"),
+}
+_BANNED_SIGNAL_SUBSTITUTES = ("週期分數", "Cycle投降", "投降區")
+_GENERIC_BROLL = {"phone", "office", "city", "crypto", "bitcoin",
+                  "money", "chart", "generic", "stock"}
+
+def check_bottom_six_signals(text):
+    """六燈齊全/禁替代燈/禁稱舊片/須講明亮幾顆。"""
+    if isinstance(text, (list, tuple)):
+        text = "\n".join(str(l.get("text", "") if isinstance(l, dict) else l)
+                         for l in text)
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(text or ""))
+    reasons = []
+    for sig, aliases in _SIGNAL_ALIASES.items():
+        if not any(a in body for a in aliases):
+            reasons.append(f"六燈缺「{sig}」：組成固定不得更換")
+    for bad in _BANNED_SIGNAL_SUBSTITUTES:
+        if bad in body:
+            reasons.append(f"禁用替代燈「{bad}」：六燈組成固定")
+    if "舊片" in body:
+        reasons.append("不稱「舊片」，改「上一集/上次觀察」")
+    if not re.search(r"(六顆|六燈|6顆|6/6|3/6|亮\s*[0-9一二三四五六]\s*顆)", body):
+        reasons.append("須講明六燈現在亮幾顆（還亮/已熄）")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}
+
+def check_bottom_broll_match(lines):
+    """B-roll配合播報逐幕更換：broll幕須宣告具體broll_query。"""
+    reasons, seen = [], {}
+    for i, l in enumerate(lines or []):
+        if not isinstance(l, dict) or l.get("visual") != "broll":
+            continue
+        q = str(l.get("broll_query") or l.get("broll_keywords") or "").strip()
+        if not q:
+            reasons.append(f"第{i+1}幕broll未宣告broll_query：素材須配合該幕播報逐幕挑選")
+            continue
+        words = {w.strip().lower() for w in re.split(r"[,/\s]+", q) if w.strip()}
+        if words and words <= _GENERIC_BROLL:
+            reasons.append(f"第{i+1}幕broll_query「{q}」太泛用：須對應該幕旁白主題")
+        if q in seen:
+            reasons.append(f"第{i+1}幕broll_query與第{seen[q]+1}幕重複「{q}」：播報換主題素材就換")
+        seen[q] = i
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons)}
+
+# ── 雙主持一問一答分工（Mo 2026-12-31 18:10 CST）────────────────
+# Mo 聽底部訊號重做版指出：以太喵/比特汪目前只是把一份稿兩個人
+# 分開念，沒有角色分工。定版：比特汪站觀眾視角提問/質疑/追問
+# （「等一下，這樣是不是…？」），以太喵用數據回答/判讀，再由
+# 提問者追問或吐槽收束；以太喵也可反問比特汪，但兩人都要問、
+# 都要答。禁止分稿念：無提問、答非所問、同一人連念多幕都擋。
+DUAL_HOST_QA_RULE = (
+    "雙主持一問一答分工（Mo 2026-12-31）：比特汪站觀眾視角"
+    "提問/質疑/追問，以太喵用數據回答/判讀，提問者再追問或"
+    "吐槽收束；兩人都要問、都要答。禁止把一份稿兩個人分開念："
+    "每段至少一組問答、回答須接住問題、同一人不得連念超過3幕。"
+)
+_QUESTION_MARKERS = ("？", "?", "嗎", "呢", "為什麼", "怎麼", "是不是",
+                     "會不會", "等一下", "可是", "那如果", "難道",
+                     "真的假的", "所以呢", "然後呢", "怎麼辦")
+_RESPONSE_MARKERS = ("對", "沒錯", "先看", "因為", "所以", "不過", "但",
+                     "換句話", "也就是", "數字", "答案", "其實", "看這",
+                     "這就是", "意思是", "簡單說", "證據", "判讀")
+
+def _qa_lines(lines):
+    """正規化為 [(speaker, text)]；接受 dict lines 或「以太喵：…」文字。"""
+    out = []
+    if isinstance(lines, str):
+        for raw in lines.splitlines():
+            m = re.match(r"\s*(以太喵|比特汪|cat|dog)\s*[：:]\s*(.*)", raw)
+            if m:
+                sp = "cat" if m.group(1) in ("以太喵", "cat") else "dog"
+                out.append((sp, m.group(2)))
+        return out
+    for l in lines or []:
+        if isinstance(l, dict):
+            sp = str(l.get("speaker") or "")
+            sp = {"以太喵": "cat", "比特汪": "dog"}.get(sp, sp)
+            out.append((sp, str(l.get("text") or "")))
+    return [(s, re.sub(r"\[\[[^\]]*\]\]", "", t)) for s, t in out if s in ("cat", "dog")]
+
+def _is_question(text):
+    return any(m in text for m in _QUESTION_MARKERS)
+
+def _responds(question, answer):
+    if any(m in answer for m in _RESPONSE_MARKERS):
+        return True
+    if re.search(r"\d", answer):  # 用數據回答
+        return True
+    q_tokens = set(re.findall(r"[\u4e00-\u9fff]{2,}", question))
+    return any(tok in answer for tok in q_tokens)
+
+def check_dual_host_qa(lines, *, is_shorts=False):
+    """雙主持一問一答檢查（分稿念擋下）。回傳 ok/reasons/stats。"""
+    pairs = _qa_lines(lines)
+    reasons = []
+    n = len(pairs)
+    if n < 2:
+        return {"ok": False, "reasons": ["雙主持台詞不足，無法一問一答"],
+                "reason": "雙主持台詞不足", "stats": {"lines": n}}
+    speakers = [s for s, _ in pairs]
+    if len(set(speakers)) < 2:
+        reasons.append("只有一位主持出聲，雙主持必須兩人都在")
+    # 連續獨白上限（分稿念的典型形狀）
+    max_run = run = 1
+    for a, b in zip(speakers, speakers[1:]):
+        run = run + 1 if a == b else 1
+        max_run = max(max_run, run)
+    run_limit = 2 if is_shorts else 3
+    if max_run > run_limit:
+        reasons.append(f"同一主持連念{max_run}幕（上限{run_limit}幕），"
+                       "這是分稿念不是一問一答")
+    # 出聲平衡
+    for sp, name in (("cat", "以太喵"), ("dog", "比特汪")):
+        share = speakers.count(sp) / n
+        if share < 0.25:
+            reasons.append(f"{name}出聲僅{share:.0%}（至少25%），角色分工失衡")
+    # 問答組：提問後下一幕換人回答
+    qa = []  # (asker, responsive)
+    followups = 0
+    for i in range(n - 1):
+        sp, text = pairs[i]
+        nsp, ntext = pairs[i + 1]
+        if _is_question(text) and nsp != sp:
+            qa.append((sp, _responds(text, ntext)))
+            if i + 2 < n and pairs[i + 2][0] == sp and _is_question(pairs[i + 2][1]):
+                followups += 1
+    min_pairs = 1 if is_shorts else max(4, n // 8)
+    if len(qa) < min_pairs:
+        reasons.append(f"一問一答僅{len(qa)}組（至少{min_pairs}組）："
+                       "比特汪要站觀眾視角提問、以太喵用數據回答，"
+                       "不是把一份稿兩個人分開念")
+    if qa:
+        responsive = sum(1 for _, r in qa if r) / len(qa)
+        if responsive < 0.7:
+            reasons.append(f"回答接住問題僅{responsive:.0%}（至少70%），"
+                           "答非所問等於分稿念")
+        for sp, name in (("cat", "以太喵"), ("dog", "比特汪")):
+            if not is_shorts and sum(1 for a, _ in qa if a == sp) < 2:
+                reasons.append(f"{name}提問不足2次：兩人都要問、都要答")
+    if not is_shorts and followups < 2:
+        reasons.append(f"追問鏈僅{followups}處（至少2處）：回答後提問者"
+                       "要追問或吐槽收束，不是問完就換話題")
+    stats = {"lines": n, "qa_pairs": len(qa), "followups": followups,
+             "max_run": max_run,
+             "cat_share": round(speakers.count("cat") / n, 2)}
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons), "stats": stats}

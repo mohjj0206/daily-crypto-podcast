@@ -206,3 +206,37 @@
 
 ## 11. IG 引流（Mo 2026-12-30 11:28 CST）
 - IG 每篇文案必加「完整影片在個人檔案連結」，發文前個人檔案連結同步為該篇對應最新 YouTube 主片；IG 文案連結不可點，引流靠個人檔案連結。只品牌 @meowwoofcrypto 官方連接器，一天一篇硬上限。
+
+## 12. 開頭不鋪陳（Mo 2026-12-31，全部影片）
+- 第一句直接丟觀眾自己會遇到的情境或衝突數字/判別句，標題與縮圖答應的事在開頭（長片前30秒、Shorts前2句）立刻兌現；品牌片頭不得擋在情境/衝突之前。
+- 禁止「今天要聊什麼／為什麼要聊／先了解一下／先介紹背景／先講定義／歡迎收看」式鋪陳與寒暄；解釋觀念先給情境，定義在情境裡帶出來。
+- 程式閘門：scripts/narration_rules.py OPENING_NO_PREAMBLE_RULE＋check_opening_no_preamble（鋪陳句、第一句情境/衝突、標題承諾兌現三項），各線 builder 渲染前 fail-closed；quality_gate 證據必含 opening_no_preamble。已製成待翻公開集不回溯擋，新製集一律適用。
+
+
+## 縮圖底部定版閘門（Mo 2026-12-31）
+- 防詐縮圖底部：雙頭像＋「以太喵 × 比特汪」＋黃字內容行，禁紅pill取代、不得缺。
+- 內容行須與劇本一致（劇本逐字講到，如先查Apple購買紀錄不得寫自己查銀行），`validate_thumbnail` 渲染前擋、quality_gate `thumbnail_bottom_bar` 缺項擋公開。
+
+## 13. 劇本通順自檢（Mo 2026-12-31，全部影片）
+- Mo 聽底部訊號片指出播報稿重複贅詞、不通順（如「我們不喊單」反覆出現、口號念太多次）。
+- 製片前劇本自己檢查 2-3 遍：查重複（口號/片語/整句，判別句全片至多3次）、查贅詞（填充詞、同句重字）、查通順（過長句、連接詞堆疊）。
+- 程式閘門：scripts/narration_rules.py SCRIPT_FLUENCY_RULE＋check_script_fluency，builder 渲染前 fail-closed 擋下重寫；quality_gate 證據必含 script_fluency，缺項擋公開。
+
+## 14. 比特幣底部訊號每週追蹤系列定調（Mo 2026-12-31 17:30 CST）
+- 每週一集（週四排程 btc-bottom-signal-weekly），架構與首集呼應：6大底部訊號逐顆對當下數據、訊號全亮當時價格 vs 本集價格與漲勢對照、短期拉回/反轉訊號分析（底部訊號減少可能是價格往上，不能只看底部）。
+- 語句前後通順、邏輯連貫、不重複不贅詞；製片前劇本內部順過 2–3 遍，過 check_script_fluency 才渲染。
+- 不要一直講「不喊單」：風險提醒結尾簡短一次即可，不反覆強調；量力分批、自己學習自己觀察只簡短帶。
+- 不預測價格：不給目標價、不猜會漲到哪；只從客觀數據分析目前漲勢或跌勢，給客觀判斷（訊號兌現、趨勢方向、拉回風險）。
+- 程式閘門：scripts/narration_rules.py BOTTOM_SERIES_RULE＋check_bottom_series_tone（免責詞全片各至多1次、預測價格語句命中擋），bottom_long builder 渲染前 fail-closed。
+
+## 15. 雙主持一問一答分工（Mo 2026-12-31 18:10 CST，雙主持線適用）
+- Mo 聽底部訊號重做版指出：以太喵/比特汪只是把一份稿兩個人分開念，沒有角色分工。下一集起調整。
+- 分工定版：比特汪站觀眾視角提問/質疑/追問（「等一下，這樣是不是…？」），以太喵用數據回答/判讀，提問者再追問或吐槽收束；以太喵也可反問比特汪，兩人都要問、都要答。鬥嘴笑話在問答裡自然發生，不另貼標籤充數。
+- 程式閘門：scripts/narration_rules.py DUAL_HOST_QA_RULE＋check_dual_host_qa——問答組數（長片至少 max(4, 幕數/8) 組、Shorts 至少1組）、回答接住問題 ≥70%（回應詞/數據/同題詞）、兩人各提問 ≥2 次、追問鏈 ≥2 處、同一人連念 ≤3 幕（Shorts ≤2）、出聲各 ≥25%。bottom_long builder 渲染前 fail-closed 擋下重寫；quality_gate 雙主持線證據必含 dual_host_qa，缺項擋公開。
+
+## 16. 底部訊號週四定版：版型、六燈、播放清單、B-roll對位（Mo 2026-12-31 20:14 CST）
+- 每週四做一集（排程 btc-bottom-signal-weekly 週四16:33），不得漏週；版型一律參考 GROK 原集 X3KWi-UJkCU 與 2026-12-31 修正版 1Wh4d43bCW0（grokbot build_btc_eth_2027_bottom.py＋btc_eth_2027_visuals.py：全幅B-roll、雙主持同框、CHAPTER章節卡、scorecard/成本線/ETH圖表、fps30），照抄版型只更新數據與播報，不得自創版型。
+- 六燈組成固定：BTC回撤、BTC已實現價格（成本線）、BTC MVRV Z、BTC NUPL、恐懼指數、ETH MVRV；不得以週期分數/Cycle投降區取代任一燈。每集逐燈講還亮/已熄與當日最新數字（標日期與BTC/ETH/比特幣ETF主體、ETF用淨額），對照圖六列齊全分色，不得全綠誤讀全亮；不稱「舊片」，改「上一集/上次觀察」。
+- 播放清單固定「比特幣技術分析」：上一集 X3KWi-UJkCU 與 1Wh4d43bCW0 同清單，之後每集公開後立即加入同一清單並驗證（builder playlist_add 預設此清單、不得以 add_playlist=false 跳過）；Shorts不入長片清單。
+- B-roll素材配合播報內容更換（Mo 2026-12-31）：每一幕B-roll必須對應該幕旁白講的主題/物件/情緒逐幕挑選並宣告 broll_query（具體關鍵詞，如恐懼指數幕用恐慌/市場下跌畫面、成本線幕用帳本/成本畫面、ETF幕用資金流入畫面），播報換主題素材就換；禁止全片共用一組泛用關鍵詞（phone/office/city）輪播、禁止與旁白無關的素材湊數、同素材不重複。逐幕證據列素材與對應旁白句。
+- 程式閘門：scripts/narration_rules.py BOTTOM_SIX_SIGNALS＋check_bottom_six_signals（六燈齊全、禁用替代燈、禁稱舊片、須講明亮幾顆）＋check_bottom_broll_match（broll幕逐幕宣告具體broll_query、泛用詞擋、同query重複擋），bottom_long builder 渲染前 fail-closed。

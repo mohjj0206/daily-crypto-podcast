@@ -1,0 +1,80 @@
+name: Bottom Long Episode
+on:
+  workflow_dispatch: {}
+concurrency:
+  group: video-production-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/mohjj0206/daily-crypto-podcast:production
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Git safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Prepare shared production environment
+        uses: ./.github/actions/prepare-production-environment
+        with:
+          asset-library-key: ${{ secrets.ASSET_LIBRARY_KEY }}
+          video-type: story
+      - name: Build bottom long episode
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          BOTTOM_EP_DIR: assets/bottom_long/btc_bottom_2026-12-31
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          set -o pipefail
+          python scripts/build_bottom_long_episode.py 2>&1 | tee bottom_long_build.log || { tail -c 3000 bottom_long_build.log | sed "s/%/%25/g" | tr "\n" " " | sed "s/^/::error::BUILDFAIL /"; exit 1; }
+      - name: Upload preview artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bottom-long-preview-${{ github.run_id }}
+          path: |
+            bottom_long_out/main*.mp4
+            bottom_long_out/shorts.mp4
+            bottom_long_out/thumbnail.jpg
+            bottom_long_out/evidence.json
+            bottom_long_out/frame_*.jpg
+            bottom_long_build.log
+          retention-days: 14
+      - name: Publish preview release for strict review
+        if: ${{ success() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f bottom_long_out/main.mp4 ] || [ -f bottom_long_out/main_mixed.mp4 ]; then
+            MAIN=$(ls bottom_long_out/main_mixed.mp4 bottom_long_out/main.mp4 2>/dev/null | head -1)
+            gh release create "bottom-long-${{ github.run_id }}" \
+              "$MAIN" bottom_long_out/shorts.mp4 bottom_long_out/thumbnail.jpg \
+              bottom_long_out/evidence.json \
+              --title "6大底部訊號重做版 逐幕審查預覽 ${{ github.run_id }}" \
+              --notes "unlisted 預覽，逐幕審查用" || echo "release create failed"
+          fi
+      - name: Commit state and ledgers back
+        if: ${{ success() }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add assets/bottom_long/btc_bottom_2026-12-31/state.json \
+                  assets/material_usage_ledger.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bottom-long): 6大底部訊號重做版狀態與素材帳本寫回"
+            git push
+          fi

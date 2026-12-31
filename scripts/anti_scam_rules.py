@@ -73,6 +73,10 @@ THUMBNAIL_SPEC = {
                  "text_lines": []},  # 大字原文，須含每一位被冒用主體
     "screenshot_phone_frame": {"position": "right", "red_border": True, "is_real": True},
     "host_avatars": {"position": "bottom_left", "hosts": list(HOSTS)},
+    # Mo 2026-12-31：底部定版雙頭像+頻道主持名+黃字內容行，禁紅pill取代
+    "bottom_bar": {"position": "bottom", "hosts": list(HOSTS),
+                   "channel_name": "以太喵 × 比特汪", "content_line": "先判別真偽",
+                   "content_color": "yellow"},
 }
 
 
@@ -94,7 +98,7 @@ def validate_impersonated_subjects(subjects, headline_lines) -> list:
     return errors
 
 
-def validate_thumbnail(thumb, impersonated_subjects=None) -> list:
+def validate_thumbnail(thumb, impersonated_subjects=None, script_text=None, verdict=None) -> list:
     """縮圖規格閘門：照 GROK 首集格式，參數不符逐項擋下。
 
     impersonated_subjects 給定時（episode 閘門必給）一併核對大字
@@ -123,6 +127,20 @@ def validate_thumbnail(thumb, impersonated_subjects=None) -> list:
     avatars = thumb.get("host_avatars") or {}
     if avatars.get("position") != "bottom_left" or set(avatars.get("hosts") or []) != set(HOSTS):
         errors.append("縮圖左下須以太喵x比特汪雙主持頭像")
+    bar = thumb.get("bottom_bar") or {}
+    if bar.get("position") != "bottom" or set(bar.get("hosts") or []) != set(HOSTS):
+        errors.append("縮圖底部須雙頭像定版（以太喵+比特汪，Mo 2026-12-31）")
+    if "以太喵" not in str(bar.get("channel_name") or "") or "比特汪" not in str(bar.get("channel_name") or ""):
+        errors.append("縮圖底部須頻道主持名「以太喵 × 比特汪」")
+    content = str(bar.get("content_line") or "").strip()
+    if not content:
+        errors.append("縮圖底部須黃字內容行（判別句/第一步），不得缺、不得紅pill取代")
+    if bar.get("content_color") not in (None, "yellow"):
+        errors.append("縮圖底部內容行須黃字定版")
+    if content and script_text is not None:
+        hay = str(script_text or "") + str(verdict or "")
+        if content.replace(" ", "") not in hay.replace(" ", ""):
+            errors.append(f"縮圖底部內容行「{content}」與劇本不一致（劇本未講此句，如查Apple誤寫查銀行）擋下")
     if impersonated_subjects is not None:
         errors.extend(validate_impersonated_subjects(
             impersonated_subjects, head.get("text_lines")))
@@ -374,7 +392,8 @@ def validate_episode_plan(plan: dict, existing_topics=()) -> list:
     if not (CTA_RANGE[0] <= cta <= CTA_RANGE[1]):
         errors.append("訂閱/分享提醒須自然出現 2-3 次")
     errors.extend(validate_thumbnail(plan.get("thumbnail"),
-                                     plan.get("impersonated_subjects") or []))
+                                     plan.get("impersonated_subjects") or [],
+                                     script_text=script, verdict=verdict))
     errors.extend(validate_annotations(shots))
     if float(plan.get("self_score") or 0) < MIN_SCORE:
         errors.append(f"自評未達 {MIN_SCORE} 分不得公開，自我迭代到合格")
@@ -402,3 +421,72 @@ def assert_episode_ready(plan: dict, existing_topics=()) -> None:
     errors = validate_episode_plan(plan, existing_topics)
     if errors:
         raise ValueError("防詐騙宣導閘門擋下：" + "；".join(errors))
+
+# 版型輪替（Mo 2026-12-31：防詐系列看不到版型替換）。
+# 盤點實證：8 集全同一版型（深藍卡左上48,118、主播右下、黃框），
+# host 43-60% + steps 9-53% 霸榜，bignum/compare/timeline 僅台電/
+# ZIP/iMessage 各 1-2 幕。故：4 主題輪替（卡片側/主播角/強調色/底色
+# 全換），與上一集相同擋下；分佈閘門 steps<=25%、host<=45%、技巧幕
+# (bignum/compare/timeline) 至少 3 幕且至少 2 種，技巧須匹配數據形狀
+# （bignum 要單一數字、compare 要兩欄、timeline 要 >=3 節點），
+# 不匹配擋下改安全預設，不得為輪替亂配。
+LAYOUT_THEMES = (
+    {"name": "navy_left", "card_side": "left", "host_corner": "right",
+     "accent": (255, 209, 102), "card_bg": (10, 16, 34, 235)},
+    {"name": "teal_right", "card_side": "right", "host_corner": "left",
+     "accent": (64, 224, 208), "card_bg": (6, 32, 36, 235)},
+    {"name": "plum_left", "card_side": "left", "host_corner": "left",
+     "accent": (255, 150, 200), "card_bg": (34, 12, 44, 235)},
+    {"name": "forest_right", "card_side": "right", "host_corner": "right",
+     "accent": (140, 255, 170), "card_bg": (10, 36, 20, 235)},
+)
+TECHNIQUE_VISUALS = ("bignum", "compare", "timeline")
+MAX_STEPS_RATIO = 0.25
+MAX_HOST_RATIO = 0.45
+MIN_TECHNIQUE_SCENES = 3
+MIN_TECHNIQUE_KINDS = 2
+
+
+def choose_layout_theme(history):
+    """依歷史選最久未用主題；歷史全同版型時下一集必明顯不同。"""
+    used = [h.get("theme") for h in (history or [])]
+    for theme in LAYOUT_THEMES:
+        if theme["name"] not in used:
+            return theme
+    # 全用過：選最近一次出現最久遠者
+    return min(LAYOUT_THEMES,
+               key=lambda t: max(i for i, u in enumerate(used) if u == t["name"]))
+
+
+def validate_layout_rotation(lines, theme_name, history):
+    """版型輪替+分佈+技巧匹配閘門，回傳錯誤清單。"""
+    errors = []
+    names = [t["name"] for t in LAYOUT_THEMES]
+    if theme_name not in names:
+        errors.append(f"版型主題 {theme_name!r} 不在輪替表 {names}")
+    prev = (history or [])[-1].get("theme") if history else None
+    if prev and theme_name == prev:
+        errors.append(f"版型與上一集相同（{theme_name}），必須輪替明顯不同")
+    total = len(lines or [])
+    if not total:
+        return errors + ["缺 lines，無法驗證版型分佈"]
+    from collections import Counter
+    c = Counter(l.get("visual", "?") for l in lines)
+    if c.get("steps", 0) / total > MAX_STEPS_RATIO:
+        errors.append(f"steps 卡占比 {c['steps']}/{total} 超過 {MAX_STEPS_RATIO:.0%}，版型單調")
+    if c.get("host", 0) / total > MAX_HOST_RATIO:
+        errors.append(f"host 幕占比 {c['host']}/{total} 超過 {MAX_HOST_RATIO:.0%}，資訊幕不足")
+    tech = [l for l in lines if l.get("visual") in TECHNIQUE_VISUALS]
+    if len(tech) < MIN_TECHNIQUE_SCENES:
+        errors.append(f"技巧幕僅 {len(tech)}，至少 {MIN_TECHNIQUE_SCENES}（bignum/compare/timeline）")
+    if len({l['visual'] for l in tech}) < MIN_TECHNIQUE_KINDS:
+        errors.append(f"技巧種類不足 {MIN_TECHNIQUE_KINDS} 種，不得單一技巧湊數")
+    for l in tech:  # 技巧匹配數據形狀，不匹配擋下
+        v = l["visual"]
+        if v == "bignum" and not str(l.get("big_number") or "").strip():
+            errors.append("bignum 幕缺 big_number 單一關鍵數字")
+        if v == "compare" and len(l.get("compare") or []) < 2:
+            errors.append("compare 幕缺真假兩欄數據")
+        if v == "timeline" and len(l.get("steps") or []) < 3:
+            errors.append("timeline 幕節點少於 3，事件鏈不成立")
+    return errors

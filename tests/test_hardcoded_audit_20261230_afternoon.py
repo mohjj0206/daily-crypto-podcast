@@ -29,7 +29,7 @@ HISTORY = [{"label": "2026-12-29-evening RuWAMR8vQOk", "title": "昨晚",
 def _episode(visuals=None, sfx=None, gag6=None, gag13=None):
     beats = []
     for i in range(14):
-        tts = f"第{i + 1}幕旁白講一個查證事實，數字對位面板。"
+        tts = f"你錢包先看第{i + 1}幕查證事實，數字對位面板。"
         beats.append({"id": f"s{i + 1}", "speaker": "cat",
                       "framing": "dual", "emotion": "serious",
                       "visual": (visuals or VISUALS)[i],
@@ -41,7 +41,7 @@ def _episode(visuals=None, sfx=None, gag6=None, gag13=None):
     beats[12]["tts"] = beats[12]["display"] = gag13 or (
         "後量子簽名明年第一季上路，罐罐先分開放。[[笑話梗]]")
     return {"banner_label": "ETH質押安全深入解讀", "channel_text": "幣圈報報",
-            "title": "測試標題", "beats": beats}
+            "title": "查證事實數字對位", "beats": beats}
 
 
 def test_marker_on_straight_narration_panel_gag_not_counted():

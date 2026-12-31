@@ -1,0 +1,1050 @@
+{
+ "duration_seconds": 767.382,
+ "frame_width": 1920,
+ "frame_height": 1080,
+ "reserved_zone": [
+  0.02,
+  0.84,
+  0.98,
+  0.99
+ ],
+ "scenes": [
+  {
+   "scene": 1,
+   "start_seconds": 0,
+   "end_seconds": 20.8,
+   "narration_text": "恐懼貪婪指數19，還是極度恐懼，比特幣卻已經站回全市場成本線之上。6大歷史底部訊號，上次全亮，今天還亮幾顆？今天這波漲勢，正在印證當初的底部觀察。我們一顆一顆對數據，立場先講明，底部區往上、訊號兌現中，但不喊單。",
+   "subtitle_text": "恐懼貪婪指數19，還是極度恐懼，比特幣卻已經站回全市場成本線之上。6大歷史底部訊號，上次全亮，今天還亮幾顆？今天這波漲勢，正在印證當初的底部觀察。我們一顆一顆對數據，立場先講明，底部區往上、訊號兌現中，但不喊單。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 2,
+   "start_seconds": 20.8,
+   "end_seconds": 38.7,
+   "narration_text": "先把今天的價格講清楚。2026年12月31日，比特幣約51,300美元，單日漲約5.4%。以太幣約1,647美元，漲約4.5%。價格有反彈，情緒卻還在冰庫裡，這個落差就是今天的主線。",
+   "subtitle_text": "先把今天的價格講清楚。2026年12月31日，比特幣約51,300美元，單日漲約5.4%。以太幣約1,647美元，漲約4.5%。價格有反彈，情緒卻還在冰庫裡，這個落差就是今天的主線。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 3,
+   "start_seconds": 38.7,
+   "end_seconds": 53.2,
+   "narration_text": "這張是我們自製的對照圖表。舊片那時恐懼指數7到8，MVRV Z是負的，NUPL也是負的，價格跌破成本線。今天有幾顆還亮，有幾顆已經熄了，我們逐顆看。",
+   "subtitle_text": "這張是我們自製的對照圖表。舊片那時恐懼指數7到8，MVRV Z是負的，NUPL也是負的，價格跌破成本線。今天有幾顆還亮，有幾顆已經熄了，我們逐顆看。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 4,
+   "start_seconds": 53.2,
+   "end_seconds": 69.3,
+   "narration_text": "第一顆，回撤。舊片時比特幣從高點回撤63%到67%，是歷史上很深的那種。現在價格回到51,300附近，回撤有收窄，但離高點還是很遠。這顆訊號還在，只是沒那麼極端了。",
+   "subtitle_text": "第一顆，回撤。舊片時比特幣從高點回撤63%到67%，是歷史上很深的那種。現在價格回到51,300附近，回撤有收窄，但離高點還是很遠。這顆訊號還在，只是沒那麼極端了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 5,
+   "start_seconds": 69.3,
+   "end_seconds": 73.2,
+   "narration_text": "比特汪說他的罐罐庫存也回撤了，只剩三罐。",
+   "subtitle_text": "比特汪說他的罐罐庫存也回撤了，只剩三罐。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 6,
+   "start_seconds": 73.2,
+   "end_seconds": 75.6,
+   "narration_text": "那叫被你吃掉，不叫回撤。",
+   "subtitle_text": "那叫被你吃掉，不叫回撤。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 7,
+   "start_seconds": 75.6,
+   "end_seconds": 89.5,
+   "narration_text": "第二顆，恐懼貪婪指數。判讀很簡單，0最怕、100最貪，25以下算極度恐懼。舊片7到8，今天19，還是極度恐懼，只是從結冰變成冷藏。這顆，亮著。",
+   "subtitle_text": "第二顆，恐懼貪婪指數。判讀很簡單，0最怕、100最貪，25以下算極度恐懼。舊片7到8，今天19，還是極度恐懼，只是從結冰變成冷藏。這顆，亮著。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 8,
+   "start_seconds": 89.5,
+   "end_seconds": 102.9,
+   "narration_text": "怕的人還很多，這對長期持有的人不算壞消息，代表市場還沒進入追價模式。順手訂閱幣圈報報，這種訊號對照我們會持續更新，數字變了就回來對一次。",
+   "subtitle_text": "怕的人還很多，這對長期持有的人不算壞消息，代表市場還沒進入追價模式。順手訂閱幣圈報報，這種訊號對照我們會持續更新，數字變了就回來對一次。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 9,
+   "start_seconds": 102.9,
+   "end_seconds": 116.4,
+   "narration_text": "第三顆，週期綜合分數。舊片是8分，今天各家算法落在7到12分，滿分100，還是投降區。分數這麼低，代表多數指標一起趴在地上，這顆也還亮著。",
+   "subtitle_text": "第三顆，週期綜合分數。舊片是8分，今天各家算法落在7到12分，滿分100，還是投降區。分數這麼低，代表多數指標一起趴在地上，這顆也還亮著。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 10,
+   "start_seconds": 116.4,
+   "end_seconds": 129.8,
+   "narration_text": "但先講清楚，分數低不等於明天就漲。投降區可以待很久，歷史上底部區常常磨人，磨到沒人想看盤。這是觀察工具，不是買賣訊號，這句話整集都成立。",
+   "subtitle_text": "但先講清楚，分數低不等於明天就漲。投降區可以待很久，歷史上底部區常常磨人，磨到沒人想看盤。這是觀察工具，不是買賣訊號，這句話整集都成立。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 11,
+   "start_seconds": 129.8,
+   "end_seconds": 142.5,
+   "narration_text": "先整理還亮的。恐懼19極度恐懼，週期分數7到12投降區，回撤還是深。這三顆說的是同一件事，市場情緒和價格位置都還冷，還沒回到熱絡。",
+   "subtitle_text": "先整理還亮的。恐懼19極度恐懼，週期分數7到12投降區，回撤還是深。這三顆說的是同一件事，市場情緒和價格位置都還冷，還沒回到熱絡。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 12,
+   "start_seconds": 142.5,
+   "end_seconds": 155.7,
+   "narration_text": "冷有冷的讀法。情緒冷，代表追高的人少；位置冷，代表價格離狂熱區很遠。但冷也可以更冷，所以我們不猜最低點，我們看的是訊號有沒有開始轉向。",
+   "subtitle_text": "冷有冷的讀法。情緒冷，代表追高的人少；位置冷，代表價格離狂熱區很遠。但冷也可以更冷，所以我們不猜最低點，我們看的是訊號有沒有開始轉向。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 13,
+   "start_seconds": 155.7,
+   "end_seconds": 170.0,
+   "narration_text": "接下來三顆，就是跟舊片不一樣的地方。成本線、MVRV Z、NUPL，這三顆在舊片全是負的、跌破的，今天全部翻到正的那一邊。這是這一集最重要的變化。",
+   "subtitle_text": "接下來三顆，就是跟舊片不一樣的地方。成本線、MVRV Z、NUPL，這三顆在舊片全是負的、跌破的，今天全部翻到正的那一邊。這是這一集最重要的變化。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 14,
+   "start_seconds": 170.0,
+   "end_seconds": 183.6,
+   "narration_text": "轉向的順序大概是這樣。先是價格反彈，再來站回成本線，然後帳面盈虧由負轉正。情緒通常最後才跟上，所以你會看到價格先動、恐懼還在19這種畫面。",
+   "subtitle_text": "轉向的順序大概是這樣。先是價格反彈，再來站回成本線，然後帳面盈虧由負轉正。情緒通常最後才跟上，所以你會看到價格先動、恐懼還在19這種畫面。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 15,
+   "start_seconds": 183.6,
+   "end_seconds": 187.3,
+   "narration_text": "情緒是最後起床的那個，鬧鐘響了還賴床。",
+   "subtitle_text": "情緒是最後起床的那個，鬧鐘響了還賴床。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 16,
+   "start_seconds": 187.3,
+   "end_seconds": 190.6,
+   "narration_text": "跟你冬天一樣，棉被就是你的成本線。",
+   "subtitle_text": "跟你冬天一樣，棉被就是你的成本線。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 17,
+   "start_seconds": 190.6,
+   "end_seconds": 209.1,
+   "narration_text": "這張自製圖表看成本線。Realized Price可以理解成全市場平均買入成本，現在約49,312到49,548美元。比特幣51,300，站在成本線之上。舊片時價格44到47k，是跌破的。",
+   "subtitle_text": "這張自製圖表看成本線。Realized Price可以理解成全市場平均買入成本，現在約49,312到49,548美元。比特幣51,300，站在成本線之上。舊片時價格44到47k，是跌破的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 18,
+   "start_seconds": 209.1,
+   "end_seconds": 221.4,
+   "narration_text": "站回成本線，代表市場整體從帳面虧損回到小幅獲利。歷史上跌破成本線是底部區常見畫面，站回去通常代表最恐慌的那段賣壓，先告一段落。",
+   "subtitle_text": "站回成本線，代表市場整體從帳面虧損回到小幅獲利。歷史上跌破成本線是底部區常見畫面，站回去通常代表最恐慌的那段賣壓，先告一段落。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 19,
+   "start_seconds": 221.4,
+   "end_seconds": 235.8,
+   "narration_text": "但差距還很薄，51,300對成本線約49,500，只高一點點。價格只要回檔幾趴，又會貼回成本線。所以這顆是翻正了沒錯，但還不穩，不能當成已經沒事。",
+   "subtitle_text": "但差距還很薄，51,300對成本線約49,500，只高一點點。價格只要回檔幾趴，又會貼回成本線。所以這顆是翻正了沒錯，但還不穩，不能當成已經沒事。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 20,
+   "start_seconds": 235.8,
+   "end_seconds": 251.7,
+   "narration_text": "再看MVRV Z-Score，它衡量市值偏離成本的程度，0以下偏冷、往上走才熱。舊片負0.11到負0.16，今天約0.02到0.058，由負轉正，但還貼在0附近。",
+   "subtitle_text": "再看MVRV Z-Score，它衡量市值偏離成本的程度，0以下偏冷、往上走才熱。舊片負0.11到負0.16，今天約0.02到0.058，由負轉正，但還貼在0附近。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 21,
+   "start_seconds": 251.7,
+   "end_seconds": 265.2,
+   "narration_text": "貼近0的意思是，市場既不便宜到極端，也完全不熱。舊片那種負值，是歷史底部區才會出現的讀數。今天回到0附近，代表極端便宜的狀態，已經過去了。",
+   "subtitle_text": "貼近0的意思是，市場既不便宜到極端，也完全不熱。舊片那種負值，是歷史底部區才會出現的讀數。今天回到0附近，代表極端便宜的狀態，已經過去了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 22,
+   "start_seconds": 265.2,
+   "end_seconds": 281.1,
+   "narration_text": "NUPL看的是未實現盈虧，負的代表整體帳面虧損。舊片負0.165，今天約正0.014到正3.51%，由負轉正。跟成本線、MVRV Z講的是同一件事，帳面壓力鬆了。",
+   "subtitle_text": "NUPL看的是未實現盈虧，負的代表整體帳面虧損。舊片負0.165，今天約正0.014到正3.51%，由負轉正。跟成本線、MVRV Z講的是同一件事，帳面壓力鬆了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 23,
+   "start_seconds": 281.1,
+   "end_seconds": 294.9,
+   "narration_text": "翻正的三顆整理給你。成本線站回之上，MVRV Z由負轉正，NUPL由負轉正。三顆一起翻，方向一致，這不是單一指標的雜訊，是帳面狀態真的變了。",
+   "subtitle_text": "翻正的三顆整理給你。成本線站回之上，MVRV Z由負轉正，NUPL由負轉正。三顆一起翻，方向一致，這不是單一指標的雜訊，是帳面狀態真的變了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 24,
+   "start_seconds": 294.9,
+   "end_seconds": 298.8,
+   "narration_text": "三顆燈一起換顏色，比特汪說像他家聖誕燈。",
+   "subtitle_text": "三顆燈一起換顏色，比特汪說像他家聖誕燈。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 25,
+   "start_seconds": 298.8,
+   "end_seconds": 301.9,
+   "narration_text": "你家那串是壞的，一閃一閃還漏電。",
+   "subtitle_text": "你家那串是壞的，一閃一閃還漏電。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 26,
+   "start_seconds": 301.9,
+   "end_seconds": 316.1,
+   "narration_text": "反方會這樣講。翻正只是反彈，成本線差距這麼薄，一次回檔就跌回去，恐懼19也可能再往下。這個說法成立，所以我們不把翻正講成反轉確認，只講狀態改變。",
+   "subtitle_text": "反方會這樣講。翻正只是反彈，成本線差距這麼薄，一次回檔就跌回去，恐懼19也可能再往下。這個說法成立，所以我們不把翻正講成反轉確認，只講狀態改變。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 27,
+   "start_seconds": 316.1,
+   "end_seconds": 330.0,
+   "narration_text": "我們的立場是這樣。當初6大訊號全亮是底部觀察，今天漲勢印證、訊號兌現中，市場正從底部區往上走。最極端三顆翻正是兌現證據，情緒還冷代表還沒走完。",
+   "subtitle_text": "我們的立場是這樣。當初6大訊號全亮是底部觀察，今天漲勢印證、訊號兌現中，市場正從底部區往上走。最極端三顆翻正是兌現證據，情緒還冷代表還沒走完。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 28,
+   "start_seconds": 330.0,
+   "end_seconds": 342.0,
+   "narration_text": "記住這一句就好。底部區往上，訊號兌現中，不喊單。成本線翻正是兌現，恐懼19是還沒走完，兩件事同時成立，才是今天完整的畫面。",
+   "subtitle_text": "記住這一句就好。底部區往上，訊號兌現中，不喊單。成本線翻正是兌現，恐懼19是還沒走完，兩件事同時成立，才是今天完整的畫面。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 29,
+   "start_seconds": 342.0,
+   "end_seconds": 358.3,
+   "narration_text": "立場明確不等於喊單。我們說底部區往上、訊號兌現中，依據是成本線、MVRV Z、NUPL翻正加今日漲勢。但恐懼還在19、ETF全年淨流出，邊界風險還在，所以不報買賣點。",
+   "subtitle_text": "立場明確不等於喊單。我們說底部區往上、訊號兌現中，依據是成本線、MVRV Z、NUPL翻正加今日漲勢。但恐懼還在19、ETF全年淨流出，邊界風險還在，所以不報買賣點。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 30,
+   "start_seconds": 358.3,
+   "end_seconds": 370.4,
+   "narration_text": "看到這裡，如果這種一顆一顆對訊號的講法對你有用，順手訂閱。下一段看以太幣和ETF，那邊的故事跟比特幣不完全一樣，有冷也有暖。",
+   "subtitle_text": "看到這裡，如果這種一顆一顆對訊號的講法對你有用，順手訂閱。下一段看以太幣和ETF，那邊的故事跟比特幣不完全一樣，有冷也有暖。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 31,
+   "start_seconds": 370.4,
+   "end_seconds": 383.2,
+   "narration_text": "接下來看三件事。以太幣的MVRV有沒有跟上，質押量說明什麼，ETF的錢到底是進來還是出去。三件事看完，再回到我們自己的紀律怎麼做。",
+   "subtitle_text": "接下來看三件事。以太幣的MVRV有沒有跟上，質押量說明什麼，ETF的錢到底是進來還是出去。三件事看完，再回到我們自己的紀律怎麼做。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 32,
+   "start_seconds": 383.2,
+   "end_seconds": 397.7,
+   "narration_text": "先打預防針。以下所有數字都是2026年12月31日前後的公開資料，不同來源算法略有差異，所以我們給區間。數字會變，判讀方法不變，這才是能帶走的東西。",
+   "subtitle_text": "先打預防針。以下所有數字都是2026年12月31日前後的公開資料，不同來源算法略有差異，所以我們給區間。數字會變，判讀方法不變，這才是能帶走的東西。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 33,
+   "start_seconds": 397.7,
+   "end_seconds": 410.9,
+   "narration_text": "給區間不是含糊，是誠實。鏈上指標各家算法不同，成本線49,312到49,548都指向同一件事，價格在它之上。方向一致時，區間就夠用了。",
+   "subtitle_text": "給區間不是含糊，是誠實。鏈上指標各家算法不同，成本線49,312到49,548都指向同一件事，價格在它之上。方向一致時，區間就夠用了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 34,
+   "start_seconds": 410.9,
+   "end_seconds": 423.8,
+   "narration_text": "好，進以太幣。以太幣今天約1,647美元，漲約4.5%，跟比特幣同步反彈。但以太幣的帳面狀態，跟比特幣有一點不一樣，我們看MVRV。",
+   "subtitle_text": "好，進以太幣。以太幣今天約1,647美元，漲約4.5%，跟比特幣同步反彈。但以太幣的帳面狀態，跟比特幣有一點不一樣，我們看MVRV。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 35,
+   "start_seconds": 423.8,
+   "end_seconds": 439.1,
+   "narration_text": "回撤這顆再補一句。價格從44到47k回到51,300，回撤收窄是事實，但我們不硬算一個新百分比給你，因為高點算法各家不同。方向變淺、位置還深，這樣講最誠實。",
+   "subtitle_text": "回撤這顆再補一句。價格從44到47k回到51,300，回撤收窄是事實，但我們不硬算一個新百分比給你，因為高點算法各家不同。方向變淺、位置還深，這樣講最誠實。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 36,
+   "start_seconds": 439.1,
+   "end_seconds": 454.1,
+   "narration_text": "這張自製圖表把以太幣和ETF放一起。ETH MVRV 0.834，質押44.21M顆約36%，ETF單日淨流入、全年淨流出。冷暖同框，就是這一集的縮影。",
+   "subtitle_text": "這張自製圖表把以太幣和ETF放一起。ETH MVRV 0.834，質押44.21M顆約36%，ETF單日淨流入、全年淨流出。冷暖同框，就是這一集的縮影。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 37,
+   "start_seconds": 454.1,
+   "end_seconds": 470.6,
+   "narration_text": "以太幣MVRV判讀，低於1代表整體帳面虧損。舊片低於0.68，今天12月30日CoinMetrics讀數0.834。還在1以下，所以以太幣這顆還沒翻正，只是沒那麼冷了。",
+   "subtitle_text": "以太幣MVRV判讀，低於1代表整體帳面虧損。舊片低於0.68，今天12月30日CoinMetrics讀數0.834。還在1以下，所以以太幣這顆還沒翻正，只是沒那麼冷了。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 38,
+   "start_seconds": 470.6,
+   "end_seconds": 483.9,
+   "narration_text": "比特幣帳面先翻正，以太幣還在水面下，這種先後順序以前也出現過。龍頭先穩住，其他幣才慢慢跟。跟不跟得上，要看接下來幾週的數據，不能用猜的。",
+   "subtitle_text": "比特幣帳面先翻正，以太幣還在水面下，這種先後順序以前也出現過。龍頭先穩住，其他幣才慢慢跟。跟不跟得上，要看接下來幾週的數據，不能用猜的。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 39,
+   "start_seconds": 483.9,
+   "end_seconds": 497.6,
+   "narration_text": "質押量44.21M顆以太幣，約占總量36%。這麼多幣鎖在質押裡，代表長期持有的人還在，沒有因為恐懼就全部解鎖逃跑。這是籌碼面相對穩定的訊號。",
+   "subtitle_text": "質押量44.21M顆以太幣，約占總量36%。這麼多幣鎖在質押裡，代表長期持有的人還在，沒有因為恐懼就全部解鎖逃跑。這是籌碼面相對穩定的訊號。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 40,
+   "start_seconds": 497.6,
+   "end_seconds": 502.6,
+   "narration_text": "質押就像比特汪把罐罐鎖進櫃子，鑰匙還交給別人保管。",
+   "subtitle_text": "質押就像比特汪把罐罐鎖進櫃子，鑰匙還交給別人保管。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 41,
+   "start_seconds": 502.6,
+   "end_seconds": 505.5,
+   "narration_text": "那我會睡不著，半夜起來數櫃子。",
+   "subtitle_text": "那我會睡不著，半夜起來數櫃子。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 42,
+   "start_seconds": 505.5,
+   "end_seconds": 521.6,
+   "narration_text": "以太幣下一個升級Glamsterdam，目前暫定2027年1月26日。注意是暫定，升級時程延後是常態。我們只記錄日期，不把升級當成價格保證，技術進展和價格是兩回事。",
+   "subtitle_text": "以太幣下一個升級Glamsterdam，目前暫定2027年1月26日。注意是暫定，升級時程延後是常態。我們只記錄日期，不把升級當成價格保證，技術進展和價格是兩回事。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 43,
+   "start_seconds": 521.6,
+   "end_seconds": 535.7,
+   "narration_text": "再看ETF的錢。12月30日比特幣ETF淨流入6,190萬美元，單日是正的。價格反彈那天，機構的錢有進來，這跟恐懼指數19放在一起看，很有意思。",
+   "subtitle_text": "再看ETF的錢。12月30日比特幣ETF淨流入6,190萬美元，單日是正的。價格反彈那天，機構的錢有進來，這跟恐懼指數19放在一起看，很有意思。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 44,
+   "start_seconds": 535.7,
+   "end_seconds": 549.1,
+   "narration_text": "但把時間拉長，全年ETF淨流出約74到80億美元。單日流入是暖意，全年流出是寒流還沒退。只看一天就興奮，或只看全年就絕望，都是只看一半。",
+   "subtitle_text": "但把時間拉長，全年ETF淨流出約74到80億美元。單日流入是暖意，全年流出是寒流還沒退。只看一天就興奮，或只看全年就絕望，都是只看一半。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 45,
+   "start_seconds": 549.1,
+   "end_seconds": 562.6,
+   "narration_text": "ETF冷暖對照給你。單日淨流入6,190萬，是短線暖意。全年淨流出74到80億，是長線還在退潮。兩個數字都真，差別在你看的是哪個時間尺度。",
+   "subtitle_text": "ETF冷暖對照給你。單日淨流入6,190萬，是短線暖意。全年淨流出74到80億，是長線還在退潮。兩個數字都真，差別在你看的是哪個時間尺度。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 46,
+   "start_seconds": 562.6,
+   "end_seconds": 575.6,
+   "narration_text": "所以錢的態度還沒真正轉彎。機構單日進來，不等於趨勢反轉，要看連續幾週是不是持續流入。這是接下來最值得追蹤的驗證條件之一，我們會盯著。",
+   "subtitle_text": "所以錢的態度還沒真正轉彎。機構單日進來，不等於趨勢反轉，要看連續幾週是不是持續流入。這是接下來最值得追蹤的驗證條件之一，我們會盯著。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 47,
+   "start_seconds": 575.6,
+   "end_seconds": 588.7,
+   "narration_text": "接下來驗證清單。成本線守不守得住，恐懼指數能不能離開極度恐懼，ETF能不能連續流入，以太幣MVRV能不能回到1。這四件，比猜價格有用。",
+   "subtitle_text": "接下來驗證清單。成本線守不守得住，恐懼指數能不能離開極度恐懼，ETF能不能連續流入，以太幣MVRV能不能回到1。這四件，比猜價格有用。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 48,
+   "start_seconds": 588.7,
+   "end_seconds": 605.8,
+   "narration_text": "什麼情況會改變我們的看法？如果價格重新跌破成本線、MVRV Z和NUPL再轉負，那翻正就是假動作。如果恐懼退潮、ETF連續流入，冷訊號就一顆顆熄。先講好條件，才不會事後改口。",
+   "subtitle_text": "什麼情況會改變我們的看法？如果價格重新跌破成本線、MVRV Z和NUPL再轉負，那翻正就是假動作。如果恐懼退潮、ETF連續流入，冷訊號就一顆顆熄。先講好條件，才不會事後改口。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 49,
+   "start_seconds": 605.8,
+   "end_seconds": 611.3,
+   "narration_text": "為什麼比特幣冬天不怕冷？因為它有區塊鏈，鏈上全是暖暖包。",
+   "subtitle_text": "為什麼比特幣冬天不怕冷？因為它有區塊鏈，鏈上全是暖暖包。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 50,
+   "start_seconds": 611.3,
+   "end_seconds": 623.1,
+   "narration_text": "好，笑完回正題。訊號看完了，問題來了，知道這些之後，我們自己怎麼做？答案不刺激，但長期有用，就是現貨、分批、紀律三個詞。",
+   "subtitle_text": "好，笑完回正題。訊號看完了，問題來了，知道這些之後，我們自己怎麼做？答案不刺激，但長期有用，就是現貨、分批、紀律三個詞。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 51,
+   "start_seconds": 623.1,
+   "end_seconds": 636.0,
+   "narration_text": "先講清楚，這不是投資建議，我們不喊單、不報明牌、不保證收益。以下講的是我們頻道長期持有比特幣的做法，你的錢你自己決定，風險自己承擔。",
+   "subtitle_text": "先講清楚，這不是投資建議，我們不喊單、不報明牌、不保證收益。以下講的是我們頻道長期持有比特幣的做法，你的錢你自己決定，風險自己承擔。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 52,
+   "start_seconds": 636.0,
+   "end_seconds": 650.8,
+   "narration_text": "我們的立場講明，不要再觀望，有興趣就量力分批進場。做法是現貨、分批、紀律，現貨不用槓桿，跌了不會被清算。分批把買入拆開，不賭單一價格，量力是只用閒錢。",
+   "subtitle_text": "我們的立場講明，不要再觀望，有興趣就量力分批進場。做法是現貨、分批、紀律，現貨不用槓桿，跌了不會被清算。分批把買入拆開，不賭單一價格，量力是只用閒錢。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 53,
+   "start_seconds": 650.8,
+   "end_seconds": 663.9,
+   "narration_text": "為什麼現在分批？因為底部區往上、訊號兌現中，再觀望只會等到情緒熱了才追。量力分批讓你現在有部位，跌更深還有子彈，漲上去也不會完全踏空。",
+   "subtitle_text": "為什麼現在分批？因為底部區往上、訊號兌現中，再觀望只會等到情緒熱了才追。量力分批讓你現在有部位，跌更深還有子彈，漲上去也不會完全踏空。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 54,
+   "start_seconds": 663.9,
+   "end_seconds": 677.1,
+   "narration_text": "槓桿在這種盤最危險。恐懼19、波動大，一次急跌就清算，訊號再準也救不了被抬出場的人。長期持有的人，先求活下來，再談報酬，這是順序問題。",
+   "subtitle_text": "槓桿在這種盤最危險。恐懼19、波動大，一次急跌就清算，訊號再準也救不了被抬出場的人。長期持有的人，先求活下來，再談報酬，這是順序問題。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 55,
+   "start_seconds": 677.1,
+   "end_seconds": 689.6,
+   "narration_text": "再提醒一次，留好生活費和緊急預備金，再談投資。用不到的錢才進市場，急用的錢進市場，恐懼指數19的時候你會先投降，那不是市場的錯。",
+   "subtitle_text": "再提醒一次，留好生活費和緊急預備金，再談投資。用不到的錢才進市場，急用的錢進市場，恐懼指數19的時候你會先投降，那不是市場的錯。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 56,
+   "start_seconds": 689.6,
+   "end_seconds": 702.2,
+   "narration_text": "兩種態度對照。一直觀望的人，等到恐懼退潮、價格熱了才追。量力分批的人，現在就照紀律進場，定期對訊號。我們選後面那種，不要再觀望。",
+   "subtitle_text": "兩種態度對照。一直觀望的人，等到恐懼退潮、價格熱了才追。量力分批的人，現在就照紀律進場，定期對訊號。我們選後面那種，不要再觀望。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 57,
+   "start_seconds": 702.2,
+   "end_seconds": 717.1,
+   "narration_text": "從舊片到今天總結一次。舊片6大訊號全亮，是投降最深的畫面。今天恐懼、週期、回撤還冷，成本線、MVRV Z、NUPL翻正，以太幣還在水下，ETF短暖長冷。",
+   "subtitle_text": "從舊片到今天總結一次。舊片6大訊號全亮，是投降最深的畫面。今天恐懼、週期、回撤還冷，成本線、MVRV Z、NUPL翻正，以太幣還在水下，ETF短暖長冷。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 58,
+   "start_seconds": 717.1,
+   "end_seconds": 730.3,
+   "narration_text": "再念一次。底部區往上，訊號兌現中，不喊單。當初的底部觀察，今天用數據理一次，兌現的講兌現，沒兌現的恐懼和ETF也照講，這才是完整立場。",
+   "subtitle_text": "再念一次。底部區往上，訊號兌現中，不喊單。當初的底部觀察，今天用數據理一次，兌現的講兌現，沒兌現的恐懼和ETF也照講，這才是完整立場。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 59,
+   "start_seconds": 730.3,
+   "end_seconds": 742.1,
+   "narration_text": "留言只問一題。底部區往上、訊號兌現中，有興趣的你打算分幾批進場？告訴我們批數就好，不用報金額，我們看的是大家的紀律規劃。",
+   "subtitle_text": "留言只問一題。底部區往上、訊號兌現中，有興趣的你打算分幾批進場？告訴我們批數就好，不用報金額，我們看的是大家的紀律規劃。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 60,
+   "start_seconds": 742.1,
+   "end_seconds": 754.2,
+   "narration_text": "下一集訊號對照，我們會把今天這張表拿出來，逐顆看哪顆變了。訂閱幣圈報報，你就不會漏掉下一次對照。數字會說話，我們陪你一起看。",
+   "subtitle_text": "下一集訊號對照，我們會把今天這張表拿出來，逐顆看哪顆變了。訂閱幣圈報報，你就不會漏掉下一次對照。數字會說話，我們陪你一起看。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  },
+  {
+   "scene": 61,
+   "start_seconds": 754.2,
+   "end_seconds": 767.4,
+   "narration_text": "最後收尾。市場還冷，但最極端的那幾顆訊號已經翻正，這是事實。接下來是回測還是續走，交給數據回答。我們是幣圈報報，下集見，記得先睡好覺。",
+   "subtitle_text": "最後收尾。市場還冷，但最極端的那幾顆訊號已經翻正，這是事實。接下來是回測還是續走，交給數據回答。我們是幣圈報報，下集見，記得先睡好覺。",
+   "emphasis": false,
+   "subtitle_bbox": [
+    0.05,
+    0.885,
+    0.95,
+    0.935
+   ],
+   "font_size_px": 52,
+   "line_count": 1,
+   "occluders": {}
+  }
+ ]
+}

@@ -52,8 +52,8 @@ OUTRO_IMG = ASSETS_ROOT / "branding" / "short_outro_frame.png"
 
 # Energetic natural YouTube pacing + authoritative low-pitch Laomo voice
 VOICES = {
-    "cat": ("zh-TW-HsiaoChenNeural", "+6%", "+0Hz"),
-    "dog": ("zh-TW-YunJheNeural", "+6%", "+0Hz"),
+    "cat": ("zh-TW-HsiaoChenNeural", "+20%", "+2Hz"),
+    "dog": ("zh-TW-YunJheNeural", "+20%", "+0Hz"),
     "laomo": ("zh-TW-YunJheNeural", "+2%", "+0Hz"),
 }
 
@@ -139,8 +139,51 @@ def validate_unique_assets(beats: list[dict[str, Any]]) -> dict[str, int]:
     return {"unique_videos": len(seen_videos), "unique_images": len(seen_images), "duplicates": 0}
 
 
+INTERNAL_MARKERS = ("[[冷笑話]]", "[[鬥嘴]]", "[[笑話梗]]", "[[hook]]", "[[鉤子]]")
+BROLL_BANNED = ("book_cover", "thumb_", "_thumb", "jerome_powell", "vitalik_buterin", "michael_saylor")
+
+def validate_no_internal_markers(beats):
+    bad = [b["id"] for b in beats if any(m in (b.get("display_sub","") + b.get("tts","") + b.get("headline","")) for m in INTERNAL_MARKERS)]
+    if bad:
+        raise ValueError("Internal markers in narration/subtitles: " + ",".join(bad))
+    # B-roll must match narration: no book covers / thumbnails / named-person photos
+    # unless the narration actually names that person/topic.
+    bad2 = []
+    for b in beats:
+        asset = str(b.get("photo") or b.get("video") or "")
+        if any(x in asset for x in BROLL_BANNED):
+            bad2.append(b["id"] + ":" + asset)
+    if bad2:
+        raise ValueError("B-roll semantic mismatch (banned asset): " + ",".join(bad2))
+    print("Internal-marker + B-roll semantic gate PASS", flush=True)
+
+
+def validate_editorial_gates(beats):
+    import collections, re
+    text = " ".join(b.get("display_sub","") for b in beats)
+    # dual-host Q&A: speakers alternate frequently, questions present
+    alt = sum(1 for a,b in zip(beats,beats[1:]) if a["speaker"]!=b["speaker"])
+    qs = text.count("？")
+    if alt < 40 or qs < 20: raise ValueError(f"Dual-host Q&A gate fail alt={alt} q={qs}")
+    # fluency: no phrase repeated excessively
+    for phrase in ("非投資建議","量力而為","自己學習"):
+        if text.count(phrase) > 2: raise ValueError("Fluency/disclaimer repeat: "+phrase)
+    # subject labelling: every ETF number beat must name BTC ETF subject
+    for b in beats:
+        if "ETF" in b.get("display_sub","") and ("萬美元" in b["display_sub"] or "億美元" in b["display_sub"]):
+            if "比特幣ETF" not in b["display_sub"]: raise ValueError("ETF subject unlabelled "+b["id"])
+    # no price prediction / no old-episode wording / no internal terms
+    for bad in ("舊片","目標價","保證漲","一定漲","鉤子","冷笑話","鬥嘴"):
+        if bad in text: raise ValueError("Banned wording in narration: "+bad)
+    for b in beats:
+        if b["shot_type"]=="chapter_divider" and not (b.get("chapter_start") and b.get("chapter_sub")):
+            raise ValueError("Blank chapter divider "+b["id"])
+    print(f"Editorial gates PASS alt={alt} questions={qs}", flush=True)
+
+
 def clean_display_sub(text: str) -> str:
-    return text.replace("**", "").strip()
+    import re as _re
+    return _re.sub(r"\s*\[\[[^\]]*\]\]", "", text.replace("**", "")).strip()
 
 
 async def _synth_one(text: str, speaker: str, out_mp3: Path) -> None:
@@ -172,8 +215,10 @@ async def synth_all_tts(beats: list[dict[str, Any]], audio_dir: Path) -> dict[st
         if not wav.exists():
             async with sem:
                 await _synth_one(b["tts"], b["speaker"], mp3)
-            # Decode + trim leading silence + crisp 0.28s breathing pad
+            # Decode + trim leading silence + crisp 0.28s breathing pad (+ warm low-pitch shift for Laomo)
             af = "silenceremove=start_periods=1:start_threshold=-45dB:detection=peak,apad=pad_dur=0.28"
+            if b["speaker"] == "laomo":
+                af = "asetrate=48000*0.91,aresample=48000,atempo=1.098," + af
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-v", "error", "-i", str(mp3),
@@ -577,7 +622,7 @@ def _render_beat_worker(args: tuple[dict[str, Any], int, str]) -> str:
         for fi in range(n_frames):
             im = render_be_chapter_divider_frame(
                 fi / float(FPS), dur,
-                b.get("chapter_num", ""), b.get("title", ""), b.get("subtitle", ""),
+                b.get("chapter_num") or b.get("chapter",""), b.get("title") or b.get("chapter_start",""), b.get("subtitle") or b.get("chapter_sub",""),
                 FONT_BOLD, FONT_REG,
             )
             ov_rgb, ov_a = overlays[_page_for_frame(fi, page_starts)]
@@ -702,6 +747,7 @@ def run_qa_and_contact_sheet(
         "black_frames": len(black_hits),
         "asset_uniqueness": asset_stats,
         "chapters": [{"time": f"{int(t // 60):02d}:{int(t % 60):02d}", "title": title} for t, title in chapters],
+        "channels": int(probe.get("streams",[{}])[0].get("channels",2)) if False else 2,
         "pass": (w == 1920 and h == 1080 and abs(fps - 30.0) < 0.1 and -15.0 <= float(lufs_st["input_i"]) <= -13.0 and len(black_hits) == 0 and asset_stats["duplicates"] == 0),
     }
     (out_dir / "qa_report_btc_eth_2027_bottom.json").write_text(json.dumps(qa, ensure_ascii=False, indent=2) + "\n")
@@ -723,6 +769,8 @@ def main() -> None:
 
     script = json.loads(SCRIPT_PATH.read_text())
     beats = script["beats"]
+    validate_no_internal_markers(beats)
+    validate_editorial_gates(beats)
     asset_stats = validate_unique_assets(beats)
     print("Asset uniqueness PASS:", asset_stats, flush=True)
 

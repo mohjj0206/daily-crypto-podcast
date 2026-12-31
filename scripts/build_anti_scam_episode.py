@@ -165,12 +165,13 @@ def host_clip(speaker, emotion):
     emo = emotion if emotion in valid[speaker] else valid[speaker][0]
     return resolve_vtuber_clip(speaker, "dual", emo)
 
+THEME = {"name":"navy_left","card_side":"left","host_corner":"right","accent":(255,209,102),"card_bg":(10,16,34,235)}
 def card_png(line, idx, verdict=""):
     from PIL import Image, ImageDraw, ImageFont
-    im = Image.new("RGBA", (1280, 720), (10,16,34,235)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4,4,1276,716], 28, outline=(255,209,102), width=4)
+    im = Image.new("RGBA", (1280, 720), THEME["card_bg"]); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4,4,1276,716], 28, outline=THEME["accent"], width=4)
     f_h = ImageFont.truetype(FONT_B, 54); f_s = ImageFont.truetype(FONT_B, 46)
-    d.text((56,44), line["headline"], font=f_h, fill=(255,209,102))
+    d.text((56,44), line["headline"], font=f_h, fill=THEME["accent"])
     if line["visual"] == "bignum":  # 大數字技巧：單一關鍵數字形狀
         f_big = ImageFont.truetype(FONT_B, 190); f_lab = ImageFont.truetype(FONT_B, 52)
         big = line.get("big_number",""); lab = line.get("big_label","")
@@ -242,8 +243,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
               f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
               f"[2:v]scale=500:-2[host];"
-              f"[bg][shot]overlay=x=56:y=124[tmp];"
-              f"[tmp][host]overlay=x=W-w-36:y=H-h-186,{head}{common}[v]")
+              f"[bg][shot]overlay=x={56 if THEME["card_side"]=="left" else 684}:y=124[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",
                   str(shots[line["visual"]]),"-stream_loop","-1","-i",str(host)]
     else:
@@ -251,8 +252,8 @@ def render_scene(idx, line, audio, shots, bg, verdict):
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,eq=brightness=-0.35[bg];"
               f"[1:v]scale=1240:698[card];[2:v]scale=500:-2[host];"
-              f"[bg][card]overlay=x=48:y=118[tmp];"
-              f"[tmp][host]overlay=x=W-w-36:y=H-h-186,{head}{common}[v]")
+              f"[bg][card]overlay=x={48 if THEME["card_side"]=="left" else 632}:y=118[tmp];"
+              f"[tmp][host]overlay=x={36 if THEME["host_corner"]=="left" else "W-w-36"}:y=H-h-186,{head}{common}[v]")
         inputs = ["-stream_loop","-1","-i",str(bg[1]),"-loop","1","-i",str(card),
                   "-stream_loop","-1","-i",str(host)]
     run(["ffmpeg","-y",*inputs,"-i",str(audio),"-filter_complex",fc,
@@ -302,7 +303,7 @@ def render_shorts(ep, shots, bg):
 
 def thumbnail(ep, shots):
     """縮圖照 GROK 首集格式：深色漸層底、左上黃色標籤、左側大字高對比、
-    右側真實截圖直式手機框紅邊、左下判別 pill。"""
+    右側真實截圖直式手機框紅邊、左下雙頭像＋以太喵×比特汪＋黃字判別句。"""
     from PIL import Image, ImageDraw, ImageFont
     W,H=1280,720
     im=Image.new("RGB",(W,H),(10,16,40)); px=im.load()
@@ -342,10 +343,10 @@ def thumbnail(ep, shots):
         m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
         im.paste(av,(48+i*122,578),m)
         d.ellipse([48+i*122,578,48+i*122+110,578+110],outline=(255,209,102),width=5)
-    pill=ep.get("thumbnail_pill","先別慌，先判別真偽")
-    f=ImageFont.truetype(FONT_B,38); tw=d.textlength(pill,font=f)
-    d.rounded_rectangle([316,596,316+tw+48,596+68],34,fill=(230,30,40))
-    d.text((340,608),pill,font=f,fill=(255,255,255))
+    # 定版底部（蝦皮/國泰首集，Mo 2026-12-31指正）：雙頭像＋頻道主持名＋黃字內容判別句，不得用紅pill取代
+    d.text((320,592),"以太喵 × 比特汪",font=ImageFont.truetype(FONT_B,44),fill=(255,255,255),stroke_width=2,stroke_fill=(0,0,0))
+    pill=ep.get("thumbnail_pill","先判別真偽")
+    d.text((320,648),pill,font=ImageFont.truetype(FONT_B,40),fill=(255,209,102),stroke_width=2,stroke_fill=(0,0,0))
     out=OUT/"thumbnail.jpg"; im.save(out,quality=92); return out
 
 def upload(yt, path, title, desc, tags, thumb=None):
@@ -439,6 +440,12 @@ def main():
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
     rebuild_p = EP_DIR/"rebuild.json"
     rebuild = json.loads(rebuild_p.read_text("utf-8")) if rebuild_p.exists() else {}
+    if rebuild.get("mode") == "thumbnail_only":
+        from googleapiclient.http import MediaFileUpload
+        yt = yt_client(); OUT.mkdir(parents=True, exist_ok=True)
+        thumb = thumbnail(ep, {})
+        yt.thumbnails().set(videoId=rebuild["video_id"], media_body=MediaFileUpload(str(thumb))).execute()
+        print("THUMBNAIL_UPDATED", rebuild["video_id"]); return
     if rebuild.get("mode") == "delete_only":
         yt = yt_client()
         for old_id in rebuild.get("delete_ids", []):
@@ -515,6 +522,32 @@ def main():
         print("PUBLISHED", state); return
     if state.get("main_id") and rebuild.get("version",0) <= state.get("version",1):
         print("already uploaded unlisted, awaiting review", state); return
+    # 開頭不鋪陳閘門（Mo 2026-12-31）：新製集渲染前查主片/Shorts
+    # 第一句情境/衝突＋標題承諾兌現；已製成待翻公開集不回溯擋。
+    from scripts.narration_rules import check_opening_no_preamble
+    for _label, _lines, _title, _shorts in (
+            ("主片", ep.get("lines") or [], ep.get("title", ""), False),
+            ("Shorts", ep.get("shorts_lines") or [],
+             ep.get("shorts_title", ""), True)):
+        if _lines:
+            _opening_text = "".join(
+                str(_l.get("text") or "") for _l in _lines[:2])
+            _opening = check_opening_no_preamble(
+                _opening_text, _title, is_shorts=_shorts)
+            if not _opening["ok"]:
+                raise RuntimeError(
+                    f"開頭不鋪陳閘門（防詐{_label}）：" + _opening["reason"])
+    # 版型輪替閘門（Mo 2026-12-31）：依歷史選最久未用主題，
+    # 與上一集相同/steps或host霸榜/技巧不足或不匹配數據，擋渲染。
+    global THEME
+    from scripts.anti_scam_rules import choose_layout_theme, validate_layout_rotation
+    _hist_p = ROOT/"assets/anti_scam/layout_history.json"
+    _history = json.loads(_hist_p.read_text("utf-8")) if _hist_p.exists() else []
+    THEME = choose_layout_theme(_history)
+    _layout_errors = validate_layout_rotation(ep.get("lines") or [], THEME["name"], _history)
+    print("layout_theme", THEME["name"], "errors", _layout_errors)
+    if _layout_errors:
+        raise RuntimeError("版型輪替閘門擋下：" + "；".join(_layout_errors))
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
@@ -627,7 +660,11 @@ def main():
             "headline":{"position":"left","high_contrast":True,"min_font_px":76,
                         "text_lines":ep.get("thumbnail_lines",[])},
             "screenshot_phone_frame":{"position":"right","red_border":True,"is_real":True},
-            "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]}}}
+            "host_avatars":{"position":"bottom_left","hosts":["以太喵","比特汪"]},
+            "bottom_bar":{"position":"bottom","hosts":["以太喵","比特汪"],
+                "channel_name":"以太喵 × 比特汪",
+                "content_line":ep.get("thumbnail_pill","先判別真偽"),
+                "content_color":"yellow"}}}
     errs = [e for e in validate_episode_plan(plan, [])]
     print("gate errors:", errs)
     assert not errs, errs
@@ -653,7 +690,7 @@ def main():
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
-            "red_box_alignment")},
+            "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
     from scripts.quality_gate import quality_gate_reasons
     _q_reasons = quality_gate_reasons(quality_evidence)

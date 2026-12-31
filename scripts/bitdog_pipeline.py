@@ -671,6 +671,20 @@ def validate(ep, check_files=True):
             errors.append(
                 f"笑話梗 {joke_gags} 處，單人線正式集須 >={SOLO_JOKE_GAGS_MIN} 處"
                 f"（句尾加 {JOKE_GAG_MARKER} 標記計數，缺了擋下重寫劇本）")
+        # 開頭不鋪陳閘門（Mo 2026-12-31）：第一幕第一句情境/衝突、
+        # 標題承諾開頭兌現，正式集擋渲染重寫。
+        try:
+            try:
+                from scripts.narration_rules import check_opening_no_preamble
+            except ImportError:
+                from narration_rules import check_opening_no_preamble
+            _first = scenes[0]["chunks"][0].get("narration", "") if scenes and scenes[0].get("chunks") else ""
+            _opening = check_opening_no_preamble(
+                _first, ep.get("title") or (ep.get("publish") or {}).get("title", ""))
+            if not _opening["ok"]:
+                errors.append("開頭不鋪陳閘門（比特汪）：" + _opening["reason"])
+        except ImportError:
+            errors.append("開頭不鋪陳閘門無法載入 narration_rules，擋渲染")
         provider = (ep.get("tts") or {}).get("provider", "azure")
         if provider != "azure":
             errors.append(f"正式集 TTS provider 須 azure（YunJhe 1.2x），現為 {provider}")
