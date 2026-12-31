@@ -45,7 +45,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           set -o pipefail
-          python scripts/build_anti_scam_episode.py 2>&1 | tee anti_scam_build.log
+          python scripts/build_anti_scam_episode.py 2>&1 | tee anti_scam_build.log || { tail -c 3000 anti_scam_build.log | sed "s/%/%25/g" | tr "\n" " " | sed "s/^/::error::BUILDFAIL /"; exit 1; }
       - name: Upload preview artifact
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
