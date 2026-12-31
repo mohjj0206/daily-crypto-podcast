@@ -160,6 +160,13 @@ def card_png(line, idx, verdict=""):
     d.rounded_rectangle([4,4,1276,716], 28, outline=(255,209,102), width=4)
     f_h = ImageFont.truetype(FONT_B, 54); f_s = ImageFont.truetype(FONT_B, 46)
     d.text((56,44), line["headline"], font=f_h, fill=(255,209,102))
+    if line["visual"] == "chapter":  # 原集CHAPTER標題卡：深底置中章節+大標+副標
+        im2 = Image.new("RGBA",(1280,720),(8,14,28,255)); d = ImageDraw.Draw(im2)
+        ch=line.get("chapter","CHAPTER"); sub=line.get("chapter_sub","")
+        for txt,y,f,c in [(ch,180,40,(80,220,180)),(line["headline"],260,72,(255,255,255)),(sub,400,40,(170,180,200))]:
+            tw=d.textlength(txt,font=ImageFont.truetype(FONT_B,f));d.text(((1280-tw)/2,y),txt,font=ImageFont.truetype(FONT_B,f),fill=c)
+        d.line([440,245,840,245],fill=(80,220,180),width=4)
+        out = OUT/f"card_{idx:02d}.png"; im2.save(out); return out
     if line["visual"] == "bignum":  # 大數字技巧：單一關鍵數字形狀
         f_big = ImageFont.truetype(FONT_B, 190); f_lab = ImageFont.truetype(FONT_B, 52)
         big = line.get("big_number",""); lab = line.get("big_label","")
@@ -223,7 +230,19 @@ def render_scene(idx, line, audio, shots, bg, verdict):
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
     head = head + "," if head else ""
     host = host_clip(line["speaker"], line.get("emotion","explain"))
-    if line["visual"] == "host":
+    if line["visual"] == "broll":  # 原集全幅實拍B-roll+左上小標，無主播
+        fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
+              f"crop=1920:1080,fps=30,{head}{common}[v]")
+        inputs = ["-stream_loop","-1","-i",str(bg[1])]
+    elif line["visual"] == "dual":  # 原集雙主持同框：貓左狗右
+        other = host_clip("dog" if line["speaker"]=="cat" else "cat","explain")
+        cat = host if line["speaker"]=="cat" else other
+        dog = host if line["speaker"]=="dog" else other
+        fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,"
+              f"gblur=sigma=30,eq=brightness=-0.45[bg];[1:v]scale=760:-2[cat];[2:v]scale=760:-2[dog];"
+              f"[bg][cat]overlay=x=90:y=H-h-170[tmp];[tmp][dog]overlay=x=W-w-90:y=H-h-170,{head}{common}[v]")
+        inputs = ["-stream_loop","-1","-i",str(bg[1]),"-stream_loop","-1","-i",str(cat),"-stream_loop","-1","-i",str(dog)]
+    elif line["visual"] == "host":
         fc = f"[0:v]scale=1920:1080,fps=30,{head}{common}[v]"
         inputs = ["-stream_loop","-1","-i",str(host)]
     elif line["visual"] in shots:
