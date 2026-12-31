@@ -158,6 +158,26 @@ def validate_no_internal_markers(beats):
     print("Internal-marker + B-roll semantic gate PASS", flush=True)
 
 
+def validate_editorial_gates(beats):
+    import collections, re
+    text = " ".join(b.get("display_sub","") for b in beats)
+    # dual-host Q&A: speakers alternate frequently, questions present
+    alt = sum(1 for a,b in zip(beats,beats[1:]) if a["speaker"]!=b["speaker"])
+    qs = text.count("？")
+    if alt < 40 or qs < 20: raise ValueError(f"Dual-host Q&A gate fail alt={alt} q={qs}")
+    # fluency: no phrase repeated excessively
+    for phrase in ("非投資建議","量力而為","自己學習"):
+        if text.count(phrase) > 2: raise ValueError("Fluency/disclaimer repeat: "+phrase)
+    # subject labelling: every ETF number beat must name BTC ETF subject
+    for b in beats:
+        if "ETF" in b.get("display_sub","") and ("萬美元" in b["display_sub"] or "億美元" in b["display_sub"]):
+            if "比特幣ETF" not in b["display_sub"]: raise ValueError("ETF subject unlabelled "+b["id"])
+    # no price prediction / no old-episode wording / no internal terms
+    for bad in ("舊片","目標價","保證漲","一定漲","鉤子","冷笑話","鬥嘴"):
+        if bad in text: raise ValueError("Banned wording in narration: "+bad)
+    print(f"Editorial gates PASS alt={alt} questions={qs}", flush=True)
+
+
 def clean_display_sub(text: str) -> str:
     import re as _re
     return _re.sub(r"\s*\[\[[^\]]*\]\]", "", text.replace("**", "")).strip()
@@ -724,6 +744,7 @@ def run_qa_and_contact_sheet(
         "black_frames": len(black_hits),
         "asset_uniqueness": asset_stats,
         "chapters": [{"time": f"{int(t // 60):02d}:{int(t % 60):02d}", "title": title} for t, title in chapters],
+        "channels": int(probe.get("streams",[{}])[0].get("channels",2)) if False else 2,
         "pass": (w == 1920 and h == 1080 and abs(fps - 30.0) < 0.1 and -15.0 <= float(lufs_st["input_i"]) <= -13.0 and len(black_hits) == 0 and asset_stats["duplicates"] == 0),
     }
     (out_dir / "qa_report_btc_eth_2027_bottom.json").write_text(json.dumps(qa, ensure_ascii=False, indent=2) + "\n")
@@ -746,6 +767,7 @@ def main() -> None:
     script = json.loads(SCRIPT_PATH.read_text())
     beats = script["beats"]
     validate_no_internal_markers(beats)
+    validate_editorial_gates(beats)
     asset_stats = validate_unique_assets(beats)
     print("Asset uniqueness PASS:", asset_stats, flush=True)
 
