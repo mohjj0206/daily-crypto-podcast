@@ -278,7 +278,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
     elif line["visual"] in shots:
         fc = (f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,"
               f"crop=1920:1080,gblur=sigma=28,eq=brightness=-0.25[bg];"
-              f"[1:v]scale=1180:760:force_original_aspect_ratio=decrease[shot];"
+              f"[1:v]scale=1720:640:force_original_aspect_ratio=decrease[shot];"
               f"[2:v]scale=500:-2[host];"
               f"[bg][shot]overlay=x=(W-w)/2:y=220[tmp];"
               f"[tmp][host]overlay=x={36 if THEME['host_corner']=='left' else 'W-w-36'}:y=H-h-186,{head}{common}[v]")
@@ -358,8 +358,8 @@ def thumbnail(ep, shots):
         _boxes = ep["shots"][ep.get("thumbnail_shot","shot1")].get("boxes",[])
         if _boxes:
             bx0,by0,bx1,by1 = _boxes[0][:4]
-            cx0=max(0,int(shot.width*bx0)-260); cx1=min(shot.width,int(shot.width*bx1)+260)
-            cy0=max(0,int(shot.height*by0)-90); cy1=min(shot.height,int(shot.height*by1)+90)
+            cx0=max(0,int(shot.width*bx0)-110); cx1=min(shot.width,int(shot.width*bx1)+110)
+            cy0=max(0,int(shot.height*by0)-40); cy1=min(shot.height,int(shot.height*by1)+40)
             shot=shot.crop((cx0,cy0,cx1,cy1))
         scale=min(fw/shot.width,fh/shot.height)
         shot=shot.resize((int(shot.width*scale),int(shot.height*scale)))
@@ -732,6 +732,10 @@ def main():
     s_desc = f"https://www.youtube.com/watch?v={main_id}\n" + ep.get("shorts_desc","")
     shorts_id = upload(yt, shorts_mp4, ep.get("shorts_title", ep["title"]+" #Shorts"),
         s_desc, ep["tags"])
+    for _old in rebuild.get("delete_ids", []):
+        try:
+            yt.videos().delete(id=_old).execute(); print("DELETED_OLD", _old)
+        except Exception as e: print("delete old", _old, e)
     # 逐10秒截圖＋逐幕證據骨架
     run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
          str(OUT/"frame_%03d.jpg")])
