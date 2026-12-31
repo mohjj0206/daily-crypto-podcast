@@ -1,124 +1,108 @@
 [Freshness Gate] checked=True behind_ok=True
-[ShortsHistory] recorded visuals=['paradox_split', 'doubt_card', 'etf_bars', 'paradox_split', 'etf_bars', 'doubt_card', 'risks_panel', 'alpenglow_speed', 'paradox_split', 'doubt_card', 'risks_panel', 'doubt_card', 'doubt_card', 'cta_ep02']
-[ShortsHistory] writeback_to_main=committed:200
+[ShortsHistory] recorded visuals=['doubt_card', 'doubt_card', 'paradox_split', 'doubt_card', 'risks_panel', 'doubt_card', 'risks_panel', 'doubt_card', 'risks_panel', 'paradox_split', 'doubt_card', 'cta_ep02']
+[ShortsHistory] writeback_to_main=already-recorded
 {
   "timeline": [
     [
       "s1",
       "cat",
       "dual",
-      "paradox_split",
+      "doubt_card",
       0.0,
-      6.97
+      5.77
     ],
     [
       "s2",
       "cat",
       "dual",
       "doubt_card",
-      6.97,
-      5.87
+      5.77,
+      6.27
     ],
     [
       "s3",
       "cat",
       "dual",
-      "etf_bars",
-      12.84,
-      5.05
+      "paradox_split",
+      12.04,
+      4.62
     ],
     [
       "s4",
       "cat",
       "dual",
-      "paradox_split",
-      17.9,
-      5.47
+      "doubt_card",
+      16.65,
+      4.88
     ],
     [
       "s5",
       "cat",
       "dual",
-      "etf_bars",
-      23.37,
-      5.11
+      "risks_panel",
+      21.53,
+      5.79
     ],
     [
       "s6",
       "cat",
       "dual",
       "doubt_card",
-      28.48,
-      6.77
+      27.32,
+      5.7
     ],
     [
       "s7",
       "cat",
       "dual",
       "risks_panel",
-      35.24,
-      5.27
+      33.02,
+      6.07
     ],
     [
       "s8",
       "cat",
       "dual",
-      "alpenglow_speed",
-      40.52,
-      5.02
+      "doubt_card",
+      39.08,
+      6.13
     ],
     [
       "s9",
       "cat",
       "dual",
-      "paradox_split",
-      45.54,
-      5.33
+      "risks_panel",
+      45.22,
+      4.72
     ],
     [
       "s10",
       "cat",
       "dual",
-      "doubt_card",
-      50.87,
-      5.88
+      "paradox_split",
+      49.93,
+      7.78
     ],
     [
       "s11",
       "cat",
       "dual",
-      "risks_panel",
-      56.75,
-      4.93
+      "doubt_card",
+      57.71,
+      5.23
     ],
     [
       "s12",
       "cat",
       "dual",
-      "doubt_card",
-      61.67,
-      7.28
-    ],
-    [
-      "s13",
-      "cat",
-      "dual",
-      "doubt_card",
-      68.96,
-      4.4
-    ],
-    [
-      "s14",
-      "cat",
-      "dual",
       "cta_ep02",
-      73.36,
-      4.9
+      62.94,
+      5.61
     ]
   ],
   "qa": {
     "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4",
-    "duration_sec": 78.26,
+    "duration_sec": 68.53,
     "width": 1080,
     "height": 1920,
     "fps": "30/1",
@@ -132,35 +116,37 @@
     "duplicate_assets": 0,
     "template_source": "v4Rr5apHPCE",
     "fps_ok": true,
-    "static_frame_ratio": 0.2244,
+    "static_frame_ratio": 0.2603,
     "static_frame_ratio_max": 0.25,
-    "fps_gate_ok": true,
+    "fps_gate_ok": false,
     "fps_gate": {
-      "ok": true,
+      "ok": false,
       "template_source": "v4Rr5apHPCE",
       "fps": 30.0,
       "required_fps": 30,
       "fps_ok": true,
-      "static_frame_ratio": 0.2244,
-      "static_frames": 526,
-      "diff_frames": 2344,
+      "static_frame_ratio": 0.2603,
+      "static_frames": 535,
+      "diff_frames": 2055,
       "static_ratio_max": 0.25,
       "static_diff_threshold": 0.05,
       "reference_static_ratio": 0.17,
-      "reasons": [],
+      "reasons": [
+        "靜止幀比例 26.0% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+      ],
       "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/facestealer-2026-12-26-evening/final.mp4"
     },
     "unique_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/nyse_floor.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cbot_floor.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cards.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg"
     ],
     "unique_sol_assets": [
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/nyse_floor.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cbot_floor.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
-      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/shocked.jpg"
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/cards.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/warn.jpg"
     ],
     "vtuber_clips_used": [
       "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
@@ -174,8 +160,7 @@
       "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
       "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-      "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
     ]
   }
 }

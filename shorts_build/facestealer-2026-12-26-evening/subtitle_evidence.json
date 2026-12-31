@@ -1,17 +1,17 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 78.26,
+  "duration_seconds": 68.53,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
     {
       "scene": "s1",
-      "narration_text": "你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，空單一天爆了三點五億美元！",
-      "subtitle_text": "你開空單會被抬走？比特幣衝上五萬一千六百二十九美元，空單一天爆了三點五億美元！",
+      "narration_text": "你的交易紀錄，可能被陌生人看光了？資金沒事，真正的麻煩在後面。",
+      "subtitle_text": "你的交易紀錄，可能被陌生人看光了？資金沒事，真正的麻煩在後面。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 0.0,
-      "end_seconds": 6.9715625,
+      "end_seconds": 5.7666249999999994,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -19,16 +19,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s2",
-      "narration_text": "十二月三十一日，比特幣盤中漲逾百分之七，發稿時約五萬零六百四十九美元。",
-      "subtitle_text": "十二月三十一日，比特幣盤中漲逾百分之七，發稿時約五萬零六百四十九美元。",
+      "narration_text": "十二月三十一日，Crypto點com證實，資料庫供應商出事，部分交易紀錄可能受影響。",
+      "subtitle_text": "十二月三十一日，Crypto點com證實，資料庫供應商出事，部分交易紀錄可能受影響。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 6.9715625,
-      "end_seconds": 12.8414375,
+      "start_seconds": 5.7666249999999994,
+      "end_seconds": 12.036333333333332,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -36,16 +36,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s3",
-      "narration_text": "二十四小時漲百分之五點二五，價格一衝，逆勢空單先被系統盯上。",
-      "subtitle_text": "二十四小時漲百分之五點二五，價格一衝，逆勢空單先被系統盯上。",
+      "narration_text": "官方說，已經聯絡所有可能受影響的客戶，資金從來沒有風險。",
+      "subtitle_text": "官方說，已經聯絡所有可能受影響的客戶，資金從來沒有風險。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 12.8414375,
-      "end_seconds": 17.896270833333332,
+      "start_seconds": 12.036333333333332,
+      "end_seconds": 16.654666666666664,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -53,16 +53,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s4",
-      "narration_text": "二十四小時比特幣清算四點二四八億美元，其中八成二，全是看空的人。",
-      "subtitle_text": "二十四小時比特幣清算四點二四八億美元，其中八成二，全是看空的人。",
+      "narration_text": "但有多少人、哪些紀錄、到底有沒有被讀走，官方都還沒說清楚。",
+      "subtitle_text": "但有多少人、哪些紀錄、到底有沒有被讀走，官方都還沒說清楚。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 17.896270833333332,
-      "end_seconds": 23.366875,
+      "start_seconds": 16.654666666666664,
+      "end_seconds": 21.529916666666665,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -70,16 +70,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s5",
-      "narration_text": "空單約三點五億、多單約零點七五億，這次被抬走的，主要是空方。",
-      "subtitle_text": "空單約三點五億、多單約零點七五億，這次被抬走的，主要是空方。",
+      "narration_text": "入侵發生在十二月十六到十九日，供應商十二月二十日通知十一家企業客戶。",
+      "subtitle_text": "入侵發生在十二月十六到十九日，供應商十二月二十日通知十一家企業客戶。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 23.366875,
-      "end_seconds": 28.47597916666667,
+      "start_seconds": 21.529916666666665,
+      "end_seconds": 27.3203125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -87,16 +87,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s6",
-      "narration_text": "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
-      "subtitle_text": "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
+      "narration_text": "供應商說，少數資料庫確實有資料流出，但沒證據顯示資料被竄改或刪除。",
+      "subtitle_text": "供應商說，少數資料庫確實有資料流出，但沒證據顯示資料被竄改或刪除。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 28.47597916666667,
-      "end_seconds": 35.241687500000005,
+      "start_seconds": 27.3203125,
+      "end_seconds": 33.01645833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -104,16 +104,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s7",
-      "narration_text": "全加密市場二十四小時清算約七點七七億美元，近七成八也是空單。",
-      "subtitle_text": "全加密市場二十四小時清算約七點七七億美元，近七成八也是空單。",
+      "narration_text": "為什麼交易紀錄值錢？騙子知道你買什麼、何時買，假客服就演得像真的。",
+      "subtitle_text": "為什麼交易紀錄值錢？騙子知道你買什麼、何時買，假客服就演得像真的。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 35.241687500000005,
-      "end_seconds": 40.51627083333334,
+      "start_seconds": 33.01645833333333,
+      "end_seconds": 39.083729166666664,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -121,16 +121,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s8",
-      "narration_text": "以太幣也清算約一點八五億美元，槓桿開在哪裡，風險就跟到哪裡。",
-      "subtitle_text": "以太幣也清算約一點八五億美元，槓桿開在哪裡，風險就跟到哪裡。",
+      "narration_text": "就像貓的罐頭藏哪被狗知道，狗不用撬門，坐在旁邊等你自己開。",
+      "subtitle_text": "就像貓的罐頭藏哪被狗知道，狗不用撬門，坐在旁邊等你自己開。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 40.51627083333334,
-      "end_seconds": 45.53783333333334,
+      "start_seconds": 39.083729166666664,
+      "end_seconds": 45.2156875,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -138,16 +138,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s9",
-      "narration_text": "分析指出五萬一千美元是關鍵阻力，能不能站穩，要看現貨買盤跟不跟。",
-      "subtitle_text": "分析指出五萬一千美元是關鍵阻力，能不能站穩，要看現貨買盤跟不跟。",
+      "narration_text": "收到自稱客服的訊息，先別點連結，自己打開官方App查通知。",
+      "subtitle_text": "收到自稱客服的訊息，先別點連結，自己打開官方App查通知。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 45.53783333333334,
-      "end_seconds": 50.86783333333334,
+      "start_seconds": 45.2156875,
+      "end_seconds": 49.93235416666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -155,16 +155,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s10",
-      "narration_text": "如果你是現貨長期持有者，今天不用動作，急漲急跌，都跟你的錢包保持距離。",
-      "subtitle_text": "如果你是現貨長期持有者，今天不用動作，急漲急跌，都跟你的錢包保持距離。",
+      "narration_text": "密碼和卡片資料，官方說沒有受影響；但雙重驗證像狗看門，現在檢查一次不吃虧。",
+      "subtitle_text": "密碼和卡片資料，官方說沒有受影響；但雙重驗證像狗看門，現在檢查一次不吃虧。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 50.86783333333334,
-      "end_seconds": 56.7496875,
+      "start_seconds": 49.93235416666667,
+      "end_seconds": 57.708083333333335,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -172,16 +172,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s11",
-      "narration_text": "開槓桿前先想清楚：價格衝一根，你的保證金撐不撐得住那幾分鐘？",
-      "subtitle_text": "開槓桿前先想清楚：價格衝一根，你的保證金撐不撐得住那幾分鐘？",
+      "narration_text": "記住：資金沒事不等於沒事，紀錄外洩最怕的，是下一次釣魚太逼真。",
+      "subtitle_text": "記住：資金沒事不等於沒事，紀錄外洩最怕的，是下一次釣魚太逼真。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 56.7496875,
-      "end_seconds": 61.67483333333333,
+      "start_seconds": 57.708083333333335,
+      "end_seconds": 62.937416666666664,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -189,16 +189,16 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     },
     {
       "scene": "s12",
-      "narration_text": "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。",
-      "subtitle_text": "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。",
+      "narration_text": "你收到過假客服訊息嗎？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你收到過假客服訊息嗎？留言點題，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 61.67483333333333,
-      "end_seconds": 68.9590625,
+      "start_seconds": 62.937416666666664,
+      "end_seconds": 68.549375,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -206,99 +206,58 @@
         0.7989583333333333
       ],
       "font_size_px": 48,
-      "line_count": 2
-    },
-    {
-      "scene": "s13",
-      "narration_text": "記住一句話：爆倉最痛的不是看錯，是被迫在最高點買回。",
-      "subtitle_text": "記住一句話：爆倉最痛的不是看錯，是被迫在最高點買回。",
-      "emphasis": false,
-      "subtitle_source": "burned",
-      "start_seconds": 68.9590625,
-      "end_seconds": 73.36089583333333,
-      "subtitle_bbox": [
-        0.044444444444444446,
-        0.7291666666666666,
-        0.9555555555555556,
-        0.7989583333333333
-      ],
-      "font_size_px": 48,
-      "line_count": 2
-    },
-    {
-      "scene": "s14",
-      "narration_text": "你開過槓桿嗎？留言點題，訂閱跟上每天兩則加週一週報！",
-      "subtitle_text": "你開過槓桿嗎？留言點題，訂閱跟上每天兩則加週一週報！",
-      "emphasis": false,
-      "subtitle_source": "burned",
-      "start_seconds": 73.36089583333333,
-      "end_seconds": 78.25595833333333,
-      "subtitle_bbox": [
-        0.044444444444444446,
-        0.7291666666666666,
-        0.9555555555555556,
-        0.7989583333333333
-      ],
-      "font_size_px": 48,
-      "line_count": 2
+      "line_count": 1
     }
   ],
   "frame_checks": [
     {
       "time_seconds": 5,
       "frame": "frames/t0005.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 15,
       "frame": "frames/t0015.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 25,
       "frame": "frames/t0025.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 35,
       "frame": "frames/t0035.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 45,
       "frame": "frames/t0045.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 55,
       "frame": "frames/t0055.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     },
     {
       "time_seconds": 65,
       "frame": "frames/t0065.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
-    },
-    {
-      "time_seconds": 75,
-      "frame": "frames/t0075.jpg",
-      "subtitle_visible": true,
-      "subtitle_readable": true,
-      "subtitle_occluded": false
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -308,5 +267,13 @@
     0.8125
   ],
   "layout_preset": "shorts_grok_1080x1920",
-  "subtitle_gate_reasons": []
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
 }
