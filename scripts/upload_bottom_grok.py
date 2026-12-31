@@ -12,7 +12,7 @@ print("MAIN_ID",r["id"])
 try:
  yt.thumbnails().set(videoId=r["id"],media_body=MediaFileUpload("assets/bottom_long/btc_bottom_2026-12-31_v5/shots/thumbnail.jpg")).execute()
 except Exception as e: print("thumb skip",e)
-for old in ["1Wh4d43bCW0"]:
+for old in ["q7sPfTGlvBQ"]:
  v=yt.videos().list(part="status",id=old).execute()["items"][0];v["status"]["privacyStatus"]="unlisted"
  yt.videos().update(part="status",body=v).execute();print("OLD_UNLISTED",old)
 json.dump({"main_id":r["id"],"published":True},open("bottom_grok_state.json","w"))
