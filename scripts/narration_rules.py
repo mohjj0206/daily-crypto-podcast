@@ -461,3 +461,86 @@ def find_internal_terms_in_episode(ep):
     for i, line in enumerate(ep.get("shorts_lines", []) or []):
         scan(f"shorts_lines[{i}].text", line.get("text", ""))
     return hits
+
+
+# ── 開頭不鋪陳閘門（Mo 2026-12-31，全部影片適用）──────────────────
+# 觀眾因標題/縮圖的承諾點進來，每多鋪一句就多等一句。開頭禁止
+# 「今天要聊什麼、為什麼要聊、先講定義/背景」式鋪陳；第一句直接
+# 丟觀眾自己會遇到的情境或衝突數字，標題承諾在開頭窗內立刻兌現
+# （長片前約 30 秒口播、Shorts 前 2 beat）。各線 builder 渲染前
+# fail-closed 擋下重寫，不得只警告。
+OPENING_NO_PREAMBLE_RULE = (
+    "開頭不鋪陳（Mo 2026-12-31，全部影片）：第一句直接丟觀眾自己"
+    "會遇到的情境或衝突數字/判別句，標題與縮圖答應的事在開頭"
+    "（長片前30秒、Shorts前2句）立刻兌現。禁止「今天要聊什麼」"
+    "「為什麼要聊」「先了解一下/先介紹背景/先講定義」「歡迎收看」"
+    "式鋪陳與寒暄；要解釋觀念不用先講定義，先給情境，定義在情境"
+    "裡帶出來。品牌片頭不得擋在情境/衝突之前。"
+)
+
+PREAMBLE_PHRASES = (
+    "今天要聊", "今天來聊", "今天我們要", "今天想跟大家",
+    "今天跟大家分享", "這集要講", "這一集我們", "這一集要",
+    "本集要講", "今天的主題", "這次的主題", "本集主題",
+    "為什麼要聊", "先來了解一下", "先了解一下", "先介紹一下",
+    "先講一下背景", "先認識一下", "先搞懂什麼是",
+    "在開始之前", "開始之前先", "歡迎來到", "歡迎收看",
+    "大家好我是", "大家好，我是", "讓我們先來", "首先我們來",
+    "接下來我們要", "跟大家聊聊",
+)
+# 定義先行只查第一句（情境句後帶定義合法）
+DEFINITION_FIRST_PHRASES = ("是一種", "所謂的", "指的是", "定義是")
+
+_SITUATION_MARKERS = (
+    "你", "收到", "如果", "假設", "想像", "手機", "簡訊", "錢包",
+    "帳戶", "被騙", "被盜", "爆倉", "歸零", "虧", "跌", "漲",
+    "假的", "詐騙", "停", "別點", "不要", "？", "?",
+)
+_TITLE_STOP_BIGRAMS = {"是詐", "騙嗎", "嗎先", "先別", "什麼", "怎麼",
+                       "為什", "麼會", "會怎", "怎樣", "你的", "自己"}
+
+
+def _title_bigrams(title):
+    text = re.sub(r"[^一-鿿]", "", str(title or ""))
+    return {text[i:i + 2] for i in range(len(text) - 1)} - _TITLE_STOP_BIGRAMS
+
+
+def check_opening_no_preamble(opening_text, title="", *, is_shorts=False):
+    """開頭不鋪陳檢查（Mo 2026-12-31）。
+
+    opening_text＝開頭窗口播（長片前約150字、Shorts前2 beat）。
+    三項全過才 ok：(1) 開頭窗無鋪陳句；(2) 第一句含情境/衝突
+    （數字、疑問或情境詞）；(3) 標題承諾在開頭窗兌現（標題數字
+    出現，或標題關鍵詞組至少一組出現；無標題時跳過此項）。
+    """
+    body = re.sub(r"\[\[[^\]]*\]\]", "", str(opening_text or "")).strip()
+    reasons = []
+    if not body:
+        return {"ok": False, "reasons": ["開頭口播為空"],
+                "reason": "開頭口播為空"}
+    window = body if is_shorts else body[:150]
+    preamble_zone = body if is_shorts else body[:70]
+    first_sentence = re.split(r"[。！？!?\n]", body, maxsplit=1)[0]
+    found = [p for p in PREAMBLE_PHRASES if p in preamble_zone]
+    found += [p for p in DEFINITION_FIRST_PHRASES if p in first_sentence]
+    if found:
+        reasons.append("開頭鋪陳句：" + "、".join(found)
+                       + "（第一句直接給情境/衝突，不先講今天要聊什麼）")
+    has_situation = bool(_NUMBER_RE.search(first_sentence)) or any(
+        m in first_sentence for m in _SITUATION_MARKERS)
+    if not has_situation:
+        reasons.append("開頭第一句無情境/衝突/數字："
+                       + first_sentence[:40])
+    title_text = str(title or "")
+    title_numbers = re.findall(r"[0-9][0-9,]*", title_text)
+    if title_numbers:
+        if not any(n.replace(",", "") in window.replace(",", "")
+                   for n in title_numbers):
+            reasons.append("標題數字未在開頭兌現：" + "、".join(title_numbers))
+    elif title_text:
+        bigrams = _title_bigrams(title_text)
+        if bigrams and not any(b in window for b in bigrams):
+            reasons.append("標題承諾未在開頭兌現（關鍵詞組皆未出現）")
+    return {"ok": not reasons, "reasons": reasons,
+            "reason": "；".join(reasons),
+            "has_situation": has_situation, "preamble_found": found}
