@@ -29,7 +29,8 @@ jobs:
       - name: Render GROK layout bottom episode
         run: |
           pip install --quiet edge-tts
-          python3 video_engine_v2/build_btc_eth_2027_bottom.py --workers 4 --out-dir out_btc_eth_2027_bottom
+          set -o pipefail
+          python3 video_engine_v2/build_btc_eth_2027_bottom.py --workers 4 --out-dir out_btc_eth_2027_bottom 2>&1 | tee grok_build.log || { tail -c 3000 grok_build.log | sed 's/%/%25/g' | tr '\n' ' ' | sed 's/^/::error::BUILDFAIL /'; exit 1; }
       - name: Upload public and unlist old
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -44,4 +45,5 @@ jobs:
             out_btc_eth_2027_bottom/contact_sheet_btc_eth_2027_bottom.jpg
             out_btc_eth_2027_bottom/qa_report_btc_eth_2027_bottom.json
             bottom_grok_state.json
+            grok_build.log
           retention-days: 14
