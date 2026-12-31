@@ -794,6 +794,13 @@ def _build_package(script_text: str, research: dict) -> tuple[dict, dict]:
     print("[JokeFlavor] book chapters="
           + ",".join(f"{c['banter']}" for c in joke_flavor["chapters"])
           + f" reasons={joke_flavor['reasons']}")
+    # 開頭不鋪陳閘門（Mo 2026-12-31）：【開場】第一句直接情境/衝突，
+    # 不先介紹書/作者/背景（書本簡介在情境之後）；擋下重寫開場。
+    from scripts.narration_rules import check_opening_no_preamble
+    _opening = check_opening_no_preamble(
+        "".join(_e["text"] for _e in opening[:2]), topic)
+    if not _opening["ok"]:
+        raise ValueError("開頭不鋪陳閘門（好書深潛）：" + _opening["reason"])
     spoken_chars = sum(len(line["text"]) for line in opening + book_intro + closing)
     spoken_chars += sum(
         len(line["text"]) for act in acts for line in act["dialogue"]
