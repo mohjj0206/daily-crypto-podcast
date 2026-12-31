@@ -485,7 +485,7 @@ PREAMBLE_PHRASES = (
     "為什麼要聊", "先來了解一下", "先了解一下", "先介紹一下",
     "先講一下背景", "先認識一下", "先搞懂什麼是",
     "在開始之前", "開始之前先", "歡迎來到", "歡迎收看",
-    "大家好我是", "大家好，我是", "讓我們先來", "首先我們來",
+    "大家好我是", "大家好，我是", "歡迎回到", "哈囉，各位", "讓我們先來", "首先我們來",
     "接下來我們要", "跟大家聊聊",
 )
 # 定義先行只查第一句（情境句後帶定義合法）
@@ -520,7 +520,8 @@ def check_opening_no_preamble(opening_text, title="", *, is_shorts=False):
                 "reason": "開頭口播為空"}
     window = body if is_shorts else body[:150]
     preamble_zone = body if is_shorts else body[:70]
-    first_sentence = re.split(r"[。！？!?\n]", body, maxsplit=1)[0]
+    _m = re.match(r"[^。！？!?\n]*[。！？!?]?", body)
+    first_sentence = _m.group(0) if _m else body
     found = [p for p in PREAMBLE_PHRASES if p in preamble_zone]
     found += [p for p in DEFINITION_FIRST_PHRASES if p in first_sentence]
     if found:
