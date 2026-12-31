@@ -51,8 +51,8 @@ class TestDualHostQA(unittest.TestCase):
             "fact","claim_picture","subtitle","audio_stereo","voice",
             "speech_rate","thumbnail","joke_cta","material",
             "no_internal_terms","audience_fit","memory_point",
-            "opening_no_preamble","script_fluency")}
-        ev = {"self_score": 90, "line": "bottom", "checks": checks}
+            "opening_no_preamble","script_fluency","monetization_authenticity")}
+        ev = {"self_score": 95, "line": "bottom", "checks": checks}
         self.assertTrue(any("dual_host_qa" in r
                             for r in quality_gate_reasons(ev)))
         ev["checks"]["dual_host_qa"] = True

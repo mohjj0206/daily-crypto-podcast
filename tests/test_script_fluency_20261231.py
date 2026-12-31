@@ -24,7 +24,7 @@ class TestScriptFluency(unittest.TestCase):
         self.assertFalse(r["ok"])
     def test_quality_gate_requires_fluency(self):
         self.assertIn("script_fluency", REQUIRED_CHECKS)
-        ev = {"self_score": 90, "line": "bottom_long",
+        ev = {"self_score": 95, "line": "bottom_long",
               "checks": {k: True for k in REQUIRED_CHECKS if k != "script_fluency"}}
         self.assertTrue(quality_gate_reasons(ev))
         ev["checks"]["script_fluency"] = True

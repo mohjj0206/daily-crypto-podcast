@@ -45,7 +45,7 @@ class OpeningNoPreambleTests(unittest.TestCase):
         checks = {k: True for k in REQUIRED_CHECKS}
         del checks["opening_no_preamble"]
         reasons = quality_gate_reasons(
-            {"self_score": 90, "line": "shorts", "checks": checks})
+            {"self_score": 95, "line": "shorts", "checks": checks})
         self.assertTrue(any("opening_no_preamble" in x for x in reasons))
 
     def test_all_lines_wired(self):

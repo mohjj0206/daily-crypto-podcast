@@ -1,5 +1,5 @@
-"""Shorts layout gate (Mo 2026-12-30 audit). Fail-closed checks for Shorts evidence."""
-MIN_SCORE = 90
+"""Shorts layout gate (Mo 2026-12-30 audit; 95 分門檻 Mo 2026-12-31). Fail-closed."""
+MIN_SCORE = 95
 MAX_BLANK_RATIO = 0.35
 MIN_SUBTITLE_PX = 48
 MIN_VERBATIM = 0.70

@@ -7,7 +7,7 @@ docs/ANTI_SCAM_SERIES_PLAN.md，grokbot repo commit 41d4c69）。
 （如「Apple 沒有 LINE 客服帳號」），旁白與畫面都要出現。
 每集約 10 分鐘（9.5-11 分）＋引流 Shorts（<=45 秒，相關影片連回主片）；
 四段式：紅旗 -> 真實截圖拆解 -> 查證自保 -> 止血 SOP；
-真實截圖禁偽造、個人資訊實心遮罩、自評 >=90 才公開；
+真實截圖禁偽造、個人資訊實心遮罩、自評 >=95 才公開（Mo 2026-12-31）；
 不同題材不限間隔、每天可上線；選題先查頻道與題材帳本避免重複，
 翻新題材必須寫明與之前哪裡不一樣。
 
@@ -22,7 +22,7 @@ import unicodedata
 SERIES_NAME = "防詐騙宣導"
 PLAYLIST_NAME = "防詐騙宣導"
 CORE_MESSAGE = "收到詐騙不用慌，先判別真偽再行動"
-MIN_SCORE = 90
+MIN_SCORE = 95
 MAIN_DURATION_SEC = (570, 660)  # 9.5-11 分鐘
 SHORTS_MAX_SEC = 45
 MIN_DYNAMIC_RATIO = 0.70

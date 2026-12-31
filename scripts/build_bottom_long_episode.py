@@ -4,7 +4,7 @@
 → Azure TTS 雙主持 → 場景組裝（動態素材庫/主播庫，帳本14天冷卻）
 → anti_scam_rules 閘門 → 上傳 unlisted＋播放清單＋引流 Shorts
 → 逐幕證據清單/逐10秒截圖 → 狀態寫回（供逐幕審查後公開階段）。
-公開階段：review 檔（自評>=90＋逐幕證據）存在、且主片/Shorts
+公開階段：review 檔（自評>=95＋逐幕證據）存在、且主片/Shorts
 各自字幕證據通過 subtitle_gate（scripts/anti_scam_publish_gate.py，
 fail-closed）時，才把主片/Shorts 轉公開。
 """
@@ -508,9 +508,9 @@ def main():
     review_p = EP_DIR/"review.json"
     if state.get("main_id") and review_p.exists() and not state.get("published"):
         review = json.loads(review_p.read_text("utf-8"))
-        assert review["self_score"] >= 90, "自評未達90不得公開"
+        assert review["self_score"] >= 95, "自評未達95不得公開"
         assert review.get("version") == state.get("version"), "review版本與成品不符，擋公開"
-        # unlisted先行；翻公開須review>=90且版本一致
+        # unlisted先行；翻公開須review>=95且版本一致
         yt = yt_client()
         for vid in [state["main_id"], state["shorts_id"]]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
@@ -682,7 +682,7 @@ def main():
     # 逐10秒截圖＋逐幕證據骨架
     run(["ffmpeg","-y","-i",str(main_mp4),"-vf","fps=1/10",
          str(OUT/"frame_%03d.jpg")])
-    quality_evidence = {"self_score":rebuild.get("self_score",90),
+    quality_evidence = {"self_score":rebuild.get("self_score",0),
         "line":"bottom_long","red_box_misaligned":0,
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
@@ -712,7 +712,7 @@ def main():
     if rebuild.get("publish_after_build"):
         # 換版維持公開（Mo 已同意提前公開測試）：品質閘門已過才翻公開，
         # 新版公開後才刪舊版，觀眾端不出現空窗。
-        assert rebuild.get("self_score", 0) >= 90, "自評未達90不得直接公開"
+        assert rebuild.get("self_score", 0) >= 95, "自評未達95不得直接公開"
         for vid in [main_id, shorts_id]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
@@ -731,7 +731,7 @@ def main():
     state = {"version":rebuild.get("version",1),"main_id":main_id,"shorts_id":shorts_id,"playlist_id":pid,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"published":published,
-        "self_score":rebuild.get("self_score",90),
+        "self_score":rebuild.get("self_score",0),
         "quality_evidence":quality_evidence,
         "related_video_note":"API無法設定相關影片，需Studio手動連回主片"}
     if pinned:

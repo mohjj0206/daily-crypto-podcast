@@ -1,14 +1,17 @@
-"""全線品質門檻閘門（Mo 2026-12-30 定版，取代 85/88）。
+"""全線品質門檻閘門（Mo 2026-12-31 23:25 定版，95 分，取代 90）。
 
-所有影片（含 Shorts）自評 >=90 才可過關上線，無例外分級。
+所有影片（含 Shorts）自評 >=95 才可過關上線，無例外分級。
+評分從嚴（Mo 2026-12-31）：與上一版/上一集的變化度佔大分，
+只換配色/左右位置不算變化；版型結構、素材真實度、呈現方式
+微乎其微者不得給高分（Mo 評此類不到 60），閘門全過不等於高分。
 公開路徑（翻公開、公開上傳）須附品質證據 JSON：
-{"self_score": 90, "line": "daily|shorts|anti_scam|...",
+{"self_score": 95, "line": "daily|shorts|anti_scam|...",
  "checks": {"fact": true, "claim_picture": true, "subtitle": true,
             "audio_stereo": true, "voice": true, "speech_rate": true,
             "thumbnail": true, "joke_cta": true, "material": true,
             "no_internal_terms": true, "audience_fit": true,
             "memory_point": true}}
-缺證據、缺檢查項、分數 <90 一律 fail-closed 擋公開。
+缺證據、缺檢查項、分數 <95 一律 fail-closed 擋公開。
 audience_fit＝對照主要觀眾（台灣剛入幣圈、怕被騙、長期持有）選題講法；
 memory_point＝每片一個記憶點（判別句/鬥嘴梗/關鍵數字擇一突出）；
 thumbnail_bottom_bar＝防詐縮圖底部定版（Mo 2026-12-31）：雙頭像+以太喵×比特汪+黃字內容行且與劇本一致，缺/錯擋公開。
@@ -23,7 +26,7 @@ monetization_authenticity＝營利審核/原創真實性（Mo 2026-12-31 21:51�
 Hub §18）：全線必含，scripts.monetization_authenticity_gate 通過；
 證據另附 monetization_evidence 物件時本閘門直接複驗，缺/不過擋公開。
 """
-MIN_SCORE = 90
+MIN_SCORE = 95
 REQUIRED_CHECKS = (
     "fact", "claim_picture", "subtitle", "audio_stereo", "voice",
     "speech_rate", "thumbnail", "joke_cta", "material",
@@ -32,11 +35,11 @@ REQUIRED_CHECKS = (
 )
 
 RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
-RED_BOX_MISALIGN_CAP = 50      # 歪框時最高50分，永遠不到90擋交付
+RED_BOX_MISALIGN_CAP = 50      # 歪框時最高50分，永遠不到95擋交付
 
 def apply_red_box_penalty(score, misaligned_count):
     """紅框歪一處直接扣50分且封頂50；對準（0處）不扣此項，
-    其他項目照評、90門檻不變，不是紅框過就滿分。"""
+    其他項目照評、95門檻不變，不是紅框過就滿分。"""
     try:
         n = int(misaligned_count or 0)
     except (TypeError, ValueError):
@@ -47,7 +50,7 @@ def apply_red_box_penalty(score, misaligned_count):
 
 def quality_gate_reasons(evidence):
     if not isinstance(evidence, dict):
-        return ["缺品質證據（self_score>=90＋逐項檢查）"]
+        return [f"缺品質證據（self_score>={MIN_SCORE}＋逐項檢查）"]
     reasons = []
     try:
         score = float(evidence.get("self_score"))

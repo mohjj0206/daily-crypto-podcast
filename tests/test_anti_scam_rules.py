@@ -34,7 +34,7 @@ def good_plan():
         "shorts_related_video_is_main": True,
         "shorts_description_first_line_is_main_link": True,
         "cta_count": 2,
-        "self_score": 90,
+        "self_score": 95,
         "impersonated_subjects": ["Apple"],
     })
     plan["thumbnail"]["headline"]["text_lines"] = ["假冒Apple客服", "要你加LINE？", "先別點！這是假的"]
@@ -45,9 +45,11 @@ class AntiScamRulesTest(unittest.TestCase):
     def test_good_plan_passes(self):
         self.assertEqual(rules.validate_episode_plan(good_plan(), ["假蝦皮 iMessage"]), [])
 
-    def test_score_below_90_blocked(self):
-        plan = good_plan(); plan["self_score"] = 89
-        self.assertTrue(any("90" in e for e in rules.validate_episode_plan(plan)))
+    def test_score_below_95_blocked(self):
+        # Mo 2026-12-31：門檻 95，90 分也不過
+        for score in (89, 90, 94):
+            plan = good_plan(); plan["self_score"] = score
+            self.assertTrue(any("95" in e for e in rules.validate_episode_plan(plan)))
 
     def test_fabricated_screenshot_blocked(self):
         plan = good_plan(); plan["screenshots"][0]["fabricated"] = True
