@@ -2,9 +2,9 @@
  "generated": "2026-12-31",
  "cooldown_days": 14,
  "grok_catalog_files": 502,
- "collected_library_files": 377,
+ "collected_library_files": 376,
  "collected_by_group": {
-  "Bitcoin and mining": 4,
+  "Bitcoin and mining": 5,
   "Central banks and institutions": 4,
   "Derivatives and risk": 2,
   "Ethereum and DeFi": 3,
@@ -17,11 +17,11 @@
   "Macro markets": 9,
   "Major altcoins": 1,
   "Onchain mining and energy": 19,
-  "Stablecoins and payments": 7,
+  "Stablecoins and payments": 8,
   "Taiwan scenes": 12,
   "Vertical shorts": 15,
   "Visual transitions": 9,
-  "book_deep_dive_episode": 17,
+  "book_deep_dive_episode": 16,
   "central_bank_buildings": 21,
   "cold_wallet_practice": 2,
   "crypto_founders": 3,
@@ -33,14 +33,14 @@
   "taiwan_landmarks": 17,
   "wiki_book": 3,
   "wiki_person": 4,
-  "未分類": 120
+  "未分類": 118
  },
- "collected_new_last_7d": 146,
- "ledger_entries": 395,
- "ledger_unique_assets": 329,
+ "collected_new_last_7d": 148,
+ "ledger_entries": 468,
+ "ledger_unique_assets": 381,
  "ledger_by_line": {
-  "anti_scam": 374,
+  "anti_scam": 447,
   "bottom_long": 21
  },
- "cooldown_active_assets": 329
+ "cooldown_active_assets": 381
 }
