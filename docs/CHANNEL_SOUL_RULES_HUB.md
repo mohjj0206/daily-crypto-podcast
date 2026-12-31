@@ -240,3 +240,10 @@
 - 播放清單固定「比特幣技術分析」：上一集 X3KWi-UJkCU 與 1Wh4d43bCW0 同清單，之後每集公開後立即加入同一清單並驗證（builder playlist_add 預設此清單、不得以 add_playlist=false 跳過）；Shorts不入長片清單。
 - B-roll素材配合播報內容更換（Mo 2026-12-31）：每一幕B-roll必須對應該幕旁白講的主題/物件/情緒逐幕挑選並宣告 broll_query（具體關鍵詞，如恐懼指數幕用恐慌/市場下跌畫面、成本線幕用帳本/成本畫面、ETF幕用資金流入畫面），播報換主題素材就換；禁止全片共用一組泛用關鍵詞（phone/office/city）輪播、禁止與旁白無關的素材湊數、同素材不重複。逐幕證據列素材與對應旁白句。
 - 程式閘門：scripts/narration_rules.py BOTTOM_SIX_SIGNALS＋check_bottom_six_signals（六燈齊全、禁用替代燈、禁稱舊片、須講明亮幾顆）＋check_bottom_broll_match（broll幕逐幕宣告具體broll_query、泛用詞擋、同query重複擋），bottom_long builder 渲染前 fail-closed。
+
+## 17. GROK evidence/PiP 版型學入程式（Mo 2026-12-31 21:09 CST，O-byBVGU9Ns）
+- Mo 指 GROK 該集版型很好、要確實學好。版型來源程式：grokbot repo `feat/vtuber-30fps-engine-v2` 的 `video_engine_v2/episodes/anti_scam_ep02/{engine_parts,shot_plan,build_main}.py`（防詐騙宣導版型；主 repo 已有 ep01，本次學 ep02 演進版，只學版型不抄該集內容）。
+- 版型精髓：1920×1080、fps30；全幅動態 B-roll 背景（證據/步驟/網址對照幕壓暗模糊），不用靜態圖卡；左上黃色系列 pill、紅色 kicker pill＋粗白 headline 黑描邊、右上講者標籤（以太喵天藍/比特汪黃）；底部漸層 scrim，字幕安全區 y≥860 不進內容。
+- 六種 shot 依數據形狀輪替：broll／host（全幅主播）／pip（700×394 圓角黃框主播窗、左右交替、headline 在對側）／evidence（真截圖大而緊裁、等比鎖定、紅框 0.35 秒描繪＋編號徽章、note chips 在字幕上方帶）／steps（編號卡逐張出現，單欄流程或雙欄格）／url_compare（真假網址左右對照卡、結尾後綴高亮）。
+- 主播每句綁一支語意/情緒對位片段、太短 ping-pong 同一支、零自動輪替；每支 B-roll 背景全片最多用一次。
+- 程式落點：`scripts/grok_evidence_layout.py`（GEOMETRY 參數表＋`validate_shot_plan`/`check_grok_evidence_layout` fail-closed 閘門：shot 種類合法、B-roll 不重複、evidence 必有真截圖 panel 且紅框軸對齊/在裁切內、steps 2–6、headline ≤42 字、長片 ≥12 幕須含 evidence＋host/pip 且 ≥4 種 shot 輪替）＋`tests/test_grok_evidence_layout.py`。新防詐騙/證據型長片 shot plan 渲染前先過此閘門；實際渲染仍逐幕親眼驗收，閘門不取代嚴格審查。
