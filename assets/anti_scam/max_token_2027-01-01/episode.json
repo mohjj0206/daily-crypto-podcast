@@ -116,7 +116,7 @@
    "file": "shot5_max_announce.png",
    "kind": "real_screenshot",
    "capture_url": "https://support.maicoin.com/en/support/solutions/articles/32000037163",
-   "capture_text": "35%",
+   "capture_text": "MAX Token",
    "source": "MAX官方公告頁真實截圖2027-01-01擷取 https://support.maicoin.com/en/support/solutions/articles/32000037163",
    "boxes": "auto",
    "masks": []
@@ -125,7 +125,7 @@
    "file": "shot6_hoya_fees.png",
    "kind": "real_screenshot",
    "capture_url": "https://hoyabit.com/articles/fees",
-   "capture_text": "費率",
+   "capture_text": "閃兌",
    "source": "HOYA BIT官方費率頁真實截圖2027-01-01擷取 https://hoyabit.com/articles/fees",
    "boxes": "auto",
    "masks": []
@@ -134,7 +134,7 @@
    "file": "shot7_bitopro.png",
    "kind": "real_screenshot",
    "capture_url": "https://www.bitopro.com",
-   "capture_text": "BitoPro",
+   "capture_text": "幣託",
    "source": "BitoPro官方網站真實截圖2027-01-01擷取 https://www.bitopro.com",
    "boxes": "auto",
    "masks": []
