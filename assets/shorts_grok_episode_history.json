@@ -228,5 +228,63 @@
       "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
       "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。"
     ]
+  },
+  {
+    "label": "relay-2027-01-01-evening",
+    "title": "跨鏈先停手，你的授權還開著嗎？",
+    "visuals": [
+      "paradox_split",
+      "risks_panel",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "doubt_card",
+      "etf_bars",
+      "risks_panel",
+      "doubt_card",
+      "risks_panel",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "tick",
+      "chime",
+      "warn",
+      "ding",
+      "chime",
+      "tick",
+      "whoosh",
+      "impact",
+      "ding",
+      "ding"
+    ],
+    "gag_texts": [
+      "兩邊說法不一樣，怎麼辦？以你自己用的錢包公告為準；授權像備用鑰匙，借出去忘了收回，比特汪都睡不著。",
+      "任何退款或驗證錢包的訊息，先當詐騙；叫你交私鑰助記詞的，直接掛掉，比特汪的骨頭都不借他啃。"
+    ]
+  },
+  {
+    "label": "franchise-funnel-20270101",
+    "title": "加盟販賣機，首月營收只剩三位數？",
+    "visuals": [
+      "etf_bars",
+      "doubt_card",
+      "paradox_split",
+      "risks_panel",
+      "doubt_card",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "whoosh",
+      "warn",
+      "impact",
+      "tick",
+      "ding"
+    ],
+    "gag_texts": [
+      "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。無人商店省店員，帳單可一點都不無人。",
+      "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。"
+    ]
   }
 ]
