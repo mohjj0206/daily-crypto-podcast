@@ -31,6 +31,11 @@ presentation_gate 通過（一句主題判準、標題衝突+判決、每段三�
 判決章/親測標示/生活場景/成本帳/就地注意事項、負面清單、只選
 一個收尾、量化句、長片反轉句）；附 storytelling_evidence 物件
 時直接複驗，缺/不過擋公開。
+narrative_case＝案例敘事技巧（Mo 2027-01-01 12:47，Hub §20，
+學 pYCCmzcsFVo）：全線必含，scripts.narrative_case_gate 通過
+（冷開場今昔對照＋核心問句、貫穿人物線或豁免理由、單品算帳
+算術驗證、公平邊界句、二選一留言題前後呼應、結尾小測試）；
+附 narrative_evidence 物件時直接複驗，缺/不過擋公開。
 """
 MIN_SCORE = 95
 REQUIRED_CHECKS = (
@@ -38,7 +43,7 @@ REQUIRED_CHECKS = (
     "speech_rate", "thumbnail", "joke_cta", "material",
     "no_internal_terms", "audience_fit", "memory_point",
     "opening_no_preamble", "script_fluency", "monetization_authenticity",
-    "storytelling_presentation",
+    "storytelling_presentation", "narrative_case",
 )
 
 RED_BOX_MISALIGN_PENALTY = 50  # Mo 2026-12-30：紅框歪一處扣50分
@@ -100,6 +105,15 @@ def quality_gate_reasons(evidence):
             from storytelling_presentation_gate import storytelling_reasons
         reasons.extend(storytelling_reasons(
             evidence.get("storytelling_evidence"),
+            line=str(evidence.get("line") or "")))
+    # 案例敘事技巧（Hub §20）：附物件證據時直接複驗
+    if "narrative_evidence" in evidence:
+        try:
+            from scripts.narrative_case_gate import narrative_case_reasons
+        except ImportError:
+            from narrative_case_gate import narrative_case_reasons
+        reasons.extend(narrative_case_reasons(
+            evidence.get("narrative_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
