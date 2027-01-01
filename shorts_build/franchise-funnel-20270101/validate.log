@@ -9,4 +9,4 @@ Traceback (most recent call last):
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 536, in validate_episode
     raise ValueError("跨集複製擋下（shorts）："
-ValueError: 跨集複製擋下（shorts）：笑話梗與近集 franchise-funnel-20270101 重複（'機台還沒影' vs '機台還在路上'，相似度 0.55）：同一梗不重複，換新梗扣主題
+ValueError: 跨集複製擋下（shorts）：笑話梗與近集 relay-2027-01-01-evening 重複（'比特汪的骨頭都比這營收香' vs '比特汪的骨頭都不借他啃'，相似度 0.61）：同一梗不重複，換新梗扣主題
