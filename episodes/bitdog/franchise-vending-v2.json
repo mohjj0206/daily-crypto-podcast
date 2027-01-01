@@ -178,7 +178,7 @@
   },
   {
    "type": "host_full",
-   "host": "warn",
+   "host": "v3_shocked",
    "chunks": [
     {
      "narration": "機台還沒落地，誰先拿到你的85萬元？這集我們只追一件事：錢先付了，風險到底落在誰身上？"
@@ -188,7 +188,7 @@
   },
   {
    "type": "host_full",
-   "host": "analyze",
+   "host": "v3_confident",
    "chunks": [
     {
      "narration": "我是比特汪。今天不談幣，談一個台灣人真的會遇到的加盟夢。先講清楚，無人商店模式本身不是騙局，問題出在怎麼賣。"
@@ -710,7 +710,7 @@
   },
   {
    "type": "host_full",
-   "host": "analyze",
+   "host": "v3_serious",
    "chunks": [
     {
      "narration": "這裡先給公平邊界：公平會處分的是特定招募宣稱與揭露不足，不等於所有無人商店、所有加盟總部都違法。判準要回到證據。"
@@ -1264,7 +1264,7 @@
   },
   {
    "type": "host_full",
-   "host": "warn",
+   "host": "v3_shocked",
    "chunks": [
     {
      "narration": "173元是什麼概念？就算毛利全算你的，也Cover不了5000元固定支出。賣得越久，洞越大，這不是被動收入，是被動扣款。"
@@ -1466,7 +1466,7 @@
   },
   {
    "type": "host_full",
-   "host": "warn",
+   "host": "v3_serious",
    "chunks": [
     {
      "narration": "這幾句要分清楚：公平會已認定的是保證點位與揭露不足；一機多賣與未授權細節，是律師公開說法，仍須看個案判決。"
@@ -1604,7 +1604,7 @@
   },
   {
    "type": "host_full",
-   "host": "analyze",
+   "host": "v3_serious",
    "chunks": [
     {
      "narration": "公平邊界第2句：個案判決不自動證明每一位加盟主都同樣遭遇；但多案同型，就值得簽約前把問題問到最細。"
@@ -1870,7 +1870,7 @@
   },
   {
    "type": "host_full",
-   "host": "analyze",
+   "host": "v3_confident",
    "chunks": [
     {
      "narration": "這是簡單除法，不是收益保證。重點是招商若講快速回收，就必須同時給出每月淨利證據，而不是只給人流照片。"
@@ -2008,7 +2008,7 @@
   },
   {
    "type": "host_full",
-   "host": "excited",
+   "host": "v3_cheerful",
    "chunks": [
     {
      "narration": "訂閱帶一句：如果你身邊有人正被被動收入話術催簽約，先把這集傳給他，再順手訂閱，我們專門把帳算給你看。"
@@ -2178,7 +2178,7 @@
   },
   {
    "type": "host_full",
-   "host": "summarize",
+   "host": "v3_confident",
    "chunks": [
     {
      "narration": "公平邊界第3句：選對點位、揭露完整、總部有履約能力的無人商店，仍可能賺錢。我們反對的不是加盟，是先收錢後補證據。"
@@ -2828,7 +2828,7 @@
   },
   {
    "type": "host_full",
-   "host": "summarize",
+   "host": "v3_serious",
    "chunks": [
     {
      "narration": "把這6問做成口訣：授權、編號、費用、名單、直營、退場。少任何一項，都先不要匯款。"
@@ -3030,7 +3030,7 @@
   },
   {
    "type": "host_full",
-   "host": "warn",
+   "host": "v3_shocked",
    "chunks": [
     {
      "narration": "回到判準問句：機台還沒落地，誰先拿到你的85萬元？答案若是總部先全拿，你就要把證據先全看。"
@@ -3232,7 +3232,7 @@
   },
   {
    "type": "host_full",
-   "host": "deadpan",
+   "host": "v3_confident",
    "chunks": [
     {
      "narration": "這集的記憶點只有一句：先落地、後付清。順序反過來，風險就全在你身上。"
@@ -3466,7 +3466,7 @@
   },
   {
    "type": "host_full",
-   "host": "summarize",
+   "host": "v3_cheerful",
    "chunks": [
     {
      "narration": "我是比特汪。加盟不是原罪，神話才是。先看授權、先算淨利、先寫退場，再談被動收入。訂閱我們，下集繼續把帳算清楚。"
@@ -5322,7 +5322,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-5",
+      "asset_id": "host-v3_shocked-5",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 8.43,
@@ -5344,7 +5344,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze-6",
+      "asset_id": "host-v3_confident-6",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.59,
@@ -6054,7 +6054,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze-23",
+      "asset_id": "host-v3_serious-23",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.98,
@@ -6807,7 +6807,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-41",
+      "asset_id": "host-v3_shocked-41",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 11.76,
@@ -7087,7 +7087,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-48",
+      "asset_id": "host-v3_serious-48",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.39,
@@ -7281,7 +7281,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze-53",
+      "asset_id": "host-v3_serious-53",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.61,
@@ -7647,7 +7647,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze-62",
+      "asset_id": "host-v3_confident-62",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.8,
@@ -7841,7 +7841,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-excited-67",
+      "asset_id": "host-v3_cheerful-67",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.8,
@@ -8078,7 +8078,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-73",
+      "asset_id": "host-v3_confident-73",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.98,
@@ -8960,7 +8960,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-94",
+      "asset_id": "host-v3_serious-94",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 7.84,
@@ -9240,7 +9240,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-101",
+      "asset_id": "host-v3_shocked-101",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 8.82,
@@ -9520,7 +9520,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-deadpan-108",
+      "asset_id": "host-v3_confident-108",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 6.67,
@@ -9843,7 +9843,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-116",
+      "asset_id": "host-v3_cheerful-116",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.78,
@@ -9955,5 +9955,11 @@
    "collapse": "點位跳票月營收173元公平會罰80萬",
    "wallet_test": "85萬元加盟金與信貸風險"
   }
+ },
+ "host_clips": {
+  "v3_shocked": "assets/vtuber_v3/woof_v3_talk_shocked_drama.mp4",
+  "v3_confident": "assets/vtuber_v3/woof_v3_talk_confident.mp4",
+  "v3_serious": "assets/vtuber_v3/woof_v3_talk_serious_analysis.mp4",
+  "v3_cheerful": "assets/vtuber_v3/woof_v3_talk_cheerful_laugh.mp4"
  }
 }
