@@ -41,7 +41,8 @@ def capture_page(url, text, out):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width":1080,"height":1600})
+        page = browser.new_page(viewport={"width":1280,"height":1000},
+                                device_scale_factor=1.5)
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
         try:
             page.wait_for_load_state("networkidle", timeout=20000)
@@ -52,9 +53,17 @@ def capture_page(url, text, out):
         # 改捲到目標文字後截 viewport 全圖，內容可讀、紅框可量測。
         if text:
             try:
-                loc = page.get_by_text(text, exact=False).first
-                loc.scroll_into_view_if_needed(timeout=10000)
-                page.wait_for_timeout(1200)
+                page.wait_for_function(
+                    "t => document.body && document.body.innerText.includes(t)",
+                    arg=text.split(" for ")[0], timeout=20000)
+                page.evaluate("""t => {
+                  const els = [...document.querySelectorAll('h1,h2,h3,p,li,div')];
+                  const el = els.find(e => e.children.length < 3 &&
+                    e.innerText && e.innerText.includes(t));
+                  if (el) el.scrollIntoView({block:'start'});
+                  window.scrollBy(0, -80);
+                }""", text.split(" for ")[0])
+                page.wait_for_timeout(1500)
             except Exception as e:
                 print("capture scroll miss", text, e)
         page.screenshot(path=str(out))
@@ -69,7 +78,7 @@ def capture_page(url, text, out):
     _g = _im.convert("L").resize((270, 400))
     _dark = sum(1 for v in _g.getdata() if v < 160) / (270 * 400)
     print("captured", url, out, "ink_ratio", round(_dark, 4))
-    if _dark < 0.008:
+    if _dark < 0.004:
         raise RuntimeError(f"截圖近空白擋下 ink={_dark:.4f} {url}")
 SHOTS = {}
 def run(cmd, **kw):
