@@ -2,7 +2,7 @@ import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.narration_rules import check_dual_host_qa
-from scripts.quality_gate import quality_gate_reasons
+from scripts.quality_gate import REQUIRED_CHECKS, quality_gate_reasons
 
 def qa_script():
     lines = []
@@ -47,11 +47,9 @@ class TestDualHostQA(unittest.TestCase):
                  {"speaker": "dog", "text": "那我先分批，不一次買滿。"}]
         self.assertTrue(check_dual_host_qa(lines, is_shorts=True)["ok"])
     def test_quality_gate_requires_dual_host_qa(self):
-        checks = {k: True for k in (
-            "fact","claim_picture","subtitle","audio_stereo","voice",
-            "speech_rate","thumbnail","joke_cta","material",
-            "no_internal_terms","audience_fit","memory_point",
-            "opening_no_preamble","script_fluency","monetization_authenticity")}
+        # 檢查清單以 REQUIRED_CHECKS 為準，不寫死：新檢查項加入
+        # （如 2027-01-01 storytelling_presentation）fixture 自動跟上。
+        checks = {k: True for k in REQUIRED_CHECKS}
         ev = {"self_score": 95, "line": "bottom", "checks": checks}
         self.assertTrue(any("dual_host_qa" in r
                             for r in quality_gate_reasons(ev)))
