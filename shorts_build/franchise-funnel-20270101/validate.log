@@ -7,6 +7,6 @@ Traceback (most recent call last):
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 585, in load_episode
     return validate_episode(ep, production=production)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 503, in validate_episode
-    raise ValueError(
-ValueError: 笑話梗不足（shorts）：有效標記 1 處、須至少 2 處不同 beat（Mo 2026-12-26 單人線 >=2，開頭或轉折一處、結尾收梗一處，扣主題不硬塞）；在笑話梗句尾 tts/display 加 [[笑話梗]] 標記（計數後自動剝除、不進字幕配音），標記充數 beat ['s5'] 旁白無貓狗/生活梗詞不計數（梗只在 panel 不算旁白梗），改寫旁白笑話句；擋在燒 TTS/渲染之前重寫劇本
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 536, in validate_episode
+    raise ValueError("跨集複製擋下（shorts）："
+ValueError: 跨集複製擋下（shorts）：笑話梗與近集 franchise-funnel-20270101 重複（'機台還沒影' vs '機台還在路上'，相似度 0.55）：同一梗不重複，換新梗扣主題
