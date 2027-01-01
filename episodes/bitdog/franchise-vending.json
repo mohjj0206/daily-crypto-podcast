@@ -6215,7 +6215,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn",
+      "asset_id": "host-warn-5",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 7.17,
@@ -6242,7 +6242,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze",
+      "asset_id": "host-analyze-6",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 8.67,
@@ -11132,7 +11132,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-excited",
+      "asset_id": "host-excited-77",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 8.33,
@@ -12066,7 +12066,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-deadpan",
+      "asset_id": "host-deadpan-91",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 5.67,
@@ -12729,7 +12729,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize",
+      "asset_id": "host-summarize-101",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 6.67,
@@ -13188,7 +13188,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn",
+      "asset_id": "host-warn-108",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 7.5,
@@ -13638,7 +13638,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize",
+      "asset_id": "host-summarize-115",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.17,
