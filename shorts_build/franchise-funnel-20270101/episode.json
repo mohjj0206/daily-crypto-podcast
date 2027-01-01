@@ -136,9 +136,9 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "warn",
-      "display": "擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
-      "tts": "擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。[[笑話梗]]",
-      "wav": "shorts_build/franchise-funnel-20270101/audio/M5.wav",
+      "display": "擺一週賣不到四個，還要付租金電費維護費。薪水還沒進帳，維護費先敲門。",
+      "tts": "擺一週賣不到四個，還要付租金電費維護費。薪水還沒進帳，維護費先敲門。[[笑話梗]]",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/M5b.wav",
       "panel": {
         "heading": "固定支出",
         "items": [
@@ -256,9 +256,9 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "impact",
-      "display": "機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。",
-      "tts": "機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。[[笑話梗]]",
-      "wav": "shorts_build/franchise-funnel-20270101/audio/M9.wav",
+      "display": "機台還沒落地，誰先拿到你的八十五萬元？尾巴搖半天，機台沒回音。",
+      "tts": "機台還沒落地，誰先拿到你的八十五萬元？尾巴搖半天，機台沒回音。[[笑話梗]]",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/M9b.wav",
       "panel": {
         "heading": "簽約前先問",
         "items": [
