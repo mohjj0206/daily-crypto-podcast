@@ -1,0 +1,203 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 58.52,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+      "subtitle_text": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 6.5180625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s2",
+      "narration_text": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+      "subtitle_text": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 6.5180625,
+      "end_seconds": 13.9804375,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s3",
+      "narration_text": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+      "subtitle_text": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 13.9804375,
+      "end_seconds": 21.913062500000002,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s4",
+      "narration_text": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+      "subtitle_text": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 21.913062500000002,
+      "end_seconds": 28.51954166666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s5",
+      "narration_text": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+      "subtitle_text": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 28.51954166666667,
+      "end_seconds": 35.649520833333334,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s6",
+      "narration_text": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+      "subtitle_text": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 35.649520833333334,
+      "end_seconds": 42.725125,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s7",
+      "narration_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+      "subtitle_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 42.725125,
+      "end_seconds": 50.542854166666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s8",
+      "narration_text": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 50.542854166666665,
+      "end_seconds": 58.521812499999996,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 55,
+      "frame": "frames/t0055.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
