@@ -241,6 +241,13 @@
       "subtitle_visible": true,
       "subtitle_readable": true,
       "subtitle_occluded": false
+    },
+    {
+      "time_seconds": 73,
+      "frame": "check10s/check_73.jpg",
+      "subtitle_visible": true,
+      "subtitle_readable": true,
+      "subtitle_occluded": false
     }
   ],
   "reserved_zone": [
