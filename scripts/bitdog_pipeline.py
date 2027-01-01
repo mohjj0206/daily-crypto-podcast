@@ -1355,6 +1355,10 @@ def make_thumbnail(ep, out_path: Path):
     if (not bg_img or not bg_img.exists()) and thumb.get("background_image_url"):
         try:
             bg_img = fetch_material({"material_path": None, "material_url": thumb["background_image_url"]}, out_path.parent / "downloads")
+            if str(bg_img).lower().endswith((".mp4", ".webm", ".mov")):
+                frame = out_path.parent / "thumbnail_bg_frame.jpg"
+                subprocess.run(["ffmpeg", "-y", "-ss", "2", "-i", str(bg_img), "-frames:v", "1", str(frame)], check=True, capture_output=True)
+                bg_img = frame
         except Exception:
             bg_img = None
     if host_img and host_img.exists():
