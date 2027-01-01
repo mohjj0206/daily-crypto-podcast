@@ -1,8 +1,9 @@
+[Freshness Gate] checked=True behind_ok=True
 Traceback (most recent call last):
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
     main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 89, in main
-    _freshness_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 56, in _freshness_gate_check
-    raise RuntimeError("[Freshness Gate] " + "；".join(reasons))
-RuntimeError: [Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 1 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 90, in main
+    _subtitle_gate_check(privacy_status)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 41, in _subtitle_gate_check
+    raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
+RuntimeError: [Subtitle Gate] 字幕閘門擋公開：subtitle_frame_check_coverage_gap:末張檢查在 65s，未覆蓋到片尾 75.97s 前 10 秒內
