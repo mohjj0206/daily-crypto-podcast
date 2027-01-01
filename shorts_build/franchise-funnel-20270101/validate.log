@@ -1,17 +1,12 @@
-{
-  "episode_ok": true,
-  "template_source": "v4Rr5apHPCE",
-  "fps": 30,
-  "beats": 9,
-  "visuals": [
-    "paradox_split",
-    "doubt_card",
-    "paradox_split",
-    "risks_panel",
-    "doubt_card",
-    "alpenglow_speed",
-    "paradox_split",
-    "etf_bars",
-    "cta_ep02"
-  ]
-}
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1429, in main
+    ep = load_episode(args.episode, production=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 585, in load_episode
+    return validate_episode(ep, production=production)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 536, in validate_episode
+    raise ValueError("跨集複製擋下（shorts）："
+ValueError: 跨集複製擋下（shorts）：笑話梗與近集 franchise-funnel-20270101 重複（'帳單可一點都不無人' vs '帳單可一點都不無人'，相似度 1.00）：同一梗不重複，換新梗扣主題；笑話梗與近集 franchise-funnel-20270101 重複（'卻找不到機台味' vs '卻找不到機台味'，相似度 1.00）：同一梗不重複，換新梗扣主題
