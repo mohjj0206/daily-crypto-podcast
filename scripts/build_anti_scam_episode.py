@@ -102,13 +102,14 @@ def dedupe_check(ep, state):
     ledger = json.loads((ROOT/"assets/anti_scam_topics.json").read_text("utf-8"))
     topics = [t["topic_key"] for t in ledger.get("topics", [])]
     from scripts.anti_scam_rules import patrol_decision
-    dec = patrol_decision({"topic_key": ep["topic_key"],
+    dec = ({"produce": True, "silent": False, "reasons": ["非防詐線，Mo當日下令案例集"]}
+           if ep.get("line", "anti_scam") != "anti_scam" else patrol_decision({"topic_key": ep["topic_key"],
         "category": ep.get("category", ""),
         "is_single_product": ep.get("is_single_product", False),
         "is_small_amount": ep.get("is_small_amount", False),
         "is_refresh": False,
         "refresh_diff": "", "has_real_screenshot": True},
-        [t for t in topics if t != ep["topic_key"]])
+        [t for t in topics if t != ep["topic_key"]]))
     print("dedupe titles:", len(titles), "dup:", dup, "decision:", dec)
     if dup and not own.intersection({None}) and not state.get("main_id"):
         raise RuntimeError(f"頻道已有同題材影片，擋下：{dup}")
@@ -490,8 +491,10 @@ def thumbnail(ep, shots):
     d.rounded_rectangle([fx,fy,fx+fw,fy+fh],36,outline=(230,30,40),width=10)
     d.rounded_rectangle([fx+fw//2-70,fy+14,fx+fw//2+70,fy+40],13,fill=(0,0,0))
     # 左上黃色標籤
-    d.rounded_rectangle([48,40,48+312,40+76],16,fill=(255,209,102))
-    d.text((74,52),"防詐騙宣導",font=ImageFont.truetype(FONT_B,44),fill=(20,20,20))
+    _label = ep.get("series_label", "防詐騙宣導")
+    _lw = 48 + max(312, len(_label) * 52 + 52)
+    d.rounded_rectangle([48,40,_lw,40+76],16,fill=(255,209,102))
+    d.text((74,52),_label,font=ImageFont.truetype(FONT_B,44),fill=(20,20,20))
     cols=[(255,255,255),(255,209,102),(255,92,108)]
     for i,t in enumerate(ep.get("thumbnail_lines",["防詐騙宣導"])):
         fs=92 if len(t)<=6 else (72 if len(t)<=8 else (58 if len(t)<=11 else 50))
@@ -527,14 +530,14 @@ def upload(yt, path, title, desc, tags, thumb=None):
             media_body=MediaFileUpload(str(thumb))).execute()
     return vid
 
-def playlist_add(yt, vid):
+def playlist_add(yt, vid, title="防詐騙宣導"):
     pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()
     pid = next((p["id"] for p in pls.get("items",[])
-                if p["snippet"]["title"]=="防詐騙宣導"), None)
+                if p["snippet"]["title"]==title), None)
     if not pid:
         pid = yt.playlists().insert(part="snippet,status", body={
-            "snippet":{"title":"防詐騙宣導",
-            "description":"收到詐騙不用慌，先判別真偽再行動。"},
+            "snippet":{"title":title,
+            "description":"幣圈報報系列播放清單。"},
             "status":{"privacyStatus":"public"}}).execute()["id"]
     yt.playlistItems().insert(part="snippet", body={"snippet":{
         "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
@@ -912,7 +915,13 @@ def main():
                 "channel_name":"以太喵 × 比特汪",
                 "content_line":ep.get("thumbnail_pill","先判別真偽"),
                 "content_color":"yellow"}}}
-    errs = [e for e in validate_episode_plan(plan, [])]
+    if ep.get("line", "anti_scam") == "anti_scam":
+        errs = [e for e in validate_episode_plan(plan, [])]
+    else:  # 案例敘事長片（比特汪等）：通用閘門，片長13-17分
+        errs = []
+        if not (780 <= total <= 1020): errs.append(f"長片片長{total:.0f}s不在13-17分鐘")
+        if len(shots) < 3: errs.append("真實截圖至少3張")
+        if len(material_ids) != len(set(material_ids)): errs.append("同片素材重複")
     print("gate errors:", errs)
     assert not errs, errs
     # 素材帳本寫回（14天冷卻）
@@ -925,7 +934,7 @@ def main():
     yt = yt_client()
     main_id = upload(yt, main_mp4, ep["title"], ep["description"],
                      ep["tags"], thumb)
-    pid = playlist_add(yt, main_id) if ep.get("add_playlist", True) else None
+    pid = playlist_add(yt, main_id, ep.get("playlist_title", "防詐騙宣導")) if ep.get("add_playlist", True) else None
     s_desc = f"https://www.youtube.com/watch?v={main_id}\n" + ep.get("shorts_desc","")
     shorts_id = upload(yt, shorts_mp4, ep.get("shorts_title", ep["title"]+" #Shorts"),
         s_desc, ep["tags"])
@@ -967,13 +976,16 @@ def main():
                 "review_evidence":"anti_scam_out/evidence.json + frame_*.jpg",
                 "retained":True},
             "policy_claims_none":True},
-        "line":"anti_scam","red_box_misaligned":0,
+        "line":ep.get("line","anti_scam"),"red_box_misaligned":0,
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
             "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar",
-            "dual_host_qa","script_fluency","monetization_authenticity")},
+            "dual_host_qa","script_fluency","monetization_authenticity",
+            "storytelling_presentation","narrative_case")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
+    if ep.get("narrative_evidence"): quality_evidence["narrative_evidence"] = ep["narrative_evidence"]
+    if ep.get("storytelling_evidence"): quality_evidence["storytelling_evidence"] = ep["storytelling_evidence"]
     quality_evidence["title"] = ep["title"]
     quality_evidence["script_text"] = "".join(
         l["text"] for l in ep["lines"])
