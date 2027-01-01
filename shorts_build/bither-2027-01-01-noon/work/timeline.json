@@ -1,0 +1,419 @@
+[
+  {
+    "asset": null,
+    "display": "錢包停運，幣不會跟著消失；但繼續用沒人修的軟體，才是真正的風險。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s1",
+    "panel": {
+      "left": {
+        "heading": "停運",
+        "main": "軟體退休",
+        "metric_text": "沒人再修漏洞",
+        "quote": "「工具先下班」"
+      },
+      "right": {
+        "heading": "幣還在",
+        "main": "私鑰你保管",
+        "metric_text": "所有權不變",
+        "quote": "「幣不會消失」",
+        "countup_value": 1,
+        "countup_decimals": 0,
+        "countup_prefix": "今天第",
+        "countup_suffix": "天停運"
+      }
+    },
+    "sfx": "whoosh",
+    "speaker": "cat",
+    "tts": "錢包停運，幣不會跟著消失；但繼續用沒人修的軟體，才是真正的風險。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s1.wav",
+    "voice_dur": 5.228875,
+    "start": 0.0,
+    "shot_dur": 5.368875,
+    "group_start": 0.0,
+    "group_dur": 11.618041666666667
+  },
+  {
+    "asset": null,
+    "display": "十二月三十一日，比太錢包宣布，一月一日，也就是今天，停止營運和安全維護。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s2",
+    "panel": {
+      "left": {
+        "heading": "宣布",
+        "main": "12月31日公告",
+        "metric_text": "團隊公開說明",
+        "quote": "「是時候說再見了」"
+      },
+      "right": {
+        "countup_decimals": 0,
+        "countup_prefix": "公告後",
+        "countup_suffix": "天停運",
+        "countup_value": 1,
+        "heading": "停運",
+        "main": "1月1日生效",
+        "metric_text": "就是今天",
+        "quote": "「停止安全維護」"
+      }
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "十二月三十一日，比太錢包宣布，一月一日，也就是今天，停止營運和安全維護。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s2.wav",
+    "voice_dur": 6.109166666666667,
+    "start": 5.368875,
+    "shot_dur": 6.2491666666666665,
+    "group_start": 0.0,
+    "group_dur": 11.618041666666667
+  },
+  {
+    "asset": null,
+    "display": "做了十二年、還被列進推薦名單的錢包，就這樣收攤，公告只提前一天。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s3",
+    "panel": {
+      "badge_text": "十二年老錢包，一天就停",
+      "bars": [
+        {
+          "bar_fraction": 0.92,
+          "decimals": 0,
+          "label": "營運年數",
+          "prefix": "",
+          "suffix": " 年",
+          "value": 12
+        },
+        {
+          "bar_fraction": 0.12,
+          "decimals": 0,
+          "label": "公告到停運",
+          "prefix": "",
+          "suffix": " 天",
+          "value": 1
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "做了十二年、還被列進推薦名單的錢包，就這樣收攤，公告只提前一天。",
+    "visual": "etf_bars",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s3.wav",
+    "voice_dur": 5.3021666666666665,
+    "start": 11.618041666666667,
+    "shot_dur": 5.442166666666666,
+    "group_start": 11.618041666666667,
+    "group_dur": 5.442166666666666
+  },
+  {
+    "asset": "assets/photos_collected/circuit.jpg",
+    "display": "原因一：比特幣全節點二零一九年起預設不再提供輕錢包同步資料，越來越難同步到最新區塊。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s4",
+    "panel": {
+      "badge_text": "同步越來越難",
+      "top": {
+        "label": "2019年全節點改預設",
+        "value_text": "輕錢包拿不到資料",
+        "bar_fraction": 0.9
+      },
+      "bottom": {
+        "label": "到今天已過（年）",
+        "from_value": 0,
+        "to_value": 8,
+        "unit": " 年",
+        "bar_fraction": 0.65
+      },
+      "footnote": "同步不到最新區塊，錢包就半殘"
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "原因一：比特幣全節點二零一九年起預設不再提供輕錢包同步資料，越來越難同步到最新區塊。",
+    "visual": "alpenglow_speed",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s4.wav",
+    "voice_dur": 6.423479166666667,
+    "start": 17.060208333333332,
+    "shot_dur": 6.563479166666666,
+    "group_start": 17.060208333333332,
+    "group_dur": 6.563479166666666
+  },
+  {
+    "asset": null,
+    "display": "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s5",
+    "panel": {
+      "left": {
+        "heading": "AI時代",
+        "main": "漏洞找得更快",
+        "metric_text": "安全成本上升",
+        "quote": "「風險越來越複雜」"
+      },
+      "right": {
+        "heading": "非營利團隊",
+        "main": "錢和人都不夠",
+        "metric_text": "免費維護到極限",
+        "quote": "「只能說再見」",
+        "countup_value": 12,
+        "countup_decimals": 0,
+        "countup_prefix": "免費撐了",
+        "countup_suffix": "年"
+      }
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s5.wav",
+    "voice_dur": 10.101375,
+    "start": 23.6236875,
+    "shot_dur": 10.241375,
+    "group_start": 23.6236875,
+    "group_dur": 10.241375
+  },
+  {
+    "asset": null,
+    "display": "好消息是，已安裝的還能用，私鑰在你手上，鏈上比特幣的所有權不變。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s6",
+    "panel": {
+      "heading": "好消息",
+      "items": [
+        {
+          "tag": "已安裝",
+          "desc": "暫時還能用"
+        },
+        {
+          "tag": "私鑰",
+          "desc": "在你自己手上"
+        },
+        {
+          "tag": "所有權",
+          "desc": "鏈上紀錄不變"
+        }
+      ]
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "好消息是，已安裝的還能用，私鑰在你手上，鏈上比特幣的所有權不變。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s6.wav",
+    "voice_dur": 5.273666666666666,
+    "start": 33.8650625,
+    "shot_dur": 5.413666666666666,
+    "group_start": 33.8650625,
+    "group_dur": 5.413666666666666
+  },
+  {
+    "asset": "assets/photos_collected/dev.jpg",
+    "display": "但別因為還能開就拖：漏洞沒人修、官方下載下架、以後可能連節點都連不上。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s7",
+    "panel": {
+      "heading": "拖著不搬的代價",
+      "items": [
+        {
+          "num": "01",
+          "sub": "新風險自己扛",
+          "title": "漏洞沒人修"
+        },
+        {
+          "num": "02",
+          "sub": "官方管道移除",
+          "title": "下載已下架"
+        },
+        {
+          "num": "03",
+          "sub": "可能連不上節點",
+          "title": "同步更困難"
+        },
+        {
+          "num": "04",
+          "sub": "趁亂找上門",
+          "title": "假遷移詐騙"
+        }
+      ]
+    },
+    "sfx": "warn",
+    "speaker": "cat",
+    "tts": "但別因為還能開就拖：漏洞沒人修、官方下載下架、以後可能連節點都連不上。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s7.wav",
+    "voice_dur": 5.905625,
+    "start": 39.278729166666665,
+    "shot_dur": 6.045624999999999,
+    "group_start": 39.278729166666665,
+    "group_dur": 12.612416666666665
+  },
+  {
+    "asset": "assets/photos_collected/bridge.jpg",
+    "display": "遷移這樣做：先備份並驗證助記詞，再選可靠錢包小額測試，確認到帳前別刪舊錢包。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s8",
+    "panel": {
+      "heading": "安全遷移四步",
+      "items": [
+        {
+          "num": "01",
+          "sub": "私鑰助記詞先確認",
+          "title": "備份驗證"
+        },
+        {
+          "num": "02",
+          "sub": "自己查官方管道",
+          "title": "選新錢包"
+        },
+        {
+          "num": "03",
+          "sub": "先轉一點試水溫",
+          "title": "小額測試"
+        },
+        {
+          "num": "04",
+          "sub": "到帳前保留舊錢包",
+          "title": "確認再刪舊"
+        }
+      ]
+    },
+    "sfx": "whoosh",
+    "speaker": "cat",
+    "tts": "遷移這樣做：先備份並驗證助記詞，再選可靠錢包小額測試，確認到帳前別刪舊錢包。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s8.wav",
+    "voice_dur": 6.4267916666666665,
+    "start": 45.324354166666666,
+    "shot_dur": 6.566791666666666,
+    "group_start": 39.278729166666665,
+    "group_dur": 12.612416666666665
+  },
+  {
+    "asset": null,
+    "display": "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s9",
+    "panel": {
+      "heading": "詐騙紅線",
+      "items": [
+        {
+          "desc": "一定是詐騙",
+          "tag": "要私鑰"
+        },
+        {
+          "desc": "一定是詐騙",
+          "tag": "要助記詞"
+        },
+        {
+          "desc": "叫你打幣就封鎖",
+          "tag": "指定地址"
+        }
+      ]
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s9.wav",
+    "voice_dur": 8.627104166666667,
+    "start": 51.89114583333333,
+    "shot_dur": 8.767104166666666,
+    "group_start": 51.89114583333333,
+    "group_dur": 8.767104166666666
+  },
+  {
+    "asset": null,
+    "display": "記住：錢包只是工具，私鑰才是鑰匙；工具退休沒關係，鑰匙弄丟才要命。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s10",
+    "panel": {
+      "left": {
+        "heading": "工具",
+        "main": "錢包軟體",
+        "metric_text": "可以換一個",
+        "quote": "「退休沒關係」"
+      },
+      "right": {
+        "countup_decimals": 0,
+        "countup_prefix": "備份只要",
+        "countup_suffix": "份對的",
+        "countup_value": 1,
+        "heading": "鑰匙",
+        "main": "私鑰助記詞",
+        "metric_text": "弄丟就找不回",
+        "quote": "「這才是要命的」"
+      }
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "記住：錢包只是工具，私鑰才是鑰匙；工具退休沒關係，鑰匙弄丟才要命。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s10.wav",
+    "voice_dur": 5.938395833333334,
+    "start": 60.658249999999995,
+    "shot_dur": 6.078395833333333,
+    "group_start": 60.658249999999995,
+    "group_dur": 6.078395833333333
+  },
+  {
+    "asset": null,
+    "display": "你用的錢包也一樣：先確認備份真的能還原，別等停運公告出來才手忙腳亂。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s11",
+    "panel": {
+      "heading": "今天就能檢查",
+      "items": [
+        {
+          "desc": "真的能還原嗎",
+          "tag": "備份"
+        },
+        {
+          "desc": "還有人維護嗎",
+          "tag": "軟體"
+        },
+        {
+          "desc": "是官方管道嗎",
+          "tag": "下載"
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "你用的錢包也一樣：先確認備份真的能還原，別等停運公告出來才手忙腳亂。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s11.wav",
+    "voice_dur": 5.474354166666667,
+    "start": 66.73664583333333,
+    "shot_dur": 5.614354166666667,
+    "group_start": 66.73664583333333,
+    "group_dur": 5.614354166666667
+  },
+  {
+    "asset": "assets/thumb_expressions/point.jpg",
+    "display": "你還在用哪個錢包？留言點題，訂閱跟上每天兩則加週一週報！",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s12",
+    "panel": {
+      "cta_text": "留言點題＋訂閱，晚上還有一則"
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "你還在用哪個錢包？留言點題，訂閱跟上每天兩則加週一週報！",
+    "visual": "cta_ep02",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/bither-2027-01-01-noon/work/tts/s12.wav",
+    "voice_dur": 5.016708333333334,
+    "start": 72.351,
+    "shot_dur": 5.1567083333333334,
+    "group_start": 72.351,
+    "group_dur": 5.1567083333333334
+  }
+]

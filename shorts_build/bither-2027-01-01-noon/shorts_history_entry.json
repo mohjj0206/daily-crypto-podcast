@@ -1,0 +1,36 @@
+{
+  "label": "bither-2027-01-01-noon",
+  "title": "錢包今天停運，你的BTC會消失嗎？",
+  "visuals": [
+    "paradox_split",
+    "paradox_split",
+    "etf_bars",
+    "alpenglow_speed",
+    "paradox_split",
+    "doubt_card",
+    "risks_panel",
+    "risks_panel",
+    "doubt_card",
+    "paradox_split",
+    "doubt_card",
+    "cta_ep02"
+  ],
+  "sfx": [
+    "whoosh",
+    "impact",
+    "tick",
+    "chime",
+    "impact",
+    "ding",
+    "warn",
+    "whoosh",
+    "impact",
+    "chime",
+    "tick",
+    "ding"
+  ],
+  "gag_texts": [
+    "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+    "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。"
+  ]
+}

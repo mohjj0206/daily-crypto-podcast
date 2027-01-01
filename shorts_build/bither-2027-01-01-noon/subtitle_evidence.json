@@ -1,0 +1,287 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 77.5,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "錢包停運，幣不會跟著消失；但繼續用沒人修的軟體，才是真正的風險。",
+      "subtitle_text": "錢包停運，幣不會跟著消失；但繼續用沒人修的軟體，才是真正的風險。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 5.368875,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s2",
+      "narration_text": "十二月三十一日，比太錢包宣布，一月一日，也就是今天，停止營運和安全維護。",
+      "subtitle_text": "十二月三十一日，比太錢包宣布，一月一日，也就是今天，停止營運和安全維護。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 5.368875,
+      "end_seconds": 11.618041666666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s3",
+      "narration_text": "做了十二年、還被列進推薦名單的錢包，就這樣收攤，公告只提前一天。",
+      "subtitle_text": "做了十二年、還被列進推薦名單的錢包，就這樣收攤，公告只提前一天。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 11.618041666666667,
+      "end_seconds": 17.060208333333332,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s4",
+      "narration_text": "原因一：比特幣全節點二零一九年起預設不再提供輕錢包同步資料，越來越難同步到最新區塊。",
+      "subtitle_text": "原因一：比特幣全節點二零一九年起預設不再提供輕錢包同步資料，越來越難同步到最新區塊。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 17.060208333333332,
+      "end_seconds": 23.6236875,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s5",
+      "narration_text": "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+      "subtitle_text": "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 23.6236875,
+      "end_seconds": 33.8650625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s6",
+      "narration_text": "好消息是，已安裝的還能用，私鑰在你手上，鏈上比特幣的所有權不變。",
+      "subtitle_text": "好消息是，已安裝的還能用，私鑰在你手上，鏈上比特幣的所有權不變。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 33.8650625,
+      "end_seconds": 39.278729166666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s7",
+      "narration_text": "但別因為還能開就拖：漏洞沒人修、官方下載下架、以後可能連節點都連不上。",
+      "subtitle_text": "但別因為還能開就拖：漏洞沒人修、官方下載下架、以後可能連節點都連不上。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 39.278729166666665,
+      "end_seconds": 45.324354166666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s8",
+      "narration_text": "遷移這樣做：先備份並驗證助記詞，再選可靠錢包小額測試，確認到帳前別刪舊錢包。",
+      "subtitle_text": "遷移這樣做：先備份並驗證助記詞，再選可靠錢包小額測試，確認到帳前別刪舊錢包。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 45.324354166666666,
+      "end_seconds": 51.89114583333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s9",
+      "narration_text": "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。",
+      "subtitle_text": "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 51.89114583333333,
+      "end_seconds": 60.658249999999995,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s10",
+      "narration_text": "記住：錢包只是工具，私鑰才是鑰匙；工具退休沒關係，鑰匙弄丟才要命。",
+      "subtitle_text": "記住：錢包只是工具，私鑰才是鑰匙；工具退休沒關係，鑰匙弄丟才要命。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 60.658249999999995,
+      "end_seconds": 66.73664583333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s11",
+      "narration_text": "你用的錢包也一樣：先確認備份真的能還原，別等停運公告出來才手忙腳亂。",
+      "subtitle_text": "你用的錢包也一樣：先確認備份真的能還原，別等停運公告出來才手忙腳亂。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 66.73664583333333,
+      "end_seconds": 72.351,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s12",
+      "narration_text": "你還在用哪個錢包？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你還在用哪個錢包？留言點題，訂閱跟上每天兩則加週一週報！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 72.351,
+      "end_seconds": 77.50770833333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 55,
+      "frame": "frames/t0055.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 65,
+      "frame": "frames/t0065.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 75,
+      "frame": "frames/t0075.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
