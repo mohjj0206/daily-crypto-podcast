@@ -1,0 +1,158 @@
+{
+  "pack": "vtuber_v3",
+  "characters": [
+    "以太喵",
+    "比特汪"
+  ],
+  "source_references": [
+    "assets/channel_character_assets/cat_single.png",
+    "assets/channel_character_assets/dog_single.png"
+  ],
+  "fps": 30,
+  "router": "video_engine_v2/vtuber_emotion_router.py",
+  "clips": [
+    {
+      "file": "meow_v3_listen_nod.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 4.867,
+      "frames": 146,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 1348745,
+      "sha256": "809b298c2f21af7885ca90932eeb86fd2eb56cb13785016a630b66a40b250d60",
+      "note": "以太喵 listening nod, regenerated so eyes stay more alert; forward loop"
+    },
+    {
+      "file": "meow_v3_talk_excited.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 5.7,
+      "frames": 171,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 2683835,
+      "sha256": "5be33870cffbae81610c38c2c44171a96441f210dcd2bc1f9aaea2a88af4701f",
+      "note": "以太喵 excited talking; on-model; forward loop, start/end close"
+    },
+    {
+      "file": "meow_v3_talk_serious_warning.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 5.967,
+      "frames": 179,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 1729234,
+      "sha256": "5e001fe01b340e572e61af43d48a8374a748ccc6c15da7f770af512825b7d6b7",
+      "note": "以太喵 serious warning talking; on-model; forward loop"
+    },
+    {
+      "file": "meow_v3_talk_shocked_roast.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 11.333,
+      "frames": 340,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 4792057,
+      "sha256": "9b75b37442d917ce9452a6acb1045ae49bdefdadabb62e9e72611d401944e588",
+      "note": "以太喵 shocked roast talking; on-model; ping-pong loop closure because end pose differed"
+    },
+    {
+      "file": "meow_v3_talk_warm_cta.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 10.433,
+      "frames": 313,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 3579367,
+      "sha256": "206b80a2bc59ceb437d7c1e51df5ee961e231efa0cda3b504c730d8ecc5be08c",
+      "note": "以太喵 warm CTA talking; on-model; ping-pong loop closure"
+    },
+    {
+      "file": "vtuber_v3_showcase.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 89.467,
+      "frames": 2684,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 32065535,
+      "sha256": "c2dc7e975ac08643befc5d555103efdc282a3319898abbc81f00cabae8167c22",
+      "note": "Labeled 30fps showcase reel of all 10 v3 clips"
+    },
+    {
+      "file": "woof_v3_listen_nod.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 11.1,
+      "frames": 333,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 4113559,
+      "sha256": "c1bcb90bb7035cef6f51fa644a98eed8cd168b084c928811a41771c1fd2143a2",
+      "note": "比特汪 listening nod; trimmed opening open-mouth; ping-pong loop closure"
+    },
+    {
+      "file": "woof_v3_talk_cheerful_laugh.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 11.933,
+      "frames": 358,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 4576086,
+      "sha256": "cedfdc32b87a43b10f9ba7fa03f69ae59c4e2c9dc95e5e423594082eeec471b9",
+      "note": "比特汪 cheerful laugh; on-model; ping-pong loop closure"
+    },
+    {
+      "file": "woof_v3_talk_confident.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 11.933,
+      "frames": 358,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 5319669,
+      "sha256": "aa8a9f8d68cc11e1b897744b41e4196794bba125e7cfdfe60225f5199f861a57",
+      "note": "比特汪 confident talking; on-model; ping-pong loop closure"
+    },
+    {
+      "file": "woof_v3_talk_serious_analysis.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 11.333,
+      "frames": 340,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 3969476,
+      "sha256": "7ed5a4d0d6f4113fdaeefdb5245455335a1e3ded74d5c56a03db4f7ee3c14f80",
+      "note": "比特汪 serious analysis; on-model; ping-pong loop closure"
+    },
+    {
+      "file": "woof_v3_talk_shocked_drama.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": "30/1",
+      "avg_fps": "30/1",
+      "duration_s": 4.867,
+      "frames": 146,
+      "pix_fmt": "yuv420p",
+      "size_bytes": 2728849,
+      "sha256": "266600c3f7ab45a3d87a5c414c97f3406a120ba2c1d4f5d19bfc946d4c2916a7",
+      "note": "比特汪 shocked drama, regenerated to stay on-model; forward loop"
+    }
+  ]
+}
