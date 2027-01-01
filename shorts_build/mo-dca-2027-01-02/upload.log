@@ -1,0 +1,6 @@
+[Freshness Gate] 載體分支落後 main（不公開放行，公開前先合併 main）：production_branch_stale:生產載體 HEAD 落後 main 1 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
+引流 Shorts 已上傳，YouTube 仍在處理：IEEQ6uygSrM uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：IEEQ6uygSrM uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：IEEQ6uygSrM uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: IEEQ6uygSrM
+https://youtube.com/shorts/IEEQ6uygSrM
