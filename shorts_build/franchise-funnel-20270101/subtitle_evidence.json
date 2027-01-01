@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 61.79,
+  "duration_seconds": 60.49,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
-      "subtitle_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
+      "narration_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
+      "subtitle_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 9.634104166666667,
-      "end_seconds": 18.517916666666665,
+      "end_seconds": 17.808354166666668,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -61,8 +61,8 @@
       "subtitle_text": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 18.517916666666665,
-      "end_seconds": 25.43908333333333,
+      "start_seconds": 17.808354166666668,
+      "end_seconds": 24.729520833333332,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。",
-      "subtitle_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。",
+      "narration_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。",
+      "subtitle_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 25.43908333333333,
-      "end_seconds": 34.935062499999994,
+      "start_seconds": 24.729520833333332,
+      "end_seconds": 33.64125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -95,8 +95,8 @@
       "subtitle_text": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 34.935062499999994,
-      "end_seconds": 42.55291666666666,
+      "start_seconds": 33.64125,
+      "end_seconds": 41.25910416666667,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -112,8 +112,8 @@
       "subtitle_text": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 42.55291666666666,
-      "end_seconds": 50.50491666666666,
+      "start_seconds": 41.25910416666667,
+      "end_seconds": 49.211104166666665,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -129,8 +129,8 @@
       "subtitle_text": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 50.50491666666666,
-      "end_seconds": 55.022520833333324,
+      "start_seconds": 49.211104166666665,
+      "end_seconds": 53.72870833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -146,8 +146,8 @@
       "subtitle_text": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 55.022520833333324,
-      "end_seconds": 61.78868749999999,
+      "start_seconds": 53.72870833333333,
+      "end_seconds": 60.49487499999999,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,

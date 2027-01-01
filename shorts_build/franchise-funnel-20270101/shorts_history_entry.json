@@ -3,9 +3,9 @@
   "title": "加盟販賣機，首月營收只剩三位數？",
   "visuals": [
     "paradox_split",
-    "doubt_card",
-    "paradox_split",
     "risks_panel",
+    "paradox_split",
+    "doubt_card",
     "doubt_card",
     "alpenglow_speed",
     "paradox_split",
@@ -13,18 +13,18 @@
     "cta_ep02"
   ],
   "sfx": [
+    "warn",
+    "tick",
     "impact",
+    "warn",
     "whoosh",
-    "warn",
+    "whoosh",
     "impact",
-    "tick",
-    "tick",
-    "warn",
-    "chime",
-    "ding"
+    "ding",
+    "chime"
   ],
   "gag_texts": [
-    "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
-    "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。"
+    "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
+    "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。"
   ]
 }

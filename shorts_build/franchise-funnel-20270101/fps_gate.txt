@@ -4,14 +4,14 @@
   "fps": 30.0,
   "required_fps": 30,
   "fps_ok": true,
-  "static_frame_ratio": 0.3611,
-  "static_frames": 668,
-  "diff_frames": 1850,
+  "static_frame_ratio": 0.364,
+  "static_frames": 660,
+  "diff_frames": 1813,
   "static_ratio_max": 0.25,
   "static_diff_threshold": 0.05,
   "reference_static_ratio": 0.17,
   "reasons": [
-    "靜止幀比例 36.1% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+    "靜止幀比例 36.4% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
   ],
   "path": "shorts_build/franchise-funnel-20270101/final.mp4"
 }

@@ -1,1 +1,142 @@
-[Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 2 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
+[Freshness Gate] checked=True behind_ok=True
+[ShortsHistory] recorded visuals=['paradox_split', 'risks_panel', 'paradox_split', 'doubt_card', 'doubt_card', 'alpenglow_speed', 'paradox_split', 'etf_bars', 'cta_ep02']
+[ShortsHistory] writeback_to_main=committed:200
+{
+  "timeline": [
+    [
+      "s1",
+      "dog",
+      "solo",
+      "paradox_split",
+      0.0,
+      4.37
+    ],
+    [
+      "s2",
+      "dog",
+      "solo",
+      "risks_panel",
+      4.37,
+      5.27
+    ],
+    [
+      "s3",
+      "dog",
+      "solo",
+      "paradox_split",
+      9.63,
+      8.17
+    ],
+    [
+      "s4",
+      "dog",
+      "solo",
+      "doubt_card",
+      17.81,
+      6.92
+    ],
+    [
+      "s5",
+      "dog",
+      "solo",
+      "doubt_card",
+      24.73,
+      8.91
+    ],
+    [
+      "s5b",
+      "dog",
+      "solo",
+      "alpenglow_speed",
+      33.64,
+      7.62
+    ],
+    [
+      "s5c",
+      "dog",
+      "solo",
+      "paradox_split",
+      41.26,
+      7.95
+    ],
+    [
+      "s5d",
+      "dog",
+      "solo",
+      "etf_bars",
+      49.21,
+      4.52
+    ],
+    [
+      "s6",
+      "dog",
+      "solo",
+      "cta_ep02",
+      53.73,
+      6.77
+    ]
+  ],
+  "qa": {
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4",
+    "duration_sec": 60.49,
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "video_codec": "h264 High yuv420p",
+    "audio_codec": "aac 48000Hz 2ch",
+    "black_segments": 0,
+    "lufs": -14.0,
+    "faststart": true,
+    "duration_ok": false,
+    "lufs_ok": true,
+    "duplicate_assets": 0,
+    "template_source": "v4Rr5apHPCE",
+    "fps_ok": true,
+    "static_frame_ratio": 0.364,
+    "static_frame_ratio_max": 0.25,
+    "fps_gate_ok": false,
+    "fps_gate": {
+      "ok": false,
+      "template_source": "v4Rr5apHPCE",
+      "fps": 30.0,
+      "required_fps": 30,
+      "fps_ok": true,
+      "static_frame_ratio": 0.364,
+      "static_frames": 660,
+      "diff_frames": 1813,
+      "static_ratio_max": 0.25,
+      "static_diff_threshold": 0.05,
+      "reference_static_ratio": 0.17,
+      "reasons": [
+        "靜止幀比例 36.4% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+      ],
+      "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4"
+    },
+    "unique_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "unique_sol_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "vtuber_clips_used": [
+      "assets/vtuber_speaker_bound_clips/dog_solo_excited.mp4",
+      "assets/vtuber_speaker_bound_clips/dog_solo_analyze.mp4",
+      "assets/vtuber_speaker_bound_clips/dog_solo_warn.mp4",
+      "assets/mci30_vtuber_clips/dog_solo_deadpan_mci30.mp4",
+      "assets/vtuber_speaker_bound_clips/dog_solo_summarize.mp4"
+    ],
+    "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/subtitle_evidence.json",
+    "subtitle_gate_reasons": [
+      "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    ]
+  }
+}
