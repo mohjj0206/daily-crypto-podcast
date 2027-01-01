@@ -9,4 +9,4 @@ Traceback (most recent call last):
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 536, in validate_episode
     raise ValueError("跨集複製擋下（shorts）："
-ValueError: 跨集複製擋下（shorts）：visual+sfx 序列與近集 mo-dca-2027-01-02 逐幕相同率 visual 100%/sfx 100%（複製上一集骨架）：依本集內容重選面板順序與音效，技巧依數據形狀匹配、歷史罰分真輪替，不得整集複製；笑話梗與近集 mo-dca-2027-01-02 重複（'以太喵的水晶球早就拿去墊桌腳了' vs '以太喵的水晶球早就拿去墊桌腳了'，相似度 1.00）：同一梗不重複，換新梗扣主題；笑話梗與近集 mo-dca-2027-01-02 重複（'一次全押才真的睡不著' vs '一次全押才真的睡不著'，相似度 1.00）：同一梗不重複，換新梗扣主題
+ValueError: 跨集複製擋下（shorts）：笑話梗與近集 mo-dca-2027-01-02 重複（'以太喵的水晶球拿去當紙鎮了' vs '以太喵的水晶球早就拿去墊桌腳了'，相似度 0.71）：同一梗不重複，換新梗扣主題
