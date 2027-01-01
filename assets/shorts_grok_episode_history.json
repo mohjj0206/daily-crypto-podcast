@@ -156,5 +156,41 @@
       "爆倉不是看錯而已，是被迫在高點買回，像貓撲雷射筆，撲到只剩地板。",
       "我們的立場很簡單：現貨分批、不開槓桿，狗埋的骨頭，至少不會被系統挖走。"
     ]
+  },
+  {
+    "label": "bither-2027-01-01-noon",
+    "title": "錢包今天停運，你的BTC會消失嗎？",
+    "visuals": [
+      "doubt_card",
+      "paradox_split",
+      "etf_bars",
+      "doubt_card",
+      "doubt_card",
+      "paradox_split",
+      "risks_panel",
+      "risks_panel",
+      "doubt_card",
+      "paradox_split",
+      "doubt_card",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "impact",
+      "warn",
+      "warn",
+      "chime",
+      "impact",
+      "chime",
+      "warn",
+      "impact",
+      "chime",
+      "ding"
+    ],
+    "gag_texts": [
+      "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費門神只能退休，狗看了都搖頭。",
+      "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，要你交鑰匙的客服比狗還不可信。"
+    ]
   }
 ]
