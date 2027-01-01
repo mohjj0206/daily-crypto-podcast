@@ -753,6 +753,38 @@
   {
    "type": "material_full",
    "material": {
+    "id": "coverr-2BCJxAabQ1",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 20.4,
+    "source_page": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 4.2,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 8.41,
+      "duration_s": 3.2
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "台灣缺工也讓餐飲業主心動：一台機台不用排班、不用勞健保、不用擔心員工臨時請假，簡報聽起來全是優點。"
+    }
+   ],
+   "claim": "幕83 示意｜Coffee machine making a coffee",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
     "id": "coverr-ObxURmSSau",
     "url": "https://cdn.coverr.co/videos/coverr-shopping-for-fresh-produce/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -812,6 +844,70 @@
     }
    ],
    "claim": "幕85 示意｜Grocery store",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-lPk7SvjFBp",
+    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-his-notebook-9925/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 20.5,
+    "source_page": "https://coverr.co/videos/old-man-writing-in-his-notebook-lpk7svjfbp",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 4.27,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 8.54,
+      "duration_s": 3.27
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "設備買賣和加盟經營差在哪？買設備你自己找點位；加盟你付錢買總部的點位與營運系統，總部就要對承諾負責。"
+    }
+   ],
+   "claim": "幕86 示意｜Old man writing in his notebook",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-nlV0jqNhcd",
+    "url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-at-a-coffee-shop-3323/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 15.5,
+    "source_page": "https://coverr.co/videos/writing-in-a-notebook-at-a-coffee-shop-nlv0jqnhcd",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 4.07,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 8.14,
+      "duration_s": 3.07
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "本案爭議核心正是這裡：加盟主以為買的是大廠點位與被動收入，後來發現點位、落機、抽成都要重新談。"
+    }
+   ],
+   "claim": "幕87 示意｜Writing in a notebook at a coffee shop",
    "flame": null
   },
   {
@@ -1009,12 +1105,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-lPk7SvjFBp",
-    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-his-notebook-9925/1080p.mp4",
+    "id": "coverr-UHVKf9ylPS",
+    "url": "https://cdn.coverr.co/videos/coverr-female-student-writing-out-notes-4305/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 20.5,
-    "source_page": "https://coverr.co/videos/old-man-writing-in-his-notebook-lpk7svjfbp",
+    "duration_sec": 22.4,
+    "source_page": "https://coverr.co/videos/female-student-writing-out-notes-uhvkf9ylps",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1035,18 +1131,18 @@
      "narration": "公司開始推託、談低利分期和解。他找律師、約定調解，仍遲遲未拿到錢，強制執行也查不到可給付財產。"
     }
    ],
-   "claim": "幕30 示意｜Old man writing in his notebook",
+   "claim": "幕30 示意｜Female student writing out notes",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-nlV0jqNhcd",
-    "url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-at-a-coffee-shop-3323/1080p.mp4",
+    "id": "coverr-8TROhY7ogm",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-a-notebook-2268/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 15.5,
-    "source_page": "https://coverr.co/videos/writing-in-a-notebook-at-a-coffee-shop-nlv0jqnhcd",
+    "duration_sec": 26.5,
+    "source_page": "https://coverr.co/videos/girl-writing-in-a-notebook-8trohy7ogm",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1067,7 +1163,7 @@
      "narration": "這說明一件殘酷的事：合約寫得再清楚，對方沒財產時，勝訴和拿回錢是兩回事。簽約前查履約能力，比事後打官司重要。"
     }
    ],
-   "claim": "幕31 示意｜Writing in a notebook at a coffee shop",
+   "claim": "幕31 示意｜Girl writing in a notebook",
    "flame": null
   },
   {
@@ -1167,46 +1263,24 @@
    "flame": "173元 vs 倒貼5000元"
   },
   {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-kHbvfXNZ4Y",
-    "url": "https://cdn.coverr.co/videos/coverr-cashier-talking-on-the-phone-1404/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 15.3,
-    "source_page": "https://coverr.co/videos/cashier-talking-on-the-phone-khbvfxnz4y",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.92
-     },
-     {
-      "start_s": 4.92,
-      "duration_s": 3.92
-     },
-     {
-      "start_s": 9.84,
-      "duration_s": 3.92
-     }
-    ]
-   },
+   "type": "host_full",
+   "host": "warn",
    "chunks": [
     {
      "narration": "173元是什麼概念？就算毛利全算你的，也Cover不了5000元固定支出。賣得越久，洞越大，這不是被動收入，是被動扣款。"
     }
    ],
-   "claim": "幕35 示意｜Cashier talking on the phone",
-   "flame": null
+   "claim": "主持幕35"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-UHVKf9ylPS",
-    "url": "https://cdn.coverr.co/videos/coverr-female-student-writing-out-notes-4305/1080p.mp4",
+    "id": "coverr-4AjHAemlBx",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-her-notebook-3177/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 22.4,
-    "source_page": "https://coverr.co/videos/female-student-writing-out-notes-uhvkf9ylps",
+    "duration_sec": 25.0,
+    "source_page": "https://coverr.co/videos/girl-writing-in-her-notebook-4ajhaemlbx",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1227,7 +1301,7 @@
      "narration": "2024年6月他提出退場，公司開出85萬元機台6折回收，重新簽解約合約。6折聽起來止血，實際是51萬元分期還。"
     }
    ],
-   "claim": "幕36 示意｜Female student writing out notes",
+   "claim": "幕36 示意｜Girl writing in her notebook",
    "flame": null
   },
   {
@@ -1265,12 +1339,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-8TROhY7ogm",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-a-notebook-2268/1080p.mp4",
+    "id": "coverr-K6u76TfhS0",
+    "url": "https://cdn.coverr.co/videos/coverr-teenager-writing-in-a-notebook-1062/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 26.5,
-    "source_page": "https://coverr.co/videos/girl-writing-in-a-notebook-8trohy7ogm",
+    "duration_sec": 20.9,
+    "source_page": "https://coverr.co/videos/teenager-writing-in-a-notebook-k6u76tfhs0",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1291,18 +1365,18 @@
      "narration": "代理41名加盟主的陳泳儐律師說，模式分兩階段：先以科技大廠與熱門場域吸引加盟，再以各種理由拖延落機。"
     }
    ],
-   "claim": "幕38 示意｜Girl writing in a notebook",
+   "claim": "幕38 示意｜Teenager writing in a notebook",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-4AjHAemlBx",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-her-notebook-3177/1080p.mp4",
+    "id": "coverr-76LTQwzDof",
+    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-makes-notes-in-a-notebook-9894/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 25.0,
-    "source_page": "https://coverr.co/videos/girl-writing-in-her-notebook-4ajhaemlbx",
+    "duration_sec": 12.6,
+    "source_page": "https://coverr.co/videos/a-businessman-makes-notes-in-a-notebook-76ltqwzdof",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1323,18 +1397,18 @@
      "narration": "律師還指控，有多個加盟主收到的落機照片是同一張，形成一機多賣。這是律師指控，我們標明身分，不把它講成法院定讞。"
     }
    ],
-   "claim": "幕39 示意｜Girl writing in her notebook",
+   "claim": "幕39 示意｜A businessman makes notes in a notebook",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-K6u76TfhS0",
-    "url": "https://cdn.coverr.co/videos/coverr-teenager-writing-in-a-notebook-1062/1080p.mp4",
+    "id": "coverr-ouGqyXftBS",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sitting-down-at-her-desk-in-her-home-office-6752/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 20.9,
-    "source_page": "https://coverr.co/videos/teenager-writing-in-a-notebook-k6u76tfhs0",
+    "duration_sec": 22.6,
+    "source_page": "https://coverr.co/videos/woman-sitting-down-at-her-desk-in-her-home-office-ougqyxftbs",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1355,7 +1429,7 @@
      "narration": "律師說落機時不提供機台編號，多數場域又禁止加盟主勘驗，無法查證機台歸屬與後台報表真實性。"
     }
    ],
-   "claim": "幕40 示意｜Teenager writing in a notebook",
+   "claim": "幕40 示意｜Woman sitting down at her desk in her home office",
    "flame": null
   },
   {
@@ -1403,12 +1477,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-76LTQwzDof",
-    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-makes-notes-in-a-notebook-9894/1080p.mp4",
+    "id": "coverr-ogmTinjXwx",
+    "url": "https://cdn.coverr.co/videos/coverr-elderly-man-writing-in-a-notebook-2757/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.6,
-    "source_page": "https://coverr.co/videos/a-businessman-makes-notes-in-a-notebook-76ltqwzdof",
+    "duration_sec": 21.4,
+    "source_page": "https://coverr.co/videos/elderly-man-writing-in-a-notebook-ogmtinjxwx",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1429,18 +1503,18 @@
      "narration": "法院這邊已有具體結果。謝佩珊2023年7月簽約付85萬元，承諾90日內選位落機，卻遲未交付。"
     }
    ],
-   "claim": "幕43 示意｜A businessman makes notes in a notebook",
+   "claim": "幕43 示意｜Elderly man writing in a notebook",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ouGqyXftBS",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-sitting-down-at-her-desk-in-her-home-office-6752/1080p.mp4",
+    "id": "coverr-JUJkfmMbxj",
+    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-a-notebook-8741/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 22.6,
-    "source_page": "https://coverr.co/videos/woman-sitting-down-at-her-desk-in-her-home-office-ougqyxftbs",
+    "duration_sec": 25.2,
+    "source_page": "https://coverr.co/videos/old-man-writing-in-a-notebook-jujkfmmbxj",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1461,7 +1535,7 @@
      "narration": "高等法院判決公司應給付85萬元，另給付律師費176500元。名字、金額、理由都寫在公開判決裡。"
     }
    ],
-   "claim": "幕44 示意｜Woman sitting down at her desk in her home office",
+   "claim": "幕44 示意｜Old man writing in a notebook",
    "flame": null
   },
   {
@@ -1499,12 +1573,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ogmTinjXwx",
-    "url": "https://cdn.coverr.co/videos/coverr-elderly-man-writing-in-a-notebook-2757/1080p.mp4",
+    "id": "coverr-M3cBT4knYS",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-taking-notes-during-a-video-call-5039/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 21.4,
-    "source_page": "https://coverr.co/videos/elderly-man-writing-in-a-notebook-ogmtinjxwx",
+    "duration_sec": 26.0,
+    "source_page": "https://coverr.co/videos/woman-taking-notes-during-a-video-call-m3cbt4knys",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1525,7 +1599,7 @@
      "narration": "兩份判決共同訊息很一致：加盟金先收，落機義務沒完成，就要返還。法院看的是契約履行，不是舞台簡報。"
     }
    ],
-   "claim": "幕46 示意｜Elderly man writing in a notebook",
+   "claim": "幕46 示意｜Woman taking notes during a video call",
    "flame": null
   },
   {
@@ -1573,12 +1647,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-JUJkfmMbxj",
-    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-a-notebook-8741/1080p.mp4",
+    "id": "coverr-F0GELqO5Dl",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-taking-notes-during-a-video-call-6093/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 25.2,
-    "source_page": "https://coverr.co/videos/old-man-writing-in-a-notebook-jujkfmmbxj",
+    "duration_sec": 24.6,
+    "source_page": "https://coverr.co/videos/girl-taking-notes-during-a-video-call-f0gelqo5dl",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1599,18 +1673,18 @@
      "narration": "公平會7項資訊不是形式：營運前費用決定你借多少，營運期間費用決定你每月剩多少，終止條件決定你怎麼退。"
     }
    ],
-   "claim": "幕89 示意｜Old man writing in a notebook",
+   "claim": "幕89 示意｜Girl taking notes during a video call",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-Gi7BYNkUIg",
-    "url": "https://cdn.coverr.co/videos/coverr-british-coins-in-a-pile-5302/1080p.mp4",
+    "id": "coverr-kHbvfXNZ4Y",
+    "url": "https://cdn.coverr.co/videos/coverr-cashier-talking-on-the-phone-1404/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.6,
-    "source_page": "https://coverr.co/videos/pile-of-british-coins-gi7bynkuig",
+    "duration_sec": 15.3,
+    "source_page": "https://coverr.co/videos/cashier-talking-on-the-phone-khbvfxnz4y",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1631,18 +1705,18 @@
      "narration": "抽成基數尤其要問：抽營業額還是毛利？場域抽成、商品進貨、維護費是否重複收？每一層都吃掉淨利。"
     }
    ],
-   "claim": "幕90 示意｜Pile of British coins",
+   "claim": "幕90 示意｜Cashier talking on the phone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-qTf9lwl5Ni",
-    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/1080p.mp4",
+    "id": "coverr-Gi7BYNkUIg",
+    "url": "https://cdn.coverr.co/videos/coverr-british-coins-in-a-pile-5302/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 17.7,
-    "source_page": "https://coverr.co/videos/extreme-close-up-of-coins-falling-qtf9lwl5ni",
+    "duration_sec": 13.6,
+    "source_page": "https://coverr.co/videos/pile-of-british-coins-gi7bynkuig",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1663,18 +1737,50 @@
      "narration": "舉例月營業額10萬元，商品成本4萬元，場域抽1萬元，維護與租金1萬元，剩下4萬元還沒算電費與折舊。"
     }
    ],
-   "claim": "幕91 示意｜Extreme close-up of coins falling",
+   "claim": "幕91 示意｜Pile of British coins",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-SUwxqtNGu9",
-    "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-money-illuminated-in-studio-lighting-9527/1080p.mp4",
+    "id": "coverr-yfx3brH85t",
+    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.7,
-    "source_page": "https://coverr.co/videos/a-heap-of-old-coins-illuminated-by-studio-lighting-suwxqtngu9",
+    "duration_sec": 24.4,
+    "source_page": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 3.88,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 7.75,
+      "duration_s": 2.88
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "若招商只講營業額不講淨利，就像只講機台會亮燈，不講裡面有沒有貨。亮燈不是生意，結帳才是。"
+    }
+   ],
+   "claim": "幕92 示意｜Store assistant wiping surfaces",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-qTf9lwl5Ni",
+    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 17.7,
+    "source_page": "https://coverr.co/videos/extreme-close-up-of-coins-falling-qtf9lwl5ni",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1695,18 +1801,18 @@
      "narration": "現在把帳走一遍。加盟金85萬元，這是入場券，還沒算信貸利息、商品進貨、場域抽成、租金、電費與維護費。"
     }
    ],
-   "claim": "幕48 示意｜A heap of old coins illuminated by studio lighting",
+   "claim": "幕48 示意｜Extreme close-up of coins falling",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ZegvenqeRc",
-    "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-coins-from-different-countries-9880/1080p.mp4",
+    "id": "coverr-SUwxqtNGu9",
+    "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-money-illuminated-in-studio-lighting-9527/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.0,
-    "source_page": "https://coverr.co/videos/a-heap-of-old-coins-from-different-countries-zegvenqerc",
+    "duration_sec": 12.7,
+    "source_page": "https://coverr.co/videos/a-heap-of-old-coins-illuminated-by-studio-lighting-suwxqtngu9",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1727,18 +1833,18 @@
      "narration": "徐姓加盟主月營收173元、月倒貼約5000元。光固定支出，每月至少要先賣出5000元以上，才開始談回收85萬元。"
     }
    ],
-   "claim": "幕49 示意｜A heap of old coins from different countries",
+   "claim": "幕49 示意｜A heap of old coins illuminated by studio lighting",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-MlCXROqU43",
-    "url": "https://cdn.coverr.co/videos/coverr-brazilian-banknotes-fall-in-a-heap-8815/1080p.mp4",
+    "id": "coverr-ZegvenqeRc",
+    "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-coins-from-different-countries-9880/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.0,
-    "source_page": "https://coverr.co/videos/brazilian-banknotes-fall-in-a-heap-mlcxroqu43",
+    "duration_sec": 19.0,
+    "source_page": "https://coverr.co/videos/a-heap-of-old-coins-from-different-countries-zegvenqerc",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1759,40 +1865,18 @@
      "narration": "假設每月淨賺1萬元，不算利息也要85個月，超過7年。假設每月淨賺2萬元，也要42.5個月，約3年半。"
     }
    ],
-   "claim": "幕50 示意｜Brazilian banknotes fall in a heap",
+   "claim": "幕50 示意｜A heap of old coins from different countries",
    "flame": null
   },
   {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-NUPx1bcRzQ",
-    "url": "https://cdn.coverr.co/videos/coverr-an-old-brazilian-banknote-8577/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 26.1,
-    "source_page": "https://coverr.co/videos/an-old-brazilian-banknote-nupx1bcrzq",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 4.27,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 8.54,
-      "duration_s": 3.27
-     }
-    ]
-   },
+   "type": "host_full",
+   "host": "analyze",
    "chunks": [
     {
      "narration": "這是簡單除法，不是收益保證。重點是招商若講快速回收，就必須同時給出每月淨利證據，而不是只給人流照片。"
     }
    ],
-   "claim": "幕51 示意｜An old Brazilian banknote",
-   "flame": null
+   "claim": "主持幕51"
   },
   {
    "type": "material_full",
@@ -1829,12 +1913,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-nJ7oRLa7jT",
-    "url": "https://cdn.coverr.co/videos/coverr-masculine-hands-counting-euro-notes-5044/1080p.mp4",
+    "id": "coverr-MlCXROqU43",
+    "url": "https://cdn.coverr.co/videos/coverr-brazilian-banknotes-fall-in-a-heap-8815/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 23.2,
-    "source_page": "https://coverr.co/videos/masculine-hands-counting-euro-notes-nj7orla7jt",
+    "duration_sec": 14.0,
+    "source_page": "https://coverr.co/videos/brazilian-banknotes-fall-in-a-heap-mlcxroqu43",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1855,18 +1939,18 @@
      "narration": "實際只還7期約7萬多元，距離51萬元還差約44萬元。分期協議把一次性損失，拉成長期信用風險。"
     }
    ],
-   "claim": "幕53 示意｜Masculine hands counting euro notes",
+   "claim": "幕53 示意｜Brazilian banknotes fall in a heap",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-KqKHnqN9YY",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-counting-the-profit-from-an-investment-3954/1080p.mp4",
+    "id": "coverr-NUPx1bcRzQ",
+    "url": "https://cdn.coverr.co/videos/coverr-an-old-brazilian-banknote-8577/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 24.0,
-    "source_page": "https://coverr.co/videos/a-man-counting-the-profit-from-an-investment-kqkhnqn9yy",
+    "duration_sec": 26.1,
+    "source_page": "https://coverr.co/videos/an-old-brazilian-banknote-nupx1bcrzq",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1887,18 +1971,18 @@
      "narration": "公平會罰80萬元，接近一位加盟主的85萬元加盟金。但罰鍰繳給國家，不會自動回到加盟主口袋。"
     }
    ],
-   "claim": "幕54 示意｜A man counting the profit from an investment",
+   "claim": "幕54 示意｜An old Brazilian banknote",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-M3cBT4knYS",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-taking-notes-during-a-video-call-5039/1080p.mp4",
+    "id": "coverr-MT5mYrtdGd",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-woman-asking-questions-and-making-notes-in-a-meeting-1297/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 26.0,
-    "source_page": "https://coverr.co/videos/woman-taking-notes-during-a-video-call-m3cbt4knys",
+    "duration_sec": 13.5,
+    "source_page": "https://coverr.co/videos/a-young-woman-asking-questions-and-making-notes-in-a-meeting-mt5myrtdgd",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1919,7 +2003,7 @@
      "narration": "這點很多人誤會：行政處分是管制，不是求償管道。要拿回錢，仍要民事訴訟、調解或強制執行。"
     }
    ],
-   "claim": "幕55 示意｜Woman taking notes during a video call",
+   "claim": "幕55 示意｜A young woman asking questions and making notes in a meeting",
    "flame": null
   },
   {
@@ -1935,12 +2019,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-2BCJxAabQ1",
-    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
+    "id": "coverr-7gd22xxSqJ",
+    "url": "https://cdn.coverr.co/videos/coverr-cooking-street-food-8470/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 20.4,
-    "source_page": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
+    "duration_sec": 13.9,
+    "source_page": "https://coverr.co/videos/cooking-street-food-7gd22xxsqj",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1961,7 +2045,7 @@
      "narration": "機制拆開看，起源是缺工與無人經濟想像：機台24小時賣熟食，聽起來合理，也真的有市場需求。"
     }
    ],
-   "claim": "幕57 示意｜Coffee machine making a coffee",
+   "claim": "幕57 示意｜Cooking street food",
    "flame": null
   },
   {
@@ -1999,12 +2083,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-F0GELqO5Dl",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-taking-notes-during-a-video-call-6093/1080p.mp4",
+    "id": "coverr-RGZfa4OYTu",
+    "url": "https://cdn.coverr.co/videos/coverr-a-printer-at-work-in-the-office-5252/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 24.6,
-    "source_page": "https://coverr.co/videos/girl-taking-notes-during-a-video-call-f0gelqo5dl",
+    "duration_sec": 14.2,
+    "source_page": "https://coverr.co/videos/a-printer-at-work-in-the-office-rgzfa4oytu",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2025,18 +2109,18 @@
      "narration": "崩塌觸發不是機台不夠聰明，而是點位授權、落機時程、抽成費用這3件最基本的事，沒有在收錢前講清楚。"
     }
    ],
-   "claim": "幕59 示意｜Girl taking notes during a video call",
+   "claim": "幕59 示意｜A printer at work in the office",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-yfx3brH85t",
-    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
+    "id": "coverr-XoQPPo4jNB",
+    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 24.4,
-    "source_page": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
+    "duration_sec": 19.0,
+    "source_page": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2057,18 +2141,18 @@
      "narration": "無人商店真正成本在後台：補貨、清潔、維修、食品安全、場地租金、支付系統。沒有店員，不等於沒有營運。"
     }
    ],
-   "claim": "幕60 示意｜Store assistant wiping surfaces",
+   "claim": "幕60 示意｜Queue to Carrefour Market in Paris",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-XoQPPo4jNB",
-    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
+    "id": "coverr-E9TvM7xxJN",
+    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.0,
-    "source_page": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
+    "duration_sec": 12.0,
+    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2089,7 +2173,7 @@
      "narration": "機台說自己無人，帳單可一點都不無人，每個月準時來上班。[[笑話梗]]真正24小時工作的，是你的固定支出。"
     }
    ],
-   "claim": "幕61 示意｜Queue to Carrefour Market in Paris",
+   "claim": "幕61 示意｜An iPhone filming in a shop",
    "flame": null
   },
   {
@@ -2105,44 +2189,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-MT5mYrtdGd",
-    "url": "https://cdn.coverr.co/videos/coverr-a-young-woman-asking-questions-and-making-notes-in-a-meeting-1297/1080p.mp4",
+    "id": "coverr-ZMBE0N5TYa",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-roads-in-buenos-aires-argentina-5109/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.5,
-    "source_page": "https://coverr.co/videos/a-young-woman-asking-questions-and-making-notes-in-a-meeting-mt5myrtdgd",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 4.01,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 8.01,
-      "duration_s": 3.01
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "比較加盟方案時，表格只留決策列：總投入、落機期限、點位授權、抽成、退場回收、現有加盟主淨利。"
-    }
-   ],
-   "claim": "幕95 示意｜A young woman asking questions and making notes in a meeting",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-RGZfa4OYTu",
-    "url": "https://cdn.coverr.co/videos/coverr-a-printer-at-work-in-the-office-5252/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 14.2,
-    "source_page": "https://coverr.co/videos/a-printer-at-work-in-the-office-rgzfa4oytu",
+    "duration_sec": 24.5,
+    "source_page": "https://coverr.co/videos/empty-roads-in-buenos-aires-argentina-zmbe0n5tya",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2160,42 +2212,42 @@
    },
    "chunks": [
     {
-     "narration": "本案比較表若簽約前就做，台積電點位授權是未知、抽成費用未揭露、退場擔保未知，3格未知就該先停。"
+     "narration": "頂讓市場也會接住失敗加盟店：裝潢設備折價轉手，下一個人以為撿便宜，卻可能接下原點位的人流問題。"
     }
    ],
-   "claim": "幕97 示意｜A printer at work in the office",
+   "claim": "幕93 示意｜Empty roads in Buenos Aires, Argentina",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-E9TvM7xxJN",
-    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
+    "id": "coverr-loTUUbVlFu",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-streets-of-barcelona-6584/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.0,
-    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
+    "duration_sec": 18.0,
+    "source_page": "https://coverr.co/videos/empty-streets-of-barcelona-lotuubvlfu",
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 2.94
+      "duration_s": 3.33
      },
      {
-      "start_s": 3.94,
-      "duration_s": 2.94
+      "start_s": 4.33,
+      "duration_s": 3.33
      },
      {
-      "start_s": 7.88,
-      "duration_s": 2.94
+      "start_s": 8.67,
+      "duration_s": 3.33
      }
     ]
    },
    "chunks": [
     {
-     "narration": "這提醒我們，說明會前先去現場買一次、計時、看故障率。機台體驗不好，點位再熱門也留不住顧客。"
+     "narration": "所以看到頂讓廣告先問3件事：為什麼退場、每月淨利證明、總部是否同意轉讓與重新簽約。便宜有時是風險定價。"
     }
    ],
-   "claim": "幕99 示意｜An iPhone filming in a shop",
+   "claim": "幕94 示意｜Empty streets of Barcelona",
    "flame": null
   },
   {
@@ -2224,10 +2276,10 @@
    },
    "chunks": [
     {
-     "narration": "正常總部應該歡迎查證：授權書可看、機台可驗、加盟主可訪、費用表可帶走。拒絕查證本身就是答案。"
+     "narration": "比較加盟方案時，表格只留決策列：總投入、落機期限、點位授權、抽成、退場回收、現有加盟主淨利。"
     }
    ],
-   "claim": "幕102 示意｜A guy puts the paper in the printer machine",
+   "claim": "幕95 示意｜A guy puts the paper in the printer machine",
    "flame": null
   },
   {
@@ -2242,24 +2294,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.33
+      "duration_s": 3.01
      },
      {
-      "start_s": 4.33,
-      "duration_s": 3.33
+      "start_s": 4.01,
+      "duration_s": 3.01
      },
      {
-      "start_s": 8.67,
-      "duration_s": 3.33
+      "start_s": 8.01,
+      "duration_s": 3.01
      }
     ]
    },
    "chunks": [
     {
-     "narration": "個人判斷標籤要分開：我個人認為，先收全額、後談點位的模式，風險分配一開始就不對等。這是判斷，不是判決。"
+     "narration": "查不到的欄位就寫未知，不要用業務口頭數字填滿。未知本身就是風險訊號，尤其當對方催你今天匯款。"
     }
    ],
-   "claim": "幕103 示意｜Teamwork in the office",
+   "claim": "幕96 示意｜Teamwork in the office",
    "flame": null
   },
   {
@@ -2271,6 +2323,38 @@
     "allow_loop": false,
     "duration_sec": 17.2,
     "source_page": "https://coverr.co/videos/coworkers-start-to-work-at-the-office-leneqbermd",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 4.07,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 8.14,
+      "duration_s": 3.07
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "本案比較表若簽約前就做，台積電點位授權是未知、抽成費用未揭露、退場擔保未知，3格未知就該先停。"
+    }
+   ],
+   "claim": "幕97 示意｜Coworkers start to work at the office",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-Dew5gb6Ps7",
+    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 13.9,
+    "source_page": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2288,10 +2372,42 @@
    },
    "chunks": [
     {
-     "narration": "簽約前第1問：點位授權書在哪裡？不要看簡報，要看場域方簽名文件、進駐期間、租金與抽成條件。"
+     "narration": "實測瑕疵也要主動講：黃姓加盟主實地看過機台出餐慢、頻繁當機，業務用換台灣機台的話術安撫他。"
     }
    ],
-   "claim": "幕63 示意｜Coworkers start to work at the office",
+   "claim": "幕98 示意｜Exploring an indoor market",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-EMzScKRO35",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 17.5,
+    "source_page": "https://coverr.co/videos/coffee-shop-barista-emzsckro35",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 3.94,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 7.88,
+      "duration_s": 2.94
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "這提醒我們，說明會前先去現場買一次、計時、看故障率。機台體驗不好，點位再熱門也留不住顧客。"
+    }
+   ],
+   "claim": "幕99 示意｜Coffee shop barista",
    "flame": null
   },
   {
@@ -2306,56 +2422,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.27
+      "duration_s": 3.01
      },
      {
-      "start_s": 4.27,
-      "duration_s": 3.27
+      "start_s": 4.01,
+      "duration_s": 3.01
      },
      {
-      "start_s": 8.54,
-      "duration_s": 3.27
+      "start_s": 8.01,
+      "duration_s": 3.01
      }
     ]
    },
    "chunks": [
     {
-     "narration": "第2問：機台編號是多少？合約要寫交付日期、編號、驗收方式、逾期退費。沒有編號，就無法證明那台是你的。"
+     "narration": "後台報表同樣要驗證：交易筆數能不能對上金流、機台編號能不能對上照片、補貨紀錄能不能對上庫存。"
     }
    ],
-   "claim": "幕64 示意｜Office building",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-bvAuEzCeBs",
-    "url": "https://cdn.coverr.co/videos/coverr-inserting-coins-4022/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 12.3,
-    "source_page": "https://coverr.co/videos/inserting-coins-bvauezcebs",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.53
-     },
-     {
-      "start_s": 4.53,
-      "duration_s": 3.53
-     },
-     {
-      "start_s": 9.06,
-      "duration_s": 3.53
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
-    }
-   ],
-   "claim": "幕65 示意｜Inserting coins",
+   "claim": "幕100 示意｜Office building",
    "flame": null
   },
   {
@@ -2370,24 +2454,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.2
+      "duration_s": 2.68
      },
      {
-      "start_s": 4.2,
-      "duration_s": 3.2
+      "start_s": 3.68,
+      "duration_s": 2.68
      },
      {
-      "start_s": 8.41,
-      "duration_s": 3.2
+      "start_s": 7.36,
+      "duration_s": 2.68
      }
     ]
    },
    "chunks": [
     {
-     "narration": "公平會處理原則要求，締約前提供7項重要加盟資訊，包含營運前費用、營運期間費用、商圈方案與終止條件。"
+     "narration": "一機多賣指控之所以嚴重，是因為編號與勘驗被拿掉後，加盟主連自己買了什麼都無法證明。"
     }
    ],
-   "claim": "幕66 示意｜Looking at paperwork",
+   "claim": "幕101 示意｜Looking at paperwork",
    "flame": null
   },
   {
@@ -2416,10 +2500,234 @@
    },
    "chunks": [
     {
+     "narration": "正常總部應該歡迎查證：授權書可看、機台可驗、加盟主可訪、費用表可帶走。拒絕查證本身就是答案。"
+    }
+   ],
+   "claim": "幕102 示意｜Writing poetry",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-HllNT1NRJP",
+    "url": "https://cdn.coverr.co/videos/coverr-writing-near-a-road-6413/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 20.5,
+    "source_page": "https://coverr.co/videos/writing-near-a-road-hllnt1nrjp",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.33
+     },
+     {
+      "start_s": 4.33,
+      "duration_s": 3.33
+     },
+     {
+      "start_s": 8.67,
+      "duration_s": 3.33
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "個人判斷標籤要分開：我個人認為，先收全額、後談點位的模式，風險分配一開始就不對等。這是判斷，不是判決。"
+    }
+   ],
+   "claim": "幕103 示意｜Writing near a road",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-9SmRnIxLxV",
+    "url": "https://cdn.coverr.co/videos/coverr-inspiring-outdoor-journaling-session/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 16.0,
+    "source_page": "https://coverr.co/videos/inspiring-outdoor-journaling-session",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 4.2,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 8.41,
+      "duration_s": 3.2
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "事實部分則很硬：公平會罰80萬元、法院判返還85萬元、加盟主公開說月營收173元。判斷放證據後面。"
+    }
+   ],
+   "claim": "幕104 示意｜Close-Up of a Woman Journaling in a Peaceful Forest Clearing",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-tfv7ltF99K",
+    "url": "https://cdn.coverr.co/videos/coverr-forest-writing-retreat/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 20.7,
+    "source_page": "https://coverr.co/videos/forest-writing-retreat",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 3.94,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 7.88,
+      "duration_s": 2.94
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "簽約前第1問：點位授權書在哪裡？不要看簡報，要看場域方簽名文件、進駐期間、租金與抽成條件。"
+    }
+   ],
+   "claim": "幕63 示意｜Woman Drinking Tea and Journaling at the Table in the Woods",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-isS82K91sI",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-flipping-pages-in-a-notebook-5890/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 25.7,
+    "source_page": "https://coverr.co/videos/a-man-flipping-pages-in-a-notebook-iss82k91si",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 4.27,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 8.54,
+      "duration_s": 3.27
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "第2問：機台編號是多少？合約要寫交付日期、編號、驗收方式、逾期退費。沒有編號，就無法證明那台是你的。"
+    }
+   ],
+   "claim": "幕64 示意｜A man flipping pages in a notebook",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-nJ7oRLa7jT",
+    "url": "https://cdn.coverr.co/videos/coverr-masculine-hands-counting-euro-notes-5044/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 23.2,
+    "source_page": "https://coverr.co/videos/masculine-hands-counting-euro-notes-nj7orla7jt",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 4.53,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 9.06,
+      "duration_s": 3.53
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
+    }
+   ],
+   "claim": "幕65 示意｜Masculine hands counting euro notes",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-ehCEG7jkDY",
+    "url": "https://cdn.coverr.co/videos/coverr-hands-turning-pages-in-a-notebook-8881/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 23.1,
+    "source_page": "https://coverr.co/videos/hands-turning-pages-in-a-notebook-ehceg7jkdy",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 4.2,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 8.41,
+      "duration_s": 3.2
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "公平會處理原則要求，締約前提供7項重要加盟資訊，包含營運前費用、營運期間費用、商圈方案與終止條件。"
+    }
+   ],
+   "claim": "幕66 示意｜Hands turning pages in a notebook",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-OuUgJa64L0",
+    "url": "https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-her-desk-and-typing-on-her-laptop-8635/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 12.0,
+    "source_page": "https://coverr.co/videos/a-girl-sitting-at-her-desk-and-typing-on-her-laptop-ouugja64l0",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 4.01,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 8.01,
+      "duration_s": 3.01
+     }
+    ]
+   },
+   "chunks": [
+    {
      "narration": "還要給契約審閱期。業務若說今天不簽就沒點位，先停。好點位不會因為你多看5天合約就變成壞點位。"
     }
    ],
-   "claim": "幕67 示意｜Writing poetry",
+   "claim": "幕67 示意｜A girl sitting at her desk and typing on her laptop",
    "flame": null
   },
   {
@@ -2457,12 +2765,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-Dew5gb6Ps7",
-    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
+    "id": "coverr-go58OtzyA9",
+    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.9,
-    "source_page": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
+    "duration_sec": 14.8,
+    "source_page": "https://coverr.co/videos/crowded-market-go58otzya9",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2483,18 +2791,18 @@
      "narration": "第5問：總部自己直營幾台、賺不賺錢？如果好點位真的穩賺，總部為什麼急著把風險賣給你？這句要問出口。"
     }
    ],
-   "claim": "幕69 示意｜Exploring an indoor market",
+   "claim": "幕69 示意｜Crowded market",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ZMBE0N5TYa",
-    "url": "https://cdn.coverr.co/videos/coverr-empty-roads-in-buenos-aires-argentina-5109/1080p.mp4",
+    "id": "coverr-2dkKlEozql",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-area-in-spain-2311/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 24.5,
-    "source_page": "https://coverr.co/videos/empty-roads-in-buenos-aires-argentina-zmbe0n5tya",
+    "duration_sec": 17.4,
+    "source_page": "https://coverr.co/videos/empty-area-in-spain-2dkkleozql",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2515,7 +2823,7 @@
      "narration": "第6問：退場條款怎麼寫？回收折數、分期期數、擔保品、違約利息。只寫6折回收不夠，要寫錢何時進帳。"
     }
    ],
-   "claim": "幕70 示意｜Empty roads in Buenos Aires, Argentina",
+   "claim": "幕70 示意｜Empty area in Spain",
    "flame": null
   },
   {
@@ -2531,12 +2839,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-HllNT1NRJP",
-    "url": "https://cdn.coverr.co/videos/coverr-writing-near-a-road-6413/1080p.mp4",
+    "id": "coverr-VTerzEhCSr",
+    "url": "https://cdn.coverr.co/videos/coverr-female-student-taking-notes-1637/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 20.5,
-    "source_page": "https://coverr.co/videos/writing-near-a-road-hllnt1nrjp",
+    "duration_sec": 22.4,
+    "source_page": "https://coverr.co/videos/female-student-taking-notes-vterzehcsr",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2557,18 +2865,18 @@
      "narration": "套回本案：保證大廠點位要授權，85萬元要機台編號，抽成費用要揭露，落機照片要能勘驗，退場分期要擔保。"
     }
    ],
-   "claim": "幕72 示意｜Writing near a road",
+   "claim": "幕72 示意｜Female student taking notes",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-xw1syz6nh8",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-sorting-out-her-bills-8376/1080p.mp4",
+    "id": "coverr-KqKHnqN9YY",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-counting-the-profit-from-an-investment-3954/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 61.5,
-    "source_page": "https://coverr.co/videos/woman-sorting-out-her-bills-xw1syz6nh8",
+    "duration_sec": 24.0,
+    "source_page": "https://coverr.co/videos/a-man-counting-the-profit-from-an-investment-kqkhnqn9yy",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2589,18 +2897,18 @@
      "narration": "吳姓加盟主的教訓是信貸先行；黃姓加盟主有加註退費仍拿不到錢；徐姓加盟主進駐了卻賣不動。3種風險要分開防。"
     }
    ],
-   "claim": "幕73 示意｜Woman sorting out her bills",
+   "claim": "幕73 示意｜A man counting the profit from an investment",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-pYiqw5nXmG",
-    "url": "https://cdn.coverr.co/videos/coverr-calculating-expenses-with-technology/1080p.mp4",
+    "id": "coverr-bvAuEzCeBs",
+    "url": "https://cdn.coverr.co/videos/coverr-inserting-coins-4022/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.2,
-    "source_page": "https://coverr.co/videos/calculating-expenses-with-technology",
+    "duration_sec": 12.3,
+    "source_page": "https://coverr.co/videos/inserting-coins-bvauezcebs",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2621,18 +2929,18 @@
      "narration": "資金風險：不要用信貸買未驗證的被動收入。履約風險：合約清楚還要查財產。營運風險：進駐不等於有顧客。"
     }
    ],
-   "claim": "幕74 示意｜Woman Managing Monthly Expenses on Tablet at Home",
+   "claim": "幕74 示意｜Inserting coins",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-9SmRnIxLxV",
-    "url": "https://cdn.coverr.co/videos/coverr-inspiring-outdoor-journaling-session/1080p.mp4",
+    "id": "coverr-M6InMbtotN",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-drawing-in-a-notebook-7110/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 16.0,
-    "source_page": "https://coverr.co/videos/inspiring-outdoor-journaling-session",
+    "duration_sec": 24.5,
+    "source_page": "https://coverr.co/videos/girl-drawing-in-a-notebook-m6inmbtotn",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2653,18 +2961,18 @@
      "narration": "如果已經簽了，先保存招商簡報、對話、合約、匯款、選位紀錄與落機照片。證據越完整，律師越能判斷。"
     }
    ],
-   "claim": "幕75 示意｜Close-Up of a Woman Journaling in a Peaceful Forest Clearing",
+   "claim": "幕75 示意｜Girl drawing in a notebook",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-loTUUbVlFu",
-    "url": "https://cdn.coverr.co/videos/coverr-empty-streets-of-barcelona-6584/1080p.mp4",
+    "id": "coverr-JlQknXoKjb",
+    "url": "https://cdn.coverr.co/videos/coverr-closed-cafe-in-spain-6120/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 18.0,
-    "source_page": "https://coverr.co/videos/empty-streets-of-barcelona-lotuubvlfu",
+    "duration_sec": 23.8,
+    "source_page": "https://coverr.co/videos/closed-cafe-in-spain-jlqknxokjb",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2685,18 +2993,18 @@
      "narration": "不要因為怕公司倒閉就沉默。陳泳儐律師公開呼籲，權利是靠爭取來的，趁早行動才有機會追回。"
     }
    ],
-   "claim": "幕76 示意｜Empty streets of Barcelona",
+   "claim": "幕76 示意｜Closed cafe in Spain",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-tfv7ltF99K",
-    "url": "https://cdn.coverr.co/videos/coverr-forest-writing-retreat/1080p.mp4",
+    "id": "coverr-QRvwUdtInN",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writes-something-in-a-notebook-5239/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 20.7,
-    "source_page": "https://coverr.co/videos/forest-writing-retreat",
+    "duration_sec": 26.5,
+    "source_page": "https://coverr.co/videos/girl-writes-something-in-a-notebook-qrvwudtinn",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2717,7 +3025,7 @@
      "narration": "這不是法律建議，個案要找律師。但保存證據、不要再加碼匯款，是任何加盟糾紛都適用的第一步。"
     }
    ],
-   "claim": "幕77 示意｜Woman Drinking Tea and Journaling at the Table in the Woods",
+   "claim": "幕77 示意｜Girl writes something in a notebook",
    "flame": null
   },
   {
@@ -2733,12 +3041,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-isS82K91sI",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-flipping-pages-in-a-notebook-5890/1080p.mp4",
+    "id": "coverr-4tbfSMx3LY",
+    "url": "https://cdn.coverr.co/videos/coverr-writing-lyrics-to-a-song-8367/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 25.7,
-    "source_page": "https://coverr.co/videos/a-man-flipping-pages-in-a-notebook-iss82k91si",
+    "duration_sec": 28.5,
+    "source_page": "https://coverr.co/videos/writing-lyrics-to-a-song-4tbfsmx3ly",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2759,18 +3067,18 @@
      "narration": "結尾小測試，10秒就好：下次聽到保證進大廠，先問授權書、機台編號、抽成表。拿不出來，今天就不簽。"
     }
    ],
-   "claim": "幕79 示意｜A man flipping pages in a notebook",
+   "claim": "幕79 示意｜Writing lyrics to a song",
    "flame": "先問3樣再簽"
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-d19FUWQtLw",
-    "url": "https://cdn.coverr.co/videos/coverr-giving-cashier-a-credit-card-9719/1080p.mp4",
+    "id": "coverr-xw1syz6nh8",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sorting-out-her-bills-8376/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 15.2,
-    "source_page": "https://coverr.co/videos/giving-cashier-a-credit-card-d19fuwqtlw",
+    "duration_sec": 61.5,
+    "source_page": "https://coverr.co/videos/woman-sorting-out-her-bills-xw1syz6nh8",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2791,18 +3099,50 @@
      "narration": "如果總部改成分期付款、落機驗收後付尾款，風險就回到雙方身上。付款節奏，是檢驗誠意的最好工具。"
     }
    ],
-   "claim": "幕105 示意｜Giving cashier a credit card",
+   "claim": "幕105 示意｜Woman sorting out her bills",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ehCEG7jkDY",
-    "url": "https://cdn.coverr.co/videos/coverr-hands-turning-pages-in-a-notebook-8881/1080p.mp4",
+    "id": "coverr-pYiqw5nXmG",
+    "url": "https://cdn.coverr.co/videos/coverr-calculating-expenses-with-technology/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 23.1,
-    "source_page": "https://coverr.co/videos/hands-turning-pages-in-a-notebook-ehceg7jkdy",
+    "duration_sec": 13.2,
+    "source_page": "https://coverr.co/videos/calculating-expenses-with-technology",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 3.94,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 7.88,
+      "duration_s": 2.94
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "保證金、信託、履約保證也不是裝飾。錢放在第三方，條件達成才撥付，能避免公司搬走後求償無門。"
+    }
+   ],
+   "claim": "幕106 示意｜Woman Managing Monthly Expenses on Tablet at Home",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-RFsMSOHSwg",
+    "url": "https://cdn.coverr.co/videos/coverr-working-in-the-office-7108/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 13.8,
+    "source_page": "https://coverr.co/videos/working-in-the-office-rfsmsohswg",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2823,7 +3163,71 @@
      "narration": "簽約前查公司登記、負責人、訴訟紀錄、辦公室是否真實營運。這些公開資料，花1小時能省下85萬元學費。"
     }
    ],
-   "claim": "幕107 示意｜Hands turning pages in a notebook",
+   "claim": "幕107 示意｜Working in the office",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-u0D0d5oBZg",
+    "url": "https://cdn.coverr.co/videos/coverr-student-working-at-her-home-office-8091/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 17.5,
+    "source_page": "https://coverr.co/videos/student-working-at-her-home-office-u0d0d5obzg",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 4.01,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 8.01,
+      "duration_s": 3.01
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "家人一起看合約也有用。舞台上一個人容易熱血，回家把費用表攤開，冷靜的人常能問出最關鍵的問題。"
+    }
+   ],
+   "claim": "幕108 示意｜Student working at her home office",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-d19FUWQtLw",
+    "url": "https://cdn.coverr.co/videos/coverr-giving-cashier-a-credit-card-9719/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 15.2,
+    "source_page": "https://coverr.co/videos/giving-cashier-a-credit-card-d19fuwqtlw",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 4.27,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 8.54,
+      "duration_s": 3.27
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "被動收入不是不能追求，但要先證明收入存在。沒有點位授權、沒有淨利紀錄、沒有退場擔保，就只是預付夢想。"
+    }
+   ],
+   "claim": "幕109 示意｜Giving cashier a credit card",
    "flame": null
   },
   {
@@ -2839,12 +3243,140 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-EMzScKRO35",
-    "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
+    "id": "coverr-m9zeKftgcm",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-presenting-results-in-a-meeting-9762/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 17.5,
-    "source_page": "https://coverr.co/videos/coffee-shop-barista-emzsckro35",
+    "duration_sec": 13.1,
+    "source_page": "https://coverr.co/videos/a-young-man-presenting-results-in-a-meeting-m9zekftgcm",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 3.94,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 7.88,
+      "duration_s": 2.94
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "下次加盟展聽到保證進大廠，先把這句拿出來問。對方若笑你不懂商機，你就知道該離開哪個攤位了。"
+    }
+   ],
+   "claim": "幕111 示意｜A young man presenting results in a meeting",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-7bjDCRqq0j",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sitting-at-her-desk-and-studying-at-home-3564/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 25.1,
+    "source_page": "https://coverr.co/videos/woman-sitting-at-her-desk-and-studying-at-home-7bjdcrqq0j",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 4.27,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 8.54,
+      "duration_s": 3.27
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "最後補一個判準：總部若真有好點位，它賣的是通路；總部若只有簡報，它賣的是你的想像。兩者價格不該一樣。"
+    }
+   ],
+   "claim": "幕112 示意｜Woman sitting at her desk and studying at home",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-blTzed166Y",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 17.0,
+    "source_page": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 4.27,
+      "duration_s": 3.27
+     },
+     {
+      "start_s": 8.54,
+      "duration_s": 3.27
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "通路可以驗證，想像只能相信。85萬元買通路要看授權，買想像就只能等客服回電。差別就在簽約前那1小時。"
+    }
+   ],
+   "claim": "幕113 示意｜Video calling on a laptop",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-Z2W9YO0e6v",
+    "url": "https://cdn.coverr.co/videos/coverr-student-studying-at-her-home-office-6133/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 17.0,
+    "source_page": "https://coverr.co/videos/student-studying-at-her-home-office-z2w9yo0e6v",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 4.07,
+      "duration_s": 3.07
+     },
+     {
+      "start_s": 8.14,
+      "duration_s": 3.07
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "把授權書、費用表、機台編號、退場擔保4樣排在桌上，缺一樣就少付一分錢。這不是刁難，是基本商業。"
+    }
+   ],
+   "claim": "幕114 示意｜Student studying at her home office",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-5nFktPNgUD",
+    "url": "https://cdn.coverr.co/videos/coverr-student-doing-her-marketing-homework-835/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 26.3,
+    "source_page": "https://coverr.co/videos/student-doing-her-marketing-homework-5nfktpngud",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2865,18 +3397,50 @@
      "narration": "真正穩賺的生意，不怕你慢慢看；怕你慢慢看的生意，通常靠你快快簽。記住這句，少繳很多學費。"
     }
    ],
-   "claim": "幕115 示意｜Coffee shop barista",
+   "claim": "幕115 示意｜Student doing her marketing homework",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-go58OtzyA9",
-    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
+    "id": "coverr-1UpDOrB4SH",
+    "url": "https://cdn.coverr.co/videos/coverr-falling-coins-6164/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.8,
-    "source_page": "https://coverr.co/videos/crowded-market-go58otzya9",
+    "duration_sec": 14.3,
+    "source_page": "https://coverr.co/videos/falling-coins-1updorb4sh",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 1.7
+     },
+     {
+      "start_s": 2.7,
+      "duration_s": 1.7
+     },
+     {
+      "start_s": 5.4,
+      "duration_s": 1.7
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "下一支神話崩塌時，你能先把帳算完，再決定要不要掏錢。"
+    }
+   ],
+   "claim": "幕116 示意｜Falling coins",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-lUU3bmV8Uh",
+    "url": "https://cdn.coverr.co/videos/coverr-online-shopping-with-credit-card/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 13.2,
+    "source_page": "https://coverr.co/videos/online-shopping-with-credit-card",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2897,7 +3461,7 @@
      "narration": "再問一次開場那題：85萬元，你會加盟無人商店，還是把錢留下來自己開店？留言告訴我你的理由。"
     }
    ],
-   "claim": "幕80 示意｜Crowded market",
+   "claim": "幕80 示意｜Close-Up of Online Shopping on Tablet with Credit Card",
    "flame": null
   },
   {
@@ -3247,6 +3811,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-2BCJxAabQ1",
+    "title": "Coffee machine making a coffee",
+    "duration_s": 20.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "科技廠/工廠",
+     "machinery",
+     "jura"
+    ],
+    "source": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-ObxURmSSau",
     "title": "Woman Taking Plastic Bag while Shopping at Supermarket",
     "duration_s": 13.0,
@@ -3275,6 +3855,38 @@
     "source": "https://coverr.co/videos/grocery-store-gu1tefqek4",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-grocery-store-74/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-lPk7SvjFBp",
+    "title": "Old man writing in his notebook",
+    "duration_s": 20.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "paper",
+     "letter"
+    ],
+    "source": "https://coverr.co/videos/old-man-writing-in-his-notebook-lpk7svjfbp",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-his-notebook-9925/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-nlV0jqNhcd",
+    "title": "Writing in a notebook at a coffee shop",
+    "duration_s": 15.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "paper",
+     "writing"
+    ],
+    "source": "https://coverr.co/videos/writing-in-a-notebook-at-a-coffee-shop-nlv0jqnhcd",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-at-a-coffee-shop-3323/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3375,34 +3987,34 @@
     "use_count": 1
    },
    {
-    "id": "coverr-lPk7SvjFBp",
-    "title": "Old man writing in his notebook",
-    "duration_s": 20.5,
+    "id": "coverr-UHVKf9ylPS",
+    "title": "Female student writing out notes",
+    "duration_s": 22.4,
     "dynamic": true,
     "semantic_tags": [
      "簽約/合約文件",
-     "paper",
-     "letter"
+     "writing",
+     "student"
     ],
-    "source": "https://coverr.co/videos/old-man-writing-in-his-notebook-lpk7svjfbp",
+    "source": "https://coverr.co/videos/female-student-writing-out-notes-uhvkf9ylps",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-old-man-writing-in-his-notebook-9925/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-female-student-writing-out-notes-4305/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
    {
-    "id": "coverr-nlV0jqNhcd",
-    "title": "Writing in a notebook at a coffee shop",
-    "duration_s": 15.5,
+    "id": "coverr-8TROhY7ogm",
+    "title": "Girl writing in a notebook",
+    "duration_s": 26.5,
     "dynamic": true,
     "semantic_tags": [
      "簽約/合約文件",
-     "paper",
-     "writing"
+     "writing",
+     "laptop"
     ],
-    "source": "https://coverr.co/videos/writing-in-a-notebook-at-a-coffee-shop-nlv0jqnhcd",
+    "source": "https://coverr.co/videos/girl-writing-in-a-notebook-8trohy7ogm",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-writing-in-a-notebook-at-a-coffee-shop-3323/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-a-notebook-2268/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3455,34 +4067,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-kHbvfXNZ4Y",
-    "title": "Cashier talking on the phone",
-    "duration_s": 15.3,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "store",
-     "cash desk"
-    ],
-    "source": "https://coverr.co/videos/cashier-talking-on-the-phone-khbvfxnz4y",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-cashier-talking-on-the-phone-1404/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-UHVKf9ylPS",
-    "title": "Female student writing out notes",
-    "duration_s": 22.4,
+    "id": "coverr-4AjHAemlBx",
+    "title": "Girl writing in her notebook",
+    "duration_s": 25.0,
     "dynamic": true,
     "semantic_tags": [
      "簽約/合約文件",
      "writing",
-     "student"
+     "hands"
     ],
-    "source": "https://coverr.co/videos/female-student-writing-out-notes-uhvkf9ylps",
+    "source": "https://coverr.co/videos/girl-writing-in-her-notebook-4ajhaemlbx",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-female-student-writing-out-notes-4305/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-her-notebook-3177/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3503,38 +4099,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-8TROhY7ogm",
-    "title": "Girl writing in a notebook",
-    "duration_s": 26.5,
-    "dynamic": true,
-    "semantic_tags": [
-     "簽約/合約文件",
-     "writing",
-     "laptop"
-    ],
-    "source": "https://coverr.co/videos/girl-writing-in-a-notebook-8trohy7ogm",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-a-notebook-2268/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-4AjHAemlBx",
-    "title": "Girl writing in her notebook",
-    "duration_s": 25.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "簽約/合約文件",
-     "writing",
-     "hands"
-    ],
-    "source": "https://coverr.co/videos/girl-writing-in-her-notebook-4ajhaemlbx",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-writing-in-her-notebook-3177/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-K6u76TfhS0",
     "title": "Teenager writing in a notebook",
     "duration_s": 20.9,
@@ -3547,22 +4111,6 @@
     "source": "https://coverr.co/videos/teenager-writing-in-a-notebook-k6u76tfhs0",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-teenager-writing-in-a-notebook-1062/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-voM069TsOc",
-    "title": "Cyclist near train station in Paris",
-    "duration_s": 18.2,
-    "dynamic": true,
-    "semantic_tags": [
-     "空店面/關門",
-     "shops",
-     "empty"
-    ],
-    "source": "https://coverr.co/videos/cyclist-near-train-station-in-paris-vom069tsoc",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-cyclist-near-train-station-in-paris-3006/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3599,18 +4147,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-JO5A2W0cSo",
-    "title": "Train station in Paris",
-    "duration_s": 19.3,
+    "id": "coverr-voM069TsOc",
+    "title": "Cyclist near train station in Paris",
+    "duration_s": 18.2,
     "dynamic": true,
     "semantic_tags": [
      "空店面/關門",
      "shops",
      "empty"
     ],
-    "source": "https://coverr.co/videos/train-station-in-paris-jo5a2w0cso",
+    "source": "https://coverr.co/videos/cyclist-near-train-station-in-paris-vom069tsoc",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-train-station-in-paris-5349/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-cyclist-near-train-station-in-paris-3006/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3631,22 +4179,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-roQGBNpIsp",
-    "title": "Audience",
-    "duration_s": 13.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "加盟展/說明會/人群",
-     "conference",
-     "people"
-    ],
-    "source": "https://coverr.co/videos/audience-roqgbnpisp",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-audience-5684/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-JUJkfmMbxj",
     "title": "Old man writing in a notebook",
     "duration_s": 25.2,
@@ -3663,6 +4195,86 @@
     "use_count": 1
    },
    {
+    "id": "coverr-JO5A2W0cSo",
+    "title": "Train station in Paris",
+    "duration_s": 19.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "空店面/關門",
+     "shops",
+     "empty"
+    ],
+    "source": "https://coverr.co/videos/train-station-in-paris-jo5a2w0cso",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-train-station-in-paris-5349/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-M3cBT4knYS",
+    "title": "Woman taking notes during a video call",
+    "duration_s": 26.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "conference",
+     "video call"
+    ],
+    "source": "https://coverr.co/videos/woman-taking-notes-during-a-video-call-m3cbt4knys",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-taking-notes-during-a-video-call-5039/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-roQGBNpIsp",
+    "title": "Audience",
+    "duration_s": 13.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "conference",
+     "people"
+    ],
+    "source": "https://coverr.co/videos/audience-roqgbnpisp",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-audience-5684/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-F0GELqO5Dl",
+    "title": "Girl taking notes during a video call",
+    "duration_s": 24.6,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "conference",
+     "laptop"
+    ],
+    "source": "https://coverr.co/videos/girl-taking-notes-during-a-video-call-f0gelqo5dl",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-taking-notes-during-a-video-call-6093/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-kHbvfXNZ4Y",
+    "title": "Cashier talking on the phone",
+    "duration_s": 15.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "store",
+     "cash desk"
+    ],
+    "source": "https://coverr.co/videos/cashier-talking-on-the-phone-khbvfxnz4y",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-cashier-talking-on-the-phone-1404/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-Gi7BYNkUIg",
     "title": "Pile of British coins",
     "duration_s": 13.6,
@@ -3675,6 +4287,22 @@
     "source": "https://coverr.co/videos/pile-of-british-coins-gi7bynkuig",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-british-coins-in-a-pile-5302/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-yfx3brH85t",
+    "title": "Store assistant wiping surfaces",
+    "duration_s": 24.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "store",
+     "cleaning"
+    ],
+    "source": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3727,6 +4355,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-s1odLzX8vY",
+    "title": "Empty avenue",
+    "duration_s": 18.6,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "railway-station",
+     "empty"
+    ],
+    "source": "https://coverr.co/videos/empty-avenue-s1odlzx8vy",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-avenue-1361/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-MlCXROqU43",
     "title": "Brazilian banknotes fall in a heap",
     "duration_s": 14.0,
@@ -3759,82 +4403,34 @@
     "use_count": 1
    },
    {
-    "id": "coverr-s1odLzX8vY",
-    "title": "Empty avenue",
-    "duration_s": 18.6,
-    "dynamic": true,
-    "semantic_tags": [
-     "醫院/大學/車站人流",
-     "railway-station",
-     "empty"
-    ],
-    "source": "https://coverr.co/videos/empty-avenue-s1odlzx8vy",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-empty-avenue-1361/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-nJ7oRLa7jT",
-    "title": "Masculine hands counting euro notes",
-    "duration_s": 23.2,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "cash",
-     "savings"
-    ],
-    "source": "https://coverr.co/videos/masculine-hands-counting-euro-notes-nj7orla7jt",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-masculine-hands-counting-euro-notes-5044/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-KqKHnqN9YY",
-    "title": "A man counting the profit from an investment",
-    "duration_s": 24.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "cash",
-     "savings"
-    ],
-    "source": "https://coverr.co/videos/a-man-counting-the-profit-from-an-investment-kqkhnqn9yy",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-counting-the-profit-from-an-investment-3954/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-M3cBT4knYS",
-    "title": "Woman taking notes during a video call",
-    "duration_s": 26.0,
+    "id": "coverr-MT5mYrtdGd",
+    "title": "A young woman asking questions and making notes in a meeting",
+    "duration_s": 13.5,
     "dynamic": true,
     "semantic_tags": [
      "加盟展/說明會/人群",
-     "conference",
-     "video call"
+     "meeting",
+     "laptop"
     ],
-    "source": "https://coverr.co/videos/woman-taking-notes-during-a-video-call-m3cbt4knys",
+    "source": "https://coverr.co/videos/a-young-woman-asking-questions-and-making-notes-in-a-meeting-mt5myrtdgd",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-taking-notes-during-a-video-call-5039/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-woman-asking-questions-and-making-notes-in-a-meeting-1297/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
    {
-    "id": "coverr-2BCJxAabQ1",
-    "title": "Coffee machine making a coffee",
-    "duration_s": 20.4,
+    "id": "coverr-7gd22xxSqJ",
+    "title": "Cooking street food",
+    "duration_s": 13.9,
     "dynamic": true,
     "semantic_tags": [
-     "科技廠/工廠",
-     "machinery",
-     "jura"
+     "夜市小吃",
+     "street-food",
+     "cooking"
     ],
-    "source": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
+    "source": "https://coverr.co/videos/cooking-street-food-7gd22xxsqj",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-cooking-street-food-8470/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3855,34 +4451,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-F0GELqO5Dl",
-    "title": "Girl taking notes during a video call",
-    "duration_s": 24.6,
+    "id": "coverr-RGZfa4OYTu",
+    "title": "A printer at work in the office",
+    "duration_s": 14.2,
     "dynamic": true,
     "semantic_tags": [
      "加盟展/說明會/人群",
-     "conference",
-     "laptop"
+     "business",
+     "workplace"
     ],
-    "source": "https://coverr.co/videos/girl-taking-notes-during-a-video-call-f0gelqo5dl",
+    "source": "https://coverr.co/videos/a-printer-at-work-in-the-office-rgzfa4oytu",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-girl-taking-notes-during-a-video-call-6093/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-yfx3brH85t",
-    "title": "Store assistant wiping surfaces",
-    "duration_s": 24.4,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "store",
-     "cleaning"
-    ],
-    "source": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-a-printer-at-work-in-the-office-5252/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3903,38 +4483,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-MT5mYrtdGd",
-    "title": "A young woman asking questions and making notes in a meeting",
-    "duration_s": 13.5,
-    "dynamic": true,
-    "semantic_tags": [
-     "加盟展/說明會/人群",
-     "meeting",
-     "laptop"
-    ],
-    "source": "https://coverr.co/videos/a-young-woman-asking-questions-and-making-notes-in-a-meeting-mt5myrtdgd",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-young-woman-asking-questions-and-making-notes-in-a-meeting-1297/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-RGZfa4OYTu",
-    "title": "A printer at work in the office",
-    "duration_s": 14.2,
-    "dynamic": true,
-    "semantic_tags": [
-     "加盟展/說明會/人群",
-     "business",
-     "workplace"
-    ],
-    "source": "https://coverr.co/videos/a-printer-at-work-in-the-office-rgzfa4oytu",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-printer-at-work-in-the-office-5252/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-E9TvM7xxJN",
     "title": "An iPhone filming in a shop",
     "duration_s": 12.0,
@@ -3947,6 +4495,38 @@
     "source": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-ZMBE0N5TYa",
+    "title": "Empty roads in Buenos Aires, Argentina",
+    "duration_s": 24.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "railway-station",
+     "empty"
+    ],
+    "source": "https://coverr.co/videos/empty-roads-in-buenos-aires-argentina-zmbe0n5tya",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-roads-in-buenos-aires-argentina-5109/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-loTUUbVlFu",
+    "title": "Empty streets of Barcelona",
+    "duration_s": 18.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "空店面/關門",
+     "empty-city",
+     "old"
+    ],
+    "source": "https://coverr.co/videos/empty-streets-of-barcelona-lotuubvlfu",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-streets-of-barcelona-6584/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3999,6 +4579,38 @@
     "use_count": 1
    },
    {
+    "id": "coverr-Dew5gb6Ps7",
+    "title": "Exploring an indoor market",
+    "duration_s": 13.9,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "shop",
+     "people"
+    ],
+    "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-EMzScKRO35",
+    "title": "Coffee shop barista",
+    "duration_s": 17.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "shop",
+     "coffee"
+    ],
+    "source": "https://coverr.co/videos/coffee-shop-barista-emzsckro35",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-fizD2gjAlJ",
     "title": "Office building",
     "duration_s": 27.5,
@@ -4011,22 +4623,6 @@
     "source": "https://coverr.co/videos/office-building-fizd2gjalj",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-office-building-1731/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-bvAuEzCeBs",
-    "title": "Inserting coins",
-    "duration_s": 12.3,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "cash",
-     "driving"
-    ],
-    "source": "https://coverr.co/videos/inserting-coins-bvauezcebs",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-inserting-coins-4022/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4063,54 +4659,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-dxX8y8hdFL",
-    "title": "Texting in a shoe store",
-    "duration_s": 19.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "retail",
-     "shopping"
-    ],
-    "source": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-Dew5gb6Ps7",
-    "title": "Exploring an indoor market",
-    "duration_s": 13.9,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "people"
-    ],
-    "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-ZMBE0N5TYa",
-    "title": "Empty roads in Buenos Aires, Argentina",
-    "duration_s": 24.5,
-    "dynamic": true,
-    "semantic_tags": [
-     "醫院/大學/車站人流",
-     "railway-station",
-     "empty"
-    ],
-    "source": "https://coverr.co/videos/empty-roads-in-buenos-aires-argentina-zmbe0n5tya",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-empty-roads-in-buenos-aires-argentina-5109/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-HllNT1NRJP",
     "title": "Writing near a road",
     "duration_s": 20.5,
@@ -4127,38 +4675,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-xw1syz6nh8",
-    "title": "Woman sorting out her bills",
-    "duration_s": 61.5,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "cash",
-     "woman"
-    ],
-    "source": "https://coverr.co/videos/woman-sorting-out-her-bills-xw1syz6nh8",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-sorting-out-her-bills-8376/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-pYiqw5nXmG",
-    "title": "Woman Managing Monthly Expenses on Tablet at Home",
-    "duration_s": 13.2,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "credit-card",
-     "finance"
-    ],
-    "source": "https://coverr.co/videos/calculating-expenses-with-technology",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-calculating-expenses-with-technology/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-9SmRnIxLxV",
     "title": "Close-Up of a Woman Journaling in a Peaceful Forest Clearing",
     "duration_s": 16.0,
@@ -4171,22 +4687,6 @@
     "source": "https://coverr.co/videos/inspiring-outdoor-journaling-session",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-inspiring-outdoor-journaling-session/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-loTUUbVlFu",
-    "title": "Empty streets of Barcelona",
-    "duration_s": 18.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "空店面/關門",
-     "empty-city",
-     "old"
-    ],
-    "source": "https://coverr.co/videos/empty-streets-of-barcelona-lotuubvlfu",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-empty-streets-of-barcelona-6584/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4223,18 +4723,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-d19FUWQtLw",
-    "title": "Giving cashier a credit card",
-    "duration_s": 15.2,
+    "id": "coverr-nJ7oRLa7jT",
+    "title": "Masculine hands counting euro notes",
+    "duration_s": 23.2,
     "dynamic": true,
     "semantic_tags": [
      "數錢/貸款/銀行",
-     "credit-card",
-     "cash desk"
+     "cash",
+     "savings"
     ],
-    "source": "https://coverr.co/videos/giving-cashier-a-credit-card-d19fuwqtlw",
+    "source": "https://coverr.co/videos/masculine-hands-counting-euro-notes-nj7orla7jt",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-giving-cashier-a-credit-card-9719/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-masculine-hands-counting-euro-notes-5044/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4255,18 +4755,34 @@
     "use_count": 1
    },
    {
-    "id": "coverr-EMzScKRO35",
-    "title": "Coffee shop barista",
-    "duration_s": 17.5,
+    "id": "coverr-OuUgJa64L0",
+    "title": "A girl sitting at her desk and typing on her laptop",
+    "duration_s": 12.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "girl"
+    ],
+    "source": "https://coverr.co/videos/a-girl-sitting-at-her-desk-and-typing-on-her-laptop-ouugja64l0",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-her-desk-and-typing-on-her-laptop-8635/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-dxX8y8hdFL",
+    "title": "Texting in a shoe store",
+    "duration_s": 19.0,
     "dynamic": true,
     "semantic_tags": [
      "販賣機/無人商店",
-     "shop",
-     "coffee"
+     "retail",
+     "shopping"
     ],
-    "source": "https://coverr.co/videos/coffee-shop-barista-emzsckro35",
+    "source": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4283,6 +4799,326 @@
     "source": "https://coverr.co/videos/crowded-market-go58otzya9",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-2dkKlEozql",
+    "title": "Empty area in Spain",
+    "duration_s": 17.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "空店面/關門",
+     "empty-city",
+     "empty"
+    ],
+    "source": "https://coverr.co/videos/empty-area-in-spain-2dkkleozql",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-empty-area-in-spain-2311/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-VTerzEhCSr",
+    "title": "Female student taking notes",
+    "duration_s": 22.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "laptop"
+    ],
+    "source": "https://coverr.co/videos/female-student-taking-notes-vterzehcsr",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-female-student-taking-notes-1637/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-KqKHnqN9YY",
+    "title": "A man counting the profit from an investment",
+    "duration_s": 24.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "cash",
+     "savings"
+    ],
+    "source": "https://coverr.co/videos/a-man-counting-the-profit-from-an-investment-kqkhnqn9yy",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-counting-the-profit-from-an-investment-3954/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-bvAuEzCeBs",
+    "title": "Inserting coins",
+    "duration_s": 12.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "cash",
+     "driving"
+    ],
+    "source": "https://coverr.co/videos/inserting-coins-bvauezcebs",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-inserting-coins-4022/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-M6InMbtotN",
+    "title": "Girl drawing in a notebook",
+    "duration_s": 24.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "notebook"
+    ],
+    "source": "https://coverr.co/videos/girl-drawing-in-a-notebook-m6inmbtotn",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-drawing-in-a-notebook-7110/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-JlQknXoKjb",
+    "title": "Closed cafe in Spain",
+    "duration_s": 23.8,
+    "dynamic": true,
+    "semantic_tags": [
+     "空店面/關門",
+     "empty-city",
+     "cafe"
+    ],
+    "source": "https://coverr.co/videos/closed-cafe-in-spain-jlqknxokjb",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-closed-cafe-in-spain-6120/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-QRvwUdtInN",
+    "title": "Girl writes something in a notebook",
+    "duration_s": 26.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "laptop"
+    ],
+    "source": "https://coverr.co/videos/girl-writes-something-in-a-notebook-qrvwudtinn",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-girl-writes-something-in-a-notebook-5239/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-4tbfSMx3LY",
+    "title": "Writing lyrics to a song",
+    "duration_s": 28.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "songwriting"
+    ],
+    "source": "https://coverr.co/videos/writing-lyrics-to-a-song-4tbfsmx3ly",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-writing-lyrics-to-a-song-8367/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-xw1syz6nh8",
+    "title": "Woman sorting out her bills",
+    "duration_s": 61.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "cash",
+     "woman"
+    ],
+    "source": "https://coverr.co/videos/woman-sorting-out-her-bills-xw1syz6nh8",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sorting-out-her-bills-8376/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-pYiqw5nXmG",
+    "title": "Woman Managing Monthly Expenses on Tablet at Home",
+    "duration_s": 13.2,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "credit-card",
+     "finance"
+    ],
+    "source": "https://coverr.co/videos/calculating-expenses-with-technology",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-calculating-expenses-with-technology/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-RFsMSOHSwg",
+    "title": "Working in the office",
+    "duration_s": 13.8,
+    "dynamic": true,
+    "semantic_tags": [
+     "科技廠/工廠",
+     "industrial",
+     "man"
+    ],
+    "source": "https://coverr.co/videos/working-in-the-office-rfsmsohswg",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-working-in-the-office-7108/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-u0D0d5oBZg",
+    "title": "Student working at her home office",
+    "duration_s": 17.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "students",
+     "student"
+    ],
+    "source": "https://coverr.co/videos/student-working-at-her-home-office-u0d0d5obzg",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-student-working-at-her-home-office-8091/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-d19FUWQtLw",
+    "title": "Giving cashier a credit card",
+    "duration_s": 15.2,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "credit-card",
+     "cash desk"
+    ],
+    "source": "https://coverr.co/videos/giving-cashier-a-credit-card-d19fuwqtlw",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-giving-cashier-a-credit-card-9719/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-m9zeKftgcm",
+    "title": "A young man presenting results in a meeting",
+    "duration_s": 13.1,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "meeting",
+     "screen"
+    ],
+    "source": "https://coverr.co/videos/a-young-man-presenting-results-in-a-meeting-m9zekftgcm",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-presenting-results-in-a-meeting-9762/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-7bjDCRqq0j",
+    "title": "Woman sitting at her desk and studying at home",
+    "duration_s": 25.1,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "students",
+     "student"
+    ],
+    "source": "https://coverr.co/videos/woman-sitting-at-her-desk-and-studying-at-home-7bjdcrqq0j",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-sitting-at-her-desk-and-studying-at-home-3564/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-blTzed166Y",
+    "title": "Video calling on a laptop",
+    "duration_s": 17.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "conference",
+     "laptop"
+    ],
+    "source": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-Z2W9YO0e6v",
+    "title": "Student studying at her home office",
+    "duration_s": 17.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "students",
+     "student"
+    ],
+    "source": "https://coverr.co/videos/student-studying-at-her-home-office-z2w9yo0e6v",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-student-studying-at-her-home-office-6133/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-5nFktPNgUD",
+    "title": "Student doing her marketing homework",
+    "duration_s": 26.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "student"
+    ],
+    "source": "https://coverr.co/videos/student-doing-her-marketing-homework-5nfktpngud",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-student-doing-her-marketing-homework-835/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-1UpDOrB4SH",
+    "title": "Falling coins",
+    "duration_s": 14.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "coins",
+     "money"
+    ],
+    "source": "https://coverr.co/videos/falling-coins-1updorb4sh",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-falling-coins-6164/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-lUU3bmV8Uh",
+    "title": "Close-Up of Online Shopping on Tablet with Credit Card",
+    "duration_s": 13.2,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "credit-card",
+     "online shopping"
+    ],
+    "source": "https://coverr.co/videos/online-shopping-with-credit-card",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-online-shopping-with-credit-card/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    }
@@ -5260,6 +6096,49 @@
    {
     "scene": 25,
     "kind": "material",
+    "duration_s": 9.61,
+    "narration_tags": [
+     "food"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-2BCJxAabQ1",
+      "asset_duration_s": 20.4,
+      "start_s": 0.0,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "food"
+      ],
+      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+     },
+     {
+      "asset_id": "coverr-2BCJxAabQ1",
+      "asset_duration_s": 20.4,
+      "start_s": 4.2,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "food"
+      ],
+      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+     },
+     {
+      "asset_id": "coverr-2BCJxAabQ1",
+      "asset_duration_s": 20.4,
+      "start_s": 8.41,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "food"
+      ],
+      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+     }
+    ]
+   },
+   {
+    "scene": 26,
+    "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
      "warehouse"
@@ -5301,7 +6180,7 @@
     ]
    },
    {
-    "scene": 26,
+    "scene": 27,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -5344,7 +6223,93 @@
     ]
    },
    {
-    "scene": 27,
+    "scene": 28,
+    "kind": "material",
+    "duration_s": 9.8,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-lPk7SvjFBp",
+      "asset_duration_s": 20.5,
+      "start_s": 0.0,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+     },
+     {
+      "asset_id": "coverr-lPk7SvjFBp",
+      "asset_duration_s": 20.5,
+      "start_s": 4.27,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+     },
+     {
+      "asset_id": "coverr-lPk7SvjFBp",
+      "asset_duration_s": 20.5,
+      "start_s": 8.54,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+     }
+    ]
+   },
+   {
+    "scene": 29,
+    "kind": "material",
+    "duration_s": 9.22,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-nlV0jqNhcd",
+      "asset_duration_s": 15.5,
+      "start_s": 0.0,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+     },
+     {
+      "asset_id": "coverr-nlV0jqNhcd",
+      "asset_duration_s": 15.5,
+      "start_s": 4.07,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+     },
+     {
+      "asset_id": "coverr-nlV0jqNhcd",
+      "asset_duration_s": 15.5,
+      "start_s": 8.14,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+     }
+    ]
+   },
+   {
+    "scene": 30,
     "kind": "material",
     "duration_s": 10.59,
     "narration_tags": [
@@ -5387,7 +6352,7 @@
     ]
    },
    {
-    "scene": 28,
+    "scene": 31,
     "kind": "material",
     "duration_s": 9.22,
     "narration_tags": [
@@ -5430,7 +6395,7 @@
     ]
    },
    {
-    "scene": 29,
+    "scene": 32,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -5473,7 +6438,7 @@
     ]
    },
    {
-    "scene": 30,
+    "scene": 33,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -5516,7 +6481,7 @@
     ]
    },
    {
-    "scene": 31,
+    "scene": 34,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -5559,7 +6524,7 @@
     ]
    },
    {
-    "scene": 32,
+    "scene": 35,
     "kind": "material",
     "duration_s": 8.82,
     "narration_tags": [
@@ -5602,7 +6567,7 @@
     ]
    },
    {
-    "scene": 33,
+    "scene": 36,
     "kind": "material",
     "duration_s": 9.22,
     "narration_tags": [
@@ -5610,42 +6575,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-lPk7SvjFBp",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-UHVKf9ylPS",
+      "asset_duration_s": 22.4,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+      "match_reason": "主類別doc標題對位：Female student writing out notes"
      },
      {
-      "asset_id": "coverr-lPk7SvjFBp",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-UHVKf9ylPS",
+      "asset_duration_s": 22.4,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+      "match_reason": "主類別doc標題對位：Female student writing out notes"
      },
      {
-      "asset_id": "coverr-lPk7SvjFBp",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-UHVKf9ylPS",
+      "asset_duration_s": 22.4,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in his notebook"
+      "match_reason": "主類別doc標題對位：Female student writing out notes"
      }
     ]
    },
    {
-    "scene": 34,
+    "scene": 37,
     "kind": "material",
     "duration_s": 10.59,
     "narration_tags": [
@@ -5653,42 +6618,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-nlV0jqNhcd",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-8TROhY7ogm",
+      "asset_duration_s": 26.5,
       "start_s": 0.0,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
      },
      {
-      "asset_id": "coverr-nlV0jqNhcd",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-8TROhY7ogm",
+      "asset_duration_s": 26.5,
       "start_s": 4.53,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
      },
      {
-      "asset_id": "coverr-nlV0jqNhcd",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-8TROhY7ogm",
+      "asset_duration_s": 26.5,
       "start_s": 9.06,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing in a notebook at a coffee shop"
+      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
      }
     ]
    },
    {
-    "scene": 35,
+    "scene": 38,
     "kind": "material",
     "duration_s": 10.39,
     "narration_tags": [
@@ -5731,7 +6696,7 @@
     ]
    },
    {
-    "scene": 36,
+    "scene": 39,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -5774,7 +6739,7 @@
     ]
    },
    {
-    "scene": 37,
+    "scene": 40,
     "kind": "material",
     "duration_s": 10.0,
     "narration_tags": [
@@ -5817,174 +6782,24 @@
     ]
    },
    {
-    "scene": 38,
-    "kind": "material",
+    "scene": 41,
+    "kind": "host",
     "duration_s": 11.76,
+    "exempt_reason": "主持幕",
     "narration_tags": [
      "money"
     ],
     "cuts": [
      {
-      "asset_id": "coverr-kHbvfXNZ4Y",
-      "asset_duration_s": 15.3,
-      "start_s": 0.0,
-      "duration_s": 3.92,
+      "asset_id": "host-warn-41",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 11.76,
       "dynamic": true,
       "tags": [
-       "money"
+       "主持"
       ],
-      "match_reason": "主類別money標題對位：Cashier talking on the phone"
-     },
-     {
-      "asset_id": "coverr-kHbvfXNZ4Y",
-      "asset_duration_s": 15.3,
-      "start_s": 4.92,
-      "duration_s": 3.92,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Cashier talking on the phone"
-     },
-     {
-      "asset_id": "coverr-kHbvfXNZ4Y",
-      "asset_duration_s": 15.3,
-      "start_s": 9.84,
-      "duration_s": 3.92,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Cashier talking on the phone"
-     }
-    ]
-   },
-   {
-    "scene": 39,
-    "kind": "material",
-    "duration_s": 10.78,
-    "narration_tags": [
-     "doc"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-UHVKf9ylPS",
-      "asset_duration_s": 22.4,
-      "start_s": 0.0,
-      "duration_s": 3.59,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Female student writing out notes"
-     },
-     {
-      "asset_id": "coverr-UHVKf9ylPS",
-      "asset_duration_s": 22.4,
-      "start_s": 4.59,
-      "duration_s": 3.59,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Female student writing out notes"
-     },
-     {
-      "asset_id": "coverr-UHVKf9ylPS",
-      "asset_duration_s": 22.4,
-      "start_s": 9.19,
-      "duration_s": 3.59,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Female student writing out notes"
-     }
-    ]
-   },
-   {
-    "scene": 40,
-    "kind": "material",
-    "duration_s": 10.39,
-    "narration_tags": [
-     "phone"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-czW3EwiGce",
-      "asset_duration_s": 21.5,
-      "start_s": 0.0,
-      "duration_s": 3.46,
-      "dynamic": true,
-      "tags": [
-       "phone"
-      ],
-      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
-     },
-     {
-      "asset_id": "coverr-czW3EwiGce",
-      "asset_duration_s": 21.5,
-      "start_s": 4.46,
-      "duration_s": 3.46,
-      "dynamic": true,
-      "tags": [
-       "phone"
-      ],
-      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
-     },
-     {
-      "asset_id": "coverr-czW3EwiGce",
-      "asset_duration_s": 21.5,
-      "start_s": 8.93,
-      "duration_s": 3.46,
-      "dynamic": true,
-      "tags": [
-       "phone"
-      ],
-      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
-     }
-    ]
-   },
-   {
-    "scene": 41,
-    "kind": "material",
-    "duration_s": 9.8,
-    "narration_tags": [
-     "doc"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-8TROhY7ogm",
-      "asset_duration_s": 26.5,
-      "start_s": 0.0,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
-     },
-     {
-      "asset_id": "coverr-8TROhY7ogm",
-      "asset_duration_s": 26.5,
-      "start_s": 4.27,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
-     },
-     {
-      "asset_id": "coverr-8TROhY7ogm",
-      "asset_duration_s": 26.5,
-      "start_s": 8.54,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Girl writing in a notebook"
+      "match_reason": "主持播報"
      }
     ]
    },
@@ -6034,7 +6849,50 @@
    {
     "scene": 43,
     "kind": "material",
-    "duration_s": 8.63,
+    "duration_s": 10.39,
+    "narration_tags": [
+     "phone"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-czW3EwiGce",
+      "asset_duration_s": 21.5,
+      "start_s": 0.0,
+      "duration_s": 3.46,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
+     },
+     {
+      "asset_id": "coverr-czW3EwiGce",
+      "asset_duration_s": 21.5,
+      "start_s": 4.46,
+      "duration_s": 3.46,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
+     },
+     {
+      "asset_id": "coverr-czW3EwiGce",
+      "asset_duration_s": 21.5,
+      "start_s": 8.93,
+      "duration_s": 3.46,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Mom video calling on a smartphone"
+     }
+    ]
+   },
+   {
+    "scene": 44,
+    "kind": "material",
+    "duration_s": 9.8,
     "narration_tags": [
      "doc"
     ],
@@ -6043,7 +6901,7 @@
       "asset_id": "coverr-K6u76TfhS0",
       "asset_duration_s": 20.9,
       "start_s": 0.0,
-      "duration_s": 2.88,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
@@ -6053,8 +6911,8 @@
      {
       "asset_id": "coverr-K6u76TfhS0",
       "asset_duration_s": 20.9,
-      "start_s": 3.88,
-      "duration_s": 2.88,
+      "start_s": 4.27,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
@@ -6064,8 +6922,8 @@
      {
       "asset_id": "coverr-K6u76TfhS0",
       "asset_duration_s": 20.9,
-      "start_s": 7.75,
-      "duration_s": 2.88,
+      "start_s": 8.54,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
@@ -6075,7 +6933,93 @@
     ]
    },
    {
-    "scene": 44,
+    "scene": 45,
+    "kind": "material",
+    "duration_s": 10.78,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-76LTQwzDof",
+      "asset_duration_s": 12.6,
+      "start_s": 0.0,
+      "duration_s": 3.59,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+     },
+     {
+      "asset_id": "coverr-76LTQwzDof",
+      "asset_duration_s": 12.6,
+      "start_s": 4.59,
+      "duration_s": 3.59,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+     },
+     {
+      "asset_id": "coverr-76LTQwzDof",
+      "asset_duration_s": 12.6,
+      "start_s": 9.19,
+      "duration_s": 3.59,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+     }
+    ]
+   },
+   {
+    "scene": 46,
+    "kind": "material",
+    "duration_s": 8.63,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-ouGqyXftBS",
+      "asset_duration_s": 22.6,
+      "start_s": 0.0,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+     },
+     {
+      "asset_id": "coverr-ouGqyXftBS",
+      "asset_duration_s": 22.6,
+      "start_s": 3.88,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+     },
+     {
+      "asset_id": "coverr-ouGqyXftBS",
+      "asset_duration_s": 22.6,
+      "start_s": 7.75,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+     }
+    ]
+   },
+   {
+    "scene": 47,
     "kind": "material",
     "duration_s": 9.8,
     "narration_tags": [
@@ -6118,7 +7062,7 @@
     ]
    },
    {
-    "scene": 45,
+    "scene": 48,
     "kind": "host",
     "duration_s": 10.39,
     "exempt_reason": "主持幕",
@@ -6127,7 +7071,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-45",
+      "asset_id": "host-warn-48",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.39,
@@ -6140,7 +7084,7 @@
     ]
    },
    {
-    "scene": 46,
+    "scene": 49,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -6148,42 +7092,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-76LTQwzDof",
-      "asset_duration_s": 12.6,
+      "asset_id": "coverr-ogmTinjXwx",
+      "asset_duration_s": 21.4,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
      },
      {
-      "asset_id": "coverr-76LTQwzDof",
-      "asset_duration_s": 12.6,
+      "asset_id": "coverr-ogmTinjXwx",
+      "asset_duration_s": 21.4,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
      },
      {
-      "asset_id": "coverr-76LTQwzDof",
-      "asset_duration_s": 12.6,
+      "asset_id": "coverr-ogmTinjXwx",
+      "asset_duration_s": 21.4,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman makes notes in a notebook"
+      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
      }
     ]
    },
    {
-    "scene": 47,
+    "scene": 50,
     "kind": "material",
     "duration_s": 9.22,
     "narration_tags": [
@@ -6191,42 +7135,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ouGqyXftBS",
-      "asset_duration_s": 22.6,
+      "asset_id": "coverr-JUJkfmMbxj",
+      "asset_duration_s": 25.2,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
      },
      {
-      "asset_id": "coverr-ouGqyXftBS",
-      "asset_duration_s": 22.6,
+      "asset_id": "coverr-JUJkfmMbxj",
+      "asset_duration_s": 25.2,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
      },
      {
-      "asset_id": "coverr-ouGqyXftBS",
-      "asset_duration_s": 22.6,
+      "asset_id": "coverr-JUJkfmMbxj",
+      "asset_duration_s": 25.2,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman sitting down at her desk in her home office"
+      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
      }
     ]
    },
    {
-    "scene": 48,
+    "scene": 51,
     "kind": "material",
     "duration_s": 8.24,
     "narration_tags": [
@@ -6269,7 +7213,7 @@
     ]
    },
    {
-    "scene": 49,
+    "scene": 52,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -6277,42 +7221,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ogmTinjXwx",
-      "asset_duration_s": 21.4,
+      "asset_id": "coverr-M3cBT4knYS",
+      "asset_duration_s": 26.0,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
      },
      {
-      "asset_id": "coverr-ogmTinjXwx",
-      "asset_duration_s": 21.4,
+      "asset_id": "coverr-M3cBT4knYS",
+      "asset_duration_s": 26.0,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
      },
      {
-      "asset_id": "coverr-ogmTinjXwx",
-      "asset_duration_s": 21.4,
+      "asset_id": "coverr-M3cBT4knYS",
+      "asset_duration_s": 26.0,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Elderly man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
      }
     ]
    },
    {
-    "scene": 50,
+    "scene": 53,
     "kind": "host",
     "duration_s": 9.61,
     "exempt_reason": "主持幕",
@@ -6321,7 +7265,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-analyze-50",
+      "asset_id": "host-analyze-53",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.61,
@@ -6334,7 +7278,7 @@
     ]
    },
    {
-    "scene": 51,
+    "scene": 54,
     "kind": "material",
     "duration_s": 10.2,
     "narration_tags": [
@@ -6377,7 +7321,7 @@
     ]
    },
    {
-    "scene": 52,
+    "scene": 55,
     "kind": "material",
     "duration_s": 9.8,
     "narration_tags": [
@@ -6385,42 +7329,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-JUJkfmMbxj",
-      "asset_duration_s": 25.2,
+      "asset_id": "coverr-F0GELqO5Dl",
+      "asset_duration_s": 24.6,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
      },
      {
-      "asset_id": "coverr-JUJkfmMbxj",
-      "asset_duration_s": 25.2,
+      "asset_id": "coverr-F0GELqO5Dl",
+      "asset_duration_s": 24.6,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
      },
      {
-      "asset_id": "coverr-JUJkfmMbxj",
-      "asset_duration_s": 25.2,
+      "asset_id": "coverr-F0GELqO5Dl",
+      "asset_duration_s": 24.6,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Old man writing in a notebook"
+      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
      }
     ]
    },
    {
-    "scene": 53,
+    "scene": 56,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -6428,42 +7372,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Gi7BYNkUIg",
-      "asset_duration_s": 13.6,
+      "asset_id": "coverr-kHbvfXNZ4Y",
+      "asset_duration_s": 15.3,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Pile of British coins"
+      "match_reason": "主類別money標題對位：Cashier talking on the phone"
      },
      {
-      "asset_id": "coverr-Gi7BYNkUIg",
-      "asset_duration_s": 13.6,
+      "asset_id": "coverr-kHbvfXNZ4Y",
+      "asset_duration_s": 15.3,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Pile of British coins"
+      "match_reason": "主類別money標題對位：Cashier talking on the phone"
      },
      {
-      "asset_id": "coverr-Gi7BYNkUIg",
-      "asset_duration_s": 13.6,
+      "asset_id": "coverr-kHbvfXNZ4Y",
+      "asset_duration_s": 15.3,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Pile of British coins"
+      "match_reason": "主類別money標題對位：Cashier talking on the phone"
      }
     ]
    },
    {
-    "scene": 54,
+    "scene": 57,
     "kind": "material",
     "duration_s": 9.61,
     "narration_tags": [
@@ -6471,42 +7415,85 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-qTf9lwl5Ni",
-      "asset_duration_s": 17.7,
+      "asset_id": "coverr-Gi7BYNkUIg",
+      "asset_duration_s": 13.6,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
+      "match_reason": "主類別money標題對位：Pile of British coins"
      },
      {
-      "asset_id": "coverr-qTf9lwl5Ni",
-      "asset_duration_s": 17.7,
+      "asset_id": "coverr-Gi7BYNkUIg",
+      "asset_duration_s": 13.6,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
+      "match_reason": "主類別money標題對位：Pile of British coins"
      },
      {
-      "asset_id": "coverr-qTf9lwl5Ni",
-      "asset_duration_s": 17.7,
+      "asset_id": "coverr-Gi7BYNkUIg",
+      "asset_duration_s": 13.6,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
+      "match_reason": "主類別money標題對位：Pile of British coins"
      }
     ]
    },
    {
-    "scene": 55,
+    "scene": 58,
+    "kind": "material",
+    "duration_s": 8.63,
+    "narration_tags": [
+     "vending"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
+      "start_s": 0.0,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+     },
+     {
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
+      "start_s": 3.88,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+     },
+     {
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
+      "start_s": 7.75,
+      "duration_s": 2.88,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+     }
+    ]
+   },
+   {
+    "scene": 59,
     "kind": "material",
     "duration_s": 9.8,
     "narration_tags": [
@@ -6514,42 +7501,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-SUwxqtNGu9",
-      "asset_duration_s": 12.7,
+      "asset_id": "coverr-qTf9lwl5Ni",
+      "asset_duration_s": 17.7,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
+      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
      },
      {
-      "asset_id": "coverr-SUwxqtNGu9",
-      "asset_duration_s": 12.7,
+      "asset_id": "coverr-qTf9lwl5Ni",
+      "asset_duration_s": 17.7,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
+      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
      },
      {
-      "asset_id": "coverr-SUwxqtNGu9",
-      "asset_duration_s": 12.7,
+      "asset_id": "coverr-qTf9lwl5Ni",
+      "asset_duration_s": 17.7,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
+      "match_reason": "主類別money標題對位：Extreme close-up of coins falling"
      }
     ]
    },
    {
-    "scene": 56,
+    "scene": 60,
     "kind": "material",
     "duration_s": 10.98,
     "narration_tags": [
@@ -6557,128 +7544,107 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ZegvenqeRc",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-SUwxqtNGu9",
+      "asset_duration_s": 12.7,
       "start_s": 0.0,
       "duration_s": 3.66,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A heap of old coins from different countries"
+      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
      },
      {
-      "asset_id": "coverr-ZegvenqeRc",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-SUwxqtNGu9",
+      "asset_duration_s": 12.7,
       "start_s": 4.66,
       "duration_s": 3.66,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A heap of old coins from different countries"
+      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
      },
      {
-      "asset_id": "coverr-ZegvenqeRc",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-SUwxqtNGu9",
+      "asset_duration_s": 12.7,
       "start_s": 9.32,
       "duration_s": 3.66,
       "dynamic": true,
       "tags": [
        "money"
       ],
+      "match_reason": "主類別money標題對位：A heap of old coins illuminated by studio lighting"
+     }
+    ]
+   },
+   {
+    "scene": 61,
+    "kind": "material",
+    "duration_s": 9.8,
+    "narration_tags": [
+     "money"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-ZegvenqeRc",
+      "asset_duration_s": 19.0,
+      "start_s": 0.0,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：A heap of old coins from different countries"
+     },
+     {
+      "asset_id": "coverr-ZegvenqeRc",
+      "asset_duration_s": 19.0,
+      "start_s": 4.27,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：A heap of old coins from different countries"
+     },
+     {
+      "asset_id": "coverr-ZegvenqeRc",
+      "asset_duration_s": 19.0,
+      "start_s": 8.54,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
       "match_reason": "主類別money標題對位：A heap of old coins from different countries"
      }
     ]
    },
    {
-    "scene": 57,
-    "kind": "material",
+    "scene": 62,
+    "kind": "host",
     "duration_s": 9.8,
+    "exempt_reason": "主持幕",
     "narration_tags": [
      "money"
     ],
     "cuts": [
      {
-      "asset_id": "coverr-MlCXROqU43",
-      "asset_duration_s": 14.0,
-      "start_s": 0.0,
-      "duration_s": 3.27,
+      "asset_id": "host-analyze-62",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 9.8,
       "dynamic": true,
       "tags": [
-       "money"
+       "主持"
       ],
-      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
-     },
-     {
-      "asset_id": "coverr-MlCXROqU43",
-      "asset_duration_s": 14.0,
-      "start_s": 4.27,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
-     },
-     {
-      "asset_id": "coverr-MlCXROqU43",
-      "asset_duration_s": 14.0,
-      "start_s": 8.54,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
+      "match_reason": "主持播報"
      }
     ]
    },
    {
-    "scene": 58,
-    "kind": "material",
-    "duration_s": 9.8,
-    "narration_tags": [
-     "money"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-NUPx1bcRzQ",
-      "asset_duration_s": 26.1,
-      "start_s": 0.0,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：An old Brazilian banknote"
-     },
-     {
-      "asset_id": "coverr-NUPx1bcRzQ",
-      "asset_duration_s": 26.1,
-      "start_s": 4.27,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：An old Brazilian banknote"
-     },
-     {
-      "asset_id": "coverr-NUPx1bcRzQ",
-      "asset_duration_s": 26.1,
-      "start_s": 8.54,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：An old Brazilian banknote"
-     }
-    ]
-   },
-   {
-    "scene": 59,
+    "scene": 63,
     "kind": "material",
     "duration_s": 10.39,
     "narration_tags": [
@@ -6721,7 +7687,7 @@
     ]
    },
    {
-    "scene": 60,
+    "scene": 64,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -6729,42 +7695,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-nJ7oRLa7jT",
-      "asset_duration_s": 23.2,
+      "asset_id": "coverr-MlCXROqU43",
+      "asset_duration_s": 14.0,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
      },
      {
-      "asset_id": "coverr-nJ7oRLa7jT",
-      "asset_duration_s": 23.2,
+      "asset_id": "coverr-MlCXROqU43",
+      "asset_duration_s": 14.0,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
      },
      {
-      "asset_id": "coverr-nJ7oRLa7jT",
-      "asset_duration_s": 23.2,
+      "asset_id": "coverr-MlCXROqU43",
+      "asset_duration_s": 14.0,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+      "match_reason": "主類別money標題對位：Brazilian banknotes fall in a heap"
      }
     ]
    },
    {
-    "scene": 61,
+    "scene": 65,
     "kind": "material",
     "duration_s": 8.82,
     "narration_tags": [
@@ -6772,42 +7738,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-KqKHnqN9YY",
-      "asset_duration_s": 24.0,
+      "asset_id": "coverr-NUPx1bcRzQ",
+      "asset_duration_s": 26.1,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
+      "match_reason": "主類別money標題對位：An old Brazilian banknote"
      },
      {
-      "asset_id": "coverr-KqKHnqN9YY",
-      "asset_duration_s": 24.0,
+      "asset_id": "coverr-NUPx1bcRzQ",
+      "asset_duration_s": 26.1,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
+      "match_reason": "主類別money標題對位：An old Brazilian banknote"
      },
      {
-      "asset_id": "coverr-KqKHnqN9YY",
-      "asset_duration_s": 24.0,
+      "asset_id": "coverr-NUPx1bcRzQ",
+      "asset_duration_s": 26.1,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
+      "match_reason": "主類別money標題對位：An old Brazilian banknote"
      }
     ]
    },
    {
-    "scene": 62,
+    "scene": 66,
     "kind": "material",
     "duration_s": 8.43,
     "narration_tags": [
@@ -6815,42 +7781,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-M3cBT4knYS",
-      "asset_duration_s": 26.0,
+      "asset_id": "coverr-MT5mYrtdGd",
+      "asset_duration_s": 13.5,
       "start_s": 0.0,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
      },
      {
-      "asset_id": "coverr-M3cBT4knYS",
-      "asset_duration_s": 26.0,
+      "asset_id": "coverr-MT5mYrtdGd",
+      "asset_duration_s": 13.5,
       "start_s": 3.81,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
      },
      {
-      "asset_id": "coverr-M3cBT4knYS",
-      "asset_duration_s": 26.0,
+      "asset_id": "coverr-MT5mYrtdGd",
+      "asset_duration_s": 13.5,
       "start_s": 7.62,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
      }
     ]
    },
    {
-    "scene": 63,
+    "scene": 67,
     "kind": "host",
     "duration_s": 9.8,
     "exempt_reason": "主持幕",
@@ -6859,7 +7825,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-excited-63",
+      "asset_id": "host-excited-67",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 9.8,
@@ -6872,7 +7838,7 @@
     ]
    },
    {
-    "scene": 64,
+    "scene": 68,
     "kind": "material",
     "duration_s": 8.63,
     "narration_tags": [
@@ -6880,42 +7846,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-2BCJxAabQ1",
-      "asset_duration_s": 20.4,
+      "asset_id": "coverr-7gd22xxSqJ",
+      "asset_duration_s": 13.9,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "food"
       ],
-      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+      "match_reason": "主類別food標題對位：Cooking street food"
      },
      {
-      "asset_id": "coverr-2BCJxAabQ1",
-      "asset_duration_s": 20.4,
+      "asset_id": "coverr-7gd22xxSqJ",
+      "asset_duration_s": 13.9,
       "start_s": 3.88,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "food"
       ],
-      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+      "match_reason": "主類別food標題對位：Cooking street food"
      },
      {
-      "asset_id": "coverr-2BCJxAabQ1",
-      "asset_duration_s": 20.4,
+      "asset_id": "coverr-7gd22xxSqJ",
+      "asset_duration_s": 13.9,
       "start_s": 7.75,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "food"
       ],
-      "match_reason": "主類別food標題對位：Coffee machine making a coffee"
+      "match_reason": "主類別food標題對位：Cooking street food"
      }
     ]
    },
    {
-    "scene": 65,
+    "scene": 69,
     "kind": "material",
     "duration_s": 8.63,
     "narration_tags": [
@@ -6958,7 +7924,7 @@
     ]
    },
    {
-    "scene": 66,
+    "scene": 70,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -6966,42 +7932,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-F0GELqO5Dl",
-      "asset_duration_s": 24.6,
+      "asset_id": "coverr-RGZfa4OYTu",
+      "asset_duration_s": 14.2,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A printer at work in the office"
      },
      {
-      "asset_id": "coverr-F0GELqO5Dl",
-      "asset_duration_s": 24.6,
+      "asset_id": "coverr-RGZfa4OYTu",
+      "asset_duration_s": 14.2,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A printer at work in the office"
      },
      {
-      "asset_id": "coverr-F0GELqO5Dl",
-      "asset_duration_s": 24.6,
+      "asset_id": "coverr-RGZfa4OYTu",
+      "asset_duration_s": 14.2,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Girl taking notes during a video call"
+      "match_reason": "主類別doc標題對位：A printer at work in the office"
      }
     ]
    },
    {
-    "scene": 67,
+    "scene": 71,
     "kind": "material",
     "duration_s": 9.61,
     "narration_tags": [
@@ -7009,42 +7975,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      },
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      },
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      }
     ]
    },
    {
-    "scene": 68,
+    "scene": 72,
     "kind": "material",
     "duration_s": 10.2,
     "narration_tags": [
@@ -7052,42 +8018,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      }
     ]
    },
    {
-    "scene": 69,
+    "scene": 73,
     "kind": "host",
     "duration_s": 10.98,
     "exempt_reason": "主持幕",
@@ -7096,7 +8062,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-69",
+      "asset_id": "host-summarize-73",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.98,
@@ -7109,7 +8075,93 @@
     ]
    },
    {
-    "scene": 70,
+    "scene": 74,
+    "kind": "material",
+    "duration_s": 9.22,
+    "narration_tags": [
+     "empty"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-ZMBE0N5TYa",
+      "asset_duration_s": 24.5,
+      "start_s": 0.0,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+     },
+     {
+      "asset_id": "coverr-ZMBE0N5TYa",
+      "asset_duration_s": 24.5,
+      "start_s": 4.07,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+     },
+     {
+      "asset_id": "coverr-ZMBE0N5TYa",
+      "asset_duration_s": 24.5,
+      "start_s": 8.14,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+     }
+    ]
+   },
+   {
+    "scene": 75,
+    "kind": "material",
+    "duration_s": 10.0,
+    "narration_tags": [
+     "empty"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-loTUUbVlFu",
+      "asset_duration_s": 18.0,
+      "start_s": 0.0,
+      "duration_s": 3.33,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+     },
+     {
+      "asset_id": "coverr-loTUUbVlFu",
+      "asset_duration_s": 18.0,
+      "start_s": 4.33,
+      "duration_s": 3.33,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+     },
+     {
+      "asset_id": "coverr-loTUUbVlFu",
+      "asset_duration_s": 18.0,
+      "start_s": 8.67,
+      "duration_s": 3.33,
+      "dynamic": true,
+      "tags": [
+       "empty"
+      ],
+      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+     }
+    ]
+   },
+   {
+    "scene": 76,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -7117,42 +8169,85 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-MT5mYrtdGd",
-      "asset_duration_s": 13.5,
+      "asset_id": "coverr-mhs0Poc1po",
+      "asset_duration_s": 16.0,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
+      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
      },
      {
-      "asset_id": "coverr-MT5mYrtdGd",
-      "asset_duration_s": 13.5,
+      "asset_id": "coverr-mhs0Poc1po",
+      "asset_duration_s": 16.0,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
+      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
      },
      {
-      "asset_id": "coverr-MT5mYrtdGd",
-      "asset_duration_s": 13.5,
+      "asset_id": "coverr-mhs0Poc1po",
+      "asset_duration_s": 16.0,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young woman asking questions and making notes in a meeting"
+      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
      }
     ]
    },
    {
-    "scene": 71,
+    "scene": 77,
+    "kind": "material",
+    "duration_s": 9.02,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-Sf189e49k5",
+      "asset_duration_s": 15.8,
+      "start_s": 0.0,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Teamwork in the office"
+     },
+     {
+      "asset_id": "coverr-Sf189e49k5",
+      "asset_duration_s": 15.8,
+      "start_s": 4.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Teamwork in the office"
+     },
+     {
+      "asset_id": "coverr-Sf189e49k5",
+      "asset_duration_s": 15.8,
+      "start_s": 8.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Teamwork in the office"
+     }
+    ]
+   },
+   {
+    "scene": 78,
     "kind": "material",
     "duration_s": 9.22,
     "narration_tags": [
@@ -7160,42 +8255,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-RGZfa4OYTu",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-lENEqbermD",
+      "asset_duration_s": 17.2,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A printer at work in the office"
+      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
      },
      {
-      "asset_id": "coverr-RGZfa4OYTu",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-lENEqbermD",
+      "asset_duration_s": 17.2,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A printer at work in the office"
+      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
      },
      {
-      "asset_id": "coverr-RGZfa4OYTu",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-lENEqbermD",
+      "asset_duration_s": 17.2,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A printer at work in the office"
+      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
      }
     ]
    },
    {
-    "scene": 72,
+    "scene": 79,
     "kind": "material",
     "duration_s": 8.82,
     "narration_tags": [
@@ -7203,42 +8298,85 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      }
     ]
    },
    {
-    "scene": 73,
+    "scene": 80,
+    "kind": "material",
+    "duration_s": 8.82,
+    "narration_tags": [
+     "vending"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
+      "start_s": 0.0,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
+     },
+     {
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
+      "start_s": 3.94,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
+     },
+     {
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
+      "start_s": 7.88,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "vending"
+      ],
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
+     }
+    ]
+   },
+   {
+    "scene": 81,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -7246,42 +8384,128 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-mhs0Poc1po",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-fizD2gjAlJ",
+      "asset_duration_s": 27.5,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
+      "match_reason": "主類別doc標題對位：Office building"
      },
      {
-      "asset_id": "coverr-mhs0Poc1po",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-fizD2gjAlJ",
+      "asset_duration_s": 27.5,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
+      "match_reason": "主類別doc標題對位：Office building"
      },
      {
-      "asset_id": "coverr-mhs0Poc1po",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-fizD2gjAlJ",
+      "asset_duration_s": 27.5,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy puts the paper in the printer machine"
+      "match_reason": "主類別doc標題對位：Office building"
      }
     ]
    },
    {
-    "scene": 74,
+    "scene": 82,
+    "kind": "material",
+    "duration_s": 8.04,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-Uscg2fmJxG",
+      "asset_duration_s": 14.1,
+      "start_s": 0.0,
+      "duration_s": 2.68,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Looking at paperwork"
+     },
+     {
+      "asset_id": "coverr-Uscg2fmJxG",
+      "asset_duration_s": 14.1,
+      "start_s": 3.68,
+      "duration_s": 2.68,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Looking at paperwork"
+     },
+     {
+      "asset_id": "coverr-Uscg2fmJxG",
+      "asset_duration_s": 14.1,
+      "start_s": 7.36,
+      "duration_s": 2.68,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Looking at paperwork"
+     }
+    ]
+   },
+   {
+    "scene": 83,
+    "kind": "material",
+    "duration_s": 9.02,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-AM35rOUjiz",
+      "asset_duration_s": 15.5,
+      "start_s": 0.0,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing poetry"
+     },
+     {
+      "asset_id": "coverr-AM35rOUjiz",
+      "asset_duration_s": 15.5,
+      "start_s": 4.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing poetry"
+     },
+     {
+      "asset_id": "coverr-AM35rOUjiz",
+      "asset_duration_s": 15.5,
+      "start_s": 8.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Writing poetry"
+     }
+    ]
+   },
+   {
+    "scene": 84,
     "kind": "material",
     "duration_s": 10.0,
     "narration_tags": [
@@ -7289,171 +8513,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Sf189e49k5",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-HllNT1NRJP",
+      "asset_duration_s": 20.5,
       "start_s": 0.0,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Teamwork in the office"
+      "match_reason": "主類別doc標題對位：Writing near a road"
      },
      {
-      "asset_id": "coverr-Sf189e49k5",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-HllNT1NRJP",
+      "asset_duration_s": 20.5,
       "start_s": 4.33,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Teamwork in the office"
+      "match_reason": "主類別doc標題對位：Writing near a road"
      },
      {
-      "asset_id": "coverr-Sf189e49k5",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-HllNT1NRJP",
+      "asset_duration_s": 20.5,
       "start_s": 8.67,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Teamwork in the office"
+      "match_reason": "主類別doc標題對位：Writing near a road"
      }
     ]
    },
    {
-    "scene": 75,
-    "kind": "material",
-    "duration_s": 8.82,
-    "narration_tags": [
-     "doc"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-lENEqbermD",
-      "asset_duration_s": 17.2,
-      "start_s": 0.0,
-      "duration_s": 2.94,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
-     },
-     {
-      "asset_id": "coverr-lENEqbermD",
-      "asset_duration_s": 17.2,
-      "start_s": 3.94,
-      "duration_s": 2.94,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
-     },
-     {
-      "asset_id": "coverr-lENEqbermD",
-      "asset_duration_s": 17.2,
-      "start_s": 7.88,
-      "duration_s": 2.94,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Coworkers start to work at the office"
-     }
-    ]
-   },
-   {
-    "scene": 76,
-    "kind": "material",
-    "duration_s": 9.8,
-    "narration_tags": [
-     "doc"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-fizD2gjAlJ",
-      "asset_duration_s": 27.5,
-      "start_s": 0.0,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Office building"
-     },
-     {
-      "asset_id": "coverr-fizD2gjAlJ",
-      "asset_duration_s": 27.5,
-      "start_s": 4.27,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Office building"
-     },
-     {
-      "asset_id": "coverr-fizD2gjAlJ",
-      "asset_duration_s": 27.5,
-      "start_s": 8.54,
-      "duration_s": 3.27,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Office building"
-     }
-    ]
-   },
-   {
-    "scene": 77,
-    "kind": "material",
-    "duration_s": 10.59,
-    "narration_tags": [
-     "money"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-bvAuEzCeBs",
-      "asset_duration_s": 12.3,
-      "start_s": 0.0,
-      "duration_s": 3.53,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Inserting coins"
-     },
-     {
-      "asset_id": "coverr-bvAuEzCeBs",
-      "asset_duration_s": 12.3,
-      "start_s": 4.53,
-      "duration_s": 3.53,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Inserting coins"
-     },
-     {
-      "asset_id": "coverr-bvAuEzCeBs",
-      "asset_duration_s": 12.3,
-      "start_s": 9.06,
-      "duration_s": 3.53,
-      "dynamic": true,
-      "tags": [
-       "money"
-      ],
-      "match_reason": "主類別money標題對位：Inserting coins"
-     }
-    ]
-   },
-   {
-    "scene": 78,
+    "scene": 85,
     "kind": "material",
     "duration_s": 9.61,
     "narration_tags": [
@@ -7461,42 +8556,214 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Uscg2fmJxG",
-      "asset_duration_s": 14.1,
+      "asset_id": "coverr-9SmRnIxLxV",
+      "asset_duration_s": 16.0,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Looking at paperwork"
+      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
      },
      {
-      "asset_id": "coverr-Uscg2fmJxG",
-      "asset_duration_s": 14.1,
+      "asset_id": "coverr-9SmRnIxLxV",
+      "asset_duration_s": 16.0,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Looking at paperwork"
+      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
      },
      {
-      "asset_id": "coverr-Uscg2fmJxG",
-      "asset_duration_s": 14.1,
+      "asset_id": "coverr-9SmRnIxLxV",
+      "asset_duration_s": 16.0,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Looking at paperwork"
+      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
      }
     ]
    },
    {
-    "scene": 79,
+    "scene": 86,
+    "kind": "material",
+    "duration_s": 8.82,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-tfv7ltF99K",
+      "asset_duration_s": 20.7,
+      "start_s": 0.0,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+     },
+     {
+      "asset_id": "coverr-tfv7ltF99K",
+      "asset_duration_s": 20.7,
+      "start_s": 3.94,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+     },
+     {
+      "asset_id": "coverr-tfv7ltF99K",
+      "asset_duration_s": 20.7,
+      "start_s": 7.88,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+     }
+    ]
+   },
+   {
+    "scene": 87,
+    "kind": "material",
+    "duration_s": 9.8,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-isS82K91sI",
+      "asset_duration_s": 25.7,
+      "start_s": 0.0,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+     },
+     {
+      "asset_id": "coverr-isS82K91sI",
+      "asset_duration_s": 25.7,
+      "start_s": 4.27,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+     },
+     {
+      "asset_id": "coverr-isS82K91sI",
+      "asset_duration_s": 25.7,
+      "start_s": 8.54,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+     }
+    ]
+   },
+   {
+    "scene": 88,
+    "kind": "material",
+    "duration_s": 10.59,
+    "narration_tags": [
+     "money"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-nJ7oRLa7jT",
+      "asset_duration_s": 23.2,
+      "start_s": 0.0,
+      "duration_s": 3.53,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+     },
+     {
+      "asset_id": "coverr-nJ7oRLa7jT",
+      "asset_duration_s": 23.2,
+      "start_s": 4.53,
+      "duration_s": 3.53,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+     },
+     {
+      "asset_id": "coverr-nJ7oRLa7jT",
+      "asset_duration_s": 23.2,
+      "start_s": 9.06,
+      "duration_s": 3.53,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Masculine hands counting euro notes"
+     }
+    ]
+   },
+   {
+    "scene": 89,
+    "kind": "material",
+    "duration_s": 9.61,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-ehCEG7jkDY",
+      "asset_duration_s": 23.1,
+      "start_s": 0.0,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
+     },
+     {
+      "asset_id": "coverr-ehCEG7jkDY",
+      "asset_duration_s": 23.1,
+      "start_s": 4.2,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
+     },
+     {
+      "asset_id": "coverr-ehCEG7jkDY",
+      "asset_duration_s": 23.1,
+      "start_s": 8.41,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
+     }
+    ]
+   },
+   {
+    "scene": 90,
     "kind": "material",
     "duration_s": 9.02,
     "narration_tags": [
@@ -7504,42 +8771,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-AM35rOUjiz",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-OuUgJa64L0",
+      "asset_duration_s": 12.0,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing poetry"
+      "match_reason": "主類別doc標題對位：A girl sitting at her desk and typing on her laptop"
      },
      {
-      "asset_id": "coverr-AM35rOUjiz",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-OuUgJa64L0",
+      "asset_duration_s": 12.0,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing poetry"
+      "match_reason": "主類別doc標題對位：A girl sitting at her desk and typing on her laptop"
      },
      {
-      "asset_id": "coverr-AM35rOUjiz",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-OuUgJa64L0",
+      "asset_duration_s": 12.0,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing poetry"
+      "match_reason": "主類別doc標題對位：A girl sitting at her desk and typing on her laptop"
      }
     ]
    },
    {
-    "scene": 80,
+    "scene": 91,
     "kind": "material",
     "duration_s": 10.2,
     "narration_tags": [
@@ -7582,7 +8849,7 @@
     ]
    },
    {
-    "scene": 81,
+    "scene": 92,
     "kind": "material",
     "duration_s": 9.61,
     "narration_tags": [
@@ -7590,42 +8857,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Crowded market"
      },
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Crowded market"
      },
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Crowded market"
      }
     ]
    },
    {
-    "scene": 82,
+    "scene": 93,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -7633,42 +8900,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ZMBE0N5TYa",
-      "asset_duration_s": 24.5,
+      "asset_id": "coverr-2dkKlEozql",
+      "asset_duration_s": 17.4,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+      "match_reason": "主類別empty標題對位：Empty area in Spain"
      },
      {
-      "asset_id": "coverr-ZMBE0N5TYa",
-      "asset_duration_s": 24.5,
+      "asset_id": "coverr-2dkKlEozql",
+      "asset_duration_s": 17.4,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+      "match_reason": "主類別empty標題對位：Empty area in Spain"
      },
      {
-      "asset_id": "coverr-ZMBE0N5TYa",
-      "asset_duration_s": 24.5,
+      "asset_id": "coverr-2dkKlEozql",
+      "asset_duration_s": 17.4,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty roads in Buenos Aires, Argentina"
+      "match_reason": "主類別empty標題對位：Empty area in Spain"
      }
     ]
    },
    {
-    "scene": 83,
+    "scene": 94,
     "kind": "host",
     "duration_s": 7.84,
     "exempt_reason": "主持幕",
@@ -7677,7 +8944,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-83",
+      "asset_id": "host-summarize-94",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 7.84,
@@ -7690,7 +8957,7 @@
     ]
    },
    {
-    "scene": 84,
+    "scene": 95,
     "kind": "material",
     "duration_s": 9.8,
     "narration_tags": [
@@ -7698,42 +8965,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-HllNT1NRJP",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-VTerzEhCSr",
+      "asset_duration_s": 22.4,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing near a road"
+      "match_reason": "主類別doc標題對位：Female student taking notes"
      },
      {
-      "asset_id": "coverr-HllNT1NRJP",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-VTerzEhCSr",
+      "asset_duration_s": 22.4,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing near a road"
+      "match_reason": "主類別doc標題對位：Female student taking notes"
      },
      {
-      "asset_id": "coverr-HllNT1NRJP",
-      "asset_duration_s": 20.5,
+      "asset_id": "coverr-VTerzEhCSr",
+      "asset_duration_s": 22.4,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Writing near a road"
+      "match_reason": "主類別doc標題對位：Female student taking notes"
      }
     ]
    },
    {
-    "scene": 85,
+    "scene": 96,
     "kind": "material",
     "duration_s": 10.2,
     "narration_tags": [
@@ -7741,42 +9008,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xw1syz6nh8",
-      "asset_duration_s": 61.5,
+      "asset_id": "coverr-KqKHnqN9YY",
+      "asset_duration_s": 24.0,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
      },
      {
-      "asset_id": "coverr-xw1syz6nh8",
-      "asset_duration_s": 61.5,
+      "asset_id": "coverr-KqKHnqN9YY",
+      "asset_duration_s": 24.0,
       "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
      },
      {
-      "asset_id": "coverr-xw1syz6nh8",
-      "asset_duration_s": 61.5,
+      "asset_id": "coverr-KqKHnqN9YY",
+      "asset_duration_s": 24.0,
       "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+      "match_reason": "主類別money標題對位：A man counting the profit from an investment"
      }
     ]
    },
    {
-    "scene": 86,
+    "scene": 97,
     "kind": "material",
     "duration_s": 9.61,
     "narration_tags": [
@@ -7784,42 +9051,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-pYiqw5nXmG",
-      "asset_duration_s": 13.2,
+      "asset_id": "coverr-bvAuEzCeBs",
+      "asset_duration_s": 12.3,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+      "match_reason": "主類別money標題對位：Inserting coins"
      },
      {
-      "asset_id": "coverr-pYiqw5nXmG",
-      "asset_duration_s": 13.2,
+      "asset_id": "coverr-bvAuEzCeBs",
+      "asset_duration_s": 12.3,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+      "match_reason": "主類別money標題對位：Inserting coins"
      },
      {
-      "asset_id": "coverr-pYiqw5nXmG",
-      "asset_duration_s": 13.2,
+      "asset_id": "coverr-bvAuEzCeBs",
+      "asset_duration_s": 12.3,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+      "match_reason": "主類別money標題對位：Inserting coins"
      }
     ]
    },
    {
-    "scene": 87,
+    "scene": 98,
     "kind": "material",
     "duration_s": 9.22,
     "narration_tags": [
@@ -7827,42 +9094,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-9SmRnIxLxV",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-M6InMbtotN",
+      "asset_duration_s": 24.5,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
+      "match_reason": "主類別doc標題對位：Girl drawing in a notebook"
      },
      {
-      "asset_id": "coverr-9SmRnIxLxV",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-M6InMbtotN",
+      "asset_duration_s": 24.5,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
+      "match_reason": "主類別doc標題對位：Girl drawing in a notebook"
      },
      {
-      "asset_id": "coverr-9SmRnIxLxV",
-      "asset_duration_s": 16.0,
+      "asset_id": "coverr-M6InMbtotN",
+      "asset_duration_s": 24.5,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of a Woman Journaling in a Peaceful Forest Clearing"
+      "match_reason": "主類別doc標題對位：Girl drawing in a notebook"
      }
     ]
    },
    {
-    "scene": 88,
+    "scene": 99,
     "kind": "material",
     "duration_s": 8.43,
     "narration_tags": [
@@ -7870,42 +9137,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-loTUUbVlFu",
-      "asset_duration_s": 18.0,
+      "asset_id": "coverr-JlQknXoKjb",
+      "asset_duration_s": 23.8,
       "start_s": 0.0,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+      "match_reason": "主類別empty標題對位：Closed cafe in Spain"
      },
      {
-      "asset_id": "coverr-loTUUbVlFu",
-      "asset_duration_s": 18.0,
+      "asset_id": "coverr-JlQknXoKjb",
+      "asset_duration_s": 23.8,
       "start_s": 3.81,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+      "match_reason": "主類別empty標題對位：Closed cafe in Spain"
      },
      {
-      "asset_id": "coverr-loTUUbVlFu",
-      "asset_duration_s": 18.0,
+      "asset_id": "coverr-JlQknXoKjb",
+      "asset_duration_s": 23.8,
       "start_s": 7.62,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "empty"
       ],
-      "match_reason": "主類別empty標題對位：Empty streets of Barcelona"
+      "match_reason": "主類別empty標題對位：Closed cafe in Spain"
      }
     ]
    },
    {
-    "scene": 89,
+    "scene": 100,
     "kind": "material",
     "duration_s": 8.63,
     "narration_tags": [
@@ -7913,42 +9180,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-tfv7ltF99K",
-      "asset_duration_s": 20.7,
+      "asset_id": "coverr-QRvwUdtInN",
+      "asset_duration_s": 26.5,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+      "match_reason": "主類別doc標題對位：Girl writes something in a notebook"
      },
      {
-      "asset_id": "coverr-tfv7ltF99K",
-      "asset_duration_s": 20.7,
+      "asset_id": "coverr-QRvwUdtInN",
+      "asset_duration_s": 26.5,
       "start_s": 3.88,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+      "match_reason": "主類別doc標題對位：Girl writes something in a notebook"
      },
      {
-      "asset_id": "coverr-tfv7ltF99K",
-      "asset_duration_s": 20.7,
+      "asset_id": "coverr-QRvwUdtInN",
+      "asset_duration_s": 26.5,
       "start_s": 7.75,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman Drinking Tea and Journaling at the Table in the Woods"
+      "match_reason": "主類別doc標題對位：Girl writes something in a notebook"
      }
     ]
    },
    {
-    "scene": 90,
+    "scene": 101,
     "kind": "host",
     "duration_s": 8.82,
     "exempt_reason": "主持幕",
@@ -7957,7 +9224,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-warn-90",
+      "asset_id": "host-warn-101",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 8.82,
@@ -7970,7 +9237,7 @@
     ]
    },
    {
-    "scene": 91,
+    "scene": 102,
     "kind": "material",
     "duration_s": 9.41,
     "narration_tags": [
@@ -7978,44 +9245,216 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-isS82K91sI",
-      "asset_duration_s": 25.7,
+      "asset_id": "coverr-4tbfSMx3LY",
+      "asset_duration_s": 28.5,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+      "match_reason": "主類別doc標題對位：Writing lyrics to a song"
      },
      {
-      "asset_id": "coverr-isS82K91sI",
-      "asset_duration_s": 25.7,
+      "asset_id": "coverr-4tbfSMx3LY",
+      "asset_duration_s": 28.5,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+      "match_reason": "主類別doc標題對位：Writing lyrics to a song"
      },
      {
-      "asset_id": "coverr-isS82K91sI",
-      "asset_duration_s": 25.7,
+      "asset_id": "coverr-4tbfSMx3LY",
+      "asset_duration_s": 28.5,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man flipping pages in a notebook"
+      "match_reason": "主類別doc標題對位：Writing lyrics to a song"
      }
     ]
    },
    {
-    "scene": 92,
+    "scene": 103,
     "kind": "material",
     "duration_s": 9.02,
+    "narration_tags": [
+     "money"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-xw1syz6nh8",
+      "asset_duration_s": 61.5,
+      "start_s": 0.0,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+     },
+     {
+      "asset_id": "coverr-xw1syz6nh8",
+      "asset_duration_s": 61.5,
+      "start_s": 4.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+     },
+     {
+      "asset_id": "coverr-xw1syz6nh8",
+      "asset_duration_s": 61.5,
+      "start_s": 8.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman sorting out her bills"
+     }
+    ]
+   },
+   {
+    "scene": 104,
+    "kind": "material",
+    "duration_s": 8.82,
+    "narration_tags": [
+     "money"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-pYiqw5nXmG",
+      "asset_duration_s": 13.2,
+      "start_s": 0.0,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+     },
+     {
+      "asset_id": "coverr-pYiqw5nXmG",
+      "asset_duration_s": 13.2,
+      "start_s": 3.94,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+     },
+     {
+      "asset_id": "coverr-pYiqw5nXmG",
+      "asset_duration_s": 13.2,
+      "start_s": 7.88,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Woman Managing Monthly Expenses on Tablet at Home"
+     }
+    ]
+   },
+   {
+    "scene": 105,
+    "kind": "material",
+    "duration_s": 9.61,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-RFsMSOHSwg",
+      "asset_duration_s": 13.8,
+      "start_s": 0.0,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Working in the office"
+     },
+     {
+      "asset_id": "coverr-RFsMSOHSwg",
+      "asset_duration_s": 13.8,
+      "start_s": 4.2,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Working in the office"
+     },
+     {
+      "asset_id": "coverr-RFsMSOHSwg",
+      "asset_duration_s": 13.8,
+      "start_s": 8.41,
+      "duration_s": 3.2,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Working in the office"
+     }
+    ]
+   },
+   {
+    "scene": 106,
+    "kind": "material",
+    "duration_s": 9.02,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-u0D0d5oBZg",
+      "asset_duration_s": 17.5,
+      "start_s": 0.0,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student working at her home office"
+     },
+     {
+      "asset_id": "coverr-u0D0d5oBZg",
+      "asset_duration_s": 17.5,
+      "start_s": 4.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student working at her home office"
+     },
+     {
+      "asset_id": "coverr-u0D0d5oBZg",
+      "asset_duration_s": 17.5,
+      "start_s": 8.01,
+      "duration_s": 3.01,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student working at her home office"
+     }
+    ]
+   },
+   {
+    "scene": 107,
+    "kind": "material",
+    "duration_s": 9.8,
     "narration_tags": [
      "money"
     ],
@@ -8024,7 +9463,7 @@
       "asset_id": "coverr-d19FUWQtLw",
       "asset_duration_s": 15.2,
       "start_s": 0.0,
-      "duration_s": 3.01,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
@@ -8034,8 +9473,8 @@
      {
       "asset_id": "coverr-d19FUWQtLw",
       "asset_duration_s": 15.2,
-      "start_s": 4.01,
-      "duration_s": 3.01,
+      "start_s": 4.27,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
@@ -8045,8 +9484,8 @@
      {
       "asset_id": "coverr-d19FUWQtLw",
       "asset_duration_s": 15.2,
-      "start_s": 8.01,
-      "duration_s": 3.01,
+      "start_s": 8.54,
+      "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "money"
@@ -8056,50 +9495,7 @@
     ]
    },
    {
-    "scene": 93,
-    "kind": "material",
-    "duration_s": 9.61,
-    "narration_tags": [
-     "doc"
-    ],
-    "cuts": [
-     {
-      "asset_id": "coverr-ehCEG7jkDY",
-      "asset_duration_s": 23.1,
-      "start_s": 0.0,
-      "duration_s": 3.2,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
-     },
-     {
-      "asset_id": "coverr-ehCEG7jkDY",
-      "asset_duration_s": 23.1,
-      "start_s": 4.2,
-      "duration_s": 3.2,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
-     },
-     {
-      "asset_id": "coverr-ehCEG7jkDY",
-      "asset_duration_s": 23.1,
-      "start_s": 8.41,
-      "duration_s": 3.2,
-      "dynamic": true,
-      "tags": [
-       "doc"
-      ],
-      "match_reason": "主類別doc標題對位：Hands turning pages in a notebook"
-     }
-    ]
-   },
-   {
-    "scene": 94,
+    "scene": 108,
     "kind": "host",
     "duration_s": 6.67,
     "exempt_reason": "主持幕",
@@ -8108,7 +9504,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-deadpan-94",
+      "asset_id": "host-deadpan-108",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 6.67,
@@ -8121,7 +9517,179 @@
     ]
    },
    {
-    "scene": 95,
+    "scene": 109,
+    "kind": "material",
+    "duration_s": 8.82,
+    "narration_tags": [
+     "expo"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
+      "start_s": 0.0,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "expo"
+      ],
+      "match_reason": "主類別expo標題對位：A young man presenting results in a meeting"
+     },
+     {
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
+      "start_s": 3.94,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "expo"
+      ],
+      "match_reason": "主類別expo標題對位：A young man presenting results in a meeting"
+     },
+     {
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
+      "start_s": 7.88,
+      "duration_s": 2.94,
+      "dynamic": true,
+      "tags": [
+       "expo"
+      ],
+      "match_reason": "主類別expo標題對位：A young man presenting results in a meeting"
+     }
+    ]
+   },
+   {
+    "scene": 110,
+    "kind": "material",
+    "duration_s": 9.8,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-7bjDCRqq0j",
+      "asset_duration_s": 25.1,
+      "start_s": 0.0,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting at her desk and studying at home"
+     },
+     {
+      "asset_id": "coverr-7bjDCRqq0j",
+      "asset_duration_s": 25.1,
+      "start_s": 4.27,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting at her desk and studying at home"
+     },
+     {
+      "asset_id": "coverr-7bjDCRqq0j",
+      "asset_duration_s": 25.1,
+      "start_s": 8.54,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Woman sitting at her desk and studying at home"
+     }
+    ]
+   },
+   {
+    "scene": 111,
+    "kind": "material",
+    "duration_s": 9.8,
+    "narration_tags": [
+     "phone"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
+      "start_s": 0.0,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+     },
+     {
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
+      "start_s": 4.27,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+     },
+     {
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
+      "start_s": 8.54,
+      "duration_s": 3.27,
+      "dynamic": true,
+      "tags": [
+       "phone"
+      ],
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+     }
+    ]
+   },
+   {
+    "scene": 112,
+    "kind": "material",
+    "duration_s": 9.22,
+    "narration_tags": [
+     "doc"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-Z2W9YO0e6v",
+      "asset_duration_s": 17.0,
+      "start_s": 0.0,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student studying at her home office"
+     },
+     {
+      "asset_id": "coverr-Z2W9YO0e6v",
+      "asset_duration_s": 17.0,
+      "start_s": 4.07,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student studying at her home office"
+     },
+     {
+      "asset_id": "coverr-Z2W9YO0e6v",
+      "asset_duration_s": 17.0,
+      "start_s": 8.14,
+      "duration_s": 3.07,
+      "dynamic": true,
+      "tags": [
+       "doc"
+      ],
+      "match_reason": "主類別doc標題對位：Student studying at her home office"
+     }
+    ]
+   },
+   {
+    "scene": 113,
     "kind": "material",
     "duration_s": 8.63,
     "narration_tags": [
@@ -8129,42 +9697,85 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-5nFktPNgUD",
+      "asset_duration_s": 26.3,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Student doing her marketing homework"
      },
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-5nFktPNgUD",
+      "asset_duration_s": 26.3,
       "start_s": 3.88,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Student doing her marketing homework"
      },
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-5nFktPNgUD",
+      "asset_duration_s": 26.3,
       "start_s": 7.75,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Student doing her marketing homework"
      }
     ]
    },
    {
-    "scene": 96,
+    "scene": 114,
+    "kind": "material",
+    "duration_s": 5.1,
+    "narration_tags": [
+     "money"
+    ],
+    "cuts": [
+     {
+      "asset_id": "coverr-1UpDOrB4SH",
+      "asset_duration_s": 14.3,
+      "start_s": 0.0,
+      "duration_s": 1.7,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Falling coins"
+     },
+     {
+      "asset_id": "coverr-1UpDOrB4SH",
+      "asset_duration_s": 14.3,
+      "start_s": 2.7,
+      "duration_s": 1.7,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Falling coins"
+     },
+     {
+      "asset_id": "coverr-1UpDOrB4SH",
+      "asset_duration_s": 14.3,
+      "start_s": 5.4,
+      "duration_s": 1.7,
+      "dynamic": true,
+      "tags": [
+       "money"
+      ],
+      "match_reason": "主類別money標題對位：Falling coins"
+     }
+    ]
+   },
+   {
+    "scene": 115,
     "kind": "material",
     "duration_s": 8.82,
     "narration_tags": [
@@ -8172,42 +9783,42 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-lUU3bmV8Uh",
+      "asset_duration_s": 13.2,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Crowded market"
+      "match_reason": "主類別vending標題對位：Close-Up of Online Shopping on Tablet with Credit Card"
      },
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-lUU3bmV8Uh",
+      "asset_duration_s": 13.2,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Crowded market"
+      "match_reason": "主類別vending標題對位：Close-Up of Online Shopping on Tablet with Credit Card"
      },
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-lUU3bmV8Uh",
+      "asset_duration_s": 13.2,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Crowded market"
+      "match_reason": "主類別vending標題對位：Close-Up of Online Shopping on Tablet with Credit Card"
      }
     ]
    },
    {
-    "scene": 97,
+    "scene": 116,
     "kind": "host",
     "duration_s": 10.78,
     "exempt_reason": "主持幕",
@@ -8216,7 +9827,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "host-summarize-97",
+      "asset_id": "host-summarize-116",
       "asset_duration_s": 30,
       "start_s": 0,
       "duration_s": 10.78,
