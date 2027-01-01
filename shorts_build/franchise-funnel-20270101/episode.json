@@ -11,7 +11,7 @@
       "emotion": "excited",
       "visual": "paradox_split",
       "asset": null,
-      "sfx": "impact",
+      "sfx": "warn",
       "display": "花一大筆錢加盟無人商店，首月營收只剩三位數，這帳到底怎麼算的？",
       "tts": "花一大筆錢加盟無人商店，首月營收只剩三位數，這帳到底怎麼算的？",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L20.wav",
@@ -38,9 +38,9 @@
       "speaker": "dog",
       "framing": "solo",
       "emotion": "analyze",
-      "visual": "doubt_card",
-      "asset": null,
-      "sfx": "whoosh",
+      "visual": "risks_panel",
+      "asset": "assets/photos_collected/bridge.jpg",
+      "sfx": "tick",
       "display": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
       "tts": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L1.wav",
@@ -48,16 +48,24 @@
         "heading": "神話怎麼賣",
         "items": [
           {
-            "tag": "保證點位",
-            "desc": "科技大廠光環"
+            "num": "01",
+            "title": "保證大廠點位",
+            "sub": "科技光環"
           },
           {
-            "tag": "不用顧店",
-            "desc": "被動收入敘事"
+            "num": "02",
+            "title": "不用顧店",
+            "sub": "被動收入敘事"
           },
           {
-            "tag": "先付加盟金",
-            "desc": "錢先離開口袋"
+            "num": "03",
+            "title": "先付加盟金",
+            "sub": "錢先離開口袋"
+          },
+          {
+            "num": "04",
+            "title": "證據後補",
+            "sub": "危險訊號"
           }
         ]
       }
@@ -69,10 +77,10 @@
       "emotion": "warn",
       "visual": "paradox_split",
       "asset": null,
-      "sfx": "warn",
-      "display": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
-      "tts": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。[[笑話梗]]",
-      "wav": "shorts_build/franchise-funnel-20270101/audio/L21.wav",
+      "sfx": "impact",
+      "display": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。省下店員薪水，卻省不下每月帳單。",
+      "tts": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。省下店員薪水，卻省不下每月帳單。[[笑話梗]]",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/L31.wav",
       "panel": {
         "left": {
           "heading": "想像",
@@ -97,9 +105,9 @@
       "speaker": "dog",
       "framing": "solo",
       "emotion": "analyze",
-      "visual": "risks_panel",
-      "asset": "assets/photos_collected/dev.jpg",
-      "sfx": "impact",
+      "visual": "doubt_card",
+      "asset": null,
+      "sfx": "warn",
       "display": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
       "tts": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L3.wav",
@@ -107,24 +115,16 @@
         "heading": "公開紀錄",
         "items": [
           {
-            "num": "01",
-            "title": "公平會罰80萬",
-            "sub": "保證點位與揭露不足"
+            "tag": "公平會",
+            "desc": "罰80萬元"
           },
           {
-            "num": "02",
-            "title": "法院判返85萬",
-            "sub": "落機義務未完成"
+            "tag": "法院",
+            "desc": "判返還85萬元"
           },
           {
-            "num": "03",
-            "title": "退場6折分期",
-            "sub": "實際只還了幾期"
-          },
-          {
-            "num": "04",
-            "title": "答案在主片",
-            "sub": "三位加盟主經歷"
+            "tag": "退場",
+            "desc": "6折分期只還幾期"
           }
         ]
       }
@@ -136,10 +136,10 @@
       "emotion": "deadpan",
       "visual": "doubt_card",
       "asset": null,
-      "sfx": "tick",
-      "display": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。",
-      "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。[[笑話梗]]",
-      "wav": "shorts_build/franchise-funnel-20270101/audio/L22.wav",
+      "sfx": "whoosh",
+      "display": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？錢先進總部，機台還在等通知。",
+      "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？錢先進總部，機台還在等通知。[[笑話梗]]",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/L32.wav",
       "panel": {
         "heading": "簽約前先問",
         "items": [
@@ -165,7 +165,7 @@
       "emotion": "summarize",
       "visual": "alpenglow_speed",
       "asset": "assets/photos_collected/circuit.jpg",
-      "sfx": "tick",
+      "sfx": "whoosh",
       "tts": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
       "display": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L10.wav",
@@ -193,7 +193,7 @@
       "emotion": "warn",
       "visual": "paradox_split",
       "asset": null,
-      "sfx": "warn",
+      "sfx": "impact",
       "tts": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
       "display": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L11.wav",
@@ -222,7 +222,7 @@
       "emotion": "excited",
       "visual": "etf_bars",
       "asset": null,
-      "sfx": "chime",
+      "sfx": "ding",
       "tts": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
       "display": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L12.wav",
@@ -255,7 +255,7 @@
       "emotion": "summarize",
       "visual": "cta_ep02",
       "asset": "assets/thumb_expressions/point.jpg",
-      "sfx": "ding",
+      "sfx": "chime",
       "display": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
       "tts": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L5.wav",
