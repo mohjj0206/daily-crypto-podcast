@@ -300,5 +300,33 @@
       "擺一週賣不到四個，還要付租金電費維護費。薪水還沒進帳，維護費先敲門。",
       "機台還沒落地，誰先拿到你的八十五萬元？尾巴搖半天，機台沒回音。"
     ]
+  },
+  {
+    "label": "mo-dca-2027-01-02",
+    "title": "跌成這樣我還是買了",
+    "visuals": [
+      "paradox_split",
+      "risks_panel",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "doubt_card",
+      "risks_panel",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "tick",
+      "chime",
+      "tick",
+      "ding",
+      "chime",
+      "warn",
+      "ding"
+    ],
+    "gag_texts": [
+      "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+      "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。"
+    ]
   }
 ]
