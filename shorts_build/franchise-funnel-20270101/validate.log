@@ -1,12 +1,17 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1429, in main
-    ep = load_episode(args.episode, production=True)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 585, in load_episode
-    return validate_episode(ep, production=production)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 525, in validate_episode
-    raise ValueError("首幀數字閘門（shorts）："
-ValueError: 首幀數字閘門（shorts）：首幀數字 173 出現 2 次（面板/字幕）：同一數字首幀只出現一次，標題行只給個人後果句、數字只進面板單一焦點、字幕首句只丟問題不重唸數字（2026-12-31 規則）；首幀數字 850,000 出現 2 次（面板/字幕）：同一數字首幀只出現一次，標題行只給個人後果句、數字只進面板單一焦點、字幕首句只丟問題不重唸數字（2026-12-31 規則）；擋在燒 TTS/渲染之前重寫首幀
+{
+  "episode_ok": true,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30,
+  "beats": 9,
+  "visuals": [
+    "paradox_split",
+    "doubt_card",
+    "paradox_split",
+    "risks_panel",
+    "doubt_card",
+    "alpenglow_speed",
+    "paradox_split",
+    "etf_bars",
+    "cta_ep02"
+  ]
+}
