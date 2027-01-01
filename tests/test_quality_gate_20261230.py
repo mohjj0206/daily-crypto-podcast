@@ -3,7 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.quality_gate import MIN_SCORE, quality_gate_reasons
 
 FULL = {k: True for k in ("fact","claim_picture","subtitle","audio_stereo",
-        "voice","speech_rate","thumbnail","joke_cta","material","no_internal_terms","audience_fit","memory_point","opening_no_preamble","script_fluency","monetization_authenticity")}
+        "voice","speech_rate","thumbnail","joke_cta","material","no_internal_terms","audience_fit","memory_point","opening_no_preamble","script_fluency","monetization_authenticity",
+        "storytelling_presentation","narrative_case")}
 
 def test_threshold_is_95_for_all():
     # Mo 2026-12-31 23:25：品質門檻改 95 分，90 不再過關
