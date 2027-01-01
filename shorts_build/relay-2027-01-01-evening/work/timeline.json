@@ -1,0 +1,399 @@
+[
+  {
+    "asset": null,
+    "display": "跨鏈先停手：你的授權還開著嗎？先別再送一筆跨鏈。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s1",
+    "panel": {
+      "left": {
+        "heading": "跨鏈急停",
+        "main": "Relay全鏈暫停",
+        "metric_text": "先別再送",
+        "quote": "「今天下午起」"
+      },
+      "right": {
+        "heading": "疑似被盜",
+        "main": "EVM鏈估計",
+        "metric_text": "金額未確認",
+        "quote": "「調查員估計」",
+        "countup_value": 1090,
+        "countup_decimals": 0,
+        "countup_prefix": "約",
+        "countup_suffix": "萬美元"
+      }
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "跨鏈先停手：你的授權還開著嗎？先別再送一筆跨鏈。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s1.wav",
+    "voice_dur": 4.678958333333333,
+    "start": 0.0,
+    "shot_dur": 4.818958333333333,
+    "group_start": 0.0,
+    "group_dur": 4.818958333333333
+  },
+  {
+    "asset": null,
+    "display": "今天下午四點零二分，Relay暫停所有支援鏈；傍晚六點四十四分說找到事件來源、正在修復，恢復時間未定。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s2",
+    "panel": {
+      "heading": "今天的時間線",
+      "items": [
+        {
+          "num": "01",
+          "title": "16:02 全鏈暫停",
+          "sub": "所有支援鏈服務"
+        },
+        {
+          "num": "02",
+          "title": "18:44 找到來源",
+          "sub": "官方說正在修復"
+        },
+        {
+          "num": "03",
+          "title": "恢復時間未定",
+          "sub": "別猜何時重開"
+        },
+        {
+          "num": "04",
+          "title": "金額原因未確認",
+          "sub": "估計不等於定案"
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "今天下午四點零二分，Relay暫停所有支援鏈；傍晚六點四十四分說找到事件來源、正在修復，恢復時間未定。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s2.wav",
+    "voice_dur": 8.239083333333333,
+    "start": 4.818958333333333,
+    "shot_dur": 8.379083333333332,
+    "group_start": 4.818958333333333,
+    "group_dur": 8.379083333333332
+  },
+  {
+    "asset": null,
+    "display": "Relay官方說：用戶資金沒有風險，也不需要任何動作，包括不用撤銷授權。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s3",
+    "panel": {
+      "heading": "Relay官方怎麼說",
+      "items": [
+        {
+          "tag": "用戶資金",
+          "desc": "官方說沒有風險"
+        },
+        {
+          "tag": "用戶動作",
+          "desc": "官方說不需要動作"
+        },
+        {
+          "tag": "撤銷授權",
+          "desc": "官方說不用撤"
+        }
+      ]
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "Relay官方說：用戶資金沒有風險，也不需要任何動作，包括不用撤銷授權。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s3.wav",
+    "voice_dur": 5.4400625,
+    "start": 13.198041666666665,
+    "shot_dur": 5.5800624999999995,
+    "group_start": 13.198041666666665,
+    "group_dur": 5.5800624999999995
+  },
+  {
+    "asset": null,
+    "display": "但幣安錢包已經暫停Relay跨鏈路線、把受影響合約列黑名單，阻止新的授權。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s4",
+    "panel": {
+      "heading": "幣安錢包已做的事",
+      "items": [
+        {
+          "num": "01",
+          "title": "暫停Relay路線",
+          "sub": "跨鏈先停下來"
+        },
+        {
+          "num": "02",
+          "title": "合約列黑名單",
+          "sub": "受影響合約封鎖"
+        },
+        {
+          "num": "03",
+          "title": "阻止新授權",
+          "sub": "不讓新的再進來"
+        },
+        {
+          "num": "04",
+          "title": "損失在託管合約",
+          "sub": "Relay託管合約內"
+        }
+      ]
+    },
+    "sfx": "warn",
+    "speaker": "cat",
+    "tts": "但幣安錢包已經暫停Relay跨鏈路線、把受影響合約列黑名單，阻止新的授權。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s4.wav",
+    "voice_dur": 5.673895833333333,
+    "start": 18.778104166666665,
+    "shot_dur": 5.813895833333333,
+    "group_start": 18.778104166666665,
+    "group_dur": 5.813895833333333
+  },
+  {
+    "asset": null,
+    "display": "兩邊說法不一樣，怎麼辦？以你自己用的錢包公告為準；授權像備用鑰匙，借出去忘了收回，比特汪都睡不著。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s5",
+    "panel": {
+      "heading": "兩邊不一樣，聽誰的",
+      "items": [
+        {
+          "tag": "判別原則",
+          "desc": "以自己錢包公告為準"
+        },
+        {
+          "tag": "幣安錢包用戶",
+          "desc": "去授權管理檢查"
+        },
+        {
+          "tag": "曾授權過",
+          "desc": "相關授權考慮撤銷"
+        }
+      ]
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "兩邊說法不一樣，怎麼辦？以你自己用的錢包公告為準；授權像備用鑰匙，借出去忘了收回，比特汪都睡不著。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s5.wav",
+    "voice_dur": 10.058666666666667,
+    "start": 24.592,
+    "shot_dur": 10.198666666666666,
+    "group_start": 24.592,
+    "group_dur": 16.799854166666666
+  },
+  {
+    "asset": null,
+    "display": "幣安錢包說，跨鏈橋用戶未發現資產損失；這句只講幣安錢包用戶，別自己擴大解讀。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s6",
+    "panel": {
+      "heading": "誰沒發現損失",
+      "items": [
+        {
+          "tag": "幣安錢包",
+          "desc": "跨鏈橋用戶未發現損失"
+        },
+        {
+          "tag": "損失位置",
+          "desc": "Relay託管合約內"
+        },
+        {
+          "tag": "別擴大解讀",
+          "desc": "不是所有用戶保證"
+        }
+      ]
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "幣安錢包說，跨鏈橋用戶未發現資產損失；這句只講幣安錢包用戶，別自己擴大解讀。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s6.wav",
+    "voice_dur": 6.4611875,
+    "start": 34.79066666666667,
+    "shot_dur": 6.6011875,
+    "group_start": 24.592,
+    "group_dur": 16.799854166666666
+  },
+  {
+    "asset": null,
+    "display": "幣安提到一百萬美元跨鏈橋保護計畫，但只適用官方公布的合作橋，不能假設Relay有被涵蓋。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s7",
+    "panel": {
+      "badge_text": "保護計畫別誤會",
+      "bars": [
+        {
+          "label": "跨鏈橋保護計畫（只限官方合作橋）",
+          "value": 100,
+          "decimals": 0,
+          "prefix": "約",
+          "suffix": " 萬美元",
+          "bar_fraction": 0.18
+        },
+        {
+          "label": "疑似被盜估計（Relay未確認）",
+          "value": 1090,
+          "decimals": 0,
+          "prefix": "約",
+          "suffix": " 萬美元",
+          "bar_fraction": 0.95
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "幣安提到一百萬美元跨鏈橋保護計畫，但只適用官方公布的合作橋，不能假設Relay有被涵蓋。",
+    "visual": "etf_bars",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s7.wav",
+    "voice_dur": 6.334791666666667,
+    "start": 41.39185416666667,
+    "shot_dur": 6.4747916666666665,
+    "group_start": 41.39185416666667,
+    "group_dur": 6.4747916666666665
+  },
+  {
+    "asset": null,
+    "display": "這是一般安全提醒，不是官方結論：轉帳卡住先別重複送，保存交易哈希，等官方更新。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s8",
+    "panel": {
+      "heading": "轉帳卡住先這樣",
+      "items": [
+        {
+          "num": "01",
+          "title": "別重複送",
+          "sub": "越送越亂"
+        },
+        {
+          "num": "02",
+          "title": "保存交易哈希",
+          "sub": "留好查詢憑證"
+        },
+        {
+          "num": "03",
+          "title": "等官方更新",
+          "sub": "看自己錢包公告"
+        },
+        {
+          "num": "04",
+          "title": "別找陌生客服",
+          "sub": "主動找你的先懷疑"
+        }
+      ]
+    },
+    "sfx": "whoosh",
+    "speaker": "cat",
+    "tts": "這是一般安全提醒，不是官方結論：轉帳卡住先別重複送，保存交易哈希，等官方更新。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s8.wav",
+    "voice_dur": 6.549875,
+    "start": 47.86664583333334,
+    "shot_dur": 6.689875,
+    "group_start": 47.86664583333334,
+    "group_dur": 6.689875
+  },
+  {
+    "asset": null,
+    "display": "任何退款或驗證錢包的訊息，先當詐騙；叫你交私鑰助記詞的，直接掛掉，比特汪的骨頭都不借他啃。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s9",
+    "panel": {
+      "heading": "詐騙紅線",
+      "items": [
+        {
+          "tag": "退款訊息",
+          "desc": "先當詐騙處理"
+        },
+        {
+          "tag": "驗證錢包",
+          "desc": "不要點不要簽"
+        },
+        {
+          "tag": "私鑰助記詞",
+          "desc": "誰要都不能交"
+        }
+      ]
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "任何退款或驗證錢包的訊息，先當詐騙；叫你交私鑰助記詞的，直接掛掉，比特汪的骨頭都不借他啃。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s9.wav",
+    "voice_dur": 8.893958333333334,
+    "start": 54.55652083333334,
+    "shot_dur": 9.033958333333333,
+    "group_start": 54.55652083333334,
+    "group_dur": 9.033958333333333
+  },
+  {
+    "asset": null,
+    "display": "今天就能做：停用跨鏈、檢查授權管理、撤掉相關授權、保存哈希，四步先做完。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s10",
+    "panel": {
+      "heading": "今天就能做四步",
+      "items": [
+        {
+          "num": "01",
+          "title": "停用跨鏈",
+          "sub": "先別再送"
+        },
+        {
+          "num": "02",
+          "title": "檢查授權管理",
+          "sub": "看還開著什麼"
+        },
+        {
+          "num": "03",
+          "title": "撤相關授權",
+          "sub": "依自己錢包公告"
+        },
+        {
+          "num": "04",
+          "title": "保存交易哈希",
+          "sub": "卡住的先留證"
+        }
+      ]
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "今天就能做：停用跨鏈、檢查授權管理、撤掉相關授權、保存哈希，四步先做完。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s10.wav",
+    "voice_dur": 6.7389375,
+    "start": 63.59047916666667,
+    "shot_dur": 6.878937499999999,
+    "group_start": 63.59047916666667,
+    "group_dur": 6.878937499999999
+  },
+  {
+    "asset": "assets/thumb_expressions/point.jpg",
+    "display": "你上次跨鏈是哪一條？留言點題，訂閱跟上每天兩則加週一週報！",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s11",
+    "panel": {
+      "cta_text": "留言點題＋訂閱，明天中午見"
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "你上次跨鏈是哪一條？留言點題，訂閱跟上每天兩則加週一週報！",
+    "visual": "cta_ep02",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/work/tts/s11.wav",
+    "voice_dur": 5.362208333333333,
+    "start": 70.46941666666666,
+    "shot_dur": 5.502208333333333,
+    "group_start": 70.46941666666666,
+    "group_dur": 5.502208333333333
+  }
+]
