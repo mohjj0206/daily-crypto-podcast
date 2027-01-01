@@ -566,6 +566,13 @@ def validate(ep, check_files=True):
             errors.append(f"幕{i} 素材與幕{seen_path[key]} 重複（同片素材不重複）：{key}")
         else:
             seen_path[key] = i
+        # slate/片頭黑幀閘門（Mo 2027-01-01 加盟v5第一幀Commons黑底metadata）：
+        # 素材subcut不得從0秒取（slate/fade風險），第一幕須跳過>=5秒取真實景。
+        _starts=[float(c.get("start_s",0)) for c in (s.get("subcuts") or [])] or [float(s.get("start",0))]
+        if min(_starts) < 1.0:
+            errors.append(f"幕{i} 素材subcut起始{min(_starts)}s<1.0s，slate/黑幀風險，須跳過片頭")
+        if i==1 and min(_starts) < 5.0:
+            errors.append(f"第一幕素材起始{min(_starts)}s<5.0s，第一幀須真實景衝擊畫面，禁黑底metadata slate")
         if s["material_id"]:
             if s["material_id"] in seen_id:
                 errors.append(f"幕{i} material_id 與幕{seen_id[s['material_id']]} 重複：{s['material_id']}")
