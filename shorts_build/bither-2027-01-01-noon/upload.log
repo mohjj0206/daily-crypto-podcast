@@ -1,0 +1,9 @@
+[Freshness Gate] checked=True behind_ok=True
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 91, in main
+    _quality_gate_check(privacy_status)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 80, in _quality_gate_check
+    raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
+RuntimeError: [Quality Gate] 90分門檻擋公開：品質檢查未全過：monetization_authenticity,storytelling_presentation
