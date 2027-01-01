@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
           pip install -q numpy pillow
       - name: Validate episode
-        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/mo-dca-2027-01-02/episode.json --validate-episode-only
+        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/mo-dca-2027-01-02/episode.json --validate-episode-only 2>&1 | tee shorts_build/mo-dca-2027-01-02/validate.txt
       - name: Synthesize Azure HsiaoChen once
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
