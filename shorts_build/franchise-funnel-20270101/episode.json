@@ -141,8 +141,8 @@
       "visual": "doubt_card",
       "asset": null,
       "sfx": "tick",
-      "display": "機台還沒落地，誰先拿到你的錢？",
-      "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？",
+      "display": "機台還沒落地，誰先拿到你的錢？比特汪只聞到錢味。",
+      "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。[[笑話梗]]",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L4.wav",
       "panel": {
         "heading": "簽約前先問",
