@@ -328,3 +328,16 @@
 - 不學：開頭先要訂閱、結尾按讚訂閱罐頭、官方/他人示範佔大比例、AI 人物冒充真人（假訪談須標示）、價格換算無日期來源（報價附查核日期，官方未公布額度不推測付費額度）。
 - 各線套用：比特汪/喵懂/新手/好書整套 68–74，下一支起證據附 budget_test_evidence；防詐用 69 判別做到哪步被擋＋73 詐騙 vs 官方逐條對照＋74 情境判別句；週報/底部/名人/Shorts 選用附證據就驗，68 適用任何有限資源題、69 適用官方未公布數字時。
 - 程式落點：`scripts/budget_test_gate.py`（TECHNIQUES 68–74＋`budget_test_reasons`/`assert_budget_test` fail-closed，帳本算術驗算，證據 schema 見模組 docstring）＋`tests/test_budget_test_gate.py`；`scripts/quality_gate.py` 附 `budget_test_evidence` 物件時直接複驗（不列 REQUIRED_CHECKS，避免干擾製作中 MAX/加盟修復與已排程影片；教學解說線缺證據由逐幕證據清單把關）。閘門不取代逐幕親眼審查；技巧庫只增不刪。
+
+## 25. 折線圖呈現技巧（Mo 2027-01-02 00:39 CST，數據線）
+- 來源：Mo 給影片 https://youtu.be/mETUNvYJApk 並明令學習，補充「他的折線圖非常靈活」，重點學折線怎麼畫、怎麼動、怎麼標數字事件、怎麼跟旁白同步。查核限制誠實記錄：2027-01-02 抓取時 YouTube 回 429、vidIQ 點數為 0，未取得逐字稿與畫面，不宣稱拆解該片逐幕參數；技巧依 Mo 點明方向對照 repo 現況落地，待能實際看片再逐幕對照修訂。盤點根因：`media/scene_engine/charts.py` 原只有長條/漲跌/儀表，折線型別不存在、未知型別降級長條——我方折線不靈活是程式缺型別，不是選技巧問題。
+- 75 逐段畫出跟旁白走：折線不一次全秀，畫出進度＝旁白走到哪線畫到哪，線頭圓點＋當前值跟著走，不先劇透結局。
+- 76 事件標記釘在線上：事件標在對應時間點、線畫到才出現、上下交錯避碰撞，標籤綁旁白句與秒數單調遞增。
+- 77 軸誠實：y 軸刻度＋單位必標，截斷軸明標，x 軸日期刻度最多 6 個首尾必標；無刻度示意走勢不得冒充真實數據。
+- 78 局部放大＋全圖小窗：zoom 細節區間時右上小窗秀全程灰線＋框出放大範圍，觀眾不迷路。
+- 79 多線對照直接標名：highlight 一條其餘弱化，系列名標線尾不用圖例框。
+- 80 區間漲跌程式算：兩點 delta % 程式計算、閘門驗算，不手寫百分比。
+- 81 標註節制：起訖/最高/最低自動標＋事件合計 ≤7，數字同幕只呈現一次，標籤不進字幕保留區。
+- 不學：截斷軸誇大、事件先於旁白劇透、整線一次秀完再逐點講、圖例框找顏色；折線只用時間序列，單一數字/兩值對比不硬套。
+- 各線套用：週報/底部指標主力（價格與訊號走勢）、喵懂/比特汪價格曲線、好書複利曲線、防詐選用、Shorts 單線＋一事件。下一支含折線的片證據附 `line_chart_evidence` 逐幕驗證同步。
+- 程式落點：`media/scene_engine/charts.py` 新增 `line_trend` 型別（逐段畫出/事件/zoom 小窗/多線/delta，`render_chart_frames` emphasis 即畫出進度）＋`scripts/line_chart_gate.py`（TECHNIQUES 75–81＋fail-closed）＋`tests/test_line_chart_gate.py`；`scripts/quality_gate.py` 附 `line_chart_evidence` 時直接複驗（不列 REQUIRED_CHECKS，不干擾已排程影片）。閘門不取代逐幕親眼審查；技巧庫只增不刪。
