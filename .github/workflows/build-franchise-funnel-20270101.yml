@@ -17,7 +17,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
-          git merge origin/main --no-edit && git push origin HEAD:shorts/franchise-funnel-20270101 || true
+          { git merge origin/main --no-edit && git push origin HEAD:shorts/franchise-funnel-20270101; } > shorts_build/franchise-funnel-20270101/merge.log 2>&1 || true; cat shorts_build/franchise-funnel-20270101/merge.log
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

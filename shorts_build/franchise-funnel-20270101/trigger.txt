@@ -1,1 +1,1 @@
-build push merge
+build merge log
