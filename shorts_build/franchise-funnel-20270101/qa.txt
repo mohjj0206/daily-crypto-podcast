@@ -1,29 +1,112 @@
 [Freshness Gate] checked=True behind_ok=True
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3660, in open
-    fp.seek(0)
-    ^^^^^^^
-AttributeError: 'NoneType' object has no attribute 'seek'
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1468, in main
-    used_clips = render(ep, tl, audio, out, work)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1326, in render
-    draw_risks_panel(canvas, tg, g_dur, spec, asset)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1176, in draw_risks_panel
-    paste_kenburns_card(
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 902, in paste_kenburns_card
-    src = load_image(img_path)
-          ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 884, in load_image
-    _IMG_CACHE[key] = Image.open(path).convert("RGB")
-                      ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3662, in open
-    fp = io.BytesIO(fp.read())
-                    ^^^^^^^
-AttributeError: 'NoneType' object has no attribute 'read'
+[ShortsHistory] recorded visuals=['etf_bars', 'doubt_card', 'paradox_split', 'risks_panel', 'doubt_card', 'cta_ep02']
+[ShortsHistory] writeback_to_main=committed:200
+{
+  "timeline": [
+    [
+      "s1",
+      "dog",
+      "dual",
+      "etf_bars",
+      0.0,
+      4.6
+    ],
+    [
+      "s2",
+      "dog",
+      "dual",
+      "doubt_card",
+      4.6,
+      5.27
+    ],
+    [
+      "s3",
+      "dog",
+      "dual",
+      "paradox_split",
+      9.86,
+      9.02
+    ],
+    [
+      "s4",
+      "dog",
+      "dual",
+      "risks_panel",
+      18.89,
+      6.92
+    ],
+    [
+      "s5",
+      "dog",
+      "dual",
+      "doubt_card",
+      25.81,
+      9.52
+    ],
+    [
+      "s6",
+      "dog",
+      "dual",
+      "cta_ep02",
+      35.33,
+      6.77
+    ]
+  ],
+  "qa": {
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4",
+    "duration_sec": 42.1,
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "video_codec": "h264 High yuv420p",
+    "audio_codec": "aac 48000Hz 2ch",
+    "black_segments": 0,
+    "lufs": -14.1,
+    "faststart": true,
+    "duration_ok": true,
+    "lufs_ok": true,
+    "duplicate_assets": 0,
+    "template_source": "v4Rr5apHPCE",
+    "fps_ok": true,
+    "static_frame_ratio": 0.3561,
+    "static_frame_ratio_max": 0.25,
+    "fps_gate_ok": false,
+    "fps_gate": {
+      "ok": false,
+      "template_source": "v4Rr5apHPCE",
+      "fps": 30.0,
+      "required_fps": 30,
+      "fps_ok": true,
+      "static_frame_ratio": 0.3561,
+      "static_frames": 448,
+      "diff_frames": 1258,
+      "static_ratio_max": 0.25,
+      "static_diff_threshold": 0.05,
+      "reference_static_ratio": 0.17,
+      "reasons": [
+        "靜止幀比例 35.6% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+      ],
+      "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4"
+    },
+    "unique_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "unique_sol_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "vtuber_clips_used": [
+      "assets/mci30_vtuber_clips/dual_dog_talks_excited_mci30.mp4",
+      "assets/vtuber_speaker_bound_clips/dual_dog_talks_explain.mp4",
+      "assets/vtuber_speaker_bound_clips/dual_dog_talks_warn.mp4"
+    ],
+    "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/subtitle_evidence.json",
+    "subtitle_gate_reasons": [
+      "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    ]
+  }
+}

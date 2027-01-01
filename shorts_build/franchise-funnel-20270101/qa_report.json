@@ -1,0 +1,57 @@
+{
+  "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4",
+  "duration_sec": 42.1,
+  "width": 1080,
+  "height": 1920,
+  "fps": "30/1",
+  "video_codec": "h264 High yuv420p",
+  "audio_codec": "aac 48000Hz 2ch",
+  "black_segments": 0,
+  "lufs": -14.1,
+  "faststart": true,
+  "duration_ok": true,
+  "lufs_ok": true,
+  "duplicate_assets": 0,
+  "template_source": "v4Rr5apHPCE",
+  "fps_ok": true,
+  "static_frame_ratio": 0.3561,
+  "static_frame_ratio_max": 0.25,
+  "fps_gate_ok": false,
+  "fps_gate": {
+    "ok": false,
+    "template_source": "v4Rr5apHPCE",
+    "fps": 30.0,
+    "required_fps": 30,
+    "fps_ok": true,
+    "static_frame_ratio": 0.3561,
+    "static_frames": 448,
+    "diff_frames": 1258,
+    "static_ratio_max": 0.25,
+    "static_diff_threshold": 0.05,
+    "reference_static_ratio": 0.17,
+    "reasons": [
+      "靜止幀比例 35.6% > 門檻 25%（原片 17%；疑似 20fps 取幀/progress 量化/重複幀湊 30）"
+    ],
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/final.mp4"
+  },
+  "unique_assets": [
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+  ],
+  "unique_sol_assets": [
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+  ],
+  "vtuber_clips_used": [
+    "assets/mci30_vtuber_clips/dual_dog_talks_excited_mci30.mp4",
+    "assets/vtuber_speaker_bound_clips/dual_dog_talks_explain.mp4",
+    "assets/vtuber_speaker_bound_clips/dual_dog_talks_warn.mp4"
+  ],
+  "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/subtitle_evidence.json",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
