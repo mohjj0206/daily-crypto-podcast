@@ -309,3 +309,9 @@
 - 不學：說明欄業配連結排內容說明之前、「完全搞懂」絕對化承諾、官方示範佔大比例、結尾按讚訂閱罐頭。
 - 各線套用：比特汪/喵懂/新手/好書整套 61–67，下一支起證據附 demo_tutorial_evidence；防詐用 61 真截圖先行＋63 判別實測＋64 判別口訣；週報/底部/名人/Shorts 選用、附證據就驗，65 全線適用。
 - 程式落點：`scripts/demo_tutorial_gate.py`（TECHNIQUES 61–67＋`demo_tutorial_reasons`/`assert_demo_tutorial` fail-closed，證據 schema 見模組 docstring）＋`tests/test_demo_tutorial_gate.py`；`scripts/quality_gate.py` 附 `demo_tutorial_evidence` 物件時直接複驗（不列 REQUIRED_CHECKS，避免干擾製作中與已排程影片；教學解說線缺證據由逐幕證據清單把關，builder 接線待下一支教學片製作時完成並驗證）。閘門不取代逐幕親眼審查；技巧庫只增不刪。
+
+## 23. 比特汪線試行雜談模式＋長片段素材池升級（Mo 2027-01-01 16:18 CST，比特汪線）
+- 決策：Mo 看過鑽石試作 `gvOmW1REFo0`（unlisted，誠實自評 84/100 未達 95）後決定比特汪線試行雜談模式（腦洞大開式神話崩塌，§21 技巧 56–60）；其他系列不動，雜談題須過「扣錢包或認知」測試（買不買、虧不虧、怎麼判別），純獵奇不做；先試行 2–3 支看數據再決定是否正式放寬定位，不自行改定位、不自行公開試作。95 分門檻不降。
+- 卡點與修法：84 分主因切換密度約 10 秒/幕（參考約 2.2 秒）、17 幕短片段循環、約 8 幕素材語意弱。第一步素材池升級程式化：長片段（≥12 秒）＋語意標籤素材池帳本 `assets/material_pool_ledger.json`（條目須帶 semantic_tags≥2、subjects、emotion、shot_type、source、license、dynamic；未授權/靜態/短片段不入池），挑選依標籤交集計分、14 天冷卻、無交集不湊幕（寧可先補池），組裝後回寫 use_count/last_used、無回寫擋交付。
+- 每幕 2–3 短切：素材幕一律 2–3 切、單切 2.5–4.5 秒（上限 6 秒）、全片平均每切 ≤4 秒；短切視窗不重疊有間隔，同一素材視窗永不重複（循環禁止）、同一素材全片最多 2 幕且須不同視窗；每切標籤須與旁白標籤交集或寫明對位理由；動態幕 ≥70%。host/evidence/static 幕豁免短切須寫 exempt_reason（host 除外）。
+- 程式落點：`scripts/material_pool.py`（入池檢查/帳本讀寫/挑選/回寫/`plan_subcuts`/`material_pool_reasons` fail-closed，證據 schema 見模組 docstring）＋`tests/test_material_pool.py`；`scripts/quality_gate.py` 附 `material_pool_evidence` 物件時直接複驗（不列 REQUIRED_CHECKS，避免干擾製作中 MAX 與已排程影片；比特汪雜談線下一支起必附，builder 接線於下一支雜談製作時完成並驗證）。閘門不取代逐幕親眼審查。

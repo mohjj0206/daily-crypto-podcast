@@ -129,6 +129,18 @@ def quality_gate_reasons(evidence):
         reasons.extend(demo_tutorial_reasons(
             evidence.get("demo_tutorial_evidence"),
             line=str(evidence.get("line") or "")))
+    # 長片段素材池/短切組裝（Hub §23，Mo 2027-01-01 比特汪雜談試行）：
+    # 附物件證據時直接複驗；不列 REQUIRED_CHECKS，避免干擾製作中
+    # （MAX）與已排程影片，比特汪雜談線下一支起必附
+    # material_pool_evidence，缺證據由逐幕證據清單把關。
+    if "material_pool_evidence" in evidence:
+        try:
+            from scripts.material_pool import material_pool_reasons
+        except ImportError:
+            from material_pool import material_pool_reasons
+        reasons.extend(material_pool_reasons(
+            evidence.get("material_pool_evidence"),
+            line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))

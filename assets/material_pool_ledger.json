@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "長片段素材池帳本（Hub §23）：入池須 >=12 秒、動態、semantic_tags>=2、source+license 齊全；14 天冷卻；組裝後回寫 use_count/last_used。由 scripts/material_pool.py 讀寫。",
+  "entries": []
+}
