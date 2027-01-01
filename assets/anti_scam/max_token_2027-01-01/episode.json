@@ -7,7 +7,7 @@
  "title": "MAX暴跌四分之三，交易所還能用嗎？回購歸零真相",
  "core_message": "平台幣價格和交易所能不能用是兩件事，先查證再決定",
  "one_line_verdict": "幣價看機制，交易所看登記信託提領",
- "description": "MAX平台幣從0.1988跌到最低0.05，跌掉四分之三，交易所還能用嗎？\n\n查證結論：2026/12/15官方公告，原本拿35%交易手續費收入買入MAX Token分配持有/鎖倉獎勵，自2027/1/1逐月調降（30%→25%→20%→15%→10%→5%），2027/7/1歸零停發。常態買盤退場＋流動性薄，公告當天盤中從0.1773附近跌到0.0773。\n手續費折抵、MaiCoin PAY、點數兌換官方表示不變；AI分析交易平台僅規劃中，用途與時程未公布。\n\n交易所判準：營運公司現代財富科技完成金管會洗錢防制登記（2025/9/22，2026/12/14名單仍在）、台幣遠東銀行信託保管、冷熱錢包分離、提領監測未見全面停止。登記與信託不是保證，請自己做小額提領測試、核對官方公告與鎖倉到期日。\n\n畫面截圖為真實截圖，金額已塗黑；阿哲為合成人物，數字皆查證。\n本頻道由AI協助製作。資訊分享，非投資建議。\n\n來源：\nMAX官方公告 https://support.maicoin.com/en/support/solutions/articles/32000037163\n鏈新聞ABMedia 2026-12-15 https://abmedia.io/max-token-buyback-ends-ai-platform\nAInvest https://www.ainvest.com/news/max-token-fell-61-percent-after-maicoin-said-it-will-end-its-buyback-2612/\n公開說明書解讀 https://abmedia.io/maicoin-prospectus-loss-breakdown\n提領監測 https://api.loopholetape.com/withdrawals/max\n\n#MAX交易所 #MaiCoin #平台幣 #加密貨幣 #台灣交易所",
+ "description": "MAX平台幣從0.1988跌到最低0.05，跌掉四分之三，交易所還能用嗎？\n\n查證結論：2026/12/15官方公告，原本拿35%交易手續費收入買入MAX Token分配持有/鎖倉獎勵，自2027/1/1逐月調降（30%→25%→20%→15%→10%→5%），2027/7/1歸零停發。常態買盤退場＋流動性薄，公告當天盤中從0.1773附近跌到0.0773。\n手續費折抵、MaiCoin PAY、點數兌換官方表示不變；AI分析交易平台僅規劃中，用途與時程未公布。\n\n交易所判準：營運公司現代財富科技完成金管會洗錢防制登記（2025/9/22，2026/12/14名單仍在）、台幣遠東銀行信託保管、冷熱錢包分離、提領監測未見全面停止。登記與信託不是保證，請自己做小額提領測試、核對官方公告與鎖倉到期日。\n\n畫面截圖為真實截圖，金額已塗黑；阿哲為合成人物，數字皆查證。\n本頻道由AI協助製作。資訊分享，非投資建議。\n\n來源：\nMAX官方公告 https://support.maicoin.com/en/support/solutions/articles/32000037163\n鏈新聞ABMedia 2026-12-15 https://abmedia.io/max-token-buyback-ends-ai-platform\nAInvest https://www.ainvest.com/news/max-token-fell-61-percent-after-maicoin-said-it-will-end-its-buyback-2612/\n公開說明書解讀 https://abmedia.io/maicoin-prospectus-loss-breakdown\n提領監測 https://api.loopholetape.com/withdrawals/max\nHOYA BIT官方費率頁 https://hoyabit.com/articles/fees\nBitoPro官方網站 https://www.bitopro.com\n畫面步驟卡為自製圖表，資料來源為上述官方公告與費率頁（2027-01-01查證）。\n\n#MAX交易所 #MaiCoin #平台幣 #加密貨幣 #台灣交易所",
  "tags": [
   "MAX交易所",
   "MaiCoin",
@@ -111,6 +111,33 @@
     ]
    ],
    "masks": []
+  },
+  "shot5": {
+   "file": "shot5_max_announce.png",
+   "kind": "real_screenshot",
+   "capture_url": "https://support.maicoin.com/en/support/solutions/articles/32000037163",
+   "capture_text": "35%",
+   "source": "MAX官方公告頁真實截圖2027-01-01擷取 https://support.maicoin.com/en/support/solutions/articles/32000037163",
+   "boxes": "auto",
+   "masks": []
+  },
+  "shot6": {
+   "file": "shot6_hoya_fees.png",
+   "kind": "real_screenshot",
+   "capture_url": "https://hoyabit.com/articles/fees",
+   "capture_text": "費率",
+   "source": "HOYA BIT官方費率頁真實截圖2027-01-01擷取 https://hoyabit.com/articles/fees",
+   "boxes": "auto",
+   "masks": []
+  },
+  "shot7": {
+   "file": "shot7_bitopro.png",
+   "kind": "real_screenshot",
+   "capture_url": "https://www.bitopro.com",
+   "capture_text": "BitoPro",
+   "source": "BitoPro官方網站真實截圖2027-01-01擷取 https://www.bitopro.com",
+   "boxes": "auto",
+   "masks": []
   }
  },
  "sources": [
@@ -205,18 +232,15 @@
    "section": "crash_timeline",
    "speaker": "cat",
    "emotion": "explain",
-   "shot": "steps",
-   "visual": "steps",
-   "kicker": "時間線",
+   "shot": "evidence",
+   "visual": "shot5",
+   "kicker": "官方公告頁",
    "headline": "12月15日是關鍵",
-   "text": "關鍵在十二月十五日。官方公告當天，價格從零點一七七三附近重挫，盤中低點零點零七七三。不是大盤一起崩，是這顆幣自己的機制被改了。日期對上了，原因就不用猜，公告就是答案的起點。公告日期，就是分水嶺。",
-   "steps": [
-    "12月初|0.175附近橫盤",
-    "12/15|官方公告調整",
-    "當天盤中|低點0.0773",
-    "之後|最低0.0500"
-   ],
-   "cols": 2
+   "text": "關鍵在十二月十五日。畫面是官方公告頁，網址在說明欄。公告當天價格從零點一七七三附近重挫，盤中低點零點零七七三，不是大盤一起崩。日期對上了，原因就不用猜，公告就是答案的起點。公告日期，就是分水嶺。",
+   "notes": [
+    "MAX官方公告",
+    "2026/12/15"
+   ]
   },
   {
    "section": "crash_timeline",
@@ -722,44 +746,29 @@
    "section": "cost_path",
    "speaker": "cat",
    "emotion": "explain",
-   "shot": "url_compare",
-   "visual": "url_compare",
-   "kicker": "替代對照",
+   "shot": "evidence",
+   "visual": "shot7",
+   "kicker": "幣託官方網站",
    "headline": "幣託也一樣登記",
-   "text": "替代的台灣交易所例如幣託，同樣完成洗防登記，台幣也信託。可是費率較高，掛單千分之一、吃單千分之二，提領便宜鏈也要零點一。換過去不一定更省。提領選鏈是整條路最容易多花錢的地方，習慣要改。選鏈，比選時機更省錢。",
-   "url_compare": {
-    "real_label": "MAX",
-    "real_url": "吃單0.16% 提領0.02",
-    "real_suffix": "折抵七折",
-    "real_points": [
-     "登記與信託都有",
-     "總成本較低"
-    ],
-    "fake_label": "幣託BitoPro",
-    "fake_url": "吃單0.2% 提領0.1",
-    "fake_suffix": "折抵八折",
-    "fake_points": [
-     "同樣登記信託",
-     "換過去未必更省"
-    ]
-   }
+   "text": "替代的台灣交易所例如幣託，畫面是官方網站，同樣完成洗防登記，台幣也信託。可是費率較高，掛單千分之一、吃單千分之二，提領便宜鏈也要零點一。換過去不一定更省。提領選鏈是整條路最容易多花錢的地方，習慣要改。選鏈，比選時機更省錢。",
+   "notes": [
+    "BitoPro官方網站",
+    "吃單0.2%折抵八折"
+   ]
   },
   {
    "section": "cost_path",
    "speaker": "dog",
    "emotion": "explain",
-   "shot": "steps",
-   "visual": "steps",
-   "kicker": "HOYA對照",
+   "shot": "evidence",
+   "visual": "shot6",
+   "kicker": "HOYA官方費率頁",
    "headline": "閃兌不是掛單簿",
-   "text": "還有一家好亞，經營公司禾亞數位，同樣完成洗防登記。它是閃兌報價，手續費千分之一到千分之五，台幣出金同銀行免費、跨行十五元，沒有平台幣。總成本沒變貴，變的是持有平台幣的理由，這句要記住。變貴的是機會成本。",
-   "steps": [
-    "HOYA BIT|閃兌0.1%到0.5%",
-    "台幣出金|同行0元跨行15元",
-    "USDT提領|BSC約0.1起",
-    "平台幣|沒有"
-   ],
-   "cols": 2
+   "text": "還有一家好亞，畫面是官方費率頁，經營公司禾亞數位，同樣完成洗防登記。它是閃兌報價，手續費千分之一到千分之五，台幣出金同銀行免費、跨行十五元，沒有平台幣。總成本沒變貴，變的是持有平台幣的理由，這句要記住。變貴的是機會成本。",
+   "notes": [
+    "HOYA官方費率頁",
+    "閃兌0.1%-0.5%"
+   ]
   },
   {
    "section": "self_protect",
