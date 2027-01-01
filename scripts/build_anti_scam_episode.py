@@ -555,8 +555,13 @@ def playlist_add(yt, vid, title="防詐騙宣導"):
             "snippet":{"title":title,
             "description":"幣圈報報系列播放清單。"},
             "status":{"privacyStatus":"public"}}).execute()["id"]
-    yt.playlistItems().insert(part="snippet", body={"snippet":{
-        "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
+    try:
+        yt.playlistItems().insert(part="snippet", body={"snippet":{
+            "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
+    except Exception as e:
+        if "alreadyExists" not in str(e) and "409" not in str(e):
+            raise
+        print("playlist already contains", vid)
     return pid
 
 def _plan_screenshots(ep):
