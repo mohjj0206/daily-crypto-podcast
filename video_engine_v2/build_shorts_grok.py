@@ -289,6 +289,130 @@ def commit_history_entry_to_github(entry: dict) -> str:
     return "failed:409"
 
 
+# --- 首幀數字跨層計數閘門（2026-12-31 自我優化規則、2027-01-01 早上審計接線）---
+# 昨晚 f9_cgdwNomY 首幀同一數字標題行/面板/字幕三層重複（660x3、六成x3），
+# 今午 Qq72CP4a5Bo 同病（六成x3），自評卻通過——規則沒進程式等於不存在。
+# 首幀 = 畫面標題行（ep.title）+ 第一 beat 面板全部文字 + 第一 beat 字幕
+# （display）；每個查證數字全幀只出現一次，>=2 次擋在燒 TTS/渲染之前。
+# YouTube 標題 metadata 不在此計（不在畫面上）。日期（年月日）與小整數
+# （<10，如「兩則」）不計，避免誤擋；百分比與「X成」視為同一數字；
+# 萬/億縮放正規化（660萬 == 六百六十萬 == 6600000）。
+_CN_DIGITS = {"零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4,
+              "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+
+
+def _cn_number_value(text: str) -> float | None:
+    """中文數字轉值（支援十百千萬億與點小數）；無法解析回 None。"""
+    if "點" in text:
+        whole, _, frac = text.partition("點")
+        scale = 1.0
+        if frac.endswith(("萬", "億")):
+            scale = 10 ** 4 if frac.endswith("萬") else 10 ** 8
+            frac = frac[:-1]
+        base = _cn_number_value(whole) if whole else 0.0
+        if base is None or not frac or any(c not in _CN_DIGITS for c in frac):
+            return None
+        return (base + sum(_CN_DIGITS[c] * 10 ** -(i + 1)
+                           for i, c in enumerate(frac))) * scale
+    total, section, digit = 0.0, 0.0, None
+    for ch in text:
+        if ch in _CN_DIGITS:
+            digit = _CN_DIGITS[ch]
+        elif ch in _CN_UNITS:
+            section += (digit if digit is not None else 1) * _CN_UNITS[ch]
+            digit = None
+        elif ch in ("萬", "億"):
+            section = (section + (digit or 0)) * (10 ** 4 if ch == "萬" else 10 ** 8)
+            total += section
+            section, digit = 0.0, None
+        else:
+            return None
+    return total + section + (digit or 0)
+
+
+def _first_frame_number_tokens(text: str) -> list[str]:
+    tokens: list[str] = []
+    for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", text or ""):
+        nxt = text[m.end():m.end() + 1]
+        if nxt in ("年", "月", "日"):
+            continue  # 日期不計
+        raw = m.group(0).replace(",", "")
+        value = float(raw)
+        if nxt in ("%", "％"):
+            tokens.append(f"pct:{value:g}")
+        elif nxt in ("萬", "億", "兆"):
+            scale = {"萬": 10 ** 4, "億": 10 ** 8, "兆": 10 ** 12}[nxt]
+            tokens.append(f"n:{value * scale:g}")
+        elif value >= 10 or "." in raw:
+            if 1900 <= value <= 2099 and "." not in raw:
+                continue  # 年份不計
+            tokens.append(f"n:{value:g}")
+    for m in re.finditer(
+            r"[零一二兩三四五六七八九十百千萬億]+(?:點[零一二三四五六七八九]+[萬億]?)?",
+            text or ""):
+        raw, nxt = m.group(0), text[m.end():m.end() + 1]
+        if nxt in ("年", "月", "日"):
+            continue
+        if nxt == "成" and len(raw) == 1 and raw in _CN_DIGITS:
+            tokens.append(f"pct:{_CN_DIGITS[raw] * 10:g}")
+            continue
+        if not any(c in raw for c in "十百千萬億點"):
+            continue  # 單一小數字（兩則/三天）不計
+        value = _cn_number_value(raw)
+        if value is not None and value >= 10:
+            tokens.append(f"n:{value:g}")
+    return tokens
+
+
+def _panel_texts(panel: Any) -> list[str]:
+    texts: list[str] = []
+    if isinstance(panel, dict):
+        for k, v in panel.items():
+            if k in ("num", "index", "id"):
+                continue  # 條目編號不是查證數字
+            texts.extend(_panel_texts(v))
+    elif isinstance(panel, (list, tuple)):
+        for v in panel:
+            texts.extend(_panel_texts(v))
+    elif isinstance(panel, str):
+        texts.append(panel)
+    return texts
+
+
+def first_frame_number_reasons(ep: dict[str, Any]) -> list[str]:
+    """首幀數字跨層重複 + 部分/整體誤用 VS 的理由清單（空 = 通過）。"""
+    beats = ep.get("beats") or []
+    if not beats or not isinstance(beats[0], dict):
+        return []
+    first = beats[0]
+    layers = {"標題行": [str(ep.get("title") or "")],
+              "面板": _panel_texts(first.get("panel") or {}),
+              "字幕": [str(first.get("display") or "")]}
+    counts: dict[str, list[str]] = {}
+    for layer, texts in layers.items():
+        for text in texts:
+            for tok in _first_frame_number_tokens(text):
+                counts.setdefault(tok, []).append(layer)
+    reasons = []
+    for tok, where in sorted(counts.items()):
+        if len(where) >= 2:
+            _v = float(tok.split(":", 1)[1])
+            shown = (f"{_v:,.0f}" if _v >= 10000 else f"{_v:g}") + (
+                "%" if tok.startswith("pct:") else "")
+            reasons.append(
+                f"首幀數字 {shown} 出現 {len(where)} 次"
+                f"（{'/'.join(where)}）：同一數字首幀只出現一次，"
+                "標題行只給個人後果句、數字只進面板單一焦點、"
+                "字幕首句只丟問題不重唸數字（2026-12-31 規則）")
+    if first.get("visual") == "paradox_split" and any(
+            tok.startswith("pct:") for tok in counts):
+        reasons.append(
+            "首幀部分/整體（百分比/幾成）用 paradox_split VS 雙框畫成對立："
+            "改佔比條或時間線，VS 只給真對立兩值（2026-12-31 規則）")
+    return reasons
+
+
 def validate_episode(ep: dict[str, Any], *,
                      production: bool = False,
                      history: list | None = None) -> dict[str, Any]:
@@ -363,6 +487,11 @@ def validate_episode(ep: dict[str, Any], *,
             _opening_text, ep.get("title", ""), is_shorts=True)
         if not _opening["ok"]:
             raise ValueError("開頭不鋪陳閘門（shorts）：" + _opening["reason"])
+        _ff_reasons = first_frame_number_reasons(ep)
+        if _ff_reasons:
+            raise ValueError("首幀數字閘門（shorts）："
+                             + "；".join(_ff_reasons)
+                             + "；擋在燒 TTS/渲染之前重寫首幀")
         _history = history if history is not None else load_shorts_history()
         _hist_reasons = episode_history_reasons(beats, gag_texts, _history)
         if _hist_reasons:
