@@ -910,7 +910,7 @@ def main():
                     l["visual"] in ("steps","verdict","bignum","compare","timeline")
                     or l["visual"] in shots)),
             "text_only_scenes":0,"total_scenes":len(ep["lines"])},
-        "sections":{k:sections[k] for k in
+        "sections":{k:sections.get(k,"") for k in
             ("red_flags","real_screenshot_breakdown","verify_and_protect",
              "damage_control_sop")},
         "screenshots":_plan_screenshots(ep),
