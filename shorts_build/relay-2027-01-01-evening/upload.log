@@ -1,9 +1,8 @@
 [Freshness Gate] checked=True behind_ok=True
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 90, in main
-    _subtitle_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 41, in _subtitle_gate_check
-    raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
-RuntimeError: [Subtitle Gate] 字幕閘門擋公開：subtitle_frame_check_coverage_gap:末張檢查在 65s，未覆蓋到片尾 75.97s 前 10 秒內
+[舊產物閘門] 引流 Shorts 產出時間 2027-01-01T12:44:22+00:00（戳記），通過。
+引流 Shorts 已上傳，YouTube 仍在處理：LSKMU96lldc uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：LSKMU96lldc uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：LSKMU96lldc uploadStatus=uploaded processingStatus=processing ；270 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：LSKMU96lldc uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: LSKMU96lldc
+https://youtube.com/shorts/LSKMU96lldc
