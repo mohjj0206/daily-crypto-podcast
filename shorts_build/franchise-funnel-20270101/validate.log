@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1429, in main
+    ep = load_episode(args.episode, production=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 585, in load_episode
+    return validate_episode(ep, production=production)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 503, in validate_episode
+    raise ValueError(
+ValueError: 笑話梗不足（shorts）：有效標記 1 處、須至少 2 處不同 beat（Mo 2026-12-26 單人線 >=2，開頭或轉折一處、結尾收梗一處，扣主題不硬塞）；在笑話梗句尾 tts/display 加 [[笑話梗]] 標記（計數後自動剝除、不進字幕配音），擋在燒 TTS/渲染之前重寫劇本
