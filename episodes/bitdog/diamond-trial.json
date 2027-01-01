@@ -108,7 +108,7 @@
     "id": "mixkit-18296",
     "url": "https://assets.mixkit.co/videos/18296/18296-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 10.3,
     "source_page": "https://mixkit.co/free-stock-video/man-counting-a-wad-of-bills-seen-very-closely-18296/"
    },
@@ -617,7 +617,7 @@
     "id": "mixkit-5223",
     "url": "https://assets.mixkit.co/videos/5223/5223-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 10.3,
     "source_page": "https://mixkit.co/free-stock-video/hands-of-a-bride-with-the-ring-and-her-bouquet-5223/"
    },
@@ -1004,7 +1004,7 @@
     "id": "mixkit-5224",
     "url": "https://assets.mixkit.co/videos/5224/5224-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 10.5,
     "source_page": "https://mixkit.co/free-stock-video/sequence-of-a-decorated-wedding-table-5224/"
    },
@@ -1022,7 +1022,7 @@
     "id": "mixkit-5222",
     "url": "https://assets.mixkit.co/videos/5222/5222-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 11.1,
     "source_page": "https://mixkit.co/free-stock-video/ring-with-a-diamond-in-the-corner-of-a-table-5222/"
    },
@@ -1058,7 +1058,7 @@
     "id": "mixkit-5181",
     "url": "https://assets.mixkit.co/videos/5181/5181-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 10.4,
     "source_page": "https://mixkit.co/free-stock-video/wedding-rings-in-its-case-5181/"
    },
@@ -1412,7 +1412,7 @@
     "id": "mixkit-5187",
     "url": "https://assets.mixkit.co/videos/5187/5187-720.mp4",
     "credit": "示意 Credit: Mixkit (Mixkit License)",
-    "allow_loop": false,
+    "allow_loop": true,
     "duration_sec": 10.1,
     "source_page": "https://mixkit.co/free-stock-video/wedding-couple-hugging-in-a-garden-5187/"
    },
