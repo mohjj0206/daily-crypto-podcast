@@ -1860,38 +1860,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "commons-asus-exhibition",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/My_Search_Of_Incredible_-_ASUS_Exhibition.webm/My_Search_Of_Incredible_-_ASUS_Exhibition.webm.1080p.vp9.webm",
-    "credit": "示意 Credit: Wikimedia Commons / Yambo Studio",
-    "allow_loop": false,
-    "duration_sec": 30.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:My_Search_Of_Incredible_-_ASUS_Exhibition.webm",
-    "subcuts": [
-     {
-      "start_s": 18.45,
-      "duration_s": 2.88
-     },
-     {
-      "start_s": 22.33,
-      "duration_s": 2.88
-     },
-     {
-      "start_s": 26.21,
-      "duration_s": 2.88
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "維持神話靠3樣東西：大廠點位光環、加盟展舞台、被動收入敘事。每一樣都在降低你查證的警覺。"
-    }
-   ],
-   "claim": "幕58 示意｜ASUS Exhibition trade fair hall (real exhibition)",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-E9TvM7xxJN",
     "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -1901,14 +1869,46 @@
     "subcuts": [
      {
       "start_s": 0.0,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 3.59,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 7.17,
+      "duration_s": 2.88
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "維持神話靠3樣東西：大廠點位光環、加盟展舞台、被動收入敘事。每一樣都在降低你查證的警覺。"
+    }
+   ],
+   "claim": "幕58 示意｜An iPhone filming in a shop",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-wGNG9kdp9q",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 12.1,
+    "source_page": "https://coverr.co/videos/a-man-using-his-smartphone-while-walking-along-a-street-wgng9kdp9q",
+    "subcuts": [
+     {
+      "start_s": 0.0,
       "duration_s": 3.14
      },
      {
-      "start_s": 3.38,
+      "start_s": 3.43,
       "duration_s": 3.14
      },
      {
-      "start_s": 6.77,
+      "start_s": 6.87,
       "duration_s": 3.14
      }
     ]
@@ -1918,7 +1918,7 @@
      "narration": "崩塌觸發不是機台不夠聰明，而是點位授權、落機時程、抽成費用這3件最基本的事，沒有在收錢前講清楚。"
     }
    ],
-   "claim": "幕59 示意｜An iPhone filming in a shop",
+   "claim": "幕59 示意｜A man using his smartphone while walking along a street",
    "flame": null
   },
   {
@@ -2062,23 +2062,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-wGNG9kdp9q",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
+    "id": "coverr-waCTnclQH3",
+    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.1,
-    "source_page": "https://coverr.co/videos/a-man-using-his-smartphone-while-walking-along-a-street-wgng9kdp9q",
+    "duration_sec": 19.4,
+    "source_page": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.01
      },
      {
-      "start_s": 3.53,
+      "start_s": 4.01,
       "duration_s": 3.01
      },
      {
-      "start_s": 7.07,
+      "start_s": 8.01,
       "duration_s": 3.01
      }
     ]
@@ -2088,18 +2088,18 @@
      "narration": "後台報表同樣要驗證：交易筆數能不能對上金流、機台編號能不能對上照片、補貨紀錄能不能對上庫存。"
     }
    ],
-   "claim": "幕100 示意｜A man using his smartphone while walking along a street",
+   "claim": "幕100 示意｜A businessman talking on his smartphone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-waCTnclQH3",
-    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
+    "id": "coverr-ioYbI0Rp5Z",
+    "url": "https://cdn.coverr.co/videos/coverr-waiting-for-the-subway-in-nyc-6515/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.4,
-    "source_page": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
+    "duration_sec": 12.5,
+    "source_page": "https://coverr.co/videos/waiting-for-the-subway-in-nyc-ioybi0rp5z",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2120,39 +2120,7 @@
      "narration": "一機多賣指控之所以嚴重，是因為編號與勘驗被拿掉後，加盟主連自己買了什麼都無法證明。"
     }
    ],
-   "claim": "幕101 示意｜A businessman talking on his smartphone",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-ioYbI0Rp5Z",
-    "url": "https://cdn.coverr.co/videos/coverr-waiting-for-the-subway-in-nyc-6515/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 12.5,
-    "source_page": "https://coverr.co/videos/waiting-for-the-subway-in-nyc-ioybi0rp5z",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 3.73,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 7.47,
-      "duration_s": 3.01
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "正常總部應該歡迎查證：授權書可看、機台可驗、加盟主可訪、費用表可帶走。拒絕查證本身就是答案。"
-    }
-   ],
-   "claim": "幕102 示意｜Waiting for the subway in NYC",
+   "claim": "幕101 示意｜Waiting for the subway in NYC",
    "flame": null
   },
   {
@@ -2164,6 +2132,38 @@
     "allow_loop": false,
     "duration_sec": 18.3,
     "source_page": "https://coverr.co/videos/a-guy-walks-with-a-smartphone-0tq4gztzkj",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 4.01,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 8.01,
+      "duration_s": 3.01
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "正常總部應該歡迎查證：授權書可看、機台可驗、加盟主可訪、費用表可帶走。拒絕查證本身就是答案。"
+    }
+   ],
+   "claim": "幕102 示意｜A guy walks with a smartphone",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-xsTEUTBY8w",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-takes-the-phone-out-of-pocket-and-answers-the-call/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 16.1,
+    "source_page": "https://coverr.co/videos/young-man-takes-phone-out-of-pocket-and-answers-call",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2184,18 +2184,18 @@
      "narration": "個人判斷標籤要分開：我個人認為，先收全額、後談點位的模式，風險分配一開始就不對等。這是判斷，不是判決。"
     }
    ],
-   "claim": "幕103 示意｜A guy walks with a smartphone",
+   "claim": "幕103 示意｜Young Man Takes Phone out of Pocket and Answers Call",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-xsTEUTBY8w",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-takes-the-phone-out-of-pocket-and-answers-the-call/1080p.mp4",
+    "id": "coverr-YOHhwZ0sdr",
+    "url": "https://cdn.coverr.co/videos/coverr-worried-woman-talking-on-phone-in-city/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 16.1,
-    "source_page": "https://coverr.co/videos/young-man-takes-phone-out-of-pocket-and-answers-call",
+    "duration_sec": 18.5,
+    "source_page": "https://coverr.co/videos/worried-woman-talking-on-phone-in-city",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2216,18 +2216,18 @@
      "narration": "事實部分則很硬：公平會罰80萬元、法院判返還85萬元、加盟主公開說月營收173元。判斷放證據後面。"
     }
    ],
-   "claim": "幕104 示意｜Young Man Takes Phone out of Pocket and Answers Call",
+   "claim": "幕104 示意｜Worried Young Woman Talking on Phone in Urban Environment",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-YOHhwZ0sdr",
-    "url": "https://cdn.coverr.co/videos/coverr-worried-woman-talking-on-phone-in-city/1080p.mp4",
+    "id": "coverr-Ug5uiZJcGo",
+    "url": "https://cdn.coverr.co/videos/coverr-an-old-man-answering-his-smartphone-1012/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 18.5,
-    "source_page": "https://coverr.co/videos/worried-woman-talking-on-phone-in-city",
+    "duration_sec": 26.7,
+    "source_page": "https://coverr.co/videos/an-old-man-answering-his-smartphone-ug5uizjcgo",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2248,18 +2248,18 @@
      "narration": "簽約前第1問：點位授權書在哪裡？不要看簡報，要看場域方簽名文件、進駐期間、租金與抽成條件。"
     }
    ],
-   "claim": "幕63 示意｜Worried Young Woman Talking on Phone in Urban Environment",
+   "claim": "幕63 示意｜An old man answering his smartphone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-Ug5uiZJcGo",
-    "url": "https://cdn.coverr.co/videos/coverr-an-old-man-answering-his-smartphone-1012/1080p.mp4",
+    "id": "coverr-xmEP8CxIew",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-talking-on-her-phone-7344/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 26.7,
-    "source_page": "https://coverr.co/videos/an-old-man-answering-his-smartphone-ug5uizjcgo",
+    "duration_sec": 20.2,
+    "source_page": "https://coverr.co/videos/woman-talking-on-her-phone-xmep8cxiew",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2280,39 +2280,7 @@
      "narration": "第2問：機台編號是多少？合約要寫交付日期、編號、驗收方式、逾期退費。沒有編號，就無法證明那台是你的。"
     }
    ],
-   "claim": "幕64 示意｜An old man answering his smartphone",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-xmEP8CxIew",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-talking-on-her-phone-7344/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 20.2,
-    "source_page": "https://coverr.co/videos/woman-talking-on-her-phone-xmep8cxiew",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.53
-     },
-     {
-      "start_s": 4.53,
-      "duration_s": 3.53
-     },
-     {
-      "start_s": 9.06,
-      "duration_s": 3.53
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
-    }
-   ],
-   "claim": "幕65 示意｜Woman talking on her phone",
+   "claim": "幕64 示意｜Woman talking on her phone",
    "flame": null
   },
   {
@@ -2324,6 +2292,38 @@
     "allow_loop": false,
     "duration_sec": 13.8,
     "source_page": "https://coverr.co/videos/woman-making-a-phone-call-zpfm5uccdu",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 3.98,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 7.96,
+      "duration_s": 3.53
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
+    }
+   ],
+   "claim": "幕65 示意｜Woman making a phone call",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-1B3Pd94Cqa",
+    "url": "https://cdn.coverr.co/videos/coverr-man-making-a-phone-call-2625/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 23.5,
+    "source_page": "https://coverr.co/videos/man-making-a-phone-call-1b3pd94cqa",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2344,18 +2344,18 @@
      "narration": "公平會處理原則要求，締約前提供7項重要加盟資訊，包含營運前費用、營運期間費用、商圈方案與終止條件。"
     }
    ],
-   "claim": "幕66 示意｜Woman making a phone call",
+   "claim": "幕66 示意｜Man making a phone call",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-1B3Pd94Cqa",
-    "url": "https://cdn.coverr.co/videos/coverr-man-making-a-phone-call-2625/1080p.mp4",
+    "id": "coverr-QC6ouZMfrZ",
+    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 23.5,
-    "source_page": "https://coverr.co/videos/man-making-a-phone-call-1b3pd94cqa",
+    "duration_sec": 15.8,
+    "source_page": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2376,7 +2376,7 @@
      "narration": "還要給契約審閱期。業務若說今天不簽就沒點位，先停。好點位不會因為你多看5天合約就變成壞點位。"
     }
    ],
-   "claim": "幕67 示意｜Man making a phone call",
+   "claim": "幕67 示意｜A teenage boy sitting in a car waiting for somebody",
    "flame": null
   },
   {
@@ -2488,12 +2488,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-QC6ouZMfrZ",
-    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
+    "id": "coverr-anwBF9gy6G",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 15.8,
-    "source_page": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
+    "duration_sec": 15.5,
+    "source_page": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2514,39 +2514,7 @@
      "narration": "套回本案：保證大廠點位要授權，85萬元要機台編號，抽成費用要揭露，落機照片要能勘驗，退場分期要擔保。"
     }
    ],
-   "claim": "幕72 示意｜A teenage boy sitting in a car waiting for somebody",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-anwBF9gy6G",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 15.5,
-    "source_page": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.4
-     },
-     {
-      "start_s": 4.4,
-      "duration_s": 3.4
-     },
-     {
-      "start_s": 8.8,
-      "duration_s": 3.4
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "吳姓加盟主的教訓是信貸先行；黃姓加盟主有加註退費仍拿不到錢；徐姓加盟主進駐了卻賣不動。3種風險要分開防。"
-    }
-   ],
-   "claim": "幕73 示意｜Woman waiting to meet someone",
+   "claim": "幕72 示意｜Woman waiting to meet someone",
    "flame": null
   },
   {
@@ -2561,24 +2529,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.2
+      "duration_s": 3.4
      },
      {
-      "start_s": 3.53,
-      "duration_s": 3.2
+      "start_s": 3.6,
+      "duration_s": 3.4
      },
      {
-      "start_s": 7.07,
-      "duration_s": 3.2
+      "start_s": 7.2,
+      "duration_s": 3.4
      }
     ]
    },
    "chunks": [
     {
-     "narration": "資金風險：不要用信貸買未驗證的被動收入。履約風險：合約清楚還要查財產。營運風險：進駐不等於有顧客。"
+     "narration": "吳姓加盟主的教訓是信貸先行；黃姓加盟主有加註退費仍拿不到錢；徐姓加盟主進駐了卻賣不動。3種風險要分開防。"
     }
    ],
-   "claim": "幕74 示意｜Men waiting for a flight",
+   "claim": "幕73 示意｜Men waiting for a flight",
    "flame": null
   },
   {
@@ -2590,6 +2558,38 @@
     "allow_loop": false,
     "duration_sec": 16.4,
     "source_page": "https://coverr.co/videos/a-man-calling-his-friend-while-standing-in-the-street-rjrsnn4bm0",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 4.2,
+      "duration_s": 3.2
+     },
+     {
+      "start_s": 8.41,
+      "duration_s": 3.2
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "資金風險：不要用信貸買未驗證的被動收入。履約風險：合約清楚還要查財產。營運風險：進駐不等於有顧客。"
+    }
+   ],
+   "claim": "幕74 示意｜A man calling his friend while standing in the street",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-T80wxndtd5",
+    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-talking-on-his-mobile-phone-3589/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 14.7,
+    "source_page": "https://coverr.co/videos/a-teenage-boy-talking-on-his-mobile-phone-t80wxndtd5",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2610,7 +2610,7 @@
      "narration": "如果已經簽了，先保存招商簡報、對話、合約、匯款、選位紀錄與落機照片。證據越完整，律師越能判斷。"
     }
    ],
-   "claim": "幕75 示意｜A man calling his friend while standing in the street",
+   "claim": "幕75 示意｜A teenage boy talking on his mobile phone",
    "flame": null
   },
   {
@@ -2648,12 +2648,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-T80wxndtd5",
-    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-talking-on-his-mobile-phone-3589/1080p.mp4",
+    "id": "coverr-iFpbmPnKJg",
+    "url": "https://cdn.coverr.co/videos/coverr-man-on-the-phone-7358/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.7,
-    "source_page": "https://coverr.co/videos/a-teenage-boy-talking-on-his-mobile-phone-t80wxndtd5",
+    "duration_sec": 15.3,
+    "source_page": "https://coverr.co/videos/man-on-the-phone-ifpbmpnkjg",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2674,7 +2674,7 @@
      "narration": "這不是法律建議，個案要找律師。但保存證據、不要再加碼匯款，是任何加盟糾紛都適用的第一步。"
     }
    ],
-   "claim": "幕77 示意｜A teenage boy talking on his mobile phone",
+   "claim": "幕77 示意｜Man on the phone",
    "flame": null
   },
   {
@@ -2690,12 +2690,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-iFpbmPnKJg",
-    "url": "https://cdn.coverr.co/videos/coverr-man-on-the-phone-7358/1080p.mp4",
+    "id": "coverr-QSQk84ZESV",
+    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-iphone-15/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
     "duration_sec": 15.3,
-    "source_page": "https://coverr.co/videos/man-on-the-phone-ifpbmpnkjg",
+    "source_page": "https://coverr.co/videos/close-up-of-young-man-using-iphone-15-in-hands",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2716,7 +2716,7 @@
      "narration": "結尾小測試，10秒就好：下次聽到保證進大廠，先問授權書、機台編號、抽成表。拿不出來，今天就不簽。"
     }
    ],
-   "claim": "幕79 示意｜Man on the phone",
+   "claim": "幕79 示意｜Close-Up of Young Man Using iPhone 15 in Hands",
    "flame": "先問3樣再簽"
   },
   {
@@ -2764,23 +2764,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "commons-retro-vending",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/DOD_109127366_-_Retro_Vending_Machine.webm/DOD_109127366_-_Retro_Vending_Machine.webm.1080p.vp9.webm",
-    "credit": "示意 Credit: Wikimedia Commons / U.S. Army Garrison Japan",
+    "id": "coverr-aO3Auaf5ys",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-in-action-4632/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 143.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:DOD_109127366_-_Retro_Vending_Machine.webm",
+    "duration_sec": 18.7,
+    "source_page": "https://coverr.co/videos/coffee-machine-in-action-ao3auaf5ys",
     "subcuts": [
      {
-      "start_s": 20.82,
+      "start_s": 0.0,
       "duration_s": 2.94
      },
      {
-      "start_s": 24.76,
+      "start_s": 3.94,
       "duration_s": 2.94
      },
      {
-      "start_s": 28.71,
+      "start_s": 7.88,
       "duration_s": 2.94
      }
     ]
@@ -2790,7 +2790,7 @@
      "narration": "再問一次開場那題：85萬元，你會加盟無人商店，還是把錢留下來自己開店？留言告訴我你的理由。"
     }
    ],
-   "claim": "幕80 示意｜Retro vending machines park Japan (real vending machines)",
+   "claim": "幕80 示意｜Coffee machine in action",
    "flame": null
   },
   {
@@ -2834,7 +2834,7 @@
     "license": "PD-USGov-Military-Army",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/DOD_109127366_-_Retro_Vending_Machine.webm/DOD_109127366_-_Retro_Vending_Machine.webm.1080p.vp9.webm",
     "last_used": "2027-01-01",
-    "use_count": 2
+    "use_count": 1
    },
    {
     "id": "coverr-irc4ps2dkO",
@@ -2929,7 +2929,7 @@
     "license": "CC BY (Yambo Studio)",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/My_Search_Of_Incredible_-_ASUS_Exhibition.webm/My_Search_Of_Incredible_-_ASUS_Exhibition.webm.1080p.vp9.webm",
     "last_used": "2027-01-01",
-    "use_count": 2
+    "use_count": 1
    },
    {
     "id": "coverr-VSlrIawADU",
@@ -3700,6 +3700,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-wGNG9kdp9q",
+    "title": "A man using his smartphone while walking along a street",
+    "duration_s": 12.1,
+    "dynamic": true,
+    "semantic_tags": [
+     "簽約/合約文件",
+     "writing",
+     "messaging"
+    ],
+    "source": "https://coverr.co/videos/a-man-using-his-smartphone-while-walking-along-a-street-wgng9kdp9q",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-yfx3brH85t",
     "title": "Store assistant wiping surfaces",
     "duration_s": 24.4,
@@ -3760,22 +3776,6 @@
     "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-wGNG9kdp9q",
-    "title": "A man using his smartphone while walking along a street",
-    "duration_s": 12.1,
-    "dynamic": true,
-    "semantic_tags": [
-     "簽約/合約文件",
-     "writing",
-     "messaging"
-    ],
-    "source": "https://coverr.co/videos/a-man-using-his-smartphone-while-walking-along-a-street-wgng9kdp9q",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3924,6 +3924,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-QC6ouZMfrZ",
+    "title": "A teenage boy sitting in a car waiting for somebody",
+    "duration_s": 15.8,
+    "dynamic": true,
+    "semantic_tags": [
+     "手機客服/等待",
+     "waiting",
+     "anticipation"
+    ],
+    "source": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-o7bIsGFD5l",
     "title": "Woman Having A Quick Phone Conversation Before Hitting the Road",
     "duration_s": 21.1,
@@ -3968,22 +3984,6 @@
     "source": "https://coverr.co/videos/empty-highway-uvs4iedeio",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-empty-highway-3230/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-QC6ouZMfrZ",
-    "title": "A teenage boy sitting in a car waiting for somebody",
-    "duration_s": 15.8,
-    "dynamic": true,
-    "semantic_tags": [
-     "手機客服/等待",
-     "waiting",
-     "anticipation"
-    ],
-    "source": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4036,22 +4036,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-LlWQyyd9zV",
-    "title": "'Sorry, we're closed' sign",
-    "duration_s": 14.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "street"
-    ],
-    "source": "https://coverr.co/videos/sorry-were-closed-sign-llwqyyd9zv",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-sorry-we-re-closed-sign-7098/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-T80wxndtd5",
     "title": "A teenage boy talking on his mobile phone",
     "duration_s": 14.7,
@@ -4064,6 +4048,22 @@
     "source": "https://coverr.co/videos/a-teenage-boy-talking-on-his-mobile-phone-t80wxndtd5",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-talking-on-his-mobile-phone-3589/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-LlWQyyd9zV",
+    "title": "'Sorry, we're closed' sign",
+    "duration_s": 14.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "shop",
+     "street"
+    ],
+    "source": "https://coverr.co/videos/sorry-were-closed-sign-llwqyyd9zv",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-sorry-we-re-closed-sign-7098/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4084,6 +4084,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-QSQk84ZESV",
+    "title": "Close-Up of Young Man Using iPhone 15 in Hands",
+    "duration_s": 15.3,
+    "dynamic": true,
+    "semantic_tags": [
+     "手機客服/等待",
+     "smartphone",
+     "technology"
+    ],
+    "source": "https://coverr.co/videos/close-up-of-young-man-using-iphone-15-in-hands",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-iphone-15/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-lUU3bmV8Uh",
     "title": "Close-Up of Online Shopping on Tablet with Credit Card",
     "duration_s": 13.2,
@@ -4096,6 +4112,22 @@
     "source": "https://coverr.co/videos/online-shopping-with-credit-card",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-online-shopping-with-credit-card/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-aO3Auaf5ys",
+    "title": "Coffee machine in action",
+    "duration_s": 18.7,
+    "dynamic": true,
+    "semantic_tags": [
+     "科技廠/工廠",
+     "machinery",
+     "coffee"
+    ],
+    "source": "https://coverr.co/videos/coffee-machine-in-action-ao3auaf5ys",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-in-action-4632/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    }
@@ -6608,37 +6640,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
-      "start_s": 18.45,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
+      "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
-      "start_s": 22.33,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
+      "start_s": 3.59,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
-      "start_s": 26.21,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
+      "start_s": 7.17,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
      }
     ]
    },
@@ -6651,37 +6683,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
-      "start_s": 3.38,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
+      "start_s": 3.43,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
-      "start_s": 6.77,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
+      "start_s": 6.87,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
      }
     ]
    },
@@ -6888,37 +6920,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      },
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
-      "start_s": 3.53,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
+      "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      },
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
-      "start_s": 7.07,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
+      "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      }
     ]
    },
@@ -6931,37 +6963,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
       "start_s": 0.0,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      },
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
       "start_s": 3.68,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      },
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
       "start_s": 7.36,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      }
     ]
    },
@@ -6974,37 +7006,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      },
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
-      "start_s": 3.73,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
+      "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      },
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
-      "start_s": 7.47,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
+      "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      }
     ]
    },
@@ -7017,37 +7049,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 0.0,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      },
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 4.33,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      },
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 8.67,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      }
     ]
    },
@@ -7060,37 +7092,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      },
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      },
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      }
     ]
    },
@@ -7103,37 +7135,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      },
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      },
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      }
     ]
    },
@@ -7146,37 +7178,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      },
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      },
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      }
     ]
    },
@@ -7189,37 +7221,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
       "start_s": 0.0,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman talking on her phone"
+      "match_reason": "主類別money標題對位：Woman making a phone call"
      },
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
-      "start_s": 4.53,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
+      "start_s": 3.98,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman talking on her phone"
+      "match_reason": "主類別money標題對位：Woman making a phone call"
      },
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
-      "start_s": 9.06,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
+      "start_s": 7.96,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman talking on her phone"
+      "match_reason": "主類別money標題對位：Woman making a phone call"
      }
     ]
    },
@@ -7232,37 +7264,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman making a phone call"
+      "match_reason": "主類別doc標題對位：Man making a phone call"
      },
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman making a phone call"
+      "match_reason": "主類別doc標題對位：Man making a phone call"
      },
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman making a phone call"
+      "match_reason": "主類別doc標題對位：Man making a phone call"
      }
     ]
    },
@@ -7275,37 +7307,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      },
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      },
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      }
     ]
    },
@@ -7469,37 +7501,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      },
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      },
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      }
     ]
    },
@@ -7512,37 +7544,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別money標題對位：Men waiting for a flight"
      },
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
-      "start_s": 4.4,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
+      "start_s": 3.6,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別money標題對位：Men waiting for a flight"
      },
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
-      "start_s": 8.8,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
+      "start_s": 7.2,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別money標題對位：Men waiting for a flight"
      }
     ]
    },
@@ -7555,37 +7587,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      },
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
-      "start_s": 3.53,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
+      "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      },
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
-      "start_s": 7.07,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
+      "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      }
     ]
    },
@@ -7598,37 +7630,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
      },
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
      },
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
      }
     ]
    },
@@ -7684,37 +7716,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      },
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 3.88,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      },
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 7.75,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      }
     ]
    },
@@ -7749,7 +7781,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 0.0,
       "duration_s": 3.14,
@@ -7757,10 +7789,10 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      },
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 4.14,
       "duration_s": 3.14,
@@ -7768,10 +7800,10 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      },
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 8.27,
       "duration_s": 3.14,
@@ -7779,7 +7811,7 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      }
     ]
    },
@@ -7857,37 +7889,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 20.82,
+      "asset_id": "coverr-aO3Auaf5ys",
+      "asset_duration_s": 18.7,
+      "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Coffee machine in action"
      },
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 24.76,
+      "asset_id": "coverr-aO3Auaf5ys",
+      "asset_duration_s": 18.7,
+      "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Coffee machine in action"
      },
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 28.71,
+      "asset_id": "coverr-aO3Auaf5ys",
+      "asset_duration_s": 18.7,
+      "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Coffee machine in action"
      }
     ]
    },
