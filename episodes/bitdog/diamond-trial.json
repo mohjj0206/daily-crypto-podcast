@@ -1,0 +1,1998 @@
+{
+ "episode_id": "bitdog-diamond-trial",
+ "title": "鑽石神話崩塌？實驗室鑽跌90%、天然鑽連跌4年，保值到底是誰說的？",
+ "formal": true,
+ "subtitle_mode": "full",
+ "tags": [
+  "鑽石",
+  "實驗室鑽石",
+  "天然鑽石",
+  "戴比爾斯",
+  "訂婚戒指",
+  "保值",
+  "消費觀念",
+  "比特汪開講"
+ ],
+ "tts": {
+  "provider": "azure",
+  "voice": "zh-TW-YunJheNeural",
+  "rate_percent": 20,
+  "allow_fallback": false,
+  "cache_dir": ".tts_cache/bitdog",
+  "max_chars_per_request": 48
+ },
+ "host_clip_dir": "assets/vtuber_speaker_bound_clips",
+ "host_clip_pattern": "dog_solo_{name}.mp4",
+ "logo_image": null,
+ "audio": {
+  "loudnorm": true
+ },
+ "render": {
+  "crf": 20,
+  "preset": "veryfast"
+ },
+ "thumbnail": {
+  "background_image": "assets/bitdog/diamond_trial_thumbnail_bg.jpg",
+  "host_image": "assets/bitdog/host_frame.jpg",
+  "lines": [
+   {
+    "text": "鑽石神話崩塌？"
+   },
+   {
+    "text": "實驗室鑽跌90%"
+   },
+   {
+    "text": "保值誰說的？"
+   }
+  ],
+  "background_credit": "Credit: Jerry Cone / Wikimedia Commons (Public domain)，鑽石原石示意"
+ },
+ "scenes": [
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-51649",
+    "url": "https://assets.mixkit.co/videos/51649/51649-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 8.8,
+    "source_page": "https://mixkit.co/free-stock-video/a-small-black-jewelry-container-opens-revealing-a-beautiful-engament-51649/"
+   },
+   "chunks": [
+    {
+     "narration": "實驗室鑽石批發跌了90%，天然鑽石連跌4年，以前求婚沒有鑽戒卻像誠意不夠。戒指好像不只是戒指，還被當成誠意和身價的證明。"
+    }
+   ],
+   "claim": "冷開場以前｜示意",
+   "flame": "鑽石神話崩塌"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47783",
+    "url": "https://assets.mixkit.co/videos/47783/47783-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 28.4,
+    "source_page": "https://mixkit.co/free-stock-video/scientist-working-with-the-microscope-47783/"
+   },
+   "chunks": [
+    {
+     "narration": "如今實驗室長出的鑽石，批發價從2018年以來跌了約90%，快變成工廠貨。便宜到連賣天然鑽的巨頭，都把自己養大的品牌關掉了。"
+    }
+   ],
+   "claim": "冷開場如今 De Beers 2025",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47283",
+    "url": "https://assets.mixkit.co/videos/47283/47283-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 7.2,
+    "source_page": "https://mixkit.co/free-stock-video/film-overlay-of-dark-blue-crystal-like-light-leak-47283/"
+   },
+   "chunks": [
+    {
+     "narration": "更尷尬的是，天然鑽石也沒有守住，1克拉交易指數連續4年下跌。這不是小跌，是連續4年往下，市場信心被慢慢磨掉。"
+    }
+   ],
+   "claim": "Rapaport 2022-2025",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-18296",
+    "url": "https://assets.mixkit.co/videos/18296/18296-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.3,
+    "source_page": "https://mixkit.co/free-stock-video/man-counting-a-wad-of-bills-seen-very-closely-18296/"
+   },
+   "chunks": [
+    {
+     "narration": "2022到2025年累計算下來，1克拉天然鑽的批發行情大約腰斬。以前大家說鑽石保值，現在批發商的帳本先投了反對票。"
+    }
+   ],
+   "claim": "Rapaport累計計算",
+   "flame": "1克拉跌約5成"
+  },
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "號稱永恆的鑽石，到底從哪一天開始不保值了？這集我們把帳算清楚。答案不是某一天崩盤，而是3道牆一面一面被拆掉。"
+    }
+   ],
+   "claim": "核心問句",
+   "flame": "從哪天開始不保值？"
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "我是比特汪。今天不談幣，談一個大家都聽過的神話：鑽石恆久遠。今天我們不賣東西，只把價格背後的故事講明白。"
+    }
+   ],
+   "claim": "主持介紹在問句後",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5206",
+    "url": "https://assets.mixkit.co/videos/5206/5206-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.0,
+    "source_page": "https://mixkit.co/free-stock-video/a-brides-hand-on-the-grooms-shoulder-at-their-wedding-5206/"
+   },
+   "chunks": [
+    {
+     "narration": "先留言選一個：給你30萬元，你會買天然鑽戒，還是把錢留下來？不用想太久，第一直覺就好，答案等一下會變得很有趣。"
+    }
+   ],
+   "claim": "二選一留言題",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-20877",
+    "url": "https://assets.mixkit.co/videos/20877/20877-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 5.0,
+    "source_page": "https://mixkit.co/free-stock-video/diamond-ring-up-close-20877/"
+   },
+   "chunks": [
+    {
+     "narration": "選哪邊都先別急，因為這顆石頭的故事，比你想的更像一場行銷實驗。因為這顆石頭的價格，有一大半是故事撐起來的。"
+    }
+   ],
+   "claim": "轉場",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-48537",
+    "url": "https://assets.mixkit.co/videos/48537/48537-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 31.3,
+    "source_page": "https://mixkit.co/free-stock-video/man-counting-money-on-a-old-calculator-48537/"
+   },
+   "chunks": [
+    {
+     "narration": "先講一個很多人不知道的事：鑽戒求婚不是幾百年的老傳統。在那之前，訂婚可以只有金戒指，鑽石是後來才被推上主位。"
+    }
+   ],
+   "claim": "章1",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-50639",
+    "url": "https://assets.mixkit.co/videos/50639/50639-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 13.8,
+    "source_page": "https://mixkit.co/free-stock-video/creative-studio-for-a-fashion-shoot-with-a-photographer-and-50639/"
+   },
+   "chunks": [
+    {
+     "narration": "1938年，鑽石巨頭戴比爾斯找上美國廣告公司，想辦法救低迷的銷量。當時經濟不景氣，年輕人不買鑽石，庫存卻越堆越多。"
+    }
+   ],
+   "claim": "1938 Ayer",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5213",
+    "url": "https://assets.mixkit.co/videos/5213/5213-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 14.6,
+    "source_page": "https://mixkit.co/free-stock-video/decorations-on-the-ceiling-of-a-wedding-party-5213/"
+   },
+   "chunks": [
+    {
+     "narration": "當時美國訂婚戒指不一定有鑽石，廣告公司要做的，是把鑽石變成必需品。他們研究的不是石頭，而是人為什麼願意為愛情花大錢。"
+    }
+   ],
+   "claim": "Ayer策略",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-22227",
+    "url": "https://assets.mixkit.co/videos/22227/22227-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.3,
+    "source_page": "https://mixkit.co/free-stock-video/billboard-by-a-highway-22227/"
+   },
+   "chunks": [
+    {
+     "narration": "他們把鑽石放進電影、雜誌和名人消息裡，讓浪漫跟鑽石綁在一起。明星戴、電影演、雜誌寫，久了大家就以為本來就該這樣。"
+    }
+   ],
+   "claim": "置入手法",
+   "flame": null
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "commons-ad_hist",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Vintage_diamond_engagement_ring.jpg/1280px-Vintage_diamond_engagement_ring.jpg",
+    "credit": "示意 Credit: CatherineLewis1976 / Wikimedia Commons (CC BY-SA 4.0)"
+   },
+   "chunks": [
+    {
+     "narration": "1947年，文案人員法蘭西絲寫下一句話：鑽石恆久遠，一顆永流傳。她寫下這句話的時候，大概沒想到會影響幾代人的錢包。"
+    }
+   ],
+   "claim": "Gerety 1947",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-25044",
+    "url": "https://assets.mixkit.co/videos/25044/25044-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 19.6,
+    "source_page": "https://mixkit.co/free-stock-video/a-woman-and-a-crystal-water-lake-in-the-mountains-25044/"
+   },
+   "chunks": [
+    {
+     "narration": "這句話厲害在哪？它把石頭的硬度，偷換成愛情的永久。硬度是真的，永久是借來的，2件事被綁成同一句話。"
+    }
+   ],
+   "claim": "分析",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46762",
+    "url": "https://assets.mixkit.co/videos/46762/46762-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 17.1,
+    "source_page": "https://mixkit.co/free-stock-video/silhouette-of-a-hand-being-held-up-in-front-of-46762/"
+   },
+   "chunks": [
+    {
+     "narration": "而且它還藏了一個商業目的：既然是永恆，你就不應該把它賣掉。你不賣，市場上就少一批二手貨，新鑽石的價格就穩。"
+    }
+   ],
+   "claim": "不轉售設計",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-2861",
+    "url": "https://assets.mixkit.co/videos/2861/2861-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 8.7,
+    "source_page": "https://mixkit.co/free-stock-video/producing-gold-bullion-2861/"
+   },
+   "chunks": [
+    {
+     "narration": "大家都不賣，二手市場就不會出現一堆便宜貨，來跟新鑽石搶生意。這招很聰明，因為它把商業需要，包裝成情感的忠誠。"
+    }
+   ],
+   "claim": "二手供給控制",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-45703",
+    "url": "https://assets.mixkit.co/videos/45703/45703-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 21.4,
+    "source_page": "https://mixkit.co/free-stock-video/money-counting-machine-counting-up-money-45703/"
+   },
+   "chunks": [
+    {
+     "narration": "廣告後來還幫你訂好預算：先說花1個月薪水，後來變成2個月。預算被訂出來之後，花太少反而像不夠愛對方。"
+    }
+   ],
+   "claim": "薪水規則",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-15901",
+    "url": "https://assets.mixkit.co/videos/15901/15901-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 8.0,
+    "source_page": "https://mixkit.co/free-stock-video/cashier-hands-customer-bag-in-clothing-store-15901/"
+   },
+   "chunks": [
+    {
+     "narration": "在日本市場，標準甚至推到3個月薪水。愛情的價錢，就這樣被寫成公式。同樣一顆石頭，換個國家，愛情的標準就多1個月。"
+    }
+   ],
+   "claim": "日本3個月",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "你看，連心意都有建議售價了。這不是我說的，是廣告史寫的。玩笑歸玩笑，這套公式真的影響了幾十年的消費習慣。[[笑話梗]]"
+    }
+   ],
+   "claim": "笑話1",
+   "flame": "愛情也有建議售價"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5208",
+    "url": "https://assets.mixkit.co/videos/5208/5208-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.1,
+    "source_page": "https://mixkit.co/free-stock-video/bride-with-her-bouquet-during-her-wedding-ceremony-5208/"
+   },
+   "chunks": [
+    {
+     "narration": "幾十年下來，沒有鑽戒好像就不夠認真，傳統就這樣被製造出來了。到最後，沒人記得這是廣告，只記得這是規矩。"
+    }
+   ],
+   "claim": "傳統製造",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5220",
+    "url": "https://assets.mixkit.co/videos/5220/5220-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 13.2,
+    "source_page": "https://mixkit.co/free-stock-video/a-diamond-engagement-ring-5220/"
+   },
+   "chunks": [
+    {
+     "narration": "法蘭西絲那句話一路用到今天，還被選為20世紀最有名的廣告標語之一。一句標語活了快80年，比很多公司活得還久。"
+    }
+   ],
+   "claim": "Gerety出現2",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-26757",
+    "url": "https://assets.mixkit.co/videos/26757/26757-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.0,
+    "source_page": "https://mixkit.co/free-stock-video/rotating-crystals-from-the-chandelier-of-a-luxurious-house-26757/"
+   },
+   "chunks": [
+    {
+     "narration": "但先公平講一句：鑽石本身很硬、很閃，戴起來好看，這些都不是假的。好看是真的，耐磨也是真的，這部分不用黑它。"
+    }
+   ],
+   "claim": "公平邊界1",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-34611",
+    "url": "https://assets.mixkit.co/videos/34611/34611-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 5.6,
+    "source_page": "https://mixkit.co/free-stock-video/close-up-view-of-a-bracelet-34611/"
+   },
+   "chunks": [
+    {
+     "narration": "假的不是石頭，是那句暗示：買它就等於保值，甚至等於投資。問題出在把好看，講成不會跌價的資產。"
+    }
+   ],
+   "claim": "主張",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46985",
+    "url": "https://assets.mixkit.co/videos/46985/46985-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 25.8,
+    "source_page": "https://mixkit.co/free-stock-video/woman-counting-euros-bills-46985/"
+   },
+   "chunks": [
+    {
+     "narration": "真正要問的是，價格是誰撐住的？答案在下一段：供給被管了幾十年。價格的第一道牆，叫做供給管理。"
+    }
+   ],
+   "claim": "轉場",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-45821",
+    "url": "https://assets.mixkit.co/videos/45821/45821-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 14.2,
+    "source_page": "https://mixkit.co/free-stock-video/aerial-shot-of-a-huge-quarry-mine-being-excavated-45821/"
+   },
+   "chunks": [
+    {
+     "narration": "20世紀大部分時間，戴比爾斯掌握全球約8成到9成的鑽石原石流通。一家公司管住大部分貨源，市場就很難自己喊價。"
+    }
+   ],
+   "claim": "市占8-9成",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-10990",
+    "url": "https://assets.mixkit.co/videos/10990/10990-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.8,
+    "source_page": "https://mixkit.co/free-stock-video/waterfall-in-the-middle-of-the-jungle-in-africa-10990/"
+   },
+   "chunks": [
+    {
+     "narration": "礦在南非等地挖出來，銷售卻集中到少數管道，誰能買、買多少都有規矩。買家排隊等配貨，賣家反而能挑客人。"
+    }
+   ],
+   "claim": "集中銷售",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-14631",
+    "url": "https://assets.mixkit.co/videos/14631/14631-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 34.2,
+    "source_page": "https://mixkit.co/free-stock-video/industrial-manufacturing-factory-from-above-14631/"
+   },
+   "chunks": [
+    {
+     "narration": "市場太熱就多放一點，太冷就把貨收進庫存，價格自然不容易崩。庫存就是水龍頭，開多大、關多緊，都由同一隻手決定。"
+    }
+   ],
+   "claim": "庫存調節",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-2862",
+    "url": "https://assets.mixkit.co/videos/2862/2862-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.2,
+    "source_page": "https://mixkit.co/free-stock-video/gold-ingots-on-a-shelf-2862/"
+   },
+   "chunks": [
+    {
+     "narration": "這種管法有個前提：全世界大部分的貨，都要先經過同一隻手。只要水龍頭還在手上，稀缺感就能一直維持。"
+    }
+   ],
+   "claim": "前提",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46059",
+    "url": "https://assets.mixkit.co/videos/46059/46059-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 7.4,
+    "source_page": "https://mixkit.co/free-stock-video/excavator-breaking-a-part-a-rock-with-a-pickaxe-46059/"
+   },
+   "chunks": [
+    {
+     "narration": "後來俄羅斯、澳洲、加拿大陸續發現新礦，供給不再只聽一家公司。新礦一多，水龍頭就不只一個，價格開始有人競爭。"
+    }
+   ],
+   "claim": "新礦",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-34213",
+    "url": "https://assets.mixkit.co/videos/34213/34213-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 14.3,
+    "source_page": "https://mixkit.co/free-stock-video/placing-exhibitors-necklaces-in-a-jewelry-34213/"
+   },
+   "chunks": [
+    {
+     "narration": "戴比爾斯的市占一路掉，2000年約63%，2021年只剩約25%。市占從8、9成掉到約4分之1，話語權完全不同了。"
+    }
+   ],
+   "claim": "市占63/25",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "稀缺不是天生的，有一半是管理出來的。管理鬆了，價格就開始說實話。這是第一道牆倒下的聲音，不大，但很關鍵。"
+    }
+   ],
+   "claim": "判決",
+   "flame": "稀缺開始鬆動"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5903",
+    "url": "https://assets.mixkit.co/videos/5903/5903-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 13.8,
+    "source_page": "https://mixkit.co/free-stock-video/smiling-grocery-store-staff-5903/"
+   },
+   "chunks": [
+    {
+     "narration": "但零售店裡的標價沒有馬上跟著掉，因為你買的不只是石頭。櫃檯標價反應慢，因為零售賣的是整套體驗。"
+    }
+   ],
+   "claim": "零售價",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-51651",
+    "url": "https://assets.mixkit.co/videos/51651/51651-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.8,
+    "source_page": "https://mixkit.co/free-stock-video/a-delicate-womans-hand-with-red-polish-nails-receives-a-51651/"
+   },
+   "chunks": [
+    {
+     "narration": "店面、櫃姐、廣告、品牌，還有那個求婚當下的氣氛，全都算在價格裡。這些成本都真實存在，只是它們不會跟著戒指增值。"
+    }
+   ],
+   "claim": "價格組成",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5223",
+    "url": "https://assets.mixkit.co/videos/5223/5223-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.3,
+    "source_page": "https://mixkit.co/free-stock-video/hands-of-a-bride-with-the-ring-and-her-bouquet-5223/"
+   },
+   "chunks": [
+    {
+     "narration": "問題是，這些東西你帶不走。戒指離開櫃檯那一刻，帳就變了。你帶走的是石頭和回憶，店租和廣告費留在店裡。"
+    }
+   ],
+   "claim": "離櫃",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-23168",
+    "url": "https://assets.mixkit.co/videos/23168/23168-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 7.2,
+    "source_page": "https://mixkit.co/free-stock-video/counting-money-and-giving-it-to-another-person-23168/"
+   },
+   "chunks": [
+    {
+     "narration": "不信的話，我們直接走一遍回收的帳，看一枚戒指能拿回多少。回收商只看石頭本身，不會為你的求婚氣氛買單。"
+    }
+   ],
+   "claim": "算帳轉場",
+   "flame": null
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "commons-ring_box",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Sparkling_diamond_ring_%2840176943091%29.jpg/1280px-Sparkling_diamond_ring_%2840176943091%29.jpg",
+    "credit": "示意 Credit: Thomas Quine / Wikimedia Commons (CC BY 2.0)"
+   },
+   "chunks": [
+    {
+     "narration": "國外有個公開測試：1枚知名品牌鑽戒，買入價4,500美元。這枚戒指有品牌、有證書，條件已經算很好的了。"
+    }
+   ],
+   "claim": "Tiffany測試",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46980",
+    "url": "https://assets.mixkit.co/videos/46980/46980-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 18.3,
+    "source_page": "https://mixkit.co/free-stock-video/close-up-to-a-counting-money-machine-46980/"
+   },
+   "chunks": [
+    {
+     "narration": "拿去給3家回收商估價，開價分別是1,000、1,200，最高1,850美元。3家開價差了快1倍，代表二手價本來就沒有統一標準。"
+    }
+   ],
+   "claim": "回收開價",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-24354",
+    "url": "https://assets.mixkit.co/videos/24354/24354-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 17.8,
+    "source_page": "https://mixkit.co/free-stock-video/woman-counting-dollars-24354/"
+   },
+   "chunks": [
+    {
+     "narration": "最高也只有買入價的約41%，等於蒸發了2,650美元。還沒戴熱，價值就先少了快6成，這就是零售和批發的距離。"
+    }
+   ],
+   "claim": "算帳:1850+2650=4500",
+   "flame": "4,500變1,850"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-22293",
+    "url": "https://assets.mixkit.co/videos/22293/22293-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 29.0,
+    "source_page": "https://mixkit.co/free-stock-video/elderly-woman-browsing-products-22293/"
+   },
+   "chunks": [
+    {
+     "narration": "注意，這還是名牌戒指。一般店家買的天然鑽戒，回收常落在2到5成。品牌越弱、證書越不完整，回收比例通常越難看。"
+    }
+   ],
+   "claim": "回收2-5成",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47733",
+    "url": "https://assets.mixkit.co/videos/47733/47733-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 20.6,
+    "source_page": "https://mixkit.co/free-stock-video/close-up-of-a-money-counting-machine-47733/"
+   },
+   "chunks": [
+    {
+     "narration": "當鋪急著換現金，價格通常更低，因為你賣的是速度，不是石頭。急用錢的時候，人賣的不是資產，是時間。"
+    }
+   ],
+   "claim": "當鋪",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "所以標價是零售價，回收價是批發價，中間那段差距就是你的學費。這句話記住，買任何保值商品之前都先想一遍。"
+    }
+   ],
+   "claim": "判決",
+   "flame": "標價不等於身價"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-2865",
+    "url": "https://assets.mixkit.co/videos/2865/2865-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.2,
+    "source_page": "https://mixkit.co/free-stock-video/jewels-with-red-stones-2865/"
+   },
+   "chunks": [
+    {
+     "narration": "保險估價也別搞混，那是弄丟了重買要花多少，不是別人願意出多少。保險估的是重買成本，不是市場願意付的價格。"
+    }
+   ],
+   "claim": "保險估價邊界",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "訂閱比特汪，陪你把保值神話一個一個算清楚。先說好，我只算帳，不勸買也不勸賣。"
+    }
+   ],
+   "claim": "訂閱CTA2",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-4624",
+    "url": "https://assets.mixkit.co/videos/4624/4624-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.2,
+    "source_page": "https://mixkit.co/free-stock-video/couple-holding-hands-in-a-walk-4624/"
+   },
+   "chunks": [
+    {
+     "narration": "這不代表買鑽戒是笨。紀念價值本來就不能用回收價算。紀念價值無法回收，但它對當事人是真的。"
+    }
+   ],
+   "claim": "公平邊界2",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5225",
+    "url": "https://assets.mixkit.co/videos/5225/5225-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.4,
+    "source_page": "https://mixkit.co/free-stock-video/case-with-engagement-or-promise-rings-5225/"
+   },
+   "chunks": [
+    {
+     "narration": "笨的是把紀念品當投資，還以為隨時能用原價換回現金。把消費當消費，開心就好；把消費當投資，就要算帳。"
+    }
+   ],
+   "claim": "主張",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46747",
+    "url": "https://assets.mixkit.co/videos/46747/46747-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 19.7,
+    "source_page": "https://mixkit.co/free-stock-video/scientists-analyzing-biological-samples-46747/"
+   },
+   "chunks": [
+    {
+     "narration": "而真正把神話推下神壇的，不是回收商，是一間實驗室。這道牆不是被打倒的，是被複製出來的。"
+    }
+   ],
+   "claim": "轉場實驗室",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-46748",
+    "url": "https://assets.mixkit.co/videos/46748/46748-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 35.9,
+    "source_page": "https://mixkit.co/free-stock-video/scientists-researching-samples-in-a-lab-46748/"
+   },
+   "chunks": [
+    {
+     "narration": "實驗室鑽石用高溫高壓或化學氣相沉積，把碳原子一層一層長成鑽石。幾週到幾個月，實驗室就能長出原本要埋在地底億萬年的石頭。"
+    }
+   ],
+   "claim": "CVD/HPHT",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-22999",
+    "url": "https://assets.mixkit.co/videos/22999/22999-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 20.1,
+    "source_page": "https://mixkit.co/free-stock-video/four-scientists-talking-about-research-22999/"
+   },
+   "chunks": [
+    {
+     "narration": "它的化學成分和硬度跟天然鑽石相同，差別在出生地，不在材質。肉眼分不出來，要靠儀器和證書分辨來源。"
+    }
+   ],
+   "claim": "材質相同",
+   "flame": null
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "commons-ftc",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Diamond-1128734.jpg/1280px-Diamond-1128734.jpg",
+    "credit": "示意 Credit: Jerry Cone / Wikimedia Commons (Public domain)"
+   },
+   "chunks": [
+    {
+     "narration": "2018年，美國聯邦貿易委員會修訂珠寶指南，把定義裡的天然2個字拿掉。定義一改，實驗室鑽石在法律文字上站穩了腳步。"
+    }
+   ],
+   "claim": "FTC 2018",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-23032",
+    "url": "https://assets.mixkit.co/videos/23032/23032-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 34.9,
+    "source_page": "https://mixkit.co/free-stock-video/female-scientist-explaining-an-idea-on-the-board-23032/"
+   },
+   "chunks": [
+    {
+     "narration": "意思很白：實驗室長的也是鑽石，但賣的時候必須講清楚來源。來源要揭露，但不能再說它不是鑽石。"
+    }
+   ],
+   "claim": "揭露要求",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-24139",
+    "url": "https://assets.mixkit.co/videos/24139/24139-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 45.7,
+    "source_page": "https://mixkit.co/free-stock-video/paying-dress-with-a-credit-card-in-the-store-24139/"
+   },
+   "chunks": [
+    {
+     "narration": "同一年，戴比爾斯自己推出實驗室鑽石品牌，1克拉定價800美元。巨頭親自下場，市場立刻知道成本大概在哪裡。"
+    }
+   ],
+   "claim": "Lightbox 800",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "excited",
+   "chunks": [
+    {
+     "narration": "賣天然鑽的巨頭自己下場賣實驗室鑽，這畫面比任何廣告都有說服力。這一步本來是防禦，結果變成幫對手背書。"
+    }
+   ],
+   "claim": "評論",
+   "flame": "巨頭自己下場"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-17675",
+    "url": "https://assets.mixkit.co/videos/17675/17675-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 17.2,
+    "source_page": "https://mixkit.co/free-stock-video/mechanical-machinery-working-close-up-17675/"
+   },
+   "chunks": [
+    {
+     "narration": "它原本想證明2種鑽石價值不同，結果市場只記住一件事：原來這麼便宜。消費者學到的不是價值不同，而是價差原來這麼大。"
+    }
+   ],
+   "claim": "反效果",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-23377",
+    "url": "https://assets.mixkit.co/videos/23377/23377-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 17.1,
+    "source_page": "https://mixkit.co/free-stock-video/industrial-corridor-with-machines-23377/"
+   },
+   "chunks": [
+    {
+     "narration": "中國等地的產能越開越大，生產成本一直降，批發價就一路往下掉。產能越大，單位成本越低，價格就越接近工廠貨。"
+    }
+   ],
+   "claim": "產能",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5218",
+    "url": "https://assets.mixkit.co/videos/5218/5218-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.8,
+    "source_page": "https://mixkit.co/free-stock-video/engagement-jewelry-5218/"
+   },
+   "chunks": [
+    {
+     "narration": "到2025年，戴比爾斯自己說，實驗室鑽石批發價已跌約90%。9成不是我誇張，是戴比爾斯自己公布的說法。"
+    }
+   ],
+   "claim": "-90%",
+   "flame": "批發跌約90%"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-35386",
+    "url": "https://assets.mixkit.co/videos/35386/35386-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.2,
+    "source_page": "https://mixkit.co/free-stock-video/employee-working-in-a-shoes-store-35386/"
+   },
+   "chunks": [
+    {
+     "narration": "同一年它宣布關掉那個品牌，說價格已經接近成本加一點利潤。品牌關門，代表連巨頭都覺得這門生意不好做了。"
+    }
+   ],
+   "claim": "Lightbox關閉",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5224",
+    "url": "https://assets.mixkit.co/videos/5224/5224-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.5,
+    "source_page": "https://mixkit.co/free-stock-video/sequence-of-a-decorated-wedding-table-5224/"
+   },
+   "chunks": [
+    {
+     "narration": "消費者跑得更快。美國2025年結婚的新人裡，61%的戒指用實驗室鑽石。新人不是被說服的，是自己算過帳之後選的。"
+    }
+   ],
+   "claim": "The Knot 61%",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5222",
+    "url": "https://assets.mixkit.co/videos/5222/5222-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.1,
+    "source_page": "https://mixkit.co/free-stock-video/ring-with-a-diamond-in-the-corner-of-a-table-5222/"
+   },
+   "chunks": [
+    {
+     "narration": "2019年這個比例只有12%。6年時間，主流就換邊站了。比例翻了5倍，這不是流行，是消費習慣換代。"
+    }
+   ],
+   "claim": "12%到61%",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-18263",
+    "url": "https://assets.mixkit.co/videos/18263/18263-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.1,
+    "source_page": "https://mixkit.co/free-stock-video/hands-of-a-man-counting-coins-close-up-view-18263/"
+   },
+   "chunks": [
+    {
+     "narration": "平均花費也跟著降，美國訂婚戒指平均從6,000美元降到4,600美元。省下來的錢沒有消失，只是花到婚禮和生活其他地方。"
+    }
+   ],
+   "claim": "平均花費",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5181",
+    "url": "https://assets.mixkit.co/videos/5181/5181-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.4,
+    "source_page": "https://mixkit.co/free-stock-video/wedding-rings-in-its-case-5181/"
+   },
+   "chunks": [
+    {
+     "narration": "石頭還變大顆，平均從1.6克拉長到1.9克拉。便宜了，還更大了。更大、更便宜、更閃，消費者為什麼不選？"
+    }
+   ],
+   "claim": "克拉變大",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "deadpan",
+   "chunks": [
+    {
+     "narration": "永恆沒有消失，只是開始打折。這句玩笑背後，是整個產業的定價邏輯被改寫。[[笑話梗]]"
+    }
+   ],
+   "claim": "笑話2",
+   "flame": "永恆開始打折"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-51645",
+    "url": "https://assets.mixkit.co/videos/51645/51645-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 24.3,
+    "source_page": "https://mixkit.co/free-stock-video/a-young-man-proposes-by-the-campfire-51645/"
+   },
+   "chunks": [
+    {
+     "narration": "但邊界也要講：實驗室鑽石回收更慘，常常只剩金屬的錢。回收商知道它還會更便宜，所以出價非常保守。"
+    }
+   ],
+   "claim": "公平邊界3",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-50782",
+    "url": "https://assets.mixkit.co/videos/50782/50782-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 17.6,
+    "source_page": "https://mixkit.co/free-stock-video/a-woman-using-jewelry-on-her-hand-and-face-posing-50782/"
+   },
+   "chunks": [
+    {
+     "narration": "買它圖的是好看和划算，不是保值。這一點，2邊其實一樣。2邊都適合戴，不適合拿來當存錢筒。"
+    }
+   ],
+   "claim": "判決",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-45815",
+    "url": "https://assets.mixkit.co/videos/45815/45815-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 21.9,
+    "source_page": "https://mixkit.co/free-stock-video/large-yellow-dump-truck-filled-with-rocks-driving-in-a-45815/"
+   },
+   "chunks": [
+    {
+     "narration": "那天然鑽石呢？它沒有被實驗室直接取代，但價格被拖下水。天然鑽的麻煩是，替代品長得太像，價格又差太多。"
+    }
+   ],
+   "claim": "天然",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5182",
+    "url": "https://assets.mixkit.co/videos/5182/5182-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.8,
+    "source_page": "https://mixkit.co/free-stock-video/engagement-rings-on-a-wedding-table-5182/"
+   },
+   "chunks": [
+    {
+     "narration": "1克拉天然鑽交易指數，2022年跌10.7%，2023年再跌20.6%。這2年跌幅加起來，已經吃掉多年漲幅。"
+    }
+   ],
+   "claim": "Rapaport 22/23",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5210",
+    "url": "https://assets.mixkit.co/videos/5210/5210-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 14.9,
+    "source_page": "https://mixkit.co/free-stock-video/promise-rings-in-its-case-5210/"
+   },
+   "chunks": [
+    {
+     "narration": "2024年跌23.1%，2025年再跌9.9%，連續4年沒有一年是漲的。連跌4年，代表這不是短期修正，是結構改變。"
+    }
+   ],
+   "claim": "Rapaport 24/25",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-18302",
+    "url": "https://assets.mixkit.co/videos/18302/18302-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 20.0,
+    "source_page": "https://mixkit.co/free-stock-video/person-counting-money-18302/"
+   },
+   "chunks": [
+    {
+     "narration": "4年乘起來大約剩一半。也就是說，批發行情真的腰斬了。腰斬的是批發行情，零售標價跌得慢，但方向一樣。"
+    }
+   ],
+   "claim": "累計腰斬",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-51648",
+    "url": "https://assets.mixkit.co/videos/51648/51648-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 26.9,
+    "source_page": "https://mixkit.co/free-stock-video/a-happy-woman-is-surprised-when-she-receives-a-engagement-51648/"
+   },
+   "chunks": [
+    {
+     "narration": "小顆的跌最兇，0.5克拉2025年跌26%，因為跟實驗室鑽正面撞上。小顆鑽最容易被實驗室取代，價格壓力最大。"
+    }
+   ],
+   "claim": "0.5ct -26%",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-51646",
+    "url": "https://assets.mixkit.co/videos/51646/51646-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 36.5,
+    "source_page": "https://mixkit.co/free-stock-video/in-a-campfire-setting-a-young-man-kneels-before-a-51646/"
+   },
+   "chunks": [
+    {
+     "narration": "但3克拉的大石頭2025年還微漲0.3%。越稀有，越守得住。大顆稀有石還有收藏市場，這部分不能一概而論。"
+    }
+   ],
+   "claim": "3ct +0.3邊界",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "鑽石市場分裂成2個世界：大而稀有的還硬氣，小而常見的被工廠追著打。以後買鑽石，要先問自己買的是哪一個世界。"
+    }
+   ],
+   "claim": "判決",
+   "flame": "分化成2個世界"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-49191",
+    "url": "https://assets.mixkit.co/videos/49191/49191-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 50.9,
+    "source_page": "https://mixkit.co/free-stock-video/excavators-clearing-a-mining-site-49191/"
+   },
+   "chunks": [
+    {
+     "narration": "礦商的日子也不好過，戴比爾斯的母公司2024年就宣布要賣掉它。母公司要出售它，代表鑽石生意不再是金雞母。"
+    }
+   ],
+   "claim": "Anglo出售",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-9600",
+    "url": "https://assets.mixkit.co/videos/9600/9600-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.0,
+    "source_page": "https://mixkit.co/free-stock-video/aerial-view-of-the-nile-river-in-the-countryside-9600/"
+   },
+   "chunks": [
+    {
+     "narration": "曾經管住全球8、9成供給的巨頭，如今市占約3成，還被母公司擺上貨架。從管市場的人，變成被市場定價的人。"
+    }
+   ],
+   "claim": "市占3成",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-1384",
+    "url": "https://assets.mixkit.co/videos/1384/1384-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 8.5,
+    "source_page": "https://mixkit.co/free-stock-video/person-buying-clothes-1384/"
+   },
+   "chunks": [
+    {
+     "narration": "零售端卻換了打法，越來越多店把實驗室鑽石放進主櫃台。櫃檯位置就是態度，實驗室鑽石已經不是角落商品。"
+    }
+   ],
+   "claim": "零售轉向",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5217",
+    "url": "https://assets.mixkit.co/videos/5217/5217-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.1,
+    "source_page": "https://mixkit.co/free-stock-video/wedding-ceremony-5217/"
+   },
+   "chunks": [
+    {
+     "narration": "新人也不再覺得用實驗室鑽石丟臉，省下來的錢拿去付頭期款更實際。年輕人把錢花在生活，不再先花在證明愛情。"
+    }
+   ],
+   "claim": "消費者",
+   "flame": null
+  },
+  {
+   "type": "material_static",
+   "material": {
+    "id": "commons-gerety",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Diamond_ring_by_AMagill.jpg/1280px-Diamond_ring_by_AMagill.jpg",
+    "credit": "示意 Credit: AMagill / Wikimedia Commons (CC BY 2.0)"
+   },
+   "chunks": [
+    {
+     "narration": "法蘭西絲1947年寫的那句話還在，但市場已經不完全買單了。標語還在牆上，但新人的選擇已經寫了另一句話。"
+    }
+   ],
+   "claim": "Gerety出現3",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5204",
+    "url": "https://assets.mixkit.co/videos/5204/5204-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.3,
+    "source_page": "https://mixkit.co/free-stock-video/couple-holding-hands-during-their-wedding-ceremony-5204/"
+   },
+   "chunks": [
+    {
+     "narration": "神話崩塌的不是鑽石，是那套說法：稀缺、保值、非買不可。石頭沒有變，變的是大家還信不信那套說法。"
+    }
+   ],
+   "claim": "主張",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5186",
+    "url": "https://assets.mixkit.co/videos/5186/5186-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 16.9,
+    "source_page": "https://mixkit.co/free-stock-video/groom-placing-cufflinks-on-his-sleeves-5186/"
+   },
+   "chunks": [
+    {
+     "narration": "當供給管不住、替代品又長得一模一樣，故事就撐不住價格了。故事能撐價格的前提，是沒有更便宜的同款出現。"
+    }
+   ],
+   "claim": "機制",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "下次聽到保值2個字，先別看東西多閃，先問一句：今天回收多少？問回收價，是最快戳破保值話術的方法。"
+    }
+   ],
+   "claim": "小測試",
+   "flame": "先問回收價"
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5185",
+    "url": "https://assets.mixkit.co/videos/5185/5185-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.6,
+    "source_page": "https://mixkit.co/free-stock-video/groom-adjusting-the-bow-tie-of-his-tuxedo-5185/"
+   },
+   "chunks": [
+    {
+     "narration": "再補一個觀念：鑽石價格看4C，克拉、顏色、淨度、車工，差一級差很多錢。4C是美國寶石研究院在20世紀中期建立的分級語言，後來變成全球買賣的共同標準。"
+    }
+   ],
+   "claim": "4C GIA",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47413",
+    "url": "https://assets.mixkit.co/videos/47413/47413-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 8.0,
+    "source_page": "https://mixkit.co/free-stock-video/man-sitting-at-his-laptop-making-an-online-payment-47413/"
+   },
+   "chunks": [
+    {
+     "narration": "證書很重要，但證書證明的是規格，不是價格。同一張證書，零售店和回收商開出的數字可以差好幾倍，這一點買之前就要知道。"
+    }
+   ],
+   "claim": "證書邊界",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5187",
+    "url": "https://assets.mixkit.co/videos/5187/5187-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.1,
+    "source_page": "https://mixkit.co/free-stock-video/wedding-couple-hugging-in-a-garden-5187/"
+   },
+   "chunks": [
+    {
+     "narration": "還有一種鑽石真的很抗跌，就是頂級彩鑽。粉紅鑽、藍鑽在拍賣場屢屢創天價，因為天然產量極少，收藏家願意出高價搶。"
+    }
+   ],
+   "claim": "彩鑽邊界",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "但那是拍賣場的世界，跟一般人買的白鑽戒指是2回事。拿彩鑽天價證明你的戒指保值，就像拿超跑價格證明機車會增值。[[笑話梗]]"
+    }
+   ],
+   "claim": "笑話3",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-15914",
+    "url": "https://assets.mixkit.co/videos/15914/15914-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.8,
+    "source_page": "https://mixkit.co/free-stock-video/woman-pays-cashier-with-credit-card-in-shop-15914/"
+   },
+   "chunks": [
+    {
+     "narration": "台灣消費者還要注意一件事：店家話術裡的保值、增值、回購，要看有沒有寫進合約。口頭承諾跟白紙黑字，是完全不同的東西。"
+    }
+   ],
+   "claim": "合約檢查",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-45702",
+    "url": "https://assets.mixkit.co/videos/45702/45702-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.7,
+    "source_page": "https://mixkit.co/free-stock-video/money-counting-machine-counting-a-stack-of-bills-45702/"
+   },
+   "chunks": [
+    {
+     "narration": "如果店家說可以回購，直接問3件事：用什麼價格回購、扣多少手續費、幾年內有效。答不清楚的回購，聽聽就好。"
+    }
+   ],
+   "claim": "回購3問",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-4505",
+    "url": "https://assets.mixkit.co/videos/4505/4505-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 9.2,
+    "source_page": "https://mixkit.co/free-stock-video/man-and-woman-holding-hands-4505/"
+   },
+   "chunks": [
+    {
+     "narration": "預算有限又想要大顆好看，實驗室鑽石是合理選項，前提是賣家誠實揭露來源，你也清楚它回收價值很低。"
+    }
+   ],
+   "claim": "選購建議",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-23327",
+    "url": "https://assets.mixkit.co/videos/23327/23327-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 9.9,
+    "source_page": "https://mixkit.co/free-stock-video/hand-selecting-through-clothes-23327/"
+   },
+   "chunks": [
+    {
+     "narration": "想要天然鑽的紀念意義也沒問題，挑證書完整、車工好的，把它當一輩子的紀念品，而不是會漲價的資產。"
+    }
+   ],
+   "claim": "選購建議2",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47192",
+    "url": "https://assets.mixkit.co/videos/47192/47192-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 23.4,
+    "source_page": "https://mixkit.co/free-stock-video/bearded-man-counting-money-while-he-smokes-47192/"
+   },
+   "chunks": [
+    {
+     "narration": "真正的投資工具要能快速買賣、價格透明、成本低。鑽石3項都不符合，所以它從來就不是好的投資工具。"
+    }
+   ],
+   "claim": "投資判準",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-5226",
+    "url": "https://assets.mixkit.co/videos/5226/5226-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.5,
+    "source_page": "https://mixkit.co/free-stock-video/dressing-the-bride-5226/"
+   },
+   "chunks": [
+    {
+     "narration": "黃金不一樣，全球有統一報價，買賣價差小。鑽石每一顆都不同，沒有統一市價，這是它最吃虧的地方。"
+    }
+   ],
+   "claim": "黃金對照",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-939",
+    "url": "https://assets.mixkit.co/videos/939/939-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 16.6,
+    "source_page": "https://mixkit.co/free-stock-video/couple-silhouette-walking-through-a-neighborhood-939/"
+   },
+   "chunks": [
+    {
+     "narration": "所以情侶最該討論的不是買哪一種鑽，而是這筆錢對2個人來說代表什麼。講清楚了，買什麼都不會後悔。"
+    }
+   ],
+   "claim": "觀念",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-40601",
+    "url": "https://assets.mixkit.co/videos/40601/40601-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.6,
+    "source_page": "https://mixkit.co/free-stock-video/happy-newlyweds-posing-40601/"
+   },
+   "chunks": [
+    {
+     "narration": "鑽石還是很美，實驗室鑽石也一樣美。美不需要用保值來證明，喜歡本身就是理由。"
+    }
+   ],
+   "claim": "公平邊界",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-30952",
+    "url": "https://assets.mixkit.co/videos/30952/30952-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": true,
+    "duration_sec": 6.9,
+    "source_page": "https://mixkit.co/free-stock-video/billboard-in-the-top-of-a-building-in-dubai-30952/"
+   },
+   "chunks": [
+    {
+     "narration": "回頭看這80年，廣告先製造需求，供給管理再維持價格，最後技術把2道牆一起拆掉。這是一堂完整的商業課。"
+    }
+   ],
+   "claim": "總結機制",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-14051",
+    "url": "https://assets.mixkit.co/videos/14051/14051-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 21.0,
+    "source_page": "https://mixkit.co/free-stock-video/chimney-and-smoke-in-an-industrial-landscape-14051/"
+   },
+   "chunks": [
+    {
+     "narration": "以後還會有很多商品走同樣的路：先被講成稀缺，再被工廠大量複製。聽到限量2個字，先問產能有多少。"
+    }
+   ],
+   "claim": "延伸觀念",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "warn",
+   "chunks": [
+    {
+     "narration": "比特汪的結論很簡單：為喜歡買單，不要為保值買單。喜歡是真的，保值要拿出回收價證明。"
+    }
+   ],
+   "claim": "結論",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-49381",
+    "url": "https://assets.mixkit.co/videos/49381/49381-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.8,
+    "source_page": "https://mixkit.co/free-stock-video/young-woman-browsing-at-clothes-in-a-store-49381/"
+   },
+   "chunks": [
+    {
+     "narration": "下次走進珠寶店，先看石頭，再看證書，最後問回收價。3個步驟做完，你比大多數買家都清醒。"
+    }
+   ],
+   "claim": "檢查清單",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-45822",
+    "url": "https://assets.mixkit.co/videos/45822/45822-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 24.8,
+    "source_page": "https://mixkit.co/free-stock-video/mineral-resources-being-removed-from-a-quarry-site-45822/"
+   },
+   "chunks": [
+    {
+     "narration": "礦區那邊也在變。鑽石開採成本越來越高，淺層礦挖完要往深處挖，環保和勞工成本也上升，天然鑽的成本底線其實不低。"
+    }
+   ],
+   "claim": "開採成本",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-11062",
+    "url": "https://assets.mixkit.co/videos/11062/11062-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 28.5,
+    "source_page": "https://mixkit.co/free-stock-video/herd-of-african-elephants-walking-on-the-savanna-11062/"
+   },
+   "chunks": [
+    {
+     "narration": "波札那等產鑽國，鑽石收入佔政府預算很大比例。價格下跌不只是商家哭，連產地國家的財政都跟著緊張。"
+    }
+   ],
+   "claim": "產地國",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-47257",
+    "url": "https://assets.mixkit.co/videos/47257/47257-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 15.5,
+    "source_page": "https://mixkit.co/free-stock-video/robot-working-in-a-production-line-47257/"
+   },
+   "chunks": [
+    {
+     "narration": "切割加工集中在印度蘇拉特，全球大部分鑽石在那裡切磨。訂單一少，工廠先放無薪假，產業鏈一起受寒。"
+    }
+   ],
+   "claim": "蘇拉特",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-33167",
+    "url": "https://assets.mixkit.co/videos/33167/33167-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 10.0,
+    "source_page": "https://mixkit.co/free-stock-video/sweaters-hanging-on-the-coat-rack-of-a-clothing-store-33167/"
+   },
+   "chunks": [
+    {
+     "narration": "零售店的反應最直接：櫥窗裡天然鑽和實驗室鑽並排賣，價差直接寫在標籤上，消費者自己會算。"
+    }
+   ],
+   "claim": "零售並排",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-4664",
+    "url": "https://assets.mixkit.co/videos/4664/4664-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 9.0,
+    "source_page": "https://mixkit.co/free-stock-video/lovers-holding-each-other-on-a-romantic-sunset-4664/"
+   },
+   "chunks": [
+    {
+     "narration": "老一輩覺得實驗室鑽石不夠真，年輕人覺得天然鑽太貴。觀念換代的速度，比價格下跌還快。"
+    }
+   ],
+   "claim": "世代",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-41581",
+    "url": "https://assets.mixkit.co/videos/41581/41581-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 13.1,
+    "source_page": "https://mixkit.co/free-stock-video/loving-couple-sitting-on-the-shore-of-a-lake-outdoors-41581/"
+   },
+   "chunks": [
+    {
+     "narration": "鑽石的硬度是10，是天然礦物裡最硬的。但市場價格從來不由硬度決定，由供需和故事決定。"
+    }
+   ],
+   "claim": "硬度",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "analyze",
+   "chunks": [
+    {
+     "narration": "這集最重要的1句話：稀缺要看供給能不能被複製。能複製的稀缺，遲早變成工廠貨。"
+    }
+   ],
+   "claim": "核心觀念",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-4636",
+    "url": "https://assets.mixkit.co/videos/4636/4636-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.6,
+    "source_page": "https://mixkit.co/free-stock-video/couple-in-love-dancing-happily-4636/"
+   },
+   "chunks": [
+    {
+     "narration": "下次看到限量、絕版、保值，先停10秒想想：這東西工廠做不做得出來？做得出來，價格就守不久。"
+    }
+   ],
+   "claim": "延伸測試",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-35382",
+    "url": "https://assets.mixkit.co/videos/35382/35382-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 11.6,
+    "source_page": "https://mixkit.co/free-stock-video/clothing-store-panning-35382/"
+   },
+   "chunks": [
+    {
+     "narration": "這個問題只要10秒。對方如果答不出來，或叫你別想太多，你就懂了。答得出來，你至少知道自己買的是什麼。"
+    }
+   ],
+   "claim": "10秒測試",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-24061",
+    "url": "https://assets.mixkit.co/videos/24061/24061-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 12.6,
+    "source_page": "https://mixkit.co/free-stock-video/child-hands-counting-cash-24061/"
+   },
+   "chunks": [
+    {
+     "narration": "買來戴、買來紀念，都沒問題。把預算當消費，不要當投資。消費的快樂是真的，投資的幻想就先放下。"
+    }
+   ],
+   "claim": "觀念",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-44495",
+    "url": "https://assets.mixkit.co/videos/44495/44495-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 20.5,
+    "source_page": "https://mixkit.co/free-stock-video/romantic-couple-walk-along-a-beach-at-sunset-44495/"
+   },
+   "chunks": [
+    {
+     "narration": "訂閱比特汪，陪你把這些聽起來很貴的故事，一個一個算清楚。訂閱比特汪，下次聽到保值，我們一起先算帳再感動。"
+    }
+   ],
+   "claim": "訂閱CTA1",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-4661",
+    "url": "https://assets.mixkit.co/videos/4661/4661-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 9.2,
+    "source_page": "https://mixkit.co/free-stock-video/couple-walking-hand-in-hand-4661/"
+   },
+   "chunks": [
+    {
+     "narration": "回到開頭那題：給你30萬元，你會買天然鑽戒，還是把錢留下來？看完這集，你的答案有沒有改變？"
+    }
+   ],
+   "claim": "留言題重問",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "mixkit-14891",
+    "url": "https://assets.mixkit.co/videos/14891/14891-720.mp4",
+    "credit": "示意 Credit: Mixkit (Mixkit License)",
+    "allow_loop": false,
+    "duration_sec": 29.1,
+    "source_page": "https://mixkit.co/free-stock-video/hands-counting-money-14891/"
+   },
+   "chunks": [
+    {
+     "narration": "留言告訴我你的選擇，也說說你聽過最貴的一句保值話術。你的留言，可能就是下一集的開頭。"
+    }
+   ],
+   "claim": "留言",
+   "flame": null
+  },
+  {
+   "type": "host_full",
+   "host": "summarize",
+   "chunks": [
+    {
+     "narration": "鑽石可以恆久遠，但價格不會。我們下一集見。記住這句就好：閃亮不等於保值。"
+    }
+   ],
+   "claim": "結尾",
+   "flame": null
+  }
+ ],
+ "publish": {
+  "title": "鑽石神話崩塌？實驗室鑽跌90%、天然鑽連跌4年，保值到底是誰說的？",
+  "description_file": "diamond-trial-description.txt",
+  "tags": [
+   "鑽石",
+   "實驗室鑽石",
+   "天然鑽石",
+   "戴比爾斯",
+   "訂婚戒指",
+   "保值",
+   "消費觀念",
+   "比特汪開講"
+  ]
+ },
+ "narrative_evidence": {
+  "line": "bitdog",
+  "cold_open": {
+   "then": "以前求婚沒有鑽戒像誠意不夠",
+   "now": "如今實驗室鑽批發跌約90%、天然鑽連跌4年",
+   "stakes": "1克拉天然鑽批發行情約腰斬",
+   "central_question": "鑽石到底從哪一天開始不保值了？",
+   "question_at_sec": 36,
+   "host_intro_after_question": true
+  },
+  "characters": [
+   {
+    "name": "法蘭西絲·傑瑞蒂",
+    "source": "廣告史公開紀錄（N.W. Ayer 文案人員，1947年寫下標語）",
+    "appearances": [
+     {
+      "at_sec": 110,
+      "stage": "1947年寫下鑽石恆久遠"
+     },
+     {
+      "at_sec": 190,
+      "stage": "標語一路用到今天、世紀標語"
+     },
+     {
+      "at_sec": 700,
+      "stage": "2026年市場不再完全買單"
+     }
+    ]
+   }
+  ],
+  "priced_walkthrough": {
+   "item": "知名品牌鑽戒回收算帳（美元）",
+   "sticker": 1850,
+   "addons": [
+    {
+     "label": "回收蒸發差額",
+     "amount": 2650
+    }
+   ],
+   "total": 4500,
+   "addon_pct_of_sticker": 143.2
+  },
+  "counterweights": [
+   {
+    "claim": "鑽石神話是行銷製造",
+    "boundary": "鑽石硬度與美感是真的，假的是保值暗示"
+   },
+   {
+    "claim": "天然鑽價格崩跌",
+    "boundary": "3克拉大石2025年微漲0.3%，越稀有越守得住"
+   },
+   {
+    "claim": "實驗室鑽便宜划算",
+    "boundary": "實驗室鑽回收更慘，常只剩金屬錢"
+   }
+  ],
+  "comment_question": {
+   "text": "給你30萬元，你會買天然鑽戒，還是把錢留下來？",
+   "options": [
+    "買天然鑽戒",
+    "把錢留下來"
+   ],
+   "first_at_sec": 55,
+   "repeated_at_end": true
+  },
+  "closing_test": {
+   "action": "下次聽到保值，先問店家今天回收多少",
+   "seconds": 10,
+   "thesis_link": "回收價驗證保值主張是否成立"
+  },
+  "thumbnail": {
+   "real_scene_photo": true,
+   "subject_outline": true,
+   "text": "鑽石神話崩塌"
+  },
+  "myth_collapse": {
+   "myth_claim": "鑽石恆久遠、保值傳家",
+   "reversal_stakes": "實驗室鑽批發跌約90%、天然鑽1克拉連跌4年累計約腰斬",
+   "mechanism": {
+    "origin": "1947年廣告標語製造傳統",
+    "maintenance": "供給管理與零售價差維持稀缺感",
+    "collapse": "實驗室複製供給＋消費者改買便宜替代"
+   },
+   "named_persons": [
+    {
+     "name": "法蘭西絲·傑瑞蒂",
+     "source": "廣告史公開紀錄",
+     "numbers": "1947年寫下標語、1999年世紀標語"
+    },
+    {
+     "name": "回收測試鑽戒",
+     "source": "公開回收測試紀錄",
+     "numbers": "買入4500美元、最高回收1850美元"
+    }
+   ],
+   "verdict_question": "急著換現金，誰會掏錢買？"
+  }
+ }
+}

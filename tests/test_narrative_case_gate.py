@@ -55,8 +55,8 @@ def good(line="bitdog"):
     return ev
 
 
-def test_techniques_registered_49_to_55():
-    assert [t["id"] for t in TECHNIQUES] == [49, 50, 51, 52, 53, 54, 55]
+def test_techniques_registered_49_to_60():
+    assert [t["id"] for t in TECHNIQUES] == [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
 
 
 def test_good_bitdog_passes():
@@ -129,3 +129,22 @@ def test_thumbnail_technique_only_bitdog_celebrity():
     assert any("不得覆蓋" in r for r in narrative_case_reasons(ev, "anti_scam"))
     ev = good(); ev["thumbnail"]["text"] = "這串縮圖文字實在太長了超過八個字"
     assert any("<=8字" in r for r in narrative_case_reasons(ev, "bitdog"))
+
+
+def test_myth_collapse_evidence_validated_when_present():
+    ev = good()
+    ev["myth_collapse"] = {
+        "myth_claim": "鑽石保值恆久遠",
+        "reversal_stakes": "實驗室鑽批發跌90%",
+        "mechanism": {"origin": "1947廣告標語", "maintenance": "供給管理",
+                      "collapse": "實驗室複製供給"},
+        "named_persons": [
+            {"name": "法蘭西絲", "source": "廣告史紀錄", "numbers": "1947年寫標語"},
+            {"name": "回收測試戒指", "source": "公開測試", "numbers": "4500變1850美元"}],
+        "verdict_question": "急著換現金，誰會掏錢買？",
+    }
+    assert narrative_case_reasons(ev, "bitdog") == []
+    ev["myth_collapse"]["mechanism"]["collapse"] = ""
+    assert any("機制三段" in r for r in narrative_case_reasons(ev, "bitdog"))
+    ev = good(); ev["myth_collapse"] = {"myth_claim": "x"}
+    assert len(narrative_case_reasons(ev, "bitdog")) >= 3

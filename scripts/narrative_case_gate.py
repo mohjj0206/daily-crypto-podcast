@@ -122,6 +122,22 @@ TECHNIQUES = (
     {"id": 55, "name": "縮圖實景證據照＋主體紅描邊＋≤8字",
      "how": "能證明主張的真實場景照、主體描邊跳出、文字<=8字雙色（僅比特汪/名人）",
      "lines": THUMBNAIL_LINES},
+    {"id": 56, "name": "神話崩塌選題公式",
+     "how": "曾經保值/必需/穩賺如今反噬的題目，標題衝突數字+判決，扣回錢包或認知",
+     "lines": ("bitdog", "meow", "anti_scam", "celebrity")},
+    {"id": 57, "name": "具名虧損人物連環",
+     "how": "每章一位具名人物帶數字走完買入→轉折→虧損/出場，有來源、合成明標",
+     "lines": CHARACTER_LINES},
+    {"id": 58, "name": "機制三段拆解",
+     "how": "起源神話→維持/炒作機制→崩塌觸發與分裂結局，每段結尾判決",
+     "lines": ("bitdog", "meow", "book", "anti_scam", "weekly")},
+    {"id": 59, "name": "結尾一句判準問句",
+     "how": "收尾給10秒能問出口的判別問句，與小測試合流",
+     "lines": ("bitdog", "meow", "book", "celebrity", "anti_scam",
+               "weekly", "bottom", "shorts")},
+    {"id": 60, "name": "更新快系統",
+     "how": "固定片長帶/幕型/腳本骨架/素材池先行/包裝公式，快來自模板不降門檻",
+     "lines": ("bitdog",)},
 )
 
 NARRATIVE_CASE_RULE = (
@@ -274,6 +290,30 @@ def narrative_case_reasons(evidence, line=""):
                 or thumb.get("subject_outline") is not True \
                 or not (1 <= len(str(thumb.get("text") or "").strip()) <= 8):
             reasons.append("縮圖證據不合格：真實場景照＋主體描邊＋文字<=8字（55）")
+    # 56-59 神話崩塌證據（選填，填了就驗；Hub §21）
+    mc = evidence.get("myth_collapse")
+    if mc is not None:
+        if not isinstance(mc, dict):
+            reasons.append("神話崩塌證據 myth_collapse 須為物件（56-59）")
+        else:
+            if not str(mc.get("myth_claim") or "").strip():
+                reasons.append("神話崩塌缺曾經的神話主張 myth_claim（56）")
+            if not _has_number(mc.get("reversal_stakes")):
+                reasons.append("神話崩塌缺反噬代價數字 reversal_stakes（56）")
+            mech = mc.get("mechanism") or {}
+            for stage in ("origin", "maintenance", "collapse"):
+                if not str((mech or {}).get(stage) or "").strip():
+                    reasons.append(f"機制三段缺 {stage}（58 起源/維持/崩塌）")
+            persons = mc.get("named_persons") or []
+            valid_p = [x for x in persons if isinstance(x, dict)
+                       and str(x.get("name") or "").strip()
+                       and str(x.get("source") or "").strip()
+                       and _has_number(x.get("numbers"))] if isinstance(persons, list) else []
+            if len(valid_p) < 2:
+                reasons.append("具名虧損人物連環不足：至少2位具名人物帶來源與數字（57）")
+            verdict_q = str(mc.get("verdict_question") or "").strip()
+            if not verdict_q or ("？" not in verdict_q and "?" not in verdict_q):
+                reasons.append("缺結尾一句判準問句 verdict_question（59，須為問句）")
     return reasons
 
 
