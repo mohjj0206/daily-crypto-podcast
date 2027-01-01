@@ -346,7 +346,10 @@ def grok_shot_plan(ep):
         if kind == "evidence":
             key = l["visual"]
             boxes = []
-            for bi, b in enumerate(ep["shots"][key]["boxes"]):
+            _raw_boxes = ep["shots"][key]["boxes"]
+            if _raw_boxes == "auto":
+                _raw_boxes = [[0.03, 0.03, 0.97, 0.97, "官方頁面內容"]]
+            for bi, b in enumerate(_raw_boxes):
                 boxes.append([b[0] * 1000, b[1] * 1000, b[2] * 1000,
                               b[3] * 1000, 0.4 + bi * 0.8])
             shot["panels"] = [{"img": ep["shots"][key]["file"],
@@ -389,9 +392,12 @@ def render_scene_grok(idx, line, audio, bg, ep):
         if not raw.exists():
             raw = OUT / fn
         im = _Im.open(raw); iw, ih = im.size
+        _rb = ep["shots"][key]["boxes"]
+        if _rb == "auto":
+            _rb = [[0.03, 0.03, 0.97, 0.97, "官方頁面內容"]]
         boxes = [(b[0] * iw, b[1] * ih, b[2] * iw, b[3] * ih,
                   0.4 + bi * 0.8)
-                 for bi, b in enumerate(ep["shots"][key]["boxes"])]
+                 for bi, b in enumerate(_rb)]
         render_evidence(bg[1], silent, d,
                         [{"img": str(raw), "boxes": boxes}],
                         kicker=line.get("kicker", ""),
