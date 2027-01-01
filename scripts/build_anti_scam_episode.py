@@ -137,6 +137,16 @@ def fetch_shots(ep):
                 headers={"User-Agent": "Mozilla/5.0"})
             raw.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         im = Image.open(raw).convert("RGB"); w, h = im.size
+        if boxes == "auto":  # 官網擷取圖：依墨跡邊界自動框選內容區（留邊距）
+            from scripts.red_box_alignment_gate import _ink_mask
+            _w, _h, _ink = _ink_mask(im)
+            if _ink:
+                _xs = [x for x, y in _ink]; _ys = [y for x, y in _ink]
+                boxes = [(max(0.01, min(_xs)/w - 0.03), max(0.01, min(_ys)/h - 0.03),
+                          min(0.99, max(_xs)/w + 0.03), min(0.99, max(_ys)/h + 0.03),
+                          "官方頁面內容")]
+            else:
+                boxes = [(0.05, 0.05, 0.95, 0.95, "官方頁面")]
         # 紅框對位閘門（Mo 2026-12-30）：驗像素對位/壓字，歪框擋渲染
         from scripts.red_box_alignment_gate import validate_red_box_alignment, write_zoom_evidence
         _errs = validate_red_box_alignment(im, boxes)
