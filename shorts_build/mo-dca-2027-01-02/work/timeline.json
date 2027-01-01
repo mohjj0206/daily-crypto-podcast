@@ -1,0 +1,281 @@
+[
+  {
+    "asset": null,
+    "display": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s1",
+    "panel": {
+      "left": {
+        "heading": "今天凌晨",
+        "main": "親身實際交易",
+        "metric_text": "不是嘴巴說說",
+        "quote": "「頻道主本人」"
+      },
+      "right": {
+        "heading": "買了三種",
+        "main": "BTC ETH SOL",
+        "metric_text": "全部成交",
+        "quote": "「截圖為證」"
+      }
+    },
+    "sfx": "impact",
+    "speaker": "cat",
+    "tts": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+    "visual": "paradox_split",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s1.wav",
+    "voice_dur": 6.3780625,
+    "start": 0.0,
+    "shot_dur": 6.5180625,
+    "group_start": 0.0,
+    "group_dur": 6.5180625
+  },
+  {
+    "asset": "shorts_build/mo-dca-2027-01-02/trade.jpg",
+    "display": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s2",
+    "panel": {
+      "heading": "成交證據（數量已遮）",
+      "items": [
+        {
+          "num": "01",
+          "title": "BTC 49,077.5",
+          "sub": "01/02 00:48:42"
+        },
+        {
+          "num": "02",
+          "title": "ETH 1,614.83",
+          "sub": "01/02 00:47:34"
+        },
+        {
+          "num": "03",
+          "title": "SOL 60.7",
+          "sub": "01/02 00:47:18"
+        },
+        {
+          "num": "04",
+          "title": "三筆完全成交",
+          "sub": "限價買入"
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s2.wav",
+    "voice_dur": 7.322375,
+    "start": 6.5180625,
+    "shot_dur": 7.462375,
+    "group_start": 6.5180625,
+    "group_dur": 7.462375
+  },
+  {
+    "asset": null,
+    "display": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s3",
+    "panel": {
+      "heading": "我的買入路線",
+      "items": [
+        {
+          "tag": "第一步",
+          "desc": "MAX買USDT"
+        },
+        {
+          "tag": "第二步",
+          "desc": "轉到OKX"
+        },
+        {
+          "tag": "第三步",
+          "desc": "買BTC ETH SOL現貨"
+        }
+      ]
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s3.wav",
+    "voice_dur": 7.792625,
+    "start": 13.9804375,
+    "shot_dur": 7.932625,
+    "group_start": 13.9804375,
+    "group_dur": 7.932625
+  },
+  {
+    "asset": null,
+    "display": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s4",
+    "panel": {
+      "heading": "頻道立場",
+      "items": [
+        {
+          "num": "01",
+          "title": "長期持有",
+          "sub": "不追短線漲跌"
+        },
+        {
+          "num": "02",
+          "title": "只買現貨",
+          "sub": "不開槓桿"
+        },
+        {
+          "num": "03",
+          "title": "慢慢分批",
+          "sub": "不猜最低點"
+        },
+        {
+          "num": "04",
+          "title": "跌了加碼",
+          "sub": "越跌越分批"
+        }
+      ]
+    },
+    "sfx": "tick",
+    "speaker": "cat",
+    "tts": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s4.wav",
+    "voice_dur": 6.466479166666667,
+    "start": 21.913062500000002,
+    "shot_dur": 6.6064791666666665,
+    "group_start": 21.913062500000002,
+    "group_dur": 6.6064791666666665
+  },
+  {
+    "asset": null,
+    "display": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s5",
+    "panel": {
+      "heading": "為什麼不猜底",
+      "items": [
+        {
+          "tag": "最低點",
+          "desc": "事後才知道"
+        },
+        {
+          "tag": "分批買",
+          "desc": "把時間拉開"
+        },
+        {
+          "tag": "先活下來",
+          "desc": "不被波動洗掉"
+        }
+      ]
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s5.wav",
+    "voice_dur": 6.989979166666667,
+    "start": 28.51954166666667,
+    "shot_dur": 7.129979166666667,
+    "group_start": 28.51954166666667,
+    "group_dur": 14.205583333333333
+  },
+  {
+    "asset": null,
+    "display": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+    "emotion": "serious",
+    "framing": "dual",
+    "id": "s6",
+    "panel": {
+      "heading": "我的看法",
+      "items": [
+        {
+          "tag": "2027年",
+          "desc": "逐漸慢慢反彈"
+        },
+        {
+          "tag": "現在做法",
+          "desc": "持續分批買入"
+        },
+        {
+          "tag": "先講清楚",
+          "desc": "個人看法非投資建議"
+        }
+      ]
+    },
+    "sfx": "chime",
+    "speaker": "cat",
+    "tts": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+    "visual": "doubt_card",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s6.wav",
+    "voice_dur": 6.935604166666667,
+    "start": 35.649520833333334,
+    "shot_dur": 7.0756041666666665,
+    "group_start": 28.51954166666667,
+    "group_dur": 14.205583333333333
+  },
+  {
+    "asset": null,
+    "display": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s7",
+    "panel": {
+      "heading": "怕，所以分批",
+      "items": [
+        {
+          "num": "01",
+          "title": "怕波動",
+          "sub": "所以不一次全押"
+        },
+        {
+          "num": "02",
+          "title": "分批買",
+          "sub": "每筆自己承受得起"
+        },
+        {
+          "num": "03",
+          "title": "留好現金",
+          "sub": "跌了還有子彈"
+        },
+        {
+          "num": "04",
+          "title": "不借錢買",
+          "sub": "不開槓桿"
+        }
+      ]
+    },
+    "sfx": "warn",
+    "speaker": "cat",
+    "tts": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+    "visual": "risks_panel",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s7.wav",
+    "voice_dur": 7.6777291666666665,
+    "start": 42.725125,
+    "shot_dur": 7.817729166666666,
+    "group_start": 42.725125,
+    "group_dur": 7.817729166666666
+  },
+  {
+    "asset": "assets/thumb_expressions/point.jpg",
+    "display": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+    "emotion": "roast",
+    "framing": "dual",
+    "id": "s8",
+    "panel": {
+      "cta_text": "留言聊聊＋訂閱，明天見"
+    },
+    "sfx": "ding",
+    "speaker": "cat",
+    "tts": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+    "visual": "cta_ep02",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s8.wav",
+    "voice_dur": 7.838958333333333,
+    "start": 50.542854166666665,
+    "shot_dur": 7.978958333333333,
+    "group_start": 50.542854166666665,
+    "group_dur": 7.978958333333333
+  }
+]
