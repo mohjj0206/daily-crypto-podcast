@@ -264,23 +264,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "commons-asus-exhibition",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/My_Search_Of_Incredible_-_ASUS_Exhibition.webm/My_Search_Of_Incredible_-_ASUS_Exhibition.webm.480p.vp9.webm",
-    "credit": "示意 Credit: Wikimedia Commons / Yambo Studio",
+    "id": "coverr-xiUbcsdoCt",
+    "url": "https://cdn.coverr.co/videos/coverr-conference-seats-2895/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 30.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:My_Search_Of_Incredible_-_ASUS_Exhibition.webm",
+    "duration_sec": 12.8,
+    "source_page": "https://coverr.co/videos/conference-seats-xiubcsdoct",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.46
      },
      {
-      "start_s": 4.46,
+      "start_s": 3.66,
       "duration_s": 3.46
      },
      {
-      "start_s": 8.93,
+      "start_s": 7.33,
       "duration_s": 3.46
      }
     ]
@@ -290,7 +290,7 @@
      "narration": "2023年台北國際連鎖加盟大展春季展，滙聚公司招募美食廚房智能販賣機加盟。舞台上的關鍵字，是科技大廠點位。"
     }
    ],
-   "claim": "幕9 示意｜ASUS Exhibition trade fair hall (real exhibition)",
+   "claim": "幕9 示意｜Conference seats",
    "flame": null
   },
   {
@@ -520,12 +520,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-xiUbcsdoCt",
-    "url": "https://cdn.coverr.co/videos/coverr-conference-seats-2895/1080p.mp4",
+    "id": "coverr-roQGBNpIsp",
+    "url": "https://cdn.coverr.co/videos/coverr-audience-5684/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.8,
-    "source_page": "https://coverr.co/videos/conference-seats-xiubcsdoct",
+    "duration_sec": 13.0,
+    "source_page": "https://coverr.co/videos/audience-roqgbnpisp",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -546,18 +546,18 @@
      "narration": "公平會也提醒，加盟宣傳應有憑有據，並提供完整費用與條件。聽起來像常識，但常識正是簽約前最容易被舞台燈光蓋掉的東西。"
     }
    ],
-   "claim": "幕17 示意｜Conference seats",
+   "claim": "幕17 示意｜Audience",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-roQGBNpIsp",
-    "url": "https://cdn.coverr.co/videos/coverr-audience-5684/1080p.mp4",
+    "id": "coverr-aiWERARfPi",
+    "url": "https://cdn.coverr.co/videos/coverr-walking-through-a-crowd-7633/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.0,
-    "source_page": "https://coverr.co/videos/audience-roqgbnpisp",
+    "duration_sec": 13.1,
+    "source_page": "https://coverr.co/videos/walking-through-a-crowd-aiwerarfpi",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -578,7 +578,7 @@
      "narration": "吳姓加盟主說，他2023年9月在加盟展接觸這套模式，業務主打穩定被動收入，還舉出台積電、台北101等熱門地點。"
     }
    ],
-   "claim": "幕18 示意｜Audience",
+   "claim": "幕18 示意｜Walking through a crowd",
    "flame": null
   },
   {
@@ -648,23 +648,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-aiWERARfPi",
-    "url": "https://cdn.coverr.co/videos/coverr-walking-through-a-crowd-7633/1080p.mp4",
+    "id": "coverr-go58OtzyA9",
+    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.1,
-    "source_page": "https://coverr.co/videos/walking-through-a-crowd-aiwerarfpi",
+    "duration_sec": 14.8,
+    "source_page": "https://coverr.co/videos/crowded-market-go58otzya9",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.59
      },
      {
-      "start_s": 3.79,
+      "start_s": 4.43,
       "duration_s": 3.59
      },
      {
-      "start_s": 7.59,
+      "start_s": 8.86,
       "duration_s": 3.59
      }
     ]
@@ -674,7 +674,7 @@
      "narration": "徐姓加盟主則是在2023年3月加盟展簽約，原本約定8月交機。3個人、3種謹慎程度，最後都卡在同一個地方：落地。"
     }
    ],
-   "claim": "幕21 示意｜Walking through a crowd",
+   "claim": "幕21 示意｜Crowded market",
    "flame": null
   },
   {
@@ -1286,12 +1286,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-go58OtzyA9",
-    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
+    "id": "coverr-m9zeKftgcm",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-presenting-results-in-a-meeting-9762/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.8,
-    "source_page": "https://coverr.co/videos/crowded-market-go58otzya9",
+    "duration_sec": 13.1,
+    "source_page": "https://coverr.co/videos/a-young-man-presenting-results-in-a-meeting-m9zekftgcm",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1312,29 +1312,29 @@
      "narration": "法院這邊已有具體結果。謝佩珊2023年7月簽約付85萬元，承諾90日內選位落機，卻遲未交付。"
     }
    ],
-   "claim": "幕43 示意｜Crowded market",
+   "claim": "幕43 示意｜A young man presenting results in a meeting",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-m9zeKftgcm",
-    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-presenting-results-in-a-meeting-9762/1080p.mp4",
+    "id": "coverr-vRPGR76WtO",
+    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-showing-results-in-a-meeting-726/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 13.1,
-    "source_page": "https://coverr.co/videos/a-young-man-presenting-results-in-a-meeting-m9zekftgcm",
+    "duration_sec": 14.2,
+    "source_page": "https://coverr.co/videos/a-young-man-showing-results-in-a-meeting-vrpgr76wto",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.07
      },
      {
-      "start_s": 3.98,
+      "start_s": 4.07,
       "duration_s": 3.07
      },
      {
-      "start_s": 7.97,
+      "start_s": 8.14,
       "duration_s": 3.07
      }
     ]
@@ -1344,7 +1344,7 @@
      "narration": "高等法院判決公司應給付85萬元，另給付律師費176500元。名字、金額、理由都寫在公開判決裡。"
     }
    ],
-   "claim": "幕44 示意｜A young man presenting results in a meeting",
+   "claim": "幕44 示意｜A young man showing results in a meeting",
    "flame": null
   },
   {
@@ -1382,23 +1382,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-vRPGR76WtO",
-    "url": "https://cdn.coverr.co/videos/coverr-a-young-man-showing-results-in-a-meeting-726/1080p.mp4",
+    "id": "coverr-W5ya1wtAv4",
+    "url": "https://cdn.coverr.co/videos/coverr-a-male-worker-conducts-a-meeting-by-showing-statistics-9981/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.2,
-    "source_page": "https://coverr.co/videos/a-young-man-showing-results-in-a-meeting-vrpgr76wto",
+    "duration_sec": 13.3,
+    "source_page": "https://coverr.co/videos/a-male-worker-conducts-a-meeting-by-showing-statistics-w5ya1wtav4",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.14
      },
      {
-      "start_s": 4.14,
+      "start_s": 4.03,
       "duration_s": 3.14
      },
      {
-      "start_s": 8.27,
+      "start_s": 8.07,
       "duration_s": 3.14
      }
     ]
@@ -1408,7 +1408,7 @@
      "narration": "兩份判決共同訊息很一致：加盟金先收，落機義務沒完成，就要返還。法院看的是契約履行，不是舞台簡報。"
     }
    ],
-   "claim": "幕46 示意｜A young man showing results in a meeting",
+   "claim": "幕46 示意｜A male worker conducts a meeting by showing statistics",
    "flame": null
   },
   {
@@ -1424,38 +1424,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-W5ya1wtAv4",
-    "url": "https://cdn.coverr.co/videos/coverr-a-male-worker-conducts-a-meeting-by-showing-statistics-9981/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 13.3,
-    "source_page": "https://coverr.co/videos/a-male-worker-conducts-a-meeting-by-showing-statistics-w5ya1wtav4",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.4
-     },
-     {
-      "start_s": 3.83,
-      "duration_s": 3.4
-     },
-     {
-      "start_s": 7.67,
-      "duration_s": 3.4
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "台灣加盟市場不小，連鎖總部約2880家、門市超過11萬家。市場越大，越需要簽約前揭露，而不是靠舞台氣氛。"
-    }
-   ],
-   "claim": "幕88 示意｜A male worker conducts a meeting by showing statistics",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-BZMzQsQLiy",
     "url": "https://cdn.coverr.co/videos/coverr-businesswoman-waiting-for-a-meeting-7812/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -1465,14 +1433,46 @@
     "subcuts": [
      {
       "start_s": 0.0,
+      "duration_s": 3.4
+     },
+     {
+      "start_s": 3.68,
+      "duration_s": 3.4
+     },
+     {
+      "start_s": 7.37,
+      "duration_s": 3.4
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "台灣加盟市場不小，連鎖總部約2880家、門市超過11萬家。市場越大，越需要簽約前揭露，而不是靠舞台氣氛。"
+    }
+   ],
+   "claim": "幕88 示意｜Businesswoman waiting for a meeting",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-yrlGK86lCD",
+    "url": "https://cdn.coverr.co/videos/coverr-crowded-subway-in-new-york-8207/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 14.1,
+    "source_page": "https://coverr.co/videos/crowded-subway-in-new-york-yrlgk86lcd",
+    "subcuts": [
+     {
+      "start_s": 0.0,
       "duration_s": 3.27
      },
      {
-      "start_s": 3.78,
+      "start_s": 4.27,
       "duration_s": 3.27
      },
      {
-      "start_s": 7.57,
+      "start_s": 8.54,
       "duration_s": 3.27
      }
     ]
@@ -1482,7 +1482,7 @@
      "narration": "公平會7項資訊不是形式：營運前費用決定你借多少，營運期間費用決定你每月剩多少，終止條件決定你怎麼退。"
     }
    ],
-   "claim": "幕89 示意｜Businesswoman waiting for a meeting",
+   "claim": "幕89 示意｜Crowded subway in New York",
    "flame": null
   },
   {
@@ -1786,23 +1786,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-yrlGK86lCD",
-    "url": "https://cdn.coverr.co/videos/coverr-crowded-subway-in-new-york-8207/1080p.mp4",
+    "id": "coverr-E9TvM7xxJN",
+    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.1,
-    "source_page": "https://coverr.co/videos/crowded-subway-in-new-york-yrlgk86lcd",
+    "duration_sec": 12.0,
+    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 2.81
      },
      {
-      "start_s": 3.81,
+      "start_s": 3.64,
       "duration_s": 2.81
      },
      {
-      "start_s": 7.62,
+      "start_s": 7.27,
       "duration_s": 2.81
      }
     ]
@@ -1812,7 +1812,7 @@
      "narration": "這點很多人誤會：行政處分是管制，不是求償管道。要拿回錢，仍要民事訴訟、調解或強制執行。"
     }
    ],
-   "claim": "幕55 示意｜Crowded subway in New York",
+   "claim": "幕55 示意｜An iPhone filming in a shop",
    "flame": null
   },
   {
@@ -1860,38 +1860,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-E9TvM7xxJN",
-    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 12.0,
-    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 2.88
-     },
-     {
-      "start_s": 3.59,
-      "duration_s": 2.88
-     },
-     {
-      "start_s": 7.17,
-      "duration_s": 2.88
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "維持神話靠3樣東西：大廠點位光環、加盟展舞台、被動收入敘事。每一樣都在降低你查證的警覺。"
-    }
-   ],
-   "claim": "幕58 示意｜An iPhone filming in a shop",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-wGNG9kdp9q",
     "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -1901,14 +1869,46 @@
     "subcuts": [
      {
       "start_s": 0.0,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 3.64,
+      "duration_s": 2.88
+     },
+     {
+      "start_s": 7.27,
+      "duration_s": 2.88
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "維持神話靠3樣東西：大廠點位光環、加盟展舞台、被動收入敘事。每一樣都在降低你查證的警覺。"
+    }
+   ],
+   "claim": "幕58 示意｜A man using his smartphone while walking along a street",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-waCTnclQH3",
+    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 19.4,
+    "source_page": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
+    "subcuts": [
+     {
+      "start_s": 0.0,
       "duration_s": 3.14
      },
      {
-      "start_s": 3.43,
+      "start_s": 4.14,
       "duration_s": 3.14
      },
      {
-      "start_s": 6.87,
+      "start_s": 8.27,
       "duration_s": 3.14
      }
     ]
@@ -1918,7 +1918,7 @@
      "narration": "崩塌觸發不是機台不夠聰明，而是點位授權、落機時程、抽成費用這3件最基本的事，沒有在收錢前講清楚。"
     }
    ],
-   "claim": "幕59 示意｜A man using his smartphone while walking along a street",
+   "claim": "幕59 示意｜A businessman talking on his smartphone",
    "flame": null
   },
   {
@@ -2062,23 +2062,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-waCTnclQH3",
-    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
+    "id": "coverr-ioYbI0Rp5Z",
+    "url": "https://cdn.coverr.co/videos/coverr-waiting-for-the-subway-in-nyc-6515/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.4,
-    "source_page": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
+    "duration_sec": 12.5,
+    "source_page": "https://coverr.co/videos/waiting-for-the-subway-in-nyc-ioybi0rp5z",
     "subcuts": [
      {
       "start_s": 0.0,
       "duration_s": 3.01
      },
      {
-      "start_s": 4.01,
+      "start_s": 3.73,
       "duration_s": 3.01
      },
      {
-      "start_s": 8.01,
+      "start_s": 7.47,
       "duration_s": 3.01
      }
     ]
@@ -2088,18 +2088,18 @@
      "narration": "後台報表同樣要驗證：交易筆數能不能對上金流、機台編號能不能對上照片、補貨紀錄能不能對上庫存。"
     }
    ],
-   "claim": "幕100 示意｜A businessman talking on his smartphone",
+   "claim": "幕100 示意｜Waiting for the subway in NYC",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ioYbI0Rp5Z",
-    "url": "https://cdn.coverr.co/videos/coverr-waiting-for-the-subway-in-nyc-6515/1080p.mp4",
+    "id": "coverr-0tq4GZTZKJ",
+    "url": "https://cdn.coverr.co/videos/coverr-a-guy-walks-with-a-smartphone-7884/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.5,
-    "source_page": "https://coverr.co/videos/waiting-for-the-subway-in-nyc-ioybi0rp5z",
+    "duration_sec": 18.3,
+    "source_page": "https://coverr.co/videos/a-guy-walks-with-a-smartphone-0tq4gztzkj",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2120,18 +2120,18 @@
      "narration": "一機多賣指控之所以嚴重，是因為編號與勘驗被拿掉後，加盟主連自己買了什麼都無法證明。"
     }
    ],
-   "claim": "幕101 示意｜Waiting for the subway in NYC",
+   "claim": "幕101 示意｜A guy walks with a smartphone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-0tq4GZTZKJ",
-    "url": "https://cdn.coverr.co/videos/coverr-a-guy-walks-with-a-smartphone-7884/1080p.mp4",
+    "id": "coverr-xsTEUTBY8w",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-takes-the-phone-out-of-pocket-and-answers-the-call/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 18.3,
-    "source_page": "https://coverr.co/videos/a-guy-walks-with-a-smartphone-0tq4gztzkj",
+    "duration_sec": 16.1,
+    "source_page": "https://coverr.co/videos/young-man-takes-phone-out-of-pocket-and-answers-call",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2152,18 +2152,18 @@
      "narration": "正常總部應該歡迎查證：授權書可看、機台可驗、加盟主可訪、費用表可帶走。拒絕查證本身就是答案。"
     }
    ],
-   "claim": "幕102 示意｜A guy walks with a smartphone",
+   "claim": "幕102 示意｜Young Man Takes Phone out of Pocket and Answers Call",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-xsTEUTBY8w",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-takes-the-phone-out-of-pocket-and-answers-the-call/1080p.mp4",
+    "id": "coverr-YOHhwZ0sdr",
+    "url": "https://cdn.coverr.co/videos/coverr-worried-woman-talking-on-phone-in-city/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 16.1,
-    "source_page": "https://coverr.co/videos/young-man-takes-phone-out-of-pocket-and-answers-call",
+    "duration_sec": 18.5,
+    "source_page": "https://coverr.co/videos/worried-woman-talking-on-phone-in-city",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2184,18 +2184,18 @@
      "narration": "個人判斷標籤要分開：我個人認為，先收全額、後談點位的模式，風險分配一開始就不對等。這是判斷，不是判決。"
     }
    ],
-   "claim": "幕103 示意｜Young Man Takes Phone out of Pocket and Answers Call",
+   "claim": "幕103 示意｜Worried Young Woman Talking on Phone in Urban Environment",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-YOHhwZ0sdr",
-    "url": "https://cdn.coverr.co/videos/coverr-worried-woman-talking-on-phone-in-city/1080p.mp4",
+    "id": "coverr-Ug5uiZJcGo",
+    "url": "https://cdn.coverr.co/videos/coverr-an-old-man-answering-his-smartphone-1012/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 18.5,
-    "source_page": "https://coverr.co/videos/worried-woman-talking-on-phone-in-city",
+    "duration_sec": 26.7,
+    "source_page": "https://coverr.co/videos/an-old-man-answering-his-smartphone-ug5uizjcgo",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2216,18 +2216,18 @@
      "narration": "事實部分則很硬：公平會罰80萬元、法院判返還85萬元、加盟主公開說月營收173元。判斷放證據後面。"
     }
    ],
-   "claim": "幕104 示意｜Worried Young Woman Talking on Phone in Urban Environment",
+   "claim": "幕104 示意｜An old man answering his smartphone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-Ug5uiZJcGo",
-    "url": "https://cdn.coverr.co/videos/coverr-an-old-man-answering-his-smartphone-1012/1080p.mp4",
+    "id": "coverr-xmEP8CxIew",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-talking-on-her-phone-7344/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 26.7,
-    "source_page": "https://coverr.co/videos/an-old-man-answering-his-smartphone-ug5uizjcgo",
+    "duration_sec": 20.2,
+    "source_page": "https://coverr.co/videos/woman-talking-on-her-phone-xmep8cxiew",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2248,39 +2248,7 @@
      "narration": "簽約前第1問：點位授權書在哪裡？不要看簡報，要看場域方簽名文件、進駐期間、租金與抽成條件。"
     }
    ],
-   "claim": "幕63 示意｜An old man answering his smartphone",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
-    "id": "coverr-xmEP8CxIew",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-talking-on-her-phone-7344/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 20.2,
-    "source_page": "https://coverr.co/videos/woman-talking-on-her-phone-xmep8cxiew",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 4.27,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 8.54,
-      "duration_s": 3.27
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "第2問：機台編號是多少？合約要寫交付日期、編號、驗收方式、逾期退費。沒有編號，就無法證明那台是你的。"
-    }
-   ],
-   "claim": "幕64 示意｜Woman talking on her phone",
+   "claim": "幕63 示意｜Woman talking on her phone",
    "flame": null
   },
   {
@@ -2295,24 +2263,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.53
+      "duration_s": 3.27
      },
      {
-      "start_s": 3.98,
-      "duration_s": 3.53
+      "start_s": 4.18,
+      "duration_s": 3.27
      },
      {
-      "start_s": 7.96,
-      "duration_s": 3.53
+      "start_s": 8.37,
+      "duration_s": 3.27
      }
     ]
    },
    "chunks": [
     {
-     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
+     "narration": "第2問：機台編號是多少？合約要寫交付日期、編號、驗收方式、逾期退費。沒有編號，就無法證明那台是你的。"
     }
    ],
-   "claim": "幕65 示意｜Woman making a phone call",
+   "claim": "幕64 示意｜Woman making a phone call",
    "flame": null
   },
   {
@@ -2324,6 +2292,38 @@
     "allow_loop": false,
     "duration_sec": 23.5,
     "source_page": "https://coverr.co/videos/man-making-a-phone-call-1b3pd94cqa",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 4.53,
+      "duration_s": 3.53
+     },
+     {
+      "start_s": 9.06,
+      "duration_s": 3.53
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "第3問：全部費用表在哪裡？加盟金、首批商品、營運商品、場域抽成、維護費、電費、退場回收，逐項金額與計算方式。"
+    }
+   ],
+   "claim": "幕65 示意｜Man making a phone call",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-QC6ouZMfrZ",
+    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 15.8,
+    "source_page": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2344,18 +2344,18 @@
      "narration": "公平會處理原則要求，締約前提供7項重要加盟資訊，包含營運前費用、營運期間費用、商圈方案與終止條件。"
     }
    ],
-   "claim": "幕66 示意｜Man making a phone call",
+   "claim": "幕66 示意｜A teenage boy sitting in a car waiting for somebody",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-QC6ouZMfrZ",
-    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-sitting-in-a-car-waiting-for-somebody-9344/1080p.mp4",
+    "id": "coverr-anwBF9gy6G",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 15.8,
-    "source_page": "https://coverr.co/videos/a-teenage-boy-sitting-in-a-car-waiting-for-somebody-qc6ouzmfrz",
+    "duration_sec": 15.5,
+    "source_page": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2376,7 +2376,7 @@
      "narration": "還要給契約審閱期。業務若說今天不簽就沒點位，先停。好點位不會因為你多看5天合約就變成壞點位。"
     }
    ],
-   "claim": "幕67 示意｜A teenage boy sitting in a car waiting for somebody",
+   "claim": "幕67 示意｜Woman waiting to meet someone",
    "flame": null
   },
   {
@@ -2488,38 +2488,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-anwBF9gy6G",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 15.5,
-    "source_page": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 4.27,
-      "duration_s": 3.27
-     },
-     {
-      "start_s": 8.54,
-      "duration_s": 3.27
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "套回本案：保證大廠點位要授權，85萬元要機台編號，抽成費用要揭露，落機照片要能勘驗，退場分期要擔保。"
-    }
-   ],
-   "claim": "幕72 示意｜Woman waiting to meet someone",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-zurHSnl3JS",
     "url": "https://cdn.coverr.co/videos/coverr-men-waiting-for-a-flight-1204/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -2529,24 +2497,24 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.4
+      "duration_s": 3.27
      },
      {
-      "start_s": 3.6,
-      "duration_s": 3.4
+      "start_s": 3.48,
+      "duration_s": 3.27
      },
      {
-      "start_s": 7.2,
-      "duration_s": 3.4
+      "start_s": 6.97,
+      "duration_s": 3.27
      }
     ]
    },
    "chunks": [
     {
-     "narration": "吳姓加盟主的教訓是信貸先行；黃姓加盟主有加註退費仍拿不到錢；徐姓加盟主進駐了卻賣不動。3種風險要分開防。"
+     "narration": "套回本案：保證大廠點位要授權，85萬元要機台編號，抽成費用要揭露，落機照片要能勘驗，退場分期要擔保。"
     }
    ],
-   "claim": "幕73 示意｜Men waiting for a flight",
+   "claim": "幕72 示意｜Men waiting for a flight",
    "flame": null
   },
   {
@@ -2558,6 +2526,38 @@
     "allow_loop": false,
     "duration_sec": 16.4,
     "source_page": "https://coverr.co/videos/a-man-calling-his-friend-while-standing-in-the-street-rjrsnn4bm0",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.4
+     },
+     {
+      "start_s": 4.4,
+      "duration_s": 3.4
+     },
+     {
+      "start_s": 8.8,
+      "duration_s": 3.4
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "narration": "吳姓加盟主的教訓是信貸先行；黃姓加盟主有加註退費仍拿不到錢；徐姓加盟主進駐了卻賣不動。3種風險要分開防。"
+    }
+   ],
+   "claim": "幕73 示意｜A man calling his friend while standing in the street",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-T80wxndtd5",
+    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-talking-on-his-mobile-phone-3589/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 14.7,
+    "source_page": "https://coverr.co/videos/a-teenage-boy-talking-on-his-mobile-phone-t80wxndtd5",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2578,18 +2578,18 @@
      "narration": "資金風險：不要用信貸買未驗證的被動收入。履約風險：合約清楚還要查財產。營運風險：進駐不等於有顧客。"
     }
    ],
-   "claim": "幕74 示意｜A man calling his friend while standing in the street",
+   "claim": "幕74 示意｜A teenage boy talking on his mobile phone",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-T80wxndtd5",
-    "url": "https://cdn.coverr.co/videos/coverr-a-teenage-boy-talking-on-his-mobile-phone-3589/1080p.mp4",
+    "id": "coverr-iFpbmPnKJg",
+    "url": "https://cdn.coverr.co/videos/coverr-man-on-the-phone-7358/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.7,
-    "source_page": "https://coverr.co/videos/a-teenage-boy-talking-on-his-mobile-phone-t80wxndtd5",
+    "duration_sec": 15.3,
+    "source_page": "https://coverr.co/videos/man-on-the-phone-ifpbmpnkjg",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2610,7 +2610,7 @@
      "narration": "如果已經簽了，先保存招商簡報、對話、合約、匯款、選位紀錄與落機照片。證據越完整，律師越能判斷。"
     }
    ],
-   "claim": "幕75 示意｜A teenage boy talking on his mobile phone",
+   "claim": "幕75 示意｜Man on the phone",
    "flame": null
   },
   {
@@ -2648,12 +2648,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-iFpbmPnKJg",
-    "url": "https://cdn.coverr.co/videos/coverr-man-on-the-phone-7358/1080p.mp4",
+    "id": "coverr-QSQk84ZESV",
+    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-iphone-15/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
     "duration_sec": 15.3,
-    "source_page": "https://coverr.co/videos/man-on-the-phone-ifpbmpnkjg",
+    "source_page": "https://coverr.co/videos/close-up-of-young-man-using-iphone-15-in-hands",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2674,7 +2674,7 @@
      "narration": "這不是法律建議，個案要找律師。但保存證據、不要再加碼匯款，是任何加盟糾紛都適用的第一步。"
     }
    ],
-   "claim": "幕77 示意｜Man on the phone",
+   "claim": "幕77 示意｜Close-Up of Young Man Using iPhone 15 in Hands",
    "flame": null
   },
   {
@@ -2690,12 +2690,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-QSQk84ZESV",
-    "url": "https://cdn.coverr.co/videos/coverr-close-up-of-iphone-15/1080p.mp4",
+    "id": "coverr-6dBjq2J715",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-chatting-by-her-car-trunk/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 15.3,
-    "source_page": "https://coverr.co/videos/close-up-of-young-man-using-iphone-15-in-hands",
+    "duration_sec": 18.9,
+    "source_page": "https://coverr.co/videos/young-woman-chatting-on-her-phone-by-open-car-trunk",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2716,7 +2716,7 @@
      "narration": "結尾小測試，10秒就好：下次聽到保證進大廠，先問授權書、機台編號、抽成表。拿不出來，今天就不簽。"
     }
    ],
-   "claim": "幕79 示意｜Close-Up of Young Man Using iPhone 15 in Hands",
+   "claim": "幕79 示意｜Young Woman Chatting on her Phone by Open Car Trunk",
    "flame": "先問3樣再簽"
   },
   {
@@ -2917,17 +2917,18 @@
     "use_count": 1
    },
    {
-    "id": "commons-asus-exhibition",
-    "title": "ASUS Exhibition trade fair hall (real exhibition)",
-    "duration_s": 30.0,
+    "id": "coverr-xiUbcsdoCt",
+    "title": "Conference seats",
+    "duration_s": 12.8,
     "dynamic": true,
     "semantic_tags": [
      "加盟展/說明會/人群",
-     "expo"
+     "conference",
+     "performance"
     ],
-    "source": "https://commons.wikimedia.org/wiki/File:My_Search_Of_Incredible_-_ASUS_Exhibition.webm",
-    "license": "CC BY (Yambo Studio)",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/My_Search_Of_Incredible_-_ASUS_Exhibition.webm/My_Search_Of_Incredible_-_ASUS_Exhibition.webm.480p.vp9.webm",
+    "source": "https://coverr.co/videos/conference-seats-xiubcsdoct",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-conference-seats-2895/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3044,22 +3045,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-xiUbcsdoCt",
-    "title": "Conference seats",
-    "duration_s": 12.8,
-    "dynamic": true,
-    "semantic_tags": [
-     "加盟展/說明會/人群",
-     "conference",
-     "performance"
-    ],
-    "source": "https://coverr.co/videos/conference-seats-xiubcsdoct",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-conference-seats-2895/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-roQGBNpIsp",
     "title": "Audience",
     "duration_s": 13.0,
@@ -3072,6 +3057,22 @@
     "source": "https://coverr.co/videos/audience-roqgbnpisp",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-audience-5684/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-aiWERARfPi",
+    "title": "Walking through a crowd",
+    "duration_s": 13.1,
+    "dynamic": true,
+    "semantic_tags": [
+     "加盟展/說明會/人群",
+     "crowd",
+     "busy"
+    ],
+    "source": "https://coverr.co/videos/walking-through-a-crowd-aiwerarfpi",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-walking-through-a-crowd-7633/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3108,18 +3109,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-aiWERARfPi",
-    "title": "Walking through a crowd",
-    "duration_s": 13.1,
+    "id": "coverr-go58OtzyA9",
+    "title": "Crowded market",
+    "duration_s": 14.8,
     "dynamic": true,
     "semantic_tags": [
      "加盟展/說明會/人群",
      "crowd",
-     "busy"
+     "blurry"
     ],
-    "source": "https://coverr.co/videos/walking-through-a-crowd-aiwerarfpi",
+    "source": "https://coverr.co/videos/crowded-market-go58otzya9",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-walking-through-a-crowd-7633/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3412,22 +3413,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-go58OtzyA9",
-    "title": "Crowded market",
-    "duration_s": 14.8,
-    "dynamic": true,
-    "semantic_tags": [
-     "加盟展/說明會/人群",
-     "crowd",
-     "blurry"
-    ],
-    "source": "https://coverr.co/videos/crowded-market-go58otzya9",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-crowded-market-3614/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-m9zeKftgcm",
     "title": "A young man presenting results in a meeting",
     "duration_s": 13.1,
@@ -3444,22 +3429,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-rmWTPp3UZj",
-    "title": "Hospital entrance in Buenos Aires",
-    "duration_s": 35.2,
-    "dynamic": true,
-    "semantic_tags": [
-     "醫院/大學/車站人流",
-     "hospital",
-     "entrance"
-    ],
-    "source": "https://coverr.co/videos/hospital-entrance-in-buenos-aires-rmwtpp3uzj",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-hospital-entrance-in-buenos-aires-8579/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-vRPGR76WtO",
     "title": "A young man showing results in a meeting",
     "duration_s": 14.2,
@@ -3472,6 +3441,22 @@
     "source": "https://coverr.co/videos/a-young-man-showing-results-in-a-meeting-vrpgr76wto",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-a-young-man-showing-results-in-a-meeting-726/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-rmWTPp3UZj",
+    "title": "Hospital entrance in Buenos Aires",
+    "duration_s": 35.2,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "hospital",
+     "entrance"
+    ],
+    "source": "https://coverr.co/videos/hospital-entrance-in-buenos-aires-rmwtpp3uzj",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-hospital-entrance-in-buenos-aires-8579/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3504,6 +3489,22 @@
     "source": "https://coverr.co/videos/businesswoman-waiting-for-a-meeting-bzmzqsqliy",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-businesswoman-waiting-for-a-meeting-7812/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-yrlGK86lCD",
+    "title": "Crowded subway in New York",
+    "duration_s": 14.1,
+    "dynamic": true,
+    "semantic_tags": [
+     "醫院/大學/車站人流",
+     "railway-station",
+     "subway"
+    ],
+    "source": "https://coverr.co/videos/crowded-subway-in-new-york-yrlgk86lcd",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-crowded-subway-in-new-york-8207/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3652,18 +3653,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-yrlGK86lCD",
-    "title": "Crowded subway in New York",
-    "duration_s": 14.1,
+    "id": "coverr-E9TvM7xxJN",
+    "title": "An iPhone filming in a shop",
+    "duration_s": 12.0,
     "dynamic": true,
     "semantic_tags": [
-     "醫院/大學/車站人流",
-     "railway-station",
-     "subway"
+     "販賣機/無人商店",
+     "shop",
+     "display"
     ],
-    "source": "https://coverr.co/videos/crowded-subway-in-new-york-yrlgk86lcd",
+    "source": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-crowded-subway-in-new-york-8207/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3684,22 +3685,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-E9TvM7xxJN",
-    "title": "An iPhone filming in a shop",
-    "duration_s": 12.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "display"
-    ],
-    "source": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-wGNG9kdp9q",
     "title": "A man using his smartphone while walking along a street",
     "duration_s": 12.1,
@@ -3712,6 +3697,22 @@
     "source": "https://coverr.co/videos/a-man-using-his-smartphone-while-walking-along-a-street-wgng9kdp9q",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-a-man-using-his-smartphone-while-walking-along-a-street-6823/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-waCTnclQH3",
+    "title": "A businessman talking on his smartphone",
+    "duration_s": 19.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "數錢/貸款/銀行",
+     "money",
+     "trader"
+    ],
+    "source": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3776,22 +3777,6 @@
     "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-waCTnclQH3",
-    "title": "A businessman talking on his smartphone",
-    "duration_s": 19.4,
-    "dynamic": true,
-    "semantic_tags": [
-     "數錢/貸款/銀行",
-     "money",
-     "trader"
-    ],
-    "source": "https://coverr.co/videos/a-businessman-talking-on-his-smartphone-wactnclqh3",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-businessman-talking-on-his-smartphone-9043/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -3940,6 +3925,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-anwBF9gy6G",
+    "title": "Woman waiting to meet someone",
+    "duration_s": 15.5,
+    "dynamic": true,
+    "semantic_tags": [
+     "手機客服/等待",
+     "waiting",
+     "thoughtful"
+    ],
+    "source": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-o7bIsGFD5l",
     "title": "Woman Having A Quick Phone Conversation Before Hitting the Road",
     "duration_s": 21.1,
@@ -3984,22 +3985,6 @@
     "source": "https://coverr.co/videos/empty-highway-uvs4iedeio",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-empty-highway-3230/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
-    "id": "coverr-anwBF9gy6G",
-    "title": "Woman waiting to meet someone",
-    "duration_s": 15.5,
-    "dynamic": true,
-    "semantic_tags": [
-     "手機客服/等待",
-     "waiting",
-     "thoughtful"
-    ],
-    "source": "https://coverr.co/videos/woman-waiting-to-meet-someone-anwbf9gy6g",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-woman-waiting-to-meet-someone-8880/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4052,22 +4037,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-LlWQyyd9zV",
-    "title": "'Sorry, we're closed' sign",
-    "duration_s": 14.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "street"
-    ],
-    "source": "https://coverr.co/videos/sorry-were-closed-sign-llwqyyd9zv",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-sorry-we-re-closed-sign-7098/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-iFpbmPnKJg",
     "title": "Man on the phone",
     "duration_s": 15.3,
@@ -4084,6 +4053,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-LlWQyyd9zV",
+    "title": "'Sorry, we're closed' sign",
+    "duration_s": 14.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "shop",
+     "street"
+    ],
+    "source": "https://coverr.co/videos/sorry-were-closed-sign-llwqyyd9zv",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-sorry-we-re-closed-sign-7098/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-QSQk84ZESV",
     "title": "Close-Up of Young Man Using iPhone 15 in Hands",
     "duration_s": 15.3,
@@ -4096,6 +4081,22 @@
     "source": "https://coverr.co/videos/close-up-of-young-man-using-iphone-15-in-hands",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-close-up-of-iphone-15/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-6dBjq2J715",
+    "title": "Young Woman Chatting on her Phone by Open Car Trunk",
+    "duration_s": 18.9,
+    "dynamic": true,
+    "semantic_tags": [
+     "手機客服/等待",
+     "smartphone",
+     "woman"
+    ],
+    "source": "https://coverr.co/videos/young-woman-chatting-on-her-phone-by-open-car-trunk",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-woman-chatting-by-her-car-trunk/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4444,37 +4445,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
+      "asset_id": "coverr-xiUbcsdoCt",
+      "asset_duration_s": 12.8,
       "start_s": 0.0,
       "duration_s": 3.46,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：Conference seats"
      },
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
-      "start_s": 4.46,
+      "asset_id": "coverr-xiUbcsdoCt",
+      "asset_duration_s": 12.8,
+      "start_s": 3.66,
       "duration_s": 3.46,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：Conference seats"
      },
      {
-      "asset_id": "commons-asus-exhibition",
-      "asset_duration_s": 30.0,
-      "start_s": 8.93,
+      "asset_id": "coverr-xiUbcsdoCt",
+      "asset_duration_s": 12.8,
+      "start_s": 7.33,
       "duration_s": 3.46,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：ASUS Exhibition trade fair hall (real exhibition)"
+      "match_reason": "主類別expo標題對位：Conference seats"
      }
     ]
    },
@@ -4788,37 +4789,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xiUbcsdoCt",
-      "asset_duration_s": 12.8,
+      "asset_id": "coverr-roQGBNpIsp",
+      "asset_duration_s": 13.0,
       "start_s": 0.0,
       "duration_s": 3.73,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Conference seats"
+      "match_reason": "主類別expo標題對位：Audience"
      },
      {
-      "asset_id": "coverr-xiUbcsdoCt",
-      "asset_duration_s": 12.8,
+      "asset_id": "coverr-roQGBNpIsp",
+      "asset_duration_s": 13.0,
       "start_s": 3.93,
       "duration_s": 3.73,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Conference seats"
+      "match_reason": "主類別expo標題對位：Audience"
      },
      {
-      "asset_id": "coverr-xiUbcsdoCt",
-      "asset_duration_s": 12.8,
+      "asset_id": "coverr-roQGBNpIsp",
+      "asset_duration_s": 13.0,
       "start_s": 7.85,
       "duration_s": 3.73,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Conference seats"
+      "match_reason": "主類別expo標題對位：Audience"
      }
     ]
    },
@@ -4831,37 +4832,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-roQGBNpIsp",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-aiWERARfPi",
+      "asset_duration_s": 13.1,
       "start_s": 0.0,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Audience"
+      "match_reason": "主類別expo標題對位：Walking through a crowd"
      },
      {
-      "asset_id": "coverr-roQGBNpIsp",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-aiWERARfPi",
+      "asset_duration_s": 13.1,
       "start_s": 3.79,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Audience"
+      "match_reason": "主類別expo標題對位：Walking through a crowd"
      },
      {
-      "asset_id": "coverr-roQGBNpIsp",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-aiWERARfPi",
+      "asset_duration_s": 13.1,
       "start_s": 7.59,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Audience"
+      "match_reason": "主類別expo標題對位：Walking through a crowd"
      }
     ]
    },
@@ -4960,37 +4961,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-aiWERARfPi",
-      "asset_duration_s": 13.1,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
       "start_s": 0.0,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Walking through a crowd"
+      "match_reason": "主類別expo標題對位：Crowded market"
      },
      {
-      "asset_id": "coverr-aiWERARfPi",
-      "asset_duration_s": 13.1,
-      "start_s": 3.79,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
+      "start_s": 4.43,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Walking through a crowd"
+      "match_reason": "主類別expo標題對位：Crowded market"
      },
      {
-      "asset_id": "coverr-aiWERARfPi",
-      "asset_duration_s": 13.1,
-      "start_s": 7.59,
+      "asset_id": "coverr-go58OtzyA9",
+      "asset_duration_s": 14.8,
+      "start_s": 8.86,
       "duration_s": 3.59,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：Walking through a crowd"
+      "match_reason": "主類別expo標題對位：Crowded market"
      }
     ]
    },
@@ -5843,37 +5844,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded market"
+      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
      },
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded market"
+      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
      },
      {
-      "asset_id": "coverr-go58OtzyA9",
-      "asset_duration_s": 14.8,
+      "asset_id": "coverr-m9zeKftgcm",
+      "asset_duration_s": 13.1,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded market"
+      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
      }
     ]
    },
@@ -5886,37 +5887,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-m9zeKftgcm",
-      "asset_duration_s": 13.1,
+      "asset_id": "coverr-vRPGR76WtO",
+      "asset_duration_s": 14.2,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
+      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
      },
      {
-      "asset_id": "coverr-m9zeKftgcm",
-      "asset_duration_s": 13.1,
-      "start_s": 3.98,
+      "asset_id": "coverr-vRPGR76WtO",
+      "asset_duration_s": 14.2,
+      "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
+      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
      },
      {
-      "asset_id": "coverr-m9zeKftgcm",
-      "asset_duration_s": 13.1,
-      "start_s": 7.97,
+      "asset_id": "coverr-vRPGR76WtO",
+      "asset_duration_s": 14.2,
+      "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man presenting results in a meeting"
+      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
      }
     ]
    },
@@ -5972,37 +5973,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-vRPGR76WtO",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-W5ya1wtAv4",
+      "asset_duration_s": 13.3,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
+      "match_reason": "主類別doc標題對位：A male worker conducts a meeting by showing statistics"
      },
      {
-      "asset_id": "coverr-vRPGR76WtO",
-      "asset_duration_s": 14.2,
-      "start_s": 4.14,
+      "asset_id": "coverr-W5ya1wtAv4",
+      "asset_duration_s": 13.3,
+      "start_s": 4.03,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
+      "match_reason": "主類別doc標題對位：A male worker conducts a meeting by showing statistics"
      },
      {
-      "asset_id": "coverr-vRPGR76WtO",
-      "asset_duration_s": 14.2,
-      "start_s": 8.27,
+      "asset_id": "coverr-W5ya1wtAv4",
+      "asset_duration_s": 13.3,
+      "start_s": 8.07,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A young man showing results in a meeting"
+      "match_reason": "主類別doc標題對位：A male worker conducts a meeting by showing statistics"
      }
     ]
    },
@@ -6037,37 +6038,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-W5ya1wtAv4",
-      "asset_duration_s": 13.3,
+      "asset_id": "coverr-BZMzQsQLiy",
+      "asset_duration_s": 13.0,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：A male worker conducts a meeting by showing statistics"
+      "match_reason": "主類別expo標題對位：Businesswoman waiting for a meeting"
      },
      {
-      "asset_id": "coverr-W5ya1wtAv4",
-      "asset_duration_s": 13.3,
-      "start_s": 3.83,
+      "asset_id": "coverr-BZMzQsQLiy",
+      "asset_duration_s": 13.0,
+      "start_s": 3.68,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：A male worker conducts a meeting by showing statistics"
+      "match_reason": "主類別expo標題對位：Businesswoman waiting for a meeting"
      },
      {
-      "asset_id": "coverr-W5ya1wtAv4",
-      "asset_duration_s": 13.3,
-      "start_s": 7.67,
+      "asset_id": "coverr-BZMzQsQLiy",
+      "asset_duration_s": 13.0,
+      "start_s": 7.37,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：A male worker conducts a meeting by showing statistics"
+      "match_reason": "主類別expo標題對位：Businesswoman waiting for a meeting"
      }
     ]
    },
@@ -6080,37 +6081,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-BZMzQsQLiy",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-yrlGK86lCD",
+      "asset_duration_s": 14.1,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Businesswoman waiting for a meeting"
+      "match_reason": "主類別doc標題對位：Crowded subway in New York"
      },
      {
-      "asset_id": "coverr-BZMzQsQLiy",
-      "asset_duration_s": 13.0,
-      "start_s": 3.78,
+      "asset_id": "coverr-yrlGK86lCD",
+      "asset_duration_s": 14.1,
+      "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Businesswoman waiting for a meeting"
+      "match_reason": "主類別doc標題對位：Crowded subway in New York"
      },
      {
-      "asset_id": "coverr-BZMzQsQLiy",
-      "asset_duration_s": 13.0,
-      "start_s": 7.57,
+      "asset_id": "coverr-yrlGK86lCD",
+      "asset_duration_s": 14.1,
+      "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Businesswoman waiting for a meeting"
+      "match_reason": "主類別doc標題對位：Crowded subway in New York"
      }
     ]
    },
@@ -6532,37 +6533,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-yrlGK86lCD",
-      "asset_duration_s": 14.1,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 0.0,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded subway in New York"
+      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-yrlGK86lCD",
-      "asset_duration_s": 14.1,
-      "start_s": 3.81,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
+      "start_s": 3.64,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded subway in New York"
+      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-yrlGK86lCD",
-      "asset_duration_s": 14.1,
-      "start_s": 7.62,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
+      "start_s": 7.27,
       "duration_s": 2.81,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Crowded subway in New York"
+      "match_reason": "主類別doc標題對位：An iPhone filming in a shop"
      }
     ]
    },
@@ -6640,37 +6641,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別expo標題對位：A man using his smartphone while walking along a street"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
-      "start_s": 3.59,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
+      "start_s": 3.64,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別expo標題對位：A man using his smartphone while walking along a street"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
-      "start_s": 7.17,
+      "asset_id": "coverr-wGNG9kdp9q",
+      "asset_duration_s": 12.1,
+      "start_s": 7.27,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "expo"
       ],
-      "match_reason": "主類別expo標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別expo標題對位：A man using his smartphone while walking along a street"
      }
     ]
    },
@@ -6683,37 +6684,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      },
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
-      "start_s": 3.43,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
+      "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      },
      {
-      "asset_id": "coverr-wGNG9kdp9q",
-      "asset_duration_s": 12.1,
-      "start_s": 6.87,
+      "asset_id": "coverr-waCTnclQH3",
+      "asset_duration_s": 19.4,
+      "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A man using his smartphone while walking along a street"
+      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
      }
     ]
    },
@@ -6920,37 +6921,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      },
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
-      "start_s": 4.01,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
+      "start_s": 3.73,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      },
      {
-      "asset_id": "coverr-waCTnclQH3",
-      "asset_duration_s": 19.4,
-      "start_s": 8.01,
+      "asset_id": "coverr-ioYbI0Rp5Z",
+      "asset_duration_s": 12.5,
+      "start_s": 7.47,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A businessman talking on his smartphone"
+      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
      }
     ]
    },
@@ -6963,37 +6964,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
       "start_s": 0.0,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      },
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
       "start_s": 3.68,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      },
      {
-      "asset_id": "coverr-ioYbI0Rp5Z",
-      "asset_duration_s": 12.5,
+      "asset_id": "coverr-0tq4GZTZKJ",
+      "asset_duration_s": 18.3,
       "start_s": 7.36,
       "duration_s": 2.68,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Waiting for the subway in NYC"
+      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
      }
     ]
    },
@@ -7006,37 +7007,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      },
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      },
      {
-      "asset_id": "coverr-0tq4GZTZKJ",
-      "asset_duration_s": 18.3,
+      "asset_id": "coverr-xsTEUTBY8w",
+      "asset_duration_s": 16.1,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A guy walks with a smartphone"
+      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
      }
     ]
    },
@@ -7049,37 +7050,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 0.0,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      },
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 4.33,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      },
      {
-      "asset_id": "coverr-xsTEUTBY8w",
-      "asset_duration_s": 16.1,
+      "asset_id": "coverr-YOHhwZ0sdr",
+      "asset_duration_s": 18.5,
       "start_s": 8.67,
       "duration_s": 3.33,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Young Man Takes Phone out of Pocket and Answers Call"
+      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
      }
     ]
    },
@@ -7092,37 +7093,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      },
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      },
      {
-      "asset_id": "coverr-YOHhwZ0sdr",
-      "asset_duration_s": 18.5,
+      "asset_id": "coverr-Ug5uiZJcGo",
+      "asset_duration_s": 26.7,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Worried Young Woman Talking on Phone in Urban Environment"
+      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
      }
     ]
    },
@@ -7135,37 +7136,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      },
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      },
      {
-      "asset_id": "coverr-Ug5uiZJcGo",
-      "asset_duration_s": 26.7,
+      "asset_id": "coverr-xmEP8CxIew",
+      "asset_duration_s": 20.2,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：An old man answering his smartphone"
+      "match_reason": "主類別doc標題對位：Woman talking on her phone"
      }
     ]
    },
@@ -7178,37 +7179,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman talking on her phone"
+      "match_reason": "主類別doc標題對位：Woman making a phone call"
      },
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
-      "start_s": 4.27,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
+      "start_s": 4.18,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman talking on her phone"
+      "match_reason": "主類別doc標題對位：Woman making a phone call"
      },
      {
-      "asset_id": "coverr-xmEP8CxIew",
-      "asset_duration_s": 20.2,
-      "start_s": 8.54,
+      "asset_id": "coverr-zPfm5UCCDU",
+      "asset_duration_s": 13.8,
+      "start_s": 8.37,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman talking on her phone"
+      "match_reason": "主類別doc標題對位：Woman making a phone call"
      }
     ]
    },
@@ -7221,37 +7222,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
       "start_s": 0.0,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman making a phone call"
+      "match_reason": "主類別money標題對位：Man making a phone call"
      },
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
-      "start_s": 3.98,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
+      "start_s": 4.53,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman making a phone call"
+      "match_reason": "主類別money標題對位：Man making a phone call"
      },
      {
-      "asset_id": "coverr-zPfm5UCCDU",
-      "asset_duration_s": 13.8,
-      "start_s": 7.96,
+      "asset_id": "coverr-1B3Pd94Cqa",
+      "asset_duration_s": 23.5,
+      "start_s": 9.06,
       "duration_s": 3.53,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Woman making a phone call"
+      "match_reason": "主類別money標題對位：Man making a phone call"
      }
     ]
    },
@@ -7264,37 +7265,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      },
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      },
      {
-      "asset_id": "coverr-1B3Pd94Cqa",
-      "asset_duration_s": 23.5,
+      "asset_id": "coverr-QC6ouZMfrZ",
+      "asset_duration_s": 15.8,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man making a phone call"
+      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
      }
     ]
    },
@@ -7307,37 +7308,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      },
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      },
      {
-      "asset_id": "coverr-QC6ouZMfrZ",
-      "asset_duration_s": 15.8,
+      "asset_id": "coverr-anwBF9gy6G",
+      "asset_duration_s": 15.5,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy sitting in a car waiting for somebody"
+      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
      }
     ]
    },
@@ -7501,37 +7502,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別doc標題對位：Men waiting for a flight"
      },
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
-      "start_s": 4.27,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
+      "start_s": 3.48,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別doc標題對位：Men waiting for a flight"
      },
      {
-      "asset_id": "coverr-anwBF9gy6G",
-      "asset_duration_s": 15.5,
-      "start_s": 8.54,
+      "asset_id": "coverr-zurHSnl3JS",
+      "asset_duration_s": 12.4,
+      "start_s": 6.97,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Woman waiting to meet someone"
+      "match_reason": "主類別doc標題對位：Men waiting for a flight"
      }
     ]
    },
@@ -7544,37 +7545,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      },
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
-      "start_s": 3.6,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
+      "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      },
      {
-      "asset_id": "coverr-zurHSnl3JS",
-      "asset_duration_s": 12.4,
-      "start_s": 7.2,
+      "asset_id": "coverr-RjRSNN4BM0",
+      "asset_duration_s": 16.4,
+      "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：Men waiting for a flight"
+      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
      }
     ]
    },
@@ -7587,37 +7588,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別money標題對位：A teenage boy talking on his mobile phone"
      },
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別money標題對位：A teenage boy talking on his mobile phone"
      },
      {
-      "asset_id": "coverr-RjRSNN4BM0",
-      "asset_duration_s": 16.4,
+      "asset_id": "coverr-T80wxndtd5",
+      "asset_duration_s": 14.7,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "money"
       ],
-      "match_reason": "主類別money標題對位：A man calling his friend while standing in the street"
+      "match_reason": "主類別money標題對位：A teenage boy talking on his mobile phone"
      }
     ]
    },
@@ -7630,37 +7631,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 0.0,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      },
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 4.07,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      },
      {
-      "asset_id": "coverr-T80wxndtd5",
-      "asset_duration_s": 14.7,
+      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_duration_s": 15.3,
       "start_s": 8.14,
       "duration_s": 3.07,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：A teenage boy talking on his mobile phone"
+      "match_reason": "主類別doc標題對位：Man on the phone"
      }
     ]
    },
@@ -7716,7 +7717,7 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 0.0,
       "duration_s": 2.88,
@@ -7724,10 +7725,10 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      },
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 3.88,
       "duration_s": 2.88,
@@ -7735,10 +7736,10 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      },
      {
-      "asset_id": "coverr-iFpbmPnKJg",
+      "asset_id": "coverr-QSQk84ZESV",
       "asset_duration_s": 15.3,
       "start_s": 7.75,
       "duration_s": 2.88,
@@ -7746,7 +7747,7 @@
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Man on the phone"
+      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
      }
     ]
    },
@@ -7781,37 +7782,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-QSQk84ZESV",
-      "asset_duration_s": 15.3,
+      "asset_id": "coverr-6dBjq2J715",
+      "asset_duration_s": 18.9,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
+      "match_reason": "主類別doc標題對位：Young Woman Chatting on her Phone by Open Car Trunk"
      },
      {
-      "asset_id": "coverr-QSQk84ZESV",
-      "asset_duration_s": 15.3,
+      "asset_id": "coverr-6dBjq2J715",
+      "asset_duration_s": 18.9,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
+      "match_reason": "主類別doc標題對位：Young Woman Chatting on her Phone by Open Car Trunk"
      },
      {
-      "asset_id": "coverr-QSQk84ZESV",
-      "asset_duration_s": 15.3,
+      "asset_id": "coverr-6dBjq2J715",
+      "asset_duration_s": 18.9,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "doc"
       ],
-      "match_reason": "主類別doc標題對位：Close-Up of Young Man Using iPhone 15 in Hands"
+      "match_reason": "主類別doc標題對位：Young Woman Chatting on her Phone by Open Car Trunk"
      }
     ]
    },
