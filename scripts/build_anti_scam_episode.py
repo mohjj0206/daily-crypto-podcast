@@ -43,7 +43,7 @@ def capture_page(url, text, out):
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={"width":1080,"height":1600})
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(6000)
         done = False
         if text:
             try:
@@ -753,6 +753,7 @@ def main():
         print("layout_theme", THEME["name"], "errors", _layout_errors)
         if _layout_errors:
             raise RuntimeError("版型輪替閘門擋下：" + "；".join(_layout_errors))
+    os.environ["SERIES_LABEL"] = ep.get("series_label", "防詐騙宣導")
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
