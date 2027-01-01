@@ -1,1 +1,16 @@
-[Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 3 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
+[Freshness Gate] checked=True behind_ok=True
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1468, in main
+    used_clips = render(ep, tl, audio, out, work)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1287, in render
+    clip_path = resolve_clip_prefer_mci(b["speaker"], b["framing"],
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 644, in resolve_clip_prefer_mci
+    return resolve_vtuber_clip(speaker, framing, emotion)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/speaker_vtuber.py", line 53, in resolve_vtuber_clip
+    raise ValueError(
+ValueError: Invalid VTuber clip key ('dog', 'dual', 'roast'). Valid emotions for (dog, dual): ['explain', 'excited', 'warn']

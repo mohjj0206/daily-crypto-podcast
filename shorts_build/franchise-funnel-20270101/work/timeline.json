@@ -1,0 +1,205 @@
+[
+  {
+    "id": "s1",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "roast",
+    "visual": "etf_bars",
+    "asset": null,
+    "sfx": "impact",
+    "display": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
+    "tts": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s1.wav",
+    "panel": {
+      "badge_text": "加盟金 vs 首月營收",
+      "bars": [
+        {
+          "label": "加盟金",
+          "value": 850000,
+          "decimals": 0,
+          "prefix": "NT$ ",
+          "suffix": "",
+          "bar_fraction": 1.0
+        },
+        {
+          "label": "首月營收",
+          "value": 173,
+          "decimals": 0,
+          "prefix": "NT$ ",
+          "suffix": "",
+          "bar_fraction": 0.04
+        }
+      ]
+    },
+    "voice_dur": 4.457145833333334,
+    "start": 0.0,
+    "shot_dur": 4.597145833333333,
+    "group_start": 0.0,
+    "group_dur": 4.597145833333333
+  },
+  {
+    "id": "s2",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "serious",
+    "visual": "doubt_card",
+    "asset": null,
+    "sfx": "whoosh",
+    "display": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
+    "tts": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s2.wav",
+    "panel": {
+      "heading": "神話怎麼賣",
+      "items": [
+        {
+          "tag": "保證點位",
+          "desc": "科技大廠光環"
+        },
+        {
+          "tag": "不用顧店",
+          "desc": "被動收入敘事"
+        },
+        {
+          "tag": "先付加盟金",
+          "desc": "錢先離開口袋"
+        }
+      ]
+    },
+    "voice_dur": 5.126666666666667,
+    "start": 4.597145833333333,
+    "shot_dur": 5.266666666666667,
+    "group_start": 4.597145833333333,
+    "group_dur": 5.266666666666667
+  },
+  {
+    "id": "s3",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "roast",
+    "visual": "paradox_split",
+    "asset": null,
+    "sfx": "warn",
+    "display": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。無人商店省店員，帳單可一點都不無人。",
+    "tts": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。無人商店省店員，帳單可一點都不無人。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s3.wav",
+    "panel": {
+      "left": {
+        "heading": "想像",
+        "main": "機台自己賺",
+        "metric_text": "被動收入",
+        "quote": "「不用顧店」"
+      },
+      "right": {
+        "heading": "現實",
+        "main": "帳單準時來",
+        "metric_text": "每月固定支出",
+        "quote": "「被動扣款」",
+        "countup_prefix": "首月只賣",
+        "countup_value": 173,
+        "countup_decimals": 0,
+        "countup_suffix": "元"
+      }
+    },
+    "voice_dur": 8.884416666666667,
+    "start": 9.8638125,
+    "shot_dur": 9.024416666666665,
+    "group_start": 9.8638125,
+    "group_dur": 9.024416666666665
+  },
+  {
+    "id": "s4",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "serious",
+    "visual": "risks_panel",
+    "asset": null,
+    "sfx": "impact",
+    "display": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
+    "tts": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s4.wav",
+    "panel": {
+      "heading": "公開紀錄",
+      "items": [
+        {
+          "num": "01",
+          "title": "公平會罰80萬",
+          "sub": "保證點位與揭露不足"
+        },
+        {
+          "num": "02",
+          "title": "法院判返85萬",
+          "sub": "落機義務未完成"
+        },
+        {
+          "num": "03",
+          "title": "退場6折分期",
+          "sub": "實際只還了幾期"
+        },
+        {
+          "num": "04",
+          "title": "答案在主片",
+          "sub": "三位加盟主經歷"
+        }
+      ]
+    },
+    "voice_dur": 6.781166666666667,
+    "start": 18.888229166666665,
+    "shot_dur": 6.921166666666666,
+    "group_start": 18.888229166666665,
+    "group_dur": 6.921166666666666
+  },
+  {
+    "id": "s5",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "roast",
+    "visual": "doubt_card",
+    "asset": null,
+    "sfx": "tick",
+    "display": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。",
+    "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s5.wav",
+    "panel": {
+      "heading": "簽約前先問",
+      "items": [
+        {
+          "tag": "授權書",
+          "desc": "點位真的有簽嗎"
+        },
+        {
+          "tag": "機台編號",
+          "desc": "那台真的是你的嗎"
+        },
+        {
+          "tag": "費用表",
+          "desc": "抽成維護全寫了嗎"
+        }
+      ]
+    },
+    "voice_dur": 9.382729166666667,
+    "start": 25.809395833333333,
+    "shot_dur": 9.522729166666666,
+    "group_start": 25.809395833333333,
+    "group_dur": 9.522729166666666
+  },
+  {
+    "id": "s6",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "serious",
+    "visual": "cta_ep02",
+    "asset": null,
+    "sfx": "ding",
+    "display": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
+    "tts": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s6.wav",
+    "panel": {
+      "cta_text": "點主片看完整帳本＋訂閱"
+    },
+    "voice_dur": 6.626166666666666,
+    "start": 35.332125,
+    "shot_dur": 6.766166666666666,
+    "group_start": 35.332125,
+    "group_dur": 6.766166666666666
+  }
+]
