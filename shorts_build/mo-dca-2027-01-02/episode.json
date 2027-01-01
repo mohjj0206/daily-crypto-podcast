@@ -1,0 +1,247 @@
+{
+  "asset_dir": "assets/photos_collected",
+  "banner_label": "頻道主親身交易紀錄",
+  "beats": [
+    {
+      "asset": null,
+      "display": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s1",
+      "panel": {
+        "left": {
+          "heading": "今天凌晨",
+          "main": "親身實際交易",
+          "metric_text": "不是嘴巴說說",
+          "quote": "「頻道主本人」"
+        },
+        "right": {
+          "heading": "買了三種",
+          "main": "BTC ETH SOL",
+          "metric_text": "全部成交",
+          "quote": "「截圖為證」"
+        }
+      },
+      "sfx": "impact",
+      "speaker": "cat",
+      "tts": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
+      "visual": "paradox_split",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L0.wav"
+    },
+    {
+      "asset": "shorts_build/mo-dca-2027-01-02/trade.jpg",
+      "display": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s2",
+      "panel": {
+        "heading": "成交證據（數量已遮）",
+        "items": [
+          {
+            "num": "01",
+            "title": "BTC 49,077.5",
+            "sub": "01/02 00:48:42"
+          },
+          {
+            "num": "02",
+            "title": "ETH 1,614.83",
+            "sub": "01/02 00:47:34"
+          },
+          {
+            "num": "03",
+            "title": "SOL 60.7",
+            "sub": "01/02 00:47:18"
+          },
+          {
+            "num": "04",
+            "title": "三筆完全成交",
+            "sub": "限價買入"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L1.wav"
+    },
+    {
+      "asset": null,
+      "display": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s3",
+      "panel": {
+        "heading": "我的買入路線",
+        "items": [
+          {
+            "tag": "第一步",
+            "desc": "MAX買USDT"
+          },
+          {
+            "tag": "第二步",
+            "desc": "轉到OKX"
+          },
+          {
+            "tag": "第三步",
+            "desc": "買BTC ETH SOL現貨"
+          }
+        ]
+      },
+      "sfx": "chime",
+      "speaker": "cat",
+      "tts": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
+      "visual": "doubt_card",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L2.wav"
+    },
+    {
+      "asset": null,
+      "display": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s4",
+      "panel": {
+        "heading": "頻道立場",
+        "items": [
+          {
+            "num": "01",
+            "title": "長期持有",
+            "sub": "不追短線漲跌"
+          },
+          {
+            "num": "02",
+            "title": "只買現貨",
+            "sub": "不開槓桿"
+          },
+          {
+            "num": "03",
+            "title": "慢慢分批",
+            "sub": "不猜最低點"
+          },
+          {
+            "num": "04",
+            "title": "跌了加碼",
+            "sub": "越跌越分批"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L3.wav"
+    },
+    {
+      "asset": null,
+      "display": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s5",
+      "panel": {
+        "heading": "為什麼不猜底",
+        "items": [
+          {
+            "tag": "最低點",
+            "desc": "事後才知道"
+          },
+          {
+            "tag": "分批買",
+            "desc": "把時間拉開"
+          },
+          {
+            "tag": "先活下來",
+            "desc": "不被波動洗掉"
+          }
+        ]
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。[[笑話梗]]",
+      "visual": "doubt_card",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L4.wav"
+    },
+    {
+      "asset": null,
+      "display": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s6",
+      "panel": {
+        "heading": "我的看法",
+        "items": [
+          {
+            "tag": "2027年",
+            "desc": "逐漸慢慢反彈"
+          },
+          {
+            "tag": "現在做法",
+            "desc": "持續分批買入"
+          },
+          {
+            "tag": "先講清楚",
+            "desc": "個人看法非投資建議"
+          }
+        ]
+      },
+      "sfx": "chime",
+      "speaker": "cat",
+      "tts": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
+      "visual": "doubt_card",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L5.wav"
+    },
+    {
+      "asset": null,
+      "display": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s7",
+      "panel": {
+        "heading": "怕，所以分批",
+        "items": [
+          {
+            "num": "01",
+            "title": "怕波動",
+            "sub": "所以不一次全押"
+          },
+          {
+            "num": "02",
+            "title": "分批買",
+            "sub": "每筆自己承受得起"
+          },
+          {
+            "num": "03",
+            "title": "留好現金",
+            "sub": "跌了還有子彈"
+          },
+          {
+            "num": "04",
+            "title": "不借錢買",
+            "sub": "不開槓桿"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "speaker": "cat",
+      "tts": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。[[笑話梗]]",
+      "visual": "risks_panel",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L6.wav"
+    },
+    {
+      "asset": "assets/thumb_expressions/point.jpg",
+      "display": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s8",
+      "panel": {
+        "cta_text": "留言聊聊＋訂閱，明天見"
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
+      "visual": "cta_ep02",
+      "wav": "shorts_build/mo-dca-2027-01-02/audio/L7.wav"
+    }
+  ],
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "跌成這樣我還是買了"
+}
