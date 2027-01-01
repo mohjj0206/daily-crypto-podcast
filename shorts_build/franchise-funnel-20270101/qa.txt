@@ -1,16 +1,29 @@
 [Freshness Gate] checked=True behind_ok=True
 Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3660, in open
+    fp.seek(0)
+    ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'seek'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
     main()
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1468, in main
     used_clips = render(ep, tl, audio, out, work)
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1287, in render
-    clip_path = resolve_clip_prefer_mci(b["speaker"], b["framing"],
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 644, in resolve_clip_prefer_mci
-    return resolve_vtuber_clip(speaker, framing, emotion)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/speaker_vtuber.py", line 53, in resolve_vtuber_clip
-    raise ValueError(
-ValueError: Invalid VTuber clip key ('dog', 'dual', 'roast'). Valid emotions for (dog, dual): ['explain', 'excited', 'warn']
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1326, in render
+    draw_risks_panel(canvas, tg, g_dur, spec, asset)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1176, in draw_risks_panel
+    paste_kenburns_card(
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 902, in paste_kenburns_card
+    src = load_image(img_path)
+          ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 884, in load_image
+    _IMG_CACHE[key] = Image.open(path).convert("RGB")
+                      ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3662, in open
+    fp = io.BytesIO(fp.read())
+                    ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'read'
