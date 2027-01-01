@@ -1507,6 +1507,9 @@ def render(ep, out_dir: Path, workers=4):
     video = out_dir / f"{ep.get('episode_id', 'bitdog')}.mp4"
     final_cmd = ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0",
                  "-i", str(list_file)]
+    # 雙聲道平衡（Mo 2026-12-29）：TTS 單聲道置中複製左右聲道，
+    # 成片一律 stereo 48kHz；mono 成片由下方 post gate 擋下。
+    audio_filters = ["aresample=48000", "pan=stereo|c0=c0|c1=c0"]
     if (ep.get("audio") or {}).get("loudnorm"):
         # 兩段式 loudnorm：單段 dynamic 實測只到 -16.6 LUFS（目標 -14），
         # 先量測再帶 measured 參數套用；量測失敗退回單段。
@@ -1528,8 +1531,10 @@ def render(ep, out_dir: Path, workers=4):
                       file=sys.stderr)
             except (ValueError, KeyError) as exc:
                 print(f"[loudnorm] 量測解析失敗，退回單段：{exc}", file=sys.stderr)
-        final_cmd += ["-af", loud]
-    final_cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", str(video)]
+        audio_filters.append(loud)
+    final_cmd += ["-af", ",".join(audio_filters),
+                  "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2",
+                  "-ar", "48000", str(video)]
     run(final_cmd)
 
     total = dur_of(video)
@@ -1546,16 +1551,23 @@ def render(ep, out_dir: Path, workers=4):
     }
     # 音畫長度差閘門：差 >1 秒代表漂移累積，尾句會播到畫面外。
     probe = subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration",
+        ["ffprobe", "-v", "error", "-show_entries",
+         "stream=codec_type,duration,channels",
          "-of", "csv", str(video)], text=True)
     stream_durs = {}
+    audio_channels = 0
     for line in probe.strip().splitlines():
         parts = line.split(",")
-        if len(parts) == 3 and parts[2] not in ("N/A", ""):
+        if len(parts) >= 3 and parts[2] not in ("N/A", ""):
             stream_durs[parts[1]] = float(parts[2])
+        if len(parts) >= 4 and parts[1] == "audio" and parts[3].isdigit():
+            audio_channels = int(parts[3])
+    gates["audio_channels"] = audio_channels
     av_diff = abs(stream_durs.get("audio", 0) - stream_durs.get("video", 0))
     gates["av_duration_diff"] = round(av_diff, 3)
     post_errors = []
+    if audio_channels != 2:
+        post_errors.append(f"音訊聲道數 {audio_channels} != 2（雙聲道平衡鐵則）")
     if av_diff > 1.0:
         post_errors.append(f"音畫長度差 {av_diff:.2f} 秒 > 1 秒（漂移累積）")
     if formal and not gates["duration_ok"]:
