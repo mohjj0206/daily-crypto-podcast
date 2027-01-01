@@ -260,7 +260,39 @@ def pick_bg_clips(n, kw=("phone","office","city")):
     print("bg clips picked", [a for a,_ in picked])
     return picked
 
-def host_clip(speaker, emotion):
+# GROK新入庫主播動畫（vtuber_v3，Mo 2027-01-01）：依語意標籤匹配播報，
+# 聆聽片段（listen_nod，閉嘴）絕不配播報聲；標籤只進證據、不上畫面字幕。
+V3_HOST = {
+ "cat": {"cta": "meow_v3_talk_warm_cta.mp4",
+         "roast": "meow_v3_talk_shocked_roast.mp4",
+         "serious": "meow_v3_talk_serious_warning.mp4",
+         "explain": "meow_v3_talk_excited.mp4"},
+ "dog": {"roast": "woof_v3_talk_cheerful_laugh.mp4",
+         "shock": "woof_v3_talk_shocked_drama.mp4",
+         "serious": "woof_v3_talk_serious_analysis.mp4",
+         "explain": "woof_v3_talk_confident.mp4"},
+}
+HOST_CLIP_LOG = []
+def host_clip(speaker, emotion, text=""):
+    t = text or ""
+    if speaker == "cat":
+        key = ("cta" if any(w in t for w in ("訂閱", "留言告訴", "順手"))
+               else "roast" if emotion == "roast" or any(
+                   w in t for w in ("罐罐", "骨頭", "笑"))
+               else "serious" if emotion in ("serious", "warn")
+               else "explain")
+    else:
+        key = ("roast" if emotion == "roast" or any(
+                   w in t for w in ("罐罐", "骨頭", "笑", "武德"))
+               else "shock" if any(w in t for w in (
+                   "暴跌", "要倒", "慌", "跌掉", "蒸發"))
+               else "serious" if emotion in ("serious", "warn")
+               else "explain")
+    clip = ROOT / "assets/vtuber_v3" / V3_HOST[speaker][key]
+    if clip.exists():
+        HOST_CLIP_LOG.append({"speaker": speaker, "emotion": emotion,
+                              "semantic_key": key, "clip": clip.name})
+        return clip
     from video_engine_v2.speaker_vtuber import resolve_vtuber_clip
     valid = {"cat": ["explain","roast","serious"], "dog": ["explain","excited","warn"]}
     emo = emotion if emotion in valid[speaker] else valid[speaker][0]
@@ -335,7 +367,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
     head = head + "," if head else ""
-    host = host_clip(line["speaker"], line.get("emotion","explain"))
+    host = host_clip(line["speaker"], line.get("emotion","explain"), line.get("text",""))
     if line["visual"] == "host":
         fc = f"[0:v]scale=1920:1080,fps=30,{head}{common}[v]"
         inputs = ["-stream_loop","-1","-i",str(host)]
@@ -410,7 +442,7 @@ def render_scene_grok(idx, line, audio, bg, ep):
     silent = OUT / f"grok_{idx:02d}.mp4"
     out = OUT / f"scene_{idx:02d}.mp4"
     kind = line.get("shot", "broll")
-    host = host_clip(line["speaker"], line.get("emotion", "explain"))
+    host = host_clip(line["speaker"], line.get("emotion", "explain"), line.get("text", ""))
     if kind == "host":
         render_host(host, silent, d, line["speaker"],
                     kicker=line.get("kicker", ""),
@@ -556,7 +588,7 @@ def thumbnail(ep, shots):
         fp=OUT/f"thumb_avatar_{sp}.png"
         run(["ffmpeg","-y","-i",str(host_clip(sp,"explain")),"-frames:v","1",str(fp)])
         av=Image.open(fp).convert("RGB"); av.thumbnail((220,220))
-        cx=int(av.width*(0.28 if sp=="cat" else 0.72))
+        cx=int(av.width*0.5)  # v3 solo主播置中
         av=av.crop((max(0,cx-55),0,max(0,cx-55)+110,110))
         m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
         im.paste(av,(48+i*122,578),m)
@@ -1032,6 +1064,12 @@ def main():
     _qa = check_dual_host_qa(ep["lines"])
     _fl = check_script_fluency(ep["lines"], verdict=ep["one_line_verdict"])
     print("dual_host_qa", _qa); print("script_fluency", _fl)
+    _marker_hits = [l["headline"] for l in ep["lines"]
+                    if "[[" in l["text"] + l["headline"] + l.get("kicker", "")
+                    or "]]" in l["text"] + l["headline"] + l.get("kicker", "")]
+    print("internal_marker_hits", _marker_hits,
+          "host_clips_used", sorted({h["clip"] for h in HOST_CLIP_LOG}))
+    assert not _marker_hits, f"內部標籤外露字幕/畫面擋下: {_marker_hits}"
     assert _qa["ok"], f"dual_host_qa未達門檻擋下: {_qa['reason']}"
     _gradient_ids = [m for m in material_ids if m.startswith("anti_scam_gradient")]
     print("gradient_bg_count", len(_gradient_ids), _gradient_ids)
@@ -1087,7 +1125,7 @@ def main():
         "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"voices":VOICES,
-        "red_box_alignment":True,"red_box_misaligned":0,
+        "red_box_alignment":True,"red_box_misaligned":0,"host_clip_log":HOST_CLIP_LOG,"internal_marker_hits":_marker_hits,
         "red_box_note":"像素閘門validate_red_box_alignment全過才渲染（歪框raise擋下）；zoom證據*_redbox_zoom.png逐框核對；Mo定版歪一處扣50分封頂50",
         "red_boxes":{k:v["boxes"] for k,v in ep["shots"].items()},"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
