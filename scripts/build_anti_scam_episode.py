@@ -31,7 +31,7 @@ from scripts.audio_channel_gate import (EXPECTED_VOICES, MONO_TO_STEREO_AF,
     assert_voices, check_stereo_balance, prosody_rate_percent)
 VOICES = dict(EXPECTED_VOICES); assert_voices(VOICES)  # 只用既定雙主持
 def load_shots(ep):
-    return {k:(v["file"],[tuple(b) for b in v["boxes"]],v.get("masks",[]),
+    return {k:(v["file"],(v["boxes"] if v["boxes"]=="auto" else [tuple(b) for b in v["boxes"]]),v.get("masks",[]),
                v.get("url",""),v.get("capture_url",""),v.get("capture_text",""))
             for k,v in ep["shots"].items()}
 
