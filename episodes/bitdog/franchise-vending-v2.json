@@ -36,7 +36,7 @@
   "host_image": "assets/bitdog/host_frame.jpg",
   "lines": [
    {
-    "text": "85萬買販賣機"
+    "text": "85W買販賣機"
    },
    {
     "text": "月賣173元？"
@@ -174,7 +174,7 @@
     }
    ],
    "claim": "幕4 示意｜Student writing notes in a notebook",
-   "flame": "公平會罰80萬元"
+   "flame": "公平會罰800000元"
   },
   {
    "type": "host_full",
@@ -514,7 +514,7 @@
     }
    ],
    "claim": "幕16 示意｜Woman Organizing Monthly Bills and Planning Budget",
-   "flame": "合計罰80萬元"
+   "flame": "合計罰800000元"
   },
   {
    "type": "material_full",
@@ -721,23 +721,23 @@
   {
    "type": "material_full",
    "material": {
-    "id": "commons-retro-vending",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/DOD_109127366_-_Retro_Vending_Machine.webm/DOD_109127366_-_Retro_Vending_Machine.webm.1080p.vp9.webm",
-    "credit": "示意 Credit: Wikimedia Commons / U.S. Army Garrison Japan",
+    "id": "coverr-ObxURmSSau",
+    "url": "https://cdn.coverr.co/videos/coverr-shopping-for-fresh-produce/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 143.0,
-    "source_page": "https://commons.wikimedia.org/wiki/File:DOD_109127366_-_Retro_Vending_Machine.webm",
+    "duration_sec": 13.0,
+    "source_page": "https://coverr.co/videos/shopping-for-fresh-produce",
     "subcuts": [
      {
-      "start_s": 22.2,
+      "start_s": 0.0,
       "duration_s": 3.4
      },
      {
-      "start_s": 26.59,
+      "start_s": 4.4,
       "duration_s": 3.4
      },
      {
-      "start_s": 30.99,
+      "start_s": 8.8,
       "duration_s": 3.4
      }
     ]
@@ -747,7 +747,7 @@
      "narration": "無人商店想像不是憑空來的。日本販賣機密度高、夜間人力貴，熟食機台在車站與工廠確實解決了買不到熱食的問題。"
     }
    ],
-   "claim": "幕82 示意｜Retro vending machines park Japan (real vending machines)",
+   "claim": "幕82 示意｜Woman Taking Plastic Bag while Shopping at Supermarket",
    "flame": null
   },
   {
@@ -785,38 +785,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-ObxURmSSau",
-    "url": "https://cdn.coverr.co/videos/coverr-shopping-for-fresh-produce/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 13.0,
-    "source_page": "https://coverr.co/videos/shopping-for-fresh-produce",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 4.01,
-      "duration_s": 3.01
-     },
-     {
-      "start_s": 8.01,
-      "duration_s": 3.01
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "但日本模式成立靠的是點位密度、補貨物流與維修網絡。把機台搬來台灣，不等於把整套後台一起搬來。"
-    }
-   ],
-   "claim": "幕84 示意｜Woman Taking Plastic Bag while Shopping at Supermarket",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-Gu1tEfQEk4",
     "url": "https://cdn.coverr.co/videos/coverr-grocery-store-74/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -840,10 +808,42 @@
    },
    "chunks": [
     {
+     "narration": "但日本模式成立靠的是點位密度、補貨物流與維修網絡。把機台搬來台灣，不等於把整套後台一起搬來。"
+    }
+   ],
+   "claim": "幕84 示意｜Grocery store",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-W3o0nrPX1I",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-enters-a-mini-market-7284/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 14.2,
+    "source_page": "https://coverr.co/videos/a-man-enters-a-mini-market-w3o0nrpx1i",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 4.01,
+      "duration_s": 3.01
+     },
+     {
+      "start_s": 8.01,
+      "duration_s": 3.01
+     }
+    ]
+   },
+   "chunks": [
+    {
      "narration": "加盟總部真正賣的應該是這套後台：選點能力、供應鏈、維修、行銷與數據。只賣機台，就只是賣設備。"
     }
    ],
-   "claim": "幕85 示意｜Grocery store",
+   "claim": "幕85 示意｜A Man Enters a Mini Market",
    "flame": null
   },
   {
@@ -1201,12 +1201,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-W3o0nrPX1I",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-enters-a-mini-market-7284/1080p.mp4",
+    "id": "coverr-yfx3brH85t",
+    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 14.2,
-    "source_page": "https://coverr.co/videos/a-man-enters-a-mini-market-w3o0nrpx1i",
+    "duration_sec": 24.4,
+    "source_page": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1227,7 +1227,7 @@
      "narration": "但進駐不等於上架。11月8日供電與刷卡機仍未完成，根本無法販售。機台站在那裡，不代表生意開始了。"
     }
    ],
-   "claim": "幕33 示意｜A Man Enters a Mini Market",
+   "claim": "幕33 示意｜Store assistant wiping surfaces",
    "flame": null
   },
   {
@@ -1743,12 +1743,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-yfx3brH85t",
-    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
+    "id": "coverr-XoQPPo4jNB",
+    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 24.4,
-    "source_page": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
+    "duration_sec": 19.0,
+    "source_page": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -1769,7 +1769,7 @@
      "narration": "若招商只講營業額不講淨利，就像只講機台會亮燈，不講裡面有沒有貨。亮燈不是生意，結帳才是。"
     }
    ],
-   "claim": "幕92 示意｜Store assistant wiping surfaces",
+   "claim": "幕92 示意｜Queue to Carrefour Market in Paris",
    "flame": null
   },
   {
@@ -1908,7 +1908,7 @@
     }
    ],
    "claim": "幕52 示意｜Empty avenue",
-   "flame": "6折回收51萬元"
+   "flame": "6折回收510000元"
   },
   {
    "type": "material_full",
@@ -2115,12 +2115,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-XoQPPo4jNB",
-    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
+    "id": "coverr-E9TvM7xxJN",
+    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.0,
-    "source_page": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
+    "duration_sec": 12.0,
+    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2141,18 +2141,18 @@
      "narration": "無人商店真正成本在後台：補貨、清潔、維修、食品安全、場地租金、支付系統。沒有店員，不等於沒有營運。"
     }
    ],
-   "claim": "幕60 示意｜Queue to Carrefour Market in Paris",
+   "claim": "幕60 示意｜An iPhone filming in a shop",
    "flame": null
   },
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-E9TvM7xxJN",
-    "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
+    "id": "coverr-Dew5gb6Ps7",
+    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 12.0,
-    "source_page": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
+    "duration_sec": 13.9,
+    "source_page": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2173,7 +2173,7 @@
      "narration": "機台說自己無人，帳單可一點都不無人，每個月準時來上班。[[笑話梗]]真正24小時工作的，是你的固定支出。"
     }
    ],
-   "claim": "幕61 示意｜An iPhone filming in a shop",
+   "claim": "幕61 示意｜Exploring an indoor market",
    "flame": null
   },
   {
@@ -2349,38 +2349,6 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-Dew5gb6Ps7",
-    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
-    "credit": "示意 Credit: Coverr",
-    "allow_loop": false,
-    "duration_sec": 13.9,
-    "source_page": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
-    "subcuts": [
-     {
-      "start_s": 0.0,
-      "duration_s": 2.94
-     },
-     {
-      "start_s": 3.94,
-      "duration_s": 2.94
-     },
-     {
-      "start_s": 7.88,
-      "duration_s": 2.94
-     }
-    ]
-   },
-   "chunks": [
-    {
-     "narration": "實測瑕疵也要主動講：黃姓加盟主實地看過機台出餐慢、頻繁當機，業務用換台灣機台的話術安撫他。"
-    }
-   ],
-   "claim": "幕98 示意｜Exploring an indoor market",
-   "flame": null
-  },
-  {
-   "type": "material_full",
-   "material": {
     "id": "coverr-EMzScKRO35",
     "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
     "credit": "示意 Credit: Coverr",
@@ -2404,10 +2372,42 @@
    },
    "chunks": [
     {
+     "narration": "實測瑕疵也要主動講：黃姓加盟主實地看過機台出餐慢、頻繁當機，業務用換台灣機台的話術安撫他。"
+    }
+   ],
+   "claim": "幕98 示意｜Coffee shop barista",
+   "flame": null
+  },
+  {
+   "type": "material_full",
+   "material": {
+    "id": "coverr-dxX8y8hdFL",
+    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
+    "credit": "示意 Credit: Coverr",
+    "allow_loop": false,
+    "duration_sec": 19.0,
+    "source_page": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
+    "subcuts": [
+     {
+      "start_s": 0.0,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 3.94,
+      "duration_s": 2.94
+     },
+     {
+      "start_s": 7.88,
+      "duration_s": 2.94
+     }
+    ]
+   },
+   "chunks": [
+    {
      "narration": "這提醒我們，說明會前先去現場買一次、計時、看故障率。機台體驗不好，點位再熱門也留不住顧客。"
     }
    ],
-   "claim": "幕99 示意｜Coffee shop barista",
+   "claim": "幕99 示意｜Texting in a shoe store",
    "flame": null
   },
   {
@@ -2733,12 +2733,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-dxX8y8hdFL",
-    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
+    "id": "coverr-blTzed166Y",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 19.0,
-    "source_page": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
+    "duration_sec": 17.0,
+    "source_page": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -2759,7 +2759,7 @@
      "narration": "第4問：現有加盟主名單能不能隨機訪談？不要只看總部安排的成功案例，要問落機等多久、每月淨利、退場怎麼算。"
     }
    ],
-   "claim": "幕68 示意｜Texting in a shoe store",
+   "claim": "幕68 示意｜Video calling on a laptop",
    "flame": null
   },
   {
@@ -3307,12 +3307,12 @@
   {
    "type": "material_full",
    "material": {
-    "id": "coverr-blTzed166Y",
-    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
+    "id": "coverr-unpfPa6esd",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-in-bed-3825/1080p.mp4",
     "credit": "示意 Credit: Coverr",
     "allow_loop": false,
-    "duration_sec": 17.0,
-    "source_page": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
+    "duration_sec": 12.5,
+    "source_page": "https://coverr.co/videos/video-calling-in-bed-unpfpa6esd",
     "subcuts": [
      {
       "start_s": 0.0,
@@ -3333,7 +3333,7 @@
      "narration": "通路可以驗證，想像只能相信。85萬元買通路要看授權，買想像就只能等客服回電。差別就在簽約前那1小時。"
     }
    ],
-   "claim": "幕113 示意｜Video calling on a laptop",
+   "claim": "幕113 示意｜Video calling in bed",
    "flame": null
   },
   {
@@ -3504,7 +3504,7 @@
     "license": "PD-USGov-Military-Army",
     "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/DOD_109127366_-_Retro_Vending_Machine.webm/DOD_109127366_-_Retro_Vending_Machine.webm.1080p.vp9.webm",
     "last_used": "2027-01-01",
-    "use_count": 2
+    "use_count": 1
    },
    {
     "id": "coverr-irc4ps2dkO",
@@ -3811,22 +3811,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-2BCJxAabQ1",
-    "title": "Coffee machine making a coffee",
-    "duration_s": 20.4,
-    "dynamic": true,
-    "semantic_tags": [
-     "科技廠/工廠",
-     "machinery",
-     "jura"
-    ],
-    "source": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-ObxURmSSau",
     "title": "Woman Taking Plastic Bag while Shopping at Supermarket",
     "duration_s": 13.0,
@@ -3843,6 +3827,22 @@
     "use_count": 1
    },
    {
+    "id": "coverr-2BCJxAabQ1",
+    "title": "Coffee machine making a coffee",
+    "duration_s": 20.4,
+    "dynamic": true,
+    "semantic_tags": [
+     "科技廠/工廠",
+     "machinery",
+     "jura"
+    ],
+    "source": "https://coverr.co/videos/coffee-machine-making-a-coffee-2bcjxaabq1",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-coffee-machine-making-a-coffee-8080/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
     "id": "coverr-Gu1tEfQEk4",
     "title": "Grocery store",
     "duration_s": 14.9,
@@ -3855,6 +3855,22 @@
     "source": "https://coverr.co/videos/grocery-store-gu1tefqek4",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-grocery-store-74/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-W3o0nrPX1I",
+    "title": "A Man Enters a Mini Market",
+    "duration_s": 14.2,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "store",
+     "man"
+    ],
+    "source": "https://coverr.co/videos/a-man-enters-a-mini-market-w3o0nrpx1i",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-a-man-enters-a-mini-market-7284/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4035,18 +4051,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-W3o0nrPX1I",
-    "title": "A Man Enters a Mini Market",
-    "duration_s": 14.2,
+    "id": "coverr-yfx3brH85t",
+    "title": "Store assistant wiping surfaces",
+    "duration_s": 24.4,
     "dynamic": true,
     "semantic_tags": [
      "販賣機/無人商店",
      "store",
-     "man"
+     "cleaning"
     ],
-    "source": "https://coverr.co/videos/a-man-enters-a-mini-market-w3o0nrpx1i",
+    "source": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-a-man-enters-a-mini-market-7284/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4291,18 +4307,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-yfx3brH85t",
-    "title": "Store assistant wiping surfaces",
-    "duration_s": 24.4,
+    "id": "coverr-XoQPPo4jNB",
+    "title": "Queue to Carrefour Market in Paris",
+    "duration_s": 19.0,
     "dynamic": true,
     "semantic_tags": [
      "販賣機/無人商店",
-     "store",
-     "cleaning"
+     "shop",
+     "carrefour"
     ],
-    "source": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
+    "source": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4467,22 +4483,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-XoQPPo4jNB",
-    "title": "Queue to Carrefour Market in Paris",
-    "duration_s": 19.0,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "carrefour"
-    ],
-    "source": "https://coverr.co/videos/queue-to-carrefour-market-in-paris-xoqppo4jnb",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-queue-to-carrefour-market-in-paris-3150/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-E9TvM7xxJN",
     "title": "An iPhone filming in a shop",
     "duration_s": 12.0,
@@ -4495,6 +4495,22 @@
     "source": "https://coverr.co/videos/an-iphone-filming-in-a-shop-e9tvm7xxjn",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-an-iphone-filming-in-a-shop-5982/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-Dew5gb6Ps7",
+    "title": "Exploring an indoor market",
+    "duration_s": 13.9,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "shop",
+     "people"
+    ],
+    "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4579,22 +4595,6 @@
     "use_count": 1
    },
    {
-    "id": "coverr-Dew5gb6Ps7",
-    "title": "Exploring an indoor market",
-    "duration_s": 13.9,
-    "dynamic": true,
-    "semantic_tags": [
-     "販賣機/無人商店",
-     "shop",
-     "people"
-    ],
-    "source": "https://coverr.co/videos/exploring-an-indoor-market-dew5gb6ps7",
-    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-exploring-an-indoor-market-7190/1080p.mp4",
-    "last_used": "2027-01-01",
-    "use_count": 1
-   },
-   {
     "id": "coverr-EMzScKRO35",
     "title": "Coffee shop barista",
     "duration_s": 17.5,
@@ -4607,6 +4607,22 @@
     "source": "https://coverr.co/videos/coffee-shop-barista-emzsckro35",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
     "url": "https://cdn.coverr.co/videos/coverr-coffee-shop-barista-1901/1080p.mp4",
+    "last_used": "2027-01-01",
+    "use_count": 1
+   },
+   {
+    "id": "coverr-dxX8y8hdFL",
+    "title": "Texting in a shoe store",
+    "duration_s": 19.0,
+    "dynamic": true,
+    "semantic_tags": [
+     "販賣機/無人商店",
+     "retail",
+     "shopping"
+    ],
+    "source": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
+    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -4771,18 +4787,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-dxX8y8hdFL",
-    "title": "Texting in a shoe store",
-    "duration_s": 19.0,
+    "id": "coverr-blTzed166Y",
+    "title": "Video calling on a laptop",
+    "duration_s": 17.0,
     "dynamic": true,
     "semantic_tags": [
-     "販賣機/無人商店",
-     "retail",
-     "shopping"
+     "加盟展/說明會/人群",
+     "conference",
+     "laptop"
     ],
-    "source": "https://coverr.co/videos/texting-in-a-shoe-store-dxx8y8hdfl",
+    "source": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-texting-in-a-shoe-store-5623/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -5043,18 +5059,18 @@
     "use_count": 1
    },
    {
-    "id": "coverr-blTzed166Y",
-    "title": "Video calling on a laptop",
-    "duration_s": 17.0,
+    "id": "coverr-unpfPa6esd",
+    "title": "Video calling in bed",
+    "duration_s": 12.5,
     "dynamic": true,
     "semantic_tags": [
      "加盟展/說明會/人群",
      "conference",
      "laptop"
     ],
-    "source": "https://coverr.co/videos/video-calling-on-a-laptop-bltzed166y",
+    "source": "https://coverr.co/videos/video-calling-in-bed-unpfpa6esd",
     "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-    "url": "https://cdn.coverr.co/videos/coverr-video-calling-on-a-laptop-488/1080p.mp4",
+    "url": "https://cdn.coverr.co/videos/coverr-video-calling-in-bed-3825/1080p.mp4",
     "last_used": "2027-01-01",
     "use_count": 1
    },
@@ -6059,37 +6075,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 22.2,
+      "asset_id": "coverr-ObxURmSSau",
+      "asset_duration_s": 13.0,
+      "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
      },
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 26.59,
+      "asset_id": "coverr-ObxURmSSau",
+      "asset_duration_s": 13.0,
+      "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
      },
      {
-      "asset_id": "commons-retro-vending",
-      "asset_duration_s": 143.0,
-      "start_s": 30.99,
+      "asset_id": "coverr-ObxURmSSau",
+      "asset_duration_s": 13.0,
+      "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Retro vending machines park Japan (real vending machines)"
+      "match_reason": "主類別vending標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
      }
     ]
    },
@@ -6145,37 +6161,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-ObxURmSSau",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-Gu1tEfQEk4",
+      "asset_duration_s": 14.9,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
+      "match_reason": "主類別warehouse標題對位：Grocery store"
      },
      {
-      "asset_id": "coverr-ObxURmSSau",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-Gu1tEfQEk4",
+      "asset_duration_s": 14.9,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
+      "match_reason": "主類別warehouse標題對位：Grocery store"
      },
      {
-      "asset_id": "coverr-ObxURmSSau",
-      "asset_duration_s": 13.0,
+      "asset_id": "coverr-Gu1tEfQEk4",
+      "asset_duration_s": 14.9,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Woman Taking Plastic Bag while Shopping at Supermarket"
+      "match_reason": "主類別warehouse標題對位：Grocery store"
      }
     ]
    },
@@ -6188,37 +6204,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Gu1tEfQEk4",
-      "asset_duration_s": 14.9,
+      "asset_id": "coverr-W3o0nrPX1I",
+      "asset_duration_s": 14.2,
       "start_s": 0.0,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Grocery store"
+      "match_reason": "主類別warehouse標題對位：A Man Enters a Mini Market"
      },
      {
-      "asset_id": "coverr-Gu1tEfQEk4",
-      "asset_duration_s": 14.9,
+      "asset_id": "coverr-W3o0nrPX1I",
+      "asset_duration_s": 14.2,
       "start_s": 4.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Grocery store"
+      "match_reason": "主類別warehouse標題對位：A Man Enters a Mini Market"
      },
      {
-      "asset_id": "coverr-Gu1tEfQEk4",
-      "asset_duration_s": 14.9,
+      "asset_id": "coverr-W3o0nrPX1I",
+      "asset_duration_s": 14.2,
       "start_s": 8.01,
       "duration_s": 3.01,
       "dynamic": true,
       "tags": [
        "warehouse"
       ],
-      "match_reason": "主類別warehouse標題對位：Grocery store"
+      "match_reason": "主類別warehouse標題對位：A Man Enters a Mini Market"
      }
     ]
    },
@@ -6704,37 +6720,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-W3o0nrPX1I",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
       "start_s": 0.0,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：A Man Enters a Mini Market"
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
      },
      {
-      "asset_id": "coverr-W3o0nrPX1I",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
       "start_s": 4.14,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：A Man Enters a Mini Market"
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
      },
      {
-      "asset_id": "coverr-W3o0nrPX1I",
-      "asset_duration_s": 14.2,
+      "asset_id": "coverr-yfx3brH85t",
+      "asset_duration_s": 24.4,
       "start_s": 8.27,
       "duration_s": 3.14,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：A Man Enters a Mini Market"
+      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
      }
     ]
    },
@@ -7458,37 +7474,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 0.0,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      },
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 3.88,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      },
      {
-      "asset_id": "coverr-yfx3brH85t",
-      "asset_duration_s": 24.4,
+      "asset_id": "coverr-XoQPPo4jNB",
+      "asset_duration_s": 19.0,
       "start_s": 7.75,
       "duration_s": 2.88,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Store assistant wiping surfaces"
+      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
      }
     ]
    },
@@ -7975,37 +7991,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 0.0,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 4.2,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      },
      {
-      "asset_id": "coverr-XoQPPo4jNB",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-E9TvM7xxJN",
+      "asset_duration_s": 12.0,
       "start_s": 8.41,
       "duration_s": 3.2,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Queue to Carrefour Market in Paris"
+      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
      }
     ]
    },
@@ -8018,37 +8034,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      },
      {
-      "asset_id": "coverr-E9TvM7xxJN",
-      "asset_duration_s": 12.0,
+      "asset_id": "coverr-Dew5gb6Ps7",
+      "asset_duration_s": 13.9,
       "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：An iPhone filming in a shop"
+      "match_reason": "主類別vending標題對位：Exploring an indoor market"
      }
     ]
    },
@@ -8298,37 +8314,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
      },
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
      },
      {
-      "asset_id": "coverr-Dew5gb6Ps7",
-      "asset_duration_s": 13.9,
+      "asset_id": "coverr-EMzScKRO35",
+      "asset_duration_s": 17.5,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Exploring an indoor market"
+      "match_reason": "主類別vending標題對位：Coffee shop barista"
      }
     ]
    },
@@ -8341,37 +8357,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-dxX8y8hdFL",
+      "asset_duration_s": 19.0,
       "start_s": 0.0,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Texting in a shoe store"
      },
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-dxX8y8hdFL",
+      "asset_duration_s": 19.0,
       "start_s": 3.94,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Texting in a shoe store"
      },
      {
-      "asset_id": "coverr-EMzScKRO35",
-      "asset_duration_s": 17.5,
+      "asset_id": "coverr-dxX8y8hdFL",
+      "asset_duration_s": 19.0,
       "start_s": 7.88,
       "duration_s": 2.94,
       "dynamic": true,
       "tags": [
        "vending"
       ],
-      "match_reason": "主類別vending標題對位：Coffee shop barista"
+      "match_reason": "主類別vending標題對位：Texting in a shoe store"
      }
     ]
    },
@@ -8814,37 +8830,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-dxX8y8hdFL",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
       "start_s": 0.0,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Texting in a shoe store"
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
      },
      {
-      "asset_id": "coverr-dxX8y8hdFL",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
       "start_s": 4.4,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Texting in a shoe store"
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
      },
      {
-      "asset_id": "coverr-dxX8y8hdFL",
-      "asset_duration_s": 19.0,
+      "asset_id": "coverr-blTzed166Y",
+      "asset_duration_s": 17.0,
       "start_s": 8.8,
       "duration_s": 3.4,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Texting in a shoe store"
+      "match_reason": "主類別phone標題對位：Video calling on a laptop"
      }
     ]
    },
@@ -9611,37 +9627,37 @@
     ],
     "cuts": [
      {
-      "asset_id": "coverr-blTzed166Y",
-      "asset_duration_s": 17.0,
+      "asset_id": "coverr-unpfPa6esd",
+      "asset_duration_s": 12.5,
       "start_s": 0.0,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+      "match_reason": "主類別phone標題對位：Video calling in bed"
      },
      {
-      "asset_id": "coverr-blTzed166Y",
-      "asset_duration_s": 17.0,
+      "asset_id": "coverr-unpfPa6esd",
+      "asset_duration_s": 12.5,
       "start_s": 4.27,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+      "match_reason": "主類別phone標題對位：Video calling in bed"
      },
      {
-      "asset_id": "coverr-blTzed166Y",
-      "asset_duration_s": 17.0,
+      "asset_id": "coverr-unpfPa6esd",
+      "asset_duration_s": 12.5,
       "start_s": 8.54,
       "duration_s": 3.27,
       "dynamic": true,
       "tags": [
        "phone"
       ],
-      "match_reason": "主類別phone標題對位：Video calling on a laptop"
+      "match_reason": "主類別phone標題對位：Video calling in bed"
      }
     ]
    },
