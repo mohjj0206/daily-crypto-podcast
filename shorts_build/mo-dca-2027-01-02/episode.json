@@ -95,7 +95,7 @@
       "wav": "shorts_build/mo-dca-2027-01-02/audio/L2.wav"
     },
     {
-      "asset": null,
+      "asset": "assets/photos_collected/bridge.jpg",
       "display": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
       "emotion": "serious",
       "framing": "dual",
@@ -190,7 +190,7 @@
       "wav": "shorts_build/mo-dca-2027-01-02/audio/L5.wav"
     },
     {
-      "asset": null,
+      "asset": "assets/photos_collected/circuit.jpg",
       "display": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
       "emotion": "roast",
       "framing": "dual",
