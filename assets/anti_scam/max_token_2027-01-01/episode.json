@@ -800,6 +800,35 @@
    "cols": 2
   },
   {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "真實使用者",
+   "headline": "先用完不要再買",
+   "text": "真實使用者的判準很簡單，手上已經暴跌的平台幣，先折抵用完，不要再買新的。改用穩定幣付手續費，就完全不受平台幣漲跌影響，成本自己算得出來。用完為止，不再加買。",
+   "side": "right",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "最低下單量",
+   "headline": "最低42顆綁手綁腳",
+   "text": "綁手綁腳的是最低下單量。官方市場規則，買平台幣最少四十二顆，台幣交易對最少二百五十元。折抵只需要十五點三顆，卻被迫買四十二顆，多出的就是被迫持有。被迫多買，就是被迫持有。",
+   "steps": [
+    "折抵需要|15.3顆",
+    "最低買入|42顆",
+    "台幣最少|250元",
+    "多買部分|被迫持有"
+   ],
+   "cols": 2
+  },
+  {
    "section": "self_protect",
    "speaker": "dog",
    "emotion": "warn",
