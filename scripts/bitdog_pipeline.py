@@ -1552,7 +1552,7 @@ def render(ep, out_dir: Path, workers=4):
                  "-i", str(list_file)]
     # 雙聲道平衡（Mo 2026-12-29）：TTS 單聲道置中複製左右聲道，
     # 成片一律 stereo 48kHz；mono 成片由下方 post gate 擋下。
-    audio_filters = ["aresample=48000", "pan=stereo|c0=c0|c1=c0"]
+    audio_filters = ["aresample=48000", "pan=stereo|c0=c0|c1=c0", "apad"]
     if (ep.get("audio") or {}).get("loudnorm"):
         # 兩段式 loudnorm：單段 dynamic 實測只到 -16.6 LUFS（目標 -14），
         # 先量測再帶 measured 參數套用；量測失敗退回單段。
@@ -1577,7 +1577,7 @@ def render(ep, out_dir: Path, workers=4):
         audio_filters.append(loud)
     final_cmd += ["-af", ",".join(audio_filters),
                   "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2",
-                  "-ar", "48000", str(video)]
+                  "-ar", "48000", "-shortest", str(video)]
     run(final_cmd)
 
     total = dur_of(video)
