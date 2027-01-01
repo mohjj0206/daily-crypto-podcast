@@ -1,1 +1,1 @@
-build expand beats first frame
+build first frame gate

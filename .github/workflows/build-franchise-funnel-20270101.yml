@@ -41,8 +41,8 @@ jobs:
           mkdir -p shorts_build/franchise-funnel-20270101/audio
           j=0
           for i in $missing; do
-            cp "qishan_tts_out/v${j}.mp3" "shorts_build/franchise-funnel-20270101/audio/L$((i+5)).mp3"
-            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/franchise-funnel-20270101/audio/L$((i+5)).wav"
+            target=$(python3 -c "import json,sys; ep=json.load(open('shorts_build/franchise-funnel-20270101/episode.json')); print(ep['beats'][int(sys.argv[1])]['wav'])" $i); cp "qishan_tts_out/v${j}.mp3" "${target%.wav}.mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "$target"
             j=$((j+1))
           done
       - name: Build Shorts and fps gate
