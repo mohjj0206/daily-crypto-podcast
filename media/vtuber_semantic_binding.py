@@ -419,3 +419,59 @@ def decode_bound_frames(
     arr = np.frombuffer(raw[: n * fb], dtype=np.uint8).reshape((n, height, width, 3))
     idx = pingpong_frame_indices(n, max(1, int(n_frames)))
     return [arr[i].copy() for i in idx]
+
+
+# ---------------------------------------------------------------------------
+# GROK host pack semantic tags + narration picker (Mo 2027-01-01)
+# Source: grokbot repo feat/vtuber-30fps-engine-v2 (vtuber_v3 2026-12-26,
+# evolution_c11/c12 2026-12-27); frame-audited 2027-01-01 (1fps contact
+# sheets: same cat/dog, headphone one-ear, outfit/markings stable, no
+# ear flicker). Files imported into this repo at the manifest paths above.
+# ---------------------------------------------------------------------------
+GROK_HOST_SEMANTIC_TAGS: dict[str, dict[str, Any]] = {
+    "assets/vtuber_v3/meow_v3_talk_excited.mp4": {"speaker": "cat", "action": "speaking", "scene": "opening_hook", "emotion": "excited", "keywords": ("歡迎", "大家好", "開場", "暴漲", "大漲", "新高", "好消息", "welcome", "excited", "bullish")},
+    "assets/vtuber_v3/meow_v3_talk_serious_warning.mp4": {"speaker": "cat", "action": "speaking", "scene": "risk_warning", "emotion": "serious_warning", "keywords": ("警告", "小心", "詐騙", "風險", "不要", "千萬", "警惕", "warning", "scam", "risk")},
+    "assets/vtuber_v3/meow_v3_talk_shocked_roast.mp4": {"speaker": "cat", "action": "speaking", "scene": "roast_react", "emotion": "shocked_roast", "keywords": ("居然", "竟然", "傻眼", "吐槽", "誇張", "離譜", "shock", "roast")},
+    "assets/vtuber_v3/meow_v3_talk_warm_cta.mp4": {"speaker": "cat", "action": "speaking", "scene": "cta_outro", "emotion": "warm_cta", "keywords": ("訂閱", "留言", "下次見", "謝謝", "掰掰", "subscribe", "comment")},
+    "assets/vtuber_v3/meow_v3_listen_nod.mp4": {"speaker": "cat", "action": "listening", "scene": "listen_reaction", "emotion": "listen_nod", "keywords": ("聆聽", "點頭", "listening", "nod")},
+    "assets/vtuber_v3/woof_v3_talk_serious_analysis.mp4": {"speaker": "dog", "action": "speaking", "scene": "data_analysis", "emotion": "serious_analysis", "keywords": ("分析", "數據", "指標", "判準", "證據", "結論", "analysis", "data", "evidence")},
+    "assets/vtuber_v3/woof_v3_talk_confident.mp4": {"speaker": "dog", "action": "speaking", "scene": "confident_explain", "emotion": "confident", "keywords": ("重點", "關鍵", "其實", "真相", "記住", "confident", "key")},
+    "assets/vtuber_v3/woof_v3_talk_cheerful_laugh.mp4": {"speaker": "dog", "action": "speaking", "scene": "joke_punchline", "emotion": "cheerful_laugh", "keywords": ("冷笑話", "笑", "哈哈", "梗", "joke", "laugh")},
+    "assets/vtuber_v3/woof_v3_talk_shocked_drama.mp4": {"speaker": "dog", "action": "speaking", "scene": "shock_react", "emotion": "shocked_drama", "keywords": ("暴跌", "崩", "居然", "竟然", "嚇", "傻眼", "crash", "shock")},
+    "assets/vtuber_v3/woof_v3_listen_nod.mp4": {"speaker": "dog", "action": "listening", "scene": "listen_reaction", "emotion": "listen_nod", "keywords": ("聆聽", "點頭", "listening", "nod")},
+    "assets/evolution_c11/c11_duo_dog_serious_30fps.mp4": {"speaker": "dog", "action": "speaking", "scene": "duo_data_reveal", "emotion": "serious_analysis", "keywords": ("分析", "數據", "揭露", "重點", "analysis", "data")},
+    "assets/evolution_c12/c12_duo_joke_exchange_30fps.mp4": {"speaker": "duo", "action": "speaking", "scene": "duo_banter", "emotion": "joke_exchange", "keywords": ("鬥嘴", "冷笑話", "吐槽", "笑", "banter", "joke")},
+    "assets/evolution_c12/c12_duo_order_exchange_30fps.mp4": {"speaker": "duo", "action": "speaking", "scene": "duo_exchange", "emotion": "conversational_exchange", "keywords": ("對話", "問答", "你覺得", "怎麼看", "exchange", "question")},
+}
+
+_SPEAKER_ALIASES = {"cat": "cat", "meow": "cat", "以太喵": "cat", "dog": "dog", "woof": "dog", "比特汪": "dog", "duo": "duo", "雙主持": "duo"}
+
+
+def pick_host_clip_for_line(speaker: str, narration_text: str = "", *, emotion: str | None = None,
+                            used_clip_ids=(), has_narration: bool = True) -> str | None:
+    """Pick ONE GROK host clip matching speaker + narration semantics.
+
+    Speaking lines never get listening clips; same-video reuse excluded;
+    explicit emotion wins, else keyword score. No match -> None (never
+    hard-fill with a mismatched clip)."""
+    sp = _SPEAKER_ALIASES.get(str(speaker).strip().lower(), str(speaker).strip().lower())
+    text = str(narration_text or "").lower()
+    used = {str(u) for u in used_clip_ids}
+    best, best_score = None, 0
+    for path, tag in GROK_HOST_SEMANTIC_TAGS.items():
+        if path in used or Path(path).name in used:
+            continue
+        if tag["speaker"] not in (sp, "duo") and sp != "duo":
+            continue
+        if has_narration and tag["action"] != "speaking":
+            continue
+        if not has_narration and tag["action"] != "listening":
+            continue
+        score = sum(2 for k in tag["keywords"] if k.lower() in text)
+        if emotion and emotion.lower() in (tag["emotion"], tag["scene"]):
+            score += 10
+        if tag["speaker"] == sp:
+            score += 1
+        if score > best_score:
+            best, best_score = path, score
+    return best

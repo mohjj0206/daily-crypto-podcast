@@ -1,7 +1,8 @@
 {
- "version": 1,
+ "version": 2,
  "mode": "build_publish",
  "self_score": 95,
  "publish_after_build": false,
- "note": "Mo 2027-01-01當日下令MAX平台幣暴跌集，15分鐘雙主持案例敘事，先unlisted給Mo看，等決定再公開"
+ "keep_old_unlisted": true,
+ "note": "Mo 2027-01-01決定修好公告截圖再公開：公告真截圖可讀+真動態素材零漸層+dual_host_qa>=70%，逐幕審查95才公開，舊版保留unlisted"
 }

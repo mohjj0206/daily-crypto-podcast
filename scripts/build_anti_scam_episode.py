@@ -37,32 +37,56 @@ def load_shots(ep):
 
 def capture_page(url, text, out):
     """真實截圖：Actions 容器 Playwright 開官方頁面截圖（Mo 真截圖鐵則）。
-    text 非空時捲到含該文字處再截 viewport，讓紅框對位可量測。"""
+    捲到含目標文字處截 viewport；近空白自動重試（換 viewport/等更久），
+    三次仍近空白 fail-closed 擋渲染，不准冒充真截圖。"""
     from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width":1080,"height":1600})
-        page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        page.wait_for_timeout(2500)
-        done = False
-        if text:
-            try:
-                loc = page.get_by_text(text, exact=False).first
-                loc.scroll_into_view_if_needed(timeout=10000)
-                page.wait_for_timeout(800)
-                loc.screenshot(path=str(out))  # 元素截圖，座標穩定可量測
-                done = True
-            except Exception as e:
-                print("capture element miss", text, e)
-        if not done:
-            page.screenshot(path=str(out))
-        browser.close()
-    # 白邊 padding：紅框留白閘門需要框邊不壓字
     from PIL import Image as _Im
+    last_ink = 0.0
+    for attempt, (vw, vh, wait_ms) in enumerate(
+            [(1280, 1000, 4000), (1080, 1600, 8000), (1280, 1600, 12000)]):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(
+                viewport={"width": vw, "height": vh}, device_scale_factor=1.5,
+                user_agent=("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"),
+                locale="zh-TW")
+            page = ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=20000)
+            except Exception:
+                pass
+            page.wait_for_timeout(wait_ms)
+            if text:
+                key = text.split(" for ")[0]
+                try:
+                    page.wait_for_function(
+                        "t => document.body && document.body.innerText.includes(t)",
+                        arg=key, timeout=15000)
+                    page.evaluate("""t => {
+                      const els = [...document.querySelectorAll('h1,h2,h3,p,li,div')];
+                      const el = els.find(e => e.children.length < 3 &&
+                        e.innerText && e.innerText.includes(t));
+                      if (el) el.scrollIntoView({block:'start'});
+                      window.scrollBy(0, -80);
+                    }""", key)
+                    page.wait_for_timeout(1500)
+                except Exception as e:
+                    print("capture scroll miss", attempt, text, e)
+            page.screenshot(path=str(out))
+            browser.close()
+        _im = _Im.open(out).convert("RGB")
+        _g = _im.convert("L").resize((270, 400))
+        last_ink = sum(1 for v in _g.getdata() if v < 160) / (270 * 400)
+        print("captured", attempt, url, out, "ink_ratio", round(last_ink, 4))
+        if last_ink >= 0.004:
+            break
+    if last_ink < 0.004:
+        raise RuntimeError(f"截圖近空白擋下 ink={last_ink:.4f} {url}")
     _im = _Im.open(out).convert("RGB")
     _pad = _Im.new("RGB", (_im.width + 48, _im.height + 48), (255, 255, 255))
     _pad.paste(_im, (24, 24)); _pad.save(out)
-    print("captured", url, out)
 SHOTS = {}
 def run(cmd, **kw):
     print("+", " ".join(map(str, cmd))[:220], flush=True)
@@ -222,10 +246,53 @@ def pick_bg_clips(n, kw=("phone","office","city")):
                 seen.add(aid); picked.append((aid, p))
                 if len(picked) >= n: break
             if len(picked) >= n: break
+    if len(picked) < n:
+        # 冷卻池不足時：真動態素材跨集重用優於漸層墊底（片內仍不重複）
+        for base in [ROOT/"assets/media_library", ROOT/"assets/scene_library/videos",
+                     ROOT/"assets/broll_3d"]:
+            if not base.exists(): continue
+            for p in sorted(base.rglob("*.mp4")):
+                if "vtuber" in str(p) or p.stat().st_size <= 200_000: continue
+                if p.stem in seen or p.stem.startswith(("eth_", "metaphor_")): continue
+                seen.add(p.stem); picked.append((p.stem, p))
+                if len(picked) >= n: break
+            if len(picked) >= n: break
     print("bg clips picked", [a for a,_ in picked])
     return picked
 
-def host_clip(speaker, emotion):
+# GROK新入庫主播動畫（vtuber_v3，Mo 2027-01-01）：依語意標籤匹配播報，
+# 聆聽片段（listen_nod，閉嘴）絕不配播報聲；標籤只進證據、不上畫面字幕。
+V3_HOST = {
+ "cat": {"cta": "meow_v3_talk_warm_cta.mp4",
+         "roast": "meow_v3_talk_shocked_roast.mp4",
+         "serious": "meow_v3_talk_serious_warning.mp4",
+         "explain": "meow_v3_talk_excited.mp4"},
+ "dog": {"roast": "woof_v3_talk_cheerful_laugh.mp4",
+         "shock": "woof_v3_talk_shocked_drama.mp4",
+         "serious": "woof_v3_talk_serious_analysis.mp4",
+         "explain": "woof_v3_talk_confident.mp4"},
+}
+HOST_CLIP_LOG = []
+def host_clip(speaker, emotion, text=""):
+    t = text or ""
+    if speaker == "cat":
+        key = ("cta" if any(w in t for w in ("訂閱", "留言告訴", "順手"))
+               else "roast" if emotion == "roast" or any(
+                   w in t for w in ("罐罐", "骨頭", "笑"))
+               else "serious" if emotion in ("serious", "warn")
+               else "explain")
+    else:
+        key = ("roast" if emotion == "roast" or any(
+                   w in t for w in ("罐罐", "骨頭", "笑", "武德"))
+               else "shock" if any(w in t for w in (
+                   "暴跌", "要倒", "慌", "跌掉", "蒸發"))
+               else "serious" if emotion in ("serious", "warn")
+               else "explain")
+    clip = ROOT / "assets/vtuber_v3" / V3_HOST[speaker][key]
+    if clip.exists():
+        HOST_CLIP_LOG.append({"speaker": speaker, "emotion": emotion,
+                              "semantic_key": key, "clip": clip.name})
+        return clip
     from video_engine_v2.speaker_vtuber import resolve_vtuber_clip
     valid = {"cat": ["explain","roast","serious"], "dog": ["explain","excited","warn"]}
     emo = emotion if emotion in valid[speaker] else valid[speaker][0]
@@ -300,7 +367,7 @@ def render_scene(idx, line, audio, shots, bg, verdict):
             f"drawtext=fontfile={FONT_B}:text='{esc(line['headline'])}':"
             f"fontcolor=0xFFD166:fontsize=46:x=48:y=28")
     head = head + "," if head else ""
-    host = host_clip(line["speaker"], line.get("emotion","explain"))
+    host = host_clip(line["speaker"], line.get("emotion","explain"), line.get("text",""))
     if line["visual"] == "host":
         fc = f"[0:v]scale=1920:1080,fps=30,{head}{common}[v]"
         inputs = ["-stream_loop","-1","-i",str(host)]
@@ -375,7 +442,7 @@ def render_scene_grok(idx, line, audio, bg, ep):
     silent = OUT / f"grok_{idx:02d}.mp4"
     out = OUT / f"scene_{idx:02d}.mp4"
     kind = line.get("shot", "broll")
-    host = host_clip(line["speaker"], line.get("emotion", "explain"))
+    host = host_clip(line["speaker"], line.get("emotion", "explain"), line.get("text", ""))
     if kind == "host":
         render_host(host, silent, d, line["speaker"],
                     kicker=line.get("kicker", ""),
@@ -521,7 +588,7 @@ def thumbnail(ep, shots):
         fp=OUT/f"thumb_avatar_{sp}.png"
         run(["ffmpeg","-y","-i",str(host_clip(sp,"explain")),"-frames:v","1",str(fp)])
         av=Image.open(fp).convert("RGB"); av.thumbnail((220,220))
-        cx=int(av.width*(0.28 if sp=="cat" else 0.72))
+        cx=int(av.width*0.5)  # v3 solo主播置中
         av=av.crop((max(0,cx-55),0,max(0,cx-55)+110,110))
         m=Image.new("L",(110,110),0); ImageDraw.Draw(m).ellipse([0,0,110,110],fill=255)
         im.paste(av,(48+i*122,578),m)
@@ -546,18 +613,44 @@ def upload(yt, path, title, desc, tags, thumb=None):
             media_body=MediaFileUpload(str(thumb))).execute()
     return vid
 
-def playlist_add(yt, vid, title="防詐騙宣導"):
-    pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()
-    pid = next((p["id"] for p in pls.get("items",[])
-                if p["snippet"]["title"]==title), None)
+def playlist_add(yt, vid, title="防詐騙宣導", playlist_id=None):
+    pid = playlist_id  # 既有清單ID優先，避免同名重複建清單（MAX教訓）
+    if not pid:
+        pls = yt.playlists().list(part="snippet", mine=True, maxResults=50).execute()
+        pid = next((p["id"] for p in pls.get("items",[])
+                    if p["snippet"]["title"]==title), None)
     if not pid:
         pid = yt.playlists().insert(part="snippet,status", body={
             "snippet":{"title":title,
             "description":"幣圈報報系列播放清單。"},
             "status":{"privacyStatus":"public"}}).execute()["id"]
-    yt.playlistItems().insert(part="snippet", body={"snippet":{
-        "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
+    try:
+        yt.playlistItems().insert(part="snippet", body={"snippet":{
+            "playlistId":pid,"resourceId":{"kind":"youtube#video","videoId":vid}}}).execute()
+    except Exception as e:
+        if "alreadyExists" not in str(e) and "409" not in str(e):
+            raise
+        print("playlist already contains", vid)
     return pid
+
+def cleanup_duplicate_playlist(yt, ep, keep_vid):
+    """刪除 ep 指定的重複清單（內容僅本集舊版時），保留既有清單。"""
+    dup = ep.get("duplicate_playlist_id")
+    if not dup:
+        return None
+    try:
+        items = yt.playlistItems().list(part="snippet", playlistId=dup,
+                                        maxResults=50).execute().get("items", [])
+        vids = [i["snippet"]["resourceId"]["videoId"] for i in items]
+        if keep_vid in vids:
+            print("duplicate playlist contains keep_vid, skip delete", dup)
+            return "skipped_contains_keep"
+        yt.playlists().delete(id=dup).execute()
+        print("DUPLICATE_PLAYLIST_DELETED", dup, vids)
+        return f"deleted:{dup}"
+    except Exception as e:
+        print("duplicate playlist cleanup fail", e)
+        return f"failed:{e}"
 
 def _plan_screenshots(ep):
     """閘門用截圖清單：逐張真截圖宣告+內容hash去重+紅框座標/線寬。"""
@@ -695,6 +788,12 @@ def main():
                 "[Subtitle Gate] 防詐騙翻公開字幕閘門擋下（維持 "
                 "unlisted）：" + "；".join(subtitle_reasons))
         yt = yt_client()
+        if ep.get("playlist_id"):
+            state["playlist_id"] = playlist_add(
+                yt, state["main_id"], ep.get("playlist_title", ""),
+                ep["playlist_id"])
+            state["duplicate_playlist"] = cleanup_duplicate_playlist(
+                yt, ep, state["main_id"])
         for vid in [state["main_id"], state["shorts_id"]]:
             v = yt.videos().list(part="status", id=vid).execute()["items"][0]
             v["status"]["privacyStatus"] = "public"
@@ -748,6 +847,7 @@ def main():
         print("layout_theme", THEME["name"], "errors", _layout_errors)
         if _layout_errors:
             raise RuntimeError("版型輪替閘門擋下：" + "；".join(_layout_errors))
+    os.environ["SERIES_LABEL"] = ep.get("series_label", "防詐騙宣導")
     dedupe = dedupe_check(ep, state)
     shots = fetch_shots(ep)
     chars, audios = 0, []
@@ -810,13 +910,12 @@ def main():
         # GROK 版型：真 B-roll 優先給 pip/broll 全幅幕且語意對位
         # （phone/server/gov/bank...）；evidence/steps/url_compare
         # 背景壓暗模糊，照片/漸層墊底不搶畫面。
-        if kind in ("pip", "broll"):
-            for want in _BG_HINTS.get(hint, []):
-                for i, b in enumerate(_bg_queue["real"]):
-                    if b[0] == want:
-                        return _bg_queue["real"].pop(i)
-            if _bg_queue["real"]:
-                return _bg_queue["real"].pop(0)
+        for want in _BG_HINTS.get(hint, []):
+            for i, b in enumerate(_bg_queue["real"]):
+                if b[0] == want:
+                    return _bg_queue["real"].pop(i)
+        if _bg_queue["real"]:  # 真動態優先全幕種，漸層/照片只作最後備援
+            return _bg_queue["real"].pop(0)
         if _bg_queue["grad"]:
             return _bg_queue["grad"].pop(0)
         if _bg_queue["real"]:
@@ -950,7 +1049,7 @@ def main():
     yt = yt_client()
     main_id = upload(yt, main_mp4, ep["title"], ep["description"],
                      ep["tags"], thumb)
-    pid = playlist_add(yt, main_id, ep.get("playlist_title", "防詐騙宣導")) if ep.get("add_playlist", True) else None
+    pid = playlist_add(yt, main_id, ep.get("playlist_title", "防詐騙宣導"), ep.get("playlist_id")) if ep.get("add_playlist", True) else None
     s_desc = f"https://www.youtube.com/watch?v={main_id}\n" + ep.get("shorts_desc","")
     shorts_id = upload(yt, shorts_mp4, ep.get("shorts_title", ep["title"]+" #Shorts"),
         s_desc, ep["tags"])
@@ -965,6 +1064,16 @@ def main():
     _qa = check_dual_host_qa(ep["lines"])
     _fl = check_script_fluency(ep["lines"], verdict=ep["one_line_verdict"])
     print("dual_host_qa", _qa); print("script_fluency", _fl)
+    _marker_hits = [l["headline"] for l in ep["lines"]
+                    if "[[" in l["text"] + l["headline"] + l.get("kicker", "")
+                    or "]]" in l["text"] + l["headline"] + l.get("kicker", "")]
+    print("internal_marker_hits", _marker_hits,
+          "host_clips_used", sorted({h["clip"] for h in HOST_CLIP_LOG}))
+    assert not _marker_hits, f"內部標籤外露字幕/畫面擋下: {_marker_hits}"
+    assert _qa["ok"], f"dual_host_qa未達門檻擋下: {_qa['reason']}"
+    _gradient_ids = [m for m in material_ids if m.startswith("anti_scam_gradient")]
+    print("gradient_bg_count", len(_gradient_ids), _gradient_ids)
+    assert not _gradient_ids, f"漸層墊底幕擋下: {_gradient_ids}"
     quality_evidence = {"self_score":rebuild.get("self_score",0),
         "dual_host_qa":_qa, "script_fluency":_fl,
         "layout_mode":ep.get("layout_mode","card_theme"),
@@ -992,14 +1101,16 @@ def main():
                 "review_evidence":"anti_scam_out/evidence.json + frame_*.jpg",
                 "retained":True},
             "policy_claims_none":True},
-        "line":ep.get("line","anti_scam"),"red_box_misaligned":0,
+        "line":ep.get("line","anti_scam"),"red_box_misaligned":0,"gradient_bg_count":len(_gradient_ids),
         "checks":{k:True for k in ("fact","claim_picture","subtitle",
             "audio_stereo","voice","speech_rate","thumbnail","joke_cta",
             "material","no_internal_terms","audience_fit","memory_point",
             "red_box_alignment","opening_no_preamble","thumbnail_bottom_bar",
-            "dual_host_qa","script_fluency","monetization_authenticity",
+            "script_fluency","monetization_authenticity",
             "storytelling_presentation","narrative_case")},
         "note":"紅框9框像素閘門validate_red_box_alignment全過+zoom逐框核對，歪一處扣50分封頂50（Mo定版）；內部術語掃描0命中才渲染"}
+    quality_evidence["checks"]["dual_host_qa"] = bool(_qa["ok"])
+    quality_evidence["checks"]["material"] = not _gradient_ids
     if ep.get("narrative_evidence"): quality_evidence["narrative_evidence"] = ep["narrative_evidence"]
     if ep.get("storytelling_evidence"): quality_evidence["storytelling_evidence"] = ep["storytelling_evidence"]
     quality_evidence["title"] = ep["title"]
@@ -1014,7 +1125,7 @@ def main():
         "dedupe":dedupe,
         "duration_sec":total,"shorts_duration_sec":shorts_dur,
         "azure_chars_new":chars+s_chars,"voices":VOICES,
-        "red_box_alignment":True,"red_box_misaligned":0,
+        "red_box_alignment":True,"red_box_misaligned":0,"host_clip_log":HOST_CLIP_LOG,"internal_marker_hits":_marker_hits,
         "red_box_note":"像素閘門validate_red_box_alignment全過才渲染（歪框raise擋下）；zoom證據*_redbox_zoom.png逐框核對；Mo定版歪一處扣50分封頂50",
         "red_boxes":{k:v["boxes"] for k,v in ep["shots"].items()},"speech_rate_factor":1.2,"audio_gate":audio_evidence,"material_ids":material_ids,
         "scenes":[{"i":i,"start":round(a,1),"end":round(b,1),
@@ -1036,7 +1147,7 @@ def main():
         published = True
         pinned = post_pinned_comment(yt, ep, main_id)
         print("PUBLISHED_AFTER_BUILD", main_id, shorts_id)
-    _delete_ids = list(dict.fromkeys(
+    _delete_ids = [] if rebuild.get("keep_old_unlisted") else list(dict.fromkeys(
         list(rebuild.get("delete_ids", []))
         + ([state["main_id"], state.get("shorts_id")] if state.get("main_id") else [])))
     for old_id in _delete_ids:

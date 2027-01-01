@@ -69,7 +69,9 @@ def wrap(d, text, f, max_w):
     return lines
 
 
-def series_pill(d, label="防詐騙宣導"):
+def series_pill(d, label=None):
+    import os as _os
+    label = label or _os.environ.get("SERIES_LABEL", "防詐騙宣導")
     pill(d, 54, 38, label, font(30), (250, 204, 21, 240), (15, 23, 42, 255))
 
 

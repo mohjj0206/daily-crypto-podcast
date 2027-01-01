@@ -41,6 +41,10 @@ demo_tutorial＝實測教學/解說技巧（Mo 2027-01-01 14:54，Hub §22，
 下一支起必附 demo_tutorial_evidence；為不干擾製作中與已排程影片，
 本項不列 REQUIRED_CHECKS，附物件時直接複驗、缺項由逐幕證據清單
 把關，不過擋公開。
+budget_test＝預算實測/生成指令技巧（Mo 2027-01-01 18:25，Hub §24，
+學 KdjZRGIBYyA，技巧68-74）：教學解說線下一支起必附
+budget_test_evidence；不列 REQUIRED_CHECKS 避免干擾製作中
+（MAX/加盟修復）與已排程影片，附物件時直接複驗，不過擋公開。
 """
 MIN_SCORE = 95
 REQUIRED_CHECKS = (
@@ -140,6 +144,15 @@ def quality_gate_reasons(evidence):
             from material_pool import material_pool_reasons
         reasons.extend(material_pool_reasons(
             evidence.get("material_pool_evidence"),
+            line=str(evidence.get("line") or "")))
+    # 預算實測/生成指令技巧（Hub §24）：附物件證據時直接複驗
+    if "budget_test_evidence" in evidence:
+        try:
+            from scripts.budget_test_gate import budget_test_reasons
+        except ImportError:
+            from budget_test_gate import budget_test_reasons
+        reasons.extend(budget_test_reasons(
+            evidence.get("budget_test_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
