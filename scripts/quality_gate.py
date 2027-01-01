@@ -154,6 +154,15 @@ def quality_gate_reasons(evidence):
         reasons.extend(budget_test_reasons(
             evidence.get("budget_test_evidence"),
             line=str(evidence.get("line") or "")))
+    # 折線圖呈現技巧（Hub §25）：附物件證據時直接複驗
+    if "line_chart_evidence" in evidence:
+        try:
+            from scripts.line_chart_gate import line_chart_reasons
+        except ImportError:
+            from line_chart_gate import line_chart_reasons
+        reasons.extend(line_chart_reasons(
+            evidence.get("line_chart_evidence"),
+            line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))
