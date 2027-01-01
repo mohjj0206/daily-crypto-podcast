@@ -7,7 +7,7 @@
     {
       "id": "s1",
       "speaker": "dog",
-      "framing": "dual",
+      "framing": "solo",
       "emotion": "excited",
       "visual": "paradox_split",
       "asset": null,
@@ -36,8 +36,8 @@
     {
       "id": "s2",
       "speaker": "dog",
-      "framing": "dual",
-      "emotion": "explain",
+      "framing": "solo",
+      "emotion": "analyze",
       "visual": "doubt_card",
       "asset": null,
       "sfx": "whoosh",
@@ -65,7 +65,7 @@
     {
       "id": "s3",
       "speaker": "dog",
-      "framing": "dual",
+      "framing": "solo",
       "emotion": "warn",
       "visual": "paradox_split",
       "asset": null,
@@ -95,8 +95,8 @@
     {
       "id": "s4",
       "speaker": "dog",
-      "framing": "dual",
-      "emotion": "explain",
+      "framing": "solo",
+      "emotion": "analyze",
       "visual": "risks_panel",
       "asset": "assets/photos_collected/dev.jpg",
       "sfx": "impact",
@@ -132,8 +132,8 @@
     {
       "id": "s5",
       "speaker": "dog",
-      "framing": "dual",
-      "emotion": "warn",
+      "framing": "solo",
+      "emotion": "deadpan",
       "visual": "doubt_card",
       "asset": null,
       "sfx": "tick",
@@ -161,8 +161,8 @@
     {
       "id": "s5b",
       "speaker": "dog",
-      "framing": "dual",
-      "emotion": "explain",
+      "framing": "solo",
+      "emotion": "summarize",
       "visual": "alpenglow_speed",
       "asset": "assets/photos_collected/circuit.jpg",
       "sfx": "tick",
@@ -189,7 +189,7 @@
     {
       "id": "s5c",
       "speaker": "dog",
-      "framing": "dual",
+      "framing": "solo",
       "emotion": "warn",
       "visual": "paradox_split",
       "asset": null,
@@ -218,7 +218,7 @@
     {
       "id": "s5d",
       "speaker": "dog",
-      "framing": "dual",
+      "framing": "solo",
       "emotion": "excited",
       "visual": "etf_bars",
       "asset": null,
@@ -251,8 +251,8 @@
     {
       "id": "s6",
       "speaker": "dog",
-      "framing": "dual",
-      "emotion": "excited",
+      "framing": "solo",
+      "emotion": "summarize",
       "visual": "cta_ep02",
       "asset": "assets/thumb_expressions/point.jpg",
       "sfx": "ding",
