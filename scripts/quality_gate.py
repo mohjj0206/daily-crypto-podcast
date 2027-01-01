@@ -36,6 +36,11 @@ narrative_case＝案例敘事技巧（Mo 2027-01-01 12:47，Hub §20，
 （冷開場今昔對照＋核心問句、貫穿人物線或豁免理由、單品算帳
 算術驗證、公平邊界句、二選一留言題前後呼應、結尾小測試）；
 附 narrative_evidence 物件時直接複驗，缺/不過擋公開。
+demo_tutorial＝實測教學/解說技巧（Mo 2027-01-01 14:54，Hub §22，
+學 S2zprmrzxXs，技巧61-67）：教學解說線（比特汪/喵懂/新手/好書）
+下一支起必附 demo_tutorial_evidence；為不干擾製作中與已排程影片，
+本項不列 REQUIRED_CHECKS，附物件時直接複驗、缺項由逐幕證據清單
+把關，不過擋公開。
 """
 MIN_SCORE = 95
 REQUIRED_CHECKS = (
@@ -114,6 +119,15 @@ def quality_gate_reasons(evidence):
             from narrative_case_gate import narrative_case_reasons
         reasons.extend(narrative_case_reasons(
             evidence.get("narrative_evidence"),
+            line=str(evidence.get("line") or "")))
+    # 實測教學/解說技巧（Hub §22）：附物件證據時直接複驗
+    if "demo_tutorial_evidence" in evidence:
+        try:
+            from scripts.demo_tutorial_gate import demo_tutorial_reasons
+        except ImportError:
+            from demo_tutorial_gate import demo_tutorial_reasons
+        reasons.extend(demo_tutorial_reasons(
+            evidence.get("demo_tutorial_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
