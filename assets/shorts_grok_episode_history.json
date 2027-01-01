@@ -118,7 +118,7 @@
     ]
   },
   {
-    "label": "facestealer-2026-12-26-evening",
+    "label": "2026-12-31-noon Qq72CP4a5Bo",
     "title": "開空單被抬走？BTC衝51,629，空單爆3.5億",
     "visuals": [
       "paradox_split",
@@ -158,15 +158,51 @@
     ]
   },
   {
-    "label": "bither-2027-01-01-noon",
-    "title": "錢包今天停運，你的BTC會消失嗎？",
+    "label": "2026-12-31-evening AETS9Maj0tg",
+    "title": "你的交易紀錄被看光？資金沒事，釣魚才要命",
     "visuals": [
       "doubt_card",
+      "doubt_card",
+      "paradox_split",
+      "doubt_card",
+      "alpenglow_speed",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "risks_panel",
+      "paradox_split",
+      "doubt_card",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "warn",
+      "warn",
+      "impact",
+      "warn",
+      "warn",
+      "impact",
+      "warn",
+      "chime",
+      "chime",
+      "impact",
+      "ding"
+    ],
+    "gag_texts": [
+      "就像貓的罐頭藏哪被狗知道，狗不用撬門，坐在旁邊等你自己開。",
+      "密碼和卡片資料，官方說沒有受影響；但雙重驗證像狗看門，現在檢查一次不吃虧。"
+    ]
+  },
+  {
+    "label": "2027-01-01-noon a7PBbbUgUk0",
+    "title": "錢包今天停運，你的BTC會消失嗎？",
+    "visuals": [
+      "paradox_split",
       "paradox_split",
       "etf_bars",
-      "doubt_card",
-      "doubt_card",
+      "alpenglow_speed",
       "paradox_split",
+      "doubt_card",
       "risks_panel",
       "risks_panel",
       "doubt_card",
@@ -175,22 +211,22 @@
       "cta_ep02"
     ],
     "sfx": [
+      "whoosh",
       "impact",
-      "warn",
-      "impact",
-      "warn",
-      "warn",
+      "tick",
       "chime",
       "impact",
-      "chime",
+      "ding",
       "warn",
+      "whoosh",
       "impact",
       "chime",
+      "tick",
       "ding"
     ],
     "gag_texts": [
-      "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費門神只能退休，狗看了都搖頭。",
-      "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，要你交鑰匙的客服比狗還不可信。"
+      "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費保全做到退休，比特汪都想幫牠打卡下班。",
+      "最重要：官方不會向你要私鑰或助記詞，也不會叫你把幣打到指定地址，叫你交鑰匙的客服，貓都不會開門給他。"
     ]
   }
 ]
