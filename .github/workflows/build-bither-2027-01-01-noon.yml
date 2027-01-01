@@ -61,7 +61,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shorts_build/bither-2027-01-01-noon/final.mp4 shorts_build/bither-2027-01-01-noon/sheet.jpg shorts_build/bither-2027-01-01-noon/cover.jpg shorts_build/bither-2027-01-01-noon/qa.txt shorts_build/bither-2027-01-01-noon/fps_gate.txt shorts_build/bither-2027-01-01-noon/ffprobe.json shorts_build/bither-2027-01-01-noon/frames shorts_build/bither-2027-01-01-noon/check10s shorts_build/bither-2027-01-01-noon/audio
-          git add shorts_build/bither-2027-01-01-noon/subtitle_evidence.json shorts_build/bither-2027-01-01-noon/qa_report.json || true
+          git add -A shorts_build/bither-2027-01-01-noon || true
           git commit -m "Bither Shorts build output" || echo nothing
           git push origin shorts/bither-2027-01-01-noon

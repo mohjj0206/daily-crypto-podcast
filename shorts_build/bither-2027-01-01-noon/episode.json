@@ -101,26 +101,25 @@
       "framing": "dual",
       "id": "s4",
       "panel": {
-        "heading": "為什麼停？原因一",
-        "items": [
-          {
-            "desc": "全節點改了預設",
-            "tag": "2019年起"
-          },
-          {
-            "desc": "同步資料拿不到",
-            "tag": "輕錢包"
-          },
-          {
-            "desc": "越來越難同步",
-            "tag": "結果"
-          }
-        ]
+        "badge_text": "同步越來越難",
+        "top": {
+          "label": "2019年全節點改預設",
+          "value_text": "輕錢包拿不到資料",
+          "bar_fraction": 0.9
+        },
+        "bottom": {
+          "label": "到今天已過（年）",
+          "from_value": 0,
+          "to_value": 8,
+          "unit": " 年",
+          "bar_fraction": 0.65
+        },
+        "footnote": "同步不到最新區塊，錢包就半殘"
       },
       "sfx": "warn",
       "speaker": "cat",
       "tts": "原因一：比特幣全節點二零一九年起預設不再提供輕錢包同步資料，越來越難同步到最新區塊。",
-      "visual": "doubt_card",
+      "visual": "alpenglow_speed",
       "wav": "shorts_build/bither-2027-01-01-noon/audio/L3.wav"
     },
     {
@@ -130,26 +129,27 @@
       "framing": "dual",
       "id": "s5",
       "panel": {
-        "heading": "為什麼停？原因二",
-        "items": [
-          {
-            "desc": "漏洞找得更快",
-            "tag": "AI時代"
-          },
-          {
-            "desc": "免費維護十二年",
-            "tag": "非營利"
-          },
-          {
-            "desc": "錢和人都不夠",
-            "tag": "撐不住"
-          }
-        ]
+        "left": {
+          "heading": "AI時代",
+          "main": "漏洞找得更快",
+          "metric_text": "安全成本上升",
+          "quote": "「風險越來越複雜」"
+        },
+        "right": {
+          "heading": "非營利團隊",
+          "main": "錢和人都不夠",
+          "metric_text": "免費維護到極限",
+          "quote": "「只能說再見」",
+          "countup_value": 12,
+          "countup_decimals": 0,
+          "countup_prefix": "免費撐了",
+          "countup_suffix": "年"
+        }
       },
       "sfx": "warn",
       "speaker": "cat",
       "tts": "原因二：AI時代漏洞找得更快，免費非營利團隊說，安全維護的錢和人都不夠了，免費門神只能退休，狗看了都搖頭。[[笑話梗]]",
-      "visual": "doubt_card",
+      "visual": "paradox_split",
       "wav": "shorts_build/bither-2027-01-01-noon/audio/L4.wav"
     },
     {
