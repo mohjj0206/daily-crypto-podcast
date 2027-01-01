@@ -15,7 +15,8 @@
     "thumbnail": true,
     "voice": true,
     "monetization_authenticity": true,
-    "storytelling_presentation": true
+    "storytelling_presentation": true,
+    "narrative_case": true
   },
   "deductions": "靜止幀24.74%貼近上限-2、素材照片在面板下不可見-1、單人配音無雙主持鬥嘴-1、笑話梗偏溫-1",
   "evidence": {
@@ -34,7 +35,8 @@
     "thumbnail": "cover.jpg標題單行完整、主播雙人窗、首幀數字只出現一次",
     "voice": "Azure HsiaoChen 464字（含笑話標記），build runs 53087257350/53088210130各合成一次（首跑產出未commit回分支致重合成），最終版重用wav",
     "monetization_authenticity": "原創劇本自寫、事實查證標來源、素材示意圖標明、無聳動假專家、AI協助製作頻道揭露、製作證據scene-audit/quality_evidence留存",
-    "storytelling_presentation": "結論先行→公告日期→兩原因→好消息→拖延代價→遷移四步→詐騙紅線→記憶點→CTA，衝突數字12年/1天前段兌現，面板依數據形狀匹配"
+    "storytelling_presentation": "結論先行→公告日期→兩原因→好消息→拖延代價→遷移四步→詐騙紅線→記憶點→CTA，衝突數字12年/1天前段兌現，面板依數據形狀匹配",
+    "narrative_case": "案例敘事：以比太用戶今天面對停運的具體情境開場（幣會不會消失），逐步走公告→原因→遷移四步→詐騙紅線，觀眾代入自身錢包檢查"
   },
   "first_cut_score": 88,
   "iterations": 3,
