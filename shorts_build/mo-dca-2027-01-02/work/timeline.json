@@ -16,10 +16,14 @@
         "heading": "買了三種",
         "main": "BTC ETH SOL",
         "metric_text": "全部成交",
-        "quote": "「截圖為證」"
+        "quote": "「截圖為證」",
+        "countup_value": 3,
+        "countup_decimals": 0,
+        "countup_prefix": "共",
+        "countup_suffix": "種現貨"
       }
     },
-    "sfx": "impact",
+    "sfx": "whoosh",
     "speaker": "cat",
     "tts": "跌成這樣，我今天凌晨還是買了。這是頻道主親身的實際交易，不是嘴巴說說。",
     "visual": "paradox_split",
@@ -61,7 +65,7 @@
         }
       ]
     },
-    "sfx": "tick",
+    "sfx": "ding",
     "speaker": "cat",
     "tts": "一月二日凌晨零點四十七到四十八分，三筆限價買入全部成交，數量遮住，價格時間都在畫面上。",
     "visual": "risks_panel",
@@ -95,7 +99,7 @@
         }
       ]
     },
-    "sfx": "chime",
+    "sfx": "tick",
     "speaker": "cat",
     "tts": "路線很簡單：先在MAX買USDT，再轉到OKX買現貨。交易所是出入金管道，買完自己管理。",
     "visual": "doubt_card",
@@ -137,7 +141,7 @@
         }
       ]
     },
-    "sfx": "tick",
+    "sfx": "impact",
     "speaker": "cat",
     "tts": "這就是頻道一直講的立場：長期持有、只買現貨、不開槓桿，慢慢分批買，跌了再加碼。",
     "visual": "risks_panel",
@@ -150,7 +154,7 @@
   },
   {
     "asset": null,
-    "display": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+    "display": "不猜最低點，因為最低點通常要事後才知道；猜底跟找比特汪藏的骨頭一樣，挖半天都是自己的。",
     "emotion": "roast",
     "framing": "dual",
     "id": "s5",
@@ -171,16 +175,16 @@
         }
       ]
     },
-    "sfx": "ding",
+    "sfx": "chime",
     "speaker": "cat",
-    "tts": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+    "tts": "不猜最低點，因為最低點通常要事後才知道；猜底跟找比特汪藏的骨頭一樣，挖半天都是自己的。",
     "visual": "doubt_card",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s5.wav",
-    "voice_dur": 6.989979166666667,
+    "voice_dur": 8.336666666666666,
     "start": 28.51954166666667,
-    "shot_dur": 7.129979166666667,
+    "shot_dur": 8.476666666666665,
     "group_start": 28.51954166666667,
-    "group_dur": 14.205583333333333
+    "group_dur": 15.552270833333331
   },
   {
     "asset": null,
@@ -205,20 +209,20 @@
         }
       ]
     },
-    "sfx": "chime",
+    "sfx": "ding",
     "speaker": "cat",
     "tts": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
     "visual": "doubt_card",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s6.wav",
     "voice_dur": 6.935604166666667,
-    "start": 35.649520833333334,
+    "start": 36.996208333333335,
     "shot_dur": 7.0756041666666665,
     "group_start": 28.51954166666667,
-    "group_dur": 14.205583333333333
+    "group_dur": 15.552270833333331
   },
   {
     "asset": "assets/photos_collected/circuit.jpg",
-    "display": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+    "display": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，全押那晚比特汪要守夜。",
     "emotion": "roast",
     "framing": "dual",
     "id": "s7",
@@ -247,16 +251,16 @@
         }
       ]
     },
-    "sfx": "warn",
+    "sfx": "tick",
     "speaker": "cat",
-    "tts": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+    "tts": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，全押那晚比特汪要守夜。",
     "visual": "risks_panel",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s7.wav",
-    "voice_dur": 7.6777291666666665,
-    "start": 42.725125,
-    "shot_dur": 7.817729166666666,
-    "group_start": 42.725125,
-    "group_dur": 7.817729166666666
+    "voice_dur": 7.7311875,
+    "start": 44.0718125,
+    "shot_dur": 7.8711875,
+    "group_start": 44.0718125,
+    "group_dur": 7.8711875
   },
   {
     "asset": "assets/thumb_expressions/point.jpg",
@@ -267,15 +271,15 @@
     "panel": {
       "cta_text": "留言聊聊＋訂閱，明天見"
     },
-    "sfx": "ding",
+    "sfx": "whoosh",
     "speaker": "cat",
     "tts": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
     "visual": "cta_ep02",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/mo-dca-2027-01-02/work/tts/s8.wav",
     "voice_dur": 7.838958333333333,
-    "start": 50.542854166666665,
+    "start": 51.943,
     "shot_dur": 7.978958333333333,
-    "group_start": 50.542854166666665,
+    "group_start": 51.943,
     "group_dur": 7.978958333333333
   }
 ]

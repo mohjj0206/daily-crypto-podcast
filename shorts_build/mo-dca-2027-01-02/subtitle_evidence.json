@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 58.52,
+  "duration_seconds": 59.92,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
-      "subtitle_text": "不猜最低點，因為最低點通常要事後才知道；以太喵的水晶球早就拿去墊桌腳了。",
+      "narration_text": "不猜最低點，因為最低點通常要事後才知道；猜底跟找比特汪藏的骨頭一樣，挖半天都是自己的。",
+      "subtitle_text": "不猜最低點，因為最低點通常要事後才知道；猜底跟找比特汪藏的骨頭一樣，挖半天都是自己的。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 28.51954166666667,
-      "end_seconds": 35.649520833333334,
+      "end_seconds": 36.996208333333335,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -95,8 +95,8 @@
       "subtitle_text": "我看好二零二七年會逐漸慢慢反彈，所以現在持續買。這是我的個人看法，不是投資建議。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 35.649520833333334,
-      "end_seconds": 42.725125,
+      "start_seconds": 36.996208333333335,
+      "end_seconds": 44.0718125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -108,12 +108,12 @@
     },
     {
       "scene": "s7",
-      "narration_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
-      "subtitle_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，一次全押才真的睡不著。",
+      "narration_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，全押那晚比特汪要守夜。",
+      "subtitle_text": "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，全押那晚比特汪要守夜。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 42.725125,
-      "end_seconds": 50.542854166666665,
+      "start_seconds": 44.0718125,
+      "end_seconds": 51.943,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -129,8 +129,8 @@
       "subtitle_text": "你呢？跌的時候你會分批買，還是等反彈才追？留言告訴我，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 50.542854166666665,
-      "end_seconds": 58.521812499999996,
+      "start_seconds": 51.943,
+      "end_seconds": 59.92195833333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
