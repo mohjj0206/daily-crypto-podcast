@@ -2,7 +2,7 @@
  "generated": "2027-01-01",
  "cooldown_days": 14,
  "grok_catalog_files": 502,
- "collected_library_files": 378,
+ "collected_library_files": 379,
  "collected_by_group": {
   "Bitcoin and mining": 4,
   "Central banks and institutions": 4,
@@ -17,7 +17,7 @@
   "Macro markets": 9,
   "Onchain mining and energy": 20,
   "Stablecoins and payments": 7,
-  "Taiwan scenes": 12,
+  "Taiwan scenes": 13,
   "Vertical shorts": 16,
   "Visual transitions": 9,
   "book_deep_dive_episode": 14,
@@ -34,7 +34,7 @@
   "wiki_person": 4,
   "未分類": 117
  },
- "collected_new_last_7d": 169,
+ "collected_new_last_7d": 170,
  "ledger_entries": 589,
  "ledger_unique_assets": 416,
  "ledger_by_line": {
