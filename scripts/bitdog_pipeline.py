@@ -1553,15 +1553,14 @@ def render(ep, out_dir: Path, workers=4):
     probe = subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries",
          "stream=codec_type,duration,channels",
-         "-of", "csv", str(video)], text=True)
+         "-of", "json", str(video)], text=True)
     stream_durs = {}
     audio_channels = 0
-    for line in probe.strip().splitlines():
-        parts = line.split(",")
-        if len(parts) >= 3 and parts[2] not in ("N/A", ""):
-            stream_durs[parts[1]] = float(parts[2])
-        if len(parts) >= 4 and parts[1] == "audio" and parts[3].isdigit():
-            audio_channels = int(parts[3])
+    for stream in json.loads(probe).get("streams", []):
+        if stream.get("duration") not in (None, "N/A"):
+            stream_durs[stream["codec_type"]] = float(stream["duration"])
+        if stream.get("codec_type") == "audio":
+            audio_channels = int(stream.get("channels") or 0)
     gates["audio_channels"] = audio_channels
     av_diff = abs(stream_durs.get("audio", 0) - stream_durs.get("video", 0))
     gates["av_duration_diff"] = round(av_diff, 3)
