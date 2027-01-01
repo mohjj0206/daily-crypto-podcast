@@ -26,7 +26,7 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          missing=$(python -c "import json,os; ep=json.load(open('shorts_build/franchise-funnel-20270101/episode.json',encoding='utf-8')); print(' '.join(str(i) for i in range(len(ep['beats'])) if not os.path.exists(f'shorts_build/franchise-funnel-20270101/audio/L{i}.wav')))")
+          missing=$(python -c "import json,os; ep=json.load(open('shorts_build/franchise-funnel-20270101/episode.json',encoding='utf-8')); print(' '.join(str(i) for i,b in enumerate(ep['beats']) if not os.path.exists(b['wav'])))")
           if [ -z "$missing" ]; then echo 'reuse committed Azure audio'; exit 0; fi
           echo "missing audio beats: $missing"; export MISSING="$missing"
           python - <<'PY'
@@ -41,8 +41,8 @@ jobs:
           mkdir -p shorts_build/franchise-funnel-20270101/audio
           j=0
           for i in $missing; do
-            cp "qishan_tts_out/v${j}.mp3" "shorts_build/franchise-funnel-20270101/audio/L${i}.mp3"
-            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/franchise-funnel-20270101/audio/L${i}.wav"
+            cp "qishan_tts_out/v${j}.mp3" "shorts_build/franchise-funnel-20270101/audio/L$((i+5)).mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/franchise-funnel-20270101/audio/L$((i+5)).wav"
             j=$((j+1))
           done
       - name: Build Shorts and fps gate

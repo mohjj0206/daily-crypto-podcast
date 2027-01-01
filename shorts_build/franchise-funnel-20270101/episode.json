@@ -9,32 +9,28 @@
       "speaker": "dog",
       "framing": "dual",
       "emotion": "excited",
-      "visual": "etf_bars",
+      "visual": "paradox_split",
       "asset": null,
       "sfx": "impact",
       "display": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
       "tts": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
       "wav": "shorts_build/franchise-funnel-20270101/audio/L0.wav",
       "panel": {
-        "badge_text": "加盟金 vs 首月營收",
-        "bars": [
-          {
-            "label": "加盟金",
-            "value": 850000,
-            "decimals": 0,
-            "prefix": "NT$ ",
-            "suffix": "",
-            "bar_fraction": 1.0
-          },
-          {
-            "label": "首月營收",
-            "value": 173,
-            "decimals": 0,
-            "prefix": "NT$ ",
-            "suffix": "",
-            "bar_fraction": 0.04
-          }
-        ]
+        "left": {
+          "heading": "加盟金",
+          "main": "85萬元",
+          "quote": "「先付出去」",
+          "metric_text": "信貸先背身上"
+        },
+        "right": {
+          "heading": "首月營收",
+          "main": "只賣173元",
+          "quote": "「帳面營收」",
+          "countup_prefix": "每月倒貼約",
+          "countup_value": 5000,
+          "countup_decimals": 0,
+          "countup_suffix": "元"
+        }
       }
     },
     {
@@ -158,6 +154,96 @@
           {
             "tag": "費用表",
             "desc": "抽成維護全寫了嗎"
+          }
+        ]
+      }
+    },
+    {
+      "id": "s5b",
+      "speaker": "dog",
+      "framing": "dual",
+      "emotion": "explain",
+      "visual": "alpenglow_speed",
+      "asset": "assets/photos_collected/circuit.jpg",
+      "sfx": "tick",
+      "tts": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
+      "display": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/L10.wav",
+      "panel": {
+        "badge_text": "回收期算給你看",
+        "top": {
+          "label": "每月淨賺1萬元",
+          "value_text": "85個月才回本",
+          "bar_fraction": 0.95
+        },
+        "bottom": {
+          "label": "換算年數",
+          "from_value": 0,
+          "to_value": 7,
+          "unit": " 年以上",
+          "bar_fraction": 0.7
+        },
+        "footnote": "還沒算信貸利息與抽成"
+      }
+    },
+    {
+      "id": "s5c",
+      "speaker": "dog",
+      "framing": "dual",
+      "emotion": "warn",
+      "visual": "paradox_split",
+      "asset": null,
+      "sfx": "warn",
+      "tts": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
+      "display": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/L11.wav",
+      "panel": {
+        "left": {
+          "heading": "可以經營",
+          "main": "揭露完整",
+          "quote": "「點位選對」",
+          "metric_text": "總部有履約能力"
+        },
+        "right": {
+          "heading": "危險訊號",
+          "main": "先收錢",
+          "quote": "「證據後補」",
+          "countup_prefix": "簽約前先問",
+          "countup_value": 6,
+          "countup_decimals": 0,
+          "countup_suffix": "件事"
+        }
+      }
+    },
+    {
+      "id": "s5d",
+      "speaker": "dog",
+      "framing": "dual",
+      "emotion": "excited",
+      "visual": "etf_bars",
+      "asset": null,
+      "sfx": "chime",
+      "tts": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
+      "display": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
+      "wav": "shorts_build/franchise-funnel-20270101/audio/L12.wav",
+      "panel": {
+        "badge_text": "退場帳",
+        "bars": [
+          {
+            "label": "加盟金",
+            "value": 850000,
+            "decimals": 0,
+            "prefix": "NT$ ",
+            "suffix": "",
+            "bar_fraction": 1.0
+          },
+          {
+            "label": "6折回收",
+            "value": 510000,
+            "decimals": 0,
+            "prefix": "NT$ ",
+            "suffix": "",
+            "bar_fraction": 0.6
           }
         ]
       }
