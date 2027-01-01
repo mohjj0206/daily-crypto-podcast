@@ -252,6 +252,178 @@ def _draw_gauge(draw, series: list[dict], emphasis: float) -> None:
     draw.text((cx, cy - 165), zone_name,
               font=_font(72, bold=True), fill=ACCENT, anchor="mm")
 
+# --- 折線圖（技巧 75-81，Mo 2027-01-02 指定學習 mETUNvYJApk 折線靈活度）---
+# spec: chart_type="line_trend"
+#   series: [{label_zh, highlight, points:[{label, value}]}]（或頂層 points 單線）
+#   events: [{point_index, label_zh, side:"above"|"below"|"auto"}]
+#   focus: {start_index, end_index} 局部放大＋右上全圖小窗標示範圍
+#   delta: {from_index, to_index} 兩點區間漲跌標註（% 由程式算，不手寫）
+#   y_unit: 單位字串；baseline_zero: True 時 y 軸從 0 起
+# emphasis 0..1 = 折線畫出進度（跟旁白同步逐段畫，線頭圓點＋當前值）
+
+def _line_series(spec: dict) -> list[dict]:
+    series = [s for s in (spec.get("series") or []) if s.get("points")]
+    if not series and spec.get("points"):
+        series = [{"label_zh": spec.get("label_zh") or "", "highlight": True,
+                   "points": spec["points"]}]
+    return series
+
+
+def _fmt_value(v: float) -> str:
+    if abs(v) >= 10000:
+        return f"{v:,.0f}"
+    if abs(v) >= 100:
+        return f"{v:,.0f}" if float(v).is_integer() else f"{v:,.1f}"
+    return f"{v:g}"
+
+
+def _draw_line_trend(draw, spec: dict, emphasis: float) -> None:
+    series = _line_series(spec)
+    if not series:
+        return
+    focus = spec.get("focus") or {}
+    n_all = max(len(s["points"]) for s in series)
+    i0 = max(0, int(focus.get("start_index", 0)))
+    i1 = min(n_all - 1, int(focus.get("end_index", n_all - 1)))
+    if i1 - i0 < 1:
+        i0, i1 = 0, n_all - 1
+    left, right, top, bottom = 190, WIDTH - 300, 230, SUBTITLE_ZONE_TOP - 120
+    vals = [float(p["value"]) for s in series
+            for p in s["points"][i0:i1 + 1]]
+    lo, hi = min(vals), max(vals)
+    if spec.get("baseline_zero"):
+        lo = min(0.0, lo)
+    pad = (hi - lo) * 0.12 or 1.0
+    lo -= pad if not spec.get("baseline_zero") else 0
+    hi += pad
+
+    def X(i: float) -> float:
+        return left + (right - left) * (i - i0) / max(1, i1 - i0)
+
+    def Y(v: float) -> float:
+        return bottom - (bottom - top) * (v - lo) / (hi - lo)
+
+    # 格線＋y 軸刻度（單位標在最上刻度旁，截斷軸靠刻度數字誠實呈現）
+    unit = str(spec.get("y_unit") or "")
+    for k in range(5):
+        v = lo + (hi - lo) * k / 4
+        y = Y(v)
+        draw.line([(left, y), (right, y)], fill=(222, 218, 205), width=2)
+        draw.text((left - 18, y), _fmt_value(round(v, 2) if abs(v) < 10 else round(v)), font=_font(30),
+                  fill=MUTED, anchor="rm")
+    if unit:
+        draw.text((left - 18, top - 42), unit, font=_font(30, bold=True),
+                  fill=MUTED, anchor="rm")
+    # x 軸日期刻度：最多 6 個，首尾必標
+    labels = [str(p.get("label") or "") for p in series[0]["points"]]
+    ticks = sorted({i0, i1} | {round(i0 + (i1 - i0) * k / 5)
+                                for k in range(6)})
+    for i in ticks:
+        if i < len(labels) and labels[i]:
+            draw.text((X(i), bottom + 16), labels[i], font=_font(30),
+                      fill=MUTED, anchor="ma")
+    draw.line([(left, bottom), (right, bottom)], fill=MUTED, width=3)
+
+    progress = min(1.0, max(0.0, emphasis))
+    head_i = i0 + (i1 - i0) * progress
+    colors = [ACCENT, TEAL, (90, 90, 160), (150, 110, 40)]
+    hi_idx = next((j for j, s in enumerate(series) if s.get("highlight")), 0)
+    # 先畫弱化線、後畫 highlight 線
+    order = sorted(range(len(series)), key=lambda j: j == hi_idx)
+    for j in order:
+        s = series[j]
+        pts = s["points"]
+        color = colors[j % len(colors)]
+        width = 9 if j == hi_idx else 5
+        if j != hi_idx:
+            color = _blend(color, BG, 0.45)
+        coords = []
+        for i in range(i0, min(i1, len(pts) - 1) + 1):
+            if i <= head_i:
+                coords.append((X(i), Y(float(pts[i]["value"]))))
+            else:
+                prev = float(pts[i - 1]["value"])
+                cur = float(pts[i]["value"])
+                frac = head_i - (i - 1)
+                coords.append((X(head_i), Y(prev + (cur - prev) * frac)))
+                break
+        if len(coords) >= 2:
+            draw.line(coords, fill=color, width=width, joint="curve")
+        # 線尾直接標系列名（不用圖例框找顏色）
+        if s.get("label_zh") and progress >= 0.98:
+            last = pts[min(i1, len(pts) - 1)]
+            draw.text((right + 22, Y(float(last["value"]))),
+                      str(s["label_zh"]), font=_font(36, bold=True),
+                      fill=color, anchor="lm")
+        # highlight 線頭圓點＋當前值（跟旁白走到哪、值標到哪）
+        if j == hi_idx and coords:
+            hx, hy = coords[-1]
+            draw.ellipse([hx - 14, hy - 14, hx + 14, hy + 14],
+                         fill=color, outline=(255, 255, 255), width=4)
+            i_floor = min(int(head_i), len(pts) - 1)
+            v_head = float(pts[i_floor]["value"])
+            if i_floor + 1 < len(pts) and head_i > i_floor:
+                v_head += (float(pts[i_floor + 1]["value"]) - v_head) * (
+                    head_i - i_floor)
+            draw.text((hx, hy - 34), _fmt_value(v_head),
+                      font=_font(44, bold=True), fill=INK, anchor="ms")
+    # 起訖／最高／最低自動標註（highlight 線，去重、最多 4 個）
+    pts = series[hi_idx]["points"][i0:i1 + 1]
+    if pts and progress >= 0.98:
+        cand = {0,
+                max(range(len(pts)), key=lambda k: float(pts[k]["value"])),
+                min(range(len(pts)), key=lambda k: float(pts[k]["value"]))}
+        for k in sorted(cand - {len(pts) - 1}):
+            v = float(pts[k]["value"])
+            x, y = X(i0 + k), Y(v)
+            draw.ellipse([x - 9, y - 9, x + 9, y + 9], fill=INK)
+            above = v >= (lo + hi) / 2
+            draw.text((x, y - 26 if above else y + 26), _fmt_value(v),
+                      font=_font(36, bold=True), fill=INK,
+                      anchor="ms" if above else "ma")
+    # 事件標記：線畫到才出現，上下交錯避碰撞
+    for n, ev in enumerate(spec.get("events") or []):
+        ei = int(ev.get("point_index", -1))
+        if not (i0 <= ei <= i1) or ei > head_i:
+            continue
+        v = float(series[hi_idx]["points"][ei]["value"])
+        x, y = X(ei), Y(v)
+        side = ev.get("side") or ("above" if n % 2 == 0 else "below")
+        dy = -120 if side == "above" else 120
+        draw.line([(x, y), (x, y + dy)], fill=MUTED, width=3)
+        draw.ellipse([x - 10, y - 10, x + 10, y + 10], fill=ACCENT,
+                     outline=(255, 255, 255), width=3)
+        draw.text((x, y + dy - 8 if dy < 0 else y + dy + 8),
+                  str(ev.get("label_zh") or ""), font=_font(36, bold=True),
+                  fill=INK, anchor="ms" if dy < 0 else "ma")
+    # 區間漲跌標註：% 程式算、虛線連兩點
+    delta = spec.get("delta") or {}
+    if delta and progress >= 0.98:
+        a, b = int(delta["from_index"]), int(delta["to_index"])
+        va = float(series[hi_idx]["points"][a]["value"])
+        vb = float(series[hi_idx]["points"][b]["value"])
+        if va:
+            pct = (vb - va) / abs(va) * 100
+            txt = f"{pct:+.1f}%"
+            draw.text(((X(a) + X(b)) / 2, min(Y(va), Y(vb)) - 70), txt,
+                      font=_font(52, bold=True),
+                      fill=UP if pct >= 0 else DOWN, anchor="mm")
+    # 局部放大時右上全圖小窗：灰線全程＋框出 focus 範圍
+    if focus:
+        mx0, my0, mx1, my1 = WIDTH - 560, 170, WIDTH - 120, 330
+        draw.rectangle([mx0, my0, mx1, my1], fill=(255, 255, 255),
+                       outline=MUTED, width=2)
+        allv = [float(p["value"]) for p in series[hi_idx]["points"]]
+        alo, ahi = min(allv), max(allv)
+        span = (ahi - alo) or 1.0
+        mini = [(mx0 + 16 + (mx1 - mx0 - 32) * i / max(1, n_all - 1),
+                 my1 - 16 - (my1 - my0 - 32) * (v - alo) / span)
+                for i, v in enumerate(allv)]
+        draw.line(mini, fill=BAR_MUTED, width=4)
+        fx0 = mx0 + 16 + (mx1 - mx0 - 32) * i0 / max(1, n_all - 1)
+        fx1 = mx0 + 16 + (mx1 - mx0 - 32) * i1 / max(1, n_all - 1)
+        draw.rectangle([fx0, my0 + 6, fx1, my1 - 6], outline=ACCENT, width=4)
+
 
 def _render_chart_image(spec: dict, emphasis: float = 1.0,
                         include_header: bool = True) -> Image.Image:
@@ -263,7 +435,9 @@ def _render_chart_image(spec: dict, emphasis: float = 1.0,
                 str(spec.get("source_note") or ""))
     series = list(spec.get("series") or [])
     chart_type = spec.get("chart_type")
-    if chart_type == "index_gauge":
+    if chart_type == "line_trend":
+        _draw_line_trend(draw, spec, emphasis)
+    elif chart_type == "index_gauge":
         _draw_gauge(draw, series, emphasis)
     elif chart_type == "price_change":
         _draw_price_change(draw, series, emphasis)
