@@ -38,9 +38,12 @@ def freshness_reasons(compare_payload, max_behind: int = MAX_BEHIND):
 
 def _fetch_compare(repo: str, head_sha: str) -> dict:
     url = f"https://api.github.com/repos/{repo}/compare/main...{head_sha}"
-    req = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json",
-                      "User-Agent": "daily-crypto-podcast-freshness-gate"})
+    headers = {"Accept": "application/vnd.github+json",
+               "User-Agent": "daily-crypto-podcast-freshness-gate"}
+    _tok = os.environ.get("GITHUB_TOKEN", "").strip()
+    if _tok:
+        headers["Authorization"] = f"Bearer {_tok}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
