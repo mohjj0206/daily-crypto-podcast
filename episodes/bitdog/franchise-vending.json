@@ -36,7 +36,7 @@
   "host_image": "assets/bitdog/host_frame.jpg",
   "lines": [
    {
-    "text": "85萬買販賣機"
+    "text": "850000買販賣機"
    },
    {
     "text": "月賣173元？"
@@ -174,7 +174,7 @@
     }
    ],
    "claim": "幕4 示意｜Woman Organizing Monthly Bills and Planning Budget",
-   "flame": "公平會罰80萬"
+   "flame": "公平會罰800000"
   },
   {
    "type": "host_full",
@@ -514,7 +514,7 @@
     }
    ],
    "claim": "幕16 示意｜An old Brazilian banknote",
-   "flame": "合計罰80萬元"
+   "flame": "合計罰800000元"
   },
   {
    "type": "material_full",
@@ -1634,7 +1634,7 @@
     }
    ],
    "claim": "幕44 示意｜Woman putting coins in a jar",
-   "flame": "判返還85萬元"
+   "flame": "判返還850000元"
   },
   {
    "type": "material_full",
@@ -2338,7 +2338,7 @@
     }
    ],
    "claim": "幕52 示意｜A girl tracking a trade graph cryptocurrency on her smartphone",
-   "flame": "6折回收51萬元"
+   "flame": "6折回收510000元"
   },
   {
    "type": "material_full",
@@ -3586,21 +3586,21 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 2.33
+      "duration_s": 1.44
      },
      {
-      "start_s": 3.33,
-      "duration_s": 2.33
+      "start_s": 2.44,
+      "duration_s": 1.44
      },
      {
-      "start_s": 6.67,
-      "duration_s": 2.33
+      "start_s": 4.89,
+      "duration_s": 1.44
      }
     ]
    },
    "chunks": [
     {
-     "narration": "訂閱我們不是為了聽我罵加盟，而是下一支神話崩塌時，你能先把帳算完，再決定要不要掏錢。"
+     "narration": "下一支神話崩塌時，你能先把帳算完，再決定要不要掏錢。"
     }
    ],
    "claim": "幕116 示意｜Woman Managing Monthly Expenses on Tablet at Home",
@@ -6213,7 +6213,23 @@
      "cash",
      "money"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-warn",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 7.17,
+      "dynamic": true,
+      "tags": [
+       "販賣機/無人商店",
+       "store",
+       "數錢/貸款/銀行",
+       "cash",
+       "money"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 6,
@@ -6224,7 +6240,20 @@
      "販賣機/無人商店",
      "store"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-analyze",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 8.67,
+      "dynamic": true,
+      "tags": [
+       "販賣機/無人商店",
+       "store"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 7,
@@ -11101,7 +11130,23 @@
      "calculating",
      "budgeting"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-excited",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 8.33,
+      "dynamic": true,
+      "tags": [
+       "簽約/合約文件",
+       "paperwork",
+       "計算機/帳本",
+       "calculating",
+       "budgeting"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 78,
@@ -12019,7 +12064,20 @@
      "販賣機/無人商店",
      "store"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-deadpan",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 5.67,
+      "dynamic": true,
+      "tags": [
+       "販賣機/無人商店",
+       "store"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 92,
@@ -12669,7 +12727,28 @@
      "calculating",
      "budgeting"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-summarize",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 6.67,
+      "dynamic": true,
+      "tags": [
+       "簽約/合約文件",
+       "paperwork",
+       "數錢/貸款/銀行",
+       "cash",
+       "money",
+       "空店面/關門",
+       "empty",
+       "計算機/帳本",
+       "calculating",
+       "budgeting"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 102,
@@ -13107,7 +13186,23 @@
      "cash",
      "money"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-warn",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 7.5,
+      "dynamic": true,
+      "tags": [
+       "販賣機/無人商店",
+       "store",
+       "數錢/貸款/銀行",
+       "cash",
+       "money"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 109,
@@ -13541,12 +13636,30 @@
      "calculating",
      "budgeting"
     ],
-    "cuts": []
+    "cuts": [
+     {
+      "asset_id": "host-summarize",
+      "asset_duration_s": 30,
+      "start_s": 0,
+      "duration_s": 9.17,
+      "dynamic": true,
+      "tags": [
+       "簽約/合約文件",
+       "paperwork",
+       "空店面/關門",
+       "empty",
+       "計算機/帳本",
+       "calculating",
+       "budgeting"
+      ],
+      "match_reason": "主持播報"
+     }
+    ]
    },
    {
     "scene": 116,
     "kind": "material",
-    "duration_s": 7.0,
+    "duration_s": 4.33,
     "narration_tags": [
      "數錢/貸款/銀行",
      "cash",
@@ -13560,7 +13673,7 @@
       "asset_id": "coverr-pYiqw5nXmG",
       "asset_duration_s": 13.2,
       "start_s": 0.0,
-      "duration_s": 2.33,
+      "duration_s": 1.44,
       "dynamic": true,
       "tags": [
        "數錢/貸款/銀行",
@@ -13577,8 +13690,8 @@
      {
       "asset_id": "coverr-pYiqw5nXmG",
       "asset_duration_s": 13.2,
-      "start_s": 3.33,
-      "duration_s": 2.33,
+      "start_s": 2.44,
+      "duration_s": 1.44,
       "dynamic": true,
       "tags": [
        "數錢/貸款/銀行",
@@ -13595,8 +13708,8 @@
      {
       "asset_id": "coverr-pYiqw5nXmG",
       "asset_duration_s": 13.2,
-      "start_s": 6.67,
-      "duration_s": 2.33,
+      "start_s": 4.89,
+      "duration_s": 1.44,
       "dynamic": true,
       "tags": [
        "數錢/貸款/銀行",
