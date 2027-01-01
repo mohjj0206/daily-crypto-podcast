@@ -35,7 +35,7 @@
     "group_dur": 4.818958333333333
   },
   {
-    "asset": null,
+    "asset": "assets/photos_collected/bridge.jpg",
     "display": "今天下午四點零二分，Relay暫停所有支援鏈；傍晚六點四十四分說找到事件來源、正在修復，恢復時間未定。",
     "emotion": "serious",
     "framing": "dual",
@@ -111,7 +111,7 @@
     "group_dur": 5.5800624999999995
   },
   {
-    "asset": null,
+    "asset": "assets/photos_collected/circuit.jpg",
     "display": "但幣安錢包已經暫停Relay跨鏈路線、把受影響合約列黑名單，阻止新的授權。",
     "emotion": "serious",
     "framing": "dual",
@@ -259,7 +259,7 @@
     "group_dur": 6.4747916666666665
   },
   {
-    "asset": null,
+    "asset": "assets/photos_collected/dev.jpg",
     "display": "這是一般安全提醒，不是官方結論：轉帳卡住先別重複送，保存交易哈希，等官方更新。",
     "emotion": "roast",
     "framing": "dual",
@@ -335,7 +335,7 @@
     "group_dur": 9.033958333333333
   },
   {
-    "asset": null,
+    "asset": "assets/photos_collected/keyboard.jpg",
     "display": "今天就能做：停用跨鏈、檢查授權管理、撤掉相關授權、保存哈希，四步先做完。",
     "emotion": "serious",
     "framing": "dual",

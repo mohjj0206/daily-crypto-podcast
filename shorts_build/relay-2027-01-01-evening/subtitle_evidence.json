@@ -1,0 +1,263 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 75.97,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "跨鏈先停手：你的授權還開著嗎？先別再送一筆跨鏈。",
+      "subtitle_text": "跨鏈先停手：你的授權還開著嗎？先別再送一筆跨鏈。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 4.818958333333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s2",
+      "narration_text": "今天下午四點零二分，Relay暫停所有支援鏈；傍晚六點四十四分說找到事件來源、正在修復，恢復時間未定。",
+      "subtitle_text": "今天下午四點零二分，Relay暫停所有支援鏈；傍晚六點四十四分說找到事件來源、正在修復，恢復時間未定。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 4.818958333333333,
+      "end_seconds": 13.198041666666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s3",
+      "narration_text": "Relay官方說：用戶資金沒有風險，也不需要任何動作，包括不用撤銷授權。",
+      "subtitle_text": "Relay官方說：用戶資金沒有風險，也不需要任何動作，包括不用撤銷授權。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 13.198041666666665,
+      "end_seconds": 18.778104166666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s4",
+      "narration_text": "但幣安錢包已經暫停Relay跨鏈路線、把受影響合約列黑名單，阻止新的授權。",
+      "subtitle_text": "但幣安錢包已經暫停Relay跨鏈路線、把受影響合約列黑名單，阻止新的授權。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 18.778104166666665,
+      "end_seconds": 24.592,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s5",
+      "narration_text": "兩邊說法不一樣，怎麼辦？以你自己用的錢包公告為準；授權像備用鑰匙，借出去忘了收回，比特汪都睡不著。",
+      "subtitle_text": "兩邊說法不一樣，怎麼辦？以你自己用的錢包公告為準；授權像備用鑰匙，借出去忘了收回，比特汪都睡不著。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 24.592,
+      "end_seconds": 34.79066666666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s6",
+      "narration_text": "幣安錢包說，跨鏈橋用戶未發現資產損失；這句只講幣安錢包用戶，別自己擴大解讀。",
+      "subtitle_text": "幣安錢包說，跨鏈橋用戶未發現資產損失；這句只講幣安錢包用戶，別自己擴大解讀。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 34.79066666666667,
+      "end_seconds": 41.39185416666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s7",
+      "narration_text": "幣安提到一百萬美元跨鏈橋保護計畫，但只適用官方公布的合作橋，不能假設Relay有被涵蓋。",
+      "subtitle_text": "幣安提到一百萬美元跨鏈橋保護計畫，但只適用官方公布的合作橋，不能假設Relay有被涵蓋。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 41.39185416666667,
+      "end_seconds": 47.86664583333334,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s8",
+      "narration_text": "這是一般安全提醒，不是官方結論：轉帳卡住先別重複送，保存交易哈希，等官方更新。",
+      "subtitle_text": "這是一般安全提醒，不是官方結論：轉帳卡住先別重複送，保存交易哈希，等官方更新。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 47.86664583333334,
+      "end_seconds": 54.55652083333334,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s9",
+      "narration_text": "任何退款或驗證錢包的訊息，先當詐騙；叫你交私鑰助記詞的，直接掛掉，比特汪的骨頭都不借他啃。",
+      "subtitle_text": "任何退款或驗證錢包的訊息，先當詐騙；叫你交私鑰助記詞的，直接掛掉，比特汪的骨頭都不借他啃。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 54.55652083333334,
+      "end_seconds": 63.59047916666667,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s10",
+      "narration_text": "今天就能做：停用跨鏈、檢查授權管理、撤掉相關授權、保存哈希，四步先做完。",
+      "subtitle_text": "今天就能做：停用跨鏈、檢查授權管理、撤掉相關授權、保存哈希，四步先做完。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 63.59047916666667,
+      "end_seconds": 70.46941666666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s11",
+      "narration_text": "你上次跨鏈是哪一條？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你上次跨鏈是哪一條？留言點題，訂閱跟上每天兩則加週一週報！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 70.46941666666666,
+      "end_seconds": 75.97162499999999,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 55,
+      "frame": "frames/t0055.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 65,
+      "frame": "frames/t0065.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_coverage_gap:末張檢查在 65s，未覆蓋到片尾 75.97s 前 10 秒內"
+  ]
+}

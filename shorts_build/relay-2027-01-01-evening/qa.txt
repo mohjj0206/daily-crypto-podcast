@@ -1,29 +1,159 @@
 [Freshness Gate] checked=True behind_ok=True
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3660, in open
-    fp.seek(0)
-    ^^^^^^^
-AttributeError: 'NoneType' object has no attribute 'seek'
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1468, in main
-    used_clips = render(ep, tl, audio, out, work)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1326, in render
-    draw_risks_panel(canvas, tg, g_dur, spec, asset)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1176, in draw_risks_panel
-    paste_kenburns_card(
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 902, in paste_kenburns_card
-    src = load_image(img_path)
-          ^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 884, in load_image
-    _IMG_CACHE[key] = Image.open(path).convert("RGB")
-                      ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/PIL/Image.py", line 3662, in open
-    fp = io.BytesIO(fp.read())
-                    ^^^^^^^
-AttributeError: 'NoneType' object has no attribute 'read'
+[ShortsHistory] recorded visuals=['paradox_split', 'risks_panel', 'doubt_card', 'risks_panel', 'doubt_card', 'doubt_card', 'etf_bars', 'risks_panel', 'doubt_card', 'risks_panel', 'cta_ep02']
+[ShortsHistory] writeback_to_main=committed:200
+{
+  "timeline": [
+    [
+      "s1",
+      "cat",
+      "dual",
+      "paradox_split",
+      0.0,
+      4.82
+    ],
+    [
+      "s2",
+      "cat",
+      "dual",
+      "risks_panel",
+      4.82,
+      8.38
+    ],
+    [
+      "s3",
+      "cat",
+      "dual",
+      "doubt_card",
+      13.2,
+      5.58
+    ],
+    [
+      "s4",
+      "cat",
+      "dual",
+      "risks_panel",
+      18.78,
+      5.81
+    ],
+    [
+      "s5",
+      "cat",
+      "dual",
+      "doubt_card",
+      24.59,
+      10.2
+    ],
+    [
+      "s6",
+      "cat",
+      "dual",
+      "doubt_card",
+      34.79,
+      6.6
+    ],
+    [
+      "s7",
+      "cat",
+      "dual",
+      "etf_bars",
+      41.39,
+      6.47
+    ],
+    [
+      "s8",
+      "cat",
+      "dual",
+      "risks_panel",
+      47.87,
+      6.69
+    ],
+    [
+      "s9",
+      "cat",
+      "dual",
+      "doubt_card",
+      54.56,
+      9.03
+    ],
+    [
+      "s10",
+      "cat",
+      "dual",
+      "risks_panel",
+      63.59,
+      6.88
+    ],
+    [
+      "s11",
+      "cat",
+      "dual",
+      "cta_ep02",
+      70.47,
+      5.5
+    ]
+  ],
+  "qa": {
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/final.mp4",
+    "duration_sec": 75.97,
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "video_codec": "h264 High yuv420p",
+    "audio_codec": "aac 48000Hz 2ch",
+    "black_segments": 0,
+    "lufs": -14.0,
+    "faststart": true,
+    "duration_ok": false,
+    "lufs_ok": true,
+    "duplicate_assets": 0,
+    "template_source": "v4Rr5apHPCE",
+    "fps_ok": true,
+    "static_frame_ratio": 0.2283,
+    "static_frame_ratio_max": 0.25,
+    "fps_gate_ok": true,
+    "fps_gate": {
+      "ok": true,
+      "template_source": "v4Rr5apHPCE",
+      "fps": 30.0,
+      "required_fps": 30,
+      "fps_ok": true,
+      "static_frame_ratio": 0.2283,
+      "static_frames": 520,
+      "diff_frames": 2278,
+      "static_ratio_max": 0.25,
+      "static_diff_threshold": 0.05,
+      "reference_static_ratio": 0.17,
+      "reasons": [],
+      "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/final.mp4"
+    },
+    "unique_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "unique_sol_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/dev.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "vtuber_clips_used": [
+      "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
+      "assets/vtuber_speaker_bound_clips/dual_cat_talks_serious.mp4"
+    ],
+    "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/relay-2027-01-01-evening/subtitle_evidence.json",
+    "subtitle_gate_reasons": [
+      "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_coverage_gap:末張檢查在 65s，未覆蓋到片尾 75.97s 前 10 秒內"
+    ]
+  }
+}

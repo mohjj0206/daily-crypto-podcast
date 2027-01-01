@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30.0,
+  "required_fps": 30,
+  "fps_ok": true,
+  "static_frame_ratio": 0.2283,
+  "static_frames": 520,
+  "diff_frames": 2278,
+  "static_ratio_max": 0.25,
+  "static_diff_threshold": 0.05,
+  "reference_static_ratio": 0.17,
+  "reasons": [],
+  "path": "shorts_build/relay-2027-01-01-evening/final.mp4"
+}
