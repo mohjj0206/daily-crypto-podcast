@@ -4,38 +4,34 @@
     "speaker": "dog",
     "framing": "dual",
     "emotion": "excited",
-    "visual": "etf_bars",
+    "visual": "paradox_split",
     "asset": null,
     "sfx": "impact",
-    "display": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
-    "tts": "花八十五萬元加盟無人商店，開業第一個月，帳面營收只剩一百七十三元。",
+    "display": "花一大筆錢加盟無人商店，首月營收只剩三位數，這帳到底怎麼算的？",
+    "tts": "花一大筆錢加盟無人商店，首月營收只剩三位數，這帳到底怎麼算的？",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s1.wav",
     "panel": {
-      "badge_text": "加盟金 vs 首月營收",
-      "bars": [
-        {
-          "label": "加盟金",
-          "value": 850000,
-          "decimals": 0,
-          "prefix": "NT$ ",
-          "suffix": "",
-          "bar_fraction": 1.0
-        },
-        {
-          "label": "首月營收",
-          "value": 173,
-          "decimals": 0,
-          "prefix": "NT$ ",
-          "suffix": "",
-          "bar_fraction": 0.04
-        }
-      ]
+      "left": {
+        "heading": "加盟金",
+        "main": "85萬元",
+        "quote": "「先付出去」",
+        "metric_text": "信貸先背身上"
+      },
+      "right": {
+        "heading": "首月營收",
+        "main": "只賣173元",
+        "quote": "「帳面營收」",
+        "countup_prefix": "每月倒貼約",
+        "countup_value": 5000,
+        "countup_decimals": 0,
+        "countup_suffix": "元"
+      }
     },
-    "voice_dur": 4.457145833333334,
+    "voice_dur": 4.2274375,
     "start": 0.0,
-    "shot_dur": 4.597145833333333,
+    "shot_dur": 4.367437499999999,
     "group_start": 0.0,
-    "group_dur": 4.597145833333333
+    "group_dur": 4.367437499999999
   },
   {
     "id": "s2",
@@ -66,9 +62,9 @@
       ]
     },
     "voice_dur": 5.126666666666667,
-    "start": 4.597145833333333,
+    "start": 4.367437499999999,
     "shot_dur": 5.266666666666667,
-    "group_start": 4.597145833333333,
+    "group_start": 4.367437499999999,
     "group_dur": 5.266666666666667
   },
   {
@@ -79,8 +75,8 @@
     "visual": "paradox_split",
     "asset": null,
     "sfx": "warn",
-    "display": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。無人商店省店員，帳單可一點都不無人。",
-    "tts": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。無人商店省店員，帳單可一點都不無人。",
+    "display": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
+    "tts": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。店員不用請，房東倒是天天準時上班。",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s3.wav",
     "panel": {
       "left": {
@@ -100,11 +96,11 @@
         "countup_suffix": "元"
       }
     },
-    "voice_dur": 8.884416666666667,
-    "start": 9.8638125,
-    "shot_dur": 9.024416666666665,
-    "group_start": 9.8638125,
-    "group_dur": 9.024416666666665
+    "voice_dur": 8.7438125,
+    "start": 9.634104166666667,
+    "shot_dur": 8.8838125,
+    "group_start": 9.634104166666667,
+    "group_dur": 8.8838125
   },
   {
     "id": "s4",
@@ -143,9 +139,9 @@
       ]
     },
     "voice_dur": 6.781166666666667,
-    "start": 18.888229166666665,
+    "start": 18.517916666666665,
     "shot_dur": 6.921166666666666,
-    "group_start": 18.888229166666665,
+    "group_start": 18.517916666666665,
     "group_dur": 6.921166666666666
   },
   {
@@ -156,8 +152,8 @@
     "visual": "doubt_card",
     "asset": null,
     "sfx": "tick",
-    "display": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。",
-    "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪聞到錢味，卻找不到機台味。",
+    "display": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。",
+    "tts": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？比特汪追著錢跑，機台還在路上。",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s5.wav",
     "panel": {
       "heading": "簽約前先問",
@@ -176,11 +172,116 @@
         }
       ]
     },
-    "voice_dur": 9.382729166666667,
-    "start": 25.809395833333333,
-    "shot_dur": 9.522729166666666,
-    "group_start": 25.809395833333333,
-    "group_dur": 9.522729166666666
+    "voice_dur": 9.355979166666666,
+    "start": 25.43908333333333,
+    "shot_dur": 9.495979166666665,
+    "group_start": 25.43908333333333,
+    "group_dur": 9.495979166666665
+  },
+  {
+    "id": "s5b",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "explain",
+    "visual": "alpenglow_speed",
+    "asset": "assets/photos_collected/circuit.jpg",
+    "sfx": "tick",
+    "tts": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
+    "display": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s5b.wav",
+    "panel": {
+      "badge_text": "回收期算給你看",
+      "top": {
+        "label": "每月淨賺1萬元",
+        "value_text": "85個月才回本",
+        "bar_fraction": 0.95
+      },
+      "bottom": {
+        "label": "換算年數",
+        "from_value": 0,
+        "to_value": 7,
+        "unit": " 年以上",
+        "bar_fraction": 0.7
+      },
+      "footnote": "還沒算信貸利息與抽成"
+    },
+    "voice_dur": 7.477854166666667,
+    "start": 34.935062499999994,
+    "shot_dur": 7.617854166666667,
+    "group_start": 34.935062499999994,
+    "group_dur": 7.617854166666667
+  },
+  {
+    "id": "s5c",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "warn",
+    "visual": "paradox_split",
+    "asset": null,
+    "sfx": "warn",
+    "tts": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
+    "display": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s5c.wav",
+    "panel": {
+      "left": {
+        "heading": "可以經營",
+        "main": "揭露完整",
+        "quote": "「點位選對」",
+        "metric_text": "總部有履約能力"
+      },
+      "right": {
+        "heading": "危險訊號",
+        "main": "先收錢",
+        "quote": "「證據後補」",
+        "countup_prefix": "簽約前先問",
+        "countup_value": 6,
+        "countup_decimals": 0,
+        "countup_suffix": "件事"
+      }
+    },
+    "voice_dur": 7.812,
+    "start": 42.55291666666666,
+    "shot_dur": 7.952,
+    "group_start": 42.55291666666666,
+    "group_dur": 7.952
+  },
+  {
+    "id": "s5d",
+    "speaker": "dog",
+    "framing": "dual",
+    "emotion": "excited",
+    "visual": "etf_bars",
+    "asset": null,
+    "sfx": "chime",
+    "tts": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
+    "display": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
+    "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/franchise-funnel-20270101/work/tts/s5d.wav",
+    "panel": {
+      "badge_text": "退場帳",
+      "bars": [
+        {
+          "label": "加盟金",
+          "value": 850000,
+          "decimals": 0,
+          "prefix": "NT$ ",
+          "suffix": "",
+          "bar_fraction": 1.0
+        },
+        {
+          "label": "6折回收",
+          "value": 510000,
+          "decimals": 0,
+          "prefix": "NT$ ",
+          "suffix": "",
+          "bar_fraction": 0.6
+        }
+      ]
+    },
+    "voice_dur": 4.377604166666667,
+    "start": 50.50491666666666,
+    "shot_dur": 4.517604166666667,
+    "group_start": 50.50491666666666,
+    "group_dur": 4.517604166666667
   },
   {
     "id": "s6",
@@ -197,9 +298,9 @@
       "cta_text": "點主片看完整帳本＋訂閱"
     },
     "voice_dur": 6.626166666666666,
-    "start": 35.332125,
+    "start": 55.022520833333324,
     "shot_dur": 6.766166666666666,
-    "group_start": 35.332125,
+    "group_start": 55.022520833333324,
     "group_dur": 6.766166666666666
   }
 ]
