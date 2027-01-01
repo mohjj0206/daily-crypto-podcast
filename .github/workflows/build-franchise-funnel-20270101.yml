@@ -1,0 +1,66 @@
+name: Build Franchise funnel Shorts 2027-01-01 noon
+on:
+  push:
+    branches: [shorts/franchise-funnel-20270101]
+    paths: ['shorts_build/franchise-funnel-20270101/trigger.txt']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/franchise-funnel-20270101
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q numpy pillow
+      - name: Validate episode
+        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/franchise-funnel-20270101/episode.json --validate-episode-only
+      - name: Synthesize Azure YunJhe once
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          missing=$(python -c "import json,os; ep=json.load(open('shorts_build/franchise-funnel-20270101/episode.json',encoding='utf-8')); print(' '.join(str(i) for i in range(len(ep['beats'])) if not os.path.exists(f'shorts_build/franchise-funnel-20270101/audio/L{i}.wav')))")
+          if [ -z "$missing" ]; then echo 'reuse committed Azure audio'; exit 0; fi
+          echo "missing audio beats: $missing"; export MISSING="$missing"
+          python - <<'PY'
+          import json, os, subprocess
+          ep=json.load(open('shorts_build/franchise-funnel-20270101/episode.json',encoding='utf-8'))
+          import os as _os; _miss=[int(x) for x in _os.environ.get('MISSING','').split()]; lines=[ep['beats'][i]['tts'] for i in _miss] if _miss else [b['tts'] for b in ep['beats']]
+          env=dict(os.environ); env['MISSING']=os.environ.get('MISSING','')
+          env['TTS_LINES_JSON']=json.dumps(lines,ensure_ascii=False)
+          print('azure_chars',sum(map(len,lines)),'lines',len(lines))
+          open('/tmp/tts.py','w').write(open('scripts/azure_tts_lines.py').read().replace('zh-TW-HsiaoChenNeural','zh-TW-YunJheNeural')); subprocess.run(['python','/tmp/tts.py'],env=env,check=True)
+          PY
+          mkdir -p shorts_build/franchise-funnel-20270101/audio
+          j=0
+          for i in $missing; do
+            cp "qishan_tts_out/v${j}.mp3" "shorts_build/franchise-funnel-20270101/audio/L${i}.mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/franchise-funnel-20270101/audio/L${i}.wav"
+            j=$((j+1))
+          done
+      - name: Build Shorts and fps gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 -u video_engine_v2/build_shorts_grok.py --episode shorts_build/franchise-funnel-20270101/episode.json --out shorts_build/franchise-funnel-20270101/final.mp4 --contact-sheet shorts_build/franchise-funnel-20270101/sheet.jpg --frames-dir shorts_build/franchise-funnel-20270101/frames 2>&1 | tee shorts_build/franchise-funnel-20270101/qa.txt
+          python3 -m media.shorts_fps_gate shorts_build/franchise-funnel-20270101/final.mp4 | tee shorts_build/franchise-funnel-20270101/fps_gate.txt
+          ffmpeg -y -v error -ss 2 -i shorts_build/franchise-funnel-20270101/final.mp4 -frames:v 1 -q:v 2 shorts_build/franchise-funnel-20270101/cover.jpg
+          mkdir -p shorts_build/franchise-funnel-20270101/check10s
+          for t in 5 15 25 35 45 55 65; do ffmpeg -y -v error -ss "$t" -i shorts_build/franchise-funnel-20270101/final.mp4 -frames:v 1 -q:v 2 "shorts_build/franchise-funnel-20270101/check10s/check_${t}.jpg" || true; done
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json shorts_build/franchise-funnel-20270101/final.mp4 | tee shorts_build/franchise-funnel-20270101/ffprobe.json
+      - name: Commit output back
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A shorts_build/franchise-funnel-20270101 || true
+          git commit -m "Franchise funnel Shorts build output" || echo nothing
+          git push origin shorts/franchise-funnel-20270101
