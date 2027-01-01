@@ -688,21 +688,21 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.22
+      "duration_s": 3.0
      },
      {
-      "start_s": 4.22,
-      "duration_s": 3.22
+      "start_s": 4.0,
+      "duration_s": 3.0
      },
      {
-      "start_s": 8.44,
-      "duration_s": 3.22
+      "start_s": 8.0,
+      "duration_s": 3.0
      }
     ]
    },
    "chunks": [
     {
-     "narration": "笑話梗：被動收入最被動的部分，常常是加盟主被動等電話。[[笑話梗]]等機台、等點位、等客服，這叫三等公民，不叫老闆。"
+     "narration": "被動收入最被動的部分，常常是加盟主被動等電話。[[笑話梗]]等機台、等點位、等客服，這叫三等公民，不叫老闆。"
     }
    ],
    "claim": "幕22 示意｜Moving subway",
@@ -2586,21 +2586,21 @@
     "subcuts": [
      {
       "start_s": 0.0,
-      "duration_s": 3.11
+      "duration_s": 2.89
      },
      {
-      "start_s": 4.11,
-      "duration_s": 3.11
+      "start_s": 3.89,
+      "duration_s": 2.89
      },
      {
-      "start_s": 8.22,
-      "duration_s": 3.11
+      "start_s": 7.78,
+      "duration_s": 2.89
      }
     ]
    },
    "chunks": [
     {
-     "narration": "笑話梗：機台說自己無人，帳單可一點都不無人，每個月準時來上班。[[笑話梗]]真正24小時工作的，是你的固定支出。"
+     "narration": "機台說自己無人，帳單可一點都不無人，每個月準時來上班。[[笑話梗]]真正24小時工作的，是你的固定支出。"
     }
    ],
    "claim": "幕61 示意｜Grocery store",
@@ -7267,7 +7267,7 @@
    {
     "scene": 22,
     "kind": "material",
-    "duration_s": 9.67,
+    "duration_s": 9.0,
     "narration_tags": [
      "販賣機/無人商店",
      "store",
@@ -7283,7 +7283,7 @@
       "asset_id": "coverr-Va225Ptuxm",
       "asset_duration_s": 13.6,
       "start_s": 0.0,
-      "duration_s": 3.22,
+      "duration_s": 3.0,
       "dynamic": true,
       "tags": [
        "醫院/大學/車站人流",
@@ -7300,8 +7300,8 @@
      {
       "asset_id": "coverr-Va225Ptuxm",
       "asset_duration_s": 13.6,
-      "start_s": 4.22,
-      "duration_s": 3.22,
+      "start_s": 4.0,
+      "duration_s": 3.0,
       "dynamic": true,
       "tags": [
        "醫院/大學/車站人流",
@@ -7318,8 +7318,8 @@
      {
       "asset_id": "coverr-Va225Ptuxm",
       "asset_duration_s": 13.6,
-      "start_s": 8.44,
-      "duration_s": 3.22,
+      "start_s": 8.0,
+      "duration_s": 3.0,
       "dynamic": true,
       "tags": [
        "醫院/大學/車站人流",
@@ -11392,7 +11392,7 @@
    {
     "scene": 82,
     "kind": "material",
-    "duration_s": 9.33,
+    "duration_s": 8.67,
     "narration_tags": [
      "販賣機/無人商店",
      "store",
@@ -11405,7 +11405,7 @@
       "asset_id": "coverr-Gu1tEfQEk4",
       "asset_duration_s": 14.9,
       "start_s": 0.0,
-      "duration_s": 3.11,
+      "duration_s": 2.89,
       "dynamic": true,
       "tags": [
        "販賣機/無人商店",
@@ -11422,8 +11422,8 @@
      {
       "asset_id": "coverr-Gu1tEfQEk4",
       "asset_duration_s": 14.9,
-      "start_s": 4.11,
-      "duration_s": 3.11,
+      "start_s": 3.89,
+      "duration_s": 2.89,
       "dynamic": true,
       "tags": [
        "販賣機/無人商店",
@@ -11440,8 +11440,8 @@
      {
       "asset_id": "coverr-Gu1tEfQEk4",
       "asset_duration_s": 14.9,
-      "start_s": 8.22,
-      "duration_s": 3.11,
+      "start_s": 7.78,
+      "duration_s": 2.89,
       "dynamic": true,
       "tags": [
        "販賣機/無人商店",
