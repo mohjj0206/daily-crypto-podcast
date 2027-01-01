@@ -1,8 +1,8 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 89, in main
-    _freshness_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 56, in _freshness_gate_check
-    raise RuntimeError("[Freshness Gate] " + "；".join(reasons))
-RuntimeError: [Freshness Gate] production_branch_stale:compare 查詢失敗（HTTP Error 403: rate limit exceeded），無法確認載體分支新鮮度，不得公開
+[Freshness Gate] checked=True behind_ok=True
+[舊產物閘門] 引流 Shorts 產出時間 2027-01-01T04:11:40+00:00（戳記），通過。
+引流 Shorts 已上傳，YouTube 仍在處理：a7PBbbUgUk0 uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：a7PBbbUgUk0 uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：a7PBbbUgUk0 uploadStatus=uploaded processingStatus=processing ；270 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：a7PBbbUgUk0 uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: a7PBbbUgUk0
+https://youtube.com/shorts/a7PBbbUgUk0
