@@ -221,27 +221,60 @@ def record_episode_history(ep: dict, label: str = "", path=None) -> dict:
              "sfx": [b.get("sfx") for b in ep["beats"]],
              "gag_texts": ep.get("_gag_texts") or []}
     p = Path(path) if path else SHORTS_HISTORY_PATH
-    history = load_shorts_history(p)
-    history.append(entry)
+    history = merge_history_entry(load_shorts_history(p), entry)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(history[-30:], ensure_ascii=False, indent=2),
+    p.write_text(json.dumps(history, ensure_ascii=False, indent=2),
                  encoding="utf-8")
     return entry
 
 
 def merge_history_entry(history: list, entry: dict) -> list:
-    """合併一筆歷史 entry（去重：同 label 或同 visuals+sfx+gag 不重複加）。
+    """合併一筆歷史 entry；身分是標題+序列，不是 label。
+
     2026-12-31 早上審計：昨晚 f9_cgdwNomY build 成功只寫 runner 本機檔，
-    main 歷史仍只有 2 筆，下一集複製昨晚序列也擋不到。"""
+    main 歷史仍只有 2 筆，下一集複製昨晚序列也擋不到。
+    2027-01-01 下午審計：label 是輸出目錄名、生產載體目錄跨集重用，
+    舊去重以 label 判同集——12-31 晚 AETS9Maj0tg 與中午同 label 被
+    already-recorded 吞掉、main 歷史根本沒有該集；今日中午
+    a7PBbbUgUk0 歷史裡是舊草稿序列，final 版同 label 也寫不進去，
+    防複製閘門比對的是錯的上一集。改判：同標題同序列才去重；
+    同標題不同序列 = 同集草稿被 final 取代（原位更新）；同 label
+    不同標題 = 不同集，照常新增。"""
     out = [h for h in (history or []) if isinstance(h, dict)]
-    for h in out:
-        if h.get("label") == entry.get("label") or (
-                h.get("visuals") == entry.get("visuals")
-                and h.get("sfx") == entry.get("sfx")
-                and h.get("gag_texts") == entry.get("gag_texts")):
+    for i, h in enumerate(out):
+        same_seq = (h.get("visuals") == entry.get("visuals")
+                    and h.get("sfx") == entry.get("sfx")
+                    and h.get("gag_texts") == entry.get("gag_texts"))
+        if h.get("title") and h.get("title") == entry.get("title"):
+            if same_seq:
+                return out[-30:]
+            out[i] = entry  # 同集 final 取代草稿，位置不變
+            return out[-30:]
+        if same_seq and h.get("label") == entry.get("label"):
             return out[-30:]
     out.append(entry)
     return out[-30:]
+
+
+def visual_share_reasons(beats: list) -> list:
+    """集內面板最高頻占比（第三階段成品分布，2027-01-01 下午審計）。
+
+    跨集序列閘門只管整集複製，不管集內單一面板洗版：12-31 晚
+    AETS9Maj0tg doubt_card 6/12=50% 照樣公開，今午 a7PBbbUgUk0
+    paradox_split 4/11=36%（不含 CTA）為正常輪替。正式集 >=8 beats
+    時，單一 visual（不含 cta_ep02）占比 >40% 擋在燒 TTS 前，
+    依數據形狀改選其他面板（技巧×數據匹配在前、輪替在後）。"""
+    from collections import Counter
+    visuals = [b.get("visual") for b in (beats or [])
+               if isinstance(b, dict) and b.get("visual") != "cta_ep02"]
+    if len(visuals) < 8:
+        return []
+    top, count = Counter(visuals).most_common(1)[0]
+    if count / len(visuals) > 0.40:
+        return [f"visual {top} 佔 {count}/{len(visuals)}"
+                f"（{count / len(visuals):.0%}）> 40%：單一面板洗版，"
+                "依各幕數據形狀改選其他面板真輪替，不得整集同一種卡"]
+    return []
 
 
 def commit_history_entry_to_github(entry: dict) -> str:
@@ -492,6 +525,11 @@ def validate_episode(ep: dict[str, Any], *,
             raise ValueError("首幀數字閘門（shorts）："
                              + "；".join(_ff_reasons)
                              + "；擋在燒 TTS/渲染之前重寫首幀")
+        _share_reasons = visual_share_reasons(beats)
+        if _share_reasons:
+            raise ValueError("面板分布閘門（shorts）："
+                             + "；".join(_share_reasons)
+                             + "；擋在燒 TTS/渲染之前重選面板")
         _history = history if history is not None else load_shorts_history()
         _hist_reasons = episode_history_reasons(beats, gag_texts, _history)
         if _hist_reasons:

@@ -38,9 +38,16 @@ def freshness_reasons(compare_payload, max_behind: int = MAX_BEHIND):
 
 def _fetch_compare(repo: str, head_sha: str) -> dict:
     url = f"https://api.github.com/repos/{repo}/compare/main...{head_sha}"
-    req = urllib.request.Request(
-        url, headers={"Accept": "application/vnd.github+json",
-                      "User-Agent": "daily-crypto-podcast-freshness-gate"})
+    headers = {"Accept": "application/vnd.github+json",
+               "User-Agent": "daily-crypto-podcast-freshness-gate"}
+    # 2027-01-01 下午審計：compare 未帶 token 吃未認證 rate limit，
+    # 今日中午 Shorts 上傳被誤擋多次（載體分支已修、main 沒修）。
+    # workflow 已傳 GITHUB_TOKEN；帶上走認證額度，查不到仍 fail-closed。
+    _tok = (os.environ.get("GITHUB_TOKEN")
+            or os.environ.get("GH_TOKEN") or "").strip()
+    if _tok:
+        headers["Authorization"] = f"Bearer {_tok}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
