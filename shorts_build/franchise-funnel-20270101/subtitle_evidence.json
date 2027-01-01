@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 60.49,
+  "duration_seconds": 46.39,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -23,12 +23,12 @@
     },
     {
       "scene": "s2",
-      "narration_text": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
-      "subtitle_text": "招商時說保證進科技大廠點位，不用顧店、不用請人，機台自己二十四小時賺錢。",
+      "narration_text": "招商時說保證進科技大廠點位。",
+      "subtitle_text": "招商時說保證進科技大廠點位。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 4.367437499999999,
-      "end_seconds": 9.634104166666667,
+      "end_seconds": 6.381479166666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -40,12 +40,12 @@
     },
     {
       "scene": "s3",
-      "narration_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
-      "subtitle_text": "結果有人等近一年才落機，擺一週賣不到四個，還要付租金電費維護費。電費帳單比營收還勤勞。",
+      "narration_text": "不用顧店、不用請人，機台自己二十四小時賺錢。",
+      "subtitle_text": "不用顧店、不用請人，機台自己二十四小時賺錢。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 9.634104166666667,
-      "end_seconds": 17.808354166666668,
+      "start_seconds": 6.381479166666666,
+      "end_seconds": 9.687541666666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -57,12 +57,12 @@
     },
     {
       "scene": "s4",
-      "narration_text": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
-      "subtitle_text": "公平會已經開罰八十萬元，法院也有判返還八十五萬元。但錢到底拿不拿得回來，是另一回事。",
+      "narration_text": "結果有人等近一年才落機。",
+      "subtitle_text": "結果有人等近一年才落機。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 17.808354166666668,
-      "end_seconds": 24.729520833333332,
+      "start_seconds": 9.687541666666666,
+      "end_seconds": 11.40225,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -74,63 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。",
-      "subtitle_text": "最關鍵的問題不是機台聰不聰明，而是機台還沒落地，誰先拿到你的八十五萬元？以太喵的罐罐都先結帳才開。",
+      "narration_text": "擺一週賣不到四個，還要付租金電費維護費。薪水還沒進帳，維護費先敲門。",
+      "subtitle_text": "擺一週賣不到四個，還要付租金電費維護費。薪水還沒進帳，維護費先敲門。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 24.729520833333332,
-      "end_seconds": 33.64125,
-      "subtitle_bbox": [
-        0.044444444444444446,
-        0.7291666666666666,
-        0.9555555555555556,
-        0.7989583333333333
-      ],
-      "font_size_px": 48,
-      "line_count": 1
-    },
-    {
-      "scene": "s5b",
-      "narration_text": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
-      "subtitle_text": "算一下回收期：每月淨賺一萬元，也要八十五個月，超過七年。招商講快速回收，就要拿出每月淨利證據。",
-      "emphasis": false,
-      "subtitle_source": "burned",
-      "start_seconds": 33.64125,
-      "end_seconds": 41.25910416666667,
-      "subtitle_bbox": [
-        0.044444444444444446,
-        0.7291666666666666,
-        0.9555555555555556,
-        0.7989583333333333
-      ],
-      "font_size_px": 48,
-      "line_count": 1
-    },
-    {
-      "scene": "s5c",
-      "narration_text": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
-      "subtitle_text": "公平邊界先講：不是所有加盟都違法，選對點位、揭露完整，仍可能經營。問題是先收錢、後補證據。",
-      "emphasis": false,
-      "subtitle_source": "burned",
-      "start_seconds": 41.25910416666667,
-      "end_seconds": 49.211104166666665,
-      "subtitle_bbox": [
-        0.044444444444444446,
-        0.7291666666666666,
-        0.9555555555555556,
-        0.7989583333333333
-      ],
-      "font_size_px": 48,
-      "line_count": 1
-    },
-    {
-      "scene": "s5d",
-      "narration_text": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
-      "subtitle_text": "退場更痛：八十五萬元六折回收，只剩五十一萬元，還要分期慢慢還。",
-      "emphasis": false,
-      "subtitle_source": "burned",
-      "start_seconds": 49.211104166666665,
-      "end_seconds": 53.72870833333333,
+      "start_seconds": 11.40225,
+      "end_seconds": 18.684791666666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -142,12 +91,131 @@
     },
     {
       "scene": "s6",
-      "narration_text": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
-      "subtitle_text": "完整帳本、三位加盟主經歷、簽約前六問，都在主片。點進去看，順手訂閱比特汪。",
+      "narration_text": "公平會已經開罰八十萬元。",
+      "subtitle_text": "公平會已經開罰八十萬元。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 53.72870833333333,
-      "end_seconds": 60.49487499999999,
+      "start_seconds": 18.684791666666666,
+      "end_seconds": 20.464875,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s7",
+      "narration_text": "法院也有判返還八十五萬元，但錢拿不拿得回來是另一回事。",
+      "subtitle_text": "法院也有判返還八十五萬元，但錢拿不拿得回來是另一回事。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 20.464875,
+      "end_seconds": 24.104625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s8",
+      "narration_text": "最關鍵的問題不是機台聰不聰明。",
+      "subtitle_text": "最關鍵的問題不是機台聰不聰明。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 24.104625,
+      "end_seconds": 26.126666666666665,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s9",
+      "narration_text": "機台還沒落地，誰先拿到你的八十五萬元？尾巴搖半天，機台沒回音。",
+      "subtitle_text": "機台還沒落地，誰先拿到你的八十五萬元？尾巴搖半天，機台沒回音。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 26.126666666666665,
+      "end_seconds": 32.847520833333334,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s10",
+      "narration_text": "算回收期：每月淨賺一萬元，也要八十五個月。",
+      "subtitle_text": "算回收期：每月淨賺一萬元，也要八十五個月。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 32.847520833333334,
+      "end_seconds": 35.9955,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s11",
+      "narration_text": "不是所有加盟都違法，揭露完整仍可能經營。",
+      "subtitle_text": "不是所有加盟都違法，揭露完整仍可能經營。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 35.9955,
+      "end_seconds": 38.85358333333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s12",
+      "narration_text": "退場六折回收，只剩五十一萬元，還要分期慢慢還。",
+      "subtitle_text": "退場六折回收，只剩五十一萬元，還要分期慢慢還。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 38.85358333333333,
+      "end_seconds": 42.207625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s13",
+      "narration_text": "完整帳本與簽約前六問都在主片，點進去看，順手訂閱比特汪。",
+      "subtitle_text": "完整帳本與簽約前六問都在主片，點進去看，順手訂閱比特汪。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 42.207625,
+      "end_seconds": 46.388395833333334,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -193,13 +261,6 @@
       "subtitle_visible": null,
       "subtitle_readable": null,
       "subtitle_occluded": null
-    },
-    {
-      "time_seconds": 55,
-      "frame": "frames/t0055.jpg",
-      "subtitle_visible": null,
-      "subtitle_readable": null,
-      "subtitle_occluded": null
     }
   ],
   "reserved_zone": [
@@ -214,7 +275,6 @@
     "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
     "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
-    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
   ]
 }
