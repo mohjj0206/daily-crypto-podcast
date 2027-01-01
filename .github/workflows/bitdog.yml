@@ -91,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f "$EPISODE"
-          python3 scripts/bitdog_pipeline.py validate "$EPISODE"
+          python3 scripts/bitdog_pipeline.py validate "$EPISODE" --check-material-urls
 
       # 正式集 TTS = Azure YunJhe 1.2x（episode JSON tts 設定 + 閘門把關）；
       # 逐段 cache、用量寫 azure_usage.jsonl（跨 run cache 保存）+ artifact。

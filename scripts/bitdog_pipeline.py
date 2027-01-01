@@ -1138,6 +1138,48 @@ def fetch_material(scene, download_dir: Path):
 
 
 # ---------------------------------------------------------------- 單幕渲染
+def check_material_urls(ep, timeout=30):
+    """渲染前素材 URL 預檢（2027-01-01 鑽石試作教訓：猜錯的 Commons
+    thumb 路徑 404，TTS 全合成完才在 render 炸掉，浪費 14 分鐘）。
+    逐幕 HEAD（不支援 HEAD 的伺服器退 Range GET 前 1KB），
+    回傳錯誤清單（幕號＋url＋狀態），空清單才可渲染。"""
+    errors = []
+    seen = {}
+    for idx, scene in enumerate(ep.get("scenes", []), 1):
+        url = scene.get("material_url") or (scene.get("material") or {}).get("url")
+        if not url:
+            continue
+        if url in seen:
+            if seen[url]:
+                errors.append(f"第{idx}幕素材 URL 不可用（{seen[url]}）：{url}")
+            continue
+        status = None
+        for method, headers in (("HEAD", {}),
+                                ("GET", {"Range": "bytes=0-1023"})):
+            try:
+                req = urllib.request.Request(
+                    url, method=method,
+                    headers={"User-Agent": _DOWNLOAD_UA, **headers})
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    status = resp.status
+                    if method == "GET":
+                        resp.read(1024)
+                break
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                if method == "HEAD" and exc.code in (403, 405, 501):
+                    continue
+                break
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                status = f"連線失敗 {exc}"
+                break
+        bad = None if status in (200, 206) else f"HTTP {status}"
+        seen[url] = bad
+        if bad:
+            errors.append(f"第{idx}幕素材 URL 不可用（{bad}）：{url}")
+    return errors
+
+
 def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     seg_dir = work / "seg"
     seg_dir.mkdir(parents=True, exist_ok=True)
@@ -1625,6 +1667,9 @@ def main():
     for name in ("validate", "render", "subfix"):
         p = sub.add_parser(name)
         p.add_argument("episode", help="episode JSON 路徑")
+        if name == "validate":
+            p.add_argument("--check-material-urls", action="store_true",
+                           help="逐幕預檢素材 URL 可用性（渲染前、TTS 花費前）")
         if name == "render":
             p.add_argument("--out", required=True, help="輸出目錄")
             p.add_argument("--workers", type=int, default=4)
@@ -1644,6 +1689,11 @@ def main():
     ep = load_episode(args.episode)
     if args.cmd == "validate":
         errors, warnings, stats = validate(ep)
+        if getattr(args, "check_material_urls", False):
+            url_errors = check_material_urls(ep)
+            errors = errors + url_errors
+            stats["material_urls_checked"] = True
+            stats["material_url_errors"] = len(url_errors)
         print(json.dumps({"errors": errors, "warnings": warnings, "stats": stats},
                          ensure_ascii=False, indent=1))
         raise SystemExit(1 if errors else 0)

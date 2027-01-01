@@ -1312,7 +1312,7 @@
    "type": "material_static",
    "material": {
     "id": "commons-gerety",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Diamond_ring_by_AMagill.jpg/1280px-Diamond_ring_by_AMagill.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Diamond_ring_by_AMagill.jpg/1280px-Diamond_ring_by_AMagill.jpg",
     "credit": "示意 Credit: AMagill / Wikimedia Commons (CC BY 2.0)"
    },
    "chunks": [
@@ -1829,7 +1829,7 @@
    },
    "chunks": [
     {
-     "narration": "訂閱比特汪，陪你把這些聽起來很貴的故事，一個一個算清楚。訂閱比特汪，下次聽到保值，我們一起先算帳再感動。"
+     "narration": "陪你把這些聽起來很貴的故事，一個一個算清楚。下次聽到保值，我們一起先算帳，再感動。順手訂閱比特汪，下一集繼續算。"
     }
    ],
    "claim": "訂閱CTA1",
