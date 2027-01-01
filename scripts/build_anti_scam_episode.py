@@ -37,49 +37,56 @@ def load_shots(ep):
 
 def capture_page(url, text, out):
     """真實截圖：Actions 容器 Playwright 開官方頁面截圖（Mo 真截圖鐵則）。
-    text 非空時捲到含該文字處再截 viewport，讓紅框對位可量測。"""
+    捲到含目標文字處截 viewport；近空白自動重試（換 viewport/等更久），
+    三次仍近空白 fail-closed 擋渲染，不准冒充真截圖。"""
     from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width":1280,"height":1000},
-                                device_scale_factor=1.5)
-        page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        try:
-            page.wait_for_load_state("networkidle", timeout=20000)
-        except Exception:
-            pass
-        page.wait_for_timeout(4000)
-        # Freshdesk 等 JS 頁：元素截圖會抓到近空白（MAX公告教訓）。
-        # 改捲到目標文字後截 viewport 全圖，內容可讀、紅框可量測。
-        if text:
-            try:
-                page.wait_for_function(
-                    "t => document.body && document.body.innerText.includes(t)",
-                    arg=text.split(" for ")[0], timeout=20000)
-                page.evaluate("""t => {
-                  const els = [...document.querySelectorAll('h1,h2,h3,p,li,div')];
-                  const el = els.find(e => e.children.length < 3 &&
-                    e.innerText && e.innerText.includes(t));
-                  if (el) el.scrollIntoView({block:'start'});
-                  window.scrollBy(0, -80);
-                }""", text.split(" for ")[0])
-                page.wait_for_timeout(1500)
-            except Exception as e:
-                print("capture scroll miss", text, e)
-        page.screenshot(path=str(out))
-        browser.close()
-    # 白邊 padding：紅框留白閘門需要框邊不壓字
     from PIL import Image as _Im
+    last_ink = 0.0
+    for attempt, (vw, vh, wait_ms) in enumerate(
+            [(1280, 1000, 4000), (1080, 1600, 8000), (1280, 1600, 12000)]):
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            ctx = browser.new_context(
+                viewport={"width": vw, "height": vh}, device_scale_factor=1.5,
+                user_agent=("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"),
+                locale="zh-TW")
+            page = ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=60000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=20000)
+            except Exception:
+                pass
+            page.wait_for_timeout(wait_ms)
+            if text:
+                key = text.split(" for ")[0]
+                try:
+                    page.wait_for_function(
+                        "t => document.body && document.body.innerText.includes(t)",
+                        arg=key, timeout=15000)
+                    page.evaluate("""t => {
+                      const els = [...document.querySelectorAll('h1,h2,h3,p,li,div')];
+                      const el = els.find(e => e.children.length < 3 &&
+                        e.innerText && e.innerText.includes(t));
+                      if (el) el.scrollIntoView({block:'start'});
+                      window.scrollBy(0, -80);
+                    }""", key)
+                    page.wait_for_timeout(1500)
+                except Exception as e:
+                    print("capture scroll miss", attempt, text, e)
+            page.screenshot(path=str(out))
+            browser.close()
+        _im = _Im.open(out).convert("RGB")
+        _g = _im.convert("L").resize((270, 400))
+        last_ink = sum(1 for v in _g.getdata() if v < 160) / (270 * 400)
+        print("captured", attempt, url, out, "ink_ratio", round(last_ink, 4))
+        if last_ink >= 0.004:
+            break
+    if last_ink < 0.004:
+        raise RuntimeError(f"截圖近空白擋下 ink={last_ink:.4f} {url}")
     _im = _Im.open(out).convert("RGB")
     _pad = _Im.new("RGB", (_im.width + 48, _im.height + 48), (255, 255, 255))
     _pad.paste(_im, (24, 24)); _pad.save(out)
-    # 近空白截圖 fail-closed（MAX公告截圖近空白扣分教訓）：深色像素
-    # 占比過低＝JS未渲染/抓錯元素，擋渲染不准冒充真截圖。
-    _g = _im.convert("L").resize((270, 400))
-    _dark = sum(1 for v in _g.getdata() if v < 160) / (270 * 400)
-    print("captured", url, out, "ink_ratio", round(_dark, 4))
-    if _dark < 0.004:
-        raise RuntimeError(f"截圖近空白擋下 ink={_dark:.4f} {url}")
 SHOTS = {}
 def run(cmd, **kw):
     print("+", " ".join(map(str, cmd))[:220], flush=True)
