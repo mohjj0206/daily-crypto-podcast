@@ -1,0 +1,1053 @@
+{
+ "series": "比特汪開講",
+ "topic_key": "max_token_crash_2027-01-01",
+ "category": "exchange_token",
+ "is_single_product": false,
+ "is_small_amount": false,
+ "title": "MAX暴跌四分之三，交易所還能用嗎？回購歸零真相",
+ "core_message": "平台幣價格和交易所能不能用是兩件事，先查證再決定",
+ "one_line_verdict": "幣價看機制，交易所看登記信託提領",
+ "description": "MAX平台幣從0.1988跌到最低0.05，跌掉四分之三，交易所還能用嗎？\n\n查證結論：2026/12/15官方公告，原本拿35%交易手續費收入買入MAX Token分配持有/鎖倉獎勵，自2027/1/1逐月調降（30%→25%→20%→15%→10%→5%），2027/7/1歸零停發。常態買盤退場＋流動性薄，公告當天盤中從0.1773附近跌到0.0773。\n手續費折抵、MaiCoin PAY、點數兌換官方表示不變；AI分析交易平台僅規劃中，用途與時程未公布。\n\n交易所判準：營運公司現代財富科技完成金管會洗錢防制登記（2025/9/22，2026/12/14名單仍在）、台幣遠東銀行信託保管、冷熱錢包分離、提領監測未見全面停止。登記與信託不是保證，請自己做小額提領測試、核對官方公告與鎖倉到期日。\n\n畫面截圖為真實截圖，金額已塗黑；阿哲為合成人物，數字皆查證。\n本頻道由AI協助製作。資訊分享，非投資建議。\n\n來源：\nMAX官方公告 https://support.maicoin.com/en/support/solutions/articles/32000037163\n鏈新聞ABMedia 2026-12-15 https://abmedia.io/max-token-buyback-ends-ai-platform\nAInvest https://www.ainvest.com/news/max-token-fell-61-percent-after-maicoin-said-it-will-end-its-buyback-2612/\n公開說明書解讀 https://abmedia.io/maicoin-prospectus-loss-breakdown\n提領監測 https://api.loopholetape.com/withdrawals/max\n\n#MAX交易所 #MaiCoin #平台幣 #加密貨幣 #台灣交易所",
+ "tags": [
+  "MAX交易所",
+  "MaiCoin",
+  "MAX Token",
+  "平台幣",
+  "加密貨幣",
+  "台灣交易所"
+ ],
+ "dedupe_keywords": [
+  "MAX暴跌"
+ ],
+ "shorts_headline": "MAX跌四分之三",
+ "shorts_title": "MAX暴跌四分之三，交易所還能用嗎？ #Shorts",
+ "shorts_desc": "MAX平台幣跌四分之三，原因不是交易所倒閉，是回購獎勵歸零。完整查證在主片。\n#MAX交易所 #平台幣 #Shorts",
+ "thumbnail_lines": [
+  "MAX暴跌75%",
+  "回購歸零",
+  "交易所還能用？"
+ ],
+ "thumbnail_pill": "幣價看機制，交易所看提領",
+ "thumbnail_shot": "shot1",
+ "thumbnail_focus_x": 0.5,
+ "add_playlist": true,
+ "bg_keywords": [
+  "city",
+  "phone",
+  "office",
+  "bank"
+ ],
+ "shots": {
+  "shot1": {
+   "file": "shot1_kline_wide.jpg",
+   "kind": "real_screenshot",
+   "source": "真實截圖（金額塗黑）2027-01-01，MAX/USDT日K寬視角",
+   "boxes": [
+    [
+     0.83,
+     0.36,
+     0.98,
+     0.405,
+     "最高價0.1988"
+    ],
+    [
+     0.02,
+     0.1,
+     0.34,
+     0.17,
+     "現價0.0661"
+    ]
+   ],
+   "masks": []
+  },
+  "shot2": {
+   "file": "shot2_assets_crop.jpg",
+   "kind": "real_screenshot",
+   "source": "真實截圖裁切（金額塗黑且裁掉資產明細）2027-01-01，MAX報酬-68.74%",
+   "boxes": [
+    [
+     0.03,
+     0.72,
+     0.97,
+     0.97,
+     "MAX -68.74%"
+    ]
+   ],
+   "masks": []
+  },
+  "shot3": {
+   "file": "shot3_kline_now.jpg",
+   "kind": "real_screenshot",
+   "source": "真實截圖（金額塗黑）2027-01-01，MAX/USDT現價0.0661",
+   "boxes": [
+    [
+     0.02,
+     0.1,
+     0.34,
+     0.17,
+     "現價0.0661"
+    ],
+    [
+     0.57,
+     0.1,
+     0.98,
+     0.205,
+     "24h量額"
+    ]
+   ],
+   "masks": []
+  },
+  "shot4": {
+   "file": "shot4_kline_crash.jpg",
+   "kind": "real_screenshot",
+   "source": "真實截圖（金額塗黑）2027-01-01，MAX/USDT崩跌段K線",
+   "boxes": [
+    [
+     0.84,
+     0.375,
+     0.97,
+     0.455,
+     "最高價0.1779"
+    ]
+   ],
+   "masks": []
+  }
+ },
+ "sources": [
+  {
+   "name": "MAX官方公告2026-12-15",
+   "url": "https://support.maicoin.com/en/support/solutions/articles/32000037163"
+  },
+  {
+   "name": "鏈新聞ABMedia 2026-12-15",
+   "url": "https://abmedia.io/max-token-buyback-ends-ai-platform"
+  },
+  {
+   "name": "AInvest",
+   "url": "https://www.ainvest.com/news/max-token-fell-61-percent-after-maicoin-said-it-will-end-its-buyback-2612/"
+  },
+  {
+   "name": "公開說明書解讀",
+   "url": "https://abmedia.io/maicoin-prospectus-loss-breakdown"
+  },
+  {
+   "name": "提領監測2027-01-01",
+   "url": "https://api.loopholetape.com/withdrawals/max"
+  }
+ ],
+ "lines": [
+  {
+   "section": "crash_timeline",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "evidence",
+   "visual": "shot1",
+   "kicker": "今昔對照",
+   "headline": "0.1988到0.05",
+   "text": "十二月初，這張圖還在零點一七五附近橫盤。不到一個月，最低只剩零點零五。平台幣跌掉四分之三，交易所還能用嗎？這不是小跌，是持幣人打開應用程式會先愣住的那種跌法。先把圖看懂，再談要不要動作。",
+   "notes": [
+    "區間最高0.1988",
+    "最低0.0500"
+   ]
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "先分兩件事",
+   "headline": "幣價不等於交易所",
+   "text": "先分清楚，平台幣價格和交易所能不能用，是兩件事。今天查三個問題，為何暴跌、發生什麼事、還能不能用。先問你，你會先看幣價，還是先測提領？答案先講一半，幣跌有原因，交易所要另外驗證，不能混為一談。這也是今天整集的判準。",
+   "side": "right",
+   "bg_hint": "city"
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "evidence",
+   "visual": "shot3",
+   "kicker": "真實截圖",
+   "headline": "現價0.0661",
+   "text": "這是真實截圖，金額已經塗黑。現在一顆零點零六六一，今天反彈百分之六點六一。可是反彈，不等於跌勢的原因消失了。截圖只看公開價格，個人金額全部塗黑，這是我們的規矩。反彈一天，機制還在退場。",
+   "notes": [
+    "現價0.0661",
+    "24h +6.61%"
+   ]
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "合成人物",
+   "headline": "阿哲的帳戶",
+   "text": "我們用一位合成持幣人阿哲走完整條線，情節是合成的，數字都查證過。十二月初他看著價格橫盤，覺得平台幣最穩，應該不會出事。阿哲不是真人，但他的每一步，都是持幣人真的會遇到的選擇。穩的感覺，有時只是買盤還在。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "evidence",
+   "visual": "shot2",
+   "kicker": "資產頁",
+   "headline": "報酬負68.74%",
+   "text": "結果資產頁跳出負百分之六十八點七四。阿哲第一個念頭不是賣不賣，是交易所是不是要倒了？我的台幣還拿得回來嗎？恐慌的時候，人會把幣價和交易所畫上等號，這正是要拆開的地方。先查證，恐慌就少一半。",
+   "notes": [
+    "MAX報酬-68.74%",
+    "金額已塗黑"
+   ]
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "時間線",
+   "headline": "12月15日是關鍵",
+   "text": "關鍵在十二月十五日。官方公告當天，價格從零點一七七三附近重挫，盤中低點零點零七七三。不是大盤一起崩，是這顆幣自己的機制被改了。日期對上了，原因就不用猜，公告就是答案的起點。公告日期，就是分水嶺。",
+   "steps": [
+    "12月初|0.175附近橫盤",
+    "12/15|官方公告調整",
+    "當天盤中|低點0.0773",
+    "之後|最低0.0500"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "算帳",
+   "headline": "一萬顆蒸發多少",
+   "text": "一萬顆從零點一七七九算起，值一千七百七十九。現在零點零六六一，只剩六百六十一。蒸發一千一百一十八，跌幅約六成三，罐罐錢直接少一大半。數字算完，跌幅就不是感覺，是帳戶裡真的少掉的金額。帳算完，情緒就降溫了。",
+   "side": "left",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "crash_timeline",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "判決章",
+   "headline": "先跳過抄底念頭",
+   "text": "先給判決，看到跌六成三就想抄底的，先跳過。原因沒看懂之前，便宜只是數字變小，不代表風險變小。想把原因查清楚的，順手訂閱陪我們查。判決先給，後面每一章都用同一個判準檢查，不換標準。抄底之前，先過原因這一關。"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "原本機制",
+   "headline": "35%手續費買幣",
+   "text": "原本到底是什麼機制，撐住這顆幣？聽起來像交易所每個月都進場買，難怪以前波動比比特幣還小。機制聽懂了，暴跌就不再是謎，是買盤退場的必然反應。買盤在，價格就有人墊。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "回購獎勵",
+   "headline": "35%買入再分配",
+   "text": "對。過去平台拿交易手續費收入的百分之三十五，買入平台幣，再分給持有和鎖倉的人。鎖倉最高五倍權重，等於常態買盤加鎖住供給，兩邊一起撐。常態買盤加鎖倉，過去的穩定有一大半是機制撐出來的。獎勵就是持有理由本身。",
+   "steps": [
+    "手續費收入|拿出35%",
+    "公開買入|形成常態買盤",
+    "分配獎勵|持有與鎖倉",
+    "鎖倉權重|最高五倍"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "公告前後",
+   "headline": "買盤逐月歸零",
+   "text": "所以公告一出，等於告訴市場，買盤要逐月退場，獎勵也要停。難怪不是慢慢跌，是一天先跌掉一半以上。市場最怕的不是壞消息，是原本的支撐被正式宣布退場。退場表一出，定價就重來。",
+   "url_compare": {
+    "real_label": "公告前",
+    "real_url": "35%手續費買入分配",
+    "real_suffix": "常態買盤",
+    "real_points": [
+     "持有有獎勵",
+     "鎖倉最高五倍"
+    ],
+    "fake_label": "公告後",
+    "fake_url": "逐月調降到0%",
+    "fake_suffix": "2027/7/1歸零",
+    "fake_points": [
+     "獎勵停止發放",
+     "鎖倉誘因退場"
+    ]
+   }
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "調降表",
+   "headline": "每月少5%",
+   "text": "調降表很清楚，今天一月一日先降到三成，二月二成五，三月二成，四月一成五，五月一成，六月剩百分之五，七月一日歸零。每個月少百分之五，持有理由就每個月薄一層。今天已經是三成那一格。",
+   "steps": [
+    "1/1|30%",
+    "2/1|25%",
+    "3/1|20%",
+    "4/1|15%",
+    "5/1|10%",
+    "6/1|5% → 7/1 0%"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "阿哲第二幕",
+   "headline": "鎖倉還沒到期",
+   "text": "阿哲的幣還鎖著，看到調降表更慌。獎勵變少就算了，鎖倉到期前想賣也賣不了，這種感覺像骨頭埋好，卻被告知香味逐月取消。鎖倉的人感受最深，因為他們連離場都要等時間到。到期日先記下來最實際。",
+   "side": "right",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "公平邊界",
+   "headline": "不是每一顆都歸零",
+   "text": "公平講，獎勵歸零不等於幣立刻歸零。手續費折抵還在，交易打七折、提領打九折，支付和點數兌換官方也說不變。只是最強的買盤理由被拿走了。邊界講清楚，才不會把暴跌講成歸零，也不會把風險講沒了。折抵還在，獎勵不在。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "evidence",
+   "visual": "shot3",
+   "kicker": "流動性",
+   "headline": "一天不到一萬鎂",
+   "text": "截圖右邊還有一個數字，二十四小時成交額九千八百七十四。不到一萬美元的量，幾張賣單就能把價格打很深，這也是跌得這麼兇的原因之一。量這麼薄，價格很容易被幾張單子推著走，這點要先知道。量薄，價格就容易跳。",
+   "notes": [
+    "24h額9,874 USDT",
+    "流動性很薄"
+   ]
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "薄量市場",
+   "headline": "價格容易被打穿",
+   "text": "量薄的市場，價格不是慢慢談出來的，是一跳一跳掉下去的。以前有回購買盤墊著看不出來，買盤退場，薄量就現形了。薄量加買盤退場，兩個因素疊起來，跌幅就被放大了。支撐退場，薄量現形。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "新用途",
+   "headline": "AI平台還沒說清",
+   "text": "官方說要做人工智慧分析交易平台，平台幣會有新用途。可是具體怎麼用、什麼時候上線，都還沒公布。阿哲問，這能補回獎勵嗎？新用途如果講清楚，市場自然會重新定價，現在還沒有。沒公布的，先不算價值。",
+   "side": "left",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "判決章",
+   "headline": "新用途先觀察",
+   "text": "判決是先觀察。沒公布用途和時程之前，那是未來選項，不是現在的價值。拿還沒上線的功能，替今天的跌幅買單，順序反了。先觀察不是看衰，是等證據出來再下結論。證據出來，再改判決。"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "母公司",
+   "headline": "還要申請上市",
+   "text": "母公司不是還要申請股票上市嗎？一邊上市、一邊取消獎勵，時間點這麼近，是不是公司沒錢了，才把回購停掉？時間點接近容易讓人聯想，但聯想不能當證據。聯想歸聯想，證據歸證據。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "公開說明書",
+   "headline": "虧損要拆開看",
+   "text": "公開說明書寫，二零二五年營收五點二二億，稅前虧損四點六六億。可是其中三點六七億是員工認股權的會計費用，不全是現金燒掉，數字要拆開看。財報要拆，虧損的組成比虧損的數字更重要。拆開看，才知道真假。",
+   "steps": [
+    "2025營收|5.22億元",
+    "稅前虧損|4.66億元",
+    "認股權費用|3.67億元",
+    "上市送件|2026/9/9"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cause_check",
+   "speaker": "dog",
+   "emotion": "roast",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "貓狗鬥嘴",
+   "headline": "虧損也分種類",
+   "text": "虧損還分種類，我的罐罐只分有跟沒有。以太喵說，對，所以看財報不能只看紅字，要看紅字是怎麼來的。笑歸笑，拆財報這件事，認真做一次就少被標題嚇一次。紅字也要看組成。"
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "公平邊界",
+   "headline": "取消不等於沒錢",
+   "text": "再給一個邊界，取消回購把現金留在公司，是事實。但官方沒有說因為上市或缺錢才取消，我們不替它編動機。能查證的是機制改變，不能查證的是人心。動機查不到就明說查不到，這是查證和猜測的分界。查不到的，明說查不到。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "第二個問題",
+   "headline": "交易所還能用嗎",
+   "text": "好，幣跌的原因懂了。回到阿哲最怕的問題，交易所還能用嗎？台幣放裡面，到底安不安全？第二個問題比第一個更重要，因為它關係到你的本金。本金問題，優先級最高。",
+   "side": "right",
+   "bg_hint": "city"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "判準一",
+   "headline": "先看登記名單",
+   "text": "第一個判準看登記。營運公司現代財富科技，已完成金管會洗錢防制登記，二零二六年十二月十四日更新的名單上還在。登記不是保證不倒，但沒登記的先跳過。登記名單自己查得到，不用聽任何人轉述。名單在，至少過第一關。",
+   "steps": [
+    "營運公司|現代財富科技",
+    "洗防登記|2025/9/22完成",
+    "名單更新|2026/12/14仍在",
+    "邊界|登記不等於保證"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "判準二",
+   "headline": "台幣放哪裡",
+   "text": "台幣呢？如果平台出事，我的台幣會不會跟公司自己的錢混在一起，變成拿不回來的那種？台幣的保管方式，是交易所安全的第一道門。台幣去向，先問清楚。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "信託保管",
+   "headline": "台幣進信託專戶",
+   "text": "官方揭露，台幣由遠東銀行信託保管，跟公司營運資金分開。法規也要求客戶台幣交付信託，或取得銀行履約保證。這是判準二，先查揭露頁寫了什麼。信託揭露查得到，代表這件事可以驗證，不是口號。查得到，才算數。",
+   "url_compare": {
+    "real_label": "有信託揭露",
+    "real_url": "台幣進銀行信託專戶",
+    "real_suffix": "與公司資金分開",
+    "real_points": [
+     "官方揭露頁可查",
+     "法規要求交付信託"
+    ],
+    "fake_label": "沒揭露",
+    "fake_url": "只說資金很安全",
+    "fake_suffix": "查不到保管方式",
+    "fake_points": [
+     "沒有銀行名稱",
+     "出事才發現混在一起"
+    ]
+   }
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "判準三",
+   "headline": "幣放冷錢包嗎",
+   "text": "那加密貨幣呢？交易所被駭的新聞看多了，我的幣是不是全放在連網的熱錢包裡，駭客一來就整包端走？冷錢包的比例和簽核方式，決定駭客能碰到多少資產。熱錢包越少，風險越小。",
+   "side": "left",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "冷熱分離",
+   "headline": "多數放冷錢包",
+   "text": "官方資安說明是冷熱分離，絕大多數資產放離線冷錢包，動用要多位管理人員簽核。公司也通過國際資安認證。這些是加分項，但一樣不是百分之百保證。資安認證是加分，但保證這兩個字，誰講都不要全信。認證是加分，不是保證。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "evidence",
+   "visual": "shot4",
+   "kicker": "判準四",
+   "headline": "提領還在跑嗎",
+   "text": "講再多，不如看提領還在不在跑。第三方監測顯示，今天凌晨還有穩定幣提領紀錄，平台清單上五十二種幣有五十一種可提領。至少目前沒看到全面停提。提領紀錄是活的證據，比任何聲明都直接。活證據勝過聲明。",
+   "notes": [
+    "崩跌K線真截圖",
+    "提領監測見說明欄"
+   ]
+  },
+  {
+   "section": "cause_check",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "公平邊界",
+   "headline": "沒停提不等於永遠",
+   "text": "邊界要講清楚，今天提領正常，不等於永遠正常。判準不是一次看完就放心，是每次大新聞出來，都重新測一次。想養成這個習慣的，訂閱我們陪你盯。判準要重複用，一次通過不代表永遠通過。重測，才是真判準。"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "負面清單",
+   "headline": "不要做的事",
+   "text": "負面清單先講，不要因為平台幣便宜就加碼，不要把全部資產放單一交易所，不要點來路不明的補償連結，也不要聽人保證這顆幣一定漲回來。負面清單先講，是因為恐慌時最容易做錯這四件事。四件事，先避開再說。",
+   "steps": [
+    "不加碼|只因便宜",
+    "不全放|單一交易所",
+    "不點連結|假補償最常見",
+    "不聽保證|漲回來沒人能保"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "假補償詐騙",
+   "headline": "跌完最容易被騙",
+   "text": "特別提醒，平台幣大跌後，最容易出現假客服和假補償，說點連結就能領回損失。官方公告只看官網和應用程式內，別人傳的連結先當詐騙。假補償專挑剛虧錢的人下手，情緒越急越容易點。急的時候，最容易被騙。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "exchange_check",
+   "speaker": "dog",
+   "emotion": "roast",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "貓狗鬥嘴",
+   "headline": "補償先問骨頭",
+   "text": "有人說要補償我的骨頭，我會先問骨頭在哪。以太喵說，補償連結也一樣，先問官方公告在哪，查不到就不要點。補償先問出處，這個習慣能擋下大半假客服。出處不明，一律不點。",
+   "side": "right",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "實際問題",
+   "headline": "買USDT轉OKX變貴嗎",
+   "text": "阿哲還有一個實際問題，他平常在這裡買穩定幣，再轉去境外交易所。平台幣暴跌之後，這條路是不是變貴很多？每一環我們算給你看。這條路每天都有人走，成本算清楚才知道有沒有變貴。算完再走，心裡有底。",
+   "side": "left",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "第一環買入",
+   "headline": "三萬元手續費四十八",
+   "text": "第一環買入。用三萬元台幣算，今天穩定幣賣價約三十三點一三，跟美元匯率三十三點一一二只差百分之零點零五。吃單費率千分之一點六，手續費四十八元。買入這一環，價差和手續費都攤開來算，不藏在匯率裡。價差小，手續費才是主角。",
+   "steps": [
+    "USDT/TWD|約33.13",
+    "美元匯率|33.112",
+    "溢價|約0.05%",
+    "吃單手續費|30,000×0.16%=48元"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "折抵機制",
+   "headline": "七折還是七折",
+   "text": "用平台幣折抵，交易手續費打七折，這條官方說不變。四十八元變三十三點六，省十四點四。可是幣價跌了，折抵要扣的顆數是不是變多了？折扣不變是官方明說的，這一環先放心一半。七折還在，這點沒變。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "折抵算帳",
+   "headline": "顆數變多金額不變",
+   "text": "對，顆數變多，金額不變。暴跌前一顆約五點八九元，折抵扣五點七顆。現在一顆約二點一九元，要扣十五點三顆。台幣成本一樣是三十三點六。先分自己是哪一種人。分清楚，才不慌。",
+   "steps": [
+    "暴跌前|1顆約5.89元扣5.7顆",
+    "現在|1顆約2.19元扣15.3顆",
+    "台幣成本|都是33.6元",
+    "結論|顆數變多金額不變"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "第二環提領",
+   "headline": "選錯鏈貴一百五十倍",
+   "text": "第二環提領去境外交易所。走多邊形鏈只要零點零二，仲裁鏈零點一一，以太鏈零點四，走波場鏈要三顆。先確認對方支援哪條鏈，選錯比暴跌還貴。答案分開，恐慌就少。三種人，三種答案。",
+   "url_compare": {
+    "real_label": "便宜鏈",
+    "real_url": "BEP20/Polygon 0.02",
+    "real_suffix": "折抵後0.018",
+    "real_points": [
+     "先確認對方支援",
+     "地址逐字核對"
+    ],
+    "fake_label": "貴的鏈",
+    "fake_url": "TRC20 要3顆",
+    "fake_suffix": "折抵後2.7",
+    "fake_points": [
+     "差150倍",
+     "習慣最貴"
+    ]
+   }
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "總成本判決",
+   "headline": "這條路沒變貴",
+   "text": "總成本判決，三萬元買穩定幣再轉出，吃單加便宜鏈約四十八點七元，用折抵約三十四點二元。暴跌前後幾乎一樣。真正變貴的，是持幣獎勵消失那一環。判準打勾，不用猜。用判準，不用情緒。"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "使用者視角",
+   "headline": "我有沒有受影響",
+   "text": "如果你自己就是使用者，先分三種。持有平台幣的人，價格和獎勵都受影響。只買穩定幣轉出的人，成本幾乎沒變。台幣出入金的人，通道目前照常。對照完，再決定換不換。省不省，算過才知道。",
+   "side": "right",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "受影響程度",
+   "headline": "三種人三種答案",
+   "text": "持幣者受影響最大，獎勵歸零加價格跌。轉出者受影響最小，費率和提領費沒變。出入金者看信託和登記，目前沒有停的公告。三種人，不要用同一個答案。沒有平台幣，就沒有這次的煩惱。費率以頁面為準。",
+   "steps": [
+    "持幣者|價格與獎勵都變",
+    "轉出者|成本幾乎不變",
+    "出入金者|通道目前照常",
+    "判準|分開看不混談"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "要換交易所嗎",
+   "headline": "判準清單",
+   "text": "那要不要換交易所？不要用恐慌決定，用判準決定。提領正不正常、登記在不在、保管揭露清不清楚、總成本貴不貴，四項逐一打勾再說。顆數變多聽起來嚇人，換算成台幣其實一模一樣。金額不變，顆數變多。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "cost_path",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "替代對照",
+   "headline": "幣託也一樣登記",
+   "text": "替代的台灣交易所例如幣託，同樣完成洗防登記，台幣也信託。可是費率較高，掛單千分之一、吃單千分之二，提領便宜鏈也要零點一。換過去不一定更省。提領選鏈是整條路最容易多花錢的地方，習慣要改。選鏈，比選時機更省錢。",
+   "url_compare": {
+    "real_label": "MAX",
+    "real_url": "吃單0.16% 提領0.02",
+    "real_suffix": "折抵七折",
+    "real_points": [
+     "登記與信託都有",
+     "總成本較低"
+    ],
+    "fake_label": "幣託BitoPro",
+    "fake_url": "吃單0.2% 提領0.1",
+    "fake_suffix": "折抵八折",
+    "fake_points": [
+     "同樣登記信託",
+     "換過去未必更省"
+    ]
+   }
+  },
+  {
+   "section": "cost_path",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "HOYA對照",
+   "headline": "閃兌不是掛單簿",
+   "text": "還有一家好亞，經營公司禾亞數位，同樣完成洗防登記。它是閃兌報價，手續費千分之一到千分之五，台幣出金同銀行免費、跨行十五元，沒有平台幣。總成本沒變貴，變的是持有平台幣的理由，這句要記住。變貴的是機會成本。",
+   "steps": [
+    "HOYA BIT|閃兌0.1%到0.5%",
+    "台幣出金|同行0元跨行15元",
+    "USDT提領|BSC約0.1起",
+    "平台幣|沒有"
+   ],
+   "cols": 2
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "自保清單",
+   "headline": "四步自己驗證",
+   "text": "自保清單四步。第一查官方公告和調降表，第二查登記名單，第三小額提領測試到自己的錢包，第四看鎖倉到期日。自己驗證完，再決定下一步。四步做完，你的判斷就建立在事實上，不是情緒上。驗證完，再做決定。",
+   "steps": [
+    "查公告|調降表核對",
+    "查名單|洗防登記",
+    "測提領|小額到自己錢包",
+    "看鎖倉|到期日記下來"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "self_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "阿哲第三幕",
+   "headline": "先測提領",
+   "text": "阿哲照著做，先小額提領測試，確認到帳，再把鎖倉到期日寫在行事曆。他沒有因為恐慌全賣，也沒有因為便宜加碼，先把事實握在手裡。阿哲的選擇不一定適合你，但驗證的順序適合所有人。順序對，恐慌就少。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "evidence",
+   "visual": "shot1",
+   "kicker": "再看一次圖",
+   "headline": "反彈不是答案",
+   "text": "再看一次這張圖，今天反彈百分之六點六一，位置還在零點零六六一。反彈是價格，調降表是機制。機制沒變之前，每次反彈都要問，買盤從哪裡來？圖再看一次，機制和價格要分開看，不要被反彈帶著走。反彈不是機制改變。",
+   "notes": [
+    "最高0.1988",
+    "現價0.0661"
+   ]
+  },
+  {
+   "section": "self_protect",
+   "speaker": "dog",
+   "emotion": "warn",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "還剩什麼價值",
+   "headline": "折抵還在",
+   "text": "那這顆幣還剩什麼？手續費折抵、支付、點數兌換都還在。可是這些價值，只對常交易的人有感。不交易的人，拿著它等什麼？價值還剩多少，要看你用不用得到，不是看別人怎麼說。用得到，才算價值。",
+   "side": "left",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "url_compare",
+   "visual": "url_compare",
+   "kicker": "兩種持有人",
+   "headline": "答案不一樣",
+   "text": "所以答案分兩種。常交易、用得到折抵的人，算自己每月省多少。不交易、只等獎勵的人，獎勵歸零後，持有理由要重新想。同一顆幣，兩種答案。兩種持有人兩種答案，這就是為什麼不能一概而論。答案因人而異。",
+   "url_compare": {
+    "real_label": "常交易的人",
+    "real_url": "折抵每月省多少",
+    "real_suffix": "算得出來",
+    "real_points": [
+     "交易費七折",
+     "提領費九折"
+    ],
+    "fake_label": "只等獎勵的人",
+    "fake_url": "獎勵2027/7歸零",
+    "fake_suffix": "理由要重想",
+    "fake_points": [
+     "新用途未公布",
+     "量薄價格跳動大"
+    ]
+   }
+  },
+  {
+   "section": "self_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "只選一個",
+   "headline": "先做哪一步",
+   "text": "如果只能先做一步，我選小額提領測試。幣價明天漲跌我控制不了，錢能不能拿出來，我今天就能驗證。這一步做完，心就定一半。只選一個先做，行動就不用等全部想通才開始。先做一步，就先定心。"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "broll",
+   "visual": "broll",
+   "kicker": "判決彙整",
+   "headline": "三個判決",
+   "text": "三個判決收尾。抄底先跳過，新用途先觀察，提領測試先做。平台幣跌四分之三，不等於交易所倒閉，但也不等於什麼事都沒發生。三個判決對應三個問題，答案都在查證裡面。判決都在證據裡。",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "dog",
+   "emotion": "roast",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "貓狗鬥嘴",
+   "headline": "穩的也要測",
+   "text": "以前覺得最穩的，跌起來最不講武德。我的骨頭埋再深，也要偶爾挖出來確認還在。交易所的錢，也是一樣的道理。穩的東西也要定期確認，這是持幣人的基本功。確認過，才叫安心。"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "serious",
+   "shot": "steps",
+   "visual": "steps",
+   "kicker": "結尾小測試",
+   "headline": "六十秒核對",
+   "text": "結尾小測試，六十秒就好。打開官方公告，核對今天的比例是不是三成，再看自己的鎖倉到期日。查得到，你就握有事實；查不到，先不要做任何決定。小測試做完，你就知道自己握的是事實還是傳言。六十秒，換一個事實。",
+   "steps": [
+    "打開官網|找官方公告",
+    "核對比例|今天30%",
+    "看鎖倉|到期日記下"
+   ],
+   "cols": 1
+  },
+  {
+   "section": "self_protect",
+   "speaker": "dog",
+   "emotion": "explain",
+   "shot": "pip",
+   "visual": "pip",
+   "kicker": "留言題重問",
+   "headline": "你先看哪個",
+   "text": "最後重問開頭那題，你會先看幣價，還是先測提領？留言告訴我們，你的答案會決定下一集先拆哪一個判準。留言題沒有標準答案，但你的選擇會暴露你先怕什麼。你的答案，留言告訴我們。",
+   "side": "right",
+   "bg_hint": "phone"
+  },
+  {
+   "section": "self_protect",
+   "speaker": "cat",
+   "emotion": "explain",
+   "shot": "host",
+   "visual": "host",
+   "kicker": "收尾",
+   "headline": "判準記住",
+   "text": "記住判準，幣價看機制，交易所看登記、信託和提領。資訊分享，不是投資建議。順手訂閱幣圈報報，下次大新聞，我們一樣先查證再講。查證再講，是我們每一集的規矩，下一集也一樣。下一集，一樣先查證。"
+  }
+ ],
+ "shorts_lines": [
+  {
+   "speaker": "dog",
+   "text": "MAX跌掉四分之三，交易所是不是要倒了？"
+  },
+  {
+   "speaker": "cat",
+   "text": "不是。官方取消回購獎勵，買盤退場才暴跌。"
+  },
+  {
+   "speaker": "dog",
+   "text": "交易所還能不能用，完整判準在主片，先測提領。"
+  }
+ ],
+ "impersonated_subjects": [
+  "MAX交易所"
+ ],
+ "layout_mode": "grok_evidence",
+ "series_label": "比特汪開講",
+ "line": "bitdog",
+ "playlist_title": "比特汪開講",
+ "pinned_comment": "【判準懶人包】幣價看機制（35%回購2027/7/1歸零），交易所看登記、信託、提領。你會先看幣價，還是先測提領？留言告訴我們。資訊分享，非投資建議。",
+ "narrative_evidence": {
+  "line": "bitdog",
+  "cold_open": {
+   "then": "12月初MAX在0.175附近橫盤",
+   "now": "最低0.05、現價0.0661",
+   "stakes": "跌掉四分之三，一萬顆蒸發1118美元",
+   "central_question": "平台幣跌掉四分之三，交易所還能用嗎？",
+   "question_at_sec": 18,
+   "host_intro_after_question": true
+  },
+  "characters": [
+   {
+    "name": "阿哲（合成持幣人）",
+    "source": "合成人物明標，數字查證自官方公告與真實截圖",
+    "appearances": [
+     {
+      "at_sec": 60,
+      "stage": "12月初橫盤覺得最穩"
+     },
+     {
+      "at_sec": 300,
+      "stage": "12/15公告後鎖倉未到期"
+     },
+     {
+      "at_sec": 660,
+      "stage": "2027/1/1先測提領"
+     }
+    ]
+   }
+  ],
+  "priced_walkthrough": {
+   "item": "一萬顆MAX Token",
+   "sticker": 661,
+   "addons": [
+    {
+     "label": "蒸發金額",
+     "amount": 1118
+    }
+   ],
+   "total": 1779,
+   "addon_pct_of_sticker": 169.1
+  },
+  "counterweights": [
+   {
+    "claim": "獎勵歸零",
+    "boundary": "不等於幣立刻歸零，折抵支付點數仍在"
+   },
+   {
+    "claim": "取消回購把現金留公司",
+    "boundary": "官方未說因上市或缺錢，不編動機"
+   },
+   {
+    "claim": "提領目前正常",
+    "boundary": "不等於永遠正常，每次大新聞重測"
+   }
+  ],
+  "comment_question": {
+   "text": "你會先看幣價，還是先測提領？",
+   "options": [
+    "先看幣價",
+    "先測提領"
+   ],
+   "first_at_sec": 40,
+   "repeated_at_end": true
+  },
+  "closing_test": {
+   "action": "打開官方公告核對今天比例30%並看鎖倉到期日",
+   "seconds": 60,
+   "thesis_link": "查得到事實再決定，查不到不做決定"
+  },
+  "thumbnail": {
+   "real_scene_photo": true,
+   "subject_outline": true,
+   "text": "MAX暴跌75%"
+  }
+ },
+ "storytelling_evidence": {
+  "line": "bitdog",
+  "thesis": "幣價看機制，交易所看登記信託提領",
+  "title": {
+   "conflict": "暴跌四分之三",
+   "verdict": "交易所還能用嗎"
+  },
+  "segments": [
+   {
+    "verdict": "先跳過",
+    "tested": "親自查證",
+    "scene": "資產頁負68.74%",
+    "cost": "一萬顆蒸發1118美元",
+    "caveat": "便宜不等於風險變小"
+   },
+   {
+    "verdict": "先觀察",
+    "tested": "親自查證",
+    "scene": "AI平台新用途",
+    "cost": "獎勵2027/7/1歸零",
+    "caveat": "用途時程未公布"
+   },
+   {
+    "verdict": "先做",
+    "tested": "親自查證",
+    "scene": "小額提領測試",
+    "cost": "60秒核對公告比例30%",
+    "caveat": "今天正常不等於永遠"
+   }
+  ],
+  "negative_list": [
+   "不因便宜加碼",
+   "不全放單一交易所",
+   "不點假補償連結"
+  ],
+  "single_choice": {
+   "pick": "先做小額提領測試"
+  },
+  "quantified": "0.1988到0.05跌74.8%，一萬顆蒸發1118美元",
+  "inversion": "以前波動最小最穩的平台幣，機制一改跌得最兇"
+ }
+}
