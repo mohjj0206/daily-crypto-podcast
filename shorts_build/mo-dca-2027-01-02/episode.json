@@ -19,7 +19,11 @@
           "heading": "買了三種",
           "main": "BTC ETH SOL",
           "metric_text": "全部成交",
-          "quote": "「截圖為證」"
+          "quote": "「截圖為證」",
+          "countup_value": 3,
+          "countup_decimals": 0,
+          "countup_prefix": "共",
+          "countup_suffix": "種現貨"
         }
       },
       "sfx": "impact",
