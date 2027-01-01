@@ -68,7 +68,7 @@ FORMAL_MIN_SEC, FORMAL_MAX_SEC = 900, 1200
 DYNAMIC_MIN_RATIO = 0.70
 HOST_RATIO_RANGE = (0.04, 0.20)      # 正式集主持時長占比（目標約 10%）
 HOST_RATIO_WARN = (0.07, 0.15)
-EST_CHARS_PER_MIN = 360              # YunJhe 1.2x 實測（EP01：4793字/785秒≈366字/分，含段間停頓）
+EST_CHARS_PER_MIN = 310              # YunJhe 1.2x 實測校正：加盟集5610字/1100秒≈307字/分（數字多、停頓多）；舊360高估致18:20
 AZURE_VOICE = "zh-TW-YunJheNeural"
 AZURE_RATE_PERCENT = 20              # 1.2 倍速
 AZURE_MIN_REQUEST_GAP = 3.2          # Free F0 20 requests/60s 節流（repo media/tts.py 同值）
@@ -1361,13 +1361,27 @@ def make_thumbnail(ep, out_path: Path):
                 bg_img = frame
         except Exception:
             bg_img = None
-    if host_img and host_img.exists():
+    real_full = thumb.get("layout") == "real_scene_full_host_small"
+    if real_full and bg_img and bg_img.exists():
+        # 實景全幅底圖（販賣機實景明顯），主持小圖右下合成，不遮實景主體
+        bg0 = Image.open(bg_img).convert("RGB")
+        scale = max(W / bg0.width, H / bg0.height)
+        bg0 = bg0.resize((int(bg0.width * scale), int(bg0.height * scale)))
+        x0 = (bg0.width - W) // 2; y0 = (bg0.height - H) // 2
+        img = bg0.crop((x0, y0, x0 + W, y0 + H))
+        if host_img and host_img.exists():
+            hi = Image.open(host_img).convert("RGB")
+            hw = 360; hi = hi.resize((hw, int(hi.height * hw / hi.width)))
+            hi = hi.crop((0, 0, hw, min(hi.height, 300)))
+            img.paste(hi, (W - hw - 24, H - hi.height - 24))
+            ImageDraw.Draw(img).rectangle([W-hw-24, H-hi.height-24, W-24, H-24], outline=(255,210,0), width=6)
+    elif host_img and host_img.exists():
         img = Image.open(host_img).convert("RGB")
         img = img.resize((W, int(img.height * W / img.width)))
         img = img.crop((0, 0, W, H)) if img.height >= H else img.resize((W, H))
     else:
         img = Image.new("RGB", (W, H), (30, 40, 70))
-    if bg_img and bg_img.exists():
+    if not real_full and bg_img and bg_img.exists():
         bg = Image.open(bg_img).convert("RGB")
         bg = bg.resize((int(bg.width * H / bg.height), H))
         if bg.width > 760:
