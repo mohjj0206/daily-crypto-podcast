@@ -1,0 +1,1 @@
+[Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 1 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
