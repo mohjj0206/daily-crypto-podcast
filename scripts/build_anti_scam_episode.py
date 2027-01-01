@@ -142,8 +142,8 @@ def fetch_shots(ep):
             _w, _h, _ink = _ink_mask(im)
             if _ink:
                 _xs = [x for x, y in _ink]; _ys = [y for x, y in _ink]
-                boxes = [(max(0.01, min(_xs)/w - 0.03), max(0.01, min(_ys)/h - 0.03),
-                          min(0.99, max(_xs)/w + 0.03), min(0.99, max(_ys)/h + 0.03),
+                boxes = [(max(0.005, min(_xs)/w - 0.06), max(0.005, min(_ys)/h - 0.10),
+                          min(0.995, max(_xs)/w + 0.06), min(0.995, max(_ys)/h + 0.10),
                           "官方頁面內容")]
             else:
                 boxes = [(0.05, 0.05, 0.95, 0.95, "官方頁面")]
