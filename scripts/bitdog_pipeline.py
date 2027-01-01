@@ -1292,7 +1292,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
                 f"[b{ci}]scale=1280:720:force_original_aspect_ratio=decrease[fg{ci}];"
                 f"[bg{ci}][fg{ci}]overlay=(W-w)/2:(H-h)/2,fps=30,"
                 f"trim=duration={scaled:.3f},setpts=PTS-STARTPTS[cut{ci}]")
-        base_fc = ";".join(parts) + ";" + "".join(f"[cut{ci}]" for ci in range(len(cuts))) + f"concat=n={len(cuts)}:v=1:a=0[base]"
+        base_fc = ";".join(parts) + ";" + "".join(f"[cut{ci}]" for ci in range(len(cuts))) + f"concat=n={len(cuts)}:v=1:a=0,trim=duration={scene_dur:.3f},setpts=PTS-STARTPTS[base]"
         looped = False
         source_label = str(base) + f" subcuts={len(cuts)}"
     elif scene["type"] == "material_full":

@@ -2,27 +2,6 @@
  "version": 1,
  "entries": [
   {
-   "id": "coverr-iTIPDr6d1U",
-   "title": "Close-Up of Fresh Kiwifruit Selection at Supermarket",
-   "duration_s": 15.9,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "grocery-store",
-    "kiwi fruit",
-    "market",
-    "fresh produce",
-    "green crate",
-    "grocery store",
-    "supermarket"
-   ],
-   "source": "https://coverr.co/videos/fresh-kiwifruit-selection-at-market",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-fresh-kiwifruit-selection-at-market/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
    "id": "coverr-l8P9ttGlU2",
    "title": "Close-Up of Woman Picking Fresh Citrus at Market",
    "duration_s": 17.7,
@@ -86,69 +65,6 @@
    "use_count": 1
   },
   {
-   "id": "coverr-R6edqlTQJn",
-   "title": "Store attendant in clothing warehouse",
-   "duration_s": 16.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "warehouse",
-    "clothes",
-    "store attendant",
-    "worker",
-    "consultant",
-    "storage"
-   ],
-   "source": "https://coverr.co/videos/store-attendant-in-clothing-warehouse-r6edqltqjn",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-store-attendant-in-clothing-warehouse-463/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-bDq8DcJF9D",
-   "title": "Putting clothes in the warehouse",
-   "duration_s": 25.8,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "warehouse",
-    "lay out",
-    "clothes",
-    "shirt",
-    "packed",
-    "storage"
-   ],
-   "source": "https://coverr.co/videos/putting-clothes-in-the-warehouse-bdq8dcjf9d",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-putting-clothes-in-the-warehouse-4939/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-cAhoxXtpBZ",
-   "title": "Store assistant getting clothes from stock room",
-   "duration_s": 15.0,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "clothes",
-    "warehouse",
-    "store attendant",
-    "worker",
-    "consultant",
-    "storage"
-   ],
-   "source": "https://coverr.co/videos/store-assistant-getting-clothes-from-stock-room-cahoxxtpbz",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-store-assistant-getting-clothes-from-stock-room-7234/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
    "id": "coverr-yfx3brH85t",
    "title": "Store assistant wiping surfaces",
    "duration_s": 24.4,
@@ -166,90 +82,6 @@
    "source": "https://coverr.co/videos/store-assistant-wiping-surfaces-yfx3brh85t",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-store-assistant-wiping-surfaces-4476/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-zGx3nkkxkp",
-   "title": "Assistant helps customer put a jacket on",
-   "duration_s": 20.8,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "try on",
-    "jacket",
-    "customer",
-    "consultant",
-    "worker",
-    "store attendant"
-   ],
-   "source": "https://coverr.co/videos/assistant-helps-customer-put-a-jacket-on-zgx3nkkxkp",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-assistant-helps-customer-put-a-jacket-on-7230/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-GVkHFzlmHB",
-   "title": "Store assistant puts jacket on customer",
-   "duration_s": 33.8,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "try on",
-    "jacket",
-    "customer",
-    "retail",
-    "store attendant",
-    "worker"
-   ],
-   "source": "https://coverr.co/videos/store-assistant-puts-jacket-on-customer-gvkhfzlmhb",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-store-assistant-puts-jacket-on-customer-4731/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-IewlyvjcBo",
-   "title": "Cashier folding a jacket",
-   "duration_s": 17.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "packing",
-    "jacket",
-    "cash desk",
-    "cashier",
-    "retail",
-    "worker"
-   ],
-   "source": "https://coverr.co/videos/cashier-folding-a-jacket-iewlyvjcbo",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-cashier-folding-a-jacket-5513/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-BSBBA7eSWB",
-   "title": "Man buying a jacket",
-   "duration_s": 16.0,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "cashier",
-    "jacket",
-    "cash desk",
-    "retail",
-    "packing",
-    "clothes"
-   ],
-   "source": "https://coverr.co/videos/man-buying-a-jacket-bsbba7eswb",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-man-buying-a-jacket-7159/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -292,48 +124,6 @@
    "source": "https://coverr.co/videos/cashier-talking-on-the-phone-khbvfxnz4y",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-cashier-talking-on-the-phone-1404/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-4SWC5b79vN",
-   "title": "Store assistant adjusts jacket",
-   "duration_s": 25.1,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "jacket",
-    "clothes hanger",
-    "quilted",
-    "store attendant",
-    "worker",
-    "retail"
-   ],
-   "source": "https://coverr.co/videos/store-assistant-adjusts-jacket-4swc5b79vn",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-store-assistant-adjusts-jacket-290/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-4CT8468xlv",
-   "title": "Retail worker adjusts clothes",
-   "duration_s": 21.8,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "store attendant",
-    "garment",
-    "label",
-    "worker",
-    "duties",
-    "retail"
-   ],
-   "source": "https://coverr.co/videos/retail-worker-adjusts-clothes-4ct8468xlv",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-retail-worker-adjusts-clothes-5281/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -443,69 +233,6 @@
    "use_count": 1
   },
   {
-   "id": "coverr-snDxTJLLOc",
-   "title": "Clothes shopping",
-   "duration_s": 16.4,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "satisfaction",
-    "new dress",
-    "shopping",
-    "background",
-    "styling",
-    "slow motion"
-   ],
-   "source": "https://coverr.co/videos/clothes-shopping-sndxtjlloc",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-clothes-shopping-8976/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-FCLDvhkKQs",
-   "title": "Looking through a clothing rack",
-   "duration_s": 23.7,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "dress",
-    "fashion",
-    "shopping",
-    "shop",
-    "purchase",
-    "package"
-   ],
-   "source": "https://coverr.co/videos/looking-through-a-clothing-rack-fcldvhkkqs",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-looking-through-a-clothing-rack-1751/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-X9eurnZaSM",
-   "title": "Looking at orange clothes",
-   "duration_s": 14.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "販賣機/無人商店",
-    "store",
-    "dress",
-    "fashion",
-    "shopping",
-    "shop",
-    "shopping mall",
-    "purchase"
-   ],
-   "source": "https://coverr.co/videos/looking-at-orange-clothes-x9eurnzasm",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-looking-at-orange-clothes-8544/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
    "id": "coverr-6pOxW94PMG",
    "title": "Stop sign",
    "duration_s": 17.1,
@@ -523,6 +250,111 @@
    "source": "https://coverr.co/videos/stop-sign-6poxw94pmg",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-stop-sign-6724/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-QVRWfOnAH8",
+   "title": "Man entering a souvenir shop",
+   "duration_s": 18.2,
+   "dynamic": true,
+   "semantic_tags": [
+    "販賣機/無人商店",
+    "shop",
+    "buy",
+    "portugal",
+    "street",
+    "urban",
+    "people",
+    "entering"
+   ],
+   "source": "https://coverr.co/videos/man-entering-a-souvenir-shop-qvrwfonah8",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-man-entering-a-souvenir-shop-3262/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-WrJjE9A7iS",
+   "title": "Woman choosing a bottle of wine",
+   "duration_s": 50.1,
+   "dynamic": true,
+   "semantic_tags": [
+    "販賣機/無人商店",
+    "shop",
+    "wine",
+    "beverage",
+    "alcohol",
+    "grocery",
+    "choosing",
+    "people"
+   ],
+   "source": "https://coverr.co/videos/woman-choosing-a-bottle-of-wine-wrjje9a7is",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-woman-choosing-a-bottle-of-wine-2624/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-RiFbEKYt5g",
+   "title": "Wine selection",
+   "duration_s": 16.0,
+   "dynamic": true,
+   "semantic_tags": [
+    "販賣機/無人商店",
+    "shop",
+    "wine",
+    "beverage",
+    "alcohol",
+    "grocery",
+    "choosing",
+    "retail"
+   ],
+   "source": "https://coverr.co/videos/wine-selection-rifbekyt5g",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-wine-selection-1019/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-brUxFNElNT",
+   "title": "Picking up a bottle of wine",
+   "duration_s": 24.6,
+   "dynamic": true,
+   "semantic_tags": [
+    "販賣機/無人商店",
+    "shop",
+    "hands",
+    "pick",
+    "wine",
+    "beverage",
+    "alcohol",
+    "grocery"
+   ],
+   "source": "https://coverr.co/videos/picking-up-a-bottle-of-wine-bruxfnelnt",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-picking-up-a-bottle-of-wine-8530/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-Xu6V3B5G75",
+   "title": "Taking shoes out to a customer",
+   "duration_s": 19.8,
+   "dynamic": true,
+   "semantic_tags": [
+    "販賣機/無人商店",
+    "retail",
+    "warehouse",
+    "consultant",
+    "clothes",
+    "garment",
+    "box",
+    "shoes"
+   ],
+   "source": "https://coverr.co/videos/taking-shoes-out-to-a-customer-xu6v3b5g75",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-taking-shoes-out-to-a-customer-8197/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -842,6 +674,27 @@
    "use_count": 1
   },
   {
+   "id": "coverr-xiUbcsdoCt",
+   "title": "Conference seats",
+   "duration_s": 12.8,
+   "dynamic": true,
+   "semantic_tags": [
+    "加盟展/說明會/人群",
+    "conference",
+    "performance",
+    "row",
+    "lecture",
+    "report",
+    "knowledge",
+    "study"
+   ],
+   "source": "https://coverr.co/videos/conference-seats-xiubcsdoct",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-conference-seats-2895/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-roQGBNpIsp",
    "title": "Audience",
    "duration_s": 13.0,
@@ -880,6 +733,90 @@
    "source": "https://coverr.co/videos/conference-meeting-irc4ps2dko",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-conference-meeting-9389/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-BfEYeIMiL1",
+   "title": "Dinner party",
+   "duration_s": 15.6,
+   "dynamic": true,
+   "semantic_tags": [
+    "加盟展/說明會/人群",
+    "conference",
+    "office space",
+    "business",
+    "blurry",
+    "communication",
+    "work",
+    "office"
+   ],
+   "source": "https://coverr.co/videos/dinner-party-bfeyeimil1",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-dinner-party-7012/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-vaaAPXSJOM",
+   "title": "Relaxed working environment",
+   "duration_s": 14.9,
+   "dynamic": true,
+   "semantic_tags": [
+    "加盟展/說明會/人群",
+    "conference",
+    "chill",
+    "working space",
+    "office",
+    "office space",
+    "people",
+    "waiting"
+   ],
+   "source": "https://coverr.co/videos/relaxed-working-environment-vaaapxsjom",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-relaxed-working-environment-1807/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-pZm2kl1dD3",
+   "title": "Analyzing cryptocurrency trends",
+   "duration_s": 23.4,
+   "dynamic": true,
+   "semantic_tags": [
+    "加盟展/說明會/人群",
+    "business",
+    "screen",
+    "money",
+    "trade",
+    "information",
+    "bid",
+    "app"
+   ],
+   "source": "https://coverr.co/videos/analyzing-cryptocurrency-trends-pzm2kl1dd3",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-analyzing-cryptocurrency-trends-3453/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-F2uJ63i8Vu",
+   "title": "Cryptocurrency trade platform",
+   "duration_s": 27.3,
+   "dynamic": true,
+   "semantic_tags": [
+    "加盟展/說明會/人群",
+    "business",
+    "scrolling",
+    "screen",
+    "money",
+    "trade",
+    "information",
+    "bid"
+   ],
+   "source": "https://coverr.co/videos/cryptocurrency-trade-platform-f2uj63i8vu",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-cryptocurrency-trade-platform-5007/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -968,6 +905,48 @@
    "use_count": 1
   },
   {
+   "id": "coverr-UNRhLoDV91",
+   "title": "A man putting marijuana buds into a grinder",
+   "duration_s": 13.6,
+   "dynamic": true,
+   "semantic_tags": [
+    "簽約/合約文件",
+    "paper",
+    "hands",
+    "cigarette",
+    "joint",
+    "man",
+    "cannabis",
+    "people"
+   ],
+   "source": "https://coverr.co/videos/a-man-putting-marijuana-buds-into-a-grinder-unrhlodv91",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-a-man-putting-marijuana-buds-into-a-grinder-8232/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-V6D1CVWMKi",
+   "title": "A man rolling a paper filter for a marijuana joint",
+   "duration_s": 21.3,
+   "dynamic": true,
+   "semantic_tags": [
+    "簽約/合約文件",
+    "paper",
+    "hands",
+    "cigarette",
+    "joint",
+    "man",
+    "cannabis",
+    "people"
+   ],
+   "source": "https://coverr.co/videos/a-man-rolling-a-paper-filter-for-a-marijuana-joint-v6d1cvwmki",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-a-man-rolling-a-paper-filter-for-a-marijuana-joint-2975/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-p2NYqNmDfb",
    "title": "Woman Reviewing Bills and Budget on Tablet at Home",
    "duration_s": 12.8,
@@ -1027,90 +1006,6 @@
    "source": "https://coverr.co/videos/organizing-monthly-bills",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-organizing-monthly-bills/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-Gi7BYNkUIg",
-   "title": "Pile of British coins",
-   "duration_s": 13.6,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "treasure",
-    "money",
-    "heap",
-    "antiquarian",
-    "background",
-    "penny"
-   ],
-   "source": "https://coverr.co/videos/pile-of-british-coins-gi7bynkuig",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-british-coins-in-a-pile-5302/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-qTf9lwl5Ni",
-   "title": "Extreme close-up of coins falling",
-   "duration_s": 17.7,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "treasure",
-    "money",
-    "heap",
-    "antiquarian",
-    "penny",
-    "banking"
-   ],
-   "source": "https://coverr.co/videos/extreme-close-up-of-coins-falling-qtf9lwl5ni",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-close-up-of-coin-s-fall-1447/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-SUwxqtNGu9",
-   "title": "A heap of old coins illuminated by studio lighting",
-   "duration_s": 12.7,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "reais",
-    "treasure",
-    "money",
-    "real",
-    "antiquarian",
-    "background"
-   ],
-   "source": "https://coverr.co/videos/a-heap-of-old-coins-illuminated-by-studio-lighting-suwxqtngu9",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-money-illuminated-in-studio-lighting-9527/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-ZegvenqeRc",
-   "title": "A heap of old coins from different countries",
-   "duration_s": 19.0,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "reais",
-    "treasure",
-    "money",
-    "real",
-    "antiquarian",
-    "background"
-   ],
-   "source": "https://coverr.co/videos/a-heap-of-old-coins-from-different-countries-zegvenqerc",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-a-heap-of-old-coins-from-different-countries-9880/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -1241,48 +1136,6 @@
    "use_count": 1
   },
   {
-   "id": "coverr-bvAuEzCeBs",
-   "title": "Inserting coins",
-   "duration_s": 12.3,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "driving",
-    "money",
-    "drive",
-    "hands",
-    "auto",
-    "transportation"
-   ],
-   "source": "https://coverr.co/videos/inserting-coins-bvauezcebs",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-inserting-coins-4022/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-vewQz0Mlmp",
-   "title": "Woman putting coins in a jar",
-   "duration_s": 16.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "woman",
-    "counting",
-    "sad",
-    "senior",
-    "sadness",
-    "human"
-   ],
-   "source": "https://coverr.co/videos/woman-putting-coins-in-a-jar-vewqz0mlmp",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-woman-putting-coins-in-a-jar-4877/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
    "id": "coverr-xw1syz6nh8",
    "title": "Woman sorting out her bills",
    "duration_s": 61.5,
@@ -1304,27 +1157,6 @@
    "use_count": 1
   },
   {
-   "id": "coverr-rqAu4aAM9C",
-   "title": "Woman pouring coins out of a jar",
-   "duration_s": 18.1,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "woman",
-    "female",
-    "human",
-    "throwing",
-    "coins",
-    "jar"
-   ],
-   "source": "https://coverr.co/videos/woman-pouring-coins-out-of-a-jar-rqau4aam9c",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-woman-pouring-coins-out-of-a-jar-7250/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
    "id": "coverr-e7tw4gtksn",
    "title": "Woman counting her money",
    "duration_s": 35.0,
@@ -1342,48 +1174,6 @@
    "source": "https://coverr.co/videos/woman-counting-her-money-e7tw4gtksn",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-woman-counting-her-money-1976/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-XcKoyQ1sUc",
-   "title": "Woman putting coins in a jar",
-   "duration_s": 40.8,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "woman",
-    "female",
-    "human",
-    "throwing",
-    "drop",
-    "drops"
-   ],
-   "source": "https://coverr.co/videos/woman-putting-coins-in-a-jar-xckoyq1suc",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-woman-putting-coins-in-a-jar-4001/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-k05OD2IXbp",
-   "title": "Woman picking up coins to put in a jar",
-   "duration_s": 26.5,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "cash",
-    "woman",
-    "female",
-    "human",
-    "throwing",
-    "drop",
-    "drops"
-   ],
-   "source": "https://coverr.co/videos/woman-picking-up-coins-to-put-in-a-jar-k05od2ixbp",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-woman-picking-up-coins-to-put-in-a-jar-7786/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -1447,69 +1237,6 @@
    "source": "https://coverr.co/videos/a-man-shutting-down-his-pc-after-working-on-it-8vdp7ncvqz",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-a-man-shutting-down-his-pc-after-working-on-it-1076/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-MPC4m0FmDR",
-   "title": "A broker working with a candlestick chart",
-   "duration_s": 21.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "money",
-    "trader",
-    "stock market",
-    "cryptocurrency",
-    "business",
-    "bitcoin",
-    "exchange"
-   ],
-   "source": "https://coverr.co/videos/a-broker-working-with-a-candlestick-chart-mpc4m0fmdr",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-a-broker-working-with-a-candlestick-chart-7524/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-X6ypgqevPD",
-   "title": "A broker works with a cryptocurrency candlestick chart",
-   "duration_s": 14.6,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "money",
-    "trader",
-    "stock market",
-    "cryptocurrency",
-    "business",
-    "bitcoin",
-    "exchange"
-   ],
-   "source": "https://coverr.co/videos/a-broker-works-with-a-cryptocurrency-candlestick-chart-x6ypgqevpd",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-a-broker-works-with-a-cryptocurrency-candlestick-chart-9867/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-fFUdb7akh9",
-   "title": "A businessman working on a stock market trading platform",
-   "duration_s": 15.2,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "money",
-    "trader",
-    "stock market",
-    "cryptocurrency",
-    "business",
-    "bitcoin",
-    "exchange"
-   ],
-   "source": "https://coverr.co/videos/a-businessman-working-on-a-stock-market-trading-platform-ffudb7akh9",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-a-businessman-working-on-a-stock-market-trading-platform-4862/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -1703,6 +1430,27 @@
    "use_count": 1
   },
   {
+   "id": "coverr-4jE4sQmLr6",
+   "title": "UniCredit Tower",
+   "duration_s": 29.4,
+   "dynamic": true,
+   "semantic_tags": [
+    "數錢/貸款/銀行",
+    "bank",
+    "milan",
+    "italy",
+    "drone view",
+    "drone",
+    "overhead",
+    "city"
+   ],
+   "source": "https://coverr.co/videos/unicredit-tower-4je4sqmlr6",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-unicredit-tower-2371/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-E1cSkxqdrX",
    "title": "Marais District in Paris",
    "duration_s": 17.4,
@@ -1741,27 +1489,6 @@
    "source": "https://coverr.co/videos/calculating-expenses-with-technology",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-calculating-expenses-with-technology/1080p.mp4",
-   "last_used": "2027-01-01",
-   "use_count": 1
-  },
-  {
-   "id": "coverr-1UpDOrB4SH",
-   "title": "Falling coins",
-   "duration_s": 14.3,
-   "dynamic": true,
-   "semantic_tags": [
-    "數錢/貸款/銀行",
-    "coins",
-    "money",
-    "falling",
-    "currency",
-    "quarters",
-    "metallic",
-    "slow motion"
-   ],
-   "source": "https://coverr.co/videos/falling-coins-1updorb4sh",
-   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-falling-coins-6164/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -1871,6 +1598,48 @@
    "use_count": 1
   },
   {
+   "id": "coverr-21y0qvD9pf",
+   "title": "Damaged cars in the scrapyard",
+   "duration_s": 20.1,
+   "dynamic": true,
+   "semantic_tags": [
+    "科技廠/工廠",
+    "machine",
+    "scrapyard",
+    "car recycling",
+    "auto",
+    "junk",
+    "obsolete",
+    "zoom virtual background"
+   ],
+   "source": "https://coverr.co/videos/damaged-cars-in-the-scrapyard-21y0qvd9pf",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-damaged-cars-in-the-scrapyard-2543/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-WibJPAjjpW",
+   "title": "A broken car fan spinning in the wind",
+   "duration_s": 15.0,
+   "dynamic": true,
+   "semantic_tags": [
+    "科技廠/工廠",
+    "machine",
+    "scrapyard",
+    "car recycling",
+    "auto",
+    "sunset",
+    "junk",
+    "obsolete"
+   ],
+   "source": "https://coverr.co/videos/a-broken-car-fan-spinning-in-the-wind-wibjpajjpw",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-a-broken-car-fan-spinning-in-the-wind-9802/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-kUReCZ1oSp",
    "title": "Hospital entrance in Paris",
    "duration_s": 19.6,
@@ -1976,44 +1745,65 @@
    "use_count": 1
   },
   {
-   "id": "coverr-oq9ymOhe5e",
-   "title": "Centelles train station",
-   "duration_s": 21.2,
+   "id": "coverr-hwTtqVN3C8",
+   "title": "Metro station in Paris",
+   "duration_s": 43.4,
    "dynamic": true,
    "semantic_tags": [
     "醫院/大學/車站人流",
     "railway-station",
-    "train station",
     "empty",
-    "centelles",
-    "spain",
-    "train",
-    "railway station"
+    "metro",
+    "railway station",
+    "paris",
+    "france",
+    "city"
    ],
-   "source": "https://coverr.co/videos/centelles-train-station-oq9ymohe5e",
+   "source": "https://coverr.co/videos/metro-station-in-paris-hwttqvn3c8",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-centelles-train-station-4227/1080p.mp4",
+   "url": "https://cdn.coverr.co/videos/coverr-metro-station-in-paris-9488/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
   {
-   "id": "coverr-v0MTyQrsHF",
-   "title": "Train tracks",
-   "duration_s": 22.8,
+   "id": "coverr-s1odLzX8vY",
+   "title": "Empty avenue",
+   "duration_s": 18.6,
    "dynamic": true,
    "semantic_tags": [
     "醫院/大學/車站人流",
     "railway-station",
     "empty",
-    "spanish",
-    "train station",
-    "train",
-    "railway",
-    "railway station"
+    "street",
+    "road",
+    "lanes",
+    "sunset",
+    "sun rays"
    ],
-   "source": "https://coverr.co/videos/train-tracks-v0mtyqrshf",
+   "source": "https://coverr.co/videos/empty-avenue-s1odlzx8vy",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
-   "url": "https://cdn.coverr.co/videos/coverr-train-tracks-3223/1080p.mp4",
+   "url": "https://cdn.coverr.co/videos/coverr-empty-avenue-1361/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-ZMBE0N5TYa",
+   "title": "Empty roads in Buenos Aires, Argentina",
+   "duration_s": 24.5,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "railway-station",
+    "empty",
+    "roads",
+    "trains",
+    "railway station",
+    "transportation",
+    "public transport"
+   ],
+   "source": "https://coverr.co/videos/empty-roads-in-buenos-aires-argentina-zmbe0n5tya",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-empty-roads-in-buenos-aires-argentina-5109/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -2060,6 +1850,132 @@
    "use_count": 1
   },
   {
+   "id": "coverr-ioYbI0Rp5Z",
+   "title": "Waiting for the subway in NYC",
+   "duration_s": 12.5,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "railway-station",
+    "subway",
+    "train",
+    "new york",
+    "nyc",
+    "united states",
+    "usa"
+   ],
+   "source": "https://coverr.co/videos/waiting-for-the-subway-in-nyc-ioybi0rp5z",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-waiting-for-the-subway-in-nyc-6515/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-rKG56mSMsh",
+   "title": "New York City station",
+   "duration_s": 24.9,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "railway-station",
+    "subway",
+    "train",
+    "new york",
+    "nyc",
+    "united states",
+    "usa"
+   ],
+   "source": "https://coverr.co/videos/new-york-city-station-rkg56msmsh",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-new-york-city-station-1228/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-zRiDMlispc",
+   "title": "Subway arriving in NYC",
+   "duration_s": 16.6,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "railway-station",
+    "subway",
+    "train",
+    "new york",
+    "nyc",
+    "united states",
+    "usa"
+   ],
+   "source": "https://coverr.co/videos/subway-arriving-in-nyc-zridmlispc",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-subway-arriving-in-nyc-4114/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-rDTm6KRfIn",
+   "title": "Subway sign",
+   "duration_s": 13.6,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "railway-station",
+    "signboard",
+    "inscription",
+    "poster",
+    "placard",
+    "subway",
+    "terminal"
+   ],
+   "source": "https://coverr.co/videos/subway-sign-rdtm6krfin",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-subway-sign-281/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-O7AUt5Bnl2",
+   "title": "A young man opens a door and walks out of the subway",
+   "duration_s": 22.1,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "subway",
+    "man",
+    "urban",
+    "outside",
+    "people",
+    "tube",
+    "city life"
+   ],
+   "source": "https://coverr.co/videos/a-young-man-opens-a-door-and-walks-out-of-the-subway-o7aut5bnl2",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-a-young-man-opens-a-door-and-walks-out-of-the-subway-130/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-OWJGktWzcH",
+   "title": "Leaving Cortlandt Street Station",
+   "duration_s": 25.0,
+   "dynamic": true,
+   "semantic_tags": [
+    "醫院/大學/車站人流",
+    "subway",
+    "sun",
+    "sun rays",
+    "outdoor",
+    "outside",
+    "new york",
+    "nyc"
+   ],
+   "source": "https://coverr.co/videos/leaving-cortlandt-street-station-owjgktwzch",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-leaving-cortlandt-street-station-1985/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-Va225Ptuxm",
    "title": "Moving subway",
    "duration_s": 13.6,
@@ -2077,6 +1993,27 @@
    "source": "https://coverr.co/videos/moving-subway-va225ptuxm",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-moving-subway-3744/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-xYN3Mm70HS",
+   "title": "Taking photos of orchids",
+   "duration_s": 17.5,
+   "dynamic": true,
+   "semantic_tags": [
+    "補貨/倉庫/物流",
+    "warehouse",
+    "orchid",
+    "make photo",
+    "flowerpot",
+    "man",
+    "male",
+    "hands"
+   ],
+   "source": "https://coverr.co/videos/taking-photos-of-orchids-xyn3mm70hs",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-taking-photos-of-orchids-3595/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
@@ -2207,6 +2144,48 @@
    "use_count": 1
   },
   {
+   "id": "coverr-Z1rjBw0yK6",
+   "title": "A man walking in Spain",
+   "duration_s": 20.8,
+   "dynamic": true,
+   "semantic_tags": [
+    "空店面/關門",
+    "empty-city",
+    "empty",
+    "street",
+    "empty street",
+    "empty city",
+    "big",
+    "spanish"
+   ],
+   "source": "https://coverr.co/videos/a-man-walking-in-spain-z1rjbw0yk6",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-a-man-walking-in-spain-5670/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-fnqrcmrpeU",
+   "title": "Woman walking up a street",
+   "duration_s": 12.5,
+   "dynamic": true,
+   "semantic_tags": [
+    "空店面/關門",
+    "empty-city",
+    "woman",
+    "girl",
+    "up",
+    "empty",
+    "street",
+    "building"
+   ],
+   "source": "https://coverr.co/videos/woman-walking-up-a-street-fnqrcmrpeu",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-woman-walking-up-a-street-2750/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
    "id": "coverr-nojvsP2t9b",
    "title": "A girl using a calculator while sitting at her desk",
    "duration_s": 17.5,
@@ -2224,6 +2203,27 @@
    "source": "https://coverr.co/videos/a-girl-using-a-calculator-while-sitting-at-her-desk-nojvsp2t9b",
    "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
    "url": "https://cdn.coverr.co/videos/coverr-a-girl-using-a-calculator-while-sitting-at-her-desk-553/1080p.mp4",
+   "last_used": "2027-01-01",
+   "use_count": 1
+  },
+  {
+   "id": "coverr-FDeENMPsi1",
+   "title": "Old man drawing in a notebook",
+   "duration_s": 20.1,
+   "dynamic": true,
+   "semantic_tags": [
+    "計算機/帳本",
+    "notebook",
+    "people",
+    "hobby",
+    "rest",
+    "paint",
+    "senior",
+    "art"
+   ],
+   "source": "https://coverr.co/videos/old-man-drawing-in-a-notebook-fdeenmpsi1",
+   "license": "Coverr License (free, commercial, no attribution; isPremium=false)",
+   "url": "https://cdn.coverr.co/videos/coverr-old-man-drawing-in-a-notebook-7324/1080p.mp4",
    "last_used": "2027-01-01",
    "use_count": 1
   },
