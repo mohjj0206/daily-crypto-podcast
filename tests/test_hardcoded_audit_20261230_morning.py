@@ -14,9 +14,15 @@ import copy
 import pytest
 
 
+_VISUALS = ["paradox_split", "doubt_card", "etf_bars", "risks_panel",
+            "alpenglow_speed"]
+
+
 def _beat(i, tts, display=None, panel=None):
+    # 2027-01-01 下午面板分布閘門（單一 visual >40% 擋）後，
+    # fixture 依幕號輪替面板，不再全集 doubt_card 洗版。
     return {"id": f"s{i}", "speaker": "cat", "framing": "dual",
-            "emotion": "serious", "visual": "doubt_card",
+            "emotion": "serious", "visual": _VISUALS[i % len(_VISUALS)],
             "display": display if display is not None else tts,
             "tts": tts, "panel": panel or {}}
 
