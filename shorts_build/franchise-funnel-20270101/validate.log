@@ -1,12 +1,14 @@
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1525, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 1429, in main
-    ep = load_episode(args.episode, production=True)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 585, in load_episode
-    return validate_episode(ep, production=production)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/video_engine_v2/build_shorts_grok.py", line 570, in validate_episode
-    raise ValueError(
-ValueError: beat s3 display 字幕逐字覆蓋旁白 0.41 < 0.7：重點句濃縮字幕不得取代全程旁白字幕（Mo 2026-12-25）；display 改逐字（數字可寫阿拉伯數字）或拆短 beat
+{
+  "episode_ok": true,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30,
+  "beats": 6,
+  "visuals": [
+    "etf_bars",
+    "doubt_card",
+    "paradox_split",
+    "risks_panel",
+    "doubt_card",
+    "cta_ep02"
+  ]
+}
