@@ -181,6 +181,7 @@ def normalize_scene(raw, ep_dir):
         "credit": mat.get("credit") or raw.get("credit") or "",
         "start": float(mat.get("start", raw.get("start", 0)) or 0),
         "allow_loop": bool(mat.get("allow_loop", raw.get("allow_loop", False))),
+        "subcuts": mat.get("subcuts") or raw.get("subcuts") or [],
         "flame": raw.get("flame"),
         "claim": raw.get("claim", ""),
         "chunks": [
@@ -722,6 +723,16 @@ def validate(ep, check_files=True):
         if check_files and not desc_path.exists():
             errors.append(f"publish.description_file 不存在：{desc_path}")
 
+    if ep.get("material_pool_evidence"):
+        try:
+            try:
+                from scripts.material_pool import material_pool_reasons
+            except ImportError:
+                from material_pool import material_pool_reasons
+            for r in material_pool_reasons(ep["material_pool_evidence"]):
+                errors.append("素材池閘門：" + r)
+        except ImportError:
+            errors.append("素材池閘門無法載入 material_pool，擋渲染")
     stats = {
         "scenes": len(scenes), "host_scenes": types.count("host_full"),
         "material_scenes": len(mat), "dynamic_scenes": len(dyn),
@@ -1223,6 +1234,8 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
     display_windows = build_display_windows(windows, scene["flame"])
     assert any(w["subtitle"] for w in display_windows), f"幕{idx} 無字幕窗"
     credit = scene["credit"] if scene["type"] != "host_full" else ""
+    _n_base = len(scene.get("subcuts") or []) if scene["type"] == "material_full" and scene.get("subcuts") else 1
+    _audio_idx = _n_base
     ov_inputs, ov_filters, overlay_ops, overlay_records = [], [], [], []
     for wi, win in enumerate(display_windows):
         base_ov = seg_dir / f"s{idx:03d}_ov{wi}_base.png"
@@ -1230,7 +1243,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         make_base_overlay(base_ov, credit, win["flame"], logo_image)
         make_subtitle_overlay(sub_ov, win["subtitle"])
         for layer, ov in (("base", base_ov), ("subtitle", sub_ov)):
-            input_idx = 2 + len(overlay_ops)
+            input_idx = _audio_idx + 1 + len(overlay_ops)
             ov_inputs += ["-loop", "1", "-framerate", "30", "-i", str(ov)]
             ov_filters.append(f"[{input_idx}:v]format=rgba[ov{len(overlay_ops)}]")
             overlay_ops.append({"window": wi, "layer": layer,
@@ -1260,12 +1273,33 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         base_fc = "[0:v]scale=1280:720,fps=30[base]"
         looped = dur_of(base) < scene_dur
         source_label = f"host:{scene['host']} ({base.name})"
+    elif scene["type"] == "material_full" and scene.get("subcuts"):
+        base = fetch_material(scene, work / "downloads")
+        clip_dur = dur_of(base)
+        cuts = scene["subcuts"]
+        total_cut = sum(float(c["duration_s"]) for c in cuts) or scene_dur
+        base_in, parts = [], []
+        for ci, c in enumerate(cuts):
+            scaled = scene_dur * float(c["duration_s"]) / total_cut
+            start = float(c["start_s"])
+            if start + scaled > clip_dur + 0.05:
+                raise RuntimeError(f"幕{idx} 短切視窗超出素材長度：{start}+{scaled:.2f}>{clip_dur}")
+            base_in += ["-ss", f"{start:.3f}", "-t", f"{scaled:.3f}", "-i", str(base)]
+            parts.append(
+                f"[{ci}:v]split[a{ci}][b{ci}];"
+                f"[a{ci}]scale=320:180:force_original_aspect_ratio=increase,crop=320:180,"
+                f"gblur=sigma=12,scale=1280:720[bg{ci}];"
+                f"[b{ci}]scale=1280:720:force_original_aspect_ratio=decrease[fg{ci}];"
+                f"[bg{ci}][fg{ci}]overlay=(W-w)/2:(H-h)/2,fps=30,"
+                f"trim=duration={scaled:.3f},setpts=PTS-STARTPTS[cut{ci}]")
+        base_fc = ";".join(parts) + ";" + "".join(f"[cut{ci}]" for ci in range(len(cuts))) + f"concat=n={len(cuts)}:v=1:a=0[base]"
+        looped = False
+        source_label = str(base) + f" subcuts={len(cuts)}"
     elif scene["type"] == "material_full":
         base = fetch_material(scene, work / "downloads")
         clip_dur = dur_of(base)
         looped = clip_dur - scene["start"] < scene_dur
         base_in = ["-ss", str(scene["start"]), "-stream_loop", "-1", "-i", str(base)]
-        # 全幅 cover；竪屏兩側同素材模糊填充（原片做法）
         base_fc = ("[0:v]split[a][b];"
                    "[a]scale=320:180:force_original_aspect_ratio=increase,crop=320:180,"
                    "gblur=sigma=12,scale=1280:720[bg];"
@@ -1286,7 +1320,7 @@ def render_scene(idx, scene, ep, tts: TTSEngine, work: Path):
         f",tpad=stop_mode=clone:stop_duration=1,"
         f"trim=duration={scene_dur:.3f},setpts=PTS-STARTPTS[base]")
     fc = base_fc + ";" + ";".join(ov_filters) + ";"
-    fc += f"[1:a]apad,atrim=0:{scene_dur:.3f},asetpts=PTS-STARTPTS[aout];"
+    fc += f"[{_audio_idx}:a]apad,atrim=0:{scene_dur:.3f},asetpts=PTS-STARTPTS[aout];"
     chain = "[base]"
     for oi, op in enumerate(overlay_ops):
         out_lbl = f"[v{oi}]" if oi < len(overlay_ops) - 1 else "[v]"
@@ -1318,6 +1352,11 @@ def make_thumbnail(ep, out_path: Path):
     thumb = ep.get("thumbnail") or {}
     host_img = resolve(ep["_dir"], thumb.get("host_image")) if thumb.get("host_image") else None
     bg_img = resolve(ep["_dir"], thumb.get("background_image")) if thumb.get("background_image") else None
+    if (not bg_img or not bg_img.exists()) and thumb.get("background_image_url"):
+        try:
+            bg_img = fetch_material({"material_path": None, "material_url": thumb["background_image_url"]}, out_path.parent / "downloads")
+        except Exception:
+            bg_img = None
     if host_img and host_img.exists():
         img = Image.open(host_img).convert("RGB")
         img = img.resize((W, int(img.height * W / img.width)))
