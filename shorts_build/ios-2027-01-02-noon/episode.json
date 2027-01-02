@@ -20,10 +20,10 @@
           "main": "d0wnp0ur鎖定",
           "metric_text": "不用下載",
           "quote": "「舊版本裝置」",
-          "countup_value": 27,
-          "countup_decimals": 1,
-          "countup_prefix": "iOS ",
-          "countup_suffix": "起受影響"
+          "countup_value": 45,
+          "countup_decimals": 0,
+          "countup_prefix": "凌晨0:",
+          "countup_suffix": "警告"
         }
       },
       "sfx": "impact",
