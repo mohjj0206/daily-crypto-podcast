@@ -99,7 +99,8 @@ def _chart_spec(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     series = [row for row in spec.get("series") or []
               if not is_meaningless_label(row.get("label"))]
     minimum = 1 if spec.get("chart_type") in (
-        "index_gauge", "price_change") or spec.get("single_beat") else 2
+        "index_gauge", "price_change") or spec.get("single_beat") else (
+        3 if spec.get("chart_type") == "line_trend" else 2)
     if len(series) < minimum:
         return None
     spec = dict(spec)
@@ -187,6 +188,85 @@ def _index_spec(n: SemanticNumber, source_note: str) -> dict:
             "source_note": source_note}
 
 
+_PERIOD_SORT_RE = re.compile(r"^\d{4}-\d{2}(?:-\d{2})?$")
+
+
+def _line_trend_spec(segment: dict, source_note: str) -> dict | None:
+    """explicit facts 同主體/單位/種類 >=3 期 -> line_trend（技巧75-81）。
+
+    2027-01-02 早上審計：charts._draw_line_trend 富折線（逐段畫/
+    事件/zoom/delta）與 presentation trend 池都存在，但 planner
+    從不產 line_trend、也不設 is_trend/time_label，生產路徑永遠
+    選不到、畫不出來。改由結構化 facts（查證值，不從文案正則
+    撈）組雙相容 spec：series 列供 presentation 輪替（label=
+    期別、time_label、value、display），points 供 charts 富折線。
+    來源 unknown/缺、期別不可排序、不足 3 期一律不組（降級照常
+    出片，不編造走勢）。
+    """
+    facts = segment.get("facts") or []
+    groups: dict[tuple, dict[str, dict]] = {}
+    for f in facts:
+        if not isinstance(f, dict):
+            continue
+        entity = str(f.get("entity") or "").strip()
+        period = str(f.get("period") or "").strip()
+        source = str(f.get("source") or "").strip()
+        if not entity or entity == "unknown" or not source \
+                or source == "unknown" \
+                or not _PERIOD_SORT_RE.match(period):
+            continue
+        try:
+            value = float(f.get("value"))
+        except (TypeError, ValueError):
+            continue
+        sign = f.get("sign")
+        if sign in (-1, "-") and value > 0:
+            value = -value
+        key = (entity, str(f.get("unit") or "").strip(),
+               str(f.get("kind") or "").strip())
+        groups.setdefault(key, {})[period] = {
+            "value": value, "source": source}
+    best = None
+    for (entity, unit, kind), by_period in groups.items():
+        if len(by_period) < 3:
+            continue
+        if best is None or len(by_period) > len(best[3]):
+            best = (entity, unit, kind, by_period)
+    if best is None:
+        return None
+    entity, unit, kind, by_period = best
+    periods = sorted(by_period)[-12:]
+    points = [{"label": per, "value": by_period[per]["value"]}
+              for per in periods]
+    series = [{"label": per, "time_label": per,
+               "value": by_period[per]["value"],
+               "display": f"{by_period[per]['value']:g}{unit}",
+               "highlight": i == len(periods) - 1}
+              for i, per in enumerate(periods)]
+    events = []
+    for ev in segment.get("chart_events") or []:
+        if not isinstance(ev, dict):
+            continue
+        try:
+            idx = int(ev.get("point_index"))
+        except (TypeError, ValueError):
+            continue
+        label = str(ev.get("label_zh") or "").strip()
+        if label and 0 <= idx < len(points) and len(events) < 4:
+            events.append({"point_index": idx, "label_zh": label})
+    src = by_period[periods[-1]]["source"]
+    return {"chart_type": "line_trend", "is_trend": True,
+            "title_zh": f"{entity}走勢",
+            "series": series, "points": points,
+            "label_zh": entity, "y_unit": unit,
+            "baseline_zero": False,
+            "baseline_truncated_labelled": True,
+            "events": events,
+            "delta": {"from_index": 0, "to_index": len(points) - 1},
+            "source_note": (src if src.startswith(("來源", "幣圈報報"))
+                            else f"來源：{src}")}
+
+
 def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None:
     """由語意數字組 chart_spec；組不出來回 None（降級，不編數字）。
 
@@ -200,6 +280,9 @@ def _chart_spec_raw(numbers: list[SemanticNumber], segment: dict) -> dict | None
                   if n.kind == KIND_INDEX and _gauge_eligible(n)]
     if index_nums and _index_is_lead(numbers, segment):
         return _index_spec(index_nums[0], source_note)
+    trend = _line_trend_spec(segment, source_note)
+    if trend is not None:
+        return trend
     groups = _comparable_groups(numbers)
     prices = [n for n in numbers if n.kind in (KIND_PRICE_USD, KIND_DATE_PRICE)]
     percents = [n for n in numbers
