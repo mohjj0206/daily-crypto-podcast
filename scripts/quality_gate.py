@@ -45,6 +45,10 @@ progress_bar＝無意義進度條/假比例條（Mo 2027-01-02，Hub §26 L64）
 進度條只准真比例（分子+分母/百分比+單位+來源，填滿驗算一致）；
 計數/步驟/層數禁用進度條，單值禁柱圖、無共同尺度禁比長短。
 宣告 checks.progress_bar/bar_chart 必附 progress_bar_evidence 複驗。
+material_label＝素材標示四分法（Mo 2027-01-02，Hub §29 技巧88）：
+Credit出處/示意影片圖片/AI示意影片/證據截圖意義不同不得互換，
+AI與示意素材不得當真實證據宣稱。宣告 checks.material_label
+必附 material_label_evidence 逐幕複驗。
 budget_test＝預算實測/生成指令技巧（Mo 2027-01-01 18:25，Hub §24，
 學 KdjZRGIBYyA，技巧68-74）：教學解說線下一支起必附
 budget_test_evidence；不列 REQUIRED_CHECKS 避免干擾製作中
@@ -186,6 +190,18 @@ def quality_gate_reasons(evidence):
             from progress_bar_gate import progress_bar_reasons
         reasons.extend(progress_bar_reasons(
             evidence.get("progress_bar_evidence"),
+            line=str(evidence.get("line") or "")))
+    # 素材標示四分法（Hub §29 技巧88）：宣告卻沒附證據不得繞過
+    if checks.get("material_label") is True and \
+            "material_label_evidence" not in evidence:
+        reasons.append("宣告素材標示檢查但缺 material_label_evidence（§29）")
+    if "material_label_evidence" in evidence:
+        try:
+            from scripts.material_label_gate import material_label_reasons
+        except ImportError:
+            from material_label_gate import material_label_reasons
+        reasons.extend(material_label_reasons(
+            evidence.get("material_label_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
