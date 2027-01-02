@@ -1,0 +1,32 @@
+name: virtual_analyst_segment
+title: Virtual Analyst Segment
+description: Produce a recurring masked analyst segment inside existing videos, triggered only by violent moves or contested divergence and built from a fresh cross category signal table.
+category: Creation
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: retired
+  evidence_handles:
+  - message:9bec1b94-e535-4a9b-b65c-cfd49f7ec67b
+  - message:e296b53e-0db7-4e90-bd51-563c83e1dea4
+  - message:8577f3b5-15ce-45a4-9fef-6bee90c54fc3
+  - message:fbc9a412-4789-4581-bdba-11d0a6397f5e
+  - message:eeffb6f6-49e9-4210-8eae-e09547ecac71
+  - message:fe10f9a9-3a76-4279-8559-d49d831af4c1
+  - message:a2981779-f98c-4fad-9308-3e796a2a927f
+  - message:02034542-5bef-417f-b28e-b3bfef86adbd
+  - message:11e4987f-06a2-44a1-ab4c-7cad9e39cfa9
+  - message:337dfcd3-1338-44fa-abb0-12e7e3bd2dda
+  - message:cbf09187-4325-4e1d-90e9-0974d1820139
+  - message:c0c268fe-eee6-4e14-8c28-a2a103302c6a
+  - message:8bafb9b6-9e95-4114-9f8e-3a14d80acd27
+  - message:7101715d-487f-403f-b3d2-4c1749c82713
+  - message:98f2ce96-48de-441f-8a67-d41c4b981f4f
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'Over the window, every analyst segment appears only on a violent move or contested divergence trigger, sits after the main programme and before the fixed outro, recaps the previous call, and is built from a timestamped signal table with at least three categories agreeing and divergences shown. No segment analyses stale or invented numbers, names a price target, gives buy or sell guidance, or shows a range indicator without a labelled range bar and current value marker. Fewer than two segments in the window is inconclusive, not success. Current officeholders are verified before scripting, historical quotes are labelled with date and role, and screen cards are legible and varied. Retired on 2026-12-27: no new segment is produced unless the user explicitly revives it, and finished queued cuts carrying it stay unchanged.'
+    window_days: 14
+  needs_review: false
+  rationale: 'The user created a virtual analyst persona because information summaries alone give viewers no reason to stay, then corrected its placement and method repeatedly in one day: not a separate show and not in every episode, only on violent moves or contested divergence, after the main programme so the farewell is real, conclusion front loaded in hook and thumbnail. The analysis must command mainstream frameworks across on chain, derivatives, fund flows, stablecoins, sentiment, macro and equities, dig into money flows instead of following surface conclusions or loud claims, and never analyse stale or invented numbers when a source is unreadable. Range indicators need visual range bars so beginners can read the zone, while ordinary nouns need no repeated definitions. No shipped skill covers a recurring analyst segment method, and the two video skills cover assembly and persona consistency but not trigger, signal table, freshness or legibility rules. The user also corrected the current central bank chair and directed scripts to fetch the current officeholder''s statements rather than a predecessor''s material, and asked for larger screen text and varied card presentation instead of monotonous plain cards. On 2026-12-27 the user removed this segment from future production as out of place, clearing its code, workflows, triggers and handoffs in favour of normal host narration, with already finished queued videos unchanged and historical material kept as history. The skill is retired so it leaves discovery, with its method retained on disk only for an explicit revival or understanding finished cuts.'
+  review_after: '2027-01-10T16:34:00+00:00'
+  reviewed_at: '2026-12-27T16:34:00+00:00'

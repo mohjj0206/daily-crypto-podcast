@@ -93,6 +93,7 @@
 ### 4.2 GitHub 執行
 - 只有喵懂幣圈可以不用上 GitHub；其餘所有影片製作一律 GitHub Actions 執行，程式化、可重現，降低對小MO 臨場判斷依賴，保留 fallback（如 Gemini/OpenRouter）讓沒有小MO 時也能製作。
 - 本機只做開發、小樣、驗收，不長期本機組裝正式成片（喵懂幣圈除外）。
+- **全部上 GitHub（Mo 2027-01-02，§31）**：技能/技巧/素材帳本/規則不得只留本機；本機只是鏡像，GitHub repo 為唯一真相來源，Actions 製作讀同一份。
 - GROK BOT 技巧移植：逐檔比對、只移植技巧、不覆蓋我方適配版；複製 GROK 版型參數邏輯優先於自學發明。小MO 無法對 GROK BOT 下指令，Mo 不重新與 GROK 磨合；GROK 片進來小MO 先看合不合頻道靈魂架構，不合小MO 處理不丟給 Mo 調。
 
 ### 4.3 素材原則
@@ -102,6 +103,7 @@
 - 一句旁白對一幅全幅畫面；素材不得墊在簡報後面、不得無關片段循環；文字不遮臉/主體。
 - 視覺主體多樣性程式化：任一主體 ≤25%、相鄰不重複；比特幣金幣圖只在旁白講比特幣本身時用，其他用交易/加密概念素材。
 - 資訊卡每個數字必須標明意義（誰的、期間、進出、總量/部分），看不懂的裸數字不上卡。
+- B-roll 選材一律走獨立 skill（§30 技巧96-110、`docs/custom-skills/broll-precision/SKILL.md`、`scripts/broll_skill.py`）：輸入旁白關鍵字、輸出精確相關片段，builder 宣告 `broll_evidence` 即時複驗（§31），不得臨場亂湊。
 
 ### 4.4 主播動畫庫
 - 先產生風格一模一樣的動畫素材入庫定版，逐幀驗收長相/麥克風/耳機/衣服/紋路一致、靈活有神、不換貓不換臉、不忽隱忽現；製片依情境情緒從庫挑選，禁止製片當下即時生成主播動畫；缺情境先補庫驗收再組裝；不合格素材不准做影片。
@@ -406,7 +408,7 @@
 ### I. 素材（42–48）
 42. **動態素材 ≥70%**：素材鏡頭以真動態影片為主，靜態 ≤30% 且只准文件／截圖／照片證據幕；禁靜態圖緩慢推近假裝動態。
 43. **同片素材不重複**：同一影片相同素材不用兩次以上，證據列來源；近 3 支笑話／視覺／音效近重複擋下。
-44. **素材對位旁白**：一句一畫面，B-roll 逐幕對應該幕主題／物件／情緒並宣告具體 broll_query，禁泛用關鍵詞全片輪播湊數。
+44. **素材對位旁白**：一句一畫面，B-roll 逐幕對應該幕主題／物件／情緒並宣告具體 broll_query，禁泛用關鍵詞全片輪播湊數；走 B-roll skill 四維評分（§30-96/104、§31 builder 宣告）。
 45. **素材先備齊再渲染**：全部素材就緒才渲染；自有素材庫優先經帳本挑選（14 天冷卻、未回寫擋交付），外找標來源授權。
 46. **長片段素材池**：長片段 ≥12 秒、動態、標籤 ≥2、來源授權齊；每幕 2–3 子切、平均 ≤4 秒一 cut、不重複窗（§23，附 material_pool_evidence 複驗）。
 47. **真截圖證據**：防詐 ≥3 張不同真截圖；證據幕真截圖大而緊裁、等比鎖定、可辨識。
@@ -508,3 +510,12 @@
 - 109 收集標籤廣泛化：入庫tags=broad_tags（Pixabay原始tags＋四維canonical中文＋LEXICON英文＋日文＋editorial group詞），`media/asset_tags.derive_tags`再展開tags_en/tags_zh/keywords_zh；record["broll"]存score/parts/coverage/subjects/actions/emotions/contexts/semantic_tags/search_keywords{zh,en,ja}/query_dims。標籤廣供日後中文旁白命中，但評分守104：泛用詞不計分、主體0命中封頂2、query詞不硬塞成素材事實（素材標籤以hit tags為準）。
 - 110 收集評分與製片評分分工：收集端broll_score是query對hit的入池品質分（記錄＋排序加權，不取代hit relevance/CLIP硬閘門）；製片端仍以旁白句對素材四維標籤算96分、>=3才用。收集summary與pixabay_collector_last_run.json須含broll_skill欄位，無此欄位視為未結合Hub流程。
 閘門：`scripts/broll_gate.py`（relevance_score/pick_broll_candidates接material_pool帳本/broll_reasons），quality_gate宣告checks.broll必附broll_evidence逐切複驗，不過擋公開；不列REQUIRED_CHECKS避免干擾已排程預製片，新製作全線（週報/底部/防詐/喵懂/好書/比特汪/名人/Shorts）下一支起必附。誠實邊界：material_pool帳本entries與加密media library是兩套池，Pixabay收集入media library（Releases vault），製片挑選須讀該庫tags_zh/broll欄位；builder未宣告broll時靠逐幕證據清單人眼補位，宣告義務已寫進declare_broll（107），各builder下一支起呼叫。
+
+## §31 全部上 GitHub 並應用於影片（Mo 2027-01-02 明令）
+背景：Mo 發現本機收集/技能 GitHub 製作可能用不到，明令「所有東西都要上到 GitHub，並應用於影片，寫入所有想得到的規則」；只在本機等於白做，樣本用不到新學技巧等於假的。
+- 111 唯一真相來源：技能（`docs/custom-skills/` 全同步）、技巧（Hub §19-§30）、閘門（`scripts/*_gate.py`）、B-roll skill（`scripts/broll_skill.py`）、素材目錄/池帳本（`assets/material_catalog_index.json`、`material_pool_ledger.json`，Pixabay 收集 workflow 同步回 repo）全部在 GitHub repo；本機 `~/workspace/custom-skills/` 與本地排程只是鏡像/觸發，不得是唯一存放。
+- 112 新增/修改一律同批落地：技能文字（docs/custom-skills）＋Hub 對應章節（§4.2/4.3/4.5、§26 把關總表、技巧章節）＋程式閘門或 builder 引用＋測試，一次批次寫入 main 並讀回驗證；缺任一環不得宣稱「已學/已精進/已寫入程式」。
+- 113 builder 引用 B-roll skill：Shorts builder（`video_engine_v2/build_shorts_grok.py`）與長片 series builder（`video_engine_v2/series_video_builder.py`）組裝前呼叫 `validate_broll_declaration`→`scripts.broll_skill.declare_broll`，episode 帶 `broll_evidence{cuts,line}` 或 `broll_cuts` 時即時複驗、壞切當場擋（不等 quality_gate）；Shorts 成片旁寫 `broll_evidence.json` 供 quality_gate/上傳端複驗。新製作全線下一支起必附宣告（預製已排程片不回溯擋，§30 誠實邊界）。
+- 114 素材收集同一份：每日收集唯一流程 GitHub Actions `pixabay_asset_collector.yml`（§30-108），收集入 repo 帳本、製片 `pick_from_catalog` 讀同一份、使用回寫冷卻；禁止本機收集、GitHub 用不到的雙軌。
+- 115 驗證標準：宣稱完成須附 repo 讀回證據（commit/檔案清單）＋程式測試通過；CI 未綠不宣稱綠燈；樣本/示範影片必須真的引用 repo 內 skill/閘門產出，否則明說未應用。
+適用所有線：週報/底部指標/防詐/喵懂/好書/比特汪/名人訪談/獨立與引流 Shorts/日常生活 Shorts。

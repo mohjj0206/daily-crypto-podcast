@@ -1,0 +1,67 @@
+name: commentary_remix_video
+title: Commentary Remix Video
+description: Build a narration led commentary remix episode that introduces the interviewer and interviewee, narrates key points over matching material, and plays few second original excerpts only to corroborate, with verified translation and a person led thumbnail.
+category: Creation
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:4c06a298-bcfb-4520-b6f0-4fc447258c3d
+  - message:65a6f207-5ba8-4be7-9ee1-f05b1efe3300
+  - message:60e60f75-cd6d-449e-b8e5-84283c4ee467
+  - message:182a6fdd-bf27-4c2f-a5f5-ce2b8600f18c
+  - message:1ff83f5e-dd80-46b6-bcaa-dfbffb3193ff
+  - message:2e44d7c6-bd86-476f-8739-a2ec4cf9fbe0
+  - message:27284302-b058-4ae1-b3ef-73c027828e5b
+  - message:2e478599-db87-49e6-8dea-a7631b9a6ae2
+  - message:2aabcd68-78d2-475f-b217-7a8f2182f4d5
+  - message:dc8be6f9-2f35-4227-b345-8f1e83613e5b
+  - message:52d64518-6796-407f-85cc-09ba847543e0
+  - message:2e9438db-ccbf-4ba3-8306-3bc887ac64e7
+  - message:4040379f-1ff6-4aaa-bf8e-393094d14c87
+  - message:921ef3da-b1e0-4d2a-b6cf-1f3a58d2e801
+  - message:9da1639d-c4c8-4720-9baa-71274335521c
+  - message:e5493eb7-aaab-49ae-bb56-1b0dda2b7ff9
+  - message:15524d39-4df8-44dd-bb06-6d1da20ee7ce
+  - message:744d8f68-b0df-4106-b22a-402589da61dc
+  - message:c69163cd-3aa9-4c3c-a0a8-45334b3c4f88
+  - message:179407a5-6055-4639-b124-fbf02b4045ea
+  - message:5d59844b-9a64-4407-8274-29e4cd634775
+  - message:c217af5b-3295-4ab5-8dbd-e5274d52d612
+  - message:89f9ff60-67e4-4e45-b59f-f2467e082dce
+  - message:c7472a5b-4221-417e-9f96-4c8d2ebbfa05
+  - message:b812a6a1-115e-478b-91d7-6349aee9ca7f
+  - message:84f3b8a0-47ff-4ef7-8007-30b48563bcf4
+  - message:46d5f2e1-a5cb-4085-b033-afc322e94b3b
+  - message:1a1e2653-a298-43ff-a11f-618e13437f5d
+  - message:0f2d6dd7-dbf0-4b15-962a-1483ddaa2c11
+  - message:fda62327-822a-4915-9cf8-dee95122cb88
+  - message:94ed77fa-e35b-4a7d-a5d6-ef92bc208cf7
+  - message:49a5f0fa-d972-4683-b6e7-6ad2aa836872
+  - message:3190271f-29be-4b30-a91a-6a4f3d2d1dbe
+  - message:ecfafe3e-dd5e-4fb4-b11c-9cac262b7cae
+  - message:2afe41cc-62e0-49fd-8eb0-7ff55891c696
+  - message:837b2796-0bb8-4a8a-b0a3-b16588eab401
+  - message:a3243acc-e7ca-4b68-9425-0173368f66db
+  - message:ce79edd4-0208-42cb-8250-73676c12d3db
+  - message:d83d0984-246c-4925-9b83-8c17a4203ebf
+  - message:0562ba2a-1623-409c-bf34-aeb7595f136a
+  - message:283a210f-278c-4599-ab30-7b426c03fc6b
+  - message:8f5d14b0-aa1b-424f-829d-604df209a4e2
+  - message:54cedffa-fc64-4315-93be-25e6c1c71220
+  - message:e0acb056-6541-4386-9af7-17cbc96090be
+  - message:ad6f8c5e-5a70-49c0-b638-1239ce25afea
+  - message:c699c63d-dcac-432b-b9a8-c2951e09a5e6
+  - message:2a5923e1-3a3d-4539-aede-448fe48e5538
+  - message:4318a36b-c2f6-45d5-bd46-257521576fb8
+  - message:f3326083-ecfd-4b23-96dd-6eac35847e12
+  - message:7f7290ea-d659-42bd-8a65-08663c8c75ca
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'Over the window, at least two remix episodes follow the narration led form: interviewer and interviewee introduced first, key points narrated over matching material with key point text and no self made charts, few second original excerpts only corroborating the exact point with narration echoing before and after, own short opening and closing with subscribe ask, host in a bottom corner only while explaining with mouth continuously moving and covering nothing, commentary subtitles large across the full bottom in their reserved colour on top, card text in other colours, translation sentence aligned and verified, and the named reference layout copied exactly after being stated. None contains discussion or production strategy wording, internal terms, a still mouth host, or commentary that does not line up with its excerpt. Fewer than two deliveries is inconclusive, not success. No episode is promised or scheduled before a feasibility proposal shows located footage and images with sources, length, queue slot and copyright fallback, and old sources are dated and justified or widened across voices. Audience mismatched high click topics the user explored and dropped stay shelved without explicit revival order.'
+    window_days: 14
+  needs_review: false
+  rationale: 'The user first asked for a commentary remix format, corrected trial cuts repeatedly, then judged them unusable and stopped the format, which the first version of this skill led with. The user then reversed that direction and asked to develop the series, ideally daily, programmatised into two or three fixed layouts while the proving episode is made, with the formal cut held unlisted. The settled form is real interview footage as the main picture at at least half the runtime in several segments after a first cut crowded it out, commentary voice and subtitles also under the interview, channel scenes explaining over matching material with few cards, the animated host halved into a bottom corner covering nothing, topics inside channel scope chosen by their actual benefit, harm and impact with any market reaction verified against timing, full sentence by sentence translation rechecked for accuracy, no internal production terms and no grandiose wording, only sharing and discussion, smooth card animation, and a thumbnail with the topic person edge faded rather than cut out beside big conflict question wording. No shipped skill covers excerpt selection, interview share, subtitle separation or this thumbnail form. On 2026-12-25 the user reversed the interview share form again: copy the named reference rhythm, introduce interviewer and interviewee, narrate key points, play only a few seconds of original to corroborate with before and after echo, background material plus key point text, no self made charts, host bottom corner only while explaining and absent during original footage, own opening and closing, and three named reference layouts copied exactly with the chosen layout stated first. Discussion and production strategy wording had leaked into subtitles twice, translation did not match the speech, commentary did not line up with excerpts, subtitles were squeezed to one side and too small with all card text in the subtitle colour, and the host gestured with a closed mouth. That replaced the half runtime rule with narration led corroboration, a banned wording program scan, full width reserved colour subtitles, and verified speaking host clips. On 2026-12-30 the user pressed feasibility before approving a celebrity topic: whether real interview footage and images exist, when it would publish without jumping the queue, why a 2021 source still matters in 2027, and whether widening to many voices works better. They ordered a proposal first with material, sources, length and copyright fallback confirmed, then approved production on that basis. On 2026-12-31 a high click political remix direction was explored and then dropped because that audience wants politics itself and not the channel subject, so audience mismatched topics stay shelved and are not revived for clicks.'
+  review_after: '2027-01-14T23:18:00+00:00'
+  reviewed_at: '2026-12-31T23:18:00+00:00'

@@ -245,6 +245,23 @@ def _render_series_studio_frame(series_id: str, vtuber_img: Image.Image, beat: d
     )
 
 
+
+def validate_broll_declaration(payload):
+    """Hub §30-107/§31：builder 引用 B-roll skill，episode 帶
+    broll_evidence{cuts,line} 或 broll_cuts 時即時複驗，壞切當場擋。
+    無宣告回傳 None（預製片不回溯；新製作必附，quality_gate 兜底）。"""
+    if not isinstance(payload, dict):
+        return None
+    ev = payload.get("broll_evidence") or {}
+    cuts = ev.get("cuts") if isinstance(ev, dict) else None
+    cuts = cuts or payload.get("broll_cuts")
+    if not cuts:
+        return None
+    line = (ev.get("line") if isinstance(ev, dict) else "") or payload.get("broll_line", "")
+    from scripts.broll_skill import declare_broll
+    return declare_broll({}, cuts, line)
+
+
 def build_series_main_mp4(
     series_id: str,
     out_mp4: Path,
@@ -262,6 +279,7 @@ def build_series_main_mp4(
         errs.extend(validate_laomo_pacing(spec.laomo_rate))
 
     ep = episode_data or {}
+    validate_broll_declaration(ep)  # Hub §31
     couplets = ep.get("couplets") or ({"top": "穩住別慌", "right": "散戶割肉心發涼", "left": "巨鯨冷錢包滿倉"} if spec.uses_couplets else None)
     beats = list(ep.get("beats") or [
         {"title": f"{spec.title_zh}｜關鍵訊號與鏈上真相", "subtitle": NATURAL_SUBSCRIBE_CTAS[series_id], "couplets": couplets},

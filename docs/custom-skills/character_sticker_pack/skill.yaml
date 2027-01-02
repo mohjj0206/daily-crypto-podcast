@@ -1,0 +1,35 @@
+name: character_sticker_pack
+title: Character Sticker Pack
+description: Build a character sticker set with sourced pun phrases the user picks, one consistent IP look, gags that read at a glance, and guided platform submission.
+category: Creation
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - message:c52b33a5-e2f5-4c06-81de-921cce24cf5f
+  - message:11134805-8c55-4924-a47d-b8e76413daed
+  - message:258ba19d-31f0-464f-ab11-eb19502b3861
+  - message:368c124a-d483-4fbc-bbe1-9e535e4ac933
+  - message:cce4ab63-8743-466f-a22d-215a5dba61f3
+  - message:a94bd991-efeb-46bb-a96c-bdce251226ff
+  - message:85f88170-abb2-43fd-abce-b874baf27d15
+  - message:d981393b-8842-44a1-b743-20279231f51d
+  - message:940dc343-8de1-435a-9614-f363611d5a59
+  - message:51a3423d-be5e-4219-b365-c6945b10a803
+  - message:bbabcbd0-f451-4e03-8b9d-37ae12fdf61a
+  - message:e56c1884-1f30-4845-98d8-de1eba5fbdd4
+  - message:d7bd46a2-88f4-4a0a-8def-7466936ad07f
+  - message:6b494dea-35c9-44dc-b27c-a186e3f6b0e9
+  - message:845a4f93-26f4-4e9f-aedb-c15dda4dc03f
+  - message:47165026-a6e5-4ba4-b994-821b73aa6e5a
+  - message:0330da03-26a5-48db-96ee-9fb37e9ebae0
+  - message:1911f466-3d0c-4add-b2d9-fdef6015c454
+  measurement:
+    proxy_metric_id: objective_success_rate
+    window_days: 14
+    success_criterion: Over the window, at least one sticker set or user ordered candidate round is delivered with phrases sourced and adapted rather than copied, a surplus candidate list the user picks from, one consistent character look and text style across the set, no branding or species label on images, each gag readable at a glance as a physical metaphor, composition described before generating when asked, and submission status reported truly with in review edits handled by cancelling review, swapping and resubmitting. No payout or bank detail from chat is recorded or entered into a field the platform does not offer. Fewer than one set or candidate round in the window is inconclusive, not success. A play only set gets no second set, promotion or IP extension without explicit order, and on sale status is verified on the live store page with a direct link given.
+  rationale: 'On 2026-12-29 the user started treating the two channel hosts as an IP for a LINE sticker set for family and friends, asking for cold joke and pun phrases usable in daily chat. Self invented puns repeatedly came back weaker than ones adapted from web research, phrases with no character link failed, and the user settled the method themselves: research patterns, bring a wide candidate list, they pick what is good. Composition corrections were specific and repeated: stuck in bed must show blanket gripping not slime, escape needs trail and smoke with a mischievous face, lying flat must show doing nothing, a fake excuse needs a bare wrist check and sneaking away with the other character speechless, both characters consistent full body, one text style across the set, no branding on the image with the channel link in the description only. Submission then taught the platform flow: verify specs and payout on the official site, user enters account and payout details, a set in review cannot be edited so review is cancelled to swap an image and resubmitted, and approval is not the same as on sale. No shipped or learned skill covered sticker phrase sourcing, IP consistency or creator submission, so this stands alone beside host video QA, which covers animated identity rather than static sticker gags. On 2026-12-30 the user settled stickers are play only with no IP development intended and doubted anyone would buy, so no second set or IP extension is invested in. The set went on sale, search did not find it, and the direct store link was the surest route for the user to see their own set.'
+  review_after: '2027-01-13T22:10:00+00:00'
+  reviewed_at: '2026-12-30T22:10:00+00:00'

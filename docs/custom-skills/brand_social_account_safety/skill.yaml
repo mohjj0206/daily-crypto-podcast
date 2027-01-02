@@ -1,0 +1,111 @@
+name: brand_social_account_safety
+title: Brand Social Account Safety
+description: Register and operate a delegated brand social account separate from personal accounts, within official platform rules at truly random times, stopping at the first login failure instead of retrying into a ban.
+category: Communication
+include_in_prompt: true
+amends:
+  skill: social_publishing
+  reviewed_revision: 402987ca7d0be1b2dda784307ed8840883236c6039ed1eef283fa2cb9b404cb7
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:a82db14c-b04a-449b-803b-acf2640c99fe
+  - message:84880288-d0f4-4238-9522-913ae4d536bc
+  - message:1fbb1b09-e018-4da5-b8ce-7834ebfb578a
+  - message:8ee2e543-5e70-4013-814c-389c5dd8c26d
+  - message:assistant-msg-01a2793a-0ee1-70ff-9f7b-b475b38ed584
+  - message:4e75171d-2c11-4982-9f95-06b712271242
+  - message:a8f53d21-267a-43fc-842b-f6bce3f67348
+  - message:48affc70-7eb3-4514-8a27-e5e86c1e6c2c
+  - message:9dbe647f-610e-4a82-92d3-939e18af5e61
+  - message:dfa1b2ac-7494-4441-ad72-cab16f823687
+  - message:85c2b522-7d5d-44dd-a489-51e028e0316e
+  - message:efbaf607-befa-4e64-bfea-239457e95952
+  - message:bdc7d643-ed8e-4a44-ae67-b7e9dbd1c0f8
+  - message:72a44d47-d358-45eb-bc45-ca447388cf10
+  - message:17dbde67-9cd1-40ec-b884-ff155703790c
+  - message:603e9027-727e-483a-bd44-3146d5fcd625
+  - message:c0169ce3-c3c2-4f77-8b74-8bd30fcea149
+  - message:ffe18022-6fce-4e87-a446-35eba2b77b09
+  - message:f213d67d-6b8b-4159-81d7-0fec08f71850
+  - message:520962f4-7619-44c3-84a3-611cab34217e
+  - message:9ec13777-7225-410e-a937-288c4d3558b9
+  - message:791d4dc9-d3c8-4e87-9562-9897008fb50b
+  - message:236f664d-a16e-42b5-8df8-acaa9e0da6ef
+  - message:413dcce7-2b2e-4313-a924-5d3c63007565
+  - message:8637640f-c7ab-4aff-9d7d-eee1a6e13c83
+  - message:0e85ce7f-5f93-4191-a725-5588825ec6e8
+  - message:8d4afe86-a752-44aa-a85a-3c35a9d6638a
+  - message:382b9a2d-41a0-4251-9903-e56516c6e7a8
+  - message:fbf1c742-b30f-433f-9d81-92bad1be0c86
+  - message:7c51c33b-07fe-43cd-8853-613d29364c69
+  - message:e0801b7c-1adb-41fc-a5e9-ee7ce670ad64
+  - message:ab808b6f-40c7-4e03-a765-5d55f113b33b
+  - message:55240f4c-700c-4356-a4b5-ec9a4e55bed7
+  - message:08ded165-fd45-4147-be03-8c1ef407bc0e
+  - message:e8e72b09-b4ec-4e86-b373-08016cfd0fdd
+  - message:dc02b730-d1d9-4064-873f-2e3498c2db5f
+  - message:8d74498b-b214-4c95-a342-3a0d40002209
+  - message:d5908b60-baa3-4359-8c62-6f180c244e3f
+  - message:assistant-msg-ac5d1a48-94fb-34c3-14d9-8bc98dd1b514
+  - message:4adbc371-8f7b-4a70-8001-a1f84a5c6d26
+  - message:f4277c90-63d0-40cc-9451-6f6d7a7016dc
+  - message:769b6f2e-dd4d-4a8a-a657-549a465368cf
+  - message:b15a5420-543d-4612-a5bf-6f12e7095c56
+  - message:1ea7b25d-d077-4e9d-b7ea-82e3d5b54210
+  - message:a428cb45-4408-406a-b61e-29fce7d080db
+  - message:fb892c3c-1720-4b08-a1d6-bbf8c0c55a4b
+  - message:799437a7-bd10-4b27-a907-16bbfa1e86a1
+  - message:0c7568b2-20ca-4ec0-92f9-ef91caf951db
+  - message:852a66b1-bcc0-41fc-970c-6b563e05143c
+  - message:9657bc34-519c-4926-9eaa-14706c49825a
+  - message:3aee0818-07fc-44d8-8dee-4f6e79b82f90
+  - message:e3c6cf95-ff20-4ae5-b6ab-e11d6946e286
+  - message:71da4545-29bc-4a9d-8f33-b320780d8a14
+  - message:358a85c8-9303-4ce2-842e-198772cea453
+  - message:51317916-f45a-4c90-b52a-e42fdff2e72a
+  - message:e720ce56-187b-4291-88a8-b75c9989618a
+  - message:9a67d26a-05a7-4b8d-b8a0-9e644d969efc
+  - message:8e3330a3-7661-4cfc-ad2c-7d122ae921d4
+  - message:c506db68-1e69-4402-a082-d2ce5a65181a
+  - message:4fe09d82-0688-42a8-83d3-a1c9fa9f5732
+  - message:b359652e-2bc6-4e8e-b77c-0ee362522124
+  - message:b0d60745-3d6c-435e-b749-3dcaec180d78
+  - message:5eb0e251-9b1e-4901-84a9-5e66e0fda89c
+  - message:3a7bb3ae-f126-4e5f-b9a9-6d37c73407ff
+  - message:cfa81b83-5a51-4985-88e6-c521b81e6924
+  - message:726124bd-9401-4f48-bc3c-f20129917e3d
+  - message:ce358121-8f0f-426d-8704-04bd6f987d91
+  - message:8e6b038f-50ed-4e80-ab23-ddde1e10ab61
+  - message:56506524-e94b-4c1f-84e8-0f8d893ba5ef
+  - message:ec535046-9ced-44ac-96ac-987aee917a43
+  - message:4552c999-470f-4f48-bc75-a192f8b6054f
+  - message:c216e7ef-ed5c-4cce-b23c-f937abb14acf
+  - message:989c8825-adef-458b-ac88-cb58180f72c5
+  - message:84407a53-7c72-4f5d-99e5-de987897ad1e
+  - message:9abcd3e7-17fa-4f88-b2b4-11baad3119fe
+  - message:90536b5a-d821-4584-acd3-fda71ae18572
+  - message:6b128383-3e8d-4bd6-8234-baeb7f3d13c8
+  - message:80ca6f25-971f-46b7-8dfe-59de28308375
+  - message:eae5a996-eadf-4a49-9289-07201c303808
+  - message:580633fc-2e43-4060-a77d-013f03958552
+  - message:0c878986-f1e2-4d52-898b-9f34fcf4d27f
+  - message:27c33554-6f31-41e1-8536-62f4fbcc0a86
+  - message:5627d1e9-a461-4af0-9e72-fa6aa9a6eb5c
+  - message:9d298e78-a73e-4768-9492-db6c6a9c953a
+  - message:f9fa3981-5b90-45e5-9798-e0e31fad81bc
+  - message:e9305022-2073-486d-b231-ed56dac6071f
+  - message:96891457-84ce-4a58-8941-f92a903c6ff9
+  - message:26adaf46-c542-431c-bd72-f69e77663cc3
+  - message:09f79f4c-5c45-4b7d-b891-0921b533db47
+  - message:02924df4-e067-4af8-a0ff-86897b623b2f
+  - message:a3524237-0b08-4288-a9fa-f2e924832b7c
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, brand account work shows no retry after a first login failure, no personal account or session used or disturbed without warning, no invented personal identifier, no sync of a video that had not passed self check and fact verification and was not already public, and every skipped destination is reported with its blocker while other platforms continue. Fewer than two brand account operations in the window is inconclusive, not success. Every permission request is announced first with the designated masked account, service and task, no other account is accessed, and no unexplained approval card appears. Brand posting uses the user phone app first with the cloud as permitted backup only, a phone only platform never uses the cloud, and an official API platform posts only through that API, and every collaboration offer is verified for account authenticity and similar scams with evidence before it is reported or answered. No delegated task presents phone approval as the default sign in fix, and routine work does not trigger a fresh daily login or approval prompt when a live session or connected read path exists. Routine work surfaces no approval prompt at all and approvals are never batched for the user to clear, sessions are checked before any sign in step with no re-login or password entry when already signed in, a platform that cannot be entered is reported plainly in that run with the unsent post named and nothing claimed as handling, recurring anomalies are fixed at the root rather than explained as normal, per platform cadence reductions remove daily sync and backfill queues, and every collaboration offer is checked against the brand official verification page with mail authentication treated as domain proof only and an unlisted sender treated as untrusted. Consent prompts for executing transplanted or external code are announced and consented in chat before triggering, delegated briefs and schedule definitions carry the session first no password no approval wording explicitly with session state reported, and a missed routine post is recovered as soon as a path allows rather than deferred to the next slot. Consent prompts for reading unfamiliar transplanted project files are announced before they can surprise the user, and an automated queries page block is met by stopping that address without re-login and switching to the phone route, then plain reporting when both fail. Audience comments are proactively reported with platform, post, summary and link while own comments do not count, scam funnel comments get no reply, interaction or hiding, no patrol or outreach comments are posted on any platform and the trial schedule stays disabled, and a posting complaint is answered on that complaint with the post actually recovered. Every outward post, reply and interaction lands at a freshly drawn random time within official platform rules and user caps, with actual time and drawn delay reported, funnel posts queue and batch without catch up bursts, a suspended platform is untouched during appeal and resumes only at reduced cadence, and a blocked post follows the permitted route for that platform then plain report with no silent skip and no credential retest. Actual account state is verified before operating a platform reported restored, and a returning suspension page stops all touching of it. Each social platform other than Instagram posts only once every three to five days at a stored truly random due time, other schedules queue only, and a restoration email alone never triggers operation. Instagram posts once a day through the official connector API at a fresh random non hour time, never a second post that day, a test publish counting as the day post and later slots cancelled, with no cloud browser automation fallback. Other platforms keep their several day random interval. One automated queries block ends the cloud route that run, cap is checked before scheduled posts fire, and a still prompting connector approval is named plainly. Posting is phone first with offline waiting or retrying and never abandoning, management is cloud first, every post funnels to its video with profile link synced before posting, caps are checked before firing, and no other account inflation is used or proposed. External posting volume does not rise without traffic or subscriber evidence, and falling views are diagnosed before adding posts.
+    window_days: 14
+  needs_review: false
+  rationale: 'Registering separate brand accounts pulled the user in for personal verification, a personal browser session was logged out and disclosed only afterwards, and the user corrected filling optional fields with invented details: a phone number that can be left out stays out and no fake number is entered (message:a82db14c-b04a-449b-803b-acf2640c99fe). Repeated web login attempts on a new account triggered risk controls and the account was banned the same day. A blocked login that never reached the login page (message:assistant-msg-01a2793a-0ee1-70ff-9f7b-b475b38ed584) led to the rule that one failure means stop, notify the user, and let them sign in before handing operation back (message:8ee2e543-5e70-4013-814c-389c5dd8c26d). Delegated reply limits and the sync gate for already accepted public videos were set at the same time (message:84880288-d0f4-4238-9522-913ae4d536bc, message:1fbb1b09-e018-4da5-b8ce-7834ebfb578a). Shipped social publishing covers voice, approval and publish verification but not brand separation, personal session protection, invented identifier refusal or stopping at the first login failure, so this amendment adds only that correction. An unexplained approval card then startled the user, who authorised only the designated account mail and video services, required every future permission request to name the account first because one approval might seem to open all accounts, and asked for candour that brand only access minimises data privacy risk without making it zero. Repeated login handbacks for one platform also showed the stop rule holding while pending work waited. The next day a social posting task was routed to the user phone where the narrow layout hid the upload control, and the user ordered all web work into the agent browser with the phone only as a told first fallback. An exchange collaboration direct message then led to a standing rule to verify sender authenticity and similar scam patterns and report a judgement with evidence instead of relaying the offer. The browser routing rule was then broken again, with phone approval presented as the fix for a sign in step, and the user asked why a login prompt appears every day and ordered help requests reduced. That added explicit routing in every delegated browser task, web verification before any phone involvement, and engineering away routine daily approval prompts by reusing sessions and batching sign in work. The user then asked why approval is needed repeatedly, said they are not always free to review, and settled on keeping the frequency with batched reporting and no nagging. That added queueing blocked steps, keeping core scheduled output independent of instant approval, and never describing card controls or promising prompts will stop. The next day the user rejected that compromise outright: approval prompts should not appear at all, not be batched for later, because the account credentials were already given and daily posting should need no approval. The root cause was schedule wording telling executors to log in, so they re-entered the password in fresh environments and triggered pairing prompts while a signed in session already existed, and a recurring login alert was then explained to the user as routine. That replaced batching with checking the existing session first, never re-logging in, stopping before password entry, preferring APIs, and treating daily anomalies as method defects. The same day an unsynced platform was reported as being handled when it had only been logged as pending, and the user ordered plain cannot do reporting instead. A platform cadence was also cut from daily to weekly. A collaboration email was then judged probably not a scam from mail authentication alone until the user checked the brand official verification page and found the sender was not a certified channel, which made that page a mandatory check. The next day a system consent prompt for executing transplanted code still surprised the user and was explained only afterwards, and a missed community post was deferred to the evening slot until the user asked why it could not be done immediately. That added pre-announcing and pre-consenting code execution prompts, carrying the session wording explicitly in every brief and schedule with session state in the report, and recovering missed posts as soon as a path allows. The next day a consent prompt for reading a transplanted project data file again surprised the user, who asked why that file was being read at all, and community posts were blocked by an automated queries page in the morning and again in the evening until an alternate official entry route in the same signed in session reached the posting page. That extended pre-announcement to reading unfamiliar transplanted files and added the stop, one alternate route, plain report and same day recovery handling for automated queries blocks. On 2026-12-25 posting failed again and was answered with a different topic and a handling claim while nothing was underway, which the user named as the daily repeated error. The user also directed proactive reporting of audience comments with own comments excluded, scam funnel comments left alone with no reply or hiding, and a one week outreach trial with natural non advertising comments. That added those comment rules and answering the complaint raised. On 2026-12-26 the brand account was suspended and put through human verification and appeal after high frequency fixed time browser operation, and the user ordered every publishing, uploading and interaction route audited against official platform rules with not getting blocked above speed and volume, truly random timing on every social platform except the main channel timetable, and queue and batch sending within caps. Randomness had been asked for at the start and never implemented, and randomising once then running at that time was named as the failure. Blocked posts had also been silently skipped, so a cloud block now switches directly to the phone in app browser as brand account, a phone block is reported plainly that run, and a credential block is never retested. On 2026-12-27 a platform reported restored showed a suspension page again the same afternoon, so actual account state is verified before any operation and a restoration report never substitutes for that check. On 2026-12-28 posting through the cloud browser was blocked again and the user ordered their phone app first, with one platform restricted to the phone app only. The brand account was suspended again that evening and the user cut every social platform to one post every three to five days at a truly random interval and time, drawn after each post and stored, with other schedules queueing only and never bypassing. All patrol comments on every platform were stopped and the trial disabled, the user believing patrol comments likely caused the ban. A restoration email arrived that night without user confirmation, so actual state is verified and there is no rush back in. Approval cards also multiplied through fragmented writes and parallel work, so local batching and one merged write now apply here too. On 2026-12-29 the user linked the brand professional account to the official Instagram connector themselves and ordered daily posting at a random time through that API, with a hard one post a day cap written into the rules: a second request gets a reminder, a refusal and a next day queue. The API test publish succeeded and counted as that day post, the later slot was cancelled, official scheduling was unavailable for the account so the scheduler fires the API at the drawn time, and the connector approval button still prompted, which the user resisted, so pre-authorised scope is sought and never claimed solved early. The same morning a community post failed after two cloud automated queries blocks with the phone offline, and the evening run hit the daily cap, so one cloud block ends that route for the run and cap is checked before firing. On 2026-12-30 phone first posting was forgotten again, cloud tried first and the post abandoned when the phone was judged offline, so schedules must state phone first overriding older wording and offline means wait or retry, never give up. Management split the other way, cloud first for studio, pins, related and data because phone management is slow, phone only when cloud blocked. An Instagram post carried no funnel to the video, so every post carries a funnel line and the profile link syncs to the latest main video before posting. The user also settled they will not use other accounts to inflate engagement, and that route is never proposed. On 2026-12-31 the user asked whether external posts had ever brought traffic and why views had fallen for days, and the evidence showed no external traffic or subscriber gain, so external posting stays low frequency and decline is diagnosed as peaks rolling off before any volume increase.'
+  review_after: '2027-01-14T23:18:00+00:00'
+  reviewed_at: '2026-12-31T23:18:00+00:00'

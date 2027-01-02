@@ -1,0 +1,85 @@
+name: animated_host_video_qa
+title: Animated Host Video QA
+description: Produce animated host videos with a locked brand template and one consistent lively host, verified from real screenshots before delivery.
+category: Creation
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:0f18a05b-1a0e-417f-a3fe-1047dc70040a
+  - message:assistant-msg-01a27012-a5b3-79b5-8bee-58dd8127199f
+  - message:assistant-msg-01a27015-bed5-73ef-b2c6-57763ce00820
+  - message:d641e255-9f08-491d-86f0-86c792e95c64
+  - message:e3aac97a-ec2b-4294-8237-002cd75cf571
+  - message:2cec8fb4-63ad-4d1b-9665-b372f494310f
+  - message:fb076917-4b95-4f35-9c1e-0fda4fe232f9
+  - message:assistant-msg-021b806c-fab2-7e5f-ec77-cca40c02de29
+  - message:fe28b0eb-71e4-44d0-8a00-9fdadb1b74d9
+  - message:035c54d0-80e6-44c9-86db-83ad50e3a4b4
+  - message:ffa4154c-9f57-4c46-9c2f-45f75b97ffd6
+  - message:ffe2a8d1-d584-451d-9b5f-0395a2e4ab9d
+  - message:3943e84c-0613-467b-9602-23b6330b2b80
+  - message:5ee28e5c-d469-4640-b3d0-1f83440ea7cb
+  - message:ec67679b-cca8-48e2-b36a-d100be8e248c
+  - message:88f4bbb9-ad61-4829-9b2f-81aef2b5db60
+  - message:b8c1b432-b611-471a-a946-136f0665bad4
+  - message:824770e0-ca70-4e2f-a1d5-d76e1e4defec
+  - message:9cadb1fc-3e5a-42a8-b4a3-012cb2c55f69
+  - message:fb88bc9e-aa60-46b8-ac0e-14df6054ce17
+  - message:a9295f00-5447-4a03-8faf-67131ab57a5d
+  - message:80a7c948-2c68-4e96-89af-92cb3ab7263a
+  - message:57410fb0-f8d9-4f09-80a8-1b60852df5e5
+  - message:53f2fcba-22a8-4772-af0d-6af1010803b4
+  - message:d8241d24-5fb7-42d0-9e30-5e0981cca7a9
+  - message:2d590dd6-fa49-4638-a7bd-f46a1eafe930
+  - message:4b5719be-fc40-44a2-8e9c-f4942c37b49d
+  - message:0754ace9-0ded-489e-9833-788bc1a6d677
+  - message:201b42e0-5676-4944-90df-efb600249855
+  - message:c0c268fe-eee6-4e14-8c28-a2a103302c6a
+  - message:ead4ff84-dc35-4c8e-94fa-9b32d94de1a2
+  - message:dd7f2e9b-ad1f-41ff-b186-867b1ea3a1b6
+  - message:6630f54c-1b60-4f4d-aa5f-be2e42a3fb2d
+  - message:36b7818e-435a-45ef-a587-fee52cf5474d
+  - message:a30aba45-4000-4f08-a0ee-c8bb2b66e80c
+  - message:ec588bc2-b69f-4ad9-8edf-0f904ad24caa
+  - message:5cc61459-728c-4eda-a779-fc7ec235dab4
+  - message:7680e033-d282-4057-981e-c806a97a04d9
+  - message:23ac6338-a7c8-4ee0-968f-20288bdc065e
+  - message:8260d947-a714-4ed7-a8a2-a32f1abf9b81
+  - message:6f4cffa8-d5ed-41d2-b776-ca423163e110
+  - message:d5286f3d-eed9-40e3-b443-3a97ee4b0335
+  - message:de687957-9a94-43b1-a940-986ce8cf981c
+  - message:dd1327d1-2144-443d-a823-9e40db955fe7
+  - message:cbf9ca61-5219-47dc-92a3-caffe0aee185
+  - message:1feb4fe0-d2e3-4382-88e2-014bc7f76004
+  - message:0aa0316f-d52e-4c71-91bf-e73928e75210
+  - message:ecfafe3e-dd5e-4fb4-b11c-9cac262b7cae
+  - message:a1bab669-3faf-48a2-8fda-803c775bd220
+  - message:236ac5f9-506b-49f6-9939-c9d848d2dd6c
+  - message:706ca233-4238-400e-9434-fdb5b31c904c
+  - message:2f9e74cf-e1f1-463a-bb63-ce9e218d7c14
+  - message:6dbff7f4-9a2e-4dab-a397-f386ac87e73a
+  - message:1cff5a3e-12cc-42c2-bc3b-6ab001a067c7
+  - message:869716ec-dbee-4ef8-8f62-cd4bc13afc03
+  - message:4bc81009-1297-46c5-9471-fa65aab1a26b
+  - message:8bafb9b6-9e95-4114-9f8e-3a14d80acd27
+  - message:98f2ce96-48de-441f-8a67-d41c4b981f4f
+  - message:834bca9c-6e42-420f-805f-9697044b6bb2
+  - message:b0aa1a90-1c74-4867-8a7f-110ef9d1702d
+  - message:94fd909e-3621-42b7-87a9-123cb7b69f2c
+  - message:b82f6322-c17c-4ca0-96da-68012c9c5de5
+  - message:ecab109b-2455-4b89-adb2-507f78fc2a98
+  - message:9824afa4-0634-4565-84cf-7babfc4fa98f
+  - message:622200dd-a5bf-452d-bcf8-3e9c37a1340a
+  - message:d3cf14a7-68c3-46ea-82bc-51ddbe2c81d2
+  - message:43ace01c-0c39-4dfc-994e-cbab7480116b
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: Over the window, at least two animated host or masked persona samples or episodes are delivered from a frozen verified library with no host generation during assembly, and none is rejected for a user spotted identity swap, drifting face, stripes, microphone, headphones or clothing, mask prop changing expression, outfit changing within an episode, hand passing behind the data screen, card wobble dragging the background, duplicated arms, head edge flicker, dead expression or gesture, template geometry drift, content covering the host, background text showing through, or a duplicated template element. Each library clip passed a dense frame audit against one base image, each delivery includes consecutive head frames and identity comparison and labels the file as new or old for comparison, and a requested library audit stops at the audit report. Fewer than two deliveries in the window is inconclusive, not success. Persona segments face the camera with gestures for at least four fifths of the time, phone glances are rare and brief, and no gesture loops for a whole sentence. No production background removal is used, host clips appear whole in a designed frame, finished cuts match the written format architecture, asymmetric identity details survive audit with failures quarantined, generation quota is spent only on missing verified situations, and an alternative sample is visibly different from the first version. Decorative panel text is never read or introduced in narration or subtitles. Every host clip is classified speaking, listening or idle before assembly, narration only plays over speaking action, listening clips appear only in silent transitions, unclassified clips stay out, and no ear or head edge flicker reaches a delivery. Host mouth motion is verified in consecutive frames during narration, not taken from the clip label, and the exact host asset form the user named is used without substitution. Host aspect ratio and size stay consistent with the established frame, formal cuts use animated clips rather than stills, main host expansion outranks secondary persona work with only audited usable clips, and generation briefs state duration with beats spread across it and a case card logged after each generation. A removed masked persona does not appear in new cuts or keep expanding its library, while finished queued cuts carrying it stay unchanged. Host action is bound semantically per line with no auto rotation or random jumps, seamless ping pong joins, one background style per shot, mislabelled clips blocked, and the copied binding module is wired in and verified in a delivered cut. Weekly free generation quota resets are used proactively to refill missing host emotion and action clips without a reminder, sister producer host clips are synced audited and semantically tagged, library size and quota ledger are reported, internal labels never reach subtitles or screen, and generation fills library gaps only.
+    window_days: 14
+  needs_review: false
+  rationale: 'User review repeatedly found what sampled checks missed: identity swaps, background lettering through panels, drifting face, stripes, microphone, headphones and clothing inside the library itself, and an old rejected sample taken as new progress. A new masked human persona then failed the same way in human form: duplicated arms, card wobble dragging the background curtain, a disappearing chair headrest, a hand passing behind the data screen, clothing changing within one episode, and a mask prop that must stay identical like a physical head covering. Liveliness, identity and stable edges must hold together for both mascot and masked human hosts, with fixed layer order and gestures decoupled from screen card switches. Automated video rendering covers general assembly but not host identity audit, locked template diffing or persona physical consistency, so this skill codifies that method. The user then caught the masked persona looking down at a phone almost constantly because gestures were tied to fast screen card switches, and directed facing camera gestures as the dominant action with rare brief phone glances, smoother joins, the hand layer above the screen card, larger screen text and varied cards from the next version. The next day nearly every host defect traced back to background removal, including flicker, position jumps, ghost duplicates and cut ear tips, so production keying was banned outright in favour of whole clips in designed frames. The user also demanded a written architecture followed exactly, corrected an asymmetric headphone standard that had been audited backwards, required generation quota conservation with scheduled recovery checks, and rejected an alternative sample that was a near copy of the first version. The user then directed that decorative panel text is a visual gag for viewers only and must never be read or introduced in narration, and withdrew episode checking, so sample direction is judged by the agent when checking is delegated. On 2026-12-24 a delivered episode again showed host ears flickering in and out and narration playing over a closed mouth listening clip touching headphones, and the user ordered the fix written into the program, so library clips are now classified speaking, listening or idle, narration only plays over speaking action, listening clips sit only in silent transitions, unclassified clips fail closed, and ear or head edge flicker quarantines a clip at once. On 2026-12-25 narration again played over a host that only gestured with its mouth closed, and the user directed using only library clips that continuously speak, in the exact host form named. Classification is now verified by mouth motion in consecutive frames rather than trusted from a label. On 2026-12-26 the user prioritised expanding main host animation over secondary persona assets with only usable clips and a sister project style reference, caught a host stretched sideways and host sizes inconsistent with earlier episodes, and asked whether the formal cut would actually move rather than carry a still host image. A six part generation brief and case card method added that day was reformatted into the skill bullet form. On 2026-12-27 the masked persona segment was removed from future production, so its consistency section now applies only to a persona currently wanted or finished cuts already carrying one, its library stops expanding, and main host work outranks it. On 2026-12-28 the sister producer removed auto rotating host actions, locking each line to one emotion and speaker matched clip with seamless ping pong joins, visual material pre-checks and no mixed background styles in a shot, after cheerful clips sat under serious warnings. The user ordered that binding copied into the main program, understood well enough to use, and verified in actual use rather than merely copied. On 2027-01-01 the user directed that weekly free generation quota refills missing host animation a little at a time over the long term, that sister producer host clips be fetched into the library with expression labels kept for semantic matching and never shown in subtitles or on screen, and that discussed rules be recorded and applied without reminders because they will not inspect the program. Fully generated animation film was rejected as unaffordable, so quota fills library gaps only.'
+  review_after: '2027-01-15T16:58:00+00:00'
+  reviewed_at: '2027-01-01T16:58:00+00:00'
+  run_id: sirun_ed9e0e72fe1b4ca3acd26ccbafba82e4

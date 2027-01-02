@@ -1415,6 +1415,23 @@ def qa(out: Path, sheet: Path | None, frames_dir: Path | None, unique_assets: li
     }
 
 
+
+def validate_broll_declaration(payload):
+    """Hub §30-107/§31：builder 引用 B-roll skill，episode 帶
+    broll_evidence{cuts,line} 或 broll_cuts 時即時複驗，壞切當場擋。
+    無宣告回傳 None（預製片不回溯；新製作必附，quality_gate 兜底）。"""
+    if not isinstance(payload, dict):
+        return None
+    ev = payload.get("broll_evidence") or {}
+    cuts = ev.get("cuts") if isinstance(ev, dict) else None
+    cuts = cuts or payload.get("broll_cuts")
+    if not cuts:
+        return None
+    line = (ev.get("line") if isinstance(ev, dict) else "") or payload.get("broll_line", "")
+    from scripts.broll_skill import declare_broll
+    return declare_broll({}, cuts, line)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode", required=True,
@@ -1427,6 +1444,7 @@ def main() -> None:
     args = ap.parse_args()
 
     ep = load_episode(args.episode, production=True)
+    _broll_evidence = validate_broll_declaration(ep)  # Hub §31
     if args.validate_episode_only:
         print(json.dumps({"episode_ok": True, "template_source": TEMPLATE_SOURCE,
                           "fps": FPS, "beats": len(ep["beats"]),
@@ -1495,6 +1513,10 @@ def main() -> None:
     rep["subtitle_evidence_path"] = str(
         out.parent / "subtitle_evidence.json")
     rep["subtitle_gate_reasons"] = _sub_reasons
+    if _broll_evidence:
+        (out.parent / "broll_evidence.json").write_text(
+            json.dumps(_broll_evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+        rep["broll_evidence_path"] = str(out.parent / "broll_evidence.json")
     (out.parent / "qa_report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
     # 跨集歷史寫回（2026-12-30 下午）：本地歷史檔＋成片旁 entry，
     # 生產者批次 commit entry 進 assets/shorts_grok_episode_history.json，
