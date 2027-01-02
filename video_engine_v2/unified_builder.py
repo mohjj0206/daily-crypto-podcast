@@ -68,7 +68,7 @@ def _wrap(text: str, per: int) -> str:
         lines.append(cur)
     return "\n".join(lines)
 
-def _chunks(text: str, n: int = 42) -> list:
+def _chunks(text: str, n: int = 34) -> list:
     parts, cur = [], ""
     for ch in text:
         cur += ch
@@ -89,7 +89,7 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     font = _font()
     ff = f":fontfile={font}" if font else ""
-    sub_fs = max(32, W // 22)
+    sub_fs = max(32, W // 28)
     parts = []
     for i, b in enumerate(beats):
         dur = float(b.get("duration_s", 4))
@@ -109,7 +109,7 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
         if kw:
             kw_file = out.with_name(f"{out.stem}.kw{i}.txt"); kw_file.write_text(kw, encoding="utf-8")
             vf += (f",drawbox=x={int(W*0.72)}:y={int(H*0.06)}:w={int(W*0.24)}:h={int(H*0.16)}:color=black@0.55:t=fill"
-                   f",drawtext=textfile={kw_file}:x={int(W*0.74)}:y={int(H*0.10)}:fontsize={max(28,H//28)}:fontcolor=white{ff}")
+                   f",drawtext=textfile={kw_file}:x={int(W*0.74)}:y={int(H*0.10)}:fontsize={max(24,H//36)}:fontcolor=white{ff}")
         if label:
             lb_file = out.with_name(f"{out.stem}.lb{i}.txt"); lb_file.write_text(label, encoding="utf-8")
             vf += f",drawtext=textfile={lb_file}:x=w-text_w-24:y=24:fontsize={max(24,H//36)}:fontcolor=white{ff}:box=1:boxcolor=black@0.5:boxborderw=8"
