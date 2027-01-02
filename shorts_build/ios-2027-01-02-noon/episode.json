@@ -211,31 +211,23 @@
         "heading": "更新前先這樣",
         "items": [
           {
-            "num": "01",
-            "title": "不明連結不點",
-            "sub": "訊息裡的先停"
+            "tag": "不明連結",
+            "desc": "先不要點"
           },
           {
-            "num": "02",
-            "title": "陌生網站不去",
-            "sub": "更新前先忍住"
+            "tag": "陌生網站",
+            "desc": "更新前先忍住"
           },
           {
-            "num": "03",
-            "title": "先更新系統",
-            "sub": "設定裡檢查版本"
-          },
-          {
-            "num": "04",
-            "title": "再正常使用",
-            "sub": "補好再開門"
+            "tag": "先更新系統",
+            "desc": "補好再開門"
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
-      "visual": "risks_panel",
+      "visual": "doubt_card",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L6.wav"
     },
     {
