@@ -1,0 +1,66 @@
+name: Build iOS Shorts 2027-01-01 noon
+on:
+  push:
+    branches: [shorts/ios-2027-01-02-noon]
+    paths: ['shorts_build/ios-2027-01-02-noon/trigger.txt']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/ios-2027-01-02-noon
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q numpy pillow
+      - name: Validate episode
+        run: python video_engine_v2/build_shorts_grok.py --episode shorts_build/ios-2027-01-02-noon/episode.json --validate-episode-only
+      - name: Synthesize Azure HsiaoChen once
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          missing=$(python -c "import json,os; ep=json.load(open('shorts_build/ios-2027-01-02-noon/episode.json',encoding='utf-8')); print(' '.join(str(i) for i in range(len(ep['beats'])) if not os.path.exists(f'shorts_build/ios-2027-01-02-noon/audio/L{i}.wav')))")
+          if [ -z "$missing" ]; then echo 'reuse committed Azure audio'; exit 0; fi
+          echo "missing audio beats: $missing"; export MISSING="$missing"
+          python - <<'PY'
+          import json, os, subprocess
+          ep=json.load(open('shorts_build/ios-2027-01-02-noon/episode.json',encoding='utf-8'))
+          import os as _os; _miss=[int(x) for x in _os.environ.get('MISSING','').split()]; lines=[ep['beats'][i]['tts'] for i in _miss] if _miss else [b['tts'] for b in ep['beats']]
+          env=dict(os.environ); env['MISSING']=os.environ.get('MISSING','')
+          env['TTS_LINES_JSON']=json.dumps(lines,ensure_ascii=False)
+          print('azure_chars',sum(map(len,lines)),'lines',len(lines))
+          subprocess.run(['python','scripts/azure_tts_lines.py'],env=env,check=True)
+          PY
+          mkdir -p shorts_build/ios-2027-01-02-noon/audio
+          j=0
+          for i in $missing; do
+            cp "qishan_tts_out/v${j}.mp3" "shorts_build/ios-2027-01-02-noon/audio/L${i}.mp3"
+            ffmpeg -y -v error -i "qishan_tts_out/v${j}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/ios-2027-01-02-noon/audio/L${i}.wav"
+            j=$((j+1))
+          done
+      - name: Build Shorts and fps gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 -u video_engine_v2/build_shorts_grok.py --episode shorts_build/ios-2027-01-02-noon/episode.json --out shorts_build/ios-2027-01-02-noon/final.mp4 --contact-sheet shorts_build/ios-2027-01-02-noon/sheet.jpg --frames-dir shorts_build/ios-2027-01-02-noon/frames 2>&1 | tee shorts_build/ios-2027-01-02-noon/qa.txt
+          python3 -m media.shorts_fps_gate shorts_build/ios-2027-01-02-noon/final.mp4 | tee shorts_build/ios-2027-01-02-noon/fps_gate.txt
+          ffmpeg -y -v error -ss 2 -i shorts_build/ios-2027-01-02-noon/final.mp4 -frames:v 1 -q:v 2 shorts_build/ios-2027-01-02-noon/cover.jpg
+          mkdir -p shorts_build/ios-2027-01-02-noon/check10s
+          for t in 5 15 25 35 45 55 65; do ffmpeg -y -v error -ss "$t" -i shorts_build/ios-2027-01-02-noon/final.mp4 -frames:v 1 -q:v 2 "shorts_build/ios-2027-01-02-noon/check10s/check_${t}.jpg" || true; done
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json shorts_build/ios-2027-01-02-noon/final.mp4 | tee shorts_build/ios-2027-01-02-noon/ffprobe.json
+      - name: Commit output back
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A shorts_build/ios-2027-01-02-noon || true
+          git commit -m "iOS Shorts build output" || echo nothing
+          git push origin shorts/ios-2027-01-02-noon

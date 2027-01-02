@@ -1,0 +1,346 @@
+{
+  "asset_dir": "assets/photos_collected",
+  "banner_label": "手機安全時事解讀",
+  "beats": [
+    {
+      "asset": null,
+      "display": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s1",
+      "panel": {
+        "left": {
+          "heading": "幣安凌晨警告",
+          "main": "iPhone與iPad",
+          "metric_text": "先更新系統",
+          "quote": "「立即更新」"
+        },
+        "right": {
+          "heading": "攻擊工具",
+          "main": "d0wnp0ur鎖定",
+          "metric_text": "舊版本裝置",
+          "quote": "「不用下載」"
+        }
+      },
+      "sfx": "impact",
+      "speaker": "cat",
+      "tts": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
+      "visual": "paradox_split",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L0.wav"
+    },
+    {
+      "asset": "assets/photos_collected/keyboard.jpg",
+      "display": "幣安今天凌晨零點四十五分在X提醒，攻擊者利用iOS漏洞做成工具，鎖定二十七點零到二十七點二點一。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s2",
+      "panel": {
+        "heading": "先看你的版本",
+        "items": [
+          {
+            "num": "01",
+            "title": "27.0起受影響",
+            "sub": "iOS與iPadOS"
+          },
+          {
+            "num": "02",
+            "title": "到27.2.1",
+            "sub": "還沒更新先處理"
+          },
+          {
+            "num": "03",
+            "title": "系統層漏洞",
+            "sub": "不是交易所漏洞"
+          },
+          {
+            "num": "04",
+            "title": "錢包App無關",
+            "sub": "問題在作業系統"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "幣安今天凌晨零點四十五分在X提醒，攻擊者利用iOS漏洞做成工具，鎖定二十七點零到二十七點二點一。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L1.wav"
+    },
+    {
+      "asset": null,
+      "display": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s3",
+      "panel": {
+        "heading": "怎麼中招",
+        "items": [
+          {
+            "tag": "打開網站",
+            "desc": "Safari等瀏覽器"
+          },
+          {
+            "tag": "不用下載",
+            "desc": "也不用安裝"
+          },
+          {
+            "tag": "不用同意",
+            "desc": "造訪就可能觸發"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
+      "visual": "doubt_card",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L2.wav"
+    },
+    {
+      "asset": "assets/photos_collected/circuit.jpg",
+      "display": "攻擊成功後，對方可能竊取網站登入資訊，不用你的密碼就登入帳戶；這不是詐騙，是駭客攻擊。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s4",
+      "panel": {
+        "heading": "被拿走的是什麼",
+        "items": [
+          {
+            "num": "01",
+            "title": "登入資訊",
+            "sub": "網站工作階段"
+          },
+          {
+            "num": "02",
+            "title": "不用密碼",
+            "sub": "冒充已登入的你"
+          },
+          {
+            "num": "03",
+            "title": "不是詐騙",
+            "sub": "你沒交出資料"
+          },
+          {
+            "num": "04",
+            "title": "資安漏洞",
+            "sub": "系統要先補好"
+          }
+        ]
+      },
+      "sfx": "warn",
+      "speaker": "cat",
+      "tts": "攻擊成功後，對方可能竊取網站登入資訊，不用你的密碼就登入帳戶；這不是詐騙，是駭客攻擊。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L3.wav"
+    },
+    {
+      "asset": null,
+      "display": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s5",
+      "panel": {
+        "heading": "證據到哪裡",
+        "items": [
+          {
+            "tag": "iVerify調查",
+            "desc": "12月31日公開"
+          },
+          {
+            "tag": "工具不穩定",
+            "desc": "仍在發展中"
+          },
+          {
+            "tag": "Cookie竊取",
+            "desc": "尚未看到成功"
+          }
+        ]
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。[[笑話梗]]",
+      "visual": "doubt_card",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L4.wav"
+    },
+    {
+      "asset": null,
+      "display": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s6",
+      "panel": {
+        "badge_text": "更新到哪一版",
+        "bars": [
+          {
+            "label": "iOS 27 更新目標",
+            "value": 27.31,
+            "decimals": 2,
+            "prefix": "至少 ",
+            "suffix": "",
+            "bar_fraction": 0.95
+          },
+          {
+            "label": "iPadOS 26 更新目標",
+            "value": 26.74,
+            "decimals": 2,
+            "prefix": "至少 ",
+            "suffix": "",
+            "bar_fraction": 0.8
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
+      "visual": "etf_bars",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
+    },
+    {
+      "asset": "assets/photos_collected/dev.jpg",
+      "display": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s7",
+      "panel": {
+        "heading": "更新前先這樣",
+        "items": [
+          {
+            "num": "01",
+            "title": "不明連結不點",
+            "sub": "訊息裡的先停"
+          },
+          {
+            "num": "02",
+            "title": "陌生網站不去",
+            "sub": "更新前先忍住"
+          },
+          {
+            "num": "03",
+            "title": "先更新系統",
+            "sub": "設定裡檢查版本"
+          },
+          {
+            "num": "04",
+            "title": "再正常使用",
+            "sub": "補好再開門"
+          }
+        ]
+      },
+      "sfx": "tick",
+      "speaker": "cat",
+      "tts": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L6.wav"
+    },
+    {
+      "asset": null,
+      "display": "更新後還有一步：瀏覽器裡的信箱等重要帳戶，登出再重新登入，讓舊登入狀態失效。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s8",
+      "panel": {
+        "heading": "更新後別漏這步",
+        "items": [
+          {
+            "tag": "重要帳戶",
+            "desc": "信箱先處理"
+          },
+          {
+            "tag": "登出再登入",
+            "desc": "換掉舊工作階段"
+          },
+          {
+            "tag": "交易所帳戶",
+            "desc": "一併檢查登入狀態"
+          }
+        ]
+      },
+      "sfx": "chime",
+      "speaker": "cat",
+      "tts": "更新後還有一步：瀏覽器裡的信箱等重要帳戶，登出再重新登入，讓舊登入狀態失效。",
+      "visual": "doubt_card",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L7.wav"
+    },
+    {
+      "asset": null,
+      "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s9",
+      "panel": {
+        "heading": "多鎖一層",
+        "items": [
+          {
+            "tag": "提幣白名單",
+            "desc": "只准常用地址"
+          },
+          {
+            "tag": "新地址",
+            "desc": "要等審核時間"
+          },
+          {
+            "tag": "登入被冒用",
+            "desc": "錢也不好搬走"
+          }
+        ]
+      },
+      "sfx": "impact",
+      "speaker": "cat",
+      "tts": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。[[笑話梗]]",
+      "visual": "doubt_card",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L8.wav"
+    },
+    {
+      "asset": "assets/photos_collected/bridge.jpg",
+      "display": "今天四步：查版本、更新系統、重要帳戶登出重登、開啟提幣白名單，做完再安心滑手機。",
+      "emotion": "serious",
+      "framing": "dual",
+      "id": "s10",
+      "panel": {
+        "heading": "今天就能做四步",
+        "items": [
+          {
+            "num": "01",
+            "title": "查版本",
+            "sub": "設定裡看號碼"
+          },
+          {
+            "num": "02",
+            "title": "更新系統",
+            "sub": "到安全版本"
+          },
+          {
+            "num": "03",
+            "title": "登出重登",
+            "sub": "重要帳戶處理"
+          },
+          {
+            "num": "04",
+            "title": "提幣白名單",
+            "sub": "加密帳戶開啟"
+          }
+        ]
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "今天四步：查版本、更新系統、重要帳戶登出重登、開啟提幣白名單，做完再安心滑手機。",
+      "visual": "risks_panel",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L9.wav"
+    },
+    {
+      "asset": "assets/thumb_expressions/point.jpg",
+      "display": "你的iPhone現在是哪一版？留言點題，訂閱跟上每天兩則加週一週報！",
+      "emotion": "roast",
+      "framing": "dual",
+      "id": "s11",
+      "panel": {
+        "cta_text": "留言點題＋訂閱，明天中午見"
+      },
+      "sfx": "ding",
+      "speaker": "cat",
+      "tts": "你的iPhone現在是哪一版？留言點題，訂閱跟上每天兩則加週一週報！",
+      "visual": "cta_ep02",
+      "wav": "shorts_build/ios-2027-01-02-noon/audio/L10.wav"
+    }
+  ],
+  "channel_text": "幣圈報報｜以太喵 × 比特汪",
+  "title": "iPhone先別滑陌生網站，你的登入可能被拿走？"
+}
