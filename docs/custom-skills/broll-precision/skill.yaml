@@ -1,0 +1,2 @@
+name: broll-precision
+description: B-roll 精確選材：輸入旁白關鍵字，輸出相關影片（Hub §30/§34，程式 scripts/broll_skill.py，統一 builder video_engine_v2/unified_builder.py）

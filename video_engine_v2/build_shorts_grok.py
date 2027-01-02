@@ -1429,7 +1429,11 @@ def validate_broll_declaration(payload):
         return None
     line = (ev.get("line") if isinstance(ev, dict) else "") or payload.get("broll_line", "")
     from scripts.broll_skill import declare_broll
-    return declare_broll({}, cuts, line)
+    result = declare_broll({}, cuts, line)
+    if payload.get("layout_evidence"):
+        from scripts.layout_occlusion_gate import declare_layout
+        declare_layout(payload["layout_evidence"])
+    return result
 
 
 def main() -> None:

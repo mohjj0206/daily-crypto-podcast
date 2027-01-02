@@ -53,6 +53,7 @@ broll＝B-roll獨立技巧（Mo 2027-01-02，Hub §30 技巧96-102）：
 相關性四維評分每切>=3平均>=3.5、節奏中位2.5-4.5秒、標示四分法、
 永不當證據、同素材一次、素材池帳本挑選冷卻。宣告 checks.broll
 必附 broll_evidence 逐切複驗，任何影片線適用。
+layout_occlusion＝版面遮擋（Mo 2027-01-02，Hub §34）：素材全幅、簡報卡覆蓋<=25%不蓋中央/字幕區；宣告 checks.layout_occlusion 必附 layout_evidence 複驗。
 budget_test＝預算實測/生成指令技巧（Mo 2027-01-01 18:25，Hub §24，
 學 KdjZRGIBYyA，技巧68-74）：教學解說線下一支起必附
 budget_test_evidence；不列 REQUIRED_CHECKS 避免干擾製作中
@@ -240,6 +241,14 @@ def quality_gate_reasons(evidence):
         reasons.extend(story_reasons(
             evidence.get("story_evidence"),
             line=str(evidence.get("line") or "")))
+    if checks.get("layout_occlusion") is True and "layout_evidence" not in evidence:
+        reasons.append("宣告版面遮擋檢查但缺 layout_evidence（§34）")
+    if "layout_evidence" in evidence:
+        try:
+            from scripts.layout_occlusion_gate import layout_occlusion_reasons
+        except ImportError:
+            from layout_occlusion_gate import layout_occlusion_reasons
+        reasons.extend(layout_occlusion_reasons(evidence.get("layout_evidence"), line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))

@@ -544,3 +544,12 @@
 - 131 多年後餘波＋回扣收尾：判決不是結尾，講多年後影響/假釋爭議/倖存者現況，最後回扣開場地點或物件（校車）情緒收束；我方結尾回扣開場數字/物件＋判別原則（§32-121），不煽情消費受害者。
 不學：重演畫面冒充真實（須標示意）、未定罪暗示、受害者煽情特寫、無來源心理描寫、借用新聞片段長搬運。
 閘門：`scripts/story_gate.py`，quality_gate宣告checks.story必附story_evidence{format,mystery_question,normal_baseline,rupture,timestamps,characters[{name,role}],spatial_explainer,dual_track{inside,outside},aftermath,callback}複驗，不過擋公開；新製作事件型長片/案例型Shorts下一支起必附，預製不回溯。程式擋結構缺漏，故事好不好仍整片聽完判。
+
+
+## §34 本地/GitHub 一致與全幅素材（Mo 2027-01-02 15:19 明令：先把兩邊用好再做影片）
+背景：小樣本地全幅素材正常、正式片 GitHub builder 簡報卡蓋住 B-roll，討論一早上新技巧沒用到正式片。根因兩邊 builder/版面不一致，不是技巧不存在。
+- 132 統一 builder：小樣與正式同一入口 `video_engine_v2/unified_builder.py --mode sample|formal`、同一 render 路徑同一版面參數，只差 beats 數量/時長；禁止本地另寫組裝腳本做小樣、正式走另一套。既有專用 builder（Shorts GROK/series）組裝前同樣複驗 broll+layout 宣告。
+- 133 全幅素材簡報不蓋：B-roll/素材幕全幅 (0,0,W,H)；簡報/關鍵字卡覆蓋<=25%、不蓋中央主體區、不進字幕保留區（底部18%）；主播窗<=20%角落。素材被卡蓋住等於沒放，不合格。
+- 134 遮擋閘門：`scripts/layout_occlusion_gate.py` 幾何複驗，quality_gate 宣告 checks.layout_occlusion 必附 layout_evidence{width,height,scenes[{scene,kind,material_rect,card_rect,host_rect}]}，不過擋公開；builder 宣告即時擋。
+- 135 一致驗證：`scripts/verify_repo_unification.py` 查技巧/技能/閘門/builder/素材帳本全在 repo；素材目錄 count=0 明說未填入、不得宣稱池內精確挑選，下次 Pixabay workflow 同步填入。新增技巧同批落地照 §31-112。
+適用所有線新製作；預製已排程不回溯。先兩邊用好、驗證一致，才做下一支影片。
