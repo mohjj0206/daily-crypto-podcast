@@ -131,7 +131,8 @@ def main():
     json.dump(ep,open("episode.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
     from video_engine_v2.unified_builder import render, validate_episode
     validate_episode(ep)
-    render(ep,os.path.join(HERE,"long_raw.mp4"),"formal")
+    from pathlib import Path
+    render(ep,Path(HERE)/"long_raw.mp4","formal")
     bgm=os.path.join(ROOT,"assets/audio/bgm_ambient.wav")
     if os.path.exists(bgm):
         run(["ffmpeg","-y","-v","error","-i","long_raw.mp4","-stream_loop","-1","-i",bgm,
