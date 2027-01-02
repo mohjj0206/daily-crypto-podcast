@@ -228,7 +228,7 @@
     "group_dur": 8.106770833333332
   },
   {
-    "asset": null,
+    "asset": "assets/photos_collected/serverroom.jpg",
     "display": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
     "emotion": "serious",
     "framing": "dual",
@@ -304,7 +304,7 @@
     "group_dur": 6.492916666666666
   },
   {
-    "asset": "assets/photos_collected/dev.jpg",
+    "asset": "assets/photos_collected/hackathon.jpg",
     "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
     "emotion": "roast",
     "framing": "dual",

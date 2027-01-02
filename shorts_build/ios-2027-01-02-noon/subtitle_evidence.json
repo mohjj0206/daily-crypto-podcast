@@ -1,6 +1,6 @@
 {
   "pipeline": "shorts",
-  "duration_seconds": 79.93,
+  "duration_seconds": 79.99,
   "frame_width": 1080,
   "frame_height": 1920,
   "scenes": [
@@ -74,12 +74,12 @@
     },
     {
       "scene": "s5",
-      "narration_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
-      "subtitle_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+      "narration_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；以太喵的魚乾還在抽屜，先更新再緊張。",
+      "subtitle_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；以太喵的魚乾還在抽屜，先更新再緊張。",
       "emphasis": false,
       "subtitle_source": "burned",
       "start_seconds": 25.83877083333333,
-      "end_seconds": 37.029979166666664,
+      "end_seconds": 37.1563125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -95,8 +95,8 @@
       "subtitle_text": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 37.029979166666664,
-      "end_seconds": 45.13674999999999,
+      "start_seconds": 37.1563125,
+      "end_seconds": 45.26308333333333,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -112,8 +112,8 @@
       "subtitle_text": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 45.13674999999999,
-      "end_seconds": 51.47635416666666,
+      "start_seconds": 45.26308333333333,
+      "end_seconds": 51.602687499999995,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -129,8 +129,8 @@
       "subtitle_text": "更新後還有一步：瀏覽器裡的信箱等重要帳戶，登出再重新登入，讓舊登入狀態失效。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 51.47635416666666,
-      "end_seconds": 57.969270833333326,
+      "start_seconds": 51.602687499999995,
+      "end_seconds": 58.09560416666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -142,12 +142,12 @@
     },
     {
       "scene": "s9",
-      "narration_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
-      "subtitle_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
+      "narration_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
+      "subtitle_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 57.969270833333326,
-      "end_seconds": 67.29362499999999,
+      "start_seconds": 58.09560416666666,
+      "end_seconds": 67.35160416666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -163,8 +163,8 @@
       "subtitle_text": "今天四步：查版本、更新系統、重要帳戶登出重登、開啟提幣白名單，做完再安心滑手機。",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 67.29362499999999,
-      "end_seconds": 74.41514583333333,
+      "start_seconds": 67.35160416666666,
+      "end_seconds": 74.473125,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
@@ -180,8 +180,8 @@
       "subtitle_text": "你的iPhone現在是哪一版？留言點題，訂閱跟上每天兩則加週一週報！",
       "emphasis": false,
       "subtitle_source": "burned",
-      "start_seconds": 74.41514583333333,
-      "end_seconds": 79.9365625,
+      "start_seconds": 74.473125,
+      "end_seconds": 79.99454166666666,
       "subtitle_bbox": [
         0.044444444444444446,
         0.7291666666666666,
