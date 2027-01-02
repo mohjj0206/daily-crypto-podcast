@@ -1,1 +1,163 @@
-[Freshness Gate] production_branch_stale:生產載體 HEAD 落後 main 1 個 commit（上限 0）；舊分支沒有最新閘門，先合併 main 進載體分支再 build/upload
+[Freshness Gate] checked=True behind_ok=True
+[ShortsHistory] recorded visuals=['doubt_card', 'risks_panel', 'alpenglow_speed', 'risks_panel', 'doubt_card', 'doubt_card', 'risks_panel', 'doubt_card', 'alpenglow_speed', 'risks_panel', 'cta_ep02']
+[ShortsHistory] writeback_to_main=committed:200
+{
+  "timeline": [
+    [
+      "s1",
+      "cat",
+      "dual",
+      "doubt_card",
+      0.0,
+      4.71
+    ],
+    [
+      "s2",
+      "cat",
+      "dual",
+      "risks_panel",
+      4.71,
+      7.91
+    ],
+    [
+      "s3",
+      "cat",
+      "dual",
+      "alpenglow_speed",
+      12.62,
+      5.94
+    ],
+    [
+      "s4",
+      "cat",
+      "dual",
+      "risks_panel",
+      18.56,
+      7.28
+    ],
+    [
+      "s5",
+      "cat",
+      "dual",
+      "doubt_card",
+      25.84,
+      10.68
+    ],
+    [
+      "s6",
+      "cat",
+      "dual",
+      "doubt_card",
+      36.52,
+      8.11
+    ],
+    [
+      "s7",
+      "cat",
+      "dual",
+      "risks_panel",
+      44.63,
+      6.34
+    ],
+    [
+      "s8",
+      "cat",
+      "dual",
+      "doubt_card",
+      50.97,
+      6.49
+    ],
+    [
+      "s9",
+      "cat",
+      "dual",
+      "alpenglow_speed",
+      57.46,
+      9.2
+    ],
+    [
+      "s10",
+      "cat",
+      "dual",
+      "risks_panel",
+      66.66,
+      7.12
+    ],
+    [
+      "s11",
+      "cat",
+      "dual",
+      "cta_ep02",
+      73.78,
+      5.52
+    ]
+  ],
+  "qa": {
+    "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/final.mp4",
+    "duration_sec": 79.3,
+    "width": 1080,
+    "height": 1920,
+    "fps": "30/1",
+    "video_codec": "h264 High yuv420p",
+    "audio_codec": "aac 48000Hz 2ch",
+    "black_segments": 0,
+    "lufs": -14.0,
+    "faststart": true,
+    "duration_ok": false,
+    "lufs_ok": true,
+    "duplicate_assets": 0,
+    "template_source": "v4Rr5apHPCE",
+    "fps_ok": true,
+    "static_frame_ratio": 0.2187,
+    "static_frame_ratio_max": 0.25,
+    "fps_gate_ok": true,
+    "fps_gate": {
+      "ok": true,
+      "template_source": "v4Rr5apHPCE",
+      "fps": 30.0,
+      "required_fps": 30,
+      "fps_ok": true,
+      "static_frame_ratio": 0.2187,
+      "static_frames": 520,
+      "diff_frames": 2378,
+      "static_ratio_max": 0.25,
+      "static_diff_threshold": 0.05,
+      "reference_static_ratio": 0.17,
+      "reasons": [],
+      "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/final.mp4"
+    },
+    "unique_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/codingdavinci.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/hackathon.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "unique_sol_assets": [
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/codingdavinci.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/hackathon.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/bridge.jpg",
+      "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/thumb_expressions/point.jpg"
+    ],
+    "vtuber_clips_used": [
+      "assets/mci30_vtuber_clips/dual_cat_talks_roast_mci30.mp4",
+      "assets/vtuber_speaker_bound_clips/dual_cat_talks_serious.mp4"
+    ],
+    "subtitle_evidence_path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/subtitle_evidence.json",
+    "subtitle_gate_reasons": [
+      "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+      "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+    ]
+  }
+}

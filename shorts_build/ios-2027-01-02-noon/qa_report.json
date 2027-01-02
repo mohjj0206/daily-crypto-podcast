@@ -1,6 +1,6 @@
 {
   "path": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/final.mp4",
-  "duration_sec": 79.99,
+  "duration_sec": 79.3,
   "width": 1080,
   "height": 1920,
   "fps": "30/1",
@@ -14,7 +14,7 @@
   "duplicate_assets": 0,
   "template_source": "v4Rr5apHPCE",
   "fps_ok": true,
-  "static_frame_ratio": 0.2207,
+  "static_frame_ratio": 0.2187,
   "static_frame_ratio_max": 0.25,
   "fps_gate_ok": true,
   "fps_gate": {
@@ -23,9 +23,9 @@
     "fps": 30.0,
     "required_fps": 30,
     "fps_ok": true,
-    "static_frame_ratio": 0.2207,
-    "static_frames": 529,
-    "diff_frames": 2397,
+    "static_frame_ratio": 0.2187,
+    "static_frames": 520,
+    "diff_frames": 2378,
     "static_ratio_max": 0.25,
     "static_diff_threshold": 0.05,
     "reference_static_ratio": 0.17,
@@ -34,6 +34,7 @@
   },
   "unique_assets": [
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/codingdavinci.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/hackathon.jpg",
@@ -42,6 +43,7 @@
   ],
   "unique_sol_assets": [
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/keyboard.jpg",
+    "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/codingdavinci.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/circuit.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/serverroom.jpg",
     "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/assets/photos_collected/hackathon.jpg",
