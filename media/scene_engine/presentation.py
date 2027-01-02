@@ -124,6 +124,12 @@ def classify_data(spec: dict) -> str:
         return "index"
     if ct == "price_change":
         return "price"
+    # trend 優先於 events（2027-01-02 早上審計：折線事件標記
+    # 技巧76 是線上的註解，不是 timeline；events 先判會讓帶
+    # 事件的 line_trend 永遠進不了 trend 池）
+    if spec.get("is_trend") or (len(series) >= 3 and all(
+            s.get("time_label") for s in series)):
+        return "trend"
     # events 優先於 text（2026-12-22 早上審計：text_card 帶 events
     # 卻先判 text，timeline/countdown 永遠選不到）
     if spec.get("events"):
@@ -574,7 +580,7 @@ def render_presentation(spec: dict, presentation: dict,
     layout = presentation["layout"]
     if ct in WOW_TECHNIQUES:
         return _render_wow(spec, ct, emphasis)
-    series = list(spec.get("series") or [])[:6]
+    series = list(spec.get("series") or [])[:12 if ct == "line_trend" else 6]
     try:
         from media.rationality_gate import sanitize_series
         series = sanitize_series(series)
@@ -677,24 +683,66 @@ def render_presentation(spec: dict, presentation: dict,
         return img
 
     if ct == "line_trend":
+        # 誠實軸（技巧77，2027-01-02 審計修）：舊畫法 values/vmax
+        # 從 0 起算、負值畫到框外、無刻度無單位。改 lo/hi 實值
+        # 刻度＋單位，截斷軸靠刻度數字明標；逐段畫出（75）與
+        # 事件標記（76）同步 emphasis。
+        lo_v, hi_v = min(values), max(values)
+        pad_v = (hi_v - lo_v) * 0.12 or 1.0
+        lo_v, hi_v = lo_v - pad_v, hi_v + pad_v
+        plot_l, plot_r = x0 + 190, chart_right - 80
+        plot_t, plot_b = top + 90, y1 - 110
+        for k in range(5):
+            v = lo_v + (hi_v - lo_v) * k / 4
+            gy = plot_b - (plot_b - plot_t) * k / 4
+            d.line([(plot_l, gy), (plot_r, gy)],
+                   fill=(222, 218, 205), width=2)
+            d.text((plot_l - 18, gy), f"{v:,.0f}" if abs(v) >= 10
+                   else f"{v:.1f}", font=_charts._font(30),
+                   fill=_charts.MUTED, anchor="rm")
+        if spec.get("y_unit"):
+            d.text((plot_l - 18, plot_t - 42), str(spec["y_unit"]),
+                   font=_charts._font(30, True), fill=_charts.MUTED,
+                   anchor="rm")
         pts = []
-        for i, s in enumerate(series):
-            px = x0 + 60 + i * (chart_right - x0 - 160) / max(1, len(series) - 1)
-            py = y1 - 90 - (values[i] / vmax) * (y1 - top - 220)
+        for i in range(len(series)):
+            px = plot_l + i * (plot_r - plot_l) / max(1, len(series) - 1)
+            py = plot_b - (values[i] - lo_v) / (hi_v - lo_v) * (
+                plot_b - plot_t)
             pts.append((px, py))
         shown = max(2, int(len(pts) * (0.2 + 0.8 * emphasis)))
         if shown >= 2:
             d.line(pts[:shown], fill=_charts.TEAL, width=10, joint="curve")
+        tick_idx = sorted({0, len(series) - 1} | {
+            round((len(series) - 1) * k / 5) for k in range(6)})
         for i, (px, py) in enumerate(pts[:shown]):
             hl = series[i].get("highlight") or i == shown - 1
             r = 20 if hl else 13
             d.ellipse([px - r, py - r, px + r, py + r],
                       fill=_charts.ACCENT if hl else _charts.TEAL)
-            d.text((px, py - 64), str(series[i].get("display") or ""),
-                   font=_charts._font(42, hl), fill=_charts.INK, anchor="mm")
-            d.text((px, y1 - 44), str(series[i].get("time_label")
-                                      or series[i].get("label", "")),
-                   font=_charts._font(36), fill=_charts.MUTED, anchor="mm")
+            if hl or i in (0, shown - 1):
+                d.text((px, py - 64), str(series[i].get("display") or ""),
+                       font=_charts._font(42, hl), fill=_charts.INK,
+                       anchor="mm")
+            if i in tick_idx:
+                d.text((px, y1 - 44), str(series[i].get("time_label")
+                                          or series[i].get("label", "")),
+                       font=_charts._font(36), fill=_charts.MUTED,
+                       anchor="mm")
+        for n, ev in enumerate(spec.get("events") or []):
+            try:
+                ei = int(ev.get("point_index", -1))
+            except (TypeError, ValueError):
+                continue
+            if not (0 <= ei < shown):
+                continue
+            ex, ey = pts[ei]
+            dy = -110 if n % 2 == 0 else 110
+            d.line([(ex, ey), (ex, ey + dy)], fill=_charts.MUTED, width=3)
+            d.text((ex, ey + dy - 8 if dy < 0 else ey + dy + 8),
+                   str(ev.get("label_zh") or ""),
+                   font=_charts._font(36, True), fill=_charts.INK,
+                   anchor="ms" if dy < 0 else "ma")
     elif ct == "column_compare":
         n = len(series)
         slot = (chart_right - x0 - 80) / max(1, n)
