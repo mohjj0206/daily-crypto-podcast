@@ -6,23 +6,26 @@
     "framing": "dual",
     "id": "s1",
     "panel": {
-      "left": {
-        "heading": "幣安凌晨警告",
-        "main": "iPhone與iPad",
-        "metric_text": "先更新系統",
-        "quote": "「立即更新」"
-      },
-      "right": {
-        "heading": "攻擊工具",
-        "main": "d0wnp0ur鎖定",
-        "metric_text": "舊版本裝置",
-        "quote": "「不用下載」"
-      }
+      "heading": "幣安凌晨警告",
+      "items": [
+        {
+          "tag": "iPhone與iPad",
+          "desc": "立即更新系統"
+        },
+        {
+          "tag": "攻擊工具",
+          "desc": "d0wnp0ur鎖定舊版"
+        },
+        {
+          "tag": "不用下載",
+          "desc": "打開網站就可能中招"
+        }
+      ]
     },
     "sfx": "impact",
     "speaker": "cat",
     "tts": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
-    "visual": "paradox_split",
+    "visual": "doubt_card",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s1.wav",
     "voice_dur": 4.571291666666666,
     "start": 0.0,
@@ -79,26 +82,30 @@
     "framing": "dual",
     "id": "s3",
     "panel": {
-      "heading": "怎麼中招",
-      "items": [
+      "badge_text": "怎麼中招",
+      "bars": [
         {
-          "tag": "打開網站",
-          "desc": "Safari等瀏覽器"
+          "label": "打開被植入網站",
+          "value": 27.0,
+          "decimals": 1,
+          "prefix": "iOS ",
+          "suffix": "起注意",
+          "bar_fraction": 0.9
         },
         {
-          "tag": "不用下載",
-          "desc": "也不用安裝"
-        },
-        {
-          "tag": "不用同意",
-          "desc": "造訪就可能觸發"
+          "label": "不用下載安裝",
+          "value": 27.2,
+          "decimals": 1,
+          "prefix": "到 ",
+          "suffix": "版風險",
+          "bar_fraction": 0.75
         }
       ]
     },
     "sfx": "tick",
     "speaker": "cat",
     "tts": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
-    "visual": "doubt_card",
+    "visual": "etf_bars",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s3.wav",
     "voice_dur": 5.79725,
     "start": 12.6223125,
@@ -150,7 +157,7 @@
   },
   {
     "asset": null,
-    "display": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+    "display": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；以太喵的魚乾還在抽屜，先更新再緊張。",
     "emotion": "roast",
     "framing": "dual",
     "id": "s5",
@@ -173,14 +180,14 @@
     },
     "sfx": "ding",
     "speaker": "cat",
-    "tts": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+    "tts": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；以太喵的魚乾還在抽屜，先更新再緊張。",
     "visual": "doubt_card",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s5.wav",
-    "voice_dur": 11.051208333333333,
+    "voice_dur": 11.177541666666666,
     "start": 25.83877083333333,
-    "shot_dur": 11.191208333333332,
+    "shot_dur": 11.317541666666665,
     "group_start": 25.83877083333333,
-    "group_dur": 11.191208333333332
+    "group_dur": 11.317541666666665
   },
   {
     "asset": null,
@@ -215,13 +222,13 @@
     "visual": "etf_bars",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s6.wav",
     "voice_dur": 7.966770833333333,
-    "start": 37.029979166666664,
+    "start": 37.1563125,
     "shot_dur": 8.106770833333332,
-    "group_start": 37.029979166666664,
+    "group_start": 37.1563125,
     "group_dur": 8.106770833333332
   },
   {
-    "asset": "assets/photos_collected/dev.jpg",
+    "asset": null,
     "display": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
     "emotion": "serious",
     "framing": "dual",
@@ -257,9 +264,9 @@
     "visual": "risks_panel",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s7.wav",
     "voice_dur": 6.199604166666667,
-    "start": 45.13674999999999,
+    "start": 45.26308333333333,
     "shot_dur": 6.339604166666667,
-    "group_start": 45.13674999999999,
+    "group_start": 45.26308333333333,
     "group_dur": 6.339604166666667
   },
   {
@@ -291,44 +298,43 @@
     "visual": "doubt_card",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s8.wav",
     "voice_dur": 6.352916666666666,
-    "start": 51.47635416666666,
+    "start": 51.602687499999995,
     "shot_dur": 6.492916666666666,
-    "group_start": 51.47635416666666,
-    "group_dur": 15.817270833333332
+    "group_start": 51.602687499999995,
+    "group_dur": 6.492916666666666
   },
   {
-    "asset": null,
-    "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
+    "asset": "assets/photos_collected/dev.jpg",
+    "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
     "emotion": "roast",
     "framing": "dual",
     "id": "s9",
     "panel": {
-      "heading": "多鎖一層",
-      "items": [
-        {
-          "tag": "提幣白名單",
-          "desc": "只准常用地址"
-        },
-        {
-          "tag": "新地址",
-          "desc": "要等審核時間"
-        },
-        {
-          "tag": "登入被冒用",
-          "desc": "錢也不好搬走"
-        }
-      ]
+      "badge_text": "多鎖一層：提幣白名單",
+      "top": {
+        "label": "只准常用地址",
+        "value_text": "白名單",
+        "bar_fraction": 0.9
+      },
+      "bottom": {
+        "label": "新地址審核等待",
+        "from_value": 1,
+        "to_value": 2,
+        "unit": "層防護",
+        "bar_fraction": 0.7
+      },
+      "footnote": "登入被冒用，錢也不好搬走"
     },
     "sfx": "impact",
     "speaker": "cat",
-    "tts": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
-    "visual": "doubt_card",
+    "tts": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
+    "visual": "alpenglow_speed",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s9.wav",
-    "voice_dur": 9.184354166666667,
-    "start": 57.969270833333326,
-    "shot_dur": 9.324354166666666,
-    "group_start": 51.47635416666666,
-    "group_dur": 15.817270833333332
+    "voice_dur": 9.116,
+    "start": 58.09560416666666,
+    "shot_dur": 9.255999999999998,
+    "group_start": 58.09560416666666,
+    "group_dur": 9.255999999999998
   },
   {
     "asset": "assets/photos_collected/bridge.jpg",
@@ -367,9 +373,9 @@
     "visual": "risks_panel",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s10.wav",
     "voice_dur": 6.981520833333334,
-    "start": 67.29362499999999,
+    "start": 67.35160416666666,
     "shot_dur": 7.121520833333333,
-    "group_start": 67.29362499999999,
+    "group_start": 67.35160416666666,
     "group_dur": 7.121520833333333
   },
   {
@@ -387,9 +393,9 @@
     "visual": "cta_ep02",
     "wav": "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/ios-2027-01-02-noon/work/tts/s11.wav",
     "voice_dur": 5.3814166666666665,
-    "start": 74.41514583333333,
+    "start": 74.473125,
     "shot_dur": 5.521416666666666,
-    "group_start": 74.41514583333333,
+    "group_start": 74.473125,
     "group_dur": 5.521416666666666
   }
 ]
