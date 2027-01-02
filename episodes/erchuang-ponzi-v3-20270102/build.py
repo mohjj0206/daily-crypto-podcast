@@ -28,7 +28,7 @@ FALLBACK=["assets/broll_3d/broll2_wallstreet.mp4","assets/broll_3d/broll3_vault.
 Q={
 "s01":("man writing blackboard mathematics","bitcoin coin falling chart"),
 "s02":("businessman pointing camera talking","money pyramid scheme cash"),
-"s03":("gold ingot bullion stack","gold coins pile treasure"),
+"s03":("gold bullion ingots","gold coins pile treasure"),
 "s04":("pyramid money","cash counting hands money"),
 "s05":("checklist clipboard","balance scale justice"),
 "s06":("man reading book library","bitcoin coin rotating macro"),
@@ -79,7 +79,7 @@ def fetch_photo(person):
         open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read()); Image.open(out).verify(); return out
     except Exception as e: print("photo fail",person,e); return None
 used_urls=set()
-NEG_TAGS={"beer","alcohol","pub","deer","dance","dancing","concert","party","green-screen","chroma-key","animation","cartoon","watch","wristwatch"}
+NEG_TAGS={"beer","alcohol","pub","deer","dance","dancing","concert","party","green-screen","chroma-key","animation","cartoon","watch","wristwatch","ocean","sea","waves","landscape","rocks","beach"}
 def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
     if os.path.exists(out) and os.path.getsize(out)>50000: return out,"Pixabay"
