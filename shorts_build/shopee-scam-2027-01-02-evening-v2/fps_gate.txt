@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "template_source": "v4Rr5apHPCE",
+  "fps": 30.0,
+  "required_fps": 30,
+  "fps_ok": true,
+  "static_frame_ratio": 0.0265,
+  "static_frames": 50,
+  "diff_frames": 1885,
+  "static_ratio_max": 0.25,
+  "static_diff_threshold": 0.05,
+  "reference_static_ratio": 0.17,
+  "reasons": [],
+  "path": "shorts_build/shopee-scam-2027-01-02-evening-v2/final.mp4"
+}

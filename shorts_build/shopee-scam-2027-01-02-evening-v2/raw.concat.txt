@@ -1,0 +1,8 @@
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg0.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg1.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg2.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg3.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg4.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg5.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg6.mp4'
+file '/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/shorts_build/shopee-scam-2027-01-02-evening-v2/raw.seg7.mp4'

@@ -14,7 +14,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s1.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L0.wav",
-   "duration_s": 6
+   "duration_s": 7.569
   },
   {
    "id": "s2",
@@ -26,7 +26,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s2.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L1.wav",
-   "duration_s": 6
+   "duration_s": 5.545
   },
   {
    "id": "s3",
@@ -38,7 +38,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s3.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L2.wav",
-   "duration_s": 6
+   "duration_s": 8.406
   },
   {
    "id": "s4",
@@ -50,7 +50,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s4.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L3.wav",
-   "duration_s": 6
+   "duration_s": 8.031
   },
   {
    "id": "s5",
@@ -62,7 +62,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s5.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L4.wav",
-   "duration_s": 6
+   "duration_s": 6.073
   },
   {
    "id": "s6",
@@ -74,7 +74,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s6.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L5.wav",
-   "duration_s": 6
+   "duration_s": 7.13
   },
   {
    "id": "s7",
@@ -86,7 +86,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s7.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L6.wav",
-   "duration_s": 6
+   "duration_s": 12.387
   },
   {
    "id": "s8",
@@ -98,7 +98,7 @@
    "credit": "",
    "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s8.jpg",
    "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L7.wav",
-   "duration_s": 6
+   "duration_s": 7.702
   }
  ]
 }

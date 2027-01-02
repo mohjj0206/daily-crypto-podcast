@@ -1,0 +1,15 @@
+frame=   85 fps=0.0 q=-0.0 size=N/A time=00:00:02.83 bitrate=N/A speed=13.4x    frame=  328 fps=0.0 q=-0.0 size=N/A time=00:00:10.93 bitrate=N/A speed=15.3x    frame=  570 fps=469 q=-0.0 size=N/A time=00:00:19.03 bitrate=N/A speed=15.7x    frame=  818 fps=477 q=-0.0 size=N/A time=00:00:27.26 bitrate=N/A speed=15.9x    frame= 1076 fps=485 q=-0.0 size=N/A time=00:00:35.90 bitrate=N/A speed=16.2x    frame= 1354 fps=498 q=-0.0 size=N/A time=00:00:45.16 bitrate=N/A speed=16.6x    frame= 1624 fps=505 q=-0.0 size=N/A time=00:00:54.16 bitrate=N/A speed=16.8x    frame= 1879 fps=505 q=-0.0 size=N/A time=00:01:02.63 bitrate=N/A speed=16.8x    [out#0/null @ 0x5608e0d6f9c0] video:884kB audio:47328kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
+frame= 1885 fps=501 q=-0.0 Lsize=N/A time=00:01:02.83 bitrate=N/A speed=16.7x    
+[Parsed_loudnorm_0 @ 0x5608e0d6de00] 
+{
+	"input_i" : "-13.96",
+	"input_tp" : "-1.50",
+	"input_lra" : "2.20",
+	"input_thresh" : "-24.12",
+	"output_i" : "-23.85",
+	"output_tp" : "-11.27",
+	"output_lra" : "2.30",
+	"output_thresh" : "-33.98",
+	"normalization_type" : "dynamic",
+	"target_offset" : "-0.15"
+}

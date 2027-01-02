@@ -1,0 +1,188 @@
+{
+ "pipeline": "shorts",
+ "duration_seconds": 62.843,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "scenes": [
+  {
+   "scene": "s1",
+   "narration_text": "這是我們自己今天又收到的蝦皮盜刷十萬五千，不是網路找的，先別加它的LINE，這是假的。",
+   "subtitle_text": "這是我們自己今天又收到的蝦皮盜刷十萬五千，不是網路找的，先別加它的LINE，這是假的。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 0.0,
+   "end_seconds": 7.569,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s2",
+   "narration_text": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "subtitle_text": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 7.569,
+   "end_seconds": 13.114,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s3",
+   "narration_text": "判別二，看LINE ID：訊息給的是@077kcvvi，蝦皮官方是@shopee，主要客服在App內的蝦事通。",
+   "subtitle_text": "判別二，看LINE ID：訊息給的是@077kcvvi，蝦皮官方是@shopee，主要客服在App內的蝦事通。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 13.114,
+   "end_seconds": 21.52,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s4",
+   "narration_text": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "subtitle_text": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 21.52,
+   "end_seconds": 29.551,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s5",
+   "narration_text": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "subtitle_text": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 29.551,
+   "end_seconds": 35.624,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s6",
+   "narration_text": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打165。",
+   "subtitle_text": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打165。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 35.624,
+   "end_seconds": 42.754,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s7",
+   "narration_text": "這種手法一直有人在用，請務必留意、不要緊張。收到詐騙不用慌張，先找到判別的方式辨別真偽。假客服的演技，比比特汪裝無辜還差。",
+   "subtitle_text": "這種手法一直有人在用，請務必留意、不要緊張。收到詐騙不用慌張，先找到判別的方式辨別真偽。假客服的演技，比比特汪裝無辜還差。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 42.754,
+   "end_seconds": 55.141,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s8",
+   "narration_text": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "subtitle_text": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 55.141,
+   "end_seconds": 62.843,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "frame1.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "frame3.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 25,
+   "frame": "frame4.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 35,
+   "frame": "frame6.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 45,
+   "frame": "frame7.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 55,
+   "frame": "frame8.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
+ ]
+}
