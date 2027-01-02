@@ -64,3 +64,18 @@
 - 使用帳本：`assets/asset_usage_ledger.json` 記錄影片ID<->素材ID，
   mark_asset_used 自動寫（VIDEO_ID 環境變數帶入）；
   analyze() 給常命中/未使用/跨片共用分析。
+
+## 統一帳本機制（Mo 2027-01-02 排查後做完整）
+- 收集：`pixabay_asset_collector.yml` 每天 6 次在 GitHub Actions 跑，
+  素材本體進加密 vault（Releases），metadata 經
+  `scripts/sync_material_catalog.py` 同步回 repo
+  `assets/material_catalog_index.json`（廣標籤 tags_zh/en+keywords+
+  search_query+title+group），長片段子集同步
+  `assets/material_pool_ledger.json`。不靠本地電腦收集。
+- 製作：GitHub Actions 還原 vault 後，讀同一份目錄帳本挑選
+  （`scripts/broll_skill.py pick_from_catalog` 輸入旁白輸出 >=3 分候選），
+  以 relative_path 取檔案；使用回寫 `material_usage_ledger.json`
+  （14 天冷卻）。本地只讀目錄帳本預覽/挑選，不另建本地池。
+- 技巧/閘門都在 repo：Hub 文件、scripts/*_gate.py、quality_gate、
+  broll_skill、presentation_techniques 皆在 GitHub main，Actions 直接用；
+  本地 custom-skills 只是引用說明，非唯一存放處。
