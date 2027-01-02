@@ -23,7 +23,7 @@ def tts(name,text):
         "Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-96kbitrate-mono-mp3"})
     open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read()); azure+=len(text); return out
 used=set()
-NEG={"beer","alcohol","pub","deer","dance","dancing","concert","party","green-screen","chroma-key","animation","cartoon","ocean","sea","beach","landscape"}
+NEG={"beer","alcohol","pub","deer","dance","dancing","concert","party","green","screen","chroma","animation","cartoon","ocean","sea","beach","landscape","bear","doctor","airport","headset","fireplace","salon","duck","bird","chipmunk","rodent","mask","covid","metro","christmas"}
 def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
     if os.path.exists(out) and os.path.getsize(out)>50000: return out
@@ -33,7 +33,7 @@ def fetch_broll(query,name):
     payload=json.loads(urllib.request.urlopen(req,timeout=60).read().decode())
     qt=set(query.split())
     hits=sorted(payload.get("hits") or [],key=lambda h:-len(qt & set((h.get("tags") or "").replace(","," ").split())))
-    for minov in (2,1):
+    for minov in (2,):
         for h in hits:
             tagset=set((h.get("tags") or "").replace(","," ").split())
             if tagset & NEG: continue
