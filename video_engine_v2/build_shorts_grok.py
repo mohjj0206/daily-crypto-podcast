@@ -277,6 +277,88 @@ def visual_share_reasons(beats: list) -> list:
     return []
 
 
+# --- panel 完整性閘門（2027-01-02 下午審計）---
+# draw_* 缺欄位時靜默畫範本集（Solana EP02）舊數字/舊文案：
+# hook_crash 預設 $295.40→$60、etf_bars 預設 +$6.24億、doubt_card
+# 預設「社群最常罵 Solana 的三件事」等。validate 過去不查 panel，
+# 漏填一格就把別集的查證數字畫上本集畫面，屬事實級寫死。
+# production 每 beat 必填該 visual 的內容欄位，缺欄位擋在燒 TTS 前；
+# 非 production（範本重現）維持原預設，不影響範本對照。
+_PANEL_REQUIRED = {
+    "hook_crash": ("badge_text", "price_from", "price_to", "drop_pct",
+                   "footer_text"),
+    "doubt_card": ("heading", "items"),
+    "paradox_split": ("left", "right"),
+    "etf_bars": ("badge_text", "bars"),
+    "alpenglow_speed": ("badge_text", "top", "bottom", "footnote"),
+    "risks_panel": ("heading", "items"),
+    "cta_ep02": ("cta_text",),
+}
+_PANEL_NESTED = {
+    "paradox_split": (("left", ("heading", "main", "quote",
+                                "metric_text")),
+                      ("right", ("heading", "main", "quote",
+                                 "countup_value", "countup_suffix"))),
+    "alpenglow_speed": (("top", ("label", "value_text",
+                                 "bar_fraction")),
+                        ("bottom", ("label", "from_value", "to_value",
+                                    "unit", "bar_fraction"))),
+}
+_PANEL_ITEMS = {  # visual -> (每項必填, 最少, 最多)
+    "doubt_card": (("tag", "desc"), 1, 3),
+    "risks_panel": (("title", "sub"), 1, 4),
+    "etf_bars": (("label", "value", "bar_fraction"), 2, 2),
+}
+
+
+def _panel_missing(spec, keys):
+    return [k for k in keys
+            if spec.get(k) is None or spec.get(k) == ""]
+
+
+def panel_completeness_reasons(beats: list) -> list:
+    """production panel 必填欄位檢查；缺欄位=會畫範本集舊資料。"""
+    reasons = []
+    for b in beats or []:
+        if not isinstance(b, dict):
+            continue
+        visual = b.get("visual")
+        required = _PANEL_REQUIRED.get(visual)
+        if required is None:
+            continue  # 未知 visual 由 validate 本體擋
+        spec = b.get("panel") if isinstance(b.get("panel"), dict) else {}
+        missing = _panel_missing(spec, required)
+        for parent, keys in _PANEL_NESTED.get(visual, ()):
+            sub = spec.get(parent)
+            if isinstance(sub, dict):
+                missing += [f"{parent}.{k}"
+                            for k in _panel_missing(sub, keys)]
+        item_rule = _PANEL_ITEMS.get(visual)
+        if item_rule:
+            keys, lo, hi = item_rule
+            field = "bars" if visual == "etf_bars" else "items"
+            items = spec.get(field)
+            if isinstance(items, list):
+                if not lo <= len(items) <= hi:
+                    reasons.append(
+                        f"beat {b.get('id')} {visual} {field} "
+                        f"{len(items)} 項，須 {lo}-{hi} 項"
+                        "（超出面板版面會溢出/重複畫同一條）")
+                for i, it in enumerate(items):
+                    if isinstance(it, dict):
+                        missing += [f"{field}[{i}].{k}" for k in
+                                    _panel_missing(it, keys)]
+                    else:
+                        missing.append(f"{field}[{i}]")
+        if missing:
+            reasons.append(
+                f"beat {b.get('id')} {visual} panel 缺 "
+                + "、".join(missing)
+                + "：缺欄位會靜默畫範本集舊數字/舊文案，"
+                "逐格填本集查證內容")
+    return reasons
+
+
 def commit_history_entry_to_github(entry: dict) -> str:
     """Actions 內用 GITHUB_TOKEN 把 entry 寫回 main 歷史檔（Contents API）。
     本機/無 token 回傳 skipped；API 失敗回傳 failed:<status>，由呼叫端出聲。
@@ -535,6 +617,13 @@ def validate_episode(ep: dict[str, Any], *,
         if _hist_reasons:
             raise ValueError("跨集複製擋下（shorts）："
                              + "；".join(_hist_reasons))
+    if production:
+        # panel 完整性不限 beats 數：短集缺欄位一樣會畫範本舊數字。
+        _panel_reasons = panel_completeness_reasons(beats)
+        if _panel_reasons:
+            raise ValueError("panel 完整性閘門（shorts）："
+                             + "；".join(_panel_reasons)
+                             + "；擋在燒 TTS/渲染之前補齊")
     seen_ids: set[str] = set()
     for b in beats:
         for key in ("id", "speaker", "framing", "visual", "display"):
@@ -1400,7 +1489,11 @@ def qa(out: Path, sheet: Path | None, frames_dir: Path | None, unique_assets: li
         "black_segments": len(blacks),
         "lufs": round(lufs, 2),
         "faststart": b"moov" in head,
-        "duration_ok": 30.0 <= dur <= 45.0,
+        # 獨立時事 Shorts 實產 55-80 秒；舊 30-45 是引流型上限，
+        # 套在這支 builder 上永遠 false、無人讀，等於假判定
+        # （2027-01-02 下午審計）。區間對齊獨立型真實產出。
+        "duration_ok": 40.0 <= dur <= 90.0,
+        "duration_target_sec": [40.0, 90.0],
         "lufs_ok": -14.5 <= lufs <= -13.5,
         "duplicate_assets": 0,
         "template_source": TEMPLATE_SOURCE,
