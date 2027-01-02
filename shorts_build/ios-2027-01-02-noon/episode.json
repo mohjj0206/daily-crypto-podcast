@@ -171,34 +171,30 @@
       "framing": "dual",
       "id": "s6",
       "panel": {
-        "heading": "更新到哪一版",
-        "items": [
+        "badge_text": "更新到哪一版",
+        "bars": [
           {
-            "num": "01",
-            "title": "iOS 27.3.1",
-            "sub": "或更新版本"
+            "label": "iOS 27 → 27.3.1 或更新",
+            "value": 1,
+            "decimals": 0,
+            "prefix": "第",
+            "suffix": "步先更新",
+            "bar_fraction": 0.95
           },
           {
-            "num": "02",
-            "title": "iPadOS 26.7.4",
-            "sub": "停在26的看這行"
-          },
-          {
-            "num": "03",
-            "title": "先查版本",
-            "sub": "設定裡確認"
-          },
-          {
-            "num": "04",
-            "title": "再更新",
-            "sub": "接上電源更新"
+            "label": "iPadOS 26 → 26.7.4 或更新",
+            "value": 2,
+            "decimals": 0,
+            "prefix": "第",
+            "suffix": "步查版本",
+            "bar_fraction": 0.8
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
-      "visual": "risks_panel",
+      "visual": "etf_bars",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
     },
     {
@@ -211,23 +207,31 @@
         "heading": "更新前先這樣",
         "items": [
           {
-            "tag": "不明連結",
-            "desc": "先不要點"
+            "num": "01",
+            "title": "不明連結不點",
+            "sub": "訊息裡的先停"
           },
           {
-            "tag": "陌生網站",
-            "desc": "更新前先忍住"
+            "num": "02",
+            "title": "陌生網站不去",
+            "sub": "更新前先忍住"
           },
           {
-            "tag": "先更新系統",
-            "desc": "補好再開門"
+            "num": "03",
+            "title": "先更新系統",
+            "sub": "設定裡檢查版本"
+          },
+          {
+            "num": "04",
+            "title": "再正常使用",
+            "sub": "補好再開門"
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
-      "visual": "doubt_card",
+      "visual": "risks_panel",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L6.wav"
     },
     {
