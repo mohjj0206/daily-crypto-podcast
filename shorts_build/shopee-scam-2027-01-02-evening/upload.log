@@ -6,4 +6,4 @@ Traceback (most recent call last):
     _quality_gate_check(privacy_status)
   File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 80, in _quality_gate_check
     raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
-RuntimeError: [Quality Gate] 90分門檻擋公開：宣告使用進度條/柱圖但缺 progress_bar_evidence（§26 L64）;宣告素材標示檢查但缺 material_label_evidence（§29）;宣告版面遮擋檢查但缺 layout_evidence（§34）
+RuntimeError: [Quality Gate] 90分門檻擋公開：宣告素材標示檢查但缺 material_label_evidence（§29）;宣告版面遮擋檢查但缺 layout_evidence（§34）
