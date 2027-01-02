@@ -30,15 +30,27 @@ MIN_CUT_SCORE=3.0; MIN_AVG_SCORE=3.5; MAX_WEAK_RATIO=0.40
 CUT_S=(2.0,6.0); MEDIAN_S=(2.5,4.5); MIN_DYNAMIC=0.70
 DIMS=(("subject",2.0),("action",1.0),("emotion",1.0),("context",1.0))
 
-def _tags(v): return {str(t).strip() for t in (v or []) if str(t).strip()}
+def _tags(v):
+    # 同義詞/多語正規化（戒指=ring=指輪）＋泛用標籤不計分（§30-103/104）
+    try:
+        from scripts.broll_skill import canonical_tags
+    except ImportError:
+        try:
+            from broll_skill import canonical_tags
+        except ImportError:
+            return {str(t).strip() for t in (v or []) if str(t).strip()}
+    return canonical_tags(v)
 
 def relevance_score(narration, material):
-    """回傳 (總分0-5, 各維得分 dict)。主體交集1個得1分、>=2個得2分。"""
+    """回傳 (總分0-5, 各維得分 dict)。主體交集1個得1分、>=2個得2分；
+    主體0命中總分封頂2（無關湊幕必擋，情緒/場景再對也不放行）。"""
     n=narration or {}; m=material or {}; parts={}
     for dim,cap in DIMS:
         hit=len(_tags(n.get(dim)) & _tags(m.get(dim)))
         parts[dim]=min(cap,float(hit)) if dim=="subject" else (cap if hit else 0.0)
-    return sum(parts.values()),parts
+    total=sum(parts.values())
+    if parts["subject"]==0: total=min(total,2.0)
+    return total,parts
 
 def pick_broll_candidates(ledger,narration,*,today=None,exclude_ids=(),limit=5):
     """素材池接線：帳本條目須過 material_pool 入池檢查、14天冷卻外，
