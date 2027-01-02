@@ -68,6 +68,15 @@ def _wrap(text: str, per: int) -> str:
         lines.append(cur)
     return "\n".join(lines)
 
+def _chunks(text: str, n: int = 42) -> list:
+    parts, cur = [], ""
+    for ch in text:
+        cur += ch
+        if ch in "。！？，、" and len(cur) >= n:
+            parts.append(cur); cur = ""
+    if cur: parts.append(cur)
+    return parts or [text]
+
 def render(ep: dict, out: Path, mode: str = "formal") -> Path:
     """唯一 render 路徑：素材全幅 + 右上關鍵字小卡 + 底部字幕帶。
     sample/formal 只差 beats 數量，版面參數完全相同。
@@ -107,8 +116,16 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
         if credit:
             cr_file = out.with_name(f"{out.stem}.cr{i}.txt"); cr_file.write_text(credit, encoding="utf-8")
             vf += f",drawtext=textfile={cr_file}:x=24:y=24:fontsize={max(24,H//36)}:fontcolor=white{ff}:box=1:boxcolor=black@0.5:boxborderw=8"
-        vf += (f",drawbox=x=0:y={int(H*0.84)}:w={W}:h={int(H*0.16)}:color=black@0.72:t=fill"
-               f",drawtext=textfile={sub_file}:x=(w-text_w)/2:y={int(H*0.855)}:fontsize={sub_fs}:fontcolor=white{ff}:line_spacing=10")
+        vf += f",drawbox=x=0:y={int(H*0.84)}:w={W}:h={int(H*0.16)}:color=black@0.72:t=fill"
+        _parts = _chunks(str(b.get("narration") or ""))
+        _weights = [max(1, len(x)) for x in _parts]; _tw = sum(_weights); _t = 0.0
+        for _j, _part in enumerate(_parts):
+            _sf = out.with_name(f"{out.stem}.sub{i}_{_j}.txt")
+            _sf.write_text(_wrap(_part, max(10, int(W / sub_fs) - 4)), encoding="utf-8")
+            _seg = dur * _weights[_j] / _tw
+            vf += (f",drawtext=textfile={_sf}:x=(w-text_w)/2:y={int(H*0.855)}:fontsize={sub_fs}:"
+                   f"fontcolor=white{ff}:line_spacing=10:enable='between(t,{_t:.2f},{_t+_seg:.2f})'")
+            _t += _seg
         asset = str(b["asset"])
         is_img = Path(asset).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
         cmd = ["ffmpeg", "-y", "-v", "error"]
@@ -125,6 +142,18 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
                     "-t", str(dur), "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p",
                     "-r", str(fps), "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", str(seg)]
         subprocess.run(cmd, check=True)
+        host = b.get("host")
+        if host and Path(str(host)).exists():
+            seg2 = out.with_name(f"{out.stem}.seg{i}h.mp4")
+            hw = int(W * float(b.get("host_w_ratio", 0.24)))
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(seg),
+                            "-stream_loop", "-1", "-i", str(host),
+                            "-filter_complex",
+                            f"[1:v]scale={hw}:-2[host];[0:v][host]overlay=W-w-24:H-h-{int(H*0.17)}[v]",
+                            "-map", "[v]", "-map", "0:a", "-t", str(dur),
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps),
+                            "-c:a", "copy", str(seg2)], check=True)
+            seg = seg2
         parts.append(seg)
     lst = out.with_name(out.stem + ".concat.txt")
     lst.write_text("\n".join(f"file '{p.resolve()}'" for p in parts), encoding="utf-8")
