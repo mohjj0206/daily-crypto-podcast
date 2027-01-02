@@ -49,6 +49,10 @@ material_label＝素材標示四分法（Mo 2027-01-02，Hub §29 技巧88）：
 Credit出處/示意影片圖片/AI示意影片/證據截圖意義不同不得互換，
 AI與示意素材不得當真實證據宣稱。宣告 checks.material_label
 必附 material_label_evidence 逐幕複驗。
+broll＝B-roll獨立技巧（Mo 2027-01-02，Hub §30 技巧96-102）：
+相關性四維評分每切>=3平均>=3.5、節奏中位2.5-4.5秒、標示四分法、
+永不當證據、同素材一次、素材池帳本挑選冷卻。宣告 checks.broll
+必附 broll_evidence 逐切複驗，任何影片線適用。
 budget_test＝預算實測/生成指令技巧（Mo 2027-01-01 18:25，Hub §24，
 學 KdjZRGIBYyA，技巧68-74）：教學解說線下一支起必附
 budget_test_evidence；不列 REQUIRED_CHECKS 避免干擾製作中
@@ -202,6 +206,17 @@ def quality_gate_reasons(evidence):
             from material_label_gate import material_label_reasons
         reasons.extend(material_label_reasons(
             evidence.get("material_label_evidence"),
+            line=str(evidence.get("line") or "")))
+    # B-roll獨立技巧（Hub §30）：宣告卻沒附證據不得繞過
+    if checks.get("broll") is True and "broll_evidence" not in evidence:
+        reasons.append("宣告B-roll檢查但缺 broll_evidence（§30）")
+    if "broll_evidence" in evidence:
+        try:
+            from scripts.broll_gate import broll_reasons
+        except ImportError:
+            from broll_gate import broll_reasons
+        reasons.extend(broll_reasons(
+            evidence.get("broll_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
