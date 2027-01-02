@@ -460,7 +460,31 @@ def find_internal_terms_in_episode(ep):
         scan(f"lines[{i}].text", line.get("text", ""))
     for i, line in enumerate(ep.get("shorts_lines", []) or []):
         scan(f"shorts_lines[{i}].text", line.get("text", ""))
+    # 2027-01-02 蝦皮 Shorts KN77kHsVOvo 教訓：[[笑話梗]] 寫在
+    # beats[].tts、narration 乾淨，舊掃描只查 lines/shorts_lines，
+    # Azure 把標記唸出來。beats/scenes 全部會被唸/被看見的欄位
+    # （narration/tts/text/subtitle/keyword/headline/label/credit）
+    # 一律掃，命中即硬擋；asset/audio 路徑不掃。
+    for key in ("beats", "scenes"):
+        for i, beat in enumerate(ep.get(key, []) or []):
+            if isinstance(beat, dict):
+                for field in ("narration", "tts", "text", "subtitle",
+                              "subtitle_text", "keyword", "headline",
+                              "label", "credit", "title"):
+                    if beat.get(field):
+                        scan(f"{key}[{i}].{field}", beat.get(field, ""))
+            elif beat:
+                scan(f"{key}[{i}]", beat)
     return hits
+
+
+def assert_no_internal_terms(ep):
+    """episode 內部標記硬擋：命中 raise，渲染/TTS 前呼叫。"""
+    hits = find_internal_terms_in_episode(ep or {})
+    if hits:
+        detail = "; ".join(f"{f} 含「{t}」" for f, t, _ in hits[:8])
+        raise ValueError(f"內部標記/製作術語外露硬擋：{detail}")
+    return True
 
 
 # ── 開頭不鋪陳閘門（Mo 2026-12-31，全部影片適用）──────────────────
