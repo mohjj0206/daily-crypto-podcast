@@ -1,0 +1,60 @@
+name: Upload Shopee scam Shorts 2027-01-02 evening
+on:
+  push:
+    branches: [shorts/shopee-scam-2027-01-02-evening-v2]
+    paths: ['shorts_build/shopee-scam-2027-01-02-evening-v2/upload_trigger.txt']
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/shopee-scam-2027-01-02-evening-v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -q -r requirements-youtube.txt
+      - name: Load publish metadata
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open('shorts_build/shopee-scam-2027-01-02-evening-v2/publish.json',encoding='utf-8'))
+          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as f:
+              f.write('SHORTS_PATH=shorts_build/shopee-scam-2027-01-02-evening-v2/final.mp4\n')
+              f.write('SHORTS_TITLE='+p['title']+'\n')
+              f.write('SHORTS_DESCRIPTION<<EOF_DESC\n'+p['description']+'\nEOF_DESC\n')
+          PY
+      - name: Upload public Shorts and set cover
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          TEST_MODE: 'false'
+          YT_PRIVACY_STATUS: public
+          ARTIFACT_PRODUCED_AT: '2027-01-02T09:10:00Z'
+          SUBTITLE_EVIDENCE_PATH: shorts_build/shopee-scam-2027-01-02-evening-v2/subtitle_evidence.json
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python scripts/upload_shorts_file.py 2>&1 | tee shorts_build/shopee-scam-2027-01-02-evening-v2/upload.log
+          VIDEO_ID=$(grep -Eo 'youtube.com/shorts/[A-Za-z0-9_-]+' shorts_build/shopee-scam-2027-01-02-evening-v2/upload.log | tail -1 | cut -d/ -f3)
+          test -n "$VIDEO_ID"
+          echo "VIDEO_ID=$VIDEO_ID" >> "$GITHUB_ENV"
+          VIDEO_ID="$VIDEO_ID" THUMB_PATH=shorts_build/shopee-scam-2027-01-02-evening-v2/cover.jpg python scripts/set_thumbnail.py | tee shorts_build/shopee-scam-2027-01-02-evening-v2/thumbnail.log
+          VIDEO_ID="$VIDEO_ID" python - <<'PY'
+          import json, os
+          vid=os.environ['VIDEO_ID']
+          json.dump({'video_id':vid,'url':'https://youtube.com/shorts/'+vid,'privacy':'public','thumbnail':'cover.jpg'},open('shorts_build/shopee-scam-2027-01-02-evening-v2/upload_result.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          PY
+      - name: Commit upload result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shorts_build/shopee-scam-2027-01-02-evening-v2/upload.log shorts_build/shopee-scam-2027-01-02-evening-v2/thumbnail.log shorts_build/shopee-scam-2027-01-02-evening-v2/upload_result.json 2>/dev/null || true
+          git add -f shorts_build/shopee-scam-2027-01-02-evening-v2/upload.log 2>/dev/null || true
+          git commit -m "iOS Shorts upload result" || echo nothing
+          git push origin shorts/shopee-scam-2027-01-02-evening-v2

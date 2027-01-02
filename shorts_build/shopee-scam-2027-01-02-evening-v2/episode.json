@@ -1,0 +1,104 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "title": "蝦皮盜刷10萬5是假的？假LINE別加",
+ "beats": [
+  {
+   "id": "s1",
+   "kind": "evidence",
+   "narration": "這是我們自己今天又收到的蝦皮盜刷十萬五千，不是網路找的，先別加它的LINE，這是假的。",
+   "tts": "這是我們自己今天又收到的蝦皮盜刷十萬五千，不是網路找的，先別加它的LINE，這是假的。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s1.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L0.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s2",
+   "kind": "evidence",
+   "narration": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "tts": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s2.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L1.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s3",
+   "kind": "evidence",
+   "narration": "判別二，看LINE ID：訊息給的是@077kcvvi，蝦皮官方是@shopee，主要客服在App內的蝦事通。",
+   "tts": "判別二，看LINE ID：訊息給的是零七七K C V V I，蝦皮官方是shopee，主要客服在App內的蝦事通。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s3.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L2.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s4",
+   "kind": "evidence",
+   "narration": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "tts": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s4.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L3.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s5",
+   "kind": "evidence",
+   "narration": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "tts": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s5.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L4.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s6",
+   "kind": "evidence",
+   "narration": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打165。",
+   "tts": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打一六五。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s6.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L5.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s7",
+   "kind": "evidence",
+   "narration": "這種手法一直有人在用，請務必留意、不要緊張。收到詐騙不用慌張，先找到判別的方式辨別真偽。假客服的演技，比比特汪裝無辜還差。",
+   "tts": "這種手法一直有人在用，請務必留意、不要緊張。收到詐騙不用慌張，先找到判別的方式辨別真偽。假客服的演技，比比特汪裝無辜還差。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s7.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L6.wav",
+   "duration_s": 6
+  },
+  {
+   "id": "s8",
+   "kind": "evidence",
+   "narration": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "tts": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "keyword": "",
+   "label": "",
+   "credit": "",
+   "asset": "shorts_build/shopee-scam-2027-01-02-evening-v2/assets/s8.jpg",
+   "audio": "shorts_build/shopee-scam-2027-01-02-evening-v2/audio/L7.wav",
+   "duration_s": 6
+  }
+ ]
+}
