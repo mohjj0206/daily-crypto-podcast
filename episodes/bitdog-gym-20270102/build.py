@@ -23,7 +23,7 @@ def tts(name,text):
         "Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-96kbitrate-mono-mp3"})
     open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read()); azure+=len(text); return out
 used=set()
-NEG={"beer","alcohol","pub","deer","dance","dancing","concert","party","green","screen","chroma","animation","cartoon","ocean","sea","beach","landscape","bear","doctor","airport","headset","fireplace","salon","duck","bird","chipmunk","rodent","mask","covid","metro","christmas"}
+NEG={"beer","alcohol","pub","deer","dance","dancing","concert","party","green","screen","chroma","animation","cartoon","ocean","sea","beach","landscape","bear","doctor","airport","headset","fireplace","salon","duck","bird","chipmunk","rodent","mask","covid","metro","christmas","boy","child","hazmat","playing","gambling","poker","statue","monument","tobacco","supermarket"}
 def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
     if os.path.exists(out) and os.path.getsize(out)>50000: return out
@@ -68,7 +68,7 @@ def chart_png(kind,stage):
         vals=[("113年",1937,(90,160,255)),("114年",5516,(255,90,90))]
         if stage==1: vals=[("全真倒閉",3332,(255,180,60)),("其他健身爭議",2184,(90,200,160))]
         for i,(lab,v,c) in enumerate(vals):
-            y=330+i*260; bw=int(1250*v/5516)
+            y=330+i*260; bw=int(850*v/5516)
             d.text((80,y),lab,font=font(52),fill=(255,255,255))
             d.rounded_rectangle([520,y,bw+520,y+110],18,fill=c)
             d.text((540+bw,y+18),f"{v:,}件",font=font(56),fill=(255,255,255))
@@ -155,7 +155,7 @@ def main():
     # thumbnail: gym frame right, conflict text left
     run(["ffmpeg","-y","-v","error","-ss","20","-i","long.mp4","-frames:v","1","thumb_bg.jpg"])
     bg=Image.open("thumb_bg.jpg").convert("RGB").resize((1280,720))
-    th=Image.new("RGB",(1280,720),(10,14,34)); th.paste(bg.crop((640,0,1280,720)),(640,0))
+    th=Image.new("RGB",(1280,720),(10,14,34)); th.paste(bg.crop((760,120,1280,640)).resize((640,720)),(640,0))
     d=ImageDraw.Draw(th,"RGBA"); d.rectangle([0,0,760,720],fill=(10,14,34,235))
     for i,ln in enumerate(["健身房預付一年","真的省錢嗎？","5,516件申訴第一"]):
         d.text((44,80+i*170),ln,font=font(88 if i<2 else 64),fill=(255,215,0) if i==1 else (255,255,255),stroke_width=3,stroke_fill=(0,0,0))
