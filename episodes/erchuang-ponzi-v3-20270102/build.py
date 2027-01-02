@@ -28,31 +28,31 @@ FALLBACK=["assets/broll_3d/broll2_wallstreet.mp4","assets/broll_3d/broll3_vault.
 Q={
 "s01":("man writing blackboard mathematics","bitcoin coin falling chart"),
 "s02":("businessman pointing camera talking","money pyramid scheme cash"),
-"s03":("gold bullion bars stack","gold coins pile treasure"),
-"s04":("pyramid money scheme","cash counting hands money"),
-"s05":("checklist clipboard audit","balance scale justice"),
+"s03":("gold bars","gold coins pile treasure"),
+"s04":("pyramid money","cash counting hands money"),
+"s05":("checklist clipboard","balance scale justice"),
 "s06":("man reading book library","bitcoin coin hand holding"),
 "s07":("inflation grocery prices market","bitcoin price chart down"),
 "s08":("mathematics equations blackboard","calculator finance numbers"),
-"s09":("balance scale weighing","man thinking question"),
+"s09":("balance scale","man thinking question"),
 "s10":("rat poison farm field","stock market trading floor"),
 "s11":("farm land field harvest","apartment building city rent"),
 "s12":("stock chart graph screen","people queue waiting"),
-"s13":("bank headquarters building","pet rock stone hand"),
-"s14":("bank vault door steel","decentralized network nodes"),
+"s13":("bank building","pet rock stone hand"),
+"s14":("bank vault","network nodes"),
 "s15":("courtroom gavel judgment","empty factory abandoned"),
 "s16":("open ledger book accounting","blockchain network digital"),
-"s17":("gold coins treasure chest","gold bar safe deposit"),
+"s17":("gold coins","gold bar safe deposit"),
 "s18":("half full glass water","man thinking office"),
 "s19":("skyscraper building manhattan","digital city night lights"),
-"s20":("coffee cup cafe table","building rent keys landlord"),
+"s20":("coffee cup cafe table","apartment keys"),
 "s21":("gold bitcoin coins","bitcoin coin close up"),
 "s22":("government building capitol","storm clouds warning"),
-"s23":("road fork signpost","magnifying glass document"),
-"s24":("shopping price tag clothes","luxury watch close up"),
+"s23":("road fork signpost","magnifying glass"),
+"s24":("price tag","luxury watch close up"),
 "s25":("man asking question hand","accounting calculator ledger"),
 "s26":("luxury sports car driving","business meeting people office"),
-"s27":("audience voting hands","two men debate discussion"),
+"s27":("audience hands","two men debate discussion"),
 "s28":("cat watching screen home","bitcoin piggy bank saving"),
 }
 azure=0
@@ -97,7 +97,7 @@ def fetch_broll(query,name):
                 if v.get("url") and v.get("width",0)>=960: cand=v["url"]; break
             if not cand or cand in used_urls: continue
             overlap=len(qtokens & set((h.get("tags") or "").replace(","," ").split()))
-            if overlap<2 and len(qtokens)>2: continue
+            if overlap==0: continue
             try:
                 req=urllib.request.Request(cand,headers={"User-Agent":"daily-crypto-podcast/1.0"})
                 data=urllib.request.urlopen(req,timeout=120).read()
