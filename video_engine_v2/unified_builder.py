@@ -58,9 +58,7 @@ def _wrap(text: str, per: int) -> str:
     lines, cur = [], ""
     for ch in text:
         cur += ch
-        if len(cur) >= per and ch in "，。；：、！？":
-            lines.append(cur); cur = ""
-        elif len(cur) >= per + 6:
+        if len(cur) >= per:
             lines.append(cur); cur = ""
     if cur:
         lines.append(cur)
@@ -87,8 +85,14 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
         label = str(b.get("label", "示意影片") or "")
         credit = str(b.get("credit") or "")
         sub_file = out.with_name(f"{out.stem}.sub{i}.txt")
-        sub_file.write_text(_wrap(str(b.get("narration") or ""), max(10, int(W / sub_fs) - 2)), encoding="utf-8")
-        vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1"
+        sub_file.write_text(_wrap(str(b.get("narration") or ""), max(10, int(W / sub_fs) - 4)), encoding="utf-8")
+        asset0 = str(b["asset"])
+        if Path(asset0).suffix.lower() in (".jpg", ".jpeg", ".png", ".webp") and b.get("motion", "push") == "push":
+            inc = 0.08 / max(1.0, dur * fps)
+            vf = (f"scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
+                  f"zoompan=z='min(1+{inc:.6f}*on,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={fps},setsar=1")
+        else:
+            vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1"
         if kw:
             kw_file = out.with_name(f"{out.stem}.kw{i}.txt"); kw_file.write_text(kw, encoding="utf-8")
             vf += (f",drawbox=x={int(W*0.72)}:y={int(H*0.06)}:w={int(W*0.24)}:h={int(H*0.16)}:color=black@0.55:t=fill"
