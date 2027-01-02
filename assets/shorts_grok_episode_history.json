@@ -328,5 +328,39 @@
       "不猜最低點，因為最低點通常要事後才知道；猜底跟找比特汪藏的骨頭一樣，挖半天都是自己的。",
       "比特汪問：跌了還買，不怕嗎？怕啊，所以才分批，全押那晚比特汪要守夜。"
     ]
+  },
+  {
+    "label": "ios-2027-01-02-noon",
+    "title": "iPhone先別滑陌生網站，你的登入可能被拿走？",
+    "visuals": [
+      "paradox_split",
+      "risks_panel",
+      "doubt_card",
+      "risks_panel",
+      "doubt_card",
+      "etf_bars",
+      "risks_panel",
+      "doubt_card",
+      "doubt_card",
+      "risks_panel",
+      "cta_ep02"
+    ],
+    "sfx": [
+      "impact",
+      "tick",
+      "tick",
+      "warn",
+      "ding",
+      "tick",
+      "tick",
+      "chime",
+      "impact",
+      "ding",
+      "ding"
+    ],
+    "gag_texts": [
+      "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+      "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。"
+    ]
   }
 ]
