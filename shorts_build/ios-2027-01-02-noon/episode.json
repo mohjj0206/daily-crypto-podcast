@@ -201,7 +201,7 @@
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
     },
     {
-      "asset": null,
+      "asset": "assets/photos_collected/serverroom.jpg",
       "display": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
       "emotion": "serious",
       "framing": "dual",
@@ -267,7 +267,7 @@
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L7.wav"
     },
     {
-      "asset": "assets/photos_collected/dev.jpg",
+      "asset": "assets/photos_collected/hackathon.jpg",
       "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。",
       "emotion": "roast",
       "framing": "dual",
