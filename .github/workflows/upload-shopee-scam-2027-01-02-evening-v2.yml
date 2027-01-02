@@ -33,7 +33,7 @@ jobs:
           ENABLE_YOUTUBE_UPLOAD: 'true'
           TEST_MODE: 'false'
           YT_PRIVACY_STATUS: public
-          ARTIFACT_PRODUCED_AT: '2027-01-02T09:10:00Z'
+          ARTIFACT_PRODUCED_AT: '2027-01-02T09:30:00Z'
           SUBTITLE_EVIDENCE_PATH: shorts_build/shopee-scam-2027-01-02-evening-v2/subtitle_evidence.json
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

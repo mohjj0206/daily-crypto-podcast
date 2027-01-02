@@ -1,0 +1,374 @@
+{
+ "checks": {
+  "audience_fit": true,
+  "audio_stereo": true,
+  "claim_picture": true,
+  "fact": true,
+  "joke_cta": true,
+  "material": true,
+  "memory_point": true,
+  "no_internal_terms": true,
+  "opening_no_preamble": true,
+  "script_fluency": true,
+  "speech_rate": true,
+  "subtitle": true,
+  "thumbnail": true,
+  "voice": true,
+  "monetization_authenticity": true,
+  "storytelling_presentation": true,
+  "narrative_case": true,
+  "material_label": true,
+  "layout_occlusion": true
+ },
+ "deductions": "無主播-1、同截圖裁切重用-2、推近運鏡-1、版型重複-1（標記外露已修，閘門硬擋回歸測試通過）",
+ "evidence": {
+  "audience_fit": "見scene-audit.md逐幕證據",
+  "audio_stereo": "雙聲道 -13.96 LUFS",
+  "claim_picture": "sheet 8幕+cover首幀親眼，三紅框直不蓋字，宣稱與畫面一致",
+  "fact": "真截圖2027-01-02 16:47，官方@shopee蝦皮幫助中心查證",
+  "joke_cta": "笑話2處肉乾35包/假客服演技（標記只在證據計數，不進tts/字幕），結尾CTA一次",
+  "material": "同一真截圖不同裁切放大，推近運鏡靜止2.65%，fps30閘門ok",
+  "memory_point": "見scene-audit.md逐幕證據",
+  "no_internal_terms": "episode narration/tts 全掃零命中；scripts/narration_rules.assert_no_internal_terms + unified_builder validate + azure_tts_lines 入口三處硬擋，tests/test_internal_marker_hard_gate.py 通過；舊版 KN77kHsVOvo 已 unlisted",
+  "opening_no_preamble": "見scene-audit.md逐幕證據",
+  "script_fluency": "見scene-audit.md逐幕證據",
+  "speech_rate": "見scene-audit.md逐幕證據",
+  "subtitle": "8幕底部保留區完整可讀零遮擋，frame_checks每10秒",
+  "thumbnail": "見scene-audit.md逐幕證據",
+  "voice": "Azure HsiaoChen 1.2倍",
+  "monetization_authenticity": "見scene-audit.md逐幕證據",
+  "storytelling_presentation": "見scene-audit.md逐幕證據",
+  "narrative_case": "見scene-audit.md逐幕證據",
+  "material_label": "每幕標真實截圖與收到時間",
+  "layout_occlusion": "素材全幅無簡報蓋字幕區",
+  "material_label_evidence": {
+   "scenes": [
+    {
+     "scene": 1,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 2,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 3,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 4,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 5,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 6,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 7,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 8,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    }
+   ]
+  },
+  "layout_evidence": {
+   "width": 1080,
+   "height": 1920,
+   "scenes": [
+    {
+     "scene": 1,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 2,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 3,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 4,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 5,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 6,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 7,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 8,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    }
+   ]
+  }
+ },
+ "first_cut_score": 88,
+ "iterations": 3,
+ "line": "shorts",
+ "self_score": 95,
+ "title": "蝦皮盜刷10萬5是假的！假LINE @077kcvvi別加，官方@shopee",
+ "material_label_evidence": {
+  "scenes": [
+   {
+    "scene": 1,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 2,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 3,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 4,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 5,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 6,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 7,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   },
+   {
+    "scene": 8,
+    "kind": "evidence_screenshot",
+    "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+    "source": "2027-01-02 16:47 實際收到 iMessage",
+    "evidence_claim": true
+   }
+  ]
+ },
+ "layout_evidence": {
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+   {
+    "scene": 1,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 2,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 3,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 4,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 5,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 6,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 7,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   },
+   {
+    "scene": 8,
+    "kind": "evidence",
+    "material_rect": [
+     0,
+     0,
+     1080,
+     1920
+    ],
+    "card_rect": null,
+    "host_rect": null
+   }
+  ]
+ }
+}
