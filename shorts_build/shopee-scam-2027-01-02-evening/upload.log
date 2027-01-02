@@ -1,9 +1,8 @@
 [Freshness Gate] checked=True behind_ok=True
-Traceback (most recent call last):
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
-    main()
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 91, in main
-    _quality_gate_check(privacy_status)
-  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 80, in _quality_gate_check
-    raise RuntimeError("[Quality Gate] 90分門檻擋公開：" + ";".join(reasons))
-RuntimeError: [Quality Gate] 90分門檻擋公開：宣告素材標示檢查但缺 material_label_evidence（§29）;宣告版面遮擋檢查但缺 layout_evidence（§34）
+[舊產物閘門] 引流 Shorts 產出時間 2027-01-02T09:10:00+00:00（戳記），通過。
+引流 Shorts 已上傳，YouTube 仍在處理：KN77kHsVOvo uploadStatus=uploaded processingStatus=processing ；300 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：KN77kHsVOvo uploadStatus=uploaded processingStatus=processing ；285 秒後再確認。
+引流 Shorts 已上傳，YouTube 仍在處理：KN77kHsVOvo uploadStatus=uploaded processingStatus=processing ；270 秒後再確認。
+引流 Shorts 已完成 YouTube 處理：KN77kHsVOvo uploadStatus=processed processingStatus=succeeded
+Uploaded funnel Shorts: KN77kHsVOvo
+https://youtube.com/shorts/KN77kHsVOvo
