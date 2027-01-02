@@ -1,0 +1,270 @@
+{
+  "pipeline": "shorts",
+  "duration_seconds": 79.93,
+  "frame_width": 1080,
+  "frame_height": 1920,
+  "scenes": [
+    {
+      "scene": "s1",
+      "narration_text": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
+      "subtitle_text": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 0.0,
+      "end_seconds": 4.711291666666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s2",
+      "narration_text": "幣安今天凌晨零點四十五分在X提醒，攻擊者利用iOS漏洞做成工具，鎖定二十七點零到二十七點二點一。",
+      "subtitle_text": "幣安今天凌晨零點四十五分在X提醒，攻擊者利用iOS漏洞做成工具，鎖定二十七點零到二十七點二點一。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 4.711291666666666,
+      "end_seconds": 12.6223125,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s3",
+      "narration_text": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
+      "subtitle_text": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 12.6223125,
+      "end_seconds": 18.5595625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s4",
+      "narration_text": "攻擊成功後，對方可能竊取網站登入資訊，不用你的密碼就登入帳戶；這不是詐騙，是駭客攻擊。",
+      "subtitle_text": "攻擊成功後，對方可能竊取網站登入資訊，不用你的密碼就登入帳戶；這不是詐騙，是駭客攻擊。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 18.5595625,
+      "end_seconds": 25.83877083333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s5",
+      "narration_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+      "subtitle_text": "資安業者iVerify十二月三十一日公布調查，工具還不穩定，嘗試竊取Safari cookie還沒看到成功；貓的罐頭還沒被偷，先別自己嚇自己。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 25.83877083333333,
+      "end_seconds": 37.029979166666664,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s6",
+      "narration_text": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
+      "subtitle_text": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 37.029979166666664,
+      "end_seconds": 45.13674999999999,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s7",
+      "narration_text": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
+      "subtitle_text": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 45.13674999999999,
+      "end_seconds": 51.47635416666666,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s8",
+      "narration_text": "更新後還有一步：瀏覽器裡的信箱等重要帳戶，登出再重新登入，讓舊登入狀態失效。",
+      "subtitle_text": "更新後還有一步：瀏覽器裡的信箱等重要帳戶，登出再重新登入，讓舊登入狀態失效。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 51.47635416666666,
+      "end_seconds": 57.969270833333326,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s9",
+      "narration_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
+      "subtitle_text": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 57.969270833333326,
+      "end_seconds": 67.29362499999999,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s10",
+      "narration_text": "今天四步：查版本、更新系統、重要帳戶登出重登、開啟提幣白名單，做完再安心滑手機。",
+      "subtitle_text": "今天四步：查版本、更新系統、重要帳戶登出重登、開啟提幣白名單，做完再安心滑手機。",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 67.29362499999999,
+      "end_seconds": 74.41514583333333,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    },
+    {
+      "scene": "s11",
+      "narration_text": "你的iPhone現在是哪一版？留言點題，訂閱跟上每天兩則加週一週報！",
+      "subtitle_text": "你的iPhone現在是哪一版？留言點題，訂閱跟上每天兩則加週一週報！",
+      "emphasis": false,
+      "subtitle_source": "burned",
+      "start_seconds": 74.41514583333333,
+      "end_seconds": 79.9365625,
+      "subtitle_bbox": [
+        0.044444444444444446,
+        0.7291666666666666,
+        0.9555555555555556,
+        0.7989583333333333
+      ],
+      "font_size_px": 48,
+      "line_count": 1
+    }
+  ],
+  "frame_checks": [
+    {
+      "time_seconds": 5,
+      "frame": "frames/t0005.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 15,
+      "frame": "frames/t0015.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 25,
+      "frame": "frames/t0025.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 35,
+      "frame": "frames/t0035.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 45,
+      "frame": "frames/t0045.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 55,
+      "frame": "frames/t0055.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 65,
+      "frame": "frames/t0065.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    },
+    {
+      "time_seconds": 75,
+      "frame": "frames/t0075.jpg",
+      "subtitle_visible": null,
+      "subtitle_readable": null,
+      "subtitle_occluded": null
+    }
+  ],
+  "reserved_zone": [
+    0.02,
+    0.6927083333333334,
+    0.98,
+    0.8125
+  ],
+  "layout_preset": "shorts_grok_1080x1920",
+  "subtitle_gate_reasons": [
+    "subtitle_frame_check_incomplete:t=5s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=15s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=25s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=35s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=45s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=55s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=65s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）",
+    "subtitle_frame_check_incomplete:t=75s:subtitle_visible/readable/occluded 未逐張填寫（未親眼核對不得填通過）"
+  ]
+}
