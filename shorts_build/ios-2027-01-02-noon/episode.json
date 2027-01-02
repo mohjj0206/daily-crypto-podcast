@@ -25,7 +25,7 @@
           }
         ]
       },
-      "sfx": "impact",
+      "sfx": "warn",
       "speaker": "cat",
       "tts": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
       "visual": "doubt_card",
@@ -90,7 +90,7 @@
         },
         "footnote": "Safari造訪就可能中招"
       },
-      "sfx": "tick",
+      "sfx": "whoosh",
       "speaker": "cat",
       "tts": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
       "visual": "alpenglow_speed",
@@ -185,7 +185,7 @@
           }
         ]
       },
-      "sfx": "tick",
+      "sfx": "ding",
       "speaker": "cat",
       "tts": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
       "visual": "doubt_card",
@@ -279,7 +279,7 @@
         },
         "footnote": "登入被冒用，錢也不好搬走"
       },
-      "sfx": "impact",
+      "sfx": "chime",
       "speaker": "cat",
       "tts": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪把牽繩綁三圈，門口還放警鈴。[[笑話梗]]",
       "visual": "alpenglow_speed",
