@@ -89,7 +89,7 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     font = _font()
     ff = f":fontfile={font}" if font else ""
-    sub_fs = max(32, W // 28)
+    sub_fs = max(32, W // 32)
     parts = []
     for i, b in enumerate(beats):
         dur = float(b.get("duration_s", 4))
@@ -123,7 +123,7 @@ def render(ep: dict, out: Path, mode: str = "formal") -> Path:
             _sf = out.with_name(f"{out.stem}.sub{i}_{_j}.txt")
             _sf.write_text(_wrap(_part, max(10, int(W / sub_fs) - 4)), encoding="utf-8")
             _seg = dur * _weights[_j] / _tw
-            vf += (f",drawtext=textfile={_sf}:x=(w-text_w)/2:y={int(H*0.855)}:fontsize={sub_fs}:"
+            vf += (f",drawtext=textfile={_sf}:x=(w-text_w)/2:y={int(H*0.85)}:fontsize={sub_fs}:"
                    f"fontcolor=white{ff}:line_spacing=10:enable='between(t,{_t:.2f},{_t+_seg:.2f})'")
             _t += _seg
         asset = str(b["asset"])
