@@ -1,0 +1,144 @@
+{
+ "pipeline": "shorts",
+ "duration_seconds": 58.244,
+ "frame_width": 1080,
+ "frame_height": 1920,
+ "scenes": [
+  {
+   "scene": "s1",
+   "narration_text": "剛收到蝦皮盜刷十萬五千，先別加它的LINE，這是假的。",
+   "subtitle_text": "剛收到蝦皮盜刷十萬五千，先別加它的LINE，這是假的。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 0.0,
+   "end_seconds": 5.192,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s2",
+   "narration_text": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "subtitle_text": "判別一，看寄件人：陌生iCloud信箱，不是蝦皮官方寄的。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 5.192,
+   "end_seconds": 10.737,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s3",
+   "narration_text": "判別二，看LINE ID：訊息給的是@077kcvvi，蝦皮官方是@shopee，主要客服在App內的蝦事通。",
+   "subtitle_text": "判別二，看LINE ID：訊息給的是@077kcvvi，蝦皮官方是@shopee，主要客服在App內的蝦事通。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 10.737,
+   "end_seconds": 19.143,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s4",
+   "narration_text": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "subtitle_text": "判別三，今晚十一點五十九分截止、逾期直接扣款，越催你越是紅旗，詐騙最怕你慢慢查。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 19.143,
+   "end_seconds": 27.174,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s5",
+   "narration_text": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "subtitle_text": "三千乘三十五張購物卡，比特汪的肉乾一次買三十五包，都沒這麼誇張。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 27.174,
+   "end_seconds": 34.567,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s6",
+   "narration_text": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打165。",
+   "subtitle_text": "真的擔心訂單，自己打開蝦皮App查；不要點訊息、不要加假LINE，有疑慮打165。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 34.567,
+   "end_seconds": 41.697,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s7",
+   "narration_text": "收到詐騙不用慌張，先找到判別的方式辨別真偽；假客服的演技，比比特汪裝無辜還差。",
+   "subtitle_text": "收到詐騙不用慌張，先找到判別的方式辨別真偽；假客服的演技，比比特汪裝無辜還差。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 41.697,
+   "end_seconds": 50.542,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  },
+  {
+   "scene": "s8",
+   "narration_text": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "subtitle_text": "完整拆解看主片，說明第一行有連結；你也收到過嗎？留言告訴我，順手訂閱。",
+   "emphasis": false,
+   "subtitle_source": "burned",
+   "start_seconds": 50.542,
+   "end_seconds": 58.244,
+   "subtitle_bbox": [
+    0.03,
+    0.84,
+    0.97,
+    0.99
+   ],
+   "font_size_px": 49,
+   "line_count": 2
+  }
+ ]
+}
