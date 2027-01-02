@@ -229,6 +229,17 @@ def quality_gate_reasons(evidence):
         reasons.extend(narrative_reasons(
             evidence.get("gap_narrative_evidence"),
             line=str(evidence.get("line") or "")))
+    # 說故事技巧（Hub §33）：宣告卻沒附證據不得繞過
+    if checks.get("story") is True and "story_evidence" not in evidence:
+        reasons.append("宣告說故事檢查但缺 story_evidence（§33）")
+    if "story_evidence" in evidence:
+        try:
+            from scripts.story_gate import story_reasons
+        except ImportError:
+            from story_gate import story_reasons
+        reasons.extend(story_reasons(
+            evidence.get("story_evidence"),
+            line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
         reasons.append("品質檢查未全過：" + ",".join(missing))
