@@ -1,6 +1,6 @@
-frame=   85 fps=0.0 q=-0.0 size=N/A time=00:00:02.83 bitrate=N/A speed=14.3x    frame=  333 fps=0.0 q=-0.0 size=N/A time=00:00:11.10 bitrate=N/A speed=15.9x    frame=  589 fps=490 q=-0.0 size=N/A time=00:00:19.66 bitrate=N/A speed=16.4x    frame=  852 fps=500 q=-0.0 size=N/A time=00:00:28.40 bitrate=N/A speed=16.7x    frame= 1105 fps=501 q=-0.0 size=N/A time=00:00:36.83 bitrate=N/A speed=16.7x    frame= 1352 fps=500 q=-0.0 size=N/A time=00:00:45.06 bitrate=N/A speed=16.7x    frame= 1596 fps=498 q=-0.0 size=N/A time=00:00:53.23 bitrate=N/A speed=16.6x    [out#0/null @ 0x55ff3546cfc0] video:819kB audio:43888kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
-frame= 1747 fps=491 q=-0.0 Lsize=N/A time=00:00:58.26 bitrate=N/A speed=16.4x    
-[Parsed_loudnorm_0 @ 0x55ff3546ae00] 
+frame=   85 fps=0.0 q=-0.0 size=N/A time=00:00:02.83 bitrate=N/A speed=16.7x    frame=  402 fps=0.0 q=-0.0 size=N/A time=00:00:13.40 bitrate=N/A speed=  20x    frame=  720 fps=615 q=-0.0 size=N/A time=00:00:24.00 bitrate=N/A speed=20.5x    frame= 1074 fps=643 q=-0.0 size=N/A time=00:00:35.80 bitrate=N/A speed=21.4x    frame= 1422 fps=655 q=-0.0 size=N/A time=00:00:47.40 bitrate=N/A speed=21.8x    frame= 1741 fps=650 q=-0.0 size=N/A time=00:00:58.06 bitrate=N/A speed=21.7x    [out#0/null @ 0x5645eecb0f00] video:819kB audio:43888kB subtitle:0kB other streams:0kB global headers:0kB muxing overhead: unknown
+frame= 1747 fps=651 q=-0.0 Lsize=N/A time=00:00:58.26 bitrate=N/A speed=21.7x    
+[Parsed_loudnorm_0 @ 0x5645eecaee00] 
 {
 	"input_i" : "-13.92",
 	"input_tp" : "-1.50",
