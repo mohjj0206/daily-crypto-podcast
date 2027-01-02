@@ -41,6 +41,10 @@ demo_tutorial＝實測教學/解說技巧（Mo 2027-01-01 14:54，Hub §22，
 下一支起必附 demo_tutorial_evidence；為不干擾製作中與已排程影片，
 本項不列 REQUIRED_CHECKS，附物件時直接複驗、缺項由逐幕證據清單
 把關，不過擋公開。
+progress_bar＝無意義進度條/假比例條（Mo 2027-01-02，Hub §26 L64）：
+進度條只准真比例（分子+分母/百分比+單位+來源，填滿驗算一致）；
+計數/步驟/層數禁用進度條，單值禁柱圖、無共同尺度禁比長短。
+宣告 checks.progress_bar/bar_chart 必附 progress_bar_evidence 複驗。
 budget_test＝預算實測/生成指令技巧（Mo 2027-01-01 18:25，Hub §24，
 學 KdjZRGIBYyA，技巧68-74）：教學解說線下一支起必附
 budget_test_evidence；不列 REQUIRED_CHECKS 避免干擾製作中
@@ -167,6 +171,21 @@ def quality_gate_reasons(evidence):
             from line_chart_gate import line_chart_reasons
         reasons.extend(line_chart_reasons(
             evidence.get("line_chart_evidence"),
+            line=str(evidence.get("line") or "")))
+    # 無意義進度條/假比例條（Hub §26 L64，Mo 2027-01-02 iOS Shorts
+    # 「2層防護/2步觸發」進度條教訓）：宣告用進度條/柱圖卻沒附
+    # 證據不得繞過；附物件直接複驗，非比例數據用 bar/progress 擋。
+    if (checks.get("progress_bar") is True or
+            checks.get("bar_chart") is True) and \
+            "progress_bar_evidence" not in evidence:
+        reasons.append("宣告使用進度條/柱圖但缺 progress_bar_evidence（§26 L64）")
+    if "progress_bar_evidence" in evidence:
+        try:
+            from scripts.progress_bar_gate import progress_bar_reasons
+        except ImportError:
+            from progress_bar_gate import progress_bar_reasons
+        reasons.extend(progress_bar_reasons(
+            evidence.get("progress_bar_evidence"),
             line=str(evidence.get("line") or "")))
     missing = [k for k in REQUIRED_CHECKS if checks.get(k) is not True]
     if missing:
