@@ -121,7 +121,8 @@ def main():
         for j,p in enumerate(parts):
             sp=subtitle_png(p,f"sub_{s['id']}_{j}.png"); inputs+=["-loop","1","-i",sp]
             seg_d=total*weights[j]/tw
-            filt+=f";[{4+j}:v]format=rgba[sub{j}];[v2][sub{j}]overlay=0:H-236:enable='between(t,{t:.2f},{t+seg_d:.2f})'[v{j+3}]"
+            prev="v2" if j==0 else f"v{j+2}"
+            filt+=f";[{4+j}:v]format=rgba[sub{j}];[{prev}][sub{j}]overlay=0:H-236:enable='between(t,{t:.2f},{t+seg_d:.2f})'[v{j+3}]"
             t+=seg_d
         last=f"v{len(parts)+2}"
         seg=f"seg_{s['id']}.mp4"
