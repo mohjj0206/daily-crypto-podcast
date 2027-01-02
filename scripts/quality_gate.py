@@ -154,7 +154,12 @@ def quality_gate_reasons(evidence):
         reasons.extend(budget_test_reasons(
             evidence.get("budget_test_evidence"),
             line=str(evidence.get("line") or "")))
-    # 折線圖呈現技巧（Hub §25）：附物件證據時直接複驗
+    # 折線圖呈現技巧（Hub §25）：附物件證據時直接複驗；宣告
+    # 用了折線（checks.line_chart）卻沒附證據不得繞過（2027-01-02
+    # 早上審計：只查附物件者，沒附就全過）
+    if checks.get("line_chart") is True and \
+            "line_chart_evidence" not in evidence:
+        reasons.append("宣告使用折線圖但缺 line_chart_evidence（技巧75-81）")
     if "line_chart_evidence" in evidence:
         try:
             from scripts.line_chart_gate import line_chart_reasons
