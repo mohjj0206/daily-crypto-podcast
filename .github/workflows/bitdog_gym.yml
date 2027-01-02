@@ -1,0 +1,46 @@
+name: Bitdog Gym Prepaid
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          python -m pip install --upgrade pip pillow google-api-python-client google-auth
+      - name: Build
+        working-directory: episodes/bitdog-gym-20270102
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python build.py 2>&1 | tee build.log
+      - name: Upload unlisted
+        working-directory: episodes/bitdog-gym-20270102
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload.py
+      - name: Evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitdog-gym-evidence
+          path: |
+            episodes/bitdog-gym-20270102/evidence/contact-sheet.jpg
+            episodes/bitdog-gym-20270102/evidence/first-frame.jpg
+            episodes/bitdog-gym-20270102/thumbnail.jpg
+            episodes/bitdog-gym-20270102/meta.json
+            episodes/bitdog-gym-20270102/upload_result.json
+            episodes/bitdog-gym-20270102/build.log
+          retention-days: 7
