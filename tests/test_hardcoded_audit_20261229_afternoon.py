@@ -13,11 +13,19 @@ import pytest
 TODAY_BEATS = [
     {"id": "s1", "speaker": "cat", "framing": "dual", "emotion": "roast",
      "visual": "paradox_split",
+     "panel": {"left": {"heading": "壞帳", "main": "自己賠",
+                        "quote": "治理通過", "metric_text": "39,639 ETH"},
+               "right": {"heading": "金庫", "main": "補洞",
+                         "quote": "約6,300萬", "countup_value": 6300,
+                         "countup_suffix": " 萬美元"}},
      "display": "借貸協議自己賠壞帳？\n39,639顆ETH、約6,300萬美元",
      "tts": "借貸協議要自己賠壞帳了！Aave通過拿出三萬九千六百三十九顆"
             "以太幣，約六千三百萬美元，補以太坊市場的洞。"},
     {"id": "s3", "speaker": "cat", "framing": "dual", "emotion": "roast",
      "visual": "etf_bars",
+     "panel": {"badge_text": "金庫變化", "bars": [
+         {"label": "賠付前", "value": 9400, "bar_fraction": 0.94},
+         {"label": "賠付後", "value": 3100, "bar_fraction": 0.31}]},
      "display": "金庫從約九千四百萬剩約三千一百萬\n貓的罐罐預算直接少一大截",
      "tts": "這一賠，金庫從約九千四百萬美元剩約三千一百萬，其中約"
             "二千五百萬是穩定幣；貓的罐罐預算直接少一大截。"},

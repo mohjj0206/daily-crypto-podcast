@@ -17,6 +17,33 @@ import pytest
 _VISUALS = ["paradox_split", "doubt_card", "etf_bars", "risks_panel",
             "alpenglow_speed"]
 
+# 2027-01-02 下午 panel 完整性閘門後，fixture 給完整 panel 形狀
+# （缺欄位會畫範本集舊數字，生產集不准空 panel）。
+_PANELS = {
+    "hook_crash": {"badge_text": "警示", "price_from": 100,
+                   "price_to": 60, "drop_pct": 40,
+                   "footer_text": "查證來源"},
+    "doubt_card": {"heading": "重點", "items": [
+        {"tag": "事實", "desc": "查證數字"}]},
+    "paradox_split": {
+        "left": {"heading": "左", "main": "主", "quote": "引",
+                 "metric_text": "指標"},
+        "right": {"heading": "右", "main": "主", "quote": "引",
+                  "countup_value": 1.5, "countup_suffix": " 億"}},
+    "etf_bars": {"badge_text": "資金", "bars": [
+        {"label": "甲", "value": 1.0, "bar_fraction": 0.5},
+        {"label": "乙", "value": 2.0, "bar_fraction": 0.8}]},
+    "alpenglow_speed": {"badge_text": "速度",
+        "top": {"label": "上", "value_text": "1 秒",
+                "bar_fraction": 0.5},
+        "bottom": {"label": "下", "from_value": 10, "to_value": 1,
+                   "unit": "秒", "bar_fraction": 0.3},
+        "footnote": "註腳"},
+    "risks_panel": {"heading": "風險", "items": [
+        {"title": "風險一", "sub": "說明"}]},
+    "cta_ep02": {"cta_text": "留言訂閱"},
+}
+
 
 def _beat(i, tts, display=None, panel=None):
     # 2027-01-01 下午面板分布閘門（單一 visual >40% 擋）後，
@@ -24,7 +51,10 @@ def _beat(i, tts, display=None, panel=None):
     return {"id": f"s{i}", "speaker": "cat", "framing": "dual",
             "emotion": "serious", "visual": _VISUALS[i % len(_VISUALS)],
             "display": display if display is not None else tts,
-            "tts": tts, "panel": panel or {}}
+            "tts": tts,
+            "panel": {**copy.deepcopy(
+                _PANELS[_VISUALS[i % len(_VISUALS)]]),
+                **(panel or {})}}
 
 
 def _episode(beats):

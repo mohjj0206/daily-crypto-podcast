@@ -612,16 +612,18 @@ def validate_episode(ep: dict[str, Any], *,
             raise ValueError("面板分布閘門（shorts）："
                              + "；".join(_share_reasons)
                              + "；擋在燒 TTS/渲染之前重選面板")
-        _panel_reasons = panel_completeness_reasons(beats)
-        if _panel_reasons:
-            raise ValueError("panel 完整性閘門（shorts）："
-                             + "；".join(_panel_reasons)
-                             + "；擋在燒 TTS/渲染之前補齊")
         _history = history if history is not None else load_shorts_history()
         _hist_reasons = episode_history_reasons(beats, gag_texts, _history)
         if _hist_reasons:
             raise ValueError("跨集複製擋下（shorts）："
                              + "；".join(_hist_reasons))
+    if production:
+        # panel 完整性不限 beats 數：短集缺欄位一樣會畫範本舊數字。
+        _panel_reasons = panel_completeness_reasons(beats)
+        if _panel_reasons:
+            raise ValueError("panel 完整性閘門（shorts）："
+                             + "；".join(_panel_reasons)
+                             + "；擋在燒 TTS/渲染之前補齊")
     seen_ids: set[str] = set()
     for b in beats:
         for key in ("id", "speaker", "framing", "visual", "display"):

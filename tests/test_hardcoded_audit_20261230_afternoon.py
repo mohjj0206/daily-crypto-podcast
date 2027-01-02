@@ -25,6 +25,33 @@ HISTORY = [{"label": "2026-12-29-evening RuWAMR8vQOk", "title": "昨晚",
             "gag_texts": ["我們還是現貨分批、不開槓桿，"
                           "罐罐分開放才不會一次全沒。"]}]
 
+# 2027-01-02 下午 panel 完整性閘門後，fixture 給完整 panel 形狀
+# （缺欄位會畫範本集舊數字，生產集不准空 panel）。
+_PANELS = {
+    "hook_crash": {"badge_text": "警示", "price_from": 100,
+                   "price_to": 60, "drop_pct": 40,
+                   "footer_text": "查證來源"},
+    "doubt_card": {"heading": "重點", "items": [
+        {"tag": "事實", "desc": "查證數字"}]},
+    "paradox_split": {
+        "left": {"heading": "左", "main": "主", "quote": "引",
+                 "metric_text": "指標"},
+        "right": {"heading": "右", "main": "主", "quote": "引",
+                  "countup_value": 1.5, "countup_suffix": " 億"}},
+    "etf_bars": {"badge_text": "資金", "bars": [
+        {"label": "甲", "value": 1.0, "bar_fraction": 0.5},
+        {"label": "乙", "value": 2.0, "bar_fraction": 0.8}]},
+    "alpenglow_speed": {"badge_text": "速度",
+        "top": {"label": "上", "value_text": "1 秒",
+                "bar_fraction": 0.5},
+        "bottom": {"label": "下", "from_value": 10, "to_value": 1,
+                   "unit": "秒", "bar_fraction": 0.3},
+        "footnote": "註腳"},
+    "risks_panel": {"heading": "風險", "items": [
+        {"title": "風險一", "sub": "說明"}]},
+    "cta_ep02": {"cta_text": "留言訂閱"},
+}
+
 
 def _episode(visuals=None, sfx=None, gag6=None, gag13=None):
     beats = []
@@ -34,10 +61,12 @@ def _episode(visuals=None, sfx=None, gag6=None, gag13=None):
                       "framing": "dual", "emotion": "serious",
                       "visual": (visuals or VISUALS)[i],
                       "sfx": (sfx or SFX)[i],
-                      "display": tts, "tts": tts, "panel": {}})
+                      "display": tts, "tts": tts,
+                      "panel": copy.deepcopy(
+                          _PANELS[(visuals or VISUALS)[i]])})
     beats[5]["tts"] = beats[5]["display"] = gag6 or (
         "官方擔心未來AI模型偽造簽名，誠實的人反而被一起罰。[[笑話梗]]")
-    beats[5]["panel"] = {"badge_text": "貓被冤枉還要賠罐罐？"}
+    beats[5]["panel"]["badge_text"] = "貓被冤枉還要賠罐罐？"
     beats[12]["tts"] = beats[12]["display"] = gag13 or (
         "後量子簽名明年第一季上路，罐罐先分開放。[[笑話梗]]")
     return {"banner_label": "ETH質押安全深入解讀", "channel_text": "幣圈報報",
