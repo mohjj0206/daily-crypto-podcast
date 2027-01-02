@@ -28,13 +28,13 @@ FALLBACK=["assets/broll_3d/broll2_wallstreet.mp4","assets/broll_3d/broll3_vault.
 Q={
 "s01":("man writing blackboard mathematics","bitcoin coin falling chart"),
 "s02":("businessman pointing camera talking","money pyramid scheme cash"),
-"s03":("gold bars","gold coins pile treasure"),
+"s03":("gold ingot bullion stack","gold coins pile treasure"),
 "s04":("pyramid money","cash counting hands money"),
 "s05":("checklist clipboard","balance scale justice"),
-"s06":("man reading book library","bitcoin coin hand holding"),
+"s06":("man reading book library","bitcoin coin rotating macro"),
 "s07":("inflation grocery prices market","bitcoin price chart down"),
 "s08":("mathematics equations blackboard","calculator finance numbers"),
-"s09":("balance scale","man thinking question"),
+"s09":("justice scale statue law","man thinking question"),
 "s10":("rat poison farm field","stock market trading floor"),
 "s11":("farm land field harvest","apartment building city rent"),
 "s12":("stock chart graph screen","people queue waiting"),
@@ -49,10 +49,10 @@ Q={
 "s21":("gold bitcoin coins","bitcoin coin close up"),
 "s22":("government building capitol","storm clouds warning"),
 "s23":("road fork signpost","magnifying glass"),
-"s24":("price tag","luxury watch close up"),
+"s24":("clothes store shopping price label","luxury watch close up"),
 "s25":("man asking question hand","accounting calculator ledger"),
 "s26":("luxury sports car driving","business meeting people office"),
-"s27":("audience hands","two men debate discussion"),
+"s27":("people raising hands meeting vote","two men debate discussion"),
 "s28":("cat watching screen home","bitcoin piggy bank saving"),
 }
 azure=0
@@ -79,6 +79,7 @@ def fetch_photo(person):
         open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read()); Image.open(out).verify(); return out
     except Exception as e: print("photo fail",person,e); return None
 used_urls=set()
+NEG_TAGS={"beer","alcohol","pub","deer","dance","dancing","concert","party","green-screen","chroma-key","animation","cartoon","watch","wristwatch"}
 def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
     if os.path.exists(out) and os.path.getsize(out)>50000: return out,"Pixabay"
@@ -89,23 +90,26 @@ def fetch_broll(query,name):
         payload=json.loads(urllib.request.urlopen(req,timeout=60).read().decode())
         qtokens=set(query.split())
         hits=sorted(payload.get("hits") or [],key=lambda h:-len(qtokens & set((h.get("tags") or "").replace(","," ").split())))
-        for h in hits:
-            vids=h.get("videos") or {}
-            cand=None
-            for size in ("medium","large","small"):
-                v=vids.get(size) or {}
-                if v.get("url") and v.get("width",0)>=960: cand=v["url"]; break
-            if not cand or cand in used_urls: continue
-            overlap=len(qtokens & set((h.get("tags") or "").replace(","," ").split()))
-            if overlap==0: continue
-            try:
-                req=urllib.request.Request(cand,headers={"User-Agent":"daily-crypto-podcast/1.0"})
-                data=urllib.request.urlopen(req,timeout=120).read()
-                if len(data)<100000: continue
-                open(out,"wb").write(data)
-                if dur(out)>=3:
-                    used_urls.add(cand); print("broll ok",name,query,"tags",h.get("tags"),flush=True); return out,"Pixabay"
-            except Exception as e: print("broll dl fail",e)
+        for minov in (2,1):
+          for h in hits:
+             vids=h.get("videos") or {}
+             cand=None
+             for size in ("medium","large","small"):
+                 v=vids.get(size) or {}
+                 if v.get("url") and v.get("width",0)>=960: cand=v["url"]; break
+             if not cand or cand in used_urls: continue
+             tagset=set((h.get("tags") or "").replace(","," ").split())
+             if tagset & NEG_TAGS: continue
+             overlap=len(qtokens & tagset)
+             if overlap<minov: continue
+             try:
+                 req=urllib.request.Request(cand,headers={"User-Agent":"daily-crypto-podcast/1.0"})
+                 data=urllib.request.urlopen(req,timeout=120).read()
+                 if len(data)<100000: continue
+                 open(out,"wb").write(data)
+                 if dur(out)>=3:
+                     used_urls.add(cand); print("broll ok",name,query,"tags",h.get("tags"),flush=True); return out,"Pixabay"
+             except Exception as e: print("broll dl fail",e)
     except Exception as e: print("broll search fail",query,e)
     fb=os.path.join(ROOT,FALLBACK[hash(name)%len(FALLBACK)])
     print("broll FALLBACK",name,query,flush=True); return fb,"repo-fallback"
@@ -135,9 +139,9 @@ def overlay(scene,beat,idx,total,credit):
             x=(p.width-600)//2; p=p.crop((x,0,x+600,620))
             img.paste(p,(W-648,180)); d.rectangle([W-648,180,W-48,800],outline=(255,215,0),width=5)
             name,role,_=PEOPLE[person]
-            d.rounded_rectangle([W-648,712,W-48,800],16,fill=(0,0,0,215))
-            d.text((W-616,720),name,font=font(42),fill=(255,255,255))
-            d.text((W-616,764),role,font=font(26,False),fill=(170,220,255))
+            d.rounded_rectangle([W-648,700,W-48,816],16,fill=(0,0,0,215))
+            d.text((W-616,710),name,font=font(42),fill=(255,255,255))
+            d.text((W-616,762),role,font=font(26,False),fill=(170,220,255))
         if scene.get("quote_zh"):
             qx,qw=64,1120
             d.rounded_rectangle([qx,610,qx+qw,830],24,fill=(0,0,0,205),outline=(255,215,0),width=3)
@@ -191,7 +195,7 @@ def main():
             if show_photo:
                 filt+=";[v1]null[v2]"
             else:
-                filt+=";[2:v]scale=400:-2[cathost];[v1][cathost]overlay=W-w-28:H-h-170[v2]"
+                filt+=";[2:v]scale=500:-2[cathost];[v1][cathost]overlay=W-w-28:H-h-170[v2]"
             t=0.0
             for j,p in enumerate(parts):
                 sp=subtitle_png(p,f"sub_{name}_{j}.png"); inputs+=["-loop","1","-i",sp]
