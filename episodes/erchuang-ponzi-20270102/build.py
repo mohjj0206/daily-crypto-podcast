@@ -57,7 +57,7 @@ def wrap(d,text,f,maxw):
     if cur: lines.append(cur)
     return lines
 def card(scene,idx,total):
-    img=Image.new("RGB",(W,H),(8,12,28)); d=ImageDraw.Draw(img,"RGBA")
+    img=Image.new("RGBA",(W,H),(8,12,28,110)); d=ImageDraw.Draw(img,"RGBA")
     for x in range(0,W,72): d.line([(x,0),(x,H)],fill=(255,255,255,14))
     for y in range(0,H,72): d.line([(0,y),(W,y)],fill=(255,255,255,14))
     person=scene["person"]; left = idx%2==0
@@ -80,10 +80,10 @@ def card(scene,idx,total):
         d.text((tx+36,485+i*88),ln,font=font(72),fill=(255,215,0))
     y=690
     if scene.get("quote_en"):
-        d.rounded_rectangle([tx,y,tx+760,y+190],20,fill=(0,0,0,190),outline=(255,255,255),width=2)
-        for i,ln in enumerate(wrap(d,scene["quote_en"],font(34,False),690)[:2]):
-            d.text((tx+30,y+18+i*44),ln,font=font(34,False),fill=(255,255,255))
-        for i,ln in enumerate(wrap(d,scene["quote_zh"],font(38),690)[:2]):
+        d.rounded_rectangle([tx,y,tx+700,y+200],20,fill=(0,0,0,190),outline=(255,255,255),width=2)
+        for i,ln in enumerate(wrap(d,scene["quote_en"],font(30,False),640)[:2]):
+            d.text((tx+30,y+16+i*40),ln,font=font(30,False),fill=(255,255,255))
+        for i,ln in enumerate(wrap(d,scene["quote_zh"],font(36),640)[:2]):
             d.text((tx+30,y+108+i*48),ln,font=font(38),fill=(255,255,255))
     d.text((60,36),scene.get("source","示意影片"),font=font(34),fill=(255,255,255),
            stroke_width=2,stroke_fill=(0,0,0))
@@ -138,8 +138,10 @@ def main():
         print(s["id"],round(total,1),flush=True)
     open("concat.txt","w").write("\n".join(f"file '{x}'" for x in segs))
     run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","concat.txt","-c","copy","long_raw.mp4"])
-    run(["ffmpeg","-y","-v","error","-i","long_raw.mp4","-af","loudnorm=I=-14:TP=-1.5,aresample=48000",
-         "-c:v","copy","-c:a","aac","-b:a","160k","long.mp4"])
+    bgm=os.path.join(ROOT,"assets/audio/bgm_ambient.wav")
+    run(["ffmpeg","-y","-v","error","-i","long_raw.mp4","-stream_loop","-1","-i",bgm,
+         "-filter_complex","[1:a]volume=0.07[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-14:TP=-1.5,aresample=48000[a]",
+         "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k","long.mp4"])
     total=dur("long.mp4")
     # thumbnail: Taleb right, conflict text left
     th=Image.new("RGB",(1280,720),(10,14,34)); d=ImageDraw.Draw(th,"RGBA")
