@@ -9,26 +9,27 @@
       "framing": "dual",
       "id": "s1",
       "panel": {
-        "heading": "幣安凌晨警告",
-        "items": [
-          {
-            "tag": "iPhone與iPad",
-            "desc": "立即更新系統"
-          },
-          {
-            "tag": "攻擊工具",
-            "desc": "d0wnp0ur鎖定舊版"
-          },
-          {
-            "tag": "不用下載",
-            "desc": "打開網站就可能中招"
-          }
-        ]
+        "left": {
+          "heading": "幣安凌晨警告",
+          "main": "iPhone與iPad",
+          "metric_text": "先更新系統",
+          "quote": "「立即更新」"
+        },
+        "right": {
+          "heading": "攻擊工具",
+          "main": "d0wnp0ur鎖定",
+          "metric_text": "不用下載",
+          "quote": "「舊版本裝置」",
+          "countup_value": 27,
+          "countup_decimals": 1,
+          "countup_prefix": "iOS ",
+          "countup_suffix": "起受影響"
+        }
       },
       "sfx": "impact",
       "speaker": "cat",
       "tts": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
-      "visual": "doubt_card",
+      "visual": "paradox_split",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L0.wav"
     },
     {
@@ -173,23 +174,31 @@
         "heading": "更新到哪一版",
         "items": [
           {
-            "tag": "iOS 27",
-            "desc": "更新至27.3.1或更新"
+            "num": "01",
+            "title": "iOS 27.3.1",
+            "sub": "或更新版本"
           },
           {
-            "tag": "iPadOS 26",
-            "desc": "更新至26.7.4或更新"
+            "num": "02",
+            "title": "iPadOS 26.7.4",
+            "sub": "停在26的看這行"
           },
           {
-            "tag": "查版本",
-            "desc": "設定裡先確認"
+            "num": "03",
+            "title": "先查版本",
+            "sub": "設定裡確認"
+          },
+          {
+            "num": "04",
+            "title": "再更新",
+            "sub": "接上電源更新"
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
-      "visual": "doubt_card",
+      "visual": "risks_panel",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
     },
     {
