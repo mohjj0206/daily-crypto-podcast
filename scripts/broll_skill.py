@@ -251,3 +251,27 @@ def declare_broll(evidence, cuts, line=""):
     evidence.setdefault("checks", {})["broll"] = True
     evidence["broll_evidence"] = ev
     return evidence
+
+
+def load_catalog(path="assets/material_catalog_index.json"):
+    """讀 repo 統一素材目錄帳本（收集 workflow 同步、製作同一份）。"""
+    import json as _json
+    try:
+        data=_json.load(open(path,encoding="utf-8"))
+    except (OSError,ValueError):
+        return []
+    return data.get("entries",[]) if isinstance(data,dict) else []
+
+def pick_from_catalog(narration, entries=None, limit=5):
+    """輸入旁白句、輸出目錄內精確 B-roll 候選（>=3 分，廣標籤拆維評分）。"""
+    dims=decompose_keywords(narration) if isinstance(narration,str) else narration
+    out=[]
+    for e in (load_catalog() if entries is None else entries):
+        md=decompose_keywords(" ".join(e.get("semantic_tags") or []))
+        mat={d: md[d]+[t for t in (e.get("semantic_tags") or [])
+              if DIMS_OF.get(canonical(t))==d]
+             for d in ("subject","action","emotion","context")}
+        score,parts,coverage=precise_relevance(dims,mat)
+        if score>=3.0: out.append((score,coverage,parts,e))
+    out.sort(key=lambda x:(-x[0],-x[1]))
+    return out[:limit]
