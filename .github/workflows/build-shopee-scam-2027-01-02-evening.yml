@@ -1,0 +1,89 @@
+name: Build Shopee scam Shorts 2027-01-02 evening
+on:
+  push:
+    branches: [shorts/shopee-scam-2027-01-02-evening]
+    paths: ['shorts_build/shopee-scam-2027-01-02-evening/trigger.txt']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shorts/shopee-scam-2027-01-02-evening
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q pillow
+      - name: Validate unified builder episode
+        run: python video_engine_v2/unified_builder.py --episode shorts_build/shopee-scam-2027-01-02-evening/episode.json --out /tmp/x.mp4 --mode formal --validate-only
+      - name: Synthesize Azure HsiaoChen
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          ep=json.load(open('shorts_build/shopee-scam-2027-01-02-evening/episode.json',encoding='utf-8'))
+          lines=[b['tts'] for b in ep['beats']]
+          env=dict(os.environ); env['TTS_LINES_JSON']=json.dumps(lines,ensure_ascii=False)
+          print('azure_chars',sum(map(len,lines)),'lines',len(lines))
+          subprocess.run(['python','scripts/azure_tts_lines.py'],env=env,check=True)
+          PY
+          mkdir -p shorts_build/shopee-scam-2027-01-02-evening/audio
+          for i in 0 1 2 3 4 5 6 7; do
+            ffmpeg -y -v error -i "qishan_tts_out/v${i}.mp3" -filter:a atempo=1.0909 -ar 48000 -ac 1 "shorts_build/shopee-scam-2027-01-02-evening/audio/L${i}.wav"
+          done
+      - name: Set durations from audio and render unified builder
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          p='shorts_build/shopee-scam-2027-01-02-evening/episode.json'
+          ep=json.load(open(p,encoding='utf-8')); t=0.0; scenes=[]
+          for b in ep['beats']:
+              d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',b['audio']]))
+              b['duration_s']=round(d+0.35,3)
+              scenes.append({"scene":b['id'],"narration_text":b['narration'],"subtitle_text":b['narration'],
+                "emphasis":False,"subtitle_source":"burned","start_seconds":round(t,3),
+                "end_seconds":round(t+b['duration_s'],3),"subtitle_bbox":[0.03,0.84,0.97,0.99],
+                "font_size_px":49,"line_count":2})
+              t+=b['duration_s']
+          json.dump(ep,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+          json.dump({"pipeline":"shorts","duration_seconds":round(t,3),"frame_width":1080,"frame_height":1920,"scenes":scenes},
+            open('shorts_build/shopee-scam-2027-01-02-evening/subtitle_evidence.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+          print('total_duration',round(t,2))
+          PY
+          python3 -u video_engine_v2/unified_builder.py --episode shorts_build/shopee-scam-2027-01-02-evening/episode.json --out shorts_build/shopee-scam-2027-01-02-evening/raw.mp4 --mode formal 2>&1 | tee shorts_build/shopee-scam-2027-01-02-evening/qa.txt
+          ffmpeg -y -v error -i shorts_build/shopee-scam-2027-01-02-evening/raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 160k -ar 48000 -ac 2 shorts_build/shopee-scam-2027-01-02-evening/final.mp4
+          python3 -m media.shorts_fps_gate shorts_build/shopee-scam-2027-01-02-evening/final.mp4 | tee shorts_build/shopee-scam-2027-01-02-evening/fps_gate.txt
+          ffmpeg -y -v error -ss 1 -i shorts_build/shopee-scam-2027-01-02-evening/final.mp4 -frames:v 1 -q:v 2 shorts_build/shopee-scam-2027-01-02-evening/cover.jpg
+          python - <<'PY'
+          import json, subprocess
+          from PIL import Image
+          ep=json.load(open('shorts_build/shopee-scam-2027-01-02-evening/episode.json',encoding='utf-8'))
+          t=0.0; frames=[]
+          for i,b in enumerate(ep['beats']):
+              at=t+b['duration_s']/2; t+=b['duration_s']
+              fp=f'shorts_build/shopee-scam-2027-01-02-evening/frame{i+1}.jpg'
+              subprocess.run(['ffmpeg','-y','-v','error','-ss',str(at),'-i','shorts_build/shopee-scam-2027-01-02-evening/final.mp4','-frames:v','1','-q:v','3',fp],check=True)
+              frames.append(fp)
+          sheet=Image.new('RGB',(1080,960),(0,0,0))
+          for i,fp in enumerate(frames):
+              sheet.paste(Image.open(fp).resize((270,480)),((i%4)*270,(i//4)*480))
+          sheet.save('shorts_build/shopee-scam-2027-01-02-evening/sheet.jpg',quality=88)
+          print('sheet ok')
+          PY
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate,channels -of json shorts_build/shopee-scam-2027-01-02-evening/final.mp4 | tee shorts_build/shopee-scam-2027-01-02-evening/ffprobe.json
+          ffmpeg -i shorts_build/shopee-scam-2027-01-02-evening/final.mp4 -af loudnorm=print_format=json -f null - 2>&1 | tail -15 | tee shorts_build/shopee-scam-2027-01-02-evening/loudness.txt
+      - name: Commit output back
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A shorts_build/shopee-scam-2027-01-02-evening video_engine_v2/unified_builder.py || true
+          git commit -m "Shopee scam Shorts build output" || echo nothing
+          git push origin shorts/shopee-scam-2027-01-02-evening
