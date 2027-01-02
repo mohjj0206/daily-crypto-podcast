@@ -1,0 +1,55 @@
+name: Erchuang Ponzi Celebrity Render + Unlisted Upload
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'unlisted upload (never public)'
+        required: false
+        default: true
+        type: boolean
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+          pip install pillow -r requirements-youtube.txt
+      - name: Render
+        working-directory: episodes/erchuang-ponzi-20270102
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python build.py 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+      - name: Upload unlisted
+        if: inputs.upload
+        working-directory: episodes/erchuang-ponzi-20270102
+        env:
+          ENABLE_YOUTUBE_UPLOAD: 'true'
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload.py
+      - name: Commit evidence back
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in episodes/erchuang-ponzi-20270102/evidence episodes/erchuang-ponzi-20270102/meta.json episodes/erchuang-ponzi-20270102/upload_result.json episodes/erchuang-ponzi-20270102/build.log episodes/erchuang-ponzi-20270102/thumbnail.jpg; do git add "$f" 2>/dev/null || true; done
+          git commit -m "erchuang ponzi evidence" || echo nothing
+          git push --force origin HEAD:erchuang-ponzi-evidence
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erchuang-ponzi
+          path: |
+            episodes/erchuang-ponzi-20270102/long.mp4
+            episodes/erchuang-ponzi-20270102/thumbnail.jpg
+            episodes/erchuang-ponzi-20270102/evidence
+            episodes/erchuang-ponzi-20270102/meta.json
+            episodes/erchuang-ponzi-20270102/upload_result.json
