@@ -28,6 +28,14 @@ def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
     if os.path.exists(out) and os.path.getsize(out)>50000: return out
     key=os.environ.get("PIXABAY_API_KEY","")
+    words=query.split()
+    variants=[query," ".join(words[:2])," ".join(words[-2:])]
+    for query in dict.fromkeys(variants):
+        r=_fetch_variant(query,name,key)
+        if r: return r
+    raise SystemExit(f"B-roll precise gate fail {name} {query}")
+def _fetch_variant(query,name,key):
+    out=f"broll_{name}.mp4"
     params=urllib.parse.urlencode({"key":key,"q":query,"video_type":"film","safesearch":"true","per_page":20,"order":"popular"})
     req=urllib.request.Request("https://pixabay.com/api/videos/?"+params,headers={"User-Agent":"daily-crypto-podcast/1.0"})
     payload=json.loads(urllib.request.urlopen(req,timeout=60).read().decode())
@@ -50,7 +58,7 @@ def fetch_broll(query,name):
                 if dur(out)>=3:
                     used.add(cand); print("broll ok",name,query,"tags",h.get("tags"),flush=True); return out
             except Exception as e: print("dl fail",e)
-    raise SystemExit(f"B-roll precise gate fail {name} {query}")
+    return None
 def chart_png(kind,stage):
     out=f"chart_{kind}_{stage}.png"
     img=Image.new("RGB",(W,H),(12,18,38)); d=ImageDraw.Draw(img,"RGBA")
