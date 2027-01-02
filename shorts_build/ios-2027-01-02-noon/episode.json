@@ -69,36 +69,31 @@
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L1.wav"
     },
     {
-      "asset": null,
+      "asset": "assets/photos_collected/codingdavinci.jpg",
       "display": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
       "emotion": "serious",
       "framing": "dual",
       "id": "s3",
       "panel": {
         "badge_text": "怎麼中招",
-        "bars": [
-          {
-            "label": "打開被植入網站",
-            "value": 27.0,
-            "decimals": 1,
-            "prefix": "iOS ",
-            "suffix": "起注意",
-            "bar_fraction": 0.9
-          },
-          {
-            "label": "不用下載安裝",
-            "value": 27.2,
-            "decimals": 1,
-            "prefix": "到 ",
-            "suffix": "版風險",
-            "bar_fraction": 0.75
-          }
-        ]
+        "top": {
+          "label": "打開被植入網站",
+          "value_text": "不用下載",
+          "bar_fraction": 0.9
+        },
+        "bottom": {
+          "label": "不用安裝不用同意",
+          "from_value": 1,
+          "to_value": 2,
+          "unit": "步觸發",
+          "bar_fraction": 0.7
+        },
+        "footnote": "Safari造訪就可能中招"
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
-      "visual": "etf_bars",
+      "visual": "alpenglow_speed",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L2.wav"
     },
     {
@@ -174,30 +169,26 @@
       "framing": "dual",
       "id": "s6",
       "panel": {
-        "badge_text": "更新到哪一版",
-        "bars": [
+        "heading": "更新到哪一版",
+        "items": [
           {
-            "label": "iOS 27 更新目標",
-            "value": 27.31,
-            "decimals": 2,
-            "prefix": "至少 ",
-            "suffix": "",
-            "bar_fraction": 0.95
+            "tag": "iOS 27",
+            "desc": "更新至27.3.1或更新"
           },
           {
-            "label": "iPadOS 26 更新目標",
-            "value": 26.74,
-            "decimals": 2,
-            "prefix": "至少 ",
-            "suffix": "",
-            "bar_fraction": 0.8
+            "tag": "iPadOS 26",
+            "desc": "更新至26.7.4或更新"
+          },
+          {
+            "tag": "先查版本",
+            "desc": "設定裡確認號碼"
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "更新目標很明確：iOS二十七更新到二十七點三點一或更新，停在iPadOS二十六的要二十六點七點四或更新。",
-      "visual": "etf_bars",
+      "visual": "doubt_card",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
     },
     {
