@@ -9,27 +9,26 @@
       "framing": "dual",
       "id": "s1",
       "panel": {
-        "left": {
-          "heading": "幣安凌晨警告",
-          "main": "iPhone與iPad",
-          "metric_text": "先更新系統",
-          "quote": "「立即更新」"
-        },
-        "right": {
-          "heading": "攻擊工具",
-          "main": "d0wnp0ur鎖定",
-          "metric_text": "不用下載",
-          "quote": "「舊版本裝置」",
-          "countup_value": 45,
-          "countup_decimals": 0,
-          "countup_prefix": "凌晨0:",
-          "countup_suffix": "警告"
-        }
+        "heading": "幣安凌晨警告",
+        "items": [
+          {
+            "tag": "iPhone與iPad",
+            "desc": "立即更新系統"
+          },
+          {
+            "tag": "攻擊工具",
+            "desc": "d0wnp0ur鎖定舊版"
+          },
+          {
+            "tag": "不用下載",
+            "desc": "打開網站就可能中招"
+          }
+        ]
       },
       "sfx": "impact",
       "speaker": "cat",
       "tts": "iPhone先別滑陌生網站：你的登入狀態，可能不用密碼就被拿走。",
-      "visual": "paradox_split",
+      "visual": "doubt_card",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L0.wav"
     },
     {
@@ -76,26 +75,30 @@
       "framing": "dual",
       "id": "s3",
       "panel": {
-        "heading": "怎麼中招",
-        "items": [
+        "badge_text": "怎麼中招",
+        "bars": [
           {
-            "tag": "打開網站",
-            "desc": "Safari等瀏覽器"
+            "label": "打開被植入網站",
+            "value": 1,
+            "decimals": 0,
+            "prefix": "第",
+            "suffix": "步造訪",
+            "bar_fraction": 0.9
           },
           {
-            "tag": "不用下載",
-            "desc": "也不用安裝"
-          },
-          {
-            "tag": "不用同意",
-            "desc": "造訪就可能觸發"
+            "label": "不用下載安裝",
+            "value": 2,
+            "decimals": 0,
+            "prefix": "第",
+            "suffix": "步觸發",
+            "bar_fraction": 0.75
           }
         ]
       },
       "sfx": "tick",
       "speaker": "cat",
       "tts": "可怕的是不用下載、不用安裝，Safari打開被植入惡意程式碼的網站，就可能中招。",
-      "visual": "doubt_card",
+      "visual": "etf_bars",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L2.wav"
     },
     {
