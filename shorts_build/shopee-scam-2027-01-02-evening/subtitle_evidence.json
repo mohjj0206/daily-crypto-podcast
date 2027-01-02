@@ -140,5 +140,49 @@
    "font_size_px": 49,
    "line_count": 2
   }
+ ],
+ "frame_checks": [
+  {
+   "time_seconds": 5,
+   "frame": "frame1.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 15,
+   "frame": "frame2.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 25,
+   "frame": "frame4.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 35,
+   "frame": "frame5.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 45,
+   "frame": "frame6.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  },
+  {
+   "time_seconds": 55,
+   "frame": "frame7.jpg",
+   "subtitle_visible": true,
+   "subtitle_readable": true,
+   "subtitle_occluded": false
+  }
  ]
 }

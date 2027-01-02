@@ -18,8 +18,7 @@
   "storytelling_presentation": true,
   "narrative_case": true,
   "material_label": true,
-  "layout_occlusion": true,
-  "progress_bar": true
+  "layout_occlusion": true
  },
  "deductions": "無主播-1、同截圖裁切重用-2、推近運鏡-1、版型重複-1",
  "evidence": {
@@ -42,7 +41,168 @@
   "narrative_case": "見scene-audit.md逐幕證據",
   "material_label": "每幕標真實截圖與收到時間",
   "layout_occlusion": "素材全幅無簡報蓋字幕區",
-  "progress_bar": "無進度條假比例"
+  "material_label_evidence": {
+   "scenes": [
+    {
+     "scene": 1,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 2,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 3,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 4,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 5,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 6,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 7,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    },
+    {
+     "scene": 8,
+     "kind": "evidence_screenshot",
+     "label": "來源：真實截圖｜2027-01-02 16:47 收到",
+     "source": "2027-01-02 16:47 實際收到 iMessage",
+     "evidence_claim": true
+    }
+   ]
+  },
+  "layout_evidence": {
+   "width": 1080,
+   "height": 1920,
+   "scenes": [
+    {
+     "scene": 1,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 2,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 3,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 4,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 5,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 6,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 7,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    },
+    {
+     "scene": 8,
+     "kind": "evidence",
+     "material_rect": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "card_rect": null,
+     "host_rect": null
+    }
+   ]
+  }
  },
  "first_cut_score": 88,
  "iterations": 2,
