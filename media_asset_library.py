@@ -202,6 +202,7 @@ def register_asset_file(
     editorial_group="",
     hand_prepared=False,
     pinned_id="",
+    broll_metadata=None,
 ):
     """Copy a vetted/derived asset into the library and write its license record."""
     if not source_path or not os.path.isfile(source_path):
@@ -227,6 +228,8 @@ def register_asset_file(
                 record["hand_prepared"] = True
             if pinned_id:
                 record["pinned_id"] = str(pinned_id)
+            if isinstance(broll_metadata, dict):
+                record["broll"] = broll_metadata
             if search_query and search_query not in (record.get("search_query") or ""):
                 record["search_query"] = ", ".join(filter(None, [record.get("search_query", ""), search_query]))
             try:
@@ -270,6 +273,7 @@ def register_asset_file(
         "first_saved_at": _now(),
         "last_used_at": "",
         "usage_count": 0,
+        "broll": broll_metadata if isinstance(broll_metadata, dict) else {},
     }
     try:
         from media.asset_tags import enrich_record

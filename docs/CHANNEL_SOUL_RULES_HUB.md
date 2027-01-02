@@ -490,7 +490,7 @@
 - 95 結尾推廣句：不只收本題，推廣成判別原則（下次滑到爆紅食物先看誰做的、出事找不找得到人），再接二選一留言題；我方對應每片結尾一句可帶走的判別原則＋留言題。
 不學：噁心煽情特寫、未標示卡通/stock混充實拍、單一留言撐結論、健康宣稱無醫學來源、借用片段過長搬運。適用：防詐（證據vs示意分清）、比特汪雜談（剝層＋帳本）、週報（來源先行）、名人訪談（原片Credit＋時間戳）、Shorts（標示不進字幕區）。
 
-## §30 B-roll 獨立技巧96-107（Mo 2027-01-02，任何影片可用）
+## §30 B-roll 獨立技巧96-110（Mo 2027-01-02，任何影片可用）
 背景：Mo 評腦洞大開 B-roll 用得不錯、看起來不反感、與內容有一點相關、不必100%完美，選材應是AI找的；要求把我方B-roll做成獨立技巧精進。原則：不求完美對位，但須真相關、不搶戲、不誤導；相關性程式評分不靠感覺。
 - 96 相關性四維評分（0-5）：主體對位0-2＋動作/情境0-1＋情緒氛圍0-1＋場景脈絡0-1，由旁白標籤與素材標籤交集算出，不信自評分單獨宣稱。每切>=3、全片平均>=3.5、弱相關（約3分）占比<=40%；<3一律換素材，寧缺勿濫改主播/大字卡/證據幕，不拿無關片段湊幕（湖景瀑布超市湊旁白是鑽石試作扣分主因）。
 - 97 選材順序：先由旁白句拆主體/動作/情緒/場景四維標籤，再從素材池挑（96分排序）；池內無>=3分才外找可用授權片段並入池（來源+授權+標籤齊全，§23長片段>=12秒、14天冷卻）；AI找素材可以，入池與評分照閘門，不因AI推薦免檢。
@@ -504,4 +504,7 @@
 - 105 多語搜尋分層：池內無>=3分才外找，查詢中/英/日三語、精確（主體+動作）→主體+場景/情緒→寬鬆主體分層產生，附負面詞（否定詞+cartoon/animation/text overlay）；外找結果以title/tags/description拆詞精確評分排序，>=3才採用，不因搜尋引擎排序就用。
 - 106 素材池累積：外找採用即入池（enrich正規化四維標籤+多語search_keywords+dedupe_key），去重比id/dedupe_key/source_url，不合格/重複明說理由不靜默丟；pool_stats看總量/主體覆蓋/冷卻/缺口主體，缺口優先補池，池越用越準。
 - 107 builder宣告接線：各builder組裝時呼叫declare_broll(evidence,cuts,line)寫checks.broll+broll_evidence並即時複驗，壞切當場raise在builder修，不等quality_gate才爆；quality_gate宣告複驗不變，新製作全線必附。
-閘門：`scripts/broll_gate.py`（relevance_score/pick_broll_candidates接material_pool帳本/broll_reasons），quality_gate宣告checks.broll必附broll_evidence逐切複驗，不過擋公開；不列REQUIRED_CHECKS避免干擾已排程預製片，新製作全線（週報/底部/防詐/喵懂/好書/比特汪/名人/Shorts）下一支起必附。誠實邊界：素材池帳本目前entries為空，挑選接線已通但池須逐步入池累積；builder未宣告broll時靠逐幕證據清單人眼補位，宣告義務已寫進declare_broll（107），各builder下一支起呼叫。
+- 108 Pixabay收集workflow結合（Mo 2027-01-02指正：本地排程無用、要跟Hub結合）：每日收集唯一流程是GitHub Actions `.github/workflows/pixabay_asset_collector.yml`（cron每日多次UTC 01/05/09/13/17/21、橫直式輪替），不是本地cron。流程寫死：`assets/pixabay_video_keywords.json` 17組query輪替（英文主搜＋queries_zh/queries_ja多語備援）→主搜無合格候選才依序補搜zh/ja/`broll_skill.multilingual_variants`→hit relevance＋OpenCLIP視覺評分（既有閘門不變）→`broll_skill.collector_metadata`四維精確評分→廣泛標籤入庫→summary回報variants/avg_score/subjects_covered。Wikimedia Commons照片收集同workflow續跑，標籤同108-110；收集後`scripts/sync_material_catalog.py`同步統一目錄帳本`assets/material_catalog_index.json`回repo，製片`broll_skill.pick_from_catalog`讀同一份（收集入repo、製作同一份）。
+- 109 收集標籤廣泛化：入庫tags=broad_tags（Pixabay原始tags＋四維canonical中文＋LEXICON英文＋日文＋editorial group詞），`media/asset_tags.derive_tags`再展開tags_en/tags_zh/keywords_zh；record["broll"]存score/parts/coverage/subjects/actions/emotions/contexts/semantic_tags/search_keywords{zh,en,ja}/query_dims。標籤廣供日後中文旁白命中，但評分守104：泛用詞不計分、主體0命中封頂2、query詞不硬塞成素材事實（素材標籤以hit tags為準）。
+- 110 收集評分與製片評分分工：收集端broll_score是query對hit的入池品質分（記錄＋排序加權，不取代hit relevance/CLIP硬閘門）；製片端仍以旁白句對素材四維標籤算96分、>=3才用。收集summary與pixabay_collector_last_run.json須含broll_skill欄位，無此欄位視為未結合Hub流程。
+閘門：`scripts/broll_gate.py`（relevance_score/pick_broll_candidates接material_pool帳本/broll_reasons），quality_gate宣告checks.broll必附broll_evidence逐切複驗，不過擋公開；不列REQUIRED_CHECKS避免干擾已排程預製片，新製作全線（週報/底部/防詐/喵懂/好書/比特汪/名人/Shorts）下一支起必附。誠實邊界：material_pool帳本entries與加密media library是兩套池，Pixabay收集入media library（Releases vault），製片挑選須讀該庫tags_zh/broll欄位；builder未宣告broll時靠逐幕證據清單人眼補位，宣告義務已寫進declare_broll（107），各builder下一支起呼叫。

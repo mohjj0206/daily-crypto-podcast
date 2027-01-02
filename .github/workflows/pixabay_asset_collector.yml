@@ -57,6 +57,7 @@ jobs:
         run: |
           python scripts/pixabay_asset_collector.py --help >/dev/null
           python scripts/commons_asset_collector.py --help >/dev/null
+          python -c "from scripts import broll_skill; assert broll_skill.multilingual_variants('bitcoin mining farm',['比特幣 礦場']); assert broll_skill.collector_metadata('bitcoin mining','bitcoin, mining farm')['subjects']"
           command -v ffmpeg >/dev/null || { echo "::error::容器缺少 FFmpeg，無法製作短版素材。"; exit 1; }
 
       - name: Restore media library from Releases vault (persistent)
@@ -191,6 +192,8 @@ jobs:
           for group, count in sorted((data.get("group_counts") or {}).items()):
               print("- 主題覆蓋：" + group + "：" + str(count))
           print("- 未通過／失敗：" + str(data.get("rejected", 0)))
+          bs = data.get("broll_skill") or {}
+          print("- B-roll skill Hub §30-108 variants=" + ", ".join(bs.get("variants_searched", [])) + " avg_score=" + str(bs.get("avg_score")) + " subjects=" + ", ".join(bs.get("subjects_covered", [])))
           for item in data.get("collected", []):
               print("- Pixabay #" + str(item.get("id")) + "｜" + str(item.get("query")) + "｜" + str(round((item.get("size_bytes") or 0) / 1024)) + " KB")
           PY

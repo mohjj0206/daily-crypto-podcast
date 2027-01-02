@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "description": "Mo 2026-12-18 擴充：各國央行/機構、台灣場景、交易所冷錢包實作、鏈上礦場能源、宏觀市場、生活比喻、直式素材；收集庫為唯一素材資料庫，各線共用。",
+  "description": "Mo 2026-12-18 擴充：各國央行/機構、台灣場景、交易所冷錢包實作、鏈上礦場能源、宏觀市場、生活比喻、直式素材；收集庫為唯一素材資料庫，各線共用。 Hub §30-108: queries英文主搜，queries_zh/ja多語補搜，收集入池以broll_skill廣泛標籤+評分。",
   "groups": [
     {
       "name": "Bitcoin and mining",
@@ -9,6 +9,13 @@
         "bitcoin blockchain network",
         "bitcoin trading screens",
         "bitcoin hardware wallet"
+      ],
+      "queries_zh": [
+        "比特幣 礦場",
+        "挖礦 機器"
+      ],
+      "queries_ja": [
+        "ビットコイン マイニング"
       ]
     },
     {
@@ -18,6 +25,13 @@
         "ethereum smart contract technology",
         "decentralized finance lending",
         "ethereum blockchain network"
+      ],
+      "queries_zh": [
+        "以太幣 區塊鏈",
+        "去中心化金融"
+      ],
+      "queries_ja": [
+        "イーサリアム ブロックチェーン"
       ]
     },
     {
@@ -27,6 +41,13 @@
         "xrp cryptocurrency payments",
         "cardano blockchain technology",
         "cryptocurrency digital asset market"
+      ],
+      "queries_zh": [
+        "加密貨幣 區塊鏈",
+        "索拉納"
+      ],
+      "queries_ja": [
+        "暗号資産 ブロックチェーン"
       ]
     },
     {
@@ -36,6 +57,13 @@
         "cross border money transfer",
         "digital payment fintech terminal",
         "banking settlement transaction"
+      ],
+      "queries_zh": [
+        "穩定幣 支付",
+        "轉帳 手機"
+      ],
+      "queries_ja": [
+        "ステーブルコイン 決済"
       ]
     },
     {
@@ -45,6 +73,13 @@
         "financial trading terminal",
         "stock market trading floor",
         "institutional investor financial charts"
+      ],
+      "queries_zh": [
+        "交易所 交易 螢幕",
+        "股市 交易"
+      ],
+      "queries_ja": [
+        "暗号資産取引所 取引"
       ]
     },
     {
@@ -54,6 +89,13 @@
         "options trading market screen",
         "risk management financial analysis",
         "market volatility trading floor"
+      ],
+      "queries_zh": [
+        "交易 螢幕 風險",
+        "圖表 下跌"
+      ],
+      "queries_ja": [
+        "取引 チャート"
       ]
     },
     {
@@ -63,6 +105,13 @@
         "GPU computing hardware",
         "cybersecurity computer network",
         "blockchain network infrastructure"
+      ],
+      "queries_zh": [
+        "伺服器 機房",
+        "駭客 電腦"
+      ],
+      "queries_ja": [
+        "サーバー ハッカー"
       ]
     },
     {
@@ -72,6 +121,13 @@
         "institutional asset management office",
         "financial regulatory documents",
         "government finance building"
+      ],
+      "queries_zh": [
+        "基金 辦公室",
+        "監管 文件"
+      ],
+      "queries_ja": [
+        "投資ファンド 規制"
       ]
     },
     {
@@ -83,6 +139,13 @@
         "gold bullion investment",
         "us dollar currency finance",
         "government bonds financial market"
+      ],
+      "queries_zh": [
+        "聯準會 銀行",
+        "通膨 利率"
+      ],
+      "queries_ja": [
+        "連邦準備制度 金利"
       ]
     },
     {
@@ -92,6 +155,13 @@
         "blockchain connected nodes animation",
         "global digital network animation",
         "stock market candlestick chart animation"
+      ],
+      "queries_zh": [
+        "區塊鏈 網絡",
+        "數據 螢幕"
+      ],
+      "queries_ja": [
+        "ブロックチェーン ネットワーク"
       ]
     },
     {
@@ -103,6 +173,12 @@
         "federal reserve building washington",
         "central bank governor press conference",
         "government treasury building"
+      ],
+      "queries_zh": [
+        "央行 銀行 建築"
+      ],
+      "queries_ja": [
+        "中央銀行 銀行"
       ]
     },
     {
@@ -114,6 +190,13 @@
         "taiwan convenience store street",
         "bank counter customer service taiwan",
         "taipei metro commuters"
+      ],
+      "queries_zh": [
+        "台北 台灣街道",
+        "半導體 工廠"
+      ],
+      "queries_ja": [
+        "台北 半導体 工場"
       ]
     },
     {
@@ -125,6 +208,14 @@
         "person using atm bank",
         "mobile banking payment phone",
         "cryptocurrency wallet security"
+      ],
+      "queries_zh": [
+        "硬體錢包 手",
+        "助記詞 筆記",
+        "手機 交易"
+      ],
+      "queries_ja": [
+        "ハードウェアウォレット スマートフォン"
       ]
     },
     {
@@ -136,6 +227,13 @@
         "electricity power lines sunset",
         "computer chip circuit macro",
         "server room cooling system"
+      ],
+      "queries_zh": [
+        "礦場 機器",
+        "太陽能 水力發電"
+      ],
+      "queries_ja": [
+        "マイニング 太陽光発電"
       ]
     },
     {
@@ -147,6 +245,13 @@
         "us dollar banknotes counting",
         "bond market financial charts",
         "cargo port shipping containers"
+      ],
+      "queries_zh": [
+        "股市 交易 螢幕",
+        "金條 石油"
+      ],
+      "queries_ja": [
+        "株式市場 金塊 石油"
       ]
     },
     {
@@ -158,6 +263,14 @@
         "padlock key security closeup",
         "hourglass sand time",
         "dominoes falling chain"
+      ],
+      "queries_zh": [
+        "存錢筒 存錢",
+        "排隊 等待",
+        "紙箱 搬家"
+      ],
+      "queries_ja": [
+        "貯金箱 行列 引っ越し"
       ]
     },
     {
@@ -168,6 +281,14 @@
         "bitcoin coin hand closeup",
         "city night lights vertical",
         "trading screens person portrait"
+      ],
+      "queries_zh": [
+        "手機 台灣街道",
+        "圖表 手機",
+        "比特幣 手"
+      ],
+      "queries_ja": [
+        "スマートフォン ビットコイン"
       ]
     }
   ]

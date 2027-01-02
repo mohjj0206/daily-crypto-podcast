@@ -22,6 +22,10 @@ if _REPOSITORY_ROOT not in sys.path:
     sys.path.insert(0, _REPOSITORY_ROOT)
 
 import broll_engine
+try:
+    from scripts import broll_skill
+except ImportError:
+    import broll_skill
 import media_asset_library
 from media import broll_budget
 
@@ -165,7 +169,9 @@ def _select_queries_by_group(groups, query_count, state):
             if query and query not in queries:
                 queries.append(query)
         if queries:
-            normalized_groups.append({"name": name, "queries": queries})
+            normalized_groups.append({"name": name, "queries": queries,
+                "queries_zh": [str(q) for q in group.get("queries_zh") or []],
+                "queries_ja": [str(q) for q in group.get("queries_ja") or []]})
     if not normalized_groups:
         return [], state
     cursors = state.get("query_cursors") if isinstance(state.get("query_cursors"), dict) else {}
@@ -192,7 +198,9 @@ def _select_queries_by_group(groups, query_count, state):
             cursor = cursors.get(group["name"], 0) % len(group["queries"])
             if rounds >= len(group["queries"]):
                 continue
-            selected.append({"query": group["queries"][cursor], "group": group["name"]})
+            selected.append({"query": group["queries"][cursor], "group": group["name"],
+                    "queries_zh": group.get("queries_zh") or [],
+                    "queries_ja": group.get("queries_ja") or []})
             cursors[group["name"]] = (cursor + 1) % len(group["queries"])
             progressed = True
             if len(selected) >= limit:
@@ -254,7 +262,7 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
         "updated_at": int(time.time()),
     })
     existing = _existing_pixabay_ids()
-    collected, accepted_hits = [], []
+    collected, accepted_hits, variants_searched = [], [], []
     searched = rejected = 0
     max_assets = max(1, int(max_assets))
     per_query_quota = max(1, (max_assets + len(selected) - 1) // len(selected))
@@ -266,26 +274,34 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
             break
         if group_counts.get(group_name, 0) >= per_query_quota:
             continue
-        try:
-            hits = search_pixabay(query, api_key, orientation=orientation)
-            searched += 1
-        except Exception as error:
-            print(f"[Pixabay Collector] 搜尋失敗 {query}: {type(error).__name__}")
-            continue
-        candidates = []
-        for hit in hits:
-            video_id = str(hit.get("id") or "")
-            source_id = f"pixabay:{video_id}:{orientation}"
-            if not video_id or source_id in existing:
+        # Hub §30-108：多語補搜——英文主搜無合格候選才依序補zh/ja/skill查詢
+        extra = (selection.get("queries_zh") or [])[:1] + (selection.get("queries_ja") or [])[:1]
+        variants = broll_skill.multilingual_variants(query, extra)
+        candidates, seen_hit_ids = [], set()
+        for variant in variants:
+            try:
+                hits = search_pixabay(variant, api_key, orientation=orientation)
+                searched += 1; variants_searched.append(variant)
+            except Exception as error:
+                print(f"[Pixabay Collector] 搜尋失敗 {variant}: {type(error).__name__}")
                 continue
-            if not _resolution_ok(hit, orientation):
-                continue
-            relevance = broll_engine._score_hit_relevance(hit, query)
-            if relevance.get("accepted"):
-                candidates.append((float(relevance.get("score") or 0), hit, source_id))
+            for hit in hits:
+                video_id = str(hit.get("id") or "")
+                source_id = f"pixabay:{video_id}:{orientation}"
+                if not video_id or source_id in existing or video_id in seen_hit_ids:
+                    continue
+                seen_hit_ids.add(video_id)
+                if not _resolution_ok(hit, orientation):
+                    continue
+                relevance = broll_engine._score_hit_relevance(hit, query)
+                if relevance.get("accepted"):
+                    meta = broll_skill.collector_metadata(query, hit.get("tags"), group_name)
+                    candidates.append((float(relevance.get("score") or 0) + meta["score"], hit, source_id, meta))
+            if candidates:
+                break
         candidates.sort(key=lambda row: row[0], reverse=True)
         accepted_for_query = 0
-        for relevance_score, hit, source_id in candidates[:6]:
+        for relevance_score, hit, source_id, broll_meta in candidates[:6]:
             if len(collected) >= max_assets or accepted_for_query >= per_query_quota:
                 break
             video_url, quality = _best_video_url(hit)
@@ -320,7 +336,9 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
                         source_id=source_id, title=str(hit.get("tags") or query),
                         creator=str(hit.get("user") or ""),
                         source_url=str(hit.get("pageURL") or ""),
-                        search_query=query, tags=str(hit.get("tags") or ""),
+                        search_query=query,
+                        tags=", ".join(broll_meta["broad_tags"]),
+                        broll_metadata=broll_meta,
                         orientation=orientation, duration_seconds=4.0,
                         license_name="Pixabay Content License", license_url=LICENSE_URL,
                         license_status="commercial_allowed_with_restrictions",
@@ -335,6 +353,9 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
                             "id": hit.get("id"), "query": query, "group": group_name,
                             "quality_source": quality, "size_bytes": record.get("file_size_bytes"),
                             "visual_score": visual.get("score"),
+                            "broll_score": broll_meta["score"],
+                            "subjects": broll_meta["subjects"],
+                            "search_keywords": broll_meta["search_keywords"],
                         })
                         accepted_hits.append(hit)
                         group_counts[group_name] = group_counts.get(group_name, 0) + 1
@@ -350,6 +371,9 @@ def collect(keywords_path=DEFAULT_KEYWORDS, query_limit=4, max_assets=4, orienta
         "query_groups": [item["group"] for item in selected],
         "searches": searched, "collected": collected, "rejected": rejected,
         "group_counts": group_counts,
+        "broll_skill": {"variants_searched": variants_searched,
+            "avg_score": round(sum(c["broll_score"] for c in collected)/len(collected),3) if collected else None,
+            "subjects_covered": sorted({s for c in collected for s in c["subjects"]})},
         "library_video_count": sum(1 for item in media_asset_library._read_records() if item.get("media_type") == "video"),
     }
     _write_json(os.path.join(media_asset_library.ROOT, "pixabay_collector_last_run.json"), summary)

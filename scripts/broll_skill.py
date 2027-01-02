@@ -48,6 +48,32 @@ LEXICON = {
  "包裹":("delivery package parcel","荷物",["package","parcel","荷物","快遞"]),
  "鑰匙":("key lock security","鍵",["key","鍵","鎖","lock"]),
  "警示":("warning alert sign","警告",["warning","alert","警告"]),
+ "加密貨幣":("cryptocurrency crypto","暗号資産",["cryptocurrency","crypto","暗号資産","虛擬貨幣"]),
+ "區塊鏈":("blockchain network","ブロックチェーン",["blockchain","ブロックチェーン"]),
+ "穩定幣":("stablecoin usdt","ステーブルコイン",["stablecoin","usdt","tether","泰達幣"]),
+ "索拉納":("solana blockchain","ソラナ",["solana","ソラナ"]),
+ "央行":("central bank","中央銀行",["central bank","中央銀行"]),
+ "聯準會":("federal reserve","連邦準備制度",["federal reserve","fed"]),
+ "通膨":("inflation prices rising","インフレ",["inflation","インフレ"]),
+ "利率":("interest rate","金利",["interest rate","金利","殖利率"]),
+ "股市":("stock market","株式市場",["stock market","株式市場","股票"]),
+ "石油":("oil pumpjack energy","石油",["oil","石油","油價"]),
+ "半導體":("semiconductor factory","半導体",["semiconductor","半導体"]),
+ "晶片":("computer chip gpu","半導体チップ",["chip","gpu","チップ"]),
+ "助記詞":("seed phrase notebook","シードフレーズ",["seed phrase","seed","種子詞"]),
+ "硬體錢包":("hardware wallet device","ハードウェアウォレット",["hardware wallet","cold wallet","冷錢包"]),
+ "存錢筒":("piggy bank saving","貯金箱",["piggy bank","貯金箱","豬公仔"]),
+ "紙箱":("cardboard boxes moving","段ボール箱",["cardboard box","boxes","段ボール","搬家箱"]),
+ "太陽能":("solar panel farm","太陽光発電",["solar","太陽光"]),
+ "水力發電":("hydroelectric dam","水力発電",["hydroelectric","dam","水力発電","水壩"]),
+ "客服":("customer service headset","カスタマーサービス",["customer service","客服人員"]),
+ "監管":("regulation government documents","規制",["regulation","regulatory","規制"]),
+ "基金":("investment fund etf","投資ファンド",["fund","etf","ファンド"]),
+ "債券":("bond treasury","債券",["bond","treasury","債券"]),
+ "港口":("cargo port ship","港",["port","cargo ship","港"]),
+ "超商":("convenience store","コンビニ",["convenience store","コンビニ","便利商店"]),
+ "密碼":("password security login","パスワード",["password","パスワード"]),
+ "螢幕":("computer screen monitor","画面",["screen","monitor","画面","顯示器"]),
  # 動作
  "買進":("buying purchasing","購入",["buy","buying","購入","購買","下單"]),
  "賣出":("selling","売却",["sell","selling","売却","拋售"]),
@@ -64,6 +90,11 @@ LEXICON = {
  "工作":("working typing","仕事",["working","仕事"]),
  "吃":("eating tasting","食べる",["eating","食べる"]),
  "走路":("walking street","歩く",["walking","歩く"]),
+ "交易":("trading terminal","取引",["trading","取引","交易員"]),
+ "支付":("digital payment terminal","決済",["payment","決済","付款"]),
+ "存錢":("saving money coins","貯金",["saving","savings","貯金","儲蓄"]),
+ "搬家":("moving house boxes","引っ越し",["moving","引っ越し"]),
+ "挖礦":("mining farm machines","マイニング",["mining farm","礦場"]),
  # 情緒
  "驚訝":("surprised shocked face","驚き",["surprised","shocked","驚き","震驚"]),
  "焦慮":("anxious worried stress","不安",["anxious","worried","不安","緊張","恐慌"]),
@@ -76,15 +107,17 @@ LEXICON = {
  "台灣街道":("taipei taiwan street","台北",["taipei","taiwan","台北","台灣"]),
  "市場":("market trading floor","市場",["market","市場"]),
  "家裡":("at home living room","自宅",["at home","自宅","家中"]),
+ "礦場":("mining farm facility","マイニング施設",["mining farm","マイニング施設"]),
+ "華爾街":("wall street finance district","ウォール街",["wall street","ウォール街"]),
 }
 DIMS_OF = {}
-for _w in "比特幣 以太幣 交易所 錢包 手機 電腦 圖表 鈔票 信用卡 銀行 金條 鑽石 戒指 礦機 伺服器 駭客 詐騙訊息 提款機 商店 櫃台 餐廳 食物 健身房 汽車 房子 工廠 辦公室 人群 排隊 包裹 鑰匙 警示".split():
+for _w in "比特幣 以太幣 交易所 錢包 手機 電腦 圖表 鈔票 信用卡 銀行 金條 鑽石 戒指 礦機 伺服器 駭客 詐騙訊息 提款機 商店 櫃台 餐廳 食物 健身房 汽車 房子 工廠 辦公室 人群 排隊 包裹 鑰匙 警示 加密貨幣 區塊鏈 穩定幣 索拉納 央行 聯準會 通膨 利率 股市 石油 半導體 晶片 助記詞 硬體錢包 存錢筒 紙箱 太陽能 水力發電 客服 監管 基金 債券 港口 超商 密碼 螢幕".split():
     DIMS_OF[_w] = "subject"
-for _w in "買進 賣出 下跌 上漲 登入 更新 點擊 掃碼 轉帳 回收 檢查 等待 工作 吃 走路".split():
+for _w in "買進 賣出 下跌 上漲 登入 更新 點擊 掃碼 轉帳 回收 檢查 等待 工作 吃 走路 交易 支付 存錢 搬家 挖礦".split():
     DIMS_OF[_w] = "action"
 for _w in "驚訝 焦慮 開心 憤怒 貪婪 安心".split():
     DIMS_OF[_w] = "emotion"
-for _w in "夜晚 台灣街道 市場 家裡".split():
+for _w in "夜晚 台灣街道 市場 家裡 礦場 華爾街".split():
     DIMS_OF[_w] = "context"
 GENERIC = {"風景","城市","人物","影片","畫面","背景","生活","日常","科技","金融",
            "scenery","city","people","video","background","lifestyle","technology"}
@@ -192,8 +225,8 @@ def enrich_entry(entry):
         if cur: e[key] = sorted(cur)
     e["semantic_tags"] = sorted(tags | canonical_tags(
         (e.get("subjects") or []) + (e.get("actions") or [])))
-    e["search_keywords"] = sorted({LEXICON[t][0] for t in e["semantic_tags"]
-                                   if t in LEXICON} | set(e["semantic_tags"]))
+    e["search_keywords"] = sorted({LEXICON[t][i] for t in e["semantic_tags"]
+                                   if t in LEXICON for i in (0,1)} | set(e["semantic_tags"]))
     e["dedupe_key"] = _dedupe_key(e)
     return e
 
@@ -252,6 +285,45 @@ def declare_broll(evidence, cuts, line=""):
     evidence["broll_evidence"] = ev
     return evidence
 
+
+def multilingual_variants(query, extra=(), max_variants=4):
+    """收集端多語查詢：原query優先，其次關鍵字檔zh/ja，再skill分層查詢。
+    Pixabay主搜英文，zh/ja只在主搜無合格候選時補搜（collector控制）。"""
+    out = []
+    def add(q):
+        q = " ".join(str(q or "").split())
+        if q and q.lower() not in [x.lower() for x in out]: out.append(q)
+    add(query)
+    for q in extra or (): add(q)
+    for item in build_multilingual_queries(decompose_keywords(query)):
+        add(item["query"])
+    return out[:max_variants]
+
+def collector_metadata(query, hit_tags, group=""):
+    """Pixabay收集入池評分＋廣泛標籤（Hub §30-108~110）。
+    輸入收集query＋Pixabay tags＋editorial group；輸出四維標籤、
+    zh/en/ja多語search_keywords、broad_tags與精確相關性分。
+    標籤廣泛供日後命中，評分仍守主體門/泛用不計分，不因廣標籤灌分。"""
+    qd = decompose_keywords(str(query or "") + " " + str(group or ""))
+    hd = decompose_keywords(str(hit_tags or "").replace(",", " "))
+    mat = {d: sorted(set(hd[d]) | {t for t in qd[d] if t in hd[d]})
+           for d in ("subject","action","emotion","context")}
+    # 素材標籤以hit為準；query只作評分基準，不把query詞硬塞成素材事實
+    score, parts, coverage = precise_relevance(qd, mat)
+    semantic = sorted({t for d in mat.values() for t in d})
+    raw = sorted(set(re.findall(r"[a-z][a-z0-9]+", str(hit_tags or "").lower())))
+    broad = sorted(set(raw) | set(semantic) |
+                   {LEXICON[t][i] for t in semantic if t in LEXICON for i in (0,1)} |
+                   set(re.findall(r"[a-z][a-z0-9]+", str(group or "").lower())))
+    return {"score": round(score,3), "parts": parts,
+            "coverage": round(coverage,3),
+            "subjects": mat["subject"], "actions": mat["action"],
+            "emotions": mat["emotion"], "contexts": mat["context"],
+            "semantic_tags": semantic, "broad_tags": broad,
+            "search_keywords": {"zh": semantic,
+                "en": sorted({LEXICON[t][0] for t in semantic if t in LEXICON}),
+                "ja": sorted({LEXICON[t][1] for t in semantic if t in LEXICON})},
+            "query_dims": {d: qd[d] for d in ("subject","action","emotion","context")}}
 
 def load_catalog(path="assets/material_catalog_index.json"):
     """讀 repo 統一素材目錄帳本（收集 workflow 同步、製作同一份）。"""

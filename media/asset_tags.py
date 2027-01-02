@@ -68,8 +68,12 @@ def _en_tokens(*texts):
 
 def derive_tags(record):
     """回傳 (tags_en, tags_zh)；保留既有中文標籤。"""
+    broll=record.get("broll") if isinstance(record.get("broll"),dict) else {}
+    kw=broll.get("search_keywords") if isinstance(broll.get("search_keywords"),dict) else {}
     texts=[record.get("search_query"),record.get("tags"),record.get("title"),
-           record.get("keywords"),record.get("tag_tokens"),record.get("editorial_group")]
+           record.get("keywords"),record.get("tag_tokens"),record.get("editorial_group"),
+           broll.get("broad_tags"),broll.get("semantic_tags"),
+           kw.get("en"),kw.get("ja")]
     blob=" ".join(str(t or "") for t in texts).lower()
     en=sorted(set(_en_tokens(*texts)))
     zh=set()
@@ -77,6 +81,8 @@ def derive_tags(record):
         if phrase in blob: zh.update(labels)
     for tok in en:
         zh.update(EN_ZH.get(tok,[]))
+    for v in (kw.get("zh") or []) + (broll.get("semantic_tags") or []):
+        if str(v).strip(): zh.add(str(v).strip())
     for field in ("tags_zh","keywords_zh"):
         for v in record.get(field) or []:
             if str(v).strip(): zh.add(str(v).strip())
