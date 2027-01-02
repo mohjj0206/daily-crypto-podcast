@@ -1,0 +1,3 @@
+{"score":95,"first_score":88,"iterations":2,"deductions":"無主播-1 同截圖裁切重用-2 推近運鏡-1 版型重複-1",
+"checks":{"fact":true,"claim_picture":true,"subtitle":true,"voice":true,"audio_stereo":true,"joke_cta":true,"opening_no_preamble":true,"no_internal_terms":true,"material_label":true,"layout_occlusion":true},
+"evidence":{"fact":"真截圖2027-01-02 16:47；官方@shopee蝦皮幫助中心","material_label":"真實截圖標示每幕","layout_occlusion":"素材全幅無簡報蓋，字幕底部保留區"}}
