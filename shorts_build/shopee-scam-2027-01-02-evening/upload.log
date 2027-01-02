@@ -1,0 +1,9 @@
+[Freshness Gate] checked=True behind_ok=True
+Traceback (most recent call last):
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 103, in <module>
+    main()
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 90, in main
+    _subtitle_gate_check(privacy_status)
+  File "/home/runner/work/daily-crypto-podcast/daily-crypto-podcast/scripts/upload_shorts_file.py", line 41, in _subtitle_gate_check
+    raise RuntimeError("[Subtitle Gate] 字幕閘門擋公開："
+RuntimeError: [Subtitle Gate] 字幕閘門擋公開：subtitle_frame_check_missing:缺每 10 秒抽幀字幕證據（frame_checks），不得宣稱字幕全程存在可讀零遮擋
