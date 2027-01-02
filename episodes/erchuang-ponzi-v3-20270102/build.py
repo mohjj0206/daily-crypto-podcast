@@ -81,25 +81,30 @@ def fetch_photo(person):
 used_urls=set()
 def fetch_broll(query,name):
     out=f"broll_{name}.mp4"
-    if os.path.exists(out) and os.path.getsize(out)>50000: return out,"Pexels"
+    if os.path.exists(out) and os.path.getsize(out)>50000: return out,"Pixabay"
+    key=os.environ.get("PIXABAY_API_KEY","")
     try:
-        url="https://www.pexels.com/search/videos/"+urllib.parse.quote(query)+"/"
-        req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"})
-        html=urllib.request.urlopen(req,timeout=60).read().decode("utf-8","ignore")
-        urls=re.findall(r'https://videos\.pexels\.com/video-files/[^"\\ ]+?\.mp4',html)
-        # prefer hd 1920/1280, avoid uhd huge
-        def rank(u):
-            return (0 if "1920" in u else 1 if "1280" in u else 2 if "hd" in u else 3)
-        urls=sorted(dict.fromkeys(urls),key=rank)
-        for u in urls:
-            if u in used_urls: continue
+        params=urllib.parse.urlencode({"key":key,"q":query,"video_type":"film","safesearch":"true","per_page":20,"order":"popular"})
+        req=urllib.request.Request("https://pixabay.com/api/videos/?"+params,headers={"User-Agent":"daily-crypto-podcast/1.0"})
+        payload=json.loads(urllib.request.urlopen(req,timeout=60).read().decode())
+        qtokens=set(query.split())
+        hits=sorted(payload.get("hits") or [],key=lambda h:-len(qtokens & set((h.get("tags") or "").replace(","," ").split())))
+        for h in hits:
+            vids=h.get("videos") or {}
+            cand=None
+            for size in ("medium","large","small"):
+                v=vids.get(size) or {}
+                if v.get("url") and v.get("width",0)>=960: cand=v["url"]; break
+            if not cand or cand in used_urls: continue
+            overlap=len(qtokens & set((h.get("tags") or "").replace(","," ").split()))
+            if overlap==0: continue
             try:
-                req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"})
+                req=urllib.request.Request(cand,headers={"User-Agent":"daily-crypto-podcast/1.0"})
                 data=urllib.request.urlopen(req,timeout=120).read()
                 if len(data)<100000: continue
                 open(out,"wb").write(data)
                 if dur(out)>=3:
-                    used_urls.add(u); print("broll ok",name,query,u[:80],flush=True); return out,"Pexels"
+                    used_urls.add(cand); print("broll ok",name,query,"tags",h.get("tags"),flush=True); return out,"Pixabay"
             except Exception as e: print("broll dl fail",e)
     except Exception as e: print("broll search fail",query,e)
     fb=os.path.join(ROOT,FALLBACK[hash(name)%len(FALLBACK)])
@@ -176,7 +181,7 @@ def main():
             audio=tts(name,btext); total=dur(audio)+0.3
             query=Q[s["id"]][min(bi,1)]
             bg,credit=fetch_broll(query,name)
-            if credit=="Pexels": pexels_ok+=1
+            if credit=="Pixabay": pexels_ok+=1
             ov,show_photo=overlay(s,bi,idx,len(scenes),credit)
             cat=os.path.join(ROOT,"assets/vtuber_speaker_bound_clips",CAT[s["emo"]])
             parts=chunks(btext); weights=[len(p) for p in parts]; tw=sum(weights)
@@ -216,11 +221,11 @@ def main():
     os.makedirs("evidence",exist_ok=True); thumbs=[]
     for seg in segs:
         th=f"evidence/{seg}.jpg"
-        run(["ffmpeg","-y","-v","error","-ss",str(max(0.5,dur(seg)/2)),"-i",seg,"-frames:v","1","-vf","scale=480:270",th])
+        run(["ffmpeg","-y","-v","error","-ss",str(max(0.5,dur(seg)/2)),"-i",seg,"-frames:v","1","-vf","scale=320:180",th])
         thumbs.append(th)
-    cols=7; rows=(len(thumbs)+cols-1)//cols
-    sheet=Image.new("RGB",(cols*480,rows*270),(0,0,0))
-    for i,th in enumerate(thumbs): sheet.paste(Image.open(th),((i%cols)*480,(i//cols)*270))
+    cols=8; rows=(len(thumbs)+cols-1)//cols
+    sheet=Image.new("RGB",(cols*320,rows*180),(0,0,0))
+    for i,th in enumerate(thumbs): sheet.paste(Image.open(th),((i%cols)*320,(i//cols)*180))
     sheet.save("evidence/contact-sheet.jpg",quality=85)
     run(["ffmpeg","-y","-v","error","-i","long.mp4","-frames:v","1","evidence/first-frame.jpg"])
     # thumbnail
@@ -238,5 +243,6 @@ def main():
          "layout":"unified full-frame material, keyword pill, photo right first beat, large quote, cat bottom-right",
          "meta":meta}
     json.dump(out,open("meta.json","w",encoding="utf-8"),ensure_ascii=False,indent=1)
-    print("DONE",total,"beats",beats_total,"pexels",pexels_ok,"azure",azure)
+    print("DONE",total,"beats",beats_total,"pixabay",pexels_ok,"azure",azure)
+    if pexels_ok < beats_total*0.8: raise SystemExit(f"B-roll precise gate fail {pexels_ok}/{beats_total}")
 if __name__=="__main__": main()
