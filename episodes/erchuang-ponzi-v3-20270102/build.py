@@ -28,30 +28,30 @@ FALLBACK=["assets/broll_3d/broll2_wallstreet.mp4","assets/broll_3d/broll3_vault.
 Q={
 "s01":("man writing blackboard mathematics","bitcoin coin falling chart"),
 "s02":("businessman pointing camera talking","money pyramid scheme cash"),
-"s03":("gold bars vault close up","ancient gold coins treasure"),
+"s03":("gold bullion bars stack","gold coins pile treasure"),
 "s04":("pyramid money scheme","cash counting hands money"),
 "s05":("checklist clipboard audit","balance scale justice"),
-"s06":("author book signing interview","man selling bitcoin coin"),
+"s06":("man reading book library","bitcoin coin hand holding"),
 "s07":("inflation grocery prices market","bitcoin price chart down"),
-"s08":("mathematics formula chalkboard","zero number chalkboard"),
-"s09":("balance scale weighing gold","question mark neon sign"),
+"s08":("mathematics equations blackboard","calculator finance numbers"),
+"s09":("balance scale weighing","man thinking question"),
 "s10":("rat poison farm field","stock market trading floor"),
 "s11":("farm land field harvest","apartment building city rent"),
-"s12":("dividend cash flow graph","crowd queue waiting line"),
+"s12":("stock chart graph screen","people queue waiting"),
 "s13":("bank headquarters building","pet rock stone hand"),
 "s14":("bank vault door steel","decentralized network nodes"),
 "s15":("courtroom gavel judgment","empty factory abandoned"),
 "s16":("open ledger book accounting","blockchain network digital"),
 "s17":("gold coins treasure chest","gold bar safe deposit"),
-"s18":("half full glass water","price tag question"),
+"s18":("half full glass water","man thinking office"),
 "s19":("skyscraper building manhattan","digital city night lights"),
 "s20":("coffee cup cafe table","building rent keys landlord"),
-"s21":("gold versus bitcoin","man holding bitcoin coin"),
+"s21":("gold bitcoin coins","bitcoin coin close up"),
 "s22":("government building capitol","storm clouds warning"),
-"s23":("two roads fork decision","ledger book magnifying glass"),
-"s24":("price tag shopping store","expensive luxury watch"),
-"s25":("question mark neon","accounting ledger audit"),
-"s26":("luxury sports car lifestyle","people pyramid scheme meeting"),
+"s23":("road fork signpost","magnifying glass document"),
+"s24":("shopping price tag clothes","luxury watch close up"),
+"s25":("man asking question hand","accounting calculator ledger"),
+"s26":("luxury sports car driving","business meeting people office"),
 "s27":("audience voting hands","two men debate discussion"),
 "s28":("cat watching screen home","bitcoin piggy bank saving"),
 }
@@ -97,7 +97,7 @@ def fetch_broll(query,name):
                 if v.get("url") and v.get("width",0)>=960: cand=v["url"]; break
             if not cand or cand in used_urls: continue
             overlap=len(qtokens & set((h.get("tags") or "").replace(","," ").split()))
-            if overlap==0: continue
+            if overlap<2 and len(qtokens)>2: continue
             try:
                 req=urllib.request.Request(cand,headers={"User-Agent":"daily-crypto-podcast/1.0"})
                 data=urllib.request.urlopen(req,timeout=120).read()
@@ -131,17 +131,17 @@ def overlay(scene,beat,idx,total,credit):
         if ph:
             p=Image.open(ph).convert("RGB")
             # crop-fill right panel 600x760
-            scale=max(600/p.width,760/p.height); p=p.resize((int(p.width*scale),int(p.height*scale)))
-            x=(p.width-600)//2; p=p.crop((x,0,x+600,760))
-            img.paste(p,(W-648,180)); d.rectangle([W-648,180,W-48,940],outline=(255,215,0),width=5)
+            scale=max(600/p.width,620/p.height); p=p.resize((int(p.width*scale),int(p.height*scale)))
+            x=(p.width-600)//2; p=p.crop((x,0,x+600,620))
+            img.paste(p,(W-648,180)); d.rectangle([W-648,180,W-48,800],outline=(255,215,0),width=5)
             name,role,_=PEOPLE[person]
-            d.rounded_rectangle([W-648,852,W-48,940],16,fill=(0,0,0,215))
-            d.text((W-616,862),name,font=font(42),fill=(255,255,255))
-            d.text((W-616,908),role,font=font(26,False),fill=(170,220,255))
+            d.rounded_rectangle([W-648,712,W-48,800],16,fill=(0,0,0,215))
+            d.text((W-616,720),name,font=font(42),fill=(255,255,255))
+            d.text((W-616,764),role,font=font(26,False),fill=(170,220,255))
         if scene.get("quote_zh"):
             qx,qw=64,1120
-            d.rounded_rectangle([qx,600,qx+qw,880],24,fill=(0,0,0,205),outline=(255,215,0),width=3)
-            y=624
+            d.rounded_rectangle([qx,610,qx+qw,830],24,fill=(0,0,0,205),outline=(255,215,0),width=3)
+            y=634
             for ln in wrap(d,scene["quote_en"],font(38,False),qw-64)[:2]:
                 d.text((qx+32,y),ln,font=font(38,False),fill=(200,225,255)); y+=48
             for ln in wrap(d,scene["quote_zh"],font(52),qw-64)[:2]:
