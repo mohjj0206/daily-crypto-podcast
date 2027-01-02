@@ -213,13 +213,14 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/material_library_stats.py
+          python scripts/sync_material_catalog.py
           # Container workspace is owned by a different uid; without this the
           # first git command dies with "dubious ownership" (exit 128), which
           # silently dropped the stats/ledger commit-back on every run.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/library_stats.json assets/material_usage_ledger.json
+          git add assets/library_stats.json assets/material_usage_ledger.json assets/material_catalog_index.json assets/material_pool_ledger.json
           if git diff --cached --quiet; then
             echo "素材庫統計無變動，不提交。"
             exit 0
