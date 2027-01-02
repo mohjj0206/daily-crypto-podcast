@@ -6,7 +6,7 @@ on:
       episode_json:
         description: '節目分鏡與腳本 JSON 路徑'
         required: false
-        default: 'video_engine_v2/episodes/sample_verified.json'
+        default: 'video_engine_v2/episodes/weekly-2026-12-14.json'
         type: string
       laomo_json:
         description: '老莫分析 v2 段落 JSON 路徑（留白則略過老莫段）'
@@ -163,7 +163,7 @@ jobs:
           retention-days: 14
 
       - name: Upload assembled episode & companion Shorts to YouTube (unlisted)
-        if: ${{ steps.cfg.outputs.upload_youtube == 'true' }}
+        if: ${{ false }} # 本次週報只產生成品供檢查；禁止任何 YouTube 上傳
         env:
           YT_PRIVACY_STATUS: ${{ steps.cfg.outputs.privacy_status }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
