@@ -30,18 +30,18 @@ def fetch_broll(query,name):
     key=os.environ.get("PIXABAY_API_KEY","")
     words=query.split()
     variants=[query," ".join(words[:2])," ".join(words[-2:])]
-    for query in dict.fromkeys(variants):
-        r=_fetch_variant(query,name,key)
+    for vi,query in enumerate(dict.fromkeys(variants)):
+        r=_fetch_variant(query,name,key,2 if vi==0 else 1)
         if r: return r
     raise SystemExit(f"B-roll precise gate fail {name} {query}")
-def _fetch_variant(query,name,key):
+def _fetch_variant(query,name,key,minov=2):
     out=f"broll_{name}.mp4"
     params=urllib.parse.urlencode({"key":key,"q":query,"video_type":"film","safesearch":"true","per_page":20,"order":"popular"})
     req=urllib.request.Request("https://pixabay.com/api/videos/?"+params,headers={"User-Agent":"daily-crypto-podcast/1.0"})
     payload=json.loads(urllib.request.urlopen(req,timeout=60).read().decode())
     qt=set(query.split())
     hits=sorted(payload.get("hits") or [],key=lambda h:-len(qt & set((h.get("tags") or "").replace(","," ").split())))
-    for minov in (2,):
+    for minov in (minov,):
         for h in hits:
             tagset=set((h.get("tags") or "").replace(","," ").split())
             if tagset & NEG: continue
