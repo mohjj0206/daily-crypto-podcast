@@ -1,0 +1,87 @@
++ ffmpeg -y -v error -stream_loop
+s01 20.5
++ ffmpeg -y -v error -stream_loop
+s02 20.3
++ ffmpeg -y -v error -stream_loop
+s03 25.7
++ ffmpeg -y -v error -stream_loop
+s04 28.0
++ ffmpeg -y -v error -stream_loop
+s05 23.6
++ ffmpeg -y -v error -stream_loop
+s06 22.4
++ ffmpeg -y -v error -stream_loop
+s07 20.2
++ ffmpeg -y -v error -stream_loop
+s08 22.6
++ ffmpeg -y -v error -stream_loop
+s09 23.0
++ ffmpeg -y -v error -stream_loop
+s10 22.7
++ ffmpeg -y -v error -stream_loop
+s11 23.6
++ ffmpeg -y -v error -stream_loop
+s12 24.0
++ ffmpeg -y -v error -stream_loop
+s13 22.2
++ ffmpeg -y -v error -stream_loop
+s14 23.1
++ ffmpeg -y -v error -stream_loop
+s15 26.8
++ ffmpeg -y -v error -stream_loop
+s16 24.2
++ ffmpeg -y -v error -stream_loop
+s17 21.0
++ ffmpeg -y -v error -stream_loop
+s18 22.6
++ ffmpeg -y -v error -stream_loop
+s19 23.5
++ ffmpeg -y -v error -stream_loop
+s20 24.4
++ ffmpeg -y -v error -stream_loop
+s21 20.1
++ ffmpeg -y -v error -stream_loop
+s22 22.3
++ ffmpeg -y -v error -stream_loop
+s23 26.3
++ ffmpeg -y -v error -stream_loop
+s24 22.0
++ ffmpeg -y -v error -stream_loop
+s25 27.9
++ ffmpeg -y -v error -stream_loop
+s26 22.1
++ ffmpeg -y -v error -stream_loop
+s27 21.1
++ ffmpeg -y -v error -stream_loop
+s28 23.5
++ ffmpeg -y -v error -f
++ ffmpeg -y -v error -i
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
++ ffmpeg -y -v error -ss
+TOTAL 650.3 azure_chars 3231
