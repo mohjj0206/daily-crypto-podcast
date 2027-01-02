@@ -14,10 +14,10 @@ def font(s,b=True): return ImageFont.truetype(FB if b else FR,s)
 PEOPLE={
  "taleb":("納西姆·塔雷伯","《黑天鵝》作者","https://commons.wikimedia.org/wiki/Special:FilePath/Nassim_Nicholas_Taleb_DLD_2009-012_(cropped).jpg?width=1000"),
  "buffett":("華倫·巴菲特","Berkshire Hathaway","https://commons.wikimedia.org/wiki/Special:FilePath/Warren_Buffett_in_2010.jpg?width=1000"),
- "dimon":("傑米·戴蒙","摩根大通執行長","https://commons.wikimedia.org/wiki/Special:FilePath/Jamie_Dimon,_World_Economic_Forum_2013.jpg?width=1000"),
+ "dimon":("傑米·戴蒙","摩根大通執行長","https://commons.wikimedia.org/wiki/Special:FilePath/Jamie_Dimon,_CEO_of_JPMorgan_Chase.jpg?width=1000"),
  "scaramucci":("安東尼·斯卡拉穆奇","SkyBridge Capital 創辦人","scaramucci_photo.jpg"),
  "saylor":("麥可·塞勒","Strategy 創辦人","saylor_photo.jpg"),
- "dalio":("瑞·達里歐","橋水基金創辦人","https://commons.wikimedia.org/wiki/Special:FilePath/Ray_Dalio_(2022).jpg?width=1000"),
+ "dalio":("瑞·達里歐","橋水基金創辦人","https://commons.wikimedia.org/wiki/Special:FilePath/Web_Summit_2018_-_Forum_-_Day_2,_November_7_HM1_7481_(44858045925).jpg?width=1000"),
 }
 BROLL=["assets/broll_3d/broll2_wallstreet.mp4","assets/broll_3d/broll3_vault.mp4",
  "assets/broll_3d/metaphor_bull_vs_bear.mp4","assets/broll_3d/broll1_shatter.mp4",
@@ -38,12 +38,15 @@ def tts(name,text):
     azure_chars+=len(text); return out
 def fetch_photo(person):
     name,role,src=PEOPLE[person]; out=f"photo_{person}.jpg"
-    if os.path.exists(out): return out
+    if os.path.exists(out):
+        try: Image.open(out).verify(); return out
+        except Exception: os.remove(out)
     if not src.startswith("http"):
         return src if os.path.exists(src) else None
     try:
         req=urllib.request.Request(src,headers={"User-Agent":"MeowWoofCrypto/1.0"})
-        open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read()); return out
+        open(out,"wb").write(urllib.request.urlopen(req,timeout=60).read())
+        Image.open(out).verify(); return out
     except Exception as e:
         print("photo fail",person,e); return None
 def wrap(d,text,f,maxw):
@@ -127,7 +130,7 @@ def main():
         last=f"v{len(parts)+2}"
         seg=f"seg_{s['id']}.mp4"
         run(["ffmpeg","-y","-v","error"]+inputs+["-filter_complex",filt,"-map",f"[{last}]","-map","3:a",
-             "-t",f"{total:.2f}","-r","30","-c:v","libx264","-pix_fmt","yuv420p","-preset","medium","-crf","20",
+             "-t",f"{total:.2f}","-r","30","-c:v","libx264","-pix_fmt","yuv420p","-preset","veryfast","-crf","20",
              "-af","loudnorm=I=-14:TP=-1.5,aresample=48000,aformat=channel_layouts=stereo","-c:a","aac","-b:a","160k",seg])
         segs.append(seg); meta.append({"id":s["id"],"chapter":s["chapter"],"keyword":s["keyword"],
             "claim":s["text"][:60],"source":s.get("source"),"person":s["person"],
