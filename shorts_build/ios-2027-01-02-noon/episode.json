@@ -174,19 +174,19 @@
         "badge_text": "更新到哪一版",
         "bars": [
           {
-            "label": "iOS 27 → 27.3.1 或更新",
-            "value": 1,
-            "decimals": 0,
-            "prefix": "第",
-            "suffix": "步先更新",
+            "label": "iOS 27 更新目標",
+            "value": 27.31,
+            "decimals": 2,
+            "prefix": "至少 ",
+            "suffix": "",
             "bar_fraction": 0.95
           },
           {
-            "label": "iPadOS 26 → 26.7.4 或更新",
-            "value": 2,
-            "decimals": 0,
-            "prefix": "第",
-            "suffix": "步查版本",
+            "label": "iPadOS 26 更新目標",
+            "value": 26.74,
+            "decimals": 2,
+            "prefix": "至少 ",
+            "suffix": "",
             "bar_fraction": 0.8
           }
         ]
