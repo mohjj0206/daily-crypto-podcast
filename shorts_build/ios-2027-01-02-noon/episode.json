@@ -79,18 +79,18 @@
         "bars": [
           {
             "label": "打開被植入網站",
-            "value": 1,
-            "decimals": 0,
-            "prefix": "第",
-            "suffix": "步造訪",
+            "value": 27.0,
+            "decimals": 1,
+            "prefix": "iOS ",
+            "suffix": "起注意",
             "bar_fraction": 0.9
           },
           {
             "label": "不用下載安裝",
-            "value": 2,
-            "decimals": 0,
-            "prefix": "第",
-            "suffix": "步觸發",
+            "value": 27.2,
+            "decimals": 1,
+            "prefix": "到 ",
+            "suffix": "版風險",
             "bar_fraction": 0.75
           }
         ]
@@ -201,7 +201,7 @@
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L5.wav"
     },
     {
-      "asset": "assets/photos_collected/dev.jpg",
+      "asset": null,
       "display": "更新完成前，幣安建議避免點不明連結、造訪陌生網站；先把門關好，再慢慢逛。",
       "emotion": "serious",
       "framing": "dual",
@@ -267,32 +267,31 @@
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L7.wav"
     },
     {
-      "asset": null,
+      "asset": "assets/photos_collected/dev.jpg",
       "display": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。",
       "emotion": "roast",
       "framing": "dual",
       "id": "s9",
       "panel": {
-        "heading": "多鎖一層",
-        "items": [
-          {
-            "tag": "提幣白名單",
-            "desc": "只准常用地址"
-          },
-          {
-            "tag": "新地址",
-            "desc": "要等審核時間"
-          },
-          {
-            "tag": "登入被冒用",
-            "desc": "錢也不好搬走"
-          }
-        ]
+        "badge_text": "多鎖一層：提幣白名單",
+        "top": {
+          "label": "只准常用地址",
+          "value_text": "白名單",
+          "bar_fraction": 0.9
+        },
+        "bottom": {
+          "label": "新地址審核等待",
+          "from_value": 24,
+          "to_value": 48,
+          "unit": "小時",
+          "bar_fraction": 0.7
+        },
+        "footnote": "登入被冒用，錢也不好搬走"
       },
       "sfx": "impact",
       "speaker": "cat",
       "tts": "加密帳戶再開啟提幣白名單，就算登入被冒用，提幣地址也被鎖住；比特汪的骨頭放保險箱，鑰匙還分兩把。[[笑話梗]]",
-      "visual": "doubt_card",
+      "visual": "alpenglow_speed",
       "wav": "shorts_build/ios-2027-01-02-noon/audio/L8.wav"
     },
     {
